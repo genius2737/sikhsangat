@@ -18,6 +18,7 @@ import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations
 import { TEXT } from '@/affirmations/everywhereText';
 import { EDIT } from '@/affirmations/editText';
 import { listChoices } from '@/affirmations/listChoices';
+import { Dropdown } from '@/dropdown/Dropdown';
 import {
   BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
@@ -145,8 +146,7 @@ export default function BackgroundVoiceSettings() {
             <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', `${L(V.selected)}: ${pool.length}`), { color: t.ink }]}>{`${L(V.selected)}: ${pool.length}`}</Text>
             {on('affirm_edit') ? (
               <>
-                <Label>{L(EDIT.source)}</Label>
-                <Choice label={L(EDIT.source)} value={ev.list} options={listChoices(lists, lang)} onChange={(v) => setEverywhere({ list: v })} />
+                <Dropdown label={L(EDIT.source)} value={ev.list} choices={listChoices(lists, lang).map(([value, label]) => ({ value, label }))} onChange={(v) => setEverywhere({ list: v })} />
               </>
             ) : null}
             {!own && cats.length > 1 ? (

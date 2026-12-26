@@ -9,7 +9,8 @@ export type City = { name: string; count: number };
 
 export const WORDS: Record<string, L3> = {
   ...NAME,
-  intro: { en: 'Find a Punjabi or Sikh professional by profession and city. Everyone listed has been looked at by us before showing, but we do not check their work or their papers. Please ask for their registration yourself.', pa: 'ਪੇਸ਼ੇ ਅਤੇ ਸ਼ਹਿਰ ਨਾਲ ਪੰਜਾਬੀ ਜਾਂ ਸਿੱਖ ਪੇਸ਼ੇਵਰ ਲੱਭੋ। ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਨਾਂ ਸਾਡੇ ਵੱਲੋਂ ਵੇਖਿਆ ਜਾਂਦਾ ਹੈ, ਪਰ ਅਸੀਂ ਉਨ੍ਹਾਂ ਦੇ ਕੰਮ ਜਾਂ ਕਾਗਜ਼ਾਂ ਦੀ ਪੜਤਾਲ ਨਹੀਂ ਕਰਦੇ। ਕਿਰਪਾ ਕਰਕੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਆਪ ਪੁੱਛੋ।', hi: 'पेशे और शहर से पंजाबी या सिख पेशेवर खोजें। दिखाने से पहले हर नाम हम देखते हैं, पर उनके काम या कागज़ों की जाँच नहीं करते। कृपया रजिस्ट्रेशन खुद पूछें।' },
+  intro: { en: 'Find an advocate, a doctor, an accountant and others in your city.', pa: 'ਆਪਣੇ ਸ਼ਹਿਰ ਵਿੱਚ ਵਕੀਲ, ਡਾਕਟਰ, ਅਕਾਊਂਟੈਂਟ ਅਤੇ ਹੋਰ ਲੱਭੋ।', hi: 'अपने शहर में वकील, डॉक्टर, अकाउंटेंट और दूसरे लोग खोजें।' },
+  check: { en: 'We look at every name before it shows here, but we do not check their work or papers. Please ask them for their registration.', pa: 'ਇੱਥੇ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਅਸੀਂ ਹਰ ਨਾਂ ਵੇਖਦੇ ਹਾਂ, ਪਰ ਉਨ੍ਹਾਂ ਦੇ ਕੰਮ ਜਾਂ ਕਾਗਜ਼ਾਂ ਦੀ ਪੜਤਾਲ ਨਹੀਂ ਕਰਦੇ। ਕਿਰਪਾ ਕਰਕੇ ਉਨ੍ਹਾਂ ਤੋਂ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਪੁੱਛ ਲਵੋ।', hi: 'यहाँ दिखाने से पहले हम हर नाम देखते हैं, पर उनके काम या कागज़ों की जाँच नहीं करते। कृपया उनसे रजिस्ट्रेशन पूछ लें।' },
   search: { en: 'Search by name, city or profession', pa: 'ਨਾਂ, ਸ਼ਹਿਰ ਜਾਂ ਪੇਸ਼ੇ ਨਾਲ ਲੱਭੋ', hi: 'नाम, शहर या पेशे से खोजें' },
   anyProfession: { en: 'All professions', pa: 'ਸਾਰੇ ਪੇਸ਼ੇ', hi: 'सभी पेशे' },
   anyCity: { en: 'All cities', pa: 'ਸਾਰੇ ਸ਼ਹਿਰ', hi: 'सभी शहर' },
@@ -26,13 +27,13 @@ export const WORDS: Record<string, L3> = {
   speaks: { en: 'Languages', pa: 'ਭਾਸ਼ਾਵਾਂ', hi: 'भाषाएँ' },
   copy: { en: 'Copy the number', pa: 'ਨੰਬਰ ਕਾਪੀ ਕਰੋ', hi: 'नंबर कॉपी करें' },
   copied: { en: 'Copied', pa: 'ਕਾਪੀ ਹੋ ਗਿਆ', hi: 'कॉपी हो गया' },
-  showPhone: { en: 'Show phone', pa: 'ਫ਼ੋਨ ਵੇਖੋ', hi: 'फ़ोन देखें' },
+  showPhone: { en: 'Show phone number', pa: 'ਫ਼ੋਨ ਨੰਬਰ ਵੇਖੋ', hi: 'फ़ोन नंबर देखें' },
   phoneFailed: { en: 'The number could not be read. Check the internet and try again.', pa: 'ਨੰਬਰ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'नंबर पढ़ा नहीं जा सका। इंटरनेट देखें और फिर कोशिश करें।' },
   phoneGone: { en: 'This person is not in the list any more.', pa: 'ਇਹ ਨਾਂ ਹੁਣ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੈ।', hi: 'यह नाम अब सूची में नहीं है।' },
   later: { en: 'Too many tries just now. Please try again a little later.', pa: 'ਇਸ ਵੇਲੇ ਬਹੁਤ ਵਾਰ ਕੋਸ਼ਿਸ਼ ਹੋ ਗਈ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'अभी बहुत बार कोशिश हो चुकी है। कृपया थोड़ी देर बाद फिर कोशिश करें।' },
   copyFailed: { en: 'It could not be copied. You can select the number and copy it yourself.', pa: 'ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਤੁਸੀਂ ਨੰਬਰ ਚੁਣ ਕੇ ਆਪ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ।', hi: 'कॉपी नहीं हो सका। आप नंबर चुनकर खुद कॉपी कर सकते हैं।' },
-  list: { en: 'List myself', pa: 'ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ', hi: 'अपना नाम दर्ज करें' },
-  registerTitle: { en: 'List myself', pa: 'ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ', hi: 'अपना नाम दर्ज करें' },
+  list: { en: 'Add my name', pa: 'ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ', hi: 'अपना नाम दर्ज करें' },
+  registerTitle: { en: 'Add my name', pa: 'ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ', hi: 'अपना नाम दर्ज करें' },
   registerIntro: { en: 'Nothing is shown until we have looked at it. Your registration number is only for us to check and is never shown to anyone.', pa: 'ਸਾਡੇ ਵੇਖਣ ਤੋਂ ਪਹਿਲਾਂ ਕੁਝ ਵੀ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ। ਤੁਹਾਡਾ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਿਰਫ਼ ਸਾਡੀ ਜਾਂਚ ਲਈ ਹੈ ਅਤੇ ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ।', hi: 'हमारे देखने से पहले कुछ भी नहीं दिखाया जाता। आपका रजिस्ट्रेशन नंबर केवल हमारी जाँच के लिए है और किसी को नहीं दिखाया जाता।' },
   name: { en: 'Full name', pa: 'ਪੂਰਾ ਨਾਂ', hi: 'पूरा नाम' },
   experience: { en: 'Years of experience', pa: 'ਤਜਰਬੇ ਦੇ ਸਾਲ', hi: 'अनुभव के साल' },
@@ -49,13 +50,13 @@ export const WORDS: Record<string, L3> = {
   // My entry: what was sent from this phone (src/professionals/mine.ts)
   mine: { en: 'My entry', pa: 'ਮੇਰਾ ਨਾਂ', hi: 'मेरा नाम' },
   mineIntro: { en: 'What you sent from this phone. You can change it or remove it here. A changed entry is checked again, and is hidden until then.', pa: 'ਜੋ ਤੁਸੀਂ ਇਸ ਫ਼ੋਨ ਤੋਂ ਭੇਜਿਆ। ਤੁਸੀਂ ਇੱਥੇ ਇਸ ਨੂੰ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ। ਬਦਲੀ ਹੋਈ ਜਾਣਕਾਰੀ ਮੁੜ ਜਾਂਚੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਉਦੋਂ ਤੱਕ ਲੁਕੀ ਰਹਿੰਦੀ ਹੈ।', hi: 'जो आपने इस फ़ोन से भेजा। आप यहाँ इसे बदल या हटा सकते हैं। बदली हुई जानकारी फिर से जाँची जाती है, और तब तक छिपी रहती है।' },
-  mineEmpty: { en: 'You have not listed yourself from this phone.', pa: 'ਤੁਸੀਂ ਇਸ ਫ਼ੋਨ ਤੋਂ ਆਪਣਾ ਨਾਂ ਦਰਜ ਨਹੀਂ ਕੀਤਾ।', hi: 'आपने इस फ़ोन से अपना नाम दर्ज नहीं किया है।' },
+  mineEmpty: { en: 'You have not added your name from this phone.', pa: 'ਤੁਸੀਂ ਇਸ ਫ਼ੋਨ ਤੋਂ ਆਪਣਾ ਨਾਂ ਦਰਜ ਨਹੀਂ ਕੀਤਾ।', hi: 'आपने इस फ़ोन से अपना नाम दर्ज नहीं किया है।' },
   mineFailed: { en: 'Your entry could not be read. Check the internet and try again.', pa: 'ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'आपकी जानकारी पढ़ी नहीं जा सकी। इंटरनेट देखें और फिर कोशिश करें।' },
   // While Send feedback is off (feat_feedback) the two lines below do not send anyone to it.
-  mineKeyOnly: { en: 'This phone keeps a private key for your entry. If you remove the app or clear its data, the entry can no longer be changed or removed from this phone.', pa: 'ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਲਈ ਇੱਕ ਨਿੱਜੀ ਕੁੰਜੀ ਰੱਖਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਜਾਣਕਾਰੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਬਦਲੀ ਜਾਂ ਹਟਾਈ ਨਹੀਂ ਜਾ ਸਕੇਗੀ।', hi: 'यह फ़ोन आपकी जानकारी के लिए एक निजी कुंजी रखता है। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो जानकारी इस फ़ोन से बदली या हटाई नहीं जा सकेगी।' },
-  keyLostOnly: { en: 'This phone could not keep the key for your entry, so it cannot be changed or removed from here later.', pa: 'ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਦੀ ਕੁੰਜੀ ਨਹੀਂ ਰੱਖ ਸਕਿਆ, ਇਸ ਲਈ ਬਾਅਦ ਵਿੱਚ ਇਸ ਨੂੰ ਇੱਥੋਂ ਬਦਲਿਆ ਜਾਂ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।', hi: 'यह फ़ोन आपकी जानकारी की कुंजी नहीं रख सका, इसलिए बाद में इसे यहाँ से बदला या हटाया नहीं जा सकता।' },
-  mineKey: { en: 'This phone keeps a private key for your entry. If you remove the app or clear its data, ask us with Send feedback to change or remove it.', pa: 'ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਲਈ ਇੱਕ ਨਿੱਜੀ ਕੁੰਜੀ ਰੱਖਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਬਦਲਣ ਜਾਂ ਹਟਾਉਣ ਲਈ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ।', hi: 'यह फ़ोन आपकी जानकारी के लिए एक निजी कुंजी रखता है। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो बदलने या हटाने के लिए सुझाव भेजें से हमें बताएँ।' },
-  keyLost: { en: 'This phone could not keep the key for your entry. To change or remove it later, ask us with Send feedback.', pa: 'ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਦੀ ਕੁੰਜੀ ਨਹੀਂ ਰੱਖ ਸਕਿਆ। ਬਾਅਦ ਵਿੱਚ ਬਦਲਣ ਜਾਂ ਹਟਾਉਣ ਲਈ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ।', hi: 'यह फ़ोन आपकी जानकारी की कुंजी नहीं रख सका। बाद में बदलने या हटाने के लिए सुझाव भेजें से हमें बताएँ।' },
+  mineKeyOnly: { en: 'You can change or remove your entry only from this phone. If you remove the app or clear its data, it can no longer be changed or removed from here.', pa: 'ਤੁਸੀਂ ਆਪਣੀ ਜਾਣਕਾਰੀ ਸਿਰਫ਼ ਇਸੇ ਫ਼ੋਨ ਤੋਂ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਇਹ ਇੱਥੋਂ ਬਦਲੀ ਜਾਂ ਹਟਾਈ ਨਹੀਂ ਜਾ ਸਕੇਗੀ।', hi: 'आप अपनी जानकारी केवल इसी फ़ोन से बदल या हटा सकते हैं। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो यह यहाँ से बदली या हटाई नहीं जा सकेगी।' },
+  keyLostOnly: { en: 'This phone could not remember that the entry is yours, so it cannot be changed or removed from here later.', pa: 'ਇਹ ਫ਼ੋਨ ਯਾਦ ਨਹੀਂ ਰੱਖ ਸਕਿਆ ਕਿ ਇਹ ਜਾਣਕਾਰੀ ਤੁਹਾਡੀ ਹੈ, ਇਸ ਲਈ ਬਾਅਦ ਵਿੱਚ ਇਸ ਨੂੰ ਇੱਥੋਂ ਬਦਲਿਆ ਜਾਂ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।', hi: 'यह फ़ोन याद नहीं रख सका कि यह जानकारी आपकी है, इसलिए बाद में इसे यहाँ से बदला या हटाया नहीं जा सकता।' },
+  mineKey: { en: 'You can change or remove your entry only from this phone. If you remove the app or clear its data, ask us with Send feedback.', pa: 'ਤੁਸੀਂ ਆਪਣੀ ਜਾਣਕਾਰੀ ਸਿਰਫ਼ ਇਸੇ ਫ਼ੋਨ ਤੋਂ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ।', hi: 'आप अपनी जानकारी केवल इसी फ़ोन से बदल या हटा सकते हैं। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो सुझाव भेजें से हमें बताएँ।' },
+  keyLost: { en: 'This phone could not remember that the entry is yours. To change or remove it later, ask us with Send feedback.', pa: 'ਇਹ ਫ਼ੋਨ ਯਾਦ ਨਹੀਂ ਰੱਖ ਸਕਿਆ ਕਿ ਇਹ ਜਾਣਕਾਰੀ ਤੁਹਾਡੀ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਬਦਲਣ ਜਾਂ ਹਟਾਉਣ ਲਈ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ।', hi: 'यह फ़ोन याद नहीं रख सका कि यह जानकारी आपकी है। बाद में बदलने या हटाने के लिए सुझाव भेजें से हमें बताएँ।' },
   waiting: { en: 'Waiting to be checked. Nobody sees it yet.', pa: 'ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ। ਅਜੇ ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਸਦਾ।', hi: 'जाँच की प्रतीक्षा में। अभी किसी को नहीं दिखता।' },
   public: { en: 'In the list. Everyone can see it.', pa: 'ਸੂਚੀ ਵਿੱਚ ਹੈ। ਸਭ ਨੂੰ ਦਿਸਦਾ ਹੈ।', hi: 'सूची में है। सबको दिखता है।' },
   hidden: { en: 'Hidden by us. Nobody sees it.', pa: 'ਅਸੀਂ ਲੁਕਾਇਆ ਹੈ। ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਸਦਾ।', hi: 'हमने छिपाया है। किसी को नहीं दिखता।' },
@@ -74,6 +75,8 @@ export const WORDS: Record<string, L3> = {
   thanks: { en: 'Thank you. Your details are with us and will be checked before anyone sees them.', pa: 'ਧੰਨਵਾਦ। ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਸਾਡੇ ਕੋਲ ਹੈ ਅਤੇ ਕਿਸੇ ਨੂੰ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚੀ ਜਾਵੇਗੀ।', hi: 'धन्यवाद। आपकी जानकारी हमारे पास है और किसी को दिखाने से पहले जाँची जाएगी।' },
   sendFailed: { en: 'It could not be sent. Check the details and the internet, then try again.', pa: 'ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਜਾਣਕਾਰੀ ਅਤੇ ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'भेजी नहीं जा सकी। जानकारी और इंटरनेट देखकर फिर कोशिश करें।' },
   needAll: { en: 'Please fill in every box and choose a profession and a language.', pa: 'ਕਿਰਪਾ ਕਰਕੇ ਹਰ ਖ਼ਾਨਾ ਭਰੋ ਅਤੇ ਪੇਸ਼ਾ ਤੇ ਭਾਸ਼ਾ ਚੁਣੋ।', hi: 'कृपया हर खाना भरें और पेशा तथा भाषा चुनें।' },
+  fillThis: { en: 'Please fill this in.', pa: 'ਕਿਰਪਾ ਕਰਕੇ ਇਹ ਭਰੋ।', hi: 'कृपया यह भरें।' },
+  choose: { en: 'Choose', pa: 'ਚੁਣੋ', hi: 'चुनें' },
   off: { en: 'This section is not switched on yet.', pa: 'ਇਹ ਭਾਗ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'यह भाग अभी चालू नहीं है।' },
   noServer: { en: 'This needs the internet.', pa: 'ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।', hi: 'इसके लिए इंटरनेट चाहिए।' },
 };
@@ -102,6 +105,11 @@ export const draftProblem = (d: Draft): string => {
   if (!/^\+?\d{7,15}$/.test(d.phone.replace(/[\s\-().]/g, ''))) return 'needPhone';
   return d.consent ? '' : 'needConsent';
 };
+// The boxes still empty, to mark each one when the form says 'needAll'.
+export const missing = (d: Draft): (keyof Draft)[] => [
+  ...(d.name.trim().length < 2 ? ['name' as const] : []), ...(d.profession ? [] : ['profession' as const]), ...(d.city.trim().length < 2 ? ['city' as const] : []),
+  ...(d.experience.trim() ? [] : ['experience' as const]), ...(d.languages.length ? [] : ['languages' as const]), ...(d.phone.trim() ? [] : ['phone' as const]), ...(d.registration.trim().length < 3 ? ['registration' as const] : []),
+];
 export const payload = (d: Draft) => ({ ...d, name: d.name.trim(), city: d.city.trim(), registration: d.registration.trim(), experience: Number(d.experience) });
 export const parseList = (j: any): { items: Person[]; total: number; cities: City[] } => ({
   items: Array.isArray(j?.items) ? j.items.filter((x: any) => x && typeof x.id === 'string' && typeof x.name === 'string').map((x: any) => ({ id: x.id, name: String(x.name), profession: String(x.profession), city: String(x.city), experience: Number(x.experience) || 0, languages: Array.isArray(x.languages) ? x.languages.map(String) : [] })) : [],

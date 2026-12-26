@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import {
   EMPTY, addItem, addMany, changedReady, cleanState, createList, deleteList, duplicateList, editItem, ensureReady, linesFor, moveItem,
-  removeItem, resetReady, restoreItem, originalText, setListLang, stamp, toggleItem, readyId, MAX_ITEMS, MAX_LISTS,
+  putItemBack, removeItem, resetReady, restoreItem, originalText, setListLang, stamp, toggleItem, readyId, MAX_ITEMS, MAX_LISTS,
 } from './logic.ts';
 import { WORDS } from './words.ts';
 import { CAPS, DEFAULT_PREFS, cleanPrefs, cleanUserLines, everySeconds, parseChoice, perHour, placeFor, planFor, opacityAt, STRENGTH } from './everywhere.ts';
@@ -32,6 +32,15 @@ test('changing a ready list makes the person\'s own version; the original words 
   assert.equal(lines.length, calm.length); // one edited, one added, one removed
   assert.ok(lines.some((l) => l.text === 'My breath is slow.') && lines.some((l) => l.text === 'A new line of mine'));
   assert.equal(JSON.stringify(WORDS), before);
+});
+
+test('a removed line can be put back at its old place, once, with its words and its switch as they were', () => {
+  const id = readyId('calm'), at = (s) => changedReady(s.lists, 'calm').items;
+  const s = toggleItem(ensureReady(EMPTY, 'calm', WORDS, 'Calm'), id, calm[2].id), item = at(s)[2];
+  assert.equal(item.off, true);
+  const back = putItemBack(removeItem(s, id, item.id), id, item, 2);
+  assert.deepEqual(at(back), at(s));
+  assert.equal(putItemBack(back, id, item, 2), null, 'not twice');
 });
 
 test('a changed line loses its Punjabi (it would no longer match); an untouched line keeps it', () => {

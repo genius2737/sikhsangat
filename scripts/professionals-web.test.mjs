@@ -75,12 +75,12 @@ const fits = async () => { const w = await page.evaluate(() => document.document
 try {
   await check('nobody listed yet; My entry is empty and leads to the form', async () => {
     await go('/professionals'); await see('Nobody is listed here yet.'); await fits();
-    await btn('My entry').click(); await see('You have not listed yourself from this phone.');
-    await btn('List myself').click(); await see('Nothing is shown until we have looked at it.');
+    await btn('My entry').click(); await see('You have not added your name from this phone.');
+    await btn('Add my name').click(); await see('Nothing is shown until we have looked at it.');
   });
   await check('the form says what is missing, then sends; the server\'s refusals are said by their reason', async () => {
-    await btn('Send').click(); await see('Please fill in every box');
-    await box('Full name').fill('Harpreet Kaur'); await btn('Advocate').click(); await box('City').fill('Chandigarh'); await box('Years of experience').fill('8');
+    await btn('Send').click(); await see('Please fill in every box'); assert(await page.getByText('Please fill this in.').count() === 6, 'the six empty boxes are not marked');
+    await box('Full name').fill('Harpreet Kaur'); await btn('Profession: Choose').click(); await page.getByRole('option', { name: 'Advocate' }).click(); await btn('Profession: Advocate').waitFor(); await box('City').fill('Chandigarh'); await box('Years of experience').fill('8');
     await box('Phone number').fill('12'); await box('Registration number (bar council, medical council, ICAI and so on)').fill('P/1234/2015');
     await btn('Send').click(); await see('Enter a phone number with 7 to 15 digits');
     await box('Phone number').fill('+91 98765 43210'); await btn('Send').click(); await see('Please tick the box'); await shot('form');
@@ -97,8 +97,8 @@ try {
     await go('/professionals'); await see('Harpreet Kaur');
     await box('Search by name, city or profession').fill('ਵਕੀਲ'); await see('Harpreet Kaur');
     await box('Search by name, city or profession').fill('Quxxo'); await see('Nobody matches.'); await btn('Clear the search').click(); await see('Harpreet Kaur');
-    answer = (m, p) => (/\/pr/.test(p) ? { status: 429 } : null); await btn('Show phone').click(); await see('Too many tries just now');
-    answer = null; await btn('Show phone').click(); await see('+919876543210'); await shot('list');
+    answer = (m, p) => (/\/pr/.test(p) ? { status: 429 } : null); await btn('Show phone number').click(); await see('Too many tries just now');
+    answer = null; await btn('Show phone number').click(); await see('+919876543210'); await shot('list');
     assert(!(await page.evaluate(() => document.body.innerText)).includes('P/1234'), 'the registration number shows');
   });
   await check('a change waits for approval again', async () => {
@@ -122,7 +122,7 @@ try {
     await go('/professionals/mine'); await btn('Remove my entry').click(); await see('This cannot be undone.'); await btn('Cancel').click(); await btn('Remove my entry').click();
     await btn('Yes, remove it').click(); await see('Your entry has been removed.');
     assert(!readFileSync(join(data, 'professionals.json'), 'utf8').includes('Harpreet'), 'still on the server');
-    await go('/professionals/mine'); await see('You have not listed yourself from this phone.');
+    await go('/professionals/mine'); await see('You have not added your name from this phone.');
   });
   await check('no connection: the list and the form say so and can try again', async () => {
     answer = () => 'abort'; await go('/professionals'); await see('The list could not be read.'); await go('/professionals/register'); await see('The list could not be read.');

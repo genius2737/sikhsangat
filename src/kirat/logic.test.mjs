@@ -150,6 +150,20 @@ test('parsePost keeps a good post and drops a broken one; the text is plain', ()
   assert.ok(/list\.next < list\.total/.test(index) && /load\(list\.next\)/.test(index) && !/load\(list\.items\.length\)/.test(index), 'Show more asks for the page after the one the server sent');
 });
 
+test('a satsang\'s day and time may be typed as people write them, and go to the server in its own form', () => {
+  for (const v of ['15-01-2027', '15/1/2027', '15.01.2027', ' 15 1 2027 ', '2027-01-15']) assert.equal(L.dayTyped(v), '2027-01-15');
+  for (const v of ['', 'soon', '15-01', '15-01-27']) assert.equal(L.dayTyped(v), v);
+  assert.equal(L.dayShown('2027-01-15'), '15-01-2027'); assert.equal(L.dayShown(''), '');
+  for (const [v, t] of [['6:30 pm', '18:30'], ['6.30PM', '18:30'], ['6pm', '18:00'], ['6 a.m.', '06:00'], ['12 am', '00:00'], ['12:15 pm', '12:15'], ['18:30', '18:30'], ['', '']]) assert.equal(L.timeTyped(v), t);
+  for (const v of ['6:30', '13 pm', 'evening', '6:75 pm']) { assert.equal(L.timeTyped(v), v); assert.equal(L.draftError(L.asTyped(satsangDraft({ startTime: v }))).field, 'startTime'); }
+  const iso = inDays(10), typed = satsangDraft({ startsOn: L.dayShown(iso), startTime: '6:30 pm' });
+  assert.equal(L.draftError(L.asTyped(typed)), null);
+  assert.deepEqual([L.buildPayload(L.asTyped(typed)).startsOn, L.buildPayload(L.asTyped(typed)).startTime], [iso, '18:30']);
+  assert.equal(L.draftError(L.asTyped(satsangDraft({ startsOn: '31-02-2027' }))).field, 'startsOn');
+  const post = read('app/kirat/post.tsx');
+  assert.ok(/const ready = asTyped\(draft\), e = draftError\(ready\)/.test(post) && /buildPayload\(ready\)/.test(post), 'the form checks and sends that form');
+});
+
 test('listPath builds the query the server reads', () => {
   assert.equal(L.listPath({ tab: 'jobs' }), '/api/kirat/posts?tab=jobs&limit=20');
   const u = new URL('http://x' + L.listPath({ tab: 'business', type: 'service', category: 'food', city: 'New Delhi', q: ' mithai ', offset: 20 }));

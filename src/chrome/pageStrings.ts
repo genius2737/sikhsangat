@@ -14,6 +14,7 @@ import { CALENDAR_NOTE_GROUPS } from './calendarNotes.ts';
 
 /** Lines with holes that another table already writes and that a sentence made in code also uses. */
 export const SAID_ALSO: string[] = [
+  '{n} headlines about politics or crime are left out.',
   'Level {n}: {title}',
   'Line {n}',
   'Page {n} of {total}',
