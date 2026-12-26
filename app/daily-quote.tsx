@@ -19,6 +19,7 @@ import { useReading } from '@/reading/useReading';
 import { isSavedQuote, quoteKey, toSaved } from '@/dailyquote/saved';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
 import { fullShabad } from '@/dailyquote/alone';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { CardPages } from '@/dailyquote/CardPages';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { useApp } from '@/store';
@@ -108,10 +109,11 @@ export default function DailyQuote() {
     <Screen>
       <Stack.Screen options={{ title }} />
       <CardPages here="daily-quote" lang={lang} />
-      <SectionTitle title={tr(pills ? 'screenLanguage' : 'language', lang)} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {LANGS.map((l: Lang) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
-      </View>
+      {/* While the letters and meanings are chosen on the page, this is only the language of its words, so it is at the end. */}
+      {pills ? null : <SectionTitle title={tr('language', lang)} />}
+      {pills ? null : (<View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {LANGS.map((l: Lang) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
+        </View>)}
 
       {loading && !day ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} accessibilityLabel={tr('loading', lang)} /> : null}
 
@@ -175,6 +177,7 @@ export default function DailyQuote() {
         {perm !== 'granted' ? <Text style={[typo('small', tr('blocked', lang)), { color: t.ink, marginTop: 10 }]}>{tr('blocked', lang)}</Text> : null}
       </Card>
       )}
+      {pills ? <PageLanguage lang={lang} setLang={(l) => setPrefs({ ...prefs, lang: l })} /> : null}
     </Screen>
   );
 }

@@ -7,7 +7,8 @@ import { EmptySaved } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { MY_TEXT, baniName, myNitnemView, tr, versionsText } from '@/paath/logic';
 import { useMyNitnem, usePaathItems, usePaathPrefs } from '@/paath/hooks';
-import { LangPicker, ListenRow } from '@/paath/components';
+import { ListenRow } from '@/paath/components';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
@@ -26,7 +27,6 @@ export default function MyNitnemScreen() {
   return (
     <Screen grid>
       <Stack.Screen options={{ title: MY_TEXT.title[lang] }} />
-      <View style={{ alignItems: 'center' }}><LangPicker lang={lang} setLang={setLang} /></View>
       {!view.length ? (
         <StateNote art={EmptySaved} body={MY_TEXT.empty[lang]} action={tr('paathAudio', lang)} onAction={() => router.push('/paath')} />
       ) : null}
@@ -47,6 +47,7 @@ export default function MyNitnemScreen() {
           </View>
         );
       })}
+      <PageLanguage lang={lang} setLang={setLang} />
     </Screen>
   );
 }

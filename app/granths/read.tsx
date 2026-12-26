@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
-import { GText, Pill, typo, useTheme, column } from '@/ui';
+import { Button, GText, Pill, typo, useTheme, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -17,6 +17,7 @@ import {
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
+import { BadLink } from '@/sources/BadLink';
 import { useRegroup } from '@/structure/tree';
 import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
@@ -52,7 +53,7 @@ export default function Read() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn}><HomeButton /></StateNote>
+        {on('sources') ? <BadLink /> : <StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote>}
       </ScrollView>
     );
   }
@@ -133,8 +134,8 @@ export default function Read() {
         }
         footer={gutka ? <NextBani gutka={gutka} /> : info.prev || info.next ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
-            <Pill label={L.prev} icon="chevron-back" disabled={!info.prev} onPress={() => go(info.prev)} />
-            <Pill label={L.next} icon="chevron-forward" disabled={!info.next} onPress={() => go(info.next)} />
+            <Button title={L.prev} tone="ghost" icon="chevron-back" style={{ flex: 1 }} disabled={!info.prev} onPress={() => go(info.prev)} />
+            <Button title={L.next} tone="accent" icon="chevron-forward" style={{ flex: 1 }} disabled={!info.next} onPress={() => go(info.next)} />
           </View>
         ) : null}
         header={

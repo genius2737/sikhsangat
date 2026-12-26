@@ -16,11 +16,12 @@ import type { ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, useSources } from './api';
 import {
-  LANGS, PACES, SEARCH_SOURCES, SOURCES, lineMs, problemOf,
+  PACES, SEARCH_SOURCES, SOURCES, lineMs, problemOf,
   type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
 import { openTarget, useLoad } from './load';
 import { S } from './strings';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
 import { joinClosingMarks } from '@/reader/closing';
@@ -46,14 +47,10 @@ export function useStrings() {
   return { L: hideDev ? plainStrings(lang) : S[lang], lang, state, ready };
 }
 
-export const LANG_NAME: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिन्दी' };
+// The language of these pages, at their end: they open in the app's own language.
 export function LangPicker() {
-  const { L, lang } = useStrings();
-  return (
-    <View accessibilityLabel={L.language} style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-      {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={l === lang} icon={l === lang ? 'checkmark' : undefined} onPress={() => setLang(l)} />)}
-    </View>
-  );
+  const { lang } = useStrings();
+  return <PageLanguage lang={lang} setLang={setLang} />;
 }
 
 export function Message({ text, onRetry, retry }: { text: string; onRetry?: () => void; retry?: string }) {

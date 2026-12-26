@@ -8,9 +8,10 @@ import { EmptyListen, OnboardListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, shownFolders, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
-import { ByReciter, LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
+import { ByReciter, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { useHeadings } from '@/library/hooks';
 import { trCount } from '@/listen/say';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
@@ -48,8 +49,7 @@ export default function PaathAudio() {
     <Screen grid>
       <Stack.Screen options={{ title }} />
       <View style={{ alignItems: 'center', gap: 12 }}>
-        {empty ? null : <OnboardListen style={{ maxWidth: 220 }} />}
-        <LangPicker lang={lang} setLang={setLang} />
+        {empty ? null : <OnboardListen style={{ maxWidth: 150 }} />}
         {on('my_nitnem') ? <Pill label={MY_TEXT.title[lang]} icon="list" onPress={() => router.push('/paath/mynitnem')} /> : null}
         {items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text> : null}
       </View>
@@ -97,6 +97,7 @@ export default function PaathAudio() {
       ) : null}
       {/* The remaining paath pages from SikhNet Play and SikhLive.com, as official links (feat_sources; src/officiallinks). */}
       {on('sources') ? <OfficialLinks list="paath_links" heading={LINKS.paathHeading} /> : null}
+      <PageLanguage lang={lang} setLang={setLang} />
     </Screen>
   );
 }

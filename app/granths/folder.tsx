@@ -4,11 +4,10 @@ import React, { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { Cols, gridColumn, type, typo, useTheme } from '@/ui';
-import { StateNote } from '@/page/parts';
-import { EmptySaved } from '@/art';
 import { useAppLang } from '@/onboarding/store';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { Loading, useStrings } from '@/sources/components';
+import { BadLink } from '@/sources/BadLink';
 import { SearchBox } from '@/library/components';
 import { S } from '@/gutkas/strings';
 import { childrenOf, nameOf, type TreeNode } from '../../backend/structure.js';
@@ -16,7 +15,6 @@ import { useEntries, useRegroup, useTree } from '@/structure/tree';
 import { TreeRow } from '@/structure/components';
 import { GutkaList } from '@/gutkas/added';
 import { filterRows } from '@/search/logic';
-import { HomeButton } from '@/page/WayOn';
 import { ownBaniNames } from '@/words/own';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
@@ -68,7 +66,7 @@ export default function Folder() {
         </Cols>
       </GutkaList.Provider>
       {waiting ? <Loading err={banis.err || heads.err} retry={() => { banis.retry(); heads.retry(); }} />
-        : !node || node.hidden ? <StateNote art={EmptySaved} body={src.badLink}><HomeButton /></StateNote>
+        : !node || node.hidden ? <BadLink />
           : !shown.length && !(banisBox && q) ? <Text accessibilityLiveRegion="polite" style={[typo('body', src.filterNone), { color: t.sub }]}>{src.filterNone}</Text> : null}
       <Text style={[typo('small', src.credit), { color: t.sub, marginTop: 24 }]}>{src.credit}</Text>
     </ScrollView>

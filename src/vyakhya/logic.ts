@@ -81,7 +81,7 @@ export const NITNEM_ANGS: Record<number, [number, number]> = { 2: [1, 8], 10: [9
 // All words the screens show, apart from titles, speaker and source names. Our own words; no meanings.
 export const TEXT = {
   screenTitle: 'Vyakhya',
-  intro: 'Katha that explains each bani and each part of Guru Granth Sahib, shared by its sources. Choose a bani or an Ang range.',
+  intro: 'Every bani and every part of Guru Granth Sahib, explained. Choose one to listen or read.',
   modePath: 'Path only',
   modeVyakhya: 'Path with vyakhya',
   modeHint: 'Hear the bani, then its katha, one after the other.',

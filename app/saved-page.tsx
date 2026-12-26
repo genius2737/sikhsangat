@@ -12,6 +12,7 @@ import { Button, MIN_TOUCH, column, fonts, hasGurmukhi, radius, type, typo, useT
 import { API_URL } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { useMiniPlayerSpace } from '@/listen/placement';
+import { chromeText } from '@/words/words';
 import { openLink } from '@/links/open';
 import { appScreen, planLink } from '@/links/plan';
 import { opensAsRecordings } from '@/pageaudio/logic';
@@ -43,7 +44,7 @@ export default function SavedPageScreen() {
     if (Platform.OS !== 'web' && /^https?:\/\//i.test(url)) router.replace({ pathname: '/view', params: { url, title: one(p.title), page: '1', nosaved: '1' } } as never);
   }, [notSaved, url]); // eslint-disable-line react-hooks/exhaustive-deps
   const page = view.state === 'ready' ? view.page : null;
-  const title = (page && page.title) || one(p.title) || word('loading', lang);
+  const title = (page && page.title) || one(p.title) || (view.state === 'failed' ? chromeText(lang, 'Saved page') : word('loading', lang));
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   // What a tap on a link inside the page does (src/savedpages/logic.ts linkTap).

@@ -29,10 +29,10 @@ export default function VoiceSettings() {
     <Screen>
       <Stack.Screen options={{ title: tr('Voice Tutor') }} />
       <Card>
-        <P>{ct('The Voice Tutor reads each lesson step aloud in Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi, and shows the same words on screen with the sentence being spoken lit up.')}</P>
+        <P>{ct('A voice reads the lessons aloud to you in Learn Punjabi and Learn Harmonium. The words light up as they are spoken.')}</P>
         <View style={{ marginTop: 10 }}>
-          {row(ct('Voice Tutor'), ct('Off by default. Remembered on this phone.'), prefs.on, (v) => setPrefs({ on: v }))}
-          {row(ct('Auto-read'), ct('Reads each step by itself, says what to do next, then waits for you.'), prefs.auto, (v) => setPrefs({ auto: v }))}
+          {row(ct('Voice Tutor'), ct('Turn it on to hear the lessons.'), prefs.on, (v) => setPrefs({ on: v }))}
+          {row(ct('Read each step by itself'), ct('It reads a step, says what to do next, then waits for you.'), prefs.auto, (v) => setPrefs({ auto: v }))}
         </View>
       </Card>
       <Card style={{ marginTop: 12 }}>
@@ -40,7 +40,7 @@ export default function VoiceSettings() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {LANGS.map((l) => <Pill key={l.id} label={l.native.startsWith('English') ? l.native : (ct(l.label) === l.native ? l.native : `${l.native} (${ct(l.label)})`)} active={prefs.lang === l.id} onPress={() => setPrefs({ lang: l.id })} />)}
         </View>
-        <Text style={[typo('small', ct('The voice follows the app language until you choose one here. For Punjabi it is Hindi, the nearest voice.')), { color: t.sub, marginTop: 8 }]}>{ct('The voice follows the app language until you choose one here. For Punjabi it is Hindi, the nearest voice.')}</Text>
+        <Text style={[typo('small', ct('For Punjabi, choose Hindi: it is the nearest voice a phone has.')), { color: t.sub, marginTop: 8 }]}>{ct('For Punjabi, choose Hindi: it is the nearest voice a phone has.')}</Text>
         <Text style={[typo('overline', ct('SPEED')), { color: t.sub, marginTop: 14 }]}>{ct('SPEED')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           <Pill label={ct('Normal')} active={prefs.speed === 'normal'} onPress={() => setPrefs({ speed: 'normal' })} />
@@ -51,9 +51,9 @@ export default function VoiceSettings() {
       </Card>
       {prefs.on ? <VoiceBar voice={sample} onSettings /> : <P muted style={{ marginTop: 12 }}>{ct('Turn on the Voice Tutor above to hear a test line.')}</P>}
       <Card tone="mint" style={{ marginTop: 12 }}>
-        <P>{ct("Free and on the phone: it uses the phone's own text-to-speech voice. Nothing is downloaded, recorded, stored or sent to a server.")}</P>
+        <P>{ct("It is your phone's own voice. It is free, and nothing is recorded or sent.")}</P>
         <P style={{ marginTop: 8 }}>{ct('Gurbani and sacred words are never read by the phone voice. Learn their sound from a Giani or a teacher.')}</P>
-        <P style={{ marginTop: 8 }}>{ct('Gurmukhi letter names and Sa Re Ga Ma are said by the Hindi voice from their Hindi spelling, so they are close but not exact. Real Punjabi sounds come only from recordings by a Punjabi speaker (Hear it), when they are added.')}</P>
+        <P style={{ marginTop: 8 }}>{ct('It says letter names and Sa Re Ga Ma nearly right, not exactly. For the true sound, press Hear it where a lesson has it.')}</P>
       </Card>
     </Screen>
   );

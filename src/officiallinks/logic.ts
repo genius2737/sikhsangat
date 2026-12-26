@@ -63,7 +63,7 @@ export const TEXT = {
   kirtanHeading: 'More kirtan by name',
   paathHeading: 'More paath recordings',
   amritvelaHeading: 'Recordings',
-  amritvelaIntro: 'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app.',
+  amritvelaIntro: 'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji). Press a name to hear it.',
 } as const;
 
 // The page each list is on, named in its search box ("Search in Videos"). The words of its title in the top bar.

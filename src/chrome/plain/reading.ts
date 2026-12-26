@@ -41,4 +41,50 @@ export const READING_GROUPS: DraftGroup[] = [
       'Tap Save while reading an Ang and you will find it here.': { pa: 'ਅੰਗ ਪੜ੍ਹਦੇ ਸਮੇਂ ‘ਸੰਭਾਲੋ’ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਮਿਲੇਗਾ।', hi: 'अंग पढ़ते समय ‘सहेजें’ दबाएँ, वह यहाँ मिलेगा।' },
     },
   },
+  {
+    where: 'src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages)',
+    text: {
+      'Saved page': { pa: 'ਸੰਭਾਲਿਆ ਪੰਨਾ', hi: 'सहेजा हुआ पेज' },
+      'Open the list': { pa: 'ਸੂਚੀ ਖੋਲ੍ਹੋ', hi: 'सूची खोलें' },
+      '{n} bani': { pa: '{n} ਬਾਣੀ', hi: '{n} बाणी' },
+      '{n} banis': { pa: '{n} ਬਾਣੀਆਂ', hi: '{n} बाणियाँ' },
+      'Type the first letter of each word of a line: ਸਨਕਪ, or snkp.': { pa: 'ਪੰਗਤੀ ਦੇ ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਲਿਖੋ: ਸਨਕਪ, ਜਾਂ snkp।', hi: 'पंक्ति के हर शब्द का पहला अक्षर लिखें: ਸਨਕਪ, या snkp।' },
+    },
+  },
+  {
+    where: 'app/voice.tsx (Voice Tutor)',
+    text: {
+      'A voice reads the lessons aloud to you in Learn Punjabi and Learn Harmonium. The words light up as they are spoken.': { pa: 'ਪੰਜਾਬੀ ਸਿੱਖੋ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਇੱਕ ਆਵਾਜ਼ ਤੁਹਾਨੂੰ ਪਾਠ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦੀ ਹੈ। ਬੋਲੇ ਜਾ ਰਹੇ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ।', hi: 'पंजाबी सीखें और हारमोनियम सीखें में एक आवाज़ आपको पाठ बोलकर सुनाती है। बोले जा रहे शब्द रोशन होते हैं।' },
+      'Turn it on to hear the lessons.': { pa: 'ਪਾਠ ਸੁਣਨ ਲਈ ਇਸ ਨੂੰ ਚਾਲੂ ਕਰੋ।', hi: 'पाठ सुनने के लिए इसे चालू करें।' },
+      'Read each step by itself': { pa: 'ਹਰ ਕਦਮ ਆਪਣੇ ਆਪ ਪੜ੍ਹੋ', hi: 'हर कदम अपने आप पढ़ें' },
+      'It reads a step, says what to do next, then waits for you.': { pa: 'ਇਹ ਇੱਕ ਕਦਮ ਪੜ੍ਹਦਾ ਹੈ, ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ ਦੱਸਦਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦਾ ਹੈ।', hi: 'यह एक कदम पढ़ता है, आगे क्या करना है बताता है, फिर आपका इंतज़ार करता है।' },
+      'For Punjabi, choose Hindi: it is the nearest voice a phone has.': { pa: 'ਪੰਜਾਬੀ ਲਈ ਹਿੰਦੀ ਚੁਣੋ: ਫ਼ੋਨ ਵਿੱਚ ਇਹ ਸਭ ਤੋਂ ਨੇੜੇ ਦੀ ਆਵਾਜ਼ ਹੈ।', hi: 'पंजाबी के लिए हिंदी चुनें: फ़ोन में यह सबसे पास की आवाज़ है।' },
+      "It is your phone's own voice. It is free, and nothing is recorded or sent.": { pa: 'ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ। ਇਹ ਮੁਫ਼ਤ ਹੈ, ਅਤੇ ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਜਾਂ ਭੇਜਿਆ ਨਹੀਂ ਜਾਂਦਾ।', hi: 'यह आपके फ़ोन की अपनी आवाज़ है। यह मुफ़्त है, और कुछ भी रिकॉर्ड या भेजा नहीं जाता।' },
+      'It says letter names and Sa Re Ga Ma nearly right, not exactly. For the true sound, press Hear it where a lesson has it.': { pa: 'ਇਹ ਅੱਖਰਾਂ ਦੇ ਨਾਂ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਲਗਭਗ ਠੀਕ ਬੋਲਦੀ ਹੈ, ਬਿਲਕੁਲ ਨਹੀਂ। ਸਹੀ ਆਵਾਜ਼ ਲਈ, ਜਿੱਥੇ ਪਾਠ ਵਿੱਚ ਹੋਵੇ, “ਸੁਣੋ” ਦਬਾਓ।', hi: 'यह अक्षरों के नाम और सा रे गा मा लगभग सही बोलती है, बिल्कुल नहीं। सही आवाज़ के लिए, जहाँ पाठ में हो, “सुनें” दबाएँ।' },
+    },
+  },
+  {
+    where: 'src/vyakhya/logic.ts, app/vyakhya/index.tsx (Vyakhya)',
+    text: {
+      'Every bani and every part of Guru Granth Sahib, explained. Choose one to listen or read.': { pa: 'ਹਰ ਬਾਣੀ ਅਤੇ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਹਰ ਹਿੱਸੇ ਦੀ ਵਿਆਖਿਆ। ਸੁਣਨ ਜਾਂ ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਚੁਣੋ।', hi: 'हर बाणी और गुरु ग्रंथ साहिब के हर हिस्से की व्याख्या। सुनने या पढ़ने के लिए कोई चुनें।' },
+    },
+  },
+  {
+    where: 'src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust)',
+    text: {
+      'Sukhmani Sahib path and live kirtan from the trust, every day. Watch it here in the app.': { pa: 'ਟਰੱਸਟ ਵੱਲੋਂ ਹਰ ਰੋਜ਼ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ ਅਤੇ ਸਿੱਧਾ ਕੀਰਤਨ। ਇੱਥੇ ਐਪ ਵਿੱਚ ਹੀ ਦੇਖੋ।', hi: 'ट्रस्ट की ओर से हर रोज़ सुखमनी साहिब का पाठ और सीधा कीर्तन। यहीं ऐप में देखें।' },
+      'Then press play in the picture that opens.': { pa: 'ਫਿਰ ਖੁੱਲ੍ਹੀ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ।', hi: 'फिर खुली तस्वीर में चलाने वाला बटन दबाएँ।' },
+      'Opening the video': { pa: 'ਵੀਡੀਓ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ', hi: 'वीडियो खुल रहा है' },
+      'One moment, looking whether it is live now.': { pa: 'ਇੱਕ ਪਲ, ਦੇਖ ਰਹੇ ਹਾਂ ਕਿ ਇਹ ਹੁਣ ਸਿੱਧਾ ਚੱਲ ਰਿਹਾ ਹੈ ਜਾਂ ਨਹੀਂ।', hi: 'एक पल, देख रहे हैं कि यह अभी सीधा चल रहा है या नहीं।' },
+      'Listen to their kirtan': { pa: 'ਇਨ੍ਹਾਂ ਦਾ ਕੀਰਤਨ ਸੁਣੋ', hi: 'इनका कीर्तन सुनें' },
+      'Press Listen, then press play in the picture that opens.': { pa: '‘ਸੁਣੋ’ ਦਬਾਓ, ਫਿਰ ਖੁੱਲ੍ਹੀ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ।', hi: '‘सुनें’ दबाएँ, फिर खुली तस्वीर में चलाने वाला बटन दबाएँ।' },
+      'Opening the recordings': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਖੁੱਲ੍ਹ ਰਹੀਆਂ ਹਨ', hi: 'रिकॉर्डिंग खुल रही हैं' },
+      'The recordings could not be shown here': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਇੱਥੇ ਨਹੀਂ ਦਿਖਾਈਆਂ ਜਾ ਸਕੀਆਂ', hi: 'रिकॉर्डिंग यहाँ नहीं दिखाई जा सकीं' },
+      'Their newest videos': { pa: 'ਇਨ੍ਹਾਂ ਦੇ ਨਵੇਂ ਵੀਡੀਓ', hi: 'इनके नए वीडियो' },
+      'Kirtan all day and night': { pa: 'ਦਿਨ ਰਾਤ ਕੀਰਤਨ', hi: 'दिन रात कीर्तन' },
+      'Their kirtan recordings': { pa: 'ਇਨ੍ਹਾਂ ਦੇ ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'इनके कीर्तन की रिकॉर्डिंग' },
+      'Albums (a short part of each, unless you use Apple Music)': { pa: 'ਐਲਬਮਾਂ (ਜੇ ਤੁਸੀਂ Apple Music ਨਹੀਂ ਵਰਤਦੇ ਤਾਂ ਹਰ ਇੱਕ ਦਾ ਛੋਟਾ ਹਿੱਸਾ)', hi: 'एल्बम (अगर आप Apple Music नहीं इस्तेमाल करते तो हर एक का छोटा हिस्सा)' },
+      'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji). Press a name to hear it.': { pa: 'ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਸੁਣਨ ਲਈ ਨਾਂ ਦਬਾਓ।', hi: 'भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। सुनने के लिए नाम दबाएँ।' },
+    },
+  },
 ];

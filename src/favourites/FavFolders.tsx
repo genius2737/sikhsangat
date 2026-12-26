@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { router } from 'expo-router';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSheet } from '@/page/sheet';
 import { ScrollRow } from '@/ScrollRow';
@@ -12,7 +13,7 @@ import { shareWords } from '@/share';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
 import {
-  createFolder, deleteFolder, exportFavourites, folderName, foldersOf, importFavourites, itemsIn, moveItem, removeFromFavourites,
+  SEED_FOLDERS, createFolder, deleteFolder, exportFavourites, folderName, foldersOf, importFavourites, itemsIn, moveItem, removeFromFavourites,
   renameFolder, restoreFolder, restoreItem, searchItems, sortItems, SORTS, type FavItem, type FavSlice, type Folder, type Sort,
 } from './logic';
 import { useFavWords, useNitnemWords, type FavWords } from './useFavWords';
@@ -24,6 +25,7 @@ import { useChrome } from '@/chrome/useChrome';
 
 export type Shown = FavItem & { icon: IconName; note?: string; gone?: boolean; open?: () => void };
 const nameError = (S: FavWords, e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
+const FEW = 5; // a list this short is seen whole: no search and no order to choose
 type Undo = { text: string; run: () => void };
 type Ask = { title: string; help?: string; value: string; multiline?: boolean; action: string; submit: (v: string) => string } | null;
 
@@ -35,7 +37,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   const N = useNitnemWords();
   const lines = useLines();
   const { state, updateFav } = useApp();
-  const { online } = useContent();
+  const { on, online } = useContent();
   const slice: FavSlice = state;
   const [folder, setFolder] = useState<string | 'all' | 'none'>('all');
   const [q, setQ] = useState('');
@@ -54,6 +56,8 @@ export default function FavFolders({ items }: { items: Shown[] }) {
     timer.current = setTimeout(() => { setUndo(null); setNote(''); }, 8000);
   };
 
+  // Nothing saved, and only the folders the app itself made.
+  const bare = !items.length && state.favFolders.every((f) => SEED_FOLDERS.some((x) => x.id === f.id && x.name === f.name));
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items]);
   const base: FavItem[] = items;
   const inFolder = current === 'all' ? base : itemsIn(slice, base, current === 'none' ? null : current);
@@ -119,7 +123,8 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   return (
     <View style={{ gap: space.md }}>
       {!online ? <Text accessibilityLiveRegion="polite" style={[typo('small', S.offlineNote), { color: t.sub }]}>{S.offlineNote}</Text> : null}
-      {needsDropdown(state.favFolders.length + 2) ? (
+      {/* Nothing saved and no folder made: the note says what to do, without a row of empty folders. */}
+      {bare ? null : needsDropdown(state.favFolders.length + 2) ? (
         <View style={{ gap: space.sm }}>
           <Dropdown
             label={S.all}
@@ -148,7 +153,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         </View>
       ) : null}
       {isNitnem ? <NitnemPlayAll /> : null}
-      {items.length > 0 ? (
+      {items.length > FEW ? (
         <>
           <TextBox value={q} onChangeText={setQ} placeholder={S.search} placeholderTextColor={t.sub} accessibilityLabel={S.search} maxLength={80}
             style={{ minHeight: MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
@@ -157,7 +162,11 @@ export default function FavFolders({ items }: { items: Shown[] }) {
           </ScrollRow>}
         </>
       ) : null}
-      {items.length === 0 ? <StateNote art={EmptySaved} body={S.emptyAll} />
+      {items.length === 0 ? (
+        <StateNote art={EmptySaved} body={S.emptyAll}>
+          {on('nitnem') ? <Button title={ct('Open Nitnem')} tone="ghost" onPress={() => router.push('/nitnem')} /> : null}
+        </StateNote>
+      )
         : list.length === 0 ? <StateNote art={EmptySearch} body={q.trim() ? S.noMatch : isNitnem ? N.empty : S.emptyFolder} />
         : <Cols gap={24}>{list.map(row)}</Cols>}
       {undo || note ? (
@@ -167,7 +176,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <Button title={S.export} icon="share" tone="ghost" onPress={doExport} disabled={items.length === 0} style={{ flex: 1 }} />
+        {items.length ? <Button title={S.export} icon="share" tone="ghost" onPress={doExport} style={{ flex: 1 }} /> : null}
         <Button title={S.import} icon="download" tone="ghost" onPress={askImport} style={{ flex: 1 }} />
       </View>
       {ask ? <AskBox ask={ask} onClose={() => setAsk(null)} /> : null}
