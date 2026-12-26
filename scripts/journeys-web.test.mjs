@@ -810,7 +810,10 @@ async function main() {
           await text(/^Sakhis \(\d+\)$/).waitFor({ timeout: 15000 });
           await shot('search-all');
           const found = Number((await text(/^Sakhis \(\d+\)$/).innerText()).match(/\d+/)[0]);
-          await btn(`See all ${found} in Sakhis`).click();
+          // Five stories stand under the heading (FIRST in src/search/SectionResults.tsx). With no more than those, a count on the button would promise what is already here.
+          const all = found > 5 ? `See all ${found} in Sakhis` : 'See all in Sakhis';
+          assert((await btn(all).count()) >= 1, `the button reads "${all}" for ${found} stories`);
+          await btn(all).click();
           await page.waitForURL(/\/sakhis\?q=langar/, { timeout: 10000 });
           // The screens below stay mounted in the stack: the newest match is the one on screen.
           await page.getByText(new RegExp(`^${found === 1 ? '1 result' : found + ' results'}$`)).last().waitFor({ timeout: 5000 });

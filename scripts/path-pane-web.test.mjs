@@ -10,8 +10,11 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { joinClosingMarks, keepMark } from '../src/reader/closing.ts';
 import { buildSections, searchLines } from '../src/reader/sections.ts';
 
+// A line as the app's text puts it on the screen (GText in src/ui.tsx): the closing marks of a line stay together.
+const onScreen = (line) => keepMark(joinClosingMarks(line));
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smoke'));
 const WEB = join(WORK, 'web-path-pane');
@@ -103,7 +106,7 @@ async function main() {
   };
   const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, name) }) : null);
   const inView = async (page, text, minX = 0) => {
-    const boxes = await page.getByText(text, { exact: true }).evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, h: b.height }; }));
+    const boxes = await page.getByText(onScreen(text), { exact: true }).evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, h: b.height }; }));
     const vh = page.viewportSize().height;
     return boxes.some((b) => b.x >= minX && b.y >= -2 && b.y + b.h <= vh + 2);
   };
@@ -115,7 +118,7 @@ async function main() {
   // ---- phone, 390 px ----
   {
     const { page, context } = await open(390, 844, '/bani/31?title=Sukhmani%20Sahib');
-    await page.getByText(suk[sm.list[0].first].gurmukhi, { exact: true }).first().waitFor({ timeout: 45000 });
+    await page.getByText(onScreen(suk[sm.list[0].first].gurmukhi), { exact: true }).first().waitFor({ timeout: 45000 });
     await check('phone: a Sections button is in the reader bar, 48 px high', async () => {
       const b = page.getByRole('button', { name: 'Sections' }).first();
       await b.waitFor({ timeout: 10000 });
@@ -124,7 +127,7 @@ async function main() {
     await page.getByRole('button', { name: 'Sections' }).first().click();
     await check('phone: the pane lists every section with its number and first line', async () => {
       await page.getByText('Sections · 24 ashtpadis').waitFor({ timeout: 10000 });
-      await page.getByText(suk[ash[0].first].gurmukhi, { exact: true }).first().waitFor({ timeout: 5000 });
+      await page.getByText(onScreen(suk[ash[0].first].gurmukhi), { exact: true }).first().waitFor({ timeout: 5000 });
       const t = await page.evaluate(() => document.body.innerText);
       assert(t.includes('Ashtpadi 1'), 'called by its own count');
       assert(await page.getByRole('button', { name: /^Salok 1\./ }).first().isVisible(), 'row for the first salok');
@@ -182,7 +185,7 @@ async function main() {
   }
   {
     const { page, context } = await open(390, 844, '/bani/10?title=Anand%20Sahib');
-    await page.getByText(anand[0].gurmukhi, { exact: true }).first().waitFor({ timeout: 45000 });
+    await page.getByText(onScreen(anand[0].gurmukhi), { exact: true }).first().waitFor({ timeout: 45000 });
     await page.getByRole('button', { name: 'Sections' }).first().click();
     await check('phone: Anand Sahib counts its pauris', async () => {
       await page.getByText('Sections · 40 pauris').waitFor({ timeout: 10000 });
@@ -203,7 +206,7 @@ async function main() {
   // ---- desktop, 1280 px ----
   {
     const { page, context } = await open(1280, 900, '/bani/31?title=Sukhmani%20Sahib');
-    await page.getByText(suk[sm.list[0].first].gurmukhi, { exact: true }).first().waitFor({ timeout: 45000 });
+    await page.getByText(onScreen(suk[sm.list[0].first].gurmukhi), { exact: true }).first().waitFor({ timeout: 45000 });
     await check('desktop: the pane is a fixed column beside the text', async () => {
       await page.getByText('Sections · 24 ashtpadis').waitFor({ timeout: 10000 });
       const box = await page.getByText('Sections · 24 ashtpadis').boundingBox();
@@ -224,7 +227,7 @@ async function main() {
   {
     // switch off: the reader is as it was
     const { page, context } = await open(390, 844, '/bani/10?title=Anand%20Sahib');
-    if (off.includes('feat_path_side_pane')) await check('switch off: no Sections button', async () => { await page.getByText(anand[0].gurmukhi, { exact: true }).first().waitFor({ timeout: 45000 }); assert((await page.getByRole('button', { name: 'Sections' }).count()) === 0, 'button present'); });
+    if (off.includes('feat_path_side_pane')) await check('switch off: no Sections button', async () => { await page.getByText(onScreen(anand[0].gurmukhi), { exact: true }).first().waitFor({ timeout: 45000 }); assert((await page.getByRole('button', { name: 'Sections' }).count()) === 0, 'button present'); });
     await context.close();
   }
   await check('no console errors', async () => { assert(!errors.length, errors.slice(0, 3).join(' | ')); });

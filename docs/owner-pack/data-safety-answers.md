@@ -12,5 +12,5 @@ They stand at the end of [docs/release/DATA-SAFETY.md](../release/DATA-SAFETY.md
 What changes in the form when you say yes: for 1, add the lines `feat_points`, `feat_accounts` and `feat_feedback` of Part B; "Account creation" becomes "Username and password", and Play then asks for a web page where a
 person can ask to have the account deleted. The page [your website]/account does that inside the app; the privacy page must name it.
 
-Approximate location: a change that asks only for the approximate place is being built on another branch. When it is in, take "Precise location" out of both forms **only if** the
-Android build no longer asks for `ACCESS_FINE_LOCATION`; Google counts anything finer than 3 square km as precise.
+Approximate location: since 27 December the app asks only for the approximate place, and Android is told to refuse the precise one. Take "Precise location" out of both forms when the
+new Android file's permission list (Play Console > App bundle explorer) no longer shows `ACCESS_FINE_LOCATION`; Google counts anything finer than 3 square km as precise.
