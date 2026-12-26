@@ -39,8 +39,8 @@ made from OpenStreetMap (gurdwara-sahib.pages.dev) is 24 m away.
 
 `backend/startersync.js` (`MOVED`) runs at every start of the server. A row whose two numbers are still exactly the ones we first
 shipped takes the new point, and its "Map point:" line changes with it. A point the owner changed or emptied is left as it is,
-and so are the owner's words, sources and approval. Tests: `backend/startersync.test.js`, which also checks that every starter
-Gurdwara stands within 12 km of its town in `backend/gurdwaracities.js`.
+and so are the owner's words, sources and approval. Tests: `backend/startersync.test.js`, which also checks that a starter
+Gurdwara whose town is in `backend/gurdwaracities.js` stands within 12 km of it.
 
 ## The towns list
 
