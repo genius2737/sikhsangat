@@ -8,6 +8,7 @@ import { BaniRow, openBani } from '@/gutkas/components';
 import type { Strings } from '@/gutkas/strings';
 import { joinClosingMarks } from '@/reader/closing';
 import { baniTitle, plainRoman } from '@/paath/logic';
+import { ownBani } from '@/words/own';
 
 export const openFolder = (id: string) => router.push({ pathname: '/granths/folder', params: { id } } as unknown as Href);
 
@@ -29,7 +30,7 @@ const count = (tree: Tree, n: TreeNode) => (n.kind === 'folder' ? String(childre
 
 export function TreeTile({ tree, node, lang, detail }: { tree: Tree; node: TreeNode; lang: string; detail?: string }) {
   // A bani goes by the same English name here as in every list, unless the owner renamed it.
-  const label = node.kind === 'bani' && lang === 'en' && !node.renamed && !node.names.en ? baniTitle(node.baniId!, node.translit ?? '') : nameOf(node, lang);
+  const label = (node.kind === 'bani' && !node.renamed && ownBani(lang, node.baniId!)) || (node.kind === 'bani' && lang === 'en' && !node.renamed && !node.names.en ? baniTitle(node.baniId!, node.translit ?? '') : nameOf(node, lang));
   return <ArchTile icon={iconOf(node)} label={label} detail={detail ?? (node.kind === 'bani' && lang !== 'pa' ? node.gurmukhi : count(tree, node))} onPress={() => press(node)} />;
 }
 

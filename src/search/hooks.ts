@@ -29,6 +29,7 @@ import {
   sakhiItems, trackItems, vyakhyaItems, type BaniRow, type Hit, type History, type Index, type Lang, type Opened, type SourceFilter,
 } from './logic';
 import { TEXT_OF } from './scopes';
+import { ownBaniNames } from '@/words/own';
 
 export const BANIS: BaniRow[] = (banisFile as { banis: BaniRow[] }).banis;
 // What the Banis section searches in one bani: every name we know it by.
@@ -39,7 +40,7 @@ const baniNameById = (id: number) => { const b = BANI_BY_ID.get(id); return b ? 
 const baniSpellings = (id: number) => { const b = BANI_BY_ID.get(id); return b ? [b.en, b.token].filter(Boolean) as string[] : []; };
 export const baniText = (b: { id: number; gurmukhi?: string; translit?: string }) => {
   const known = BANI_BY_ID.get(b.id);
-  return TEXT_OF.bani({ gurmukhi: b.gurmukhi, translit: b.translit, en: known?.en, hi: known?.hi, token: known?.token, also: BANI_NAMES[b.id] });
+  return TEXT_OF.bani({ gurmukhi: b.gurmukhi, translit: b.translit, en: known?.en, hi: known?.hi, token: known?.token, also: [...(BANI_NAMES[b.id] ?? []), known?.gurmukhi ?? '', ...ownBaniNames(b.id)] });
 };
 
 // ---------- history store (one copy for the whole app) ----------

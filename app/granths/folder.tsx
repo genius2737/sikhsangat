@@ -16,6 +16,7 @@ import { useEntries, useRegroup, useTree } from '@/structure/tree';
 import { TreeRow } from '@/structure/components';
 import { filterRows } from '@/search/logic';
 import { HomeButton } from '@/page/WayOn';
+import { ownBaniNames } from '@/words/own';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 // The Banis folder and its sub-folders are the Banis section of Search (feat_search_scopes): the old Banis list
@@ -52,7 +53,7 @@ export default function Folder() {
   const node = Object.hasOwn(tree.nodes, id) ? tree.nodes[id] : null;
   // Banis and headings come from BaniDB: wait for them before saying a folder is empty or missing.
   const waiting = !banis.data || !heads.data;
-  const textOf = (n: TreeNode) => `${nameOf(n, lang)} ${n.gurmukhi ?? ''} ${n.translit ?? ''} ${n.hindi ?? ''}`;
+  const textOf = (n: TreeNode) => `${nameOf(n, lang)} ${n.gurmukhi ?? ''} ${n.translit ?? ''} ${n.hindi ?? ''}${n.baniId ? ` ${ownBaniNames(n.baniId).join(' ')}` : ''}`;
   const shown = !q ? all : filterRows(banisBox ? banisUnder(tree, id) : all, q, textOf);
   const title = node ? nameOf(node, lang) : '';
   return (

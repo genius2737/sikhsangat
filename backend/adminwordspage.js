@@ -6,6 +6,16 @@
 // Zero dependencies (window.AdminPageWords, or require in Node; adminwordspage.test.js).
 (function (root) {
   const PA = {
+    // App words (adminappwords.js)
+    'App words': 'ਐਪ ਦੇ ਸ਼ਬਦ', 'Every word the app shows: names of tabs, screens, buttons, Granths and banis. Change one here and the app shows yours, everywhere it stands.': 'ਐਪ ਦਾ ਹਰ ਸ਼ਬਦ: ਟੈਬਾਂ, ਪੰਨਿਆਂ, ਬਟਨਾਂ, ਗ੍ਰੰਥਾਂ ਅਤੇ ਬਾਣੀਆਂ ਦੇ ਨਾਂ। ਇੱਥੇ ਬਦਲੋ ਤਾਂ ਐਪ ਹਰ ਥਾਂ ਤੁਹਾਡਾ ਸ਼ਬਦ ਦਿਖਾਉਂਦੀ ਹੈ।',
+    'Find a word in English, Punjabi or Hindi': 'ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ ਸ਼ਬਦ ਲੱਭੋ', 'Part of the app': 'ਐਪ ਦਾ ਹਿੱਸਾ', 'Only changed': 'ਸਿਰਫ਼ ਬਦਲੇ ਹੋਏ', 'Changed': 'ਬਦਲਿਆ', 'Original:': 'ਮੂਲ:', 'Nothing matches': 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ', 'No word is changed': 'ਕੋਈ ਸ਼ਬਦ ਨਹੀਂ ਬਦਲਿਆ',
+    'Back to the original': 'ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ', 'Back to the original?': 'ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ ਲਿਆਉਣਾ ਹੈ?', 'the original': 'ਮੂਲ ਸ਼ਬਦ', 'Not used by the app any more': 'ਐਪ ਹੁਣ ਇਹ ਨਹੀਂ ਵਰਤਦੀ', 'English: original': 'ਅੰਗਰੇਜ਼ੀ: ਮੂਲ', 'Punjabi: original': 'ਪੰਜਾਬੀ: ਮੂਲ', 'Hindi: original': 'ਹਿੰਦੀ: ਮੂਲ',
+    'English: shown in the app': 'ਅੰਗਰੇਜ਼ੀ: ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'Punjabi: shown in the app': 'ਪੰਜਾਬੀ: ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'Hindi: shown in the app': 'ਹਿੰਦੀ: ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'An empty box goes back to the original.': 'ਡੱਬਾ ਖ਼ਾਲੀ ਛੱਡੋ ਤਾਂ ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ ਆ ਜਾਂਦਾ ਹੈ।',
+    'Keep these as written, the app fills them in:': 'ਇਹ ਇਵੇਂ ਹੀ ਰੱਖੋ, ਐਪ ਇਨ੍ਹਾਂ ਨੂੰ ਆਪ ਭਰਦੀ ਹੈ:', 'Not written: the app shows the English.': 'ਨਹੀਂ ਲਿਖਿਆ: ਐਪ ਅੰਗਰੇਜ਼ੀ ਦਿਖਾਉਂਦੀ ਹੈ।', 'The app writes no words of its own here.': 'ਇੱਥੇ ਐਪ ਦੇ ਆਪਣੇ ਸ਼ਬਦ ਨਹੀਂ ਹਨ।',
+    'Some screens word it another way:': 'ਕੁਝ ਪੰਨੇ ਇਸ ਨੂੰ ਹੋਰ ਤਰ੍ਹਾਂ ਲਿਖਦੇ ਹਨ:', 'Your word replaces these too.': 'ਤੁਹਾਡਾ ਸ਼ਬਦ ਇਨ੍ਹਾਂ ਦੀ ਥਾਂ ਵੀ ਆਵੇਗਾ।', 'The Granths and Gutkas lists show the name given in the Structure editor:': 'ਗ੍ਰੰਥ ਅਤੇ ਗੁਟਕੇ ਦੀਆਂ ਸੂਚੀਆਂ ਤਰਤੀਬ ਵਾਲੇ ਪੰਨੇ ਤੇ ਦਿੱਤਾ ਨਾਂ ਦਿਖਾਉਂਦੀਆਂ ਹਨ:',
+    'Open the Structure editor': 'ਤਰਤੀਬ ਵਾਲਾ ਪੰਨਾ ਖੋਲ੍ਹੋ', 'Good to know': 'ਜਾਣਨ ਵਾਲੀ ਗੱਲ', 'Try one word, or another part of the app.': 'ਇੱਕ ਸ਼ਬਦ ਨਾਲ ਲੱਭੋ, ਜਾਂ ਐਪ ਦਾ ਹੋਰ ਹਿੱਸਾ ਚੁਣੋ।',
+    'Saved. The app shows it within five minutes.': 'ਸਾਂਭਿਆ ਗਿਆ। ਐਪ ਪੰਜ ਮਿੰਟਾਂ ਵਿੱਚ ਦਿਖਾਏਗੀ।', 'The original is back. The app shows it within five minutes.': 'ਮੂਲ ਸ਼ਬਦ ਵਾਪਸ ਆ ਗਿਆ। ਐਪ ਪੰਜ ਮਿੰਟਾਂ ਵਿੱਚ ਦਿਖਾਏਗੀ।', 'Nothing was different.': 'ਕੁਝ ਵੱਖਰਾ ਨਹੀਂ ਸੀ।',
+    'Somebody else changed this word after you opened it. Nothing was saved.': 'ਤੁਹਾਡੇ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਇਹ ਸ਼ਬਦ ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਨਹੀਂ ਸਾਂਭਿਆ ਗਿਆ।', 'It is now:': 'ਹੁਣ ਇਹ ਹੈ:', 'Press Save again to put yours in its place.': 'ਆਪਣਾ ਸ਼ਬਦ ਰੱਖਣ ਲਈ ਮੁੜ ਸਾਂਭੋ ਦਬਾਓ।',
     // Menu
     Overview: 'ਇੱਕ ਨਜ਼ਰ', Changes: 'ਤਬਦੀਲੀਆਂ', Content: 'ਸਮੱਗਰੀ', App: 'ਐਪ', 'Admin dashboard': 'ਪ੍ਰਬੰਧ ਡੈਸ਼ਬੋਰਡ', 'Library (SikhLive)': 'ਲਾਇਬ੍ਰੇਰੀ (SikhLive)', 'Kirtan Pothi tracks': 'ਕੀਰਤਨ ਪੋਥੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ',
     'Kirtan library': 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', 'Amritvela (local files)': 'ਅੰਮ੍ਰਿਤਵੇਲਾ (ਆਪਣੀਆਂ ਫ਼ਾਈਲਾਂ)', 'My private library': 'ਮੇਰੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ', 'Amritvela (YouTube)': 'ਅੰਮ੍ਰਿਤਵੇਲਾ (YouTube)', 'App screens (Preview)': 'ਐਪ ਦੇ ਪੰਨੇ (ਝਲਕ)',
@@ -68,7 +78,7 @@
   };
   // Lines with a number or a name in them. {x} is said in Punjabi when it is one of the words above, else as it stands.
   const RULES = [
-    [/^([\d,]+) items?$/, '{1} ਚੀਜ਼ਾਂ'], [/^([\d,]+) inside$/, 'ਅੰਦਰ {1}'], [/^([\d,]+) selected$/, '{1} ਚੁਣੀਆਂ'], [/^([\d,]+) min ago$/, '{1} ਮਿੰਟ ਪਹਿਲਾਂ'], [/^([\d,]+) to ([\d,]+) of ([\d,]+)$/, '{3} ਵਿੱਚੋਂ {1} ਤੋਂ {2}'],
+    [/^([\d,]+) items?$/, '{1} ਚੀਜ਼ਾਂ'], [/^([\d,]+) inside$/, 'ਅੰਦਰ {1}'], [/^([\d,]+) changed$/, '{1} ਬਦਲੇ ਹੋਏ'], [/^([\d,]+) selected$/, '{1} ਚੁਣੀਆਂ'], [/^([\d,]+) min ago$/, '{1} ਮਿੰਟ ਪਹਿਲਾਂ'], [/^([\d,]+) to ([\d,]+) of ([\d,]+)$/, '{3} ਵਿੱਚੋਂ {1} ਤੋਂ {2}'],
     [/^([\d,]+) new messages?$/, '{1} ਨਵੇਂ ਸੁਨੇਹੇ'], [/^([\d,]+) posts? to approve$/, '{1} ਪੋਸਟਾਂ ਮਨਜ਼ੂਰੀ ਲਈ'], [/^([\d,]+) posts? reported$/, '{1} ਪੋਸਟਾਂ ਦੀ ਸ਼ਿਕਾਇਤ'], [/^([\d,]+) waiting for you$/, '{1} ਤੁਹਾਡੀ ਉਡੀਕ ਵਿੱਚ'], [/^Show ([\d,]+) more \(([\d,]+) not shown\)$/, '{1} ਹੋਰ ਦਿਖਾਓ ({2} ਬਾਕੀ)'],
     [/^(.+) is on in the app$/, 'ਐਪ ਵਿੱਚ ਚਾਲੂ: {1}'], [/^(.+) is off in the app$/, 'ਐਪ ਵਿੱਚ ਬੰਦ: {1}'], [/^Add · (.+)$/, 'ਜੋੜੋ · {1}'], [/^Edit · (.+)$/, 'ਬਦਲੋ · {1}'], [/^History: (.+)$/, 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ: {1}'],
     [/^Filter by (\w+)$/, 'ਇਸ ਅਨੁਸਾਰ ਛਾਂਟੋ: {1}'], [/^Filter (.+)$/, 'ਛਾਂਟੋ: {1}'], [/^Search (.+)$/, 'ਲੱਭੋ: {1}'], [/^Select (.+)$/, 'ਚੁਣੋ: {1}'], [/^Open folder (.+)$/, 'ਫੋਲਡਰ ਖੋਲ੍ਹੋ: {1}'], [/^Close folder (.+)$/, 'ਫੋਲਡਰ ਬੰਦ ਕਰੋ: {1}'],

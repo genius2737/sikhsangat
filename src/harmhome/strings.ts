@@ -5,6 +5,7 @@
 // plain teaching only: no Gurbani is written here. The words of the course steps, lessons and glossary are in
 // src/harmonium/lessonStrings.ts, those of the playing screens in src/harmonium/screenStrings.ts.
 import type { Lang } from '@/onboarding/logic';
+import { fillHoles, sayWord } from '../words/own.ts';
 
 export const NEEDS_REVIEW = true;
 
@@ -174,6 +175,5 @@ export const HARM_TEXT = D;
 
 /** The home's words for `en` in `lang`: English when the language is English, the switches are off, or no draft is written. */
 export function harmText(lang: Lang, en: string, values?: Record<string, string | number>, enabled = true): string {
-  const s = enabled && lang !== 'en' ? D[en]?.[lang] ?? en : en;
-  return values ? s.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : s;
+  return fillHoles(sayWord(enabled ? lang : 'en', en, (l, s) => D[s]?.[l as 'pa' | 'hi'] ?? s), values);
 }

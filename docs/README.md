@@ -93,6 +93,7 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 - [PREVIEW-AUTO.md](PREVIEW-AUTO.md) - The self-updating combined preview (update-preview.ps1).
 - [ADMIN-PREVIEW.md](ADMIN-PREVIEW.md) - Preview and Feature check in the dashboard.
 - [ADMIN-SEARCH.md](ADMIN-SEARCH.md) - Search in the dashboard.
+- [APP-WORDS.md](APP-WORDS.md) - Change any word of the app in the dashboard.
 - [CHANGELOG.md](CHANGELOG.md) - Changelog.
 - [WORKFLOW.md](WORKFLOW.md) - The PowerShell workflow.
 - [README.md](README.md) - This index.

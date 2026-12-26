@@ -25,6 +25,7 @@ import { FeatureGate } from '@/page/WayOn';
 import { GuruHero, NeighbourCards, TeachingsCard, TimelineCard } from '@/gurus/GuruCards';
 import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
 import { baniIn } from '@/nitnem/baniIn';
+import { ownBani } from '@/words/own';
 
 const BANI_ROWS = (banisFile as { banis: BaniRow[] }).banis;
 const BANIS_NOTE = 'Banis whose heading names this Guru, or that the text above names. Not every shabad of the Guru is listed here.';
@@ -156,7 +157,7 @@ function Guru() {
           {banis.map((b) => (
             <EntryRow key={b.id} label={ct('Read {title}', { title: baniIn(lang, b.id, b.title) })} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}>
               {lang === 'pa' ? null : <Text style={[typo('heading', baniIn(lang, b.id, b.title)), { color: t.ink }]}>{baniIn(lang, b.id, b.title)}</Text>}
-              <GText size={17} muted={lang !== 'pa'}>{b.gurmukhi}</GText>
+              <GText size={17} muted={lang !== 'pa'}>{ownBani('pa', b.id) ?? b.gurmukhi}</GText>
             </EntryRow>
           ))}
         </View>

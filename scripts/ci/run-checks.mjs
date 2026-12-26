@@ -22,7 +22,7 @@ const limitMs = (name) => Number(process.env.CI_SUITE_MINUTES || (name === 'smok
 const known = JSON.parse(readFileSync(join(ROOT, 'scripts', 'ci', 'known-failing.json'), 'utf8')).knownFailing;
 
 // smoke goes first: it installs Playwright and Chromium into SMOKE_DIR (outside the repo) for the others.
-const WEB = ['smoke-web', 'journeys-web', 'flaky-web', 'points-web', 'links-web', 'review-news-web', 'onboarding-web', 'social-login-web', 'louder-web', 'player-web'];
+const WEB = ['smoke-web', 'journeys-web', 'flaky-web', 'points-web', 'links-web', 'review-news-web', 'onboarding-web', 'social-login-web', 'louder-web', 'player-web', 'app-words-web'];
 
 function suites(mode) {
   if (mode === 'web') {

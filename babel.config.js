@@ -1,4 +1,4 @@
 module.exports = function (api) {
   api.cache(true);
-  return { presets: ['babel-preset-expo'], plugins: ['./babel/appText.js'] };
+  return { presets: ['babel-preset-expo'], plugins: ['./babel/appText.js', './babel/appWords.js'] };
 };

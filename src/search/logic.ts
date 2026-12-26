@@ -135,6 +135,7 @@ export { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, h
 export type { Key } from '../../backend/searchkey.js';
 // English bani names and the plain form of BaniDB's transliteration: no title shows "aradhaas" or "baa(n)Te".
 import { BANI_NAMES as EN_BANI_NAMES, plainRoman, plainTitle } from '../paath/logic.ts';
+import { firstWords, ownBani, ownBaniNames } from '../words/own.ts';
 
 // ---------- items ----------
 
@@ -245,7 +246,7 @@ export function destinationItems(on: (flag: string) => boolean, hasServer: boole
     const w = sources ? d.withSources : undefined;
     const target: Target = w ? { pathname: w.href, ...(w.params ? { params: w.params } : {}) }
       : d.source ? { source: d.source } : { pathname: d.href, ...(d.params ? { params: d.params } : {}) };
-    return { id: 'go:' + d.id, kind: 'go' as const, title: label.en, label, target, names: [label.en, label.pa, label.hi, ...(label === d.label ? [] : [d.label.en, d.label.pa, d.label.hi]), ...d.words] };
+    return { id: 'go:' + d.id, kind: 'go' as const, title: label.en, label, target, names: [...new Set([label.en, label.pa, label.hi, ...firstWords(label), ...(label === d.label ? [] : [d.label.en, d.label.pa, d.label.hi]), ...d.words])] };
   });
 }
 
@@ -264,7 +265,7 @@ export const BANI_NAMES: Record<number, string[]> = {
 };
 // The English name a bani is shown by: the name people type, else the bani lists' own English name (every bani BaniDB
 // lists has one, src/paath/baniNames.ts), else BaniDB's spelling as plain words. Never BaniDB's typing spelling.
-export const baniTitleOf = (b: { id: number; en?: string; token?: string }) => BANI_NAMES[b.id]?.[0] ?? EN_BANI_NAMES[b.id] ?? plainTitle(b.en || b.token || '');
+export const baniTitleOf = (b: { id: number; en?: string; token?: string }) => ownBani('en', b.id) ?? BANI_NAMES[b.id]?.[0] ?? EN_BANI_NAMES[b.id] ?? plainTitle(b.en || b.token || '');
 
 export function baniItems(rows: BaniRow[]): Item[] {
   return rows.filter((b) => Number.isInteger(b.id) && b.gurmukhi).map((b) => {
@@ -274,11 +275,11 @@ export function baniItems(rows: BaniRow[]): Item[] {
       id: 'bani:' + b.id,
       kind: 'bani' as const,
       title,
-      gurmukhi: b.gurmukhi,
-      hindi: b.hi || undefined,
+      gurmukhi: ownBani('pa', b.id) ?? b.gurmukhi,
+      hindi: ownBani('hi', b.id) ?? (b.hi || undefined),
       source: isSource(b.source) ? b.source : 'mixed',
       target: { pathname: '/bani/[id]', params: { id: String(b.id), title } },
-      names: [...known, ...(known.length || !EN_BANI_NAMES[b.id] ? [] : [EN_BANI_NAMES[b.id]]), b.gurmukhi, b.en, b.hi, b.token].filter(Boolean),
+      names: [...known, ...(known.length || !EN_BANI_NAMES[b.id] ? [] : [EN_BANI_NAMES[b.id]]), b.gurmukhi, b.en, b.hi, b.token, ...ownBaniNames(b.id)].filter(Boolean),
     };
   });
 }

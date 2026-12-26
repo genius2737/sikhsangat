@@ -7,6 +7,7 @@ import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
+import { ownWord } from '@/words/own';
 import { NAME_GURMUKHI, NO_SAVED, SUBTITLE, TABS, TEXT as EN, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId, emptyKind } from '@/kirat/logic';
 import { loadOwnNames } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
@@ -118,7 +119,7 @@ export default function Kirat() {
     <Screen>
       {title}
       <View style={{ marginBottom: 4 }}>
-        <GText size={34} bold>{NAME_GURMUKHI}</GText>
+        <GText size={34} bold>{ownWord('pa', 'Kirat') ?? NAME_GURMUKHI}</GText>
         <Text accessibilityRole="header" style={[typo('label', say(SUBTITLE)), { color: t.sub }]}>{say(SUBTITLE)}</Text>
       </View>
       <P muted>{TEXT.intro}</P>

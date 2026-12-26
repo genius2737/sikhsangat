@@ -11,6 +11,7 @@ import type { FavWords, NitnemWords } from '@/favourites/useFavWords';
 import type { Lesson, Part } from '../chrome/said.ts';
 import type * as All from './all.ts';
 import { lazy } from '../offline/lazy.ts';
+import { eachWord, fillHoles, hasOwnWords, ownWord, saidOwn, sayWord } from './own.ts';
 
 type Values = Record<string, string | number>;
 
@@ -54,22 +55,27 @@ const all = (lang: Lang, enabled = true): typeof All | undefined => {
   if (!words && !nudged) { nudged = true; file.get().catch(() => {}); }
   return words;
 };
-const fill = (en: string, values?: Values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
+// One word of a table: the owner's (./own.ts) first, then the table's, then the English. The holes are filled last, so an
+// edited word keeps its values.
+type InTable = (words: typeof All, lang: Lang, en: string) => string;
+const word = (lang: Lang, en: string, values: Values | undefined, enabled: boolean, table: InTable): string =>
+  fillHoles(sayWord(enabled ? lang : 'en', en, (l, s) => { const words = all(l as Lang); return words ? table(words, l as Lang, s) : s; }), values);
 
-export const chromeText = (lang: Lang, en: string, values?: Values, enabled = true): string => all(lang, enabled)?.chromeText(lang, en, values) ?? fill(en, values);
-export const headerTitle = (lang: Lang, en: string, chromeOn: boolean, headerOn: boolean): string => all(lang)?.headerTitle(lang, en, chromeOn, headerOn) ?? en;
-export const saidIn = (lang: Lang, text: string, part?: Part): string => all(lang)?.saidIn(lang, text, part) ?? text;
-export const meaningIn = (lang: Lang, en: string): string => all(lang)?.meaningIn(lang, en) ?? en;
+export const chromeText = (lang: Lang, en: string, values?: Values, enabled = true): string => word(lang, en, values, enabled, (w, l, s) => w.chromeText(l, s));
+export const headerTitle = (lang: Lang, en: string, chromeOn: boolean, headerOn: boolean): string => word(lang, en, undefined, chromeOn && headerOn, (w, l, s) => w.headerTitle(l, s, chromeOn, headerOn));
+export const saidIn = (lang: Lang, text: string, part?: Part): string => (lang === 'en' ? saidOwn(text) : all(lang)?.saidIn(lang, text, part) ?? text);
+export const meaningIn = (lang: Lang, en: string): string => word(lang, en, undefined, true, (w, l, s) => w.meaningIn(l, s));
 export const askedIn = (lang: Lang, name: string): string => all(lang)?.askedIn(lang, name) ?? name;
 export const surIn = (lang: Lang, names: string): string => all(lang)?.surIn(lang, names) ?? names;
-export const wordsIn = <T>(lang: Lang, words: T): T => all(lang)?.wordsIn(lang, words) ?? words;
+/** A screen's own table: English is walked through only when the owner changed a word. */
+export const wordsIn = <T>(lang: Lang, words: T): T => (lang === 'en' ? (hasOwnWords() ? eachWord(words, saidOwn) : words) : all(lang)?.wordsIn(lang, words) ?? words);
 export const noteWord = (lang: Lang, name: string): string => all(lang)?.noteWord(lang, name) ?? name;
-export const sayTutor = (lang: Lang, en: string, enabled = true): string => all(lang, enabled)?.sayTutor(lang, en) ?? en;
-export const alarmText = (lang: Lang, en: string, values?: Values, enabled = true): string => all(lang, enabled)?.alarmText(lang, en, values) ?? fill(en, values);
-export const routineText = (lang: Lang, en: string, values?: Values, enabled = true): string => all(lang, enabled)?.routineText(lang, en, values) ?? fill(en, values);
-export const guidedText = (lang: Lang, en: string, values?: Values, enabled = true): string => all(lang, enabled)?.guidedText(lang, en, values) ?? fill(en, values);
+export const sayTutor = (lang: Lang, en: string, enabled = true): string => lang === 'en' || !enabled ? saidOwn(en) : all(lang)?.sayTutor(lang, en) ?? en;
+export const alarmText = (lang: Lang, en: string, values?: Values, enabled = true): string => word(lang, en, values, enabled, (w, l, s) => w.alarmText(l, s));
+export const routineText = (lang: Lang, en: string, values?: Values, enabled = true): string => word(lang, en, values, enabled, (w, l, s) => w.routineText(l, s));
+export const guidedText = (lang: Lang, en: string, values?: Values, enabled = true): string => word(lang, en, values, enabled, (w, l, s) => w.guidedText(l, s));
 /** A word whose Punjabi or Hindi differs from the same English word elsewhere (LISTEN_IN_CONTEXT in src/listen/words.ts). */
-export const listenInContext = (lang: Lang, en: string): string => (lang === 'en' ? undefined : all(lang)?.LISTEN_IN_CONTEXT[en]?.[lang]) ?? en;
+export const listenInContext = (lang: Lang, en: string): string => ownWord(lang, en) ?? (lang === 'en' ? undefined : all(lang)?.LISTEN_IN_CONTEXT[en]?.[lang]) ?? en;
 /** The words of Saved and of My Nitnem recordings; undefined: the English ones. */
 export const favWords = (lang: Lang): FavWords | undefined => (lang === 'pa' ? all(lang)?.FAV_PA : all(lang)?.FAV_HI);
 export const nitnemWords = (lang: Lang): NitnemWords | undefined => (lang === 'pa' ? all(lang)?.NITNEM_PA : all(lang)?.NITNEM_HI);

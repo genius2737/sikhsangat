@@ -3,7 +3,7 @@
 // EVERY Punjabi and Hindi line below is a NEW DRAFT that has NOT been read by a native speaker; they are listed in
 // docs/NATIVE-READER-LIST.md ("Family tree, accounts, settings, onboarding and feedback: drafts to check").
 // No Gurbani here. What is sent to the server (category id, screen id, version, language) never changes with the language.
-import { CATEGORIES, SCREENS, TEXT, type Draft } from './logic.ts';
+import { CATEGORY_LABELS, SCREENS, TEXT, type Draft } from './logic.ts';
 import { LINK } from './linkText.ts';
 
 type Lang = 'en' | 'pa' | 'hi';
@@ -22,7 +22,7 @@ const EN: FeedbackWords = {
   ...TEXT,
   done: 'Done',
   errChoose: 'Choose what your feedback is about.', errEmpty: 'Write a few words first.', errAtMost: (n) => `At most ${n} characters, please.`,
-  categories: Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])),
+  categories: CATEGORY_LABELS,
   screens: SCREENS,
 };
 
@@ -86,7 +86,8 @@ const HI: FeedbackWords = {
   },
 };
 
-export const feedbackWords = (lang: Lang): FeedbackWords => (lang === 'pa' ? PA : lang === 'hi' ? HI : EN);
+const FEEDBACK: Record<Lang, FeedbackWords> = { en: EN, pa: PA, hi: HI };
+export const feedbackWords = (lang: Lang): FeedbackWords => FEEDBACK[lang] ?? EN;
 export const FEEDBACK_PA = PA;
 export const FEEDBACK_HI = HI;
 

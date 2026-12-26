@@ -25,6 +25,7 @@ import { HomeButton } from '@/page/WayOn';
 import { AngListen } from '@/officiallinks/AngListen';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { useChrome } from '@/chrome/useChrome';
+import { ownBani } from '@/words/own';
 
 type Info = { title: string; head?: string; sub: string;source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
 const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
@@ -87,7 +88,7 @@ export default function Read() {
       out = baniText(b.items, len);
       // The header carries our clean name, the line under the Gurmukhi heading only the source: the name once each.
       const clean = baniTitle(target.n, b.translit);
-      next = { ...EMPTY, title: b.name || ct('Bani {n}', { n: target.n }), head: clean, sub: b.source ? srcName(b.source) : clean, source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
+      next = { ...EMPTY, title: ownBani('pa', target.n) || b.name || ct('Bani {n}', { n: target.n }), head: clean, sub: b.source ? srcName(b.source) : clean, source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
       setLast('banis', b.name || String(target.n));
     } else {
       const u = await getKeertanShabad(target.n);

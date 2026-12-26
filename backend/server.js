@@ -93,6 +93,7 @@ const ragiNames = require('./raginames');
 const { filterRows } = require('./searchkey.js');
 const adminsearch = require('./adminsearch');
 const structure = require('./structure');
+const appWordsMod = require('./appwords');
 const structureStore = require('./structurestore');
 const structureAdmin = require('./structureadmin');
 const structureMore = require('./structuremore');
@@ -1248,6 +1249,7 @@ function exportAll() {
   const out = { format: 'sangat-saathi-content', exportedAt: new Date().toISOString(), version: version(), config: loadConfig(), collections: {} };
   for (const c of Object.keys(SCHEMA)) out.collections[c] = load(c);
   out.libraryCredits = libraryCredits();
+  out.appWords = appWords.read().words;
   return out;
 }
 // Validates everything before writing anything, so a bad file changes nothing.
@@ -1270,7 +1272,10 @@ function importAll(input) {
   const config = input.config == null ? null : cleanConfig(input.config);
   // Library artist and author edits: replaced only when the file has them, checked like everything else.
   const credits = input.libraryCredits == null ? null : artists.cleanCredits(input.libraryCredits, { strict: true });
+  // The owner's own words: the same, only when the file has them.
+  const words = input.appWords == null ? null : appWordsMod.clean({ words: input.appWords });
   for (const [c, rows] of Object.entries(staged)) save(c, rows);
+  if (words) appWords.save(words);
   if (config) saveConfig(config);
   if (credits) saveLibraryCredits(credits);
   return { ok: true, counts: Object.fromEntries(Object.entries(staged).map(([c, r]) => [c, r.length])), config: !!config, libraryCredits: credits ? Object.keys(credits.tracks).length : null };
@@ -1290,7 +1295,7 @@ function sendFont(req, res, name) {
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
-const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'adminwords.js', 'adminwordspage.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
+const ADMIN_FILES = ['admin.html', 'adminart.js', 'mediaresolve.js', 'adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'adminwords.js', 'adminwordspage.js', 'adminappwords.js', 'keyboard.js', 'adminkeyboard.js', 'audiocleanpage.js'];
 // Put together once and again only when one of its files changes; cut at each <script>, where the nonce goes.
 let adminPage = { state: '', pieces: [] };
 function adminPieces() {
@@ -1315,6 +1320,8 @@ function buildAdmin() {
     .replace('/* adminhealth.js */', () => fs.readFileSync(path.join(__dirname, 'adminhealth.js'), 'utf8'))
     .replace('/* adminwords.js */', () => fs.readFileSync(path.join(__dirname, 'adminwords.js'), 'utf8'))
     .replace('/* adminwordspage.js */', () => fs.readFileSync(path.join(__dirname, 'adminwordspage.js'), 'utf8'))
+    // App words (backend/appwords.js): the page where any word of the app is changed.
+    .replace('/* adminappwords.js */', () => fs.readFileSync(path.join(__dirname, 'adminappwords.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
     .replace('/* adminkeyboard.js */', () => fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8'))
@@ -1727,6 +1734,15 @@ const tree = structureStore.create(DATA_DIR, {
   apply: (b, o, op) => (moreOn() ? structureMore.apply(b, o, op) : structure.apply(b, o, op)),
   onChange: bumpVersion,
 });
+// App words (backend/appwords.js): the owner's own wording of any word of the app; the app gets the changed ones with the content.
+const appWords = appWordsMod.create(DATA_DIR, { onChange: bumpVersion, note: (before, after) => changes.note('words', before, after) });
+// What the App structure editor calls an entry, by the word of the app it stands for: it is shown in its own lists there.
+function treeNames() {
+  if (!regroupOn()) return {};
+  const names = part('structure', () => tree.data(), { names: {} }).names || {}, out = {};
+  for (const [id, own] of Object.entries(names)) { const n = baseTree.nodes[id]; if (n) out[id.startsWith('bani:') ? id : n.names.en] = own; }
+  return out;
+}
 let recCache = { key: '' };
 function treeRecordings() {
   const index = library();
@@ -1797,7 +1813,7 @@ function undoDoc(doc) {
   const own = { points: pointsApi, kirat: kiratApi, professionals: professionalsApi, news: newsApi, feedback: feedbackApi, onboarding: onboardingApi }[doc.split(':')[0]];
   if (own) return own.undoDoc(doc);
   if (doc.startsWith('list:') && isCollection(doc.slice(5))) { const c = doc.slice(5); return { read: () => load(c), save: (v) => save(c, v) }; }
-  return { config: { read: loadConfig, save: saveConfig }, hidden: { read: hiddenRows, save: saveHiddenRows }, titles: { read: titleMap, save: saveTitleMap }, credits: { read: libraryCredits, save: saveLibraryCredits }, owned: { read: ownedAudio, save: saveOwnedAudio },
+  return { config: { read: loadConfig, save: saveConfig }, hidden: { read: hiddenRows, save: saveHiddenRows }, titles: { read: titleMap, save: saveTitleMap }, words: { read: appWords.read, save: appWords.save }, credits: { read: libraryCredits, save: saveLibraryCredits }, owned: { read: ownedAudio, save: saveOwnedAudio },
     library: { read: librarySettings, save: (v) => { changes.note('library', librarySettings(), v); writeAtomic(libSettingsFile, JSON.stringify(v, null, 2)); } } }[doc] || null;
 }
 // GET /api/admin/changes?q=&who=&area=&item=&offset=&limit=     POST /api/admin/changes/undo { id }
@@ -2068,6 +2084,20 @@ async function adminRoute(req, res, parts, url, by) {
         } else if (req.method !== 'GET' || parts[4]) return send(res, 404, { error: 'not found' });
         return send(res, 200, library().credits());
       }
+      // App words (backend/appwords.js).
+      //   GET /api/admin/words?q=&area=&changed=1&offset=&limit=   one page of the words, with the app's own and the owner's
+      //   PUT /api/admin/words                                     { key, was, en?, pa?, hi? }  ('' = back to the original)
+      if (parts[2] === 'words' && !parts[3]) {
+        const p = (k, max) => (url.searchParams.get(k) || '').slice(0, max), n = (k, d, max) => { const v = Number(url.searchParams.get(k)); return url.searchParams.get(k) && Number.isInteger(v) && v >= 0 ? Math.min(v, max) : d; };
+        try {
+          if (req.method === 'GET') return send(res, 200, appWords.page({ q: p('q', 200), area: p('area', 80), only: p('changed', 1) === '1', offset: n('offset', 0, 1e6), limit: n('limit', 50, 200) || 50, tree: treeNames() }), { 'Cache-Control': 'no-store' });
+          if (req.method !== 'PUT') return send(res, 404, { error: 'not found' });
+          const r = appWords.change(await body(req, 50_000));
+          const names = r.what.map((l) => ({ en: 'English', pa: 'Punjabi', hi: 'Hindi' })[l]).join(', ');
+          changes.say(`App words: "${r.name.slice(0, 60)}" ${r.what.some((l) => r.item.own[l]) ? `changed${r.item.own.en && r.what.includes('en') ? ` to "${r.item.own.en.slice(0, 60)}"` : ''}` : 'back to the original'} (${names || 'nothing was different'})`);
+          return send(res, 200, { ...r, item: { ...r.item, ...(treeNames()[r.item.key] ? { tree: treeNames()[r.item.key] } : {}) } }, { 'Cache-Control': 'no-store' });
+        } catch (e) { if (!e.status) throw e; return send(res, e.status, { error: e.message, ...(e.field ? { field: e.field } : {}), ...(e.item ? { now: e.item } : {}) }); }
+      }
       // Titles (backend/titles.js).
       //   GET /api/admin/titles?kind=&q=&suggest=   the owner's titles; suggest= gives a flagged machine suggestion for a Roman title
       //   PUT /api/admin/titles                    { kind, id, en?, pa?, hi? }  (null or '' = back to automatic)
@@ -2222,6 +2252,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
       if (config.feat_preview_stamp === 'on' && process.env.PREVIEW_BUILD_INFO) out.config.preview_build = process.env.PREVIEW_BUILD_INFO;
       if (config.feat_granths_regroup === 'on') { const t = part('structure', () => tree.data(), null); if (t) out.structure = t; }
+      const own = part('words', () => appWords.publicWords(), undefined); if (own) out.words = own;
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = part(c, () => publicRows(c), []);
       return out;
       }, { key: 'content', cache: 'no-cache' });

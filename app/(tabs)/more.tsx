@@ -9,6 +9,7 @@ import { w as proWord, type Lang as ProLang } from '@/professionals/logic';
 import { useRegroup } from '@/structure/regroup';
 import { SING_TITLE } from '@/kirtanlibrary/singTitle';
 import { NAME_GURMUKHI, SUBTITLE } from '@/kirat/name';
+import { ownWord } from '@/words/own';
 import { useNewsReady } from '@/news/feed';
 import { shownSections, type MoreRoute } from '@/more/sections';
 
@@ -53,7 +54,7 @@ export default function More() {
     '/news': on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} detail={ct('Headlines from Punjabi and Sikh papers')} href="/news" /> : null,
     '/names': on('names') ? <ArchTile icon="happy" label={ct('Baby names')} detail={ct('Names and meanings')} href="/names" /> : null,
     // Kirat (feat_kirat): jobs, businesses and services posted by the sangat; needs the server for the posts.
-    '/kirat': on('kirat') && API_URL ? <ArchTile icon="business" label={ct('Kirat')} gurmukhi={NAME_GURMUKHI} detail={ct(SUBTITLE)} href="/kirat" /> : null,
+    '/kirat': on('kirat') && API_URL ? <ArchTile icon="business" label={ct('Kirat')} gurmukhi={ownWord('pa', 'Kirat') ?? NAME_GURMUKHI} detail={ct(SUBTITLE)} href="/kirat" /> : null,
     // Punjabi and Sikh Professionals (feat_professionals): a directory, needs the server; its own words in three languages.
     '/professionals': on('professionals') && API_URL ? <ArchTile icon="person-add" label={proWord('title', proLang)} detail={proWord('detail', proLang)} href="/professionals" /> : null,
     '/familytree': on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} detail={ct('Kept on this phone only')} href="/familytree" /> : null,

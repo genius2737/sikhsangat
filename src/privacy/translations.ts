@@ -8,6 +8,7 @@
 // days, and who gets what. Names of services and web addresses stay as they are written in English. {holes} are the owner's
 // details (OWNER_DETAILS in ./policy.ts): a line whose detail is still missing is never shown, in any language.
 import type { Lang } from '../onboarding/logic.ts';
+import { sayWord } from '../words/own.ts';
 
 type Words = Record<string, { pa: string; hi: string }>;
 
@@ -323,7 +324,7 @@ export const POLICY_TEXT: Words = {
 /** The sentence `en` of the policy in `lang`, with its {holes} filled. A sentence with no Punjabi or Hindi stays English
  *  (policy.test.mjs lets none through). */
 export function policyLine(lang: Lang, en: string, values?: Record<string, string>): string {
-  const line = lang === 'en' ? en : Object.hasOwn(POLICY_TEXT, en) ? POLICY_TEXT[en][lang] : en;
+  const line = sayWord(lang, en, (l, s) => (Object.hasOwn(POLICY_TEXT, s) ? POLICY_TEXT[s][l as 'pa' | 'hi'] : s));
   return values ? line.replace(/\{(\w+)\}/g, (hole, k) => values[k] ?? hole) : line;
 }
 
