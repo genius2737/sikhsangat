@@ -15,6 +15,7 @@ import { useAppLang } from '@/onboarding/store';
 import { useApp } from '@/store';
 import { column, ListGroup, ListItem, Screen, typo, usePolish, useTheme } from '@/ui';
 import { EmptyOffline } from '@/art/objects';
+import { loadMessage } from '@/offline/logic';
 import { ArchCrown } from '@/art/ornament';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { HukamAlert } from '@/alerts/HukamAlert';
@@ -62,7 +63,7 @@ function Hukamnama() {
   // ---------- the day ----------
   const [now, setNow] = useState<Opened | null>(null);
   const [reminded, setReminded] = useState<boolean | null>(null); // false: asked, and reminders cannot be shown here
-  const [problem, setProblem] = useState<'' | 'notyet' | 'error'>('');
+  const [problem, setProblem] = useState<'' | 'notyet' | 'slow' | 'error'>('');
   // The copy on the phone opens at once; when another day's then comes from the network, the page opens again on it.
   const [again, setAgain] = useState(0);
   const fresh = useRef<Opened | null>(null); // that answer itself, so the page opened again shows it without asking a second time
@@ -84,7 +85,7 @@ function Hukamnama() {
     try {
       first ??= want ? await openDate(want, serverOn, wasSaved.current, later) : await openToday(serverOn, later);
     } catch (e) {
-      if (live()) { setNow(null); setProblem(e instanceof NotYet ? 'notyet' : 'error'); }
+      if (live()) { setNow(null); setProblem(e instanceof NotYet ? 'notyet' : (e as { code?: string } | null)?.code === 'slow' ? 'slow' : 'error'); }
       throw e;
     }
     if (live()) { setNow(first); setProblem(''); }
@@ -158,6 +159,7 @@ function Hukamnama() {
             onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then(setReminded).catch(() => setReminded(false)); }}
           />
         ) : missing ? <StateNote kind="error" body={tr('gapDay', lang, { from: dayLabel(want, locale, { year: true }) })} />
+          : problem === 'slow' ? <StateNote kind="error" art={EmptyOffline} body={ct(loadMessage({ code: 'slow' }, false))} action={ct('Retry')} onAction={retry} /> // no answer in time, said apart from no connection, as the reader does
           : <StateNote kind="error" art={EmptyOffline} body={tr(problem === 'notyet' ? 'notYet' : 'loadFailed', lang)} action={tr('retry', lang)} onAction={retry} />}
         {alert}
         {earlier}
