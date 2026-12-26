@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams, Stack } from 'expo-router';
-import { Button, GText, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, typo, useTheme } from '@/ui';
+import { Button, GText, IconName, MIN_TOUCH, P, Screen, fonts, latinText, radius, readingTime, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
 import { EntryRow } from '@/page/parts';
@@ -25,6 +25,8 @@ import { FeatureGate } from '@/page/WayOn';
 import { GuruHero, NeighbourCards, TeachingsCard, TimelineCard } from '@/gurus/GuruCards';
 import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
 import { baniIn } from '@/nitnem/baniIn';
+import { WordLangChooser } from '@/reading/LanguageChooser';
+import { InLangs } from '@/reading/Written';
 
 const BANI_ROWS = (banisFile as { banis: BaniRow[] }).banis;
 const BANIS_NOTE = 'Banis whose heading names this Guru, or that the text above names. Not every shabad of the Guru is listed here.';
@@ -123,29 +125,30 @@ function Guru() {
       <Text style={[typo('body', order), { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
       <GuruPortrait name={g.name} id={g.id} />
       <TimelineStrip gurus={gurus} active={g.id} />
-      {g.essence ? <Text style={[typo('heading', g.essence), { fontFamily: fonts.serifItalic, color: t.sub, marginTop: 20 }]}>{g.essence}</Text> : null}
+      <View style={{ marginTop: 20 }}><InLangs quiet gap={6} texts={g.texts.essence}>{(x) => <Text style={[typo('heading', x), latinText(x) && { fontFamily: fonts.serifItalic }, { color: t.sub }]}>{x}</Text>}</InLangs></View>
       <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line }}>
         <Fact icon="calendar-outline" label={ct('Born')} value={bornText(g.born, ct, lang)} />
         <Fact icon="location-outline" label={ct('Place of birth')} value={g.place} />
         <Fact icon="time-outline" label={index === 0 ? ct('Guru (founder)') : ct('Guruship')} value={gurushipLabel(g, ct)} />
       </View>
       </>)}
+      {g.summary ? <WordLangChooser style={{ marginTop: 20 }} /> : null}
       {g.summary ? (
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Life')), { color: t.ink, marginBottom: 10 }]}>{ct('Life')}</Text>
-          {paragraphs(g.summary).map((p, i) => <P key={i} style={{ fontSize: 18, lineHeight: 30, marginBottom: 14 }}>{p}</P>)}
+          <InLangs texts={g.texts.summary}>{(text, l) => paragraphs(text).map((p, i) => <P key={i} style={{ fontSize: 18, lineHeight: l === 'en' ? 30 : 35, marginBottom: 14 }}>{p}</P>)}</InLangs>
         </View>
       ) : null}
-      {cards ? <TeachingsCard lines={teachings} /> : teachings.length ? (
+      {cards ? <TeachingsCard texts={g.texts.teachings} /> : teachings.length ? (
         <View>
           <Divider />
           <Text accessibilityRole="header" style={[typo('title', ct('Key teachings')), { color: t.ink, marginBottom: 4 }]}>{ct('Key teachings')}</Text>
-          {teachings.map((line, i) => (
+          <InLangs texts={g.texts.teachings}>{(text) => teachingsList(text).map((line, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: 12, marginTop: 10 }}>
               <View style={{ width: 6, height: 6, borderRadius: radius.round, backgroundColor: t.gold, marginTop: 12 }} />
               <Text style={[typo('reading', line), { color: t.ink, flex: 1 }]}>{line}</Text>
             </View>
-          ))}
+          ))}</InLangs>
         </View>
       ) : null}
       {/* Banis (src/gurus/banis.ts): only those whose heading in BaniDB, or this page's own text, names the Guru. */}

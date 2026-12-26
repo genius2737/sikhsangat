@@ -246,7 +246,8 @@ test('wiring: titles and result rows built from BaniDB\'s spelling go through pl
   assert.match(src('../pothi/components.tsx'), /plainRoman\(r\.roman\)/, 'Kirtan Pothi lists and search results');
   assert.match(src('../../app/pothi/shabad.tsx'), /save\(savedItem\(ref0\)\)/, 'a Shabad saved to a folder');
   assert.match(src('../favourites/savedShabads.ts'), /title: plainRoman\(r\.roman\)/, 'its title');
-  assert.match(src('../../app/ask.tsx'), /plainRoman\(s\.translit\)/, 'Ask: Gurbani sources');
+  assert.match(src('../reading/AidLines.tsx'), /raw \? r\.text : plainRoman\(r\.text\)/, 'Ask, and every list of Gurbani lines');
+  for (const f of ['app/ask.tsx', 'src/sggs/Search.tsx', 'src/sggs/ShabadSearch.tsx', 'src/sources/components.tsx', 'src/search/ResultRow.tsx', 'src/pothi/components.tsx']) assert.doesNotMatch(src('../../' + f), /<AidLines[^>]* raw/, f);
   assert.match(src('../../app/favorites.tsx'), /baniName\(Number\(v\)\)/, 'Saved: a bani outside Nitnem by its English name');
 });
 test('plain roman: BaniDB transliteration of a line as plain words for a title or a search result', () => {
@@ -283,7 +284,7 @@ test('plain roman: BaniDB shapes seen in Gurbani (chained verse numbers, Hindi n
 test('the reader\'s own transliteration lines keep BaniDB\'s spelling (they help pronounce)', () => {
   const src = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
   assert.match(src('../../app/pothi/shabad.tsx'), /\{l\.roman\}<\/Text>/, 'Kirtan Pothi reader line');
-  assert.match(src('../../app/daily-hukamnama.tsx'), /\{a\.translit\}<\/Text>/, 'Daily Hukamnama transliteration');
+  assert.match(src('../../app/daily-hukamnama.tsx'), /<AidLines line=\{aids\[i\]\} reading=\{reading\} raw /, 'Daily Hukamnama transliteration');
   for (const f of ['../../src/Reader.tsx', '../../app/hukamnama.tsx', '../../app/sggs.tsx']) {
     let text = ''; try { text = src(f); } catch { continue; }
     assert.ok(!/plainRoman|plainTitle/.test(text), `${f} shows BaniDB's spelling as it is`);

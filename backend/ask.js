@@ -232,6 +232,14 @@ function baniDbPlans(words, language) {
   const longest = [...w].sort((a, b) => b.length - a.length)[0];
   return [...new Set([first, longest])].map((q) => ({ q, type }));
 }
+// The other letters and meanings BaniDB gives for the line, for the app's own choice of them (src/reading/choice.ts). Shown
+// under the line only; the answer itself is still made from the Gurmukhi and the English.
+function otherAids(v) {
+  const tr = (v && v.translation) || {}, tl = (v && v.transliteration) || {};
+  const punjabi = str(tr.pu && tr.pu.ss && tr.pu.ss.unicode), hindi = str(tr.hi && tr.hi.ss) || str(tr.hi && tr.hi.sts);
+  const letters = str(tl.hi) || str(tl.hindi);
+  return { ...(punjabi ? { punjabi } : {}), ...(hindi ? { hindi } : {}), ...(/[\u0900-\u097F]/.test(letters) ? { hindiTranslit: letters } : {}) };
+}
 function parseBaniDb(j) {
   return (Array.isArray(j && j.verses) ? j.verses : []).map((v) => {
     const src = v && v.source ? v.source.sourceId || v.source.id : null;
@@ -244,6 +252,7 @@ function parseBaniDb(j) {
       gurmukhi: str(v && v.verse && v.verse.unicode),
       english: str(en.bdb) || str(en.ssk) || str(en.ms),
       translit: str(tl.en) || str(tl.english),
+      ...otherAids(v),
       source, sourceLabel: S.SOURCE_LABEL[source].en,
       ang: Number.isInteger(v && v.pageNo) ? v.pageNo : null,
       shabadId: Number.isInteger(v && v.shabadId) ? v.shabadId : null,
@@ -289,7 +298,7 @@ function sourcesBlock(sources) {
 // What the app receives for each source (no scores; Gurbani lines exactly as BaniDB gave them).
 function publicSource(s, cited) {
   const base = { n: s.n, kind: s.kind, label: s.label, title: s.kind === 'gurbani' ? '' : s.title, ref: s.ref, id: s.id, cited };
-  if (s.kind === 'gurbani') return { ...base, gurmukhi: s.gurmukhi, translit: s.translit, english: s.english, source: s.source, ang: s.ang, shabadId: s.shabadId };
+  if (s.kind === 'gurbani') return { ...base, gurmukhi: s.gurmukhi, translit: s.translit, english: s.english, punjabi: s.punjabi, hindi: s.hindi, hindiTranslit: s.hindiTranslit, source: s.source, ang: s.ang, shabadId: s.shabadId };
   if (s.kind === 'vyakhya') return { ...base, scope: s.scope, baniId: s.baniId, angFrom: s.angFrom, angTo: s.angTo };
   if (s.kind === 'event') return { ...base, date: s.date };
   if (s.kind === 'bani') return { ...base, gurmukhi: s.gurmukhi };

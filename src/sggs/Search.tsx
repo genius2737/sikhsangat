@@ -10,6 +10,8 @@ import { useChrome } from '@/chrome/useChrome';
 import { Button, GURMUKHI_LINE, fonts, type, typo, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { MIN_QUERY, cleanQuery } from './ang';
 import { joinClosingMarks } from '@/reader/closing';
+import { AidLines } from '@/reading/AidLines';
+import { LanguageChooser } from '@/reading/LanguageChooser';
 
 const DEBOUNCE_MS = 450;
 
@@ -100,6 +102,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
           <Text style={[typo('small', ct('1 line')), { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? ct('1 line') : ct('{shown} of {total} lines', { shown: status.hits.length, total: status.total })}</Text>
         ) : null}
       </View>
+      {status.kind === 'done' && status.hits.length ? <LanguageChooser /> : null}
 
       {status.kind === 'done'
         ? status.hits.map((h, i) => (
@@ -112,7 +115,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
           >
             <View style={{ flex: 1 }}>
               <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
-              {h.english ? <Text numberOfLines={2} style={[typo('small', h.english), { color: t.sub }]}>{h.english}</Text> : null}
+              <AidLines line={h} lines={2} />
             </View>
             <Text style={[typo('label', ct('Ang {n}', { n: h.ang ?? '–' })), { color: t.sub }]}>{ct('Ang {n}', { n: h.ang ?? '–' })}</Text>
           </Pressable>

@@ -590,7 +590,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_my_nitnem', label: 'Feature: My Nitnem recordings (the person keeps a list of Nitnem recordings, by bani and reciter; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_quote', label: 'Feature: Pangti of the day (one line of the day\'s Hukamnama as a card or phone wallpaper, with Save, Share and an optional daily reminder)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_quote_meaning_toggle', label: 'Feature: Pangti of the day meaning pills (English, Punjabi, Hindi on the card; only meanings BaniDB has for that line, the others disabled)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_quote_meaning_toggle', label: 'Feature: Pangti of the day, letters and meanings chosen on the page (one, two or all three; what BaniDB does not have for the line is said)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_saved_quotes', label: 'Feature: Saved quotes (Save on the Pangti of the day card, and a Saved quotes list on the Saved screen, kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_design_saved', label: 'Feature: Saved screen layout (a summary card with the count of each kind, filter pills, an icon and count by each section heading; only while Favourites with folders is off)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meaning_by_section', label: 'Feature: Meaning language by section (Settings: one meaning choice for the Pangti of the day and one for Nitnem, apart from the shared reading choice)', type: 'select', options: ['on', 'off'] },
@@ -643,7 +643,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_voice_paath', label: 'Feature: Voice Paath (read aloud and each word lights as it is matched; resume and start again. Shows only on a phone build that has a speech recogniser)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reader_small_player', label: 'Feature: Small player in the reader (the listener can fold the player under the text to one small bar; the choice is remembered)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_clean_names',label: 'Feature: Clean ragi names (one name per person with the title kept, bani kept apart from the name, people grouped with a count, Unknown ragi when blank)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_three_scripts', label: 'Feature: Three scripts on every Gurbani page (Gurmukhi, Roman and Hindi letters; Gurmukhi can be hidden while another is on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_design_polish', label: 'Feature: Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_credits_page', label: 'Feature: Credits page (pictures, fonts, text and audio sources, each with its licence)', type: 'select', options: ['on', 'off'] },
@@ -737,6 +737,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-26 (owner, 25 Dec: "if somebody opens our link they should be able to start it", "there should be an option
   // for downloading"): Positive affirmations itself, its Start on a computer and the Windows program's download.
   'feat_affirmations', 'feat_affirm_small_window', 'feat_affirm_windows',
+  // On since 2026-12-26 (owner, 25 Dec: letters and meanings, one or all three, on every Gurbani page): src/reading.
+  'feat_three_scripts', 'feat_karaoke_scripts', 'feat_quote_meaning_toggle',
   // On since 2026-12-20 (owner: "Reminders in calendars are not working"): calendar reminders on the phone, and on the
   // web sent by this server at their time so they arrive with the page closed (backend/remindpush.js).
   'feat_reminders_fix',

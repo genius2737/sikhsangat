@@ -9,7 +9,8 @@ import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, parseAnswer, questionError, splitAnswer, thumbsDownBody, type Answer, type Lang, type Source } from '@/ask/logic';
 import { joinClosingMarks } from '@/reader/closing';
-import { plainRoman } from '@/paath/logic';
+import { AidLines } from '@/reading/AidLines';
+import { LanguageChooser } from '@/reading/LanguageChooser';
 import { HomeButton } from '@/page/WayOn';
 import { useChromeLang } from '@/chrome/useChrome';
 
@@ -114,6 +115,7 @@ export default function Ask() {
           <Text style={[typo('small', result.note || A.wrong), pa(result.language), { color: t.ink, backgroundColor: t.sand, borderRadius: radius.chip, padding: 12 }]}>{result.note || A.wrong}</Text>
 
           {result.sources.length ? <SectionTitle title={A.sources} /> : null}
+          {result.sources.some((s) => s.kind === 'gurbani') ? <LanguageChooser /> : null}
           {result.sources.map((s) => {
             const target = citationTarget(s, on);
             return (
@@ -124,8 +126,7 @@ export default function Ask() {
                 {s.kind === 'gurbani' ? (
                   <>
                     <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20), color: t.ink, marginTop: 4 }}>{joinClosingMarks(s.gurmukhi ?? '')}</Text>
-                    {s.translit ? <Text style={[typo('small', plainRoman(s.translit)), { color: t.sub }]}>{plainRoman(s.translit)}</Text> : null}
-                    {s.english ? <Text style={[typo('small', s.english), { color: t.ink, marginTop: 4 }]}>{s.english}</Text> : null}
+                    <AidLines line={s} />
                   </>
                 ) : (
                   <Text style={[typo('heading', `${s.title}${s.gurmukhi ?? ''}`), { color: t.ink, marginTop: 4 }]}>{s.title}{s.gurmukhi ? ` · ${joinClosingMarks(s.gurmukhi)}` : ''}</Text>

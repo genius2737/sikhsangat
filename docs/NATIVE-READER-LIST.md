@@ -15,6 +15,54 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Positive affirmations | ਸਕਾਰਾਤਮਕ ਕਥਨ | सकारात्मक कथन |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Letters and meanings | ਅੱਖਰ ਅਤੇ ਅਰਥ | अक्षर और अर्थ |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Change the letters and meanings | ਅੱਖਰ ਅਤੇ ਅਰਥ ਬਦਲੋ | अक्षर और अर्थ बदलें |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Read the Gurbani in | ਗੁਰਬਾਣੀ ਪੜ੍ਹੋ | गुरबाणी पढ़ें |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Meaning under each line | ਹਰ ਪੰਗਤੀ ਹੇਠ ਅਰਥ | हर पंक्ति के नीचे अर्थ |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Gurmukhi | ਗੁਰਮੁਖੀ | गुरमुखी |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Roman | ਰੋਮਨ | रोमन |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hindi letters | ਹਿੰਦੀ ਅੱਖਰ | हिंदी अक्षर |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Punjabi | ਪੰਜਾਬੀ | पंजाबी |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | All three | ਤਿੰਨੇ | तीनों |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | None | ਕੋਈ ਨਹੀਂ | कोई नहीं |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | One of the three always stays on. | ਤਿੰਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਹਮੇਸ਼ਾ ਚਾਲੂ ਰਹਿੰਦਾ ਹੈ। | तीनों में से एक हमेशा चालू रहता है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Your choice is kept and used on every Gurbani page. | ਤੁਹਾਡੀ ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਤੇ ਲੱਗਦੀ ਹੈ। | आपका चुनाव याद रहता है और गुरबाणी के हर पेज पर लागू होता है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | {letters}. Meaning: {meanings} | {letters}। ਅਰਥ: {meanings} | {letters}। अर्थ: {meanings} |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Punjabi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਪੰਜਾਬੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का पंजाबी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਅੰਗਰੇਜ਼ੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का अंग्रेज़ी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. The words are shown in Hindi letters instead. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਥਾਂ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਹਨ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। उसकी जगह शब्द हिंदी अक्षरों में दिखाए गए हैं। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Roman letters for this text. | ਇਸ ਪਾਠ ਦੇ ਰੋਮਨ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के रोमन अक्षर बानीडीबी के पास नहीं हैं। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi letters for this text. | ਇਸ ਪਾਠ ਦੇ ਹਿੰਦੀ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के हिंदी अक्षर बानीडीबी के पास नहीं हैं। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Read in | ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਪੜ੍ਹੋ | इस भाषा में पढ़ें |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Choose one, two or all three. | ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ ਚੁਣੋ। | एक, दो या तीनों चुनें। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in Punjabi yet. | ਅਜੇ ਪੰਜਾਬੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी पंजाबी में नहीं लिखा गया। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in Hindi yet. | ਅਜੇ ਹਿੰਦੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी हिंदी में नहीं लिखा गया। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in English yet. | ਅਜੇ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी अंग्रेज़ी में नहीं लिखा गया। |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | On this computer | ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ | इस कंप्यूटर पर |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Press Start: soft, faint words come and go in a small window that stays over your other programs while this page is open. | “ਸ਼ੁਰੂ ਕਰੋ” ਦਬਾਓ: ਨਰਮ, ਹਲਕੇ ਸ਼ਬਦ ਇੱਕ ਛੋਟੀ ਖਿੜਕੀ ਵਿੱਚ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ, ਜੋ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਰਹਿਣ ਤੱਕ ਤੁਹਾਡੇ ਹੋਰ ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਉੱਪਰ ਰਹਿੰਦੀ ਹੈ। | “शुरू करें” दबाएँ: कोमल, हल्के शब्द एक छोटी खिड़की में आते और जाते हैं, जो यह पन्ना खुला रहने तक आपके दूसरे प्रोग्रामों के ऊपर रहती है। |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Press Start: soft, faint words come and go here, in this page, while it is open. This browser cannot keep a small window over other programs; Chrome and Edge on a computer can. | “ਸ਼ੁਰੂ ਕਰੋ” ਦਬਾਓ: ਨਰਮ, ਹਲਕੇ ਸ਼ਬਦ ਇੱਥੇ, ਇਸੇ ਪੰਨੇ ਵਿੱਚ, ਇਸਦੇ ਖੁੱਲ੍ਹੇ ਰਹਿਣ ਤੱਕ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ। ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਹੋਰ ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਉੱਪਰ ਛੋਟੀ ਖਿੜਕੀ ਨਹੀਂ ਰੱਖ ਸਕਦਾ; ਕੰਪਿਊਟਰ ਉੱਤੇ Chrome ਅਤੇ Edge ਰੱਖ ਸਕਦੇ ਹਨ। | “शुरू करें” दबाएँ: कोमल, हल्के शब्द यहीं, इसी पन्ने में, इसके खुले रहने तक आते और जाते हैं। यह ब्राउज़र दूसरे प्रोग्रामों के ऊपर छोटी खिड़की नहीं रख सकता; कंप्यूटर पर Chrome और Edge रख सकते हैं। |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Start | ਸ਼ੁਰੂ ਕਰੋ | शुरू करें |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Stop | ਰੋਕੋ | रोकें |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Which words | ਕਿਹੜੇ ਸ਼ਬਦ | कौन से शब्द |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | How faint | ਕਿੰਨੇ ਹਲਕੇ | कितने हल्के |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | On, in the small window: a line every {n} seconds. Keep this page open; closing it, or the small window, stops the words. | ਛੋਟੀ ਖਿੜਕੀ ਵਿੱਚ ਚੱਲ ਰਹੇ ਹਨ: ਹਰ {n} ਸਕਿੰਟ ਬਾਅਦ ਇੱਕ ਸਤਰ। ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਰੱਖੋ; ਇਸਨੂੰ ਜਾਂ ਛੋਟੀ ਖਿੜਕੀ ਨੂੰ ਬੰਦ ਕਰਨ ਨਾਲ ਸ਼ਬਦ ਰੁਕ ਜਾਂਦੇ ਹਨ। | छोटी खिड़की में चल रहे हैं: हर {n} सेकंड में एक पंक्ति। यह पन्ना खुला रखें; इसे या छोटी खिड़की को बंद करने से शब्द रुक जाते हैं। |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | On, in this page: a line every {n} seconds. | ਇਸ ਪੰਨੇ ਵਿੱਚ ਚੱਲ ਰਹੇ ਹਨ: ਹਰ {n} ਸਕਿੰਟ ਬਾਅਦ ਇੱਕ ਸਤਰ। | इस पन्ने में चल रहे हैं: हर {n} सेकंड में एक पंक्ति। |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | The small window did not open, so the words show here instead. | ਛੋਟੀ ਖਿੜਕੀ ਨਹੀਂ ਖੁੱਲ੍ਹੀ, ਇਸ ਲਈ ਸ਼ਬਦ ਇੱਥੇ ਦਿਖਦੇ ਹਨ। | छोटी खिड़की नहीं खुली, इसलिए शब्द यहीं दिखते हैं। |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Resting while Gurbani is open or playing | ਗੁਰਬਾਣੀ ਖੁੱਲ੍ਹੀ ਜਾਂ ਚੱਲਦੀ ਹੋਣ ਕਰਕੇ ਰੁਕੇ ਹੋਏ ਹਨ | गुरबाणी खुली या चल रही है, इसलिए रुके हुए हैं |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Program for Windows | ਵਿੰਡੋਜ਼ ਲਈ ਪ੍ਰੋਗਰਾਮ | विंडोज़ के लिए प्रोग्राम |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Works without the browser and without the internet, over every program, and can start with the computer. | ਬ੍ਰਾਊਜ਼ਰ ਅਤੇ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ, ਹਰ ਪ੍ਰੋਗਰਾਮ ਦੇ ਉੱਪਰ ਚੱਲਦਾ ਹੈ, ਅਤੇ ਕੰਪਿਊਟਰ ਦੇ ਨਾਲ ਹੀ ਸ਼ੁਰੂ ਹੋ ਸਕਦਾ ਹੈ। | ब्राउज़र और इंटरनेट के बिना, हर प्रोग्राम के ऊपर चलता है, और कंप्यूटर के साथ ही शुरू हो सकता है। |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | Download for Windows ({n} KB) | ਵਿੰਡੋਜ਼ ਲਈ ਡਾਊਨਲੋਡ ਕਰੋ ({n} KB) | विंडोज़ के लिए डाउनलोड करें ({n} KB) |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | How to start it | ਇਸਨੂੰ ਕਿਵੇਂ ਸ਼ੁਰੂ ਕਰੀਏ | इसे कैसे शुरू करें |
+| src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | There is also a small program for Windows computers. Open this page on your computer to get it. | ਵਿੰਡੋਜ਼ ਕੰਪਿਊਟਰਾਂ ਲਈ ਇੱਕ ਛੋਟਾ ਪ੍ਰੋਗਰਾਮ ਵੀ ਹੈ। ਉਸਨੂੰ ਲੈਣ ਲਈ ਇਹ ਪੰਨਾ ਆਪਣੇ ਕੰਪਿਊਟਰ ਉੱਤੇ ਖੋਲ੍ਹੋ। | विंडोज़ कंप्यूटरों के लिए एक छोटा प्रोग्राम भी है। उसे लेने के लिए यह पन्ना अपने कंप्यूटर पर खोलें। |
+| desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder) (NEW DRAFT) | Positive affirmations for Windows: how to start | ਵਿੰਡੋਜ਼ ਲਈ ਸਕਾਰਾਤਮਕ ਕਥਨ: ਕਿਵੇਂ ਸ਼ੁਰੂ ਕਰੀਏ | विंडोज़ के लिए सकारात्मक कथन: कैसे शुरू करें |
+| desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder) (NEW DRAFT) | Open your Downloads folder, right-click the zip file and choose Extract All. | ਆਪਣਾ Downloads ਫੋਲਡਰ ਖੋਲ੍ਹੋ, zip ਫਾਈਲ ਉੱਤੇ ਸੱਜਾ ਕਲਿੱਕ ਕਰੋ ਅਤੇ Extract All ਚੁਣੋ। | अपना Downloads फ़ोल्डर खोलें, zip फ़ाइल पर राइट-क्लिक करें और Extract All चुनें। |
+| desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder) (NEW DRAFT) | Open the new folder and double-click Start-Affirmations. If Windows shows a warning, choose More info, then Run anyway. | ਨਵਾਂ ਫੋਲਡਰ ਖੋਲ੍ਹੋ ਅਤੇ Start-Affirmations ਉੱਤੇ ਦੋ ਵਾਰ ਕਲਿੱਕ ਕਰੋ। ਜੇ ਵਿੰਡੋਜ਼ ਚੇਤਾਵਨੀ ਦਿਖਾਵੇ ਤਾਂ More info, ਫਿਰ Run anyway ਚੁਣੋ। | नया फ़ोल्डर खोलें और Start-Affirmations पर दो बार क्लिक करें। यदि विंडोज़ चेतावनी दिखाए तो More info, फिर Run anyway चुनें। |
+| desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder) (NEW DRAFT) | Read the short note, then press the big Start. To stop, press Stop, or right-click the small icon by the clock. | ਛੋਟੀ ਸੂਚਨਾ ਪੜ੍ਹੋ, ਫਿਰ ਵੱਡਾ Start ਦਬਾਓ। ਰੋਕਣ ਲਈ Stop ਦਬਾਓ, ਜਾਂ ਘੜੀ ਕੋਲ ਛੋਟੇ ਨਿਸ਼ਾਨ ਉੱਤੇ ਸੱਜਾ ਕਲਿੱਕ ਕਰੋ। | छोटी सूचना पढ़ें, फिर बड़ा Start दबाएँ। रोकने के लिए Stop दबाएँ, या घड़ी के पास वाले छोटे चिह्न पर राइट-क्लिक करें। |
+| desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder) (NEW DRAFT) | If Windows does not let it open: right-click the zip file, choose Properties, tick Unblock, press OK, and extract it again. A work or school computer may not allow it. | ਜੇ ਵਿੰਡੋਜ਼ ਇਸਨੂੰ ਖੁੱਲ੍ਹਣ ਨਾ ਦੇਵੇ: zip ਫਾਈਲ ਉੱਤੇ ਸੱਜਾ ਕਲਿੱਕ ਕਰੋ, Properties ਚੁਣੋ, Unblock ਉੱਤੇ ਨਿਸ਼ਾਨ ਲਾਓ, OK ਦਬਾਓ, ਅਤੇ ਫਿਰ ਦੁਬਾਰਾ Extract ਕਰੋ। ਕੰਮ ਜਾਂ ਸਕੂਲ ਦਾ ਕੰਪਿਊਟਰ ਸ਼ਾਇਦ ਇਜਾਜ਼ਤ ਨਾ ਦੇਵੇ। | यदि विंडोज़ इसे खुलने न दे: zip फ़ाइल पर राइट-क्लिक करें, Properties चुनें, Unblock पर निशान लगाएँ, OK दबाएँ, और फिर से Extract करें। काम या स्कूल का कंप्यूटर शायद अनुमति न दे। |
+| desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder) (NEW DRAFT) | For Windows 10 and 11. It works without the internet, installs nothing and sends nothing. The words are faint and fade slowly, and these limits cannot be changed. To remove it, untick Start with Windows, choose Quit at the icon by the clock, and delete the folder. | ਵਿੰਡੋਜ਼ 10 ਅਤੇ 11 ਲਈ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ, ਕੁਝ ਇੰਸਟਾਲ ਨਹੀਂ ਕਰਦਾ ਅਤੇ ਕੁਝ ਵੀ ਕਿਤੇ ਨਹੀਂ ਭੇਜਦਾ। ਸ਼ਬਦ ਹਲਕੇ ਹਨ ਅਤੇ ਹੌਲੀ-ਹੌਲੀ ਆਉਂਦੇ ਤੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਇਹ ਹੱਦਾਂ ਬਦਲੀਆਂ ਨਹੀਂ ਜਾ ਸਕਦੀਆਂ। ਹਟਾਉਣ ਲਈ: Start with Windows ਤੋਂ ਨਿਸ਼ਾਨ ਹਟਾਓ, ਘੜੀ ਕੋਲ ਵਾਲੇ ਨਿਸ਼ਾਨ ਤੋਂ Quit ਚੁਣੋ, ਅਤੇ ਫੋਲਡਰ ਮਿਟਾ ਦਿਓ। | विंडोज़ 10 और 11 के लिए। यह इंटरनेट के बिना चलता है, कुछ इंस्टॉल नहीं करता और कुछ भी कहीं नहीं भेजता। शब्द हल्के हैं और धीरे-धीरे आते और जाते हैं, और ये सीमाएँ बदली नहीं जा सकतीं। हटाने के लिए: Start with Windows से निशान हटाएँ, घड़ी के पास वाले चिह्न से Quit चुनें, और फ़ोल्डर मिटा दें। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Saved | ਸੰਭਾਲੇ ਹੋਏ | सहेजे गए |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Save | ਸੰਭਾਲੋ | सहेजें |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Saved | ਸੰਭਾਲਿਆ ਹੋਇਆ | सहेजा हुआ |
@@ -174,6 +222,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Roman | ਰੋਮਨ | रोमन |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Punjabi | ਪੰਜਾਬੀ | पंजाबी |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | BaniDB has no Hindi meaning for some lines. For those the words are shown in Hindi letters. | ਕੁਝ ਪੰਕਤੀਆਂ ਦਾ ਹਿੰਦੀ ਅਰਥ BaniDB ਕੋਲ ਨਹੀਂ ਹੈ। ਉਨ੍ਹਾਂ ਦੇ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ। | कुछ पंक्तियों का हिंदी अर्थ BaniDB के पास नहीं है। उनके शब्द हिंदी अक्षरों में दिखाए गए हैं। |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Night | ਰਾਤ | रात |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Screen on | ਸਕਰੀਨ ਚਾਲੂ | स्क्रीन चालू |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Copy | ਕਾਪੀ ਕਰੋ | कॉपी करें |
@@ -189,6 +239,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Gurbani and transliteration from BaniDB (banidb.com) | ਗੁਰਬਾਣੀ ਅਤੇ ਉਸ ਦਾ ਰੋਮਨ ਅੱਖਰਾਂ ਵਾਲਾ ਰੂਪ BaniDB (banidb.com) ਤੋਂ | गुरबाणी और उसका रोमन अक्षरों वाला रूप BaniDB (banidb.com) से |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | English translation: 3 | ਅੰਗਰੇਜ਼ੀ ਅਰਥ: 3 | अंग्रेज़ी अर्थ: 3 |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Punjabi translation: 3 | ਪੰਜਾਬੀ ਅਰਥ: 3 | पंजाबी अर्थ: 3 |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Hindi translation: 3 | ਹਿੰਦੀ ਅਰਥ: 3 | हिंदी अर्थ: 3 |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | . | । | । |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Sri Guru Granth Sahib Ji | ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ | श्री गुरु ग्रंथ साहिब जी |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Ang 3 | ਅੰਗ 3 | अंग 3 |
@@ -4453,7 +4504,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/history.tsx | Sikh terms and meanings | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ | सिख शब्दावली और अर्थ |
 | app/history.tsx | Searchable, in three languages | ਖੋਜਣਯੋਗ, ਤਿੰਨ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ | खोजने योग्य, तीन भाषाओं में |
 
-## Privacy policy page: drafts for a native reader (88)
+## Privacy policy page: drafts for a native reader (94)
 
 Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native speaker. The English itself still waits for the owner. This page is a promise to the people who use the app, so please check that each line says exactly what the English says, no more and no less ("only", "may", "never", numbers, days, who gets what), and then the language. {holes} are the owner's details. Until these are checked the page says at the top that it is a draft and that the English counts. When a line is checked, correct it in that file and run this script again.
 
@@ -4495,6 +4546,12 @@ Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native spea
 | Finding Gurdwaras near you | ਤੁਹਾਡੇ ਨੇੜੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣਾ | आपके पास गुरुद्वारे खोजना |
 | Only when you ask for Gurdwaras near you, and allow it, the app reads your location. It rounds it to about 100 metres and sends that area to the OpenStreetMap search service at overpass-api.de. If that does not answer, the same search goes to overpass.private.coffee, a community copy that OpenStreetMap does not run. | ਐਪ ਤੁਹਾਡੀ ਥਾਂ (ਲੋਕੇਸ਼ਨ) ਸਿਰਫ਼ ਉਦੋਂ ਪੜ੍ਹਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਮੰਗਦੇ ਹੋ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ। ਇਹ ਉਸ ਨੂੰ ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕਰ ਕੇ ਉਹ ਇਲਾਕਾ OpenStreetMap ਦੀ ਖੋਜ ਸੇਵਾ overpass-api.de ਨੂੰ ਭੇਜਦੀ ਹੈ। ਜੇ ਉੱਥੋਂ ਜਵਾਬ ਨਾ ਆਵੇ, ਤਾਂ ਉਹੀ ਖੋਜ overpass.private.coffee ਨੂੰ ਜਾਂਦੀ ਹੈ, ਜੋ ਇੱਕ ਭਾਈਚਾਰਕ ਕਾਪੀ ਹੈ ਅਤੇ ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। | ऐप आपकी लोकेशन केवल तब पढ़ता है जब आप अपने पास के गुरुद्वारे माँगते हैं और इसकी अनुमति देते हैं। यह उसे लगभग 100 मीटर तक गोल करके वह इलाक़ा OpenStreetMap की खोज सेवा overpass-api.de को भेजता है। अगर वहाँ से जवाब न आए, तो वही खोज overpass.private.coffee को जाती है, जो एक सामुदायिक कॉपी है और जिसे OpenStreetMap नहीं चलाता। |
 | If you type a town instead, its name is sent to OpenStreetMap’s place search, nominatim.openstreetmap.org. Your location is not saved and is never sent to our server. | ਜੇ ਤੁਸੀਂ ਇਸ ਦੇ ਬਦਲੇ ਕਿਸੇ ਸ਼ਹਿਰ ਦਾ ਨਾਮ ਲਿਖਦੇ ਹੋ, ਤਾਂ ਉਹ ਨਾਮ OpenStreetMap ਦੀ ਥਾਵਾਂ ਦੀ ਖੋਜ nominatim.openstreetmap.org ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਤੁਹਾਡੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ ਅਤੇ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਕਦੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ। | अगर आप इसके बदले किसी शहर का नाम लिखते हैं, तो वह नाम OpenStreetMap की जगहों की खोज nominatim.openstreetmap.org को भेजा जाता है। आपकी लोकेशन सहेजी नहीं जाती और हमारे सर्वर को कभी नहीं भेजी जाती। |
+| We ask for contact details only if you choose to post on Kirat or list yourself in Professionals, because people use them to reach you. | ਅਸੀਂ ਸੰਪਰਕ ਵੇਰਵੇ ਸਿਰਫ਼ ਉਦੋਂ ਮੰਗਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਕਿਰਤ ਵਿੱਚ ਪੋਸਟ ਪਾਉਂਦੇ ਹੋ ਜਾਂ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਕਿਉਂਕਿ ਲੋਕ ਇਨ੍ਹਾਂ ਰਾਹੀਂ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਹਨ। | हम संपर्क विवरण केवल तब माँगते हैं जब आप अपनी मर्ज़ी से किरत में पोस्ट डालते हैं या पेशेवरों में अपना नाम दर्ज करते हैं, क्योंकि लोग इन्हीं से आपसे संपर्क करते हैं। |
+| We ask for contact details only if you choose to list yourself in Professionals, because people use them to reach you. | ਅਸੀਂ ਸੰਪਰਕ ਵੇਰਵੇ ਸਿਰਫ਼ ਉਦੋਂ ਮੰਗਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਕਿਉਂਕਿ ਲੋਕ ਇਨ੍ਹਾਂ ਰਾਹੀਂ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਹਨ। | हम संपर्क विवरण केवल तब माँगते हैं जब आप अपनी मर्ज़ी से पेशेवरों में अपना नाम दर्ज करते हैं, क्योंकि लोग इन्हीं से आपसे संपर्क करते हैं। |
+| Punjabi and Sikh Professionals | ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ | पंजाबी और सिख पेशेवर |
+| If you list yourself, your name, profession, city, years of experience, languages, phone number and registration number are sent to our server. We look at each entry first. Once it is approved, anyone using the app can see it, and can ask for its phone number, as you agree on the form. The registration number is only for us to check and is never shown. | ਜੇ ਤੁਸੀਂ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ, ਪੇਸ਼ਾ, ਸ਼ਹਿਰ, ਤਜਰਬੇ ਦੇ ਸਾਲ, ਭਾਸ਼ਾਵਾਂ, ਫ਼ੋਨ ਨੰਬਰ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜੇ ਜਾਂਦੇ ਹਨ। ਅਸੀਂ ਪਹਿਲਾਂ ਹਰ ਨਾਂ ਵੇਖਦੇ ਹਾਂ। ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ, ਐਪ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਸ ਨੂੰ ਵੇਖ ਸਕਦਾ ਹੈ, ਅਤੇ ਇਸ ਦਾ ਫ਼ੋਨ ਨੰਬਰ ਮੰਗ ਸਕਦਾ ਹੈ, ਜਿਵੇਂ ਤੁਸੀਂ ਫ਼ਾਰਮ ਉੱਤੇ ਸਹਿਮਤੀ ਦਿੰਦੇ ਹੋ। ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਿਰਫ਼ ਸਾਡੀ ਜਾਂਚ ਲਈ ਹੈ ਅਤੇ ਕਦੇ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ। | अगर आप अपना नाम दर्ज करते हैं, तो आपका नाम, पेशा, शहर, अनुभव के साल, भाषाएँ, फ़ोन नंबर और रजिस्ट्रेशन नंबर हमारे सर्वर को भेजे जाते हैं। हम पहले हर नाम देखते हैं। मंज़ूर होने के बाद, ऐप इस्तेमाल करने वाला हर कोई उसे देख सकता है, और उसका फ़ोन नंबर माँग सकता है, जैसी सहमति आप फ़ॉर्म पर देते हैं। रजिस्ट्रेशन नंबर केवल हमारी जाँच के लिए है और कभी नहीं दिखाया जाता। |
+| An entry stays until we hide or delete it. | ਦਰਜ ਕੀਤਾ ਨਾਂ ਉਦੋਂ ਤੱਕ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਅਸੀਂ ਇਸ ਨੂੰ ਲੁਕਾ ਜਾਂ ਮਿਟਾ ਨਹੀਂ ਦਿੰਦੇ। | दर्ज नाम तब तक रहता है जब तक हम उसे छिपा या मिटा नहीं देते। |
+| To change or remove your entry, ask us with Send feedback in the app. | ਆਪਣਾ ਨਾਂ ਬਦਲਵਾਉਣ ਜਾਂ ਹਟਵਾਉਣ ਲਈ, ਐਪ ਵਿੱਚ “ਸੁਝਾਅ ਭੇਜੋ” ਰਾਹੀਂ ਸਾਨੂੰ ਕਹੋ। | अपना नाम बदलवाने या हटवाने के लिए, ऐप में “सुझाव भेजें” से हमें कहें। |
 | Kirat posts | ਕਿਰਤ ਦੀਆਂ ਪੋਸਟਾਂ | किरत की पोस्ट |
 | If you post on Kirat, your words, town, photos and the contact details you type are sent to our server. We check each post first. Once it is approved, anyone using Kirat can see it, with your contact details, as you agree on the form. An Ardas request holds no contact details, and can have no name. | ਜੇ ਤੁਸੀਂ ਕਿਰਤ ਵਿੱਚ ਪੋਸਟ ਪਾਉਂਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡੀ ਲਿਖਤ, ਸ਼ਹਿਰ, ਤਸਵੀਰਾਂ ਅਤੇ ਤੁਹਾਡੇ ਲਿਖੇ ਸੰਪਰਕ ਵੇਰਵੇ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜੇ ਜਾਂਦੇ ਹਨ। ਅਸੀਂ ਪਹਿਲਾਂ ਹਰ ਪੋਸਟ ਜਾਂਚਦੇ ਹਾਂ। ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ, ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਸ ਨੂੰ ਤੁਹਾਡੇ ਸੰਪਰਕ ਵੇਰਵਿਆਂ ਸਮੇਤ ਵੇਖ ਸਕਦਾ ਹੈ, ਜਿਵੇਂ ਤੁਸੀਂ ਫ਼ਾਰਮ ਉੱਤੇ ਸਹਿਮਤੀ ਦਿੰਦੇ ਹੋ। ਅਰਦਾਸ ਦੀ ਬੇਨਤੀ ਵਿੱਚ ਕੋਈ ਸੰਪਰਕ ਵੇਰਵਾ ਨਹੀਂ ਹੁੰਦਾ, ਅਤੇ ਇਹ ਨਾਮ ਤੋਂ ਬਿਨਾਂ ਵੀ ਹੋ ਸਕਦੀ ਹੈ। | अगर आप किरत में पोस्ट डालते हैं, तो आपकी लिखी बात, शहर, तस्वीरें और आपके लिखे संपर्क विवरण हमारे सर्वर को भेजे जाते हैं। हम पहले हर पोस्ट जाँचते हैं। मंज़ूर होने के बाद, किरत इस्तेमाल करने वाला हर कोई उसे आपके संपर्क विवरण सहित देख सकता है, जैसी सहमति आप फ़ॉर्म पर देते हैं। अरदास की विनती में कोई संपर्क विवरण नहीं होता, और वह बिना नाम के भी हो सकती है। |
 | Where a photo was taken is removed from it. Job, seva and Ardas posts end 45 days after approval, and a satsang ends after its date. An ended post, or one that was not approved, is deleted 30 days later. Other posts stay until they are deleted. You can delete your own post at any time in My posts, on the device that sent it. If you report a post, only the reason and your note are kept. | ਤਸਵੀਰ ਕਿੱਥੇ ਖਿੱਚੀ ਗਈ ਸੀ, ਇਹ ਜਾਣਕਾਰੀ ਉਸ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਨੌਕਰੀ, ਸੇਵਾ ਅਤੇ ਅਰਦਾਸ ਦੀਆਂ ਪੋਸਟਾਂ ਮਨਜ਼ੂਰੀ ਤੋਂ 45 ਦਿਨ ਬਾਅਦ ਖ਼ਤਮ ਹੋ ਜਾਂਦੀਆਂ ਹਨ, ਅਤੇ ਸਤਸੰਗ ਦੀ ਪੋਸਟ ਉਸ ਦੀ ਤਾਰੀਖ਼ ਲੰਘਣ ਤੋਂ ਬਾਅਦ। ਜਿਹੜੀ ਪੋਸਟ ਖ਼ਤਮ ਹੋ ਗਈ ਹੋਵੇ, ਜਾਂ ਮਨਜ਼ੂਰ ਨਾ ਹੋਈ ਹੋਵੇ, ਉਹ ਉਸ ਤੋਂ 30 ਦਿਨ ਬਾਅਦ ਮਿਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਬਾਕੀ ਪੋਸਟਾਂ ਮਿਟਾਏ ਜਾਣ ਤੱਕ ਰਹਿੰਦੀਆਂ ਹਨ। ਤੁਸੀਂ ਆਪਣੀ ਪੋਸਟ ਕਿਸੇ ਵੀ ਵੇਲੇ "ਮੇਰੀਆਂ ਪੋਸਟਾਂ" ਵਿੱਚ, ਉਸੇ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾ ਸਕਦੇ ਹੋ ਜਿਸ ਤੋਂ ਭੇਜੀ ਸੀ। ਜੇ ਤੁਸੀਂ ਕਿਸੇ ਪੋਸਟ ਦੀ ਰਿਪੋਰਟ ਕਰਦੇ ਹੋ, ਤਾਂ ਸਿਰਫ਼ ਕਾਰਨ ਅਤੇ ਤੁਹਾਡਾ ਨੋਟ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ। | तस्वीर कहाँ खींची गई थी, यह जानकारी उसमें से हटा दी जाती है। नौकरी, सेवा और अरदास की पोस्ट मंज़ूरी के 45 दिन बाद समाप्त हो जाती हैं, और सत्संग की पोस्ट उसकी तारीख़ बीतने के बाद। जो पोस्ट समाप्त हो गई हो, या मंज़ूर न हुई हो, वह उसके 30 दिन बाद मिटा दी जाती है। बाकी पोस्ट मिटाए जाने तक रहती हैं। आप अपनी पोस्ट किसी भी समय "मेरी पोस्ट" में, उसी डिवाइस से मिटा सकते हैं जिससे भेजी थी। अगर आप किसी पोस्ट की रिपोर्ट करते हैं, तो केवल कारण और आपका नोट रखा जाता है। |
@@ -4555,7 +4612,7 @@ Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are i
 | Screen | English | Punjabi draft | Hindi draft |
 |---|---|---|---|
 
-## A. Tables with a Punjabi or Hindi line missing or still English (35)
+## A. Tables with a Punjabi or Hindi line missing or still English (36)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.
 
@@ -4584,11 +4641,12 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/harmonium/course.ts:45 | Hindi missing |  | ਖਾਲੀ | (none) |
 | src/harmonium/course.ts:49 | Hindi missing |  | ਰਿਆਜ਼ | (none) |
 
-### Other screens (1)
+### Other screens (2)
 
 | Where | Problem | English | Punjabi now | Hindi now |
 |---|---|---|---|---|
 | src/keyboard/logic.ts:52 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
+| src/reading/text.ts:40 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
 
 ### Gurbani reading (11)
 
@@ -4614,7 +4672,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/notes.ts:15 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 | src/voice/scripts.ts:482 | Punjabi missing | Take your time. If something goes wrong, the coach will help. | (none) | आराम से खेलिए। कुछ छूट जाए तो कोच मदद करेगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (152)
+## B. English written straight into a screen, with no Punjabi or Hindi (154)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -4627,28 +4685,29 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/familytree/tree.tsx:98 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
-### Gurbani reading (20)
+### Gurbani reading (21)
 
 | Where | Kind | English |
 |---|---|---|
 | app/bani/[id].tsx:27 | text | Promise |
 | app/granths/banis.tsx:64 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
+| app/granths/sidhgosht.tsx:48 | label | ${w('ang')} ${num(a, lang)} |
 | app/hukamnama.tsx:26 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
 | app/pothi/gutka.tsx:49 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:50 | label | ${S.moveDown}: ${l.name} |
-| app/pothi/index.tsx:88 | label | ${S.inRaag(raagIn(lang, chosenRaag))} × |
-| app/pothi/index.tsx:239 | label | ${S.allSources} (${state.list.shabads.length}) |
-| app/pothi/index.tsx:239 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
-| app/pothi/index.tsx:244 | label | ${S.allSources} (${state.list.shabads.length}) |
-| app/pothi/index.tsx:245 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
-| app/sggs.tsx:45 | title | Guru Granth Sahib |
-| src/pothi/components.tsx:41 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
-| src/Reader.tsx:93 | text | Promise |
-| src/Reader.tsx:662 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| app/pothi/index.tsx:89 | label | ${S.inRaag(raagIn(lang, chosenRaag))} × |
+| app/pothi/index.tsx:240 | label | ${S.allSources} (${state.list.shabads.length}) |
+| app/pothi/index.tsx:240 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
+| app/pothi/index.tsx:245 | label | ${S.allSources} (${state.list.shabads.length}) |
+| app/pothi/index.tsx:246 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
+| app/sggs.tsx:46 | title | Guru Granth Sahib |
+| src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
+| src/Reader.tsx:89 | text | Promise |
+| src/Reader.tsx:649 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
-| src/sggs/ShabadSearch.tsx:76 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
+| src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
 | src/vyakhya/Panel.tsx:162 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
 | src/vyakhya/Panel.tsx:212 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
@@ -4707,7 +4766,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:49 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (85)
+### Other screens (86)
 
 | Where | Kind | English |
 |---|---|---|
@@ -4716,7 +4775,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/simran.tsx:24 | title | Simran |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
-| app/affirmations/index.tsx:71 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
+| app/affirmations/index.tsx:74 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
 | app/affirmations/list.tsx:217 | label | ${L(EDIT.lineOn)}: ${l.text} |
 | app/affirmations/list.tsx:219 | label | ${L(EDIT.restoreLine)}: ${l.text} |
 | app/affirmations/list.tsx:220 | label | ${S.moveUp}: ${l.text} |
@@ -4728,7 +4787,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/settings.tsx:147 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
-| app/ask.tsx:121 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
+| app/ask.tsx:123 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:96 | title | Calendar |
 | app/favorites.tsx:47 | label | Nitnem |
 | app/favorites.tsx:48 | label | Hukamnama |
@@ -4741,8 +4800,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/favorites.tsx:55 | label | Other |
 | app/gurdwaras.tsx:24 | title | Gurdwaras |
 | app/gurdwaras.tsx:101 | label | your location |
-| app/guru/[id].tsx:73 | title | The Gurus |
-| app/guru/[id].tsx:168 | label | ${s.title}, ${readingTime(s.body, ct)} |
+| app/guru/[id].tsx:75 | title | The Gurus |
+| app/guru/[id].tsx:171 | label | ${s.title}, ${readingTime(s.body, ct)} |
 | app/gurus.tsx:22 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
 | app/history.tsx:20 | label | Sikh personalities and martyrs |
@@ -4753,16 +4812,17 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:22 | detail | Searchable, in three languages |
 | app/names.tsx:30 | title | Baby names |
 | app/news.tsx:185 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
-| app/sakhi/[id].tsx:61 | title | Sakhi |
-| app/sakhis.tsx:28 | title | Sakhis |
-| app/sakhis.tsx:93 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
-| app/search.tsx:139 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
-| app/search.tsx:186 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
-| app/search.tsx:240 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
-| app/search.tsx:262 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
+| app/professionals/index.tsx:39 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
+| app/sakhi/[id].tsx:65 | title | Sakhi |
+| app/sakhis.tsx:30 | title | Sakhis |
+| app/sakhis.tsx:95 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
+| app/search.tsx:140 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
+| app/search.tsx:189 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
+| app/search.tsx:243 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
+| app/search.tsx:265 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
 | app/settings.tsx:331 | text | Promise |
 | app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
-| app/terms.tsx:35 | label | ${x.term}: ${termMeaning(x, lang)} |
+| app/terms.tsx:38 | label | ${x.term}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
 | src/affirmations/components.tsx:93 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
 | src/affirmations/components.tsx:94 | label | ${S.volumeDown}: ${label} |
@@ -4770,7 +4830,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:50 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
-| src/content.tsx:173 | text | Promise |
+| src/content.tsx:175 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:37 | text | Choice |
 | src/favourites/FavFolders.tsx:99 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |

@@ -10,9 +10,11 @@ import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { useListen } from '@/listen/PlayerProvider';
 import { useAngAids, useWordsState } from './hooks';
-import { LineRows, RowToggles } from './ThreeLanguageRows';
+import { LineRows } from './ThreeLanguageRows';
+import { LanguageChooser } from '@/reading/LanguageChooser';
+import { useLetters } from '@/reading/letters';
 import { buildRows, rowsCredit, rowsWanted, type MeaningPrefs, type RowPrefs } from './rowsLogic';
-import { setRowPrefs, useMeaningPrefs, useRowPrefs } from './kirtanPrefs';
+import { useMeaningChoice, useRowPrefs } from './kirtanPrefs';
 import type { LineAids } from './kirtanText';
 import { NOT_VERIFIED_NOTE } from './karaokeLabel';
 import { TIER_NOTE, currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
@@ -58,10 +60,10 @@ export const NOT_VERIFIED = 'Word timing for this recording is not verified, so 
 
 // The extra rows under a Gurmukhi line; nothing until BaniDB's answer for its ang is in (a is undefined), so a line
 // never says "not available" before it has been asked. How they light: litFor in src/library/rowsLogic.ts.
-function ExtraRows({ line, a, rp, mp, active, word }: { line: SyncLine; a: LineAids | null | undefined; rp: RowPrefs; mp?: MeaningPrefs; active: boolean; word: number | null }) {
+function ExtraRows({ line, a, rp, mp, first, active, word }: { line: SyncLine; a: LineAids | null | undefined; rp: RowPrefs; mp: MeaningPrefs; first: boolean; active: boolean; word: number | null }) {
   if (a === undefined) return null;
   const gur = line.words.map((w) => w.w).join(' ');
-  const rows = buildRows(gur, a ?? undefined, rp, mp);
+  const rows = buildRows(gur, a ?? undefined, rp, mp, first);
   if (rows.length < 2) return null;
   return <LineRows rows={rows} gur={gur} active={active} word={word} size={20} gurRow={false} />;
 }
@@ -79,7 +81,9 @@ export default function SyncedText() {
   // Karaoke in three languages (feat_karaoke_scripts): rows under each Gurmukhi line, from BaniDB for the same line.
   const three = on('karaoke_scripts');
   const rp = useRowPrefs();
-  const mp = useMeaningPrefs(on('meanings_punjabi')); // Punjabi, Hindi, English first (feat_meanings_punjabi)
+  const mp = useMeaningChoice().prefs;
+  const first = on('meanings_punjabi'); // the meanings right under the Gurmukhi, Punjabi first
+  const letters = useLetters();
   const now = usePlaybackTime(currentTime, phase === 'playing', speed);
   const scroll = useRef<ScrollView>(null);
   const ys = useRef<number[]>([]);
@@ -106,7 +110,7 @@ export default function SyncedText() {
         {ct('Gurbani, lit as it is sung. Text: BaniDB.')} {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
       </Text>
       {(DEBUG && !hideDev) && on('karaoke_library') && !tm.verified ? <Text style={[typo('small', NOT_VERIFIED_NOTE), { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
-      {three ? <RowToggles prefs={rp} onChange={setRowPrefs} meanings={mp} /> : null}
+      {three ? <LanguageChooser navy style={{ marginBottom: 12 }} /> : null}
       {three && angAids.used.size ? (() => { const credit = trKaraokeCredit(ct, rowsCredit(angAids.used, rp, mp)); return <Text style={[typo('small', credit), { color: t.onNavySub, marginBottom: 6 }]}>{credit}</Text>; })() : null}
       <ScrollView
         ref={scroll}
@@ -117,10 +121,13 @@ export default function SyncedText() {
       >
         {tm.lines.map((l, i) => {
           const state = lineState(l, now, i === focus);
+          const a = three ? angAids.get(l.ang, l.line) : null;
+          // The Gurmukhi may be hidden while the same line stands in Roman or Hindi letters.
+          const hide = three && !letters.gurmukhi && ((letters.roman && !!a?.roman) || (letters.devanagari && !!a?.devanagari));
           return (
             <View key={i} onLayout={(e) => { ys.current[i] = e.nativeEvent.layout.y; }} style={{ paddingVertical: 3 }}>
-              <Line line={l} state={state} t={state === 'active' ? now : 0} cur={cur && cur[0] === i ? cur[1] : -1} colors={colors} whole={tm.tier === 'line-level' && !!cur && cur[0] === i} />
-              {three ? <ExtraRows line={l} a={angAids.get(l.ang, l.line)} rp={rp} mp={mp} active={state === 'active'} word={cur && cur[0] === i ? cur[1] : null} /> : null}
+              {hide ? null : <Line line={l} state={state} t={state === 'active' ? now : 0} cur={cur && cur[0] === i ? cur[1] : -1} colors={colors} whole={tm.tier === 'line-level' && !!cur && cur[0] === i} />}
+              {three ? <ExtraRows line={l} a={a} rp={rp} mp={mp} first={first} active={state === 'active'} word={cur && cur[0] === i ? cur[1] : null} /> : null}
             </View>
           );
         })}

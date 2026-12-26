@@ -1,6 +1,7 @@
 // Meaning language of the Pangti of the day and of Nitnem, chosen apart from the one shared reading choice.
-//  - feat_quote_meaning_toggle: English, Punjabi and Hindi pills on the Pangti card. Only meanings that are in the
-//    day's data (BaniDB's, unchanged) can be chosen; a language the line has no meaning in is disabled.
+//  - feat_quote_meaning_toggle (on since 25 Dec 2026): the letters and meanings are chosen on the Pangti page itself, any
+//    one, two or all three, with the choice every Gurbani page shares (src/reading). Only what is in the day's data
+//    (BaniDB's, unchanged) shows; what the line lacks is said.
 //  - feat_meaning_by_section: Settings holds a meaning choice for the Pangti and one for Nitnem. 'same' (the Pangti)
 //    and null (Nitnem) are the defaults and keep today's behaviour exactly.
 // Pure functions, no React, no network: run by src/dailyquote/meaning.test.mjs. Nothing here writes or translates text.
@@ -11,7 +12,7 @@ export type Meanings = Record<Lang, string>;
 // 'same': as before, the meaning follows the Pangti screen's own language (English where that one is missing).
 export type QuoteMeaning = 'same' | Lang;
 export const QUOTE_MEANINGS: readonly QuoteMeaning[] = ['same', 'en', 'pa', 'hi'];
-export const MEANING_LANGS: readonly Lang[] = ['en', 'pa', 'hi']; // the order of the card's pills
+export const MEANING_LANGS: readonly Lang[] = ['en', 'pa', 'hi'];
 export const isQuoteMeaning = (v: unknown): v is QuoteMeaning => typeof v === 'string' && (QUOTE_MEANINGS as readonly string[]).includes(v);
 
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -28,9 +29,8 @@ export function quoteMeaning(m: Meanings, pref: QuoteMeaning, screenLang: Lang):
   return { meaning: own || m.en, meaningLang: own ? screenLang : 'en', chosenMissing: pref !== 'same' };
 }
 
-// The saved choice counts only while one of its two switches is on; otherwise it is today's behaviour.
-export const effectiveQuotePref = (stored: QuoteMeaning, toggleOn: boolean, bySectionOn: boolean): QuoteMeaning =>
-  toggleOn || bySectionOn ? stored : 'same';
+// The Pangti's own single choice (Settings) counts only while feat_meaning_by_section is on.
+export const effectiveQuotePref = (stored: QuoteMeaning, bySectionOn: boolean): QuoteMeaning => (bySectionOn ? stored : 'same');
 
 // Nitnem's own meanings (Settings, feat_meaning_by_section). null: Nitnem uses the shared reading choice, as before.
 export function cleanOwnMeanings(raw: unknown): MeaningPrefs | null {

@@ -8,6 +8,7 @@
 //            translation: { en: { bdb, ssk, ms }, pu: { ss: { unicode }, ft: { unicode }, bdb: { unicode }, ms: { unicode } } },
 //            pageNo, lineNo, raag, writer }
 
+import type { AidLine } from '../reading/choice.ts';
 import { LETTER_ROWS, asciiDigits, toGurmukhi } from '../../backend/keyboard.js';
 
 export type PothiLine = {
@@ -106,12 +107,13 @@ export function shabadsOf(lines: PothiLine[]): ShabadRef[] {
 }
 export const parseAngShabads = (raw: unknown) => shabadsOf(lineList(obj(raw).page));
 // A search hit is a line; it opens its Shabad. raag comes from the line itself.
-export type SearchHit = ShabadRef & { line: string; lineRoman: string };
+export type SearchHit = ShabadRef & { line: string; lineRoman: string; aids?: AidLine };
+export const aidsOfLine = (l: PothiLine): AidLine => ({ translit: l.roman, hindiTranslit: l.hindiLetters, punjabi: l.punjabi, hindi: l.hindi, english: l.english });
 export function parseSearch(raw: unknown): { hits: SearchHit[]; total: number; pages: number } {
   const r = obj(raw);
   const hits = (Array.isArray(r.verses) ? r.verses : []).map((v: any) => {
     const l = parseLine(v);
-    return l ? { id: l.shabadId, first: l.gurmukhi, roman: l.roman, ang: l.ang, raag: str(v?.raag?.english), line: l.gurmukhi, lineRoman: l.roman } : null;
+    return l ? { id: l.shabadId, first: l.gurmukhi, roman: l.roman, ang: l.ang, raag: str(v?.raag?.english), line: l.gurmukhi, lineRoman: l.roman, aids: aidsOfLine(l) } : null;
   }).filter((x: SearchHit | null): x is SearchHit => !!x);
   const info = obj(r.resultsInfo);
   return { hits, total: Number(info.totalResults) || hits.length, pages: Number(info.pages?.totalPages) || 1 };
@@ -246,8 +248,8 @@ export function credits(s: PothiShabad, p: Pick<Prefs, 'english' | 'punjabi'> & 
 
 // Copy and share as plain text: the Gurmukhi as shown, the chosen lines under it, then where it is and the credit.
 // `w` and `raag` are the words and the raag's name in the app language; the Shabad's own lines are never changed.
-export function shareText(s: PothiShabad, p: Pick<Prefs, 'larivaar' | 'roman' | 'english' | 'punjabi'> & { hindi?: boolean }, w: typeof CREDIT_WORDS = CREDIT_WORDS, raag = s.raag) {
-  const body = s.lines.map((l) => [p.larivaar ? l.larivaar : l.gurmukhi, p.roman ? l.roman : '', p.punjabi ? l.punjabi : '', p.hindi ? l.hindi || l.hindiLetters : '', p.english ? l.english : ''].filter(Boolean).join('\n')).join('\n\n');
+export function shareText(s: PothiShabad, p: Pick<Prefs, 'larivaar' | 'roman' | 'english' | 'punjabi'> & { hindi?: boolean; letters?: boolean }, w: typeof CREDIT_WORDS = CREDIT_WORDS, raag = s.raag) {
+  const body = s.lines.map((l) => [p.larivaar ? l.larivaar : l.gurmukhi, p.roman ? l.roman : '', p.letters && (!p.hindi || l.hindi) ? l.hindiLetters : '', p.punjabi ? l.punjabi : '', p.hindi ? l.hindi || l.hindiLetters : '', p.english ? l.english : ''].filter(Boolean).join('\n')).join('\n\n');
   const where = [s.ang ? w.ang(s.ang) : '', raag, s.writer].filter(Boolean).join(' · ');
   return `${body}\n\n${where ? `${w.sggs}, ${where}\n` : ''}${credits(s, p, w)}`;
 }

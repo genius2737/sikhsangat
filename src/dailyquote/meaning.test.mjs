@@ -47,10 +47,9 @@ test('the Pangti keeps the Gurmukhi and all three meanings as the data has them'
   assert.equal(p.gurmukhi, g); assert.equal(p.meaning, 'HI 2'); assert.equal(p.meaningLang, 'hi');
   assert.deepEqual(p.meanings, { en: 'EN 2', pa: '', hi: 'HI 2' }); assert.equal(p.lineId, 2);
 });
-test('the saved choice counts only while one of its switches is on', () => {
-  assert.equal(effectiveQuotePref('hi', false, false), 'same');
-  assert.equal(effectiveQuotePref('hi', true, false), 'hi');
-  assert.equal(effectiveQuotePref('pa', false, true), 'pa');
+test('the Pangti\'s own choice counts only while Settings offers it; else the choice of all Gurbani pages', () => {
+  assert.equal(effectiveQuotePref('hi', false), 'same');
+  assert.equal(effectiveQuotePref('pa', true), 'pa');
   assert(isQuoteMeaning('same') && isQuoteMeaning('pa') && !isQuoteMeaning('xx') && !isQuoteMeaning(null));
 });
 
@@ -115,13 +114,15 @@ test('saved quotes are cleaned on load', () => {
 
 // ---------- the screens use these, behind their switches ----------
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
-test('each feature sits behind its own switch, off by default', () => {
+test('each feature sits behind its own switch; the choice on the page is on by default (owner, 25 Dec 2026), the other two off', () => {
   const content = read('../content.tsx');
-  for (const f of ['feat_quote_meaning_toggle', 'feat_saved_quotes', 'feat_meaning_by_section']) assert(new RegExp(`${f}: 'off'`).test(content), f + ' off in DEFAULT_CONFIG');
+  assert.match(content, /feat_quote_meaning_toggle: 'on'/);
+  for (const f of ['feat_saved_quotes', 'feat_meaning_by_section']) assert(new RegExp(`${f}: 'off'`).test(content), f + ' off in DEFAULT_CONFIG');
   const server = read('../../backend/server.js');
-  for (const f of ['feat_quote_meaning_toggle', 'feat_saved_quotes', 'feat_meaning_by_section']) assert(server.includes(`key: '${f}'`) && !new RegExp(`MVP_ON = \\[[^\\]]*'${f}'`).test(server), f + ' in the dashboard, not on by default');
+  assert(server.includes("key: 'feat_quote_meaning_toggle'"));
+  for (const f of ['feat_saved_quotes', 'feat_meaning_by_section']) assert(server.includes(`key: '${f}'`) && !new RegExp(`MVP_ON = \\[[^\\]]*'${f}'`).test(server), f + ' in the dashboard, not on by default');
   const screen = read('../../app/daily-quote.tsx');
-  assert(/on\('quote_meaning_toggle'\)/.test(screen) && /disabled=\{!ok\}/.test(screen), 'the card disables a language the line has no meaning in');
+  assert(/on\('quote_meaning_toggle'\)/.test(screen) && /<LanguageChooser have=\{reading\.have\}/.test(screen), 'the choice of every Gurbani page, which says what the line has no meaning in');
   assert(/on\('saved_quotes'\)/.test(screen) && /pickPangti\(day, lang, pref, rule\)/.test(screen));
   assert(/on\('meaning_by_section'\)/.test(read('../../app/settings.tsx')) && /on\('meaning_by_section'\)/.test(read('../../app/bani/[id].tsx')));
   assert(/<SavedQuotes \/>/.test(read('../../app/favorites.tsx')) && /on\('saved_quotes'\)/.test(read('./SavedQuotes.tsx')));

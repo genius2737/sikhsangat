@@ -24,6 +24,7 @@ import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { joinClosingMarks } from '@/reader/closing';
 import { useUndo } from '@/page/Undo';
+import { LanguageChooser } from '@/reading/LanguageChooser';
 
 type Mode = 'letters' | 'words' | 'ang' | 'raag';
 const open = (r: ShabadRef) => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id) } });
@@ -266,7 +267,8 @@ function Results({ found, more, retry }: { found: Found; more: () => void; retry
   return (
     <View>
       <Text style={[typo('small', S.offlineHits), { color: t.sub }]} accessibilityLiveRegion="polite">{found.fromPhone ? S.offlineHits : S.results(found.total)}</Text>
-      {found.hits.map((h, i) => <ShabadRow key={`${h.id}:${i}`} r={h} line={h.line} onPress={() => open(h)} />)}
+      <LanguageChooser style={{ marginTop: 8 }} />
+      {found.hits.map((h, i) => <ShabadRow key={`${h.id}:${i}`} r={h} line={h.line} aids={h.aids} onPress={() => open(h)} />)}
       {found.page < found.pages && !found.fromPhone ? (
         found.more === 'loading' ? <ActivityIndicator color={t.icon} style={{ marginTop: 12 }} /> : <Button title={found.more === 'error' ? S.retry : S.more} tone="ghost" onPress={more} style={{ marginTop: 10 }} />
       ) : null}

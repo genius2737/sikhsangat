@@ -10,6 +10,8 @@ import { useContent } from '@/content';
 import type { ShabadRef } from './logic';
 import { raagTextIn } from './translations';
 import { usePothiWords } from './usePothiWords';
+import { AidLines } from '@/reading/AidLines';
+import type { AidLine } from '@/reading/choice';
 import { joinClosingMarks } from '@/reader/closing';
 import { HomeButton } from '@/page/WayOn';
 
@@ -29,7 +31,7 @@ export function PothiOff() {
 }
 
 // One Shabad in a list: its first line in Gurmukhi, the roman under it, and where it is.
-export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: () => void; line?: string; right?: React.ReactNode }) {
+export function ShabadRow({ r, onPress, line, aids, right }: { r: ShabadRef; onPress: () => void; line?: string; aids?: AidLine; right?: React.ReactNode }) {
   const t = useTheme();
   const { S, lang } = usePothiWords();
   const where = [r.ang ? S.ang(r.ang) : '', raagTextIn(lang, r.raag)].filter(Boolean).join(' · ');
@@ -44,6 +46,7 @@ export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: 
         {/* A shabad saved elsewhere has only its title until its first line has been fetched. */}
         {line || r.first ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(line || r.first)}</Text> : null}
         {r.roman && !line ? <Text style={[typo('small'), { color: t.sub }]} numberOfLines={1}>{plainRoman(r.roman)}</Text> : null}
+        {aids ? <AidLines line={aids} lines={2} /> : null}
         {where ? <Text style={[typo('small', where), { color: t.sub }]}>{where}</Text> : null}
       </Pressable>
       {right}

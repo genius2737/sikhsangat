@@ -1,5 +1,7 @@
 // Writes docs/NATIVE-READER-LIST.md: every user-facing Punjabi or Hindi string that is missing or still English, from the
 // offline scanners in scripts/audit/translations.mjs. Run: node scripts/audit/native-list.mjs  (no network, no packages)
+import { READING_TEXT } from '../../src/reading/text.ts';
+import { COMPUTER } from '../../src/affirmations/computerText.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +41,8 @@ function dailyDrafts() {
   return rows;
 }
 
+const HOW_TO_START = JSON.parse(fs.readFileSync(new URL('../../desktop/affirmations/how-to-start.json', import.meta.url), 'utf8'));
+
 // Entries the table scanner finds that are not words a person reads: type shapes, empty holders filled at run time,
 // option keys and review markers.
 const notWords = (e) =>
@@ -68,7 +72,12 @@ const said = (v) => (typeof v === 'function' ? v(...Array.from({ length: v.lengt
 function wordTable(where, en, pa, hi) {
   return Object.keys(en).flatMap((k) => (en[k] && typeof en[k] === 'object' ? wordTable(where, en[k], pa[k], hi[k]) : [{ where, en: said(en[k]), pa: said(pa[k]), hi: said(hi[k]) }]));
 }
+// Tables with the three languages side by side ({ key: { en, pa, hi } }).
+const sideBySide = (where, table) => Object.values(table).map((v) => ({ where, en: v.en, pa: v.pa, hi: v.hi }));
 const WORD_TABLES = [
+  ...sideBySide('src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages)', READING_TEXT),
+  ...sideBySide('src/affirmations/computerText.ts (Positive affirmations on a computer)', COMPUTER),
+  ...wordTable('desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder)', ...['en', 'pa', 'hi'].map((l) => ({ ...HOW_TO_START[l], steps: { ...HOW_TO_START[l].steps } }))),
   ...wordTable('src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number)', FAV_EN, FAV.FAV_PA, FAV.FAV_HI),
   ...wordTable('src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number)', NITNEM_EN, FAV.NITNEM_PA, FAV.NITNEM_HI),
   ...wordTable('src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number)', POTHI_EN, POTHI_PA, POTHI_HI),

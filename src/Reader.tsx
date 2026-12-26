@@ -8,9 +8,10 @@ import { EmptyOffline } from './art/objects';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { useContent } from './content';
-import { canHideGurmukhi, haveScripts } from './scripts/logic';
-import { ROW_LABEL, readerMeaningOrder, scriptsViewOn, shownMeaningKeys, shownMeanings, toggleMeaningRow } from './library/rowsLogic';
-import { setMeaningPrefs, useMeaningChoice } from './library/kirtanPrefs';
+import { linesFor } from './scripts/logic';
+import { ROW_LABEL, scriptsViewOn, shownMeaningKeys } from './library/rowsLogic';
+import { LanguageChips, LanguageChooser } from './reading/LanguageChooser';
+import { useReading } from './reading/useReading';
 import type { MeaningChoice, MeaningPrefs } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
@@ -60,14 +61,9 @@ type Target = { verse: number; ratio: number } | { y: number };
 const USER_SCROLL_PAUSE_MS = 5000;
 
 // Optional extras, used only by the Granths and Banis screens (src/sources); without them the reader is as it always was.
-//   aids: the reading-aid switches to show instead of English / Roman (only the ones BaniDB returned for this text).
 //   follow: Follow along, a line highlight that moves at a chosen reading pace or by tap. It is not tied to any audio.
 //   sections: places to jump to inside the text (a bani's own sections, the pauris of a Vaar).
 //   text: the reader's own labels in the screen's language; errorOf: a polite message for a failed load.
-export type ReaderAids = {
-  options: { key: string; label: string; on: boolean; toggle: () => void }[];
-  shown: { english: boolean; translit: boolean; punjabi: boolean; hindi: boolean; hindiTranslit: boolean };
-};
 export type ReaderFollow = {
   start: string; stop: string; note: string; next: string; paceLabel: string;
   pace: number; paces: readonly number[]; paceName: (p: number) => string; setPace: (p: number) => void; lineMs: (gurmukhi: string, wpm: number) => number;
@@ -89,9 +85,9 @@ function AwakeWhileFocused() {
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra, noSections, meanings: ownMeanings }: {
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, follow: followProp, sections, text, errorOf, errorExtra, noSections, meanings: ownMeanings }: {
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
-  aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
+  follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
   noSections?: boolean; // a Hukamnama: read whole, one shabad (now and then two), so no Sections pane
   // A section's own meaning choice (Nitnem with feat_meaning_by_section): used and changed instead of the shared one.
   meanings?: { choice: MeaningChoice; set: (p: MeaningPrefs) => void };
@@ -110,12 +106,11 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   // One interface language per screen: every label here is the app language, whatever meanings are switched on.
   const lang = useAppLang();
   const three = scriptsViewOn(on('three_scripts'), on('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
-  // The Punjabi, Hindi and English meaning switches, shared with Settings and the karaoke views. Until the person chooses,
-  // one meaning shows (the app language's). Punjabi meaning first (feat_meanings_punjabi) only changes their order.
-  const sharedMeanings = useMeaningChoice();
-  const meaningChoice = ownMeanings ? ownMeanings.choice : sharedMeanings;
-  const setMeanings = ownMeanings ? ownMeanings.set : setMeaningPrefs;
   const [verses, setVerses] = useState<Verse[] | null>(null);
+  // The letters and meanings: one choice for every Gurbani screen (src/reading/choice.ts). Until the person chooses, one
+  // meaning shows (the app language's). Punjabi meaning first (feat_meanings_punjabi) only changes their order.
+  const reading = useReading(verses, ownMeanings?.choice);
+  const { have, letters, meanings: mp } = reading;
   const [err, setErr] = useState('');
   // BaniDB's own answer that the text is not there (a bad link such as /bani/999999): Retry cannot help, Go back can.
   const [missing, setMissing] = useState(false);
@@ -181,19 +176,11 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const hasPane = paneOn && paneWorthIt(model); // a short text (one shabad, one Ang) has nothing to go to
   // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
-  // Which Hindi aids BaniDB returned for this text (readers without their own aids: SGGS, Nitnem, Hukamnama).
-  const has = useMemo(() => ({ hindi: !!verses?.some((v) => v.hindi), hindiTranslit: !!verses?.some((v) => v.hindiTranslit) }), [verses]);
-  const haveMeaning = useMemo(() => ({ pa: !!verses?.some((v) => v.punjabi), hi: has.hindi, en: !!verses?.some((v) => v.english) }), [verses, has.hindi]);
-  const mp = shownMeanings(meaningChoice, haveMeaning);
   // The meanings on screen now: named under every line only when there are two or more, else once above the text.
-  const shownNow = shownMeaningKeys(aids ? { pa: !!aids.shown.punjabi, hi: !!aids.shown.hindi, en: aids.shown.english } : mp, haveMeaning);
+  const shownNow = shownMeaningKeys(mp, have);
   const nameMeanings = shownNow.length > 1;
-  // A Hindi meaning is wanted but BaniDB has none for this text: the words show in Hindi letters instead, and the page says so.
-  const hindiFallback = !aids && !!verses?.length && !!mp.hi && !has.hindi && has.hindiTranslit;
   const oneMeaning = shownNow.length === 1 ? ROW_LABEL[shownNow[0]].text : null;
-  // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
-  const hv = useMemo(() => haveScripts(verses), [verses]);
-  const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
+  const gurmukhiOn = !three || letters.gurmukhi; // feat_three_scripts lets the Gurmukhi be hidden while another script is on
   const fa = useFollowAlong(baniId, lines, audio.tracks.some((x) => x.timed !== false));
   // Voice Paath (feat_voice_paath): the person reads aloud and the words of the current line light as they are matched.
   // vp.available is false where the phone has no speech recogniser (src/voicepaath/recognizer.ts), and then nothing shows.
@@ -338,7 +325,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
-  }, [s.fontSize, s.translit, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit, mp.pa, mp.hi, mp.en]);
+  }, [s.fontSize, letters.roman, letters.devanagari, letters.gurmukhi, s.larivaar, mp.pa, mp.hi, mp.en]);
 
   // Seva and streak (feat_points): a bani read through to the end counts, not one only opened.
   const countPaath = usePaathPoints(baniId, () => restored.current && !target.current && isRead());
@@ -466,11 +453,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     ]);
   };
   const copy = async (v: Verse) => {
-    const sh = aids?.shown;
-    const words = [(sh ? sh.translit : s.translit) ? v.translit : '', (sh ? sh.hindiTranslit : s.hindiTranslit) ? v.hindiTranslit ?? '' : ''];
-    const pa = (sh ? sh.punjabi : mp.pa) ? v.punjabi ?? '' : '';
-    const en = (sh ? sh.english : mp.en) ? v.english : '';
-    const hi = (sh ? sh.hindi : mp.hi) ? v.hindi ?? '' : '';
+    const words = [letters.roman ? v.translit : '', letters.devanagari ? v.hindiTranslit ?? '' : ''];
+    const pa = mp.pa ? v.punjabi ?? '' : '', en = mp.en ? v.english : '', hi = mp.hi ? v.hindi ?? '' : '';
     const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
       ...(on('meanings_punjabi') ? [pa, hi, en, ...words] : [...words, pa, en, hi])].filter(Boolean).join('\n');
     try {
@@ -598,7 +582,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           </View>
         ) : null}
         {verses && header ? header : null}
-        {hindiFallback ? <Text accessibilityLiveRegion="polite" style={[typo('small', HINDI_FALLBACK[lang === 'pa' || lang === 'hi' ? lang : 'en']), { color: t.sub, marginBottom: 12 }]}>{HINDI_FALLBACK[lang === 'pa' || lang === 'hi' ? lang : 'en']}</Text> : null}
+        {verses?.length ? <LanguageChooser have={have} own={ownMeanings} /> : null}
         {oneMeaning ? <Text style={[typo('small', tr(oneMeaning, lang)), { color: t.sub, marginBottom: 12 }]}>{tr(oneMeaning, lang)}</Text> : null}
         {verses?.length && sections?.length && polish && !hasPane ? (
           <PolishSectionsPane
@@ -626,16 +610,16 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             v={v}
             i={i}
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
-            followed={fa.line === i || audio.line === i || markAt === i || (vp.started && vp.line === i)}
+            followed={fa.line === i || audio.line === i || markAt === i || (!gurmukhiOn && audio.word?.[0] === i) || (vp.started && vp.line === i)}
             heard={vp.started && vp.line === i ? vp.lit : undefined}
             fontSize={s.fontSize}
-            english={aids ? aids.shown.english : mp.en}
-            translit={aids ? aids.shown.translit : s.translit}
-            punjabi={aids ? !!aids.shown.punjabi : mp.pa}
-            hindi={aids ? !!aids.shown.hindi : mp.hi && has.hindi}
-            hindiTranslit={aids ? !!aids.shown.hindiTranslit : (s.hindiTranslit || hindiFallback) && has.hindiTranslit}
+            english={mp.en}
+            translit={letters.roman}
+            punjabi={mp.pa}
+            hindi={mp.hi && have.hi}
+            hindiTranslit={letters.devanagari}
             larivaar={s.larivaar}
-            gurmukhi={gurmukhiOn}
+            gurmukhi={linesFor(v, { ...letters, gurmukhi: gurmukhiOn }).gurmukhi}
             meaningsFirst={on('meanings_punjabi')}
             nameMeanings={nameMeanings}
             lang={lang}
@@ -676,18 +660,6 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Pill label="A−" accessibilityLabel={ct('Smaller text, now {n}', { n: s.fontSize })} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
             <Pill label="A+" accessibilityLabel={ct('Larger text, now {n}', { n: s.fontSize })} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
-            {/* A tick as well as the fill, so on and off don't rely on colour alone. */}
-            {aids ? aids.options.map((o) => <Pill key={o.key} label={o.label} icon={o.on ? 'checkmark' : undefined} active={o.on} onPress={o.toggle} />) : (
-              <>
-                {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
-                {three ? <Pill label={ct('Gurmukhi')} icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
-                {/* One switch for each meaning BaniDB returned for this text, in the order they are shown. */}
-                {readerMeaningOrder(on('meanings_punjabi')).filter((k) => haveMeaning[k]).map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeanings(toggleMeaningRow(mp, k))} />)}
-                <Pill label={ct('Roman')} icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
-                {/* Hindi (Devanagari) transliteration, only when BaniDB returned it for this text. */}
-                {has.hindiTranslit ? <Pill label={ct(three ? 'Devanagari' : 'Hindi script')} accessibilityLabel={ct('Hindi transliteration (Devanagari)')} icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
-              </>
-            )}
             <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
             <Pill
               label={ct('Speed: {value}', { value: ct(SPEED_LABELS[speedIdx]) })}
@@ -695,6 +667,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
               onPress={() => setSpeed(SPEEDS[(speedIdx + 1) % SPEEDS.length])}
             />
           </View>
+          <LanguageChips own={ownMeanings} />
           {panel}
         </ScrollView>
         {closePanel}
@@ -735,12 +708,6 @@ function PaneSheet({ children, still, closeLabel, onClose }: { children: React.R
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-// Said once above the text when the Hindi meaning is asked for but BaniDB has none: nothing is made up (src/reader/closing.ts keeps the rule).
-const HINDI_FALLBACK = {
-  en: 'BaniDB has no Hindi meaning for this text. The words are shown in Hindi letters instead.',
-  pa: 'ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਥਾਂ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਹਨ।',
-  hi: 'इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। उसकी जगह शब्द हिंदी अक्षरों में दिखाए गए हैं।',
-};
 const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, nameMeanings, lang }: {
   v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; nameMeanings?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;

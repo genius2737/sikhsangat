@@ -42,7 +42,7 @@ export default function Read() {
   const target = parseTarget(params);
   const [verses, setVerses] = useState<SourceVerse[] | null>(null);
   const [info, setInfo] = useState<Info>(EMPTY);
-  const extras = useReaderExtras(verses);
+  const extras = useReaderExtras();
 
   if (!on('sources') || !target) {
     return (
@@ -115,7 +115,6 @@ export default function Read() {
         id={key}
         load={load}
         baniId={target.kind === 'bani' ? target.n : undefined}
-        aids={extras.aids}
         follow={extras.follow}
         sections={info.sections}
         text={extras.text}

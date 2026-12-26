@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { aboutIn, inLang, filterHistoric, filterPersonalities, filterTerms, LANGS, MONTHS_GURMUKHI, pauriOfMonth, pauriRange, sakhiIn, sakhiLangs, termMeaning, toHistoric, toPersonalities, toTerms } from './logic.ts';
+import { aboutIn, aboutParts, inLang, filterHistoric, filterPersonalities, filterTerms, LANGS, MONTHS_GURMUKHI, pauriOfMonth, pauriRange, sakhiIn, sakhiLangs, termMeaning, toHistoric, toPersonalities, toTerms } from './logic.ts';
 import { buildDays, MONTHS_GURMUKHI as CAL_MONTHS } from '../calendar/astro.ts';
 
 const require = createRequire(import.meta.url);
@@ -73,6 +73,8 @@ test('About Sikhism: five parts in each language, with sources', () => {
     assert.ok(parts.every((p) => p.heading && p.text && p.sources.length));
   }
   assert.match(aboutIn(seed('about_sikhism'), 'pa')[0].text, /[਀-੿]/);
+  const all = aboutParts(seed('about_sikhism'));
+  assert.deepEqual(all.map((p) => p.text.hi || p.text.en), aboutIn(seed('about_sikhism'), 'hi').map((p) => p.text), 'the page with two or three languages has the same words');
 });
 test('Sangrand: each month is the pauri of Barah Maha Majh that names it (BaniDB bani 27, live sample)', () => {
   const texts = require('../../scripts/samples/banis-27.json').verses.map((v) => v.verse.verse.unicode);
@@ -112,7 +114,7 @@ test('Sikh History in three languages: Punjabi and Hindi text on every starter r
   const seed = (f) => JSON.parse(read('../data/seed/' + f + '.json'));
   for (const p of toPersonalities(seed('personalities'))) assert.ok(p.summaryPa && p.summaryHi && p.bodyPa && p.bodyHi, p.id);
   for (const g of toHistoric(seed('historic_gurdwaras'))) assert.ok(g.historyPa && g.historyHi, g.id);
-  assert.match(read('../../app/personalities.tsx'), /inLang\(lang, p\.body, p\.bodyPa, p\.bodyHi\)/);
-  assert.match(read('../../app/historic-gurdwaras.tsx'), /inLang\(lang, g\.history, g\.historyPa, g\.historyHi\)/);
+  assert.match(read('../../app/personalities.tsx'), /<InLangs texts=\{\{ en: p\.body, pa: p\.bodyPa, hi: p\.bodyHi \}\}>/);
+  assert.match(read('../../app/historic-gurdwaras.tsx'), /<InLangs texts=\{\{ en: g\.history, pa: g\.historyPa, hi: g\.historyHi \}\}>/);
 });
 console.log(`\n${n} review-section tests passed`);

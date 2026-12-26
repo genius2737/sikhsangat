@@ -2,6 +2,7 @@
 // Hukamnama (src/dailyhukamnama). The Gurmukhi is used exactly as BaniDB gives it. The meaning comes from the same
 // data in the chosen language (Punjabi, English or Hindi). Pure functions, no network.
 import { aidsFor, isLang, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
+import type { AidLine } from '../reading/choice.ts';
 import type { CardVerse } from '../sharecard/logic.ts';
 import { NO_RULE, aloneLines, type Rule } from './alone.ts';
 import { meaningsOf, quoteMeaning, type Meanings, type QuoteMeaning } from './meaning.ts';
@@ -38,8 +39,9 @@ export function candidates(day: HukamDay): HukamLine[] {
   return day.lines.filter((l) => l.gurmukhi.trim() && !l.heading && l.gurmukhi.length <= MAX_GURMUKHI);
 }
 
-// `meanings` keeps the line's three meanings as the data has them, for the meaning pills and Saved quotes.
-export type Pangti = { gurmukhi: string; meaning: string; meaningLang: Lang; ang: number | null; date: string; lineId: number; meanings: Meanings };
+// `meanings` keeps the line's three meanings as the data has them, for Saved quotes; `aids` the same with its letters, for the
+// chooser on the page (src/reading).
+export type Pangti = { gurmukhi: string; meaning: string; meaningLang: Lang; ang: number | null; date: string; lineId: number; meanings: Meanings; aids: AidLine };
 
 // null when the day has no line that may stand alone (src/dailyquote/alone.ts: the granthi's list, else the block); the
 // screen then says so and links to the full shabad. `pref` is the meaning choice (src/dailyquote/meaning.ts);
@@ -51,7 +53,8 @@ export function pickPangti(day: HukamDay | null, lang: Lang, pref: QuoteMeaning 
   const l = c[dateSeed(day.date) % c.length];
   const meanings = meaningsOf(l);
   const a = pref === 'same' ? aidsFor(l, lang) : quoteMeaning(meanings, pref, lang);
-  return { gurmukhi: l.gurmukhi, meaning: a.meaning, meaningLang: a.meaningLang, ang: l.ang ?? day.ang, date: day.date, lineId: l.id, meanings };
+  return { gurmukhi: l.gurmukhi, meaning: a.meaning, meaningLang: a.meaningLang, ang: l.ang ?? day.ang, date: day.date, lineId: l.id, meanings,
+    aids: { translit: l.translit, hindiTranslit: l.translitHi, punjabi: l.punjabi, hindi: l.hindi, english: l.english } };
 }
 
 export const toCardVerse = (p: Pangti): CardVerse => ({ gurmukhi: p.gurmukhi, english: p.meaning || undefined, ang: p.ang ?? undefined });

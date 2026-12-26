@@ -12,7 +12,10 @@ import { tell } from '@/ask';
 import { pageLocale } from '@/chrome/dates';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import { DEFAULT_PREFS, PREFS_KEY, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
-import { MEANING_LANGS, availableLangs, effectiveQuotePref, quoteMeaning } from '@/dailyquote/meaning';
+import { effectiveQuotePref, quoteMeaning } from '@/dailyquote/meaning';
+import { AidLines } from '@/reading/AidLines';
+import { LanguageChooser } from '@/reading/LanguageChooser';
+import { useReading } from '@/reading/useReading';
 import { isSavedQuote, quoteKey, toSaved } from '@/dailyquote/saved';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
 import { fullShabad } from '@/dailyquote/alone';
@@ -26,7 +29,7 @@ import { useChromeLang } from '@/chrome/useChrome';
 // server's record while Today's Hukamnama is on, or BaniDB's today, whichever is newer. An earlier day keeps its date.
 // A line is offered only when it may stand alone (src/dailyquote/alone.ts), for the card, the wallpaper and the screen the
 // reminder opens alike, and Read the full shabad is always under it.
-// Meaning pills (feat_quote_meaning_toggle), Saved quotes (feat_saved_quotes) and the Pangti's own meaning choice in
+// The letters and meanings chosen on the page (feat_quote_meaning_toggle, src/reading), Saved quotes (feat_saved_quotes) and the Pangti's own meaning choice in
 // Settings (feat_meaning_by_section): src/dailyquote/meaning.ts and saved.ts. All three off: the screen is as before.
 
 export default function DailyQuote() {
@@ -36,8 +39,8 @@ export default function DailyQuote() {
   const serverDay = on('daily_hukamnama');
   const pills = on('quote_meaning_toggle');
   const savedOn = on('saved_quotes');
-  const { state, setSetting } = useApp();
-  const pref = effectiveQuotePref(state.settings.quoteMeaning, pills, on('meaning_by_section'));
+  const { state } = useApp();
+  const pref = effectiveQuotePref(state.settings.quoteMeaning, on('meaning_by_section'));
   const saved = useSavedQuotes();
   const rule = usePangtiRule();
   // The app language until a language chip is tapped here or a reminder is set (docs/DESIGN-RULES.md, Language).
@@ -66,18 +69,23 @@ export default function DailyQuote() {
   }, [enabled, serverDay]);
   useEffect(load, [load]);
 
+  const picked = useMemo(() => pickPangti(day, lang, pref, rule), [day, lang, pref, rule]);
+  const reading = useReading(useMemo(() => (picked ? [picked.aids] : null), [picked]));
   const title = tr('title', lang);
   if (!enabled) return <Screen><Stack.Screen options={{ title }} /><Card><P>{tr('off', lang)}</P></Card></Screen>;
 
-  const pangti = pickPangti(day, lang, pref, rule);
+  const pangti = picked;
+  // The letters and meanings every Gurbani page shares, unless Settings holds a choice of the Pangti's own.
+  const shared = pills && pref === 'same';
   const whole = day ? fullShabad({ ang: day.ang }, on, !!API_URL) : null;
   const readWhole = whole ? <Button title={tr('fullShabad', lang)} icon="book" tone="ghost" onPress={() => router.push(whole as never)} /> : null;
-  const have = pangti ? availableLangs(pangti.meanings) : [];
-  const missing = pangti ? quoteMeaning(pangti.meanings, pref, lang).chosenMissing : false;
+  const missing = pangti && !shared ? quoteMeaning(pangti.meanings, pref, lang).chosenMissing : false;
   const isSaved = pangti ? isSavedQuote(saved.list, quoteKey(pangti)) : false;
   const make = async () => {
     if (!pangti) return;
-    const v = toCardVerse(pangti);
+    // The picture has room for one meaning: the first of those on the page.
+    const first = reading.order.find((k) => reading.meanings[k] && pangti.meanings[k]);
+    const v = toCardVerse(shared ? { ...pangti, meaning: first ? pangti.meanings[first] : '' } : pangti);
     try {
       if (kind === 'wallpaper') await shareCard(wallpaperSvg(v), cardFileName('wallpaper'), WALL_W, WALL_H);
       else await shareCard(verseCardSvg(v), cardFileName('verse'), CARD_W, CARD_H);
@@ -125,7 +133,7 @@ export default function DailyQuote() {
         <>
           <Card tone="navy" style={{ padding: 20, marginTop: 16 }}>
             <Text style={[typo('title', pangti.gurmukhi), { color: t.onNavy }]} accessibilityLanguage="pa">{pangti.gurmukhi}</Text>
-            {pangti.meaning ? <Text style={[typo('body', pangti.meaning), { color: t.onNavySub, marginTop: 12 }]}>{pangti.meaning}</Text> : null}
+            {shared ? <AidLines line={pangti.aids} reading={reading} raw navy /> : pangti.meaning ? <Text style={[typo('body', pangti.meaning), { color: t.onNavySub, marginTop: 12 }]}>{pangti.meaning}</Text> : null}
             <Text style={[typo('small', tr('ang', lang)), { color: t.onNavySub, marginTop: 10 }]}>
               {[pangti.ang ? `${tr('ang', lang)} ${pangti.ang}` : null, isStale(pangti.date) ? dayLabel(pangti.date, pageLocale(lang)) : null].filter(Boolean).join(' · ')}
             </Text>
@@ -134,20 +142,8 @@ export default function DailyQuote() {
           </Card>
           {readWhole ? <View style={{ flexDirection: 'row', marginTop: 12 }}>{readWhole}</View> : null}
 
-          {/* The meaning only, from the day's own data: a language the line has no meaning in cannot be chosen. */}
-          {pills ? (
-            <>
-              <Text style={[typo('small', tr('language', lang)), { color: t.ink, marginTop: 16 }]}>{tr('language', lang)}</Text>
-              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-                {MEANING_LANGS.map((l) => {
-                  const ok = have.includes(l);
-                  return <Pill key={l} label={LANG_NAMES[l]} active={ok && pangti.meaningLang === l} disabled={!ok} onPress={() => setSetting('quoteMeaning', l)}
-                    accessibilityLabel={ok ? `${tr('language', lang)}: ${LANG_NAMES[l]}` : `${LANG_NAMES[l]}. ${tr('meaningMissing', lang)}`} />;
-                })}
-              </View>
-              {missing ? <Text style={[typo('small', tr('meaningMissing', lang)), { color: t.ink, marginTop: 6 }]} accessibilityLiveRegion="polite">{tr('meaningMissing', lang)}</Text> : null}
-            </>
-          ) : null}
+          {shared ? <LanguageChooser have={reading.have} style={{ marginTop: 16, marginBottom: 0 }} /> : null}
+          {missing ? <Text style={[typo('small', tr('meaningMissing', lang)), { color: t.ink, marginTop: 6 }]} accessibilityLiveRegion="polite">{tr('meaningMissing', lang)}</Text> : null}
 
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
             <Pill label={tr('card', lang)} active={kind === 'card'} onPress={() => setKind('card')} />

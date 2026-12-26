@@ -7,11 +7,12 @@ import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
-import { useAppLang } from '@/onboarding/store';
 import { openLink } from '@/links/open';
 import { mapPage } from '@/links/embed';
 import { ReviewGate, Sources } from '@/review/components';
-import { COUNTRIES, FLAG, inLang, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
+import { WordLangChooser } from '@/reading/LanguageChooser';
+import { InLangs } from '@/reading/Written';
+import { COUNTRIES, FLAG, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
 import { PANJ_TAKHT, historicGroups, historicIn } from '@/review/panjTakht';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -73,6 +74,7 @@ export default function HistoricGurdwaras() {
           </View>
         )}
         <Text accessibilityLiveRegion="polite" style={[typo('small', countLine), { color: t.sub, marginBottom: 8 }]}>{countLine}</Text>
+        <WordLangChooser style={{ marginBottom: 12 }} />
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} onPlaced={(y) => placed(g.id, y)} />)}
         {list.length || scoped.active ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? ct('Nothing matches. Try another word.') : ct('Nothing has been published here yet. Please check back soon.')} />}
         <Text style={[typo('small', mapsCredit), { color: t.sub, marginTop: 8 }]}>{mapsCredit}</Text>
@@ -84,7 +86,6 @@ export default function HistoricGurdwaras() {
 function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boolean; onToggle: () => void; onPlaced?: (y: number) => void }) {
   const t = useTheme();
   const ct = useChrome();
-  const lang = useAppLang();
   const where = [`${g.place} · ${ct(g.country)}`, g.guru].filter(Boolean).join(' · ');
   return (
     <View onLayout={onPlaced ? (e) => onPlaced(e.nativeEvent.layout.y) : undefined}>
@@ -95,7 +96,7 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
       </EntryRow>
       {open ? (
         <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
-          {paragraphs(inLang(lang, g.history, g.historyPa, g.historyHi)).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}
+          <InLangs texts={{ en: g.history, pa: g.historyPa, hi: g.historyHi }}>{(text) => paragraphs(text).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}</InLangs>
           {g.lat !== null && g.lon !== null ? (
             <Button title={ct('Map')} icon="map-outline" tone="ghost" accessibilityLabel={ct('Map of {name}, shown in the app', { name: g.name })}
               onPress={() => openLink(mapPage(g.lat as number, g.lon as number), { title: g.name, source: 'OpenStreetMap' })} />

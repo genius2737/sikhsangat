@@ -6,18 +6,20 @@ import { GText, typo, useTheme } from '@/ui';
 import { useLines } from '@/display/lines';
 import { joinClosingMarks } from '@/reader/closing';
 import { formatDate } from '@/calendar/logic';
+import { AidLines } from '@/reading/AidLines';
 import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
 
 ResultRow.padsItself = true; // its own 16 px, and the gold wash of the first answer runs to the card's edges (src/ui.tsx ListGroup)
 export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
   const th = useTheme();
   const lines = useLines();
-  const title = titleOf(it, lang);
+  const line = it.kind === 'line' && it.gurmukhi ? it.aids : undefined; // a Gurbani line: the Gurmukhi, then the letters and meanings chosen
+  const title = line ? it.gurmukhi! : titleOf(it, lang);
   const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
   // Gurmukhi under the title, unless the title already is the Gurmukhi.
   const gurmukhi = it.gurmukhi && it.gurmukhi !== title ? it.gurmukhi : '';
   const day = it.kind === 'event' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.detail ?? '') : null; // a calendar day reads as a date
-  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang)
+  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang) : line ? ''
     : day ? [formatDate(new Date(+day[1], +day[2] - 1, +day[3]), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang), it.unsure ? tr(S.unsure, lang) : ''].filter(Boolean).join(' · ')
       : it.detail ?? '';
   const spoken = [title, src, detail, jump ? tr(S.jump, lang) : ''].filter(Boolean).join('. ');
@@ -25,6 +27,7 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
     <>
       <View style={{ flex: 1 }}>
         <Text style={[typo('label', title, 16), { color: th.ink }]} numberOfLines={lines(2)}>{joinClosingMarks(title)}</Text>
+        {line ? <AidLines line={line} lines={lines(2)} /> : null}
         {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
         {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
         {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={lines(2)}>{detail}</Text> : null}

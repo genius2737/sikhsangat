@@ -20,6 +20,7 @@ import {
   type Group, type Hit, type Item, type Lang, type Opened, type SourceFilter,
 } from '@/search/logic';
 import { ResultRow } from '@/search/ResultRow';
+import { LanguageChooser } from '@/reading/LanguageChooser';
 import { ScrollRow } from '@/ScrollRow';
 import { useScopesOn } from '@/search/Scoped';
 import { NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
@@ -162,6 +163,8 @@ export default function SearchScreen() {
           {keertan ? <View style={{ alignItems: 'flex-start', marginTop: 8 }}><Pill label={tr(SOURCE_LABEL.A, lang)} icon="arrow-forward" onPress={() => router.push('/granths/keertan' as Href)} /></View> : null}
         </View>
 
+        {/* Gurbani lines found: the letters and meanings under them, chosen here as on every Gurbani page. */}
+        {query && lines.length ? <LanguageChooser style={{ marginTop: 12, marginBottom: 0 }} /> : null}
         {query && scopes ? (
           <SectionResults query={query} lang={lang} scope={scope} source={source} local={shownLocal} lines={lines} jump={jumpOf(shownLocal, query)} onOpen={go} onRecent={h.addRecent} busy={online.status === 'loading'} onClear={clearFilter} />
         ) : null}

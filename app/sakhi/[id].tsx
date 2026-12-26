@@ -9,7 +9,11 @@ import { Divider } from '@/art';
 import { useApp } from '@/store';
 import { Sakhi as Story, TEXT_SIZES, favKey, neighbours, paragraphs, shareText, stepTextSize } from '@/sakhis/logic';
 import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
-import { LangPills, ReviewNote, Sources, useLang, useSection } from '@/review/components';
+import { ReviewNote, Sources, useSection } from '@/review/components';
+import { LANG_OWN, WordLangChooser } from '@/reading/LanguageChooser';
+import { useWordLangs } from '@/reading/letters';
+import { rt } from '@/reading/text';
+import { useAppLang } from '@/onboarding/store';
 import { FLAG, sakhiIn, sakhiLangs, sourcesList } from '@/review/logic';
 import { pressedState } from '@/a11y';
 import { useChrome } from '@/chrome/useChrome';
@@ -72,7 +76,8 @@ function Sakhi() {
   const [size, setSize] = useSakhiTextSize();
   // Punjabi and Hindi (feat_sakhis_more): only while the server sends them.
   const more = useSection(FLAG.sakhisMore);
-  const [lang, setLang] = useLang('sakhis');
+  const [chosen] = useWordLangs();
+  const appLang = useAppLang();
   const header = <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.reader } }} />;
   if (!s) return (
     <Screen>
@@ -82,7 +87,11 @@ function Sakhi() {
     </Screen>
   );
   const langs = more.shown ? sakhiLangs([{ ...s, ...s.extra }]) : ['en' as const];
-  const text = sakhiIn({ ...s, ...s.extra }, langs.includes(lang) ? lang : 'en');
+  // The story in every language chosen that it is written in; none of them: the English.
+  const shownIn = chosen.filter((l) => langs.includes(l));
+  const stories = (shownIn.length ? shownIn : ['en' as const]).map((l) => ({ lang: l, ...sakhiIn({ ...s, ...s.extra }, l) }));
+  const text = stories[0];
+  const notYet = more.shown ? chosen.filter((l) => !langs.includes(l)) : [];
   const { prev, next } = neighbours(sakhis, s.id);
   const saved = isFav(favKey(s.id));
   const share = () => { shareWords({ title: text.title, message: shareText({ ...s, ...text }, ct) }); };
@@ -91,7 +100,7 @@ function Sakhi() {
       {header}
       <Text accessibilityRole="header" style={[typo('display', text.title), { color: t.ink }]}>{text.title}</Text>
       <Text style={[typo('small', readingTime(text.body, ct)), { color: t.sub, marginTop: 4 }]}>{[s.guru && ct(s.guru), readingTime(text.body, ct)].filter(Boolean).join(' · ')}</Text>
-      {langs.length > 1 ? <View style={{ marginTop: 12 }}><LangPills lang={langs.includes(lang) ? lang : 'en'} onChange={setLang} langs={langs} /></View> : null}
+      {langs.length > 1 ? <View style={{ marginTop: 12 }}><WordLangChooser langs={more.shown ? undefined : langs} /></View> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 }}>
         <HeaderAction icon="remove" label={ct('Smaller text')} disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
         <HeaderAction icon="add" label={ct('Larger text')} disabled={size === TEXT_SIZES[TEXT_SIZES.length - 1]} onPress={() => setSize(stepTextSize(size, 1))} />
@@ -101,16 +110,23 @@ function Sakhi() {
       </View>
       <Divider />
       {more.review && s.extra ? <ReviewNote /> : null}
-      {text.summary ? <Text style={[typo('title', text.summary, 19, 34), { color: t.sub, marginBottom: 16 }, latinText(text.summary) && { fontFamily: fonts.serifItalic }]}>{text.summary}</Text> : null}
-      {paragraphs(text.body).map((p, i) => (
-        <P key={i} style={{ fontSize: size, lineHeight: hasGurmukhi(p) ? GURMUKHI_LINE(size) : Math.round(size * (latinText(p) ? 1.65 : 1.9)), marginBottom: Math.round(size * 0.9) }}>{p}</P>
-      ))}
-      {text.lesson ? (
-        <View style={{ marginTop: 8, backgroundColor: t.sand, borderRadius: radius.card, padding: 18 }}>
-          <Text accessibilityRole="header" style={[typo('label', ct('What it teaches')), { color: t.ink }]}>{ct('What it teaches')}</Text>
-          <Text style={[typo('heading', text.lesson, Math.max(17, size), Math.round(Math.max(17, size) * 1.5)), { color: t.ink, marginTop: 6 }, latinText(text.lesson) && { fontFamily: fonts.serifItalic }]}>{text.lesson}</Text>
+      {notYet.map((l) => <P key={l} muted style={{ marginBottom: 12 }}>{rt(l === 'pa' ? 'notYetPa' : l === 'hi' ? 'notYetHi' : 'notYetEn', appLang)}</P>)}
+      {stories.map((x, n) => (
+        <View key={x.lang} style={n ? { marginTop: 32 } : undefined}>
+          {stories.length > 1 ? <Text style={[typo('small', LANG_OWN[x.lang]), { color: t.sub, marginBottom: 6 }]}>{LANG_OWN[x.lang]}</Text> : null}
+          {n ? <Text accessibilityRole="header" style={[typo('title', x.title), { color: t.ink, marginBottom: 12 }]}>{x.title}</Text> : null}
+          {x.summary ? <Text style={[typo('title', x.summary, 19, 34), { color: t.sub, marginBottom: 16 }, latinText(x.summary) && { fontFamily: fonts.serifItalic }]}>{x.summary}</Text> : null}
+          {paragraphs(x.body).map((p, i) => (
+            <P key={i} style={{ fontSize: size, lineHeight: hasGurmukhi(p) ? GURMUKHI_LINE(size) : Math.round(size * (latinText(p) ? 1.65 : 1.9)), marginBottom: Math.round(size * 0.9) }}>{p}</P>
+          ))}
+          {x.lesson ? (
+            <View style={{ marginTop: 8, backgroundColor: t.sand, borderRadius: radius.card, padding: 18 }}>
+              <Text accessibilityRole="header" style={[typo('label', ct('What it teaches')), { color: t.ink }]}>{ct('What it teaches')}</Text>
+              <Text style={[typo('heading', x.lesson, Math.max(17, size), Math.round(Math.max(17, size) * 1.5)), { color: t.ink, marginTop: 6 }, latinText(x.lesson) && { fontFamily: fonts.serifItalic }]}>{x.lesson}</Text>
+            </View>
+          ) : null}
         </View>
-      ) : null}
+      ))}
       {more.shown ? <Sources list={sourcesList(s.extra?.sources)} /> : null}
       {prev || next ? (
         <View style={{ flexDirection: 'row', gap: 20, marginTop: 28 }}>
