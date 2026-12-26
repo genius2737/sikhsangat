@@ -165,7 +165,7 @@ function itemFor(parts) {
 const OLD_AREAS = [['points', 'Seva points'], ['kirat', 'Kirat'], ['professionals', 'Professionals'], ['news', 'News and alerts'], ['feedback', 'Feedback'], ['onboarding', 'Welcome texts'], ['config', 'Settings']];
 const areaOf = (x) => { if (x.area) return x.area; const w = String(x.what || '').replace(/^(Undid: )+/, ''); const m = OLD_AREAS.find(([, l]) => new RegExp(`^${l}(:| [A-Za-z0-9_-]+:)`).test(w)); return m ? m[0] : ''; };
 // Requests that change nothing although they are not GET.
-const NO_CHANGE = [/^probe$/, /^check-links$/, /^radio-check$/, /^library-health\/check$/, /^ask\/preview$/, /^points\/preview$/, /^login$/, /^changes\//];
+const NO_CHANGE = [/^probe$/, /^check-links$/, /^radio-check$/, /^library-health\/check$/, /^ask\/preview$/, /^points\/preview$/, /^login$/, /^changes\//, /^words\/reader\/check$/, /^daily-copy$/];
 const isChange = (method, parts) => method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS' && !NO_CHANGE.some((r) => r.test(parts.slice(2).join('/')));
 const AREAS = { feedback: 'Feedback', kirat: 'Kirat', professionals: 'Professionals', points: 'Seva points', onboarding: 'Welcome texts', 'gurmukhi-sound': 'Gurmukhi sounds', 'harmonium-shabads': 'Harmonium shabads', 'listen-failures': 'Failure counts', 'radio-check': 'Station check', hukamnama: 'Daily Hukamnama', news: 'News and alerts',
   'kirtan-removed': 'Kirtan library', 'kirtan-ragis': 'Ragi names', library: 'Library', structure: 'Structure editor', 'bani-audio': 'Bani audio', hidden: 'Hidden rows', titles: 'Titles', words: 'App words', pothi: 'Kirtan Pothi tracks', 'review-queue': 'Review queue', 'amritvela-local': 'Amritvela (local files)', 'tv-codes': 'TV codes', helpers: 'Helpers', ask: 'Ask Sangat Saathi' };

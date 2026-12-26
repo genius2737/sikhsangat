@@ -16,6 +16,11 @@ async function showAppWords() {
     <p id="wdCount" class="hint" role="status"></p>
     <div class="card" id="wdList"></div>
     <p class="wd-pages"><button type="button" id="wdPrev">Back</button> <button type="button" id="wdNext">Next</button></p>
+    <div class="card section"><h2>For a Punjabi or Hindi reader</h2>
+      <p class="hint">Send this file to a person who reads the language well. The words seen most come first. They press OK or write better words, and send it back; you load it here.</p><p class="hint">The reading page works on a phone with no internet. The table opens in Excel.</p>
+      <div class="wd-find"><div class="field"><label for="rdLang">Language of the reader</label><select id="rdLang"><option value="pa">Punjabi</option><option value="hi">Hindi</option></select></div>
+        <div class="fb-acts"><button type="button" data-rd="page">Download the reading page</button><button type="button" data-rd="csv">Download the table</button></div></div>
+      <div class="field"><label for="rdFile">Load the filled file</label><input id="rdFile" type="file" accept=".csv,text/csv"></div><div id="rdOut" role="status"></div></div>
     <div class="card section"><h2>Good to know</h2><p class="hint">Gurbani and its meanings are not in this list: they come from BaniDB and are never changed here. Words in { } are filled in by the app, so keep them as written. The words of the lists (Sakhis, Gurus, Calendar) are changed in their own lists. The app shows a change when it next asks the server, within five minutes, and keeps it with no internet.</p></div>`;
   wireHistory();
   // Another page of the list, or another search: an open box with typed words is asked about first.
@@ -31,7 +36,27 @@ async function showAppWords() {
     const el = b.closest('[data-i]'), i = Number(el.dataset.i);
     if (b.dataset.wd === 'edit') wdOpen(el, i); else if (b.dataset.wd === 'back') wdBack(i, el).catch(toastErr); else if (b.dataset.wd === 'tree') go(showStructure);
   };
+  $$('[data-rd]').forEach((b) => { b.onclick = async () => { const lang = $('#rdLang').value, as = b.dataset.rd; b.disabled = true; try { await download(`/admin/words/reader?lang=${lang}&as=${as}`, `sangat-saathi-${lang === 'hi' ? 'hindi' : 'punjabi'}-words.${as === 'page' ? 'html' : 'csv'}`); } catch (e) { toastErr(e); } finally { b.disabled = false; } }; });
+  $('#rdFile').onchange = (e) => { const f = e.target.files[0]; if (f) rdCheck(f).catch(toastErr); };
   await wdLoad();
+}
+// The filled file: first what it would change, then Save.
+async function rdCheck(file) {
+  const out = $('#rdOut'), csv = await file.text(); let d;
+  out.textContent = 'Reading the file…';
+  try { d = await api('POST', '/admin/words/reader/check', { csv }); } catch (e) { out.innerHTML = `<div class="ferr" role="alert">${esc(e.message)}</div>`; $('#rdFile').value = ''; return; }
+  const n = d.changes.length, line = (x) => `<tr><td data-label="Line">${esc(x.no)}</td><td data-label="English" data-own>${esc(x.english)}</td><td data-label="Now">${wdText(x.lang, x.now)}</td><td data-label="New"><b>${wdText(x.lang, x.to)}</b></td></tr>`;
+  out.innerHTML = `<p><b>${n} to change</b>, ${d.ok} marked OK, ${d.stopped.length} left out.</p>
+    ${n ? `<div class="tablewrap"><table class="stack"><thead><tr><th scope="col">Line</th><th scope="col">English</th><th scope="col">Now</th><th scope="col">New</th></tr></thead><tbody>${d.changes.slice(0, 200).map(line).join('')}</tbody></table></div>${n > 200 ? `<p class="hint">The first 200 are shown here. Save takes all ${n}.</p>` : ''}` : ''}
+    ${d.stopped.length ? `<h3>Left out</h3><ul>${d.stopped.slice(0, 100).map((x) => `<li><span data-own>${esc(x.no)} ${esc(x.english)} → ${esc(x.to)}</span>: ${esc(x.why)}</li>`).join('')}</ul>` : ''}
+    <p class="hint">OK only means that the reader left the words as they are. It does not mark a row of a list as checked: do that in the list.</p>
+    <div class="fb-acts">${n ? `<button type="button" class="primary" id="rdSave">Save ${n} change${n === 1 ? '' : 's'}</button>` : ''}<button type="button" id="rdNo">Close</button></div>`;
+  const close = () => { out.innerHTML = ''; $('#rdFile').value = ''; };
+  $('#rdNo').onclick = close;
+  if (n) $('#rdSave').onclick = async () => {
+    $('#rdSave').disabled = true;
+    try { const r = await api('POST', '/admin/words/reader', { csv }); close(); toast(`${r.changes.length} words saved. The app shows them within five minutes. Undo takes them all back.`); await wdLoad(); } catch (e) { toastErr(e); if ($('#rdSave')) $('#rdSave').disabled = false; }
+  };
 }
 
 async function wdLoad() {

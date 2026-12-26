@@ -76,6 +76,23 @@ function create(dataDir, { onChange = () => {}, note = () => {}, listFile = path
   const stampOf = (own) => (own ? LANGS.map((l) => own[l] || '').join('\u0001') : '');
   const item = (key, r, own) => ({ key, bani: r && r.id ? r.id : undefined, gone: r ? undefined : true, en: r ? r.en : key.replace(/^~/, ''), pa: r ? r.pa : '', hi: r ? r.hi : '', in: r ? r.in : [], also: r && r.also, own: own || {}, fixed: fixed(r), was: stampOf(own), max: Object.fromEntries(LANGS.map((l) => [l, maxOf(r ? r[l] || r.en || r.pa || r.hi : key)])) });
 
+  // One word put into `all` (the changed words, a copy): { key, row, what: the languages that became different, name }.
+  function put(all, b) {
+    const key = String((b && b.key) || ''), r = words().by.get(key), before = all[key];
+    if (!r && !before) throw fault('key', 'The app has no such word.', 404);
+    if (typeof b.was === 'string' && b.was !== stampOf(before)) throw Object.assign(fault('', 'Somebody else changed this word after you opened it. Nothing was saved.', 409), { item: item(key, r, before) });
+    const next = { ...before }, no = fixed(r);
+    for (const l of LANGS) {
+      if (typeof b[l] !== 'string') continue;
+      const t = cleanWord(l, b[l], r ? r[l] : '', r ? r.en || r.pa || r.hi : key);
+      if (t && no.includes(l)) throw fault(l, `The app has no ${NAME[l]} words in this place, so they cannot be changed.`);
+      if (t && !r) throw fault('key', 'The app does not use this word any more, so it can only go back to the original.');
+      if (t) next[l] = t; else delete next[l];
+    }
+    if (Object.keys(next).length) all[key] = next; else delete all[key];
+    return { key, row: r, what: LANGS.filter((l) => (next[l] || '') !== ((before || {})[l] || '')), name: r ? r.en || r.pa || r.hi : key };
+  }
+
   return {
     read, save, item: (key) => item(key, words().by.get(key), read().words[key]),
     changed: () => Object.keys(read().words).length,
@@ -94,24 +111,23 @@ function create(dataDir, { onChange = () => {}, note = () => {}, listFile = path
     // { key, was, en?, pa?, hi? }: a language left out is kept; '' or the app's own word goes back to the original.
     // was: the item's `was` when it was opened; when it is another now, somebody else changed it and nothing is saved.
     change(b) {
-      const key = String((b && b.key) || ''), now = read(), r = words().by.get(key), before = now.words[key];
-      if (!r && !before) throw fault('key', 'The app has no such word.', 404);
-      if (typeof b.was === 'string' && b.was !== stampOf(before)) throw Object.assign(fault('', 'Somebody else changed this word after you opened it. Nothing was saved.', 409), { item: item(key, r, before) });
-      const next = { ...before }, no = fixed(r);
-      for (const l of LANGS) {
-        if (typeof b[l] !== 'string') continue;
-        const t = cleanWord(l, b[l], r ? r[l] : '', r ? r.en || r.pa || r.hi : key);
-        if (t && no.includes(l)) throw fault(l, `The app has no ${NAME[l]} words in this place, so they cannot be changed.`);
-        if (t && !r) throw fault('key', 'The app does not use this word any more, so it can only go back to the original.');
-        if (t) next[l] = t; else delete next[l];
-      }
-      const all = { ...now.words }, any = Object.keys(next).length > 0;
-      if (any) all[key] = next; else delete all[key];
+      const now = read(), all = { ...now.words }, r = put(all, b);
       if (Object.keys(all).length > LIMIT.changed) throw fault('key', `At most ${LIMIT.changed} words can be changed.`);
-      const what = LANGS.filter((l) => (next[l] || '') !== ((before || {})[l] || ''));
-      if (what.length) save({ words: all });
-      return { item: item(key, r, any ? next : undefined), changed: Object.keys(all).length, what, name: r ? r.en || r.pa || r.hi : key };
+      if (r.what.length) save({ words: all });
+      return { item: item(r.key, r.row, all[r.key]), changed: Object.keys(all).length, what: r.what, name: r.name };
     },
+    // Many words at once, with one save (backend/readerpack.js). Nothing is saved when one of them throws.
+    changeMany(list) {
+      const all = { ...read().words };
+      let n = 0; for (const b of list) if (put(all, b).what.length) n++;
+      if (Object.keys(all).length > LIMIT.changed) throw fault('key', `At most ${LIMIT.changed} words can be changed.`);
+      if (n) save({ words: all });
+      return n;
+    },
+    // Every word with the owner's own beside it, for the file a native reader gets.
+    rows: () => { const own = read().words; return words().rows.map((r) => ({ ...item(keyOf(r), r, own[keyOf(r)]) })); },
+    // What would be kept of one word, or the reason it is refused; nothing is saved.
+    try: (b) => put({ ...read().words }, b).what.length,
     // One page of the list. tree: the names given in App structure, by bani number and by the app's own English name.
     page({ q = '', area = '', only = false, offset = 0, limit = 50, tree = {} } = {}) {
       const own = read().words, { rows, by } = words();
