@@ -8,7 +8,7 @@ import { EmptyListen, OnboardListen } from '@/art';
 import { Credit, Opener, PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { trCredit, trDetail, trSpoken } from '@/listen/say';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
@@ -43,6 +43,7 @@ export default function Radio() {
   const t = useTheme();
   const a11y = useA11yPass();
   const ct = useChrome();
+  const lang = useChromeLang(); // a Hindi reader does not get the station's name in Gurmukhi under the English one
   const { on, content } = useContent();
   const radioRows = useRadioRows();
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
@@ -110,7 +111,7 @@ export default function Radio() {
     >
       <View style={{ flex: 1 }}>
         <Text style={[typo('bodyStrong', stName), { color: t.ink }]}>{stName}</Text>
-        {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
+        {row.gurmukhi && lang !== 'hi' ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[typo('small', detailText), { color: t.sub }]}>{detailText}</Text>
       </View>
       {here?.play ? <InPageMark current={inPage?.url === (row.embed || row.url)} /> : it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}

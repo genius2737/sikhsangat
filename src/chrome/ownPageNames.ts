@@ -10,11 +10,11 @@ export const NAME_GROUPS: DraftGroup[] = [
   {
     where: 'src/data/seed/historic_gurdwaras.json (names of the historical Gurdwaras; Punjabi: the name the content already has)',
     text: {
-      'Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ', hi: 'श्री हरमंदिर साहिब' },
+      'Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ', hi: 'श्री हरिमंदिर साहिब' },
       'Sri Akal Takht Sahib': { pa: 'ਸ੍ਰੀ ਅਕਾਲ ਤਖ਼ਤ ਸਾਹਿਬ', hi: 'श्री अकाल तख़्त साहिब' },
       'Takht Sri Kesgarh Sahib': { pa: 'ਤਖ਼ਤ ਸ੍ਰੀ ਕੇਸਗੜ੍ਹ ਸਾਹਿਬ', hi: 'तख़्त श्री केसगढ़ साहिब' },
       'Takht Sri Damdama Sahib': { pa: 'ਤਖ਼ਤ ਸ੍ਰੀ ਦਮਦਮਾ ਸਾਹਿਬ', hi: 'तख़्त श्री दमदमा साहिब' },
-      'Takht Sri Harimandir Ji Patna Sahib': { pa: 'ਤਖ਼ਤ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਜੀ ਪਟਨਾ ਸਾਹਿਬ', hi: 'तख़्त श्री हरमंदिर जी पटना साहिब' },
+      'Takht Sri Harimandir Ji Patna Sahib': { pa: 'ਤਖ਼ਤ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਜੀ ਪਟਨਾ ਸਾਹਿਬ', hi: 'तख़्त श्री हरिमंदिर जी पटना साहिब' },
       'Takht Sachkhand Sri Hazur Abchalnagar Sahib': { pa: 'ਤਖ਼ਤ ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਜ਼ੂਰ ਅਬਿਚਲਨਗਰ ਸਾਹਿਬ', hi: 'तख़्त सचखंड श्री हज़ूर अबिचलनगर साहिब' },
       'Gurdwara Sis Ganj Sahib': { pa: 'ਗੁਰਦੁਆਰਾ ਸੀਸ ਗੰਜ ਸਾਹਿਬ', hi: 'गुरुद्वारा सीस गंज साहिब' },
       'Gurdwara Rakab Ganj Sahib': { pa: 'ਗੁਰਦੁਆਰਾ ਰਕਾਬ ਗੰਜ ਸਾਹਿਬ', hi: 'गुरुद्वारा रकाब गंज साहिब' },
@@ -131,8 +131,18 @@ export const NAME_GROUPS: DraftGroup[] = [
       'Recordings': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'रिकॉर्डिंग' },
       'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Nothing is copied to this app.': { pa: 'SikhNet Play, Apple Music, YouTube ਅਤੇ ਹੋਰ ਸਾਈਟਾਂ ਉੱਤੇ ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਸ ਐਪ ਵਿੱਚ ਕੁਝ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਗਿਆ।', hi: 'SikhNet Play, Apple Music, YouTube और दूसरी साइटों पर भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। इस ऐप में कुछ भी कॉपी नहीं किया गया।' },
       'Sikh-History.com, linked from the SikhLive.com History menu': { pa: 'Sikh-History.com (SikhLive.com ਦੇ ਇਤਿਹਾਸ ਮੀਨੂ ਰਾਹੀਂ)', hi: 'Sikh-History.com (SikhLive.com के इतिहास मेनू से)' },
-      'From {host}. Not made by Sangat Saathi.': { pa: '{host} ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ।', hi: '{host} से। यह संगत साथी ने नहीं बनाया।' },
-      'From {host} ({name}). Not made by Sangat Saathi.': { pa: '{host} ({name}) ਤੋਂ। ਇਹ ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ।', hi: '{host} ({name}) से। यह संगत साथी ने नहीं बनाया।' },
+    },
+  },
+  {
+    where: "The app's own name, at the top of Home, of the easy Home and of the wide menu (as 'Ask Sangat Saathi' already writes it)",
+    text: { 'Sangat Saathi': { pa: 'ਸੰਗਤ ਸਾਥੀ', hi: 'संगत साथी' } },
+  },
+  {
+    where: 'src/data/seed/radio.json (the place or kind of a station, under its name in Radio)',
+    text: {
+      'Surrey, BC, Canada': { pa: 'ਸਰੀ, ਬੀ.ਸੀ., ਕੈਨੇਡਾ', hi: 'सरी, बी.सी., कनाडा' },
+      'Punjabi community radio, Australia': { pa: 'ਪੰਜਾਬੀ ਭਾਈਚਾਰੇ ਦਾ ਰੇਡੀਓ, ਆਸਟ੍ਰੇਲੀਆ', hi: 'पंजाबी समुदाय का रेडियो, ऑस्ट्रेलिया' },
+      'Gurbani kirtan, Brampton, Ontario, Canada': { pa: 'ਗੁਰਬਾਣੀ ਕੀਰਤਨ, ਬਰੈਂਪਟਨ, ਓਂਟਾਰੀਓ, ਕੈਨੇਡਾ', hi: 'गुरबाणी कीर्तन, ब्रैम्पटन, ओंटारियो, कनाडा' },
     },
   },
 ];

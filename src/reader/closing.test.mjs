@@ -1,7 +1,7 @@
 // The closing mark never wraps alone (job 71). Run: node src/reader/closing.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isClosingMark, joinClosingMarks, spaceBefore, tidyMeaning } from './closing.ts';
+import { isClosingMark, joinClosingMarks, keepMark, spaceBefore, tidyMeaning } from './closing.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -23,6 +23,11 @@ test('a closing mark written with spaces (॥ ੧ ॥, ॥ ੧ ॥ ਰਹਾਉ 
   // the Hukamnama reads through the shared reader, whose Gurbani line uses the join
   assert.match(readFileSync(new URL('../../app/hukamnama.tsx', import.meta.url), 'utf8'), /<Reader /);
   assert.match(readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8'), /joinClosingMarks\(v\.gurmukhi\)/);
+});
+test('the mark never breaks between ॥ and its number, and nothing else is touched', () => {
+  assert.equal(keepMark('ਲਗਾ ॥੨ ॥'), 'ਲਗਾ ॥\u2060੨ ॥');
+  assert.equal(keepMark('ਸਚੁ ॥੪॥੧॥'), 'ਸਚੁ ॥\u2060੪॥\u2060੧॥');
+  assert.equal(keepMark('ਸਤਿ ਨਾਮੁ ॥'), 'ਸਤਿ ਨਾਮੁ ॥');
 });
 test('a line without a mark is unchanged, and the letters are never touched', () => {
   assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ'), 'ਸਤਿ ਨਾਮੁ');

@@ -167,7 +167,7 @@ function Listen() {
       <ListItem
         key={station.key}
         label={station.title}
-        detail={[state, l.gurmukhi, here ? [l.credit || l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
+        detail={[state, lang === 'hi' ? '' : l.gurmukhi, here ? [l.credit || l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
         a11y={here?.name}
         onPress={() => openLink(l)}
         right={here?.play ? <InPageMark current={inPage?.url === (how === 'embed' ? l.embed : l.url)} />

@@ -8,6 +8,7 @@ import type { IconName } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
 import { useApp } from '@/store';
 import { useContinueBani } from '@/nitnem/useContinue';
+import { baniIn } from '@/nitnem/baniIn';
 import { useAppLang } from '@/onboarding/store';
 import { HomeRow } from '@/home/HomeRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -27,7 +28,7 @@ export default function EasyHome() {
   // The bani left unfinished today (Home's own rule, src/nitnem/useContinue.ts): one tap goes back to it.
   const cont = useContinueBani(today);
   const last = cont?.going ? cont : null;
-  const lastName = last ? (lang === 'pa' && last.gurmukhi ? last.gurmukhi : last.name) : '';
+  const lastName = last ? (lang === 'pa' && last.gurmukhi ? last.gurmukhi : baniIn(lang, last.id, last.name)) : '';
   const items = easyItems({ on, hasApi: !!API_URL, lastBaniId: last?.id ?? null });
   const hello = easyText('hello', lang);
   // Translated where src/chrome/strings.ts has it; a Gurmukhi or Hindi greeting takes that script's font (typo).
@@ -36,7 +37,7 @@ export default function EasyHome() {
 
   return (
     <Screen top style={column}>
-      <Text accessibilityRole="header" style={[typo('heading', content.config.appName), { color: t.ink }]}>{content.config.appName}</Text>
+      <Text accessibilityRole="header" style={[typo('heading', ct(content.config.appName)), { color: t.ink }]}>{ct(content.config.appName)}</Text>
       <Text style={[type.display, { fontFamily: fonts.serifItalic }, greeting === greetingEn ? null : typo('display', greeting), { color: t.ink, marginTop: 16 }]}>{greeting}</Text>
       {on('calendar') ? <Text style={[typo('small', dates), { color: t.sub }]}>{dates}</Text> : null}
       <Text style={[typo('title', hello.title), { color: t.ink, marginTop: 8 }]}>{hello.title}</Text>

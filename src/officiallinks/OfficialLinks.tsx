@@ -139,7 +139,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         const groupName = say(g.name);
         return (
           <View key={g.name} style={{ marginTop: 20 }}>
-            <Text accessibilityRole="header" style={[typo('heading', groupName, 18, 28), { color: th.ink, marginBottom: 6 }]}>{`${groupName} · ${g.rows.length}`}</Text>
+            <Text accessibilityRole="header" style={[typo('heading', groupName, 18, 28), { color: th.ink, marginBottom: 6 }]}>{`${groupName}\u00a0· ${g.rows.length}`}</Text>
             {shown.length ? <ListGroup>{shown.map(linkRow)}</ListGroup> : null}
             {more || (opened && g.rows.length > FIRST_ROWS) ? (
               <Button title={opened ? ct(TEXT.showLess) : `${ct(TEXT.showAll)} (${g.rows.length})`} tone="ghost" onPress={() => setOpen({ ...open, [g.name]: !opened })} style={{ marginTop: 6 }} />

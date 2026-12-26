@@ -17,6 +17,10 @@ export function joinClosingMarks(line: string) {
   return parts.map((x, i) => (i % 2 && spaceBefore(words, (i + 1) / 2) === NBSP ? NBSP : x)).join('');
 }
 
+// The mark itself (॥੨ ॥) must not break between its ॥ and its number either: a browser may, so a word joiner (no width,
+// drawn by no font) stands between them. For the text on the screen only, after the join above.
+export const keepMark = (text: string) => text.replace(/([॥।])(?=[੦-੯०-९0-9])/g, '$1\u2060');
+
 // A Punjabi or Hindi meaning as it is shown (job 214). BaniDB's Hindi text has "~" where a comma belongs and no space
 // after a danda, and a few meanings lack their last closing bracket. Display only: the stored and copied text is untouched.
 export function tidyMeaning(text: string) {

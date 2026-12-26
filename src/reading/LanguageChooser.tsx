@@ -123,9 +123,10 @@ function Hint({ text, navy }: { text: string; navy?: boolean }) {
 
 // Pages of our own words (Sikh History, the Gurus, personalities, sakhis, terms): the languages to read in, one, two or
 // all three. `langs` are those the page is written in at all; with one there is nothing to choose.
-export function WordLangChooser({ langs = ['pa', 'hi', 'en'], style }: { langs?: readonly ('pa' | 'hi' | 'en')[]; style?: StyleProp<ViewStyle> }) {
+export function WordLangChooser({ langs: given, style }: { langs?: readonly ('pa' | 'hi' | 'en')[]; style?: StyleProp<ViewStyle> }) {
   const lang = useAppLang();
   const [now, toggle, all] = useWordLangs();
+  const langs = (['pa', 'hi', 'en'] as const).filter((l) => !given || given.includes(l)); // in one order on every page
   if (langs.length < 2) return null;
   const every = langs.every((l) => now.includes(l));
   return (

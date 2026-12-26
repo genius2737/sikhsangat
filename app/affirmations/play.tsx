@@ -186,7 +186,7 @@ function WordList({ order, current, ink, punjabi, onEdit }: { order: Line[]; cur
         const now = l.id === current;
         return (
           <View key={l.id} accessibilityLabel={`${i + 1}. ${l.text}${now ? `, ${ct('now showing')}` : ''}`}
-            style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.chip, backgroundColor: now ? ink.fg : 'transparent' }}>
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.chip, backgroundColor: now ? ink.fg : 'transparent' }}>
             <Text style={[type.small, { color: now ? ink.bg : ink.sub, minWidth: 22 }]}>{i + 1}</Text>
             <View style={{ flex: 1 }}>
               <Text style={[typo('body', l.text), { color: now ? ink.bg : ink.fg }]}>{l.text}</Text>

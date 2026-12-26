@@ -28,11 +28,17 @@ export function parse(raw: string | null | undefined): Local {
 
 const rid = () => Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
 
-// A new event for a paath or mala that just finished. tz is the phone's time zone at that moment.
-export function makeEvent(type: 'paath' | 'mala', durationSec: number, baniId?: number, now = Date.now()): PointsEvent {
+// The phone's time zone at a moment. The figures of a guest need it too: with no event yet "today" was the day in UTC,
+// so before 5:30 in the morning in India the Seva page still showed yesterday.
+export function phoneZone(now = Date.now()): { tz: string; tzOffsetMin: number } {
   let tz = '';
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* keep empty */ }
-  return { id: rid(), type, ...(type === 'paath' ? { baniId } : {}), ts: now, durationSec: Math.round(durationSec), tz, tzOffsetMin: -new Date(now).getTimezoneOffset() } as PointsEvent;
+  return { tz, tzOffsetMin: -new Date(now).getTimezoneOffset() };
+}
+// A new event for a paath or mala that just finished. tz is the phone's time zone at that moment.
+export function makeEvent(type: 'paath' | 'mala', durationSec: number, baniId?: number, now = Date.now()): PointsEvent {
+  const { tz, tzOffsetMin } = phoneZone(now);
+  return { id: rid(), type, ...(type === 'paath' ? { baniId } : {}), ts: now, durationSec: Math.round(durationSec), tz, tzOffsetMin } as PointsEvent;
 }
 
 // Keeps it only if the rules of the server would keep it (not too fast, a real bani), and never twice.

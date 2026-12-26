@@ -41,7 +41,7 @@ import { VOICE_TEXT } from './voicepaath/strings';
 import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
 import { useChrome } from './chrome/useChrome';
-import { joinClosingMarks, spaceBefore, tidyMeaning } from './reader/closing';
+import { joinClosingMarks, keepMark, spaceBefore, tidyMeaning } from './reader/closing';
 import { SectionsPane as PolishSectionsPane } from './reader/PolishSectionsPane';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
@@ -765,11 +765,11 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize,
     >
       {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: spaced(GURMUKHI_LINE(fontSize)) }}>
         {lit < 0 && !spoken
-          ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : joinClosingMarks(v.gurmukhi))
+          ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : keepMark(joinClosingMarks(v.gurmukhi)))
           : shown.map((w, k) => (
             <React.Fragment key={k}>
               {k > 0 && !larivaar ? spaceBefore(shown, k) : null}
-              <Text style={k === lit || spoken?.includes(k) ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{w}</Text>
+              <Text style={k === lit || spoken?.includes(k) ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{keepMark(w)}</Text>
             </React.Fragment>
           ))}
       </Text> : null}

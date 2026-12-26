@@ -29,6 +29,7 @@ import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { AidLines } from '@/reading/AidLines';
 import { LanguageChooser } from '@/reading/LanguageChooser';
+import { SS } from '@/search/scopes';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { dropSourceCodes, sourceChipLabel, unknownSource } from '@/devnotes/logic';
@@ -152,7 +153,7 @@ export function SourceSearch() {
       {needsDropdown(SEARCH_SOURCES.length) ? (
         <View style={{ paddingBottom: 10 }}>
           <Dropdown
-            label={L.search}
+            label={SS.chips[lang]}
             value={src}
             choices={SEARCH_SOURCES.map((s) => ({ value: s, label: s === 'all' ? L.all : sourceChipLabel(s, SOURCES[s][lang], hideDev || !DEBUG) }))}
             onChange={setSrc}

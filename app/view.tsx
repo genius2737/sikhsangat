@@ -53,10 +53,10 @@ export default function View_() {
     <Stack.Screen options={{
       title,
       // One line, inside the room left by Back, so a long title never pushes the screen wider than the phone.
-      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, type.label.lineHeight), { color: t.ink, maxWidth: Math.max(120, width - 150) }]}>{title}</Text>,
+      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, type.label.lineHeight), { color: t.ink, maxWidth: Math.max(120, width - 160) }]}>{title}</Text>,
       headerLeft: () => (
         <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={ct(LINK_TEXT.back)} hitSlop={6}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8 }}>
+          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12, paddingRight: 8 }}>
           <Icon name="chevron-back" size={22} color={t.ink} />
           <Text style={[typo('label', ct(LINK_TEXT.back)), { color: t.ink }]}>{ct(LINK_TEXT.back)}</Text>
         </Pressable>

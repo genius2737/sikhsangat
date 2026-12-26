@@ -6,6 +6,7 @@ import { Stack } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { Button, Card, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { radius } from '@/theme';
+import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { TextBox } from '@/keyboard/Keyboard';
 import { useOnboarding } from '@/onboarding/store';
@@ -325,8 +326,9 @@ export default function BackgroundVoiceSettings() {
             <Text accessibilityRole="header" style={[typo('title', L(V.menu)), { color: t.ink }]}>{L(V.menu)}</Text>
             {ids.map((id) => (
               <Pressable key={id} accessibilityRole="button" accessibilityLabel={title(id)} onPress={() => setOpen(id)}
-                style={{ minHeight: 56, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
-                <Text style={[typo('bodyStrong', title(id)), { color: t.ink }]}>{title(id)}</Text>
+                style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
+                <Text style={[typo('bodyStrong', title(id)), { color: t.ink, flex: 1 }]}>{title(id)}</Text>
+                <Icon name="chevron-forward" size={18} color={t.sub} />
               </Pressable>
             ))}
           </View>

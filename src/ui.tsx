@@ -18,7 +18,7 @@ import { shortLabel } from './scrollRowLogic';
 // ---------- Tokens ----------
 // Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
 import { accentPalette, column, gridColumn, dark, edge, polishDark, polishLight, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, TEXT_MAX, tileArch, type, TypeVariant } from './theme';
-import { joinClosingMarks } from './reader/closing';
+import { joinClosingMarks, keepMark } from './reader/closing';
 import { activeEntry, listColumns } from './layout';
 export * from './theme';
 
@@ -156,7 +156,7 @@ export function GText({ children, size = 20, bold, muted, style }: { children: R
   const a11y = useA11yPass();
   return (
     <Text {...(gurmukhiLang(a11y) as object)} style={[{ fontFamily: bold ? fonts.gurmukhiBold : fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), color: muted ? c.sub : c.ink }, style]}>
-      {typeof children === 'string' ? joinClosingMarks(children) : children}
+      {typeof children === 'string' ? keepMark(joinClosingMarks(children)) : children}
     </Text>
   );
 }

@@ -120,8 +120,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Every BaniDB source': { pa: 'ਬਾਣੀਡੀਬੀ ਦਾ ਹਰ ਸਰੋਤ', hi: 'बाणीडीबी का हर स्रोत' },
   'Hukamnama': { pa: 'ਹੁਕਮਨਾਮਾ', hi: 'हुकमनामा' },
   "Today's message": { pa: 'ਅੱਜ ਦਾ ਸੰਦੇਸ਼', hi: 'आज का संदेश' },
-  'Listen from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से सुनें' },
-  'Pangti of the day': { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंगति' },
+  'Listen from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरिमंदिर साहिब से सुनें' },
+  'Pangti of the day': { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', hi: 'आज की पंक्ति' },
   'Card and wallpaper': { pa: 'ਕਾਰਡ ਅਤੇ ਵਾਲਪੇਪਰ', hi: 'कार्ड और वॉलपेपर' },
   'Status cards': { pa: 'ਸਟੇਟਸ ਕਾਰਡ', hi: 'स्टेटस कार्ड' },
   'Gurbani line cards to share': { pa: 'ਸਾਂਝੇ ਕਰਨ ਲਈ ਗੁਰਬਾਣੀ ਦੇ ਕਾਰਡ', hi: 'साझा करने के लिए गुरबाणी के कार्ड' },
@@ -147,7 +147,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'SikhNet’s tracks, played in the app': { pa: 'ਸਿੱਖਨੈੱਟ ਦੇ ਟਰੈਕ, ਐਪ ਵਿੱਚ ਚੱਲਦੇ ਹਨ', hi: 'सिखनेट के ट्रैक, ऐप में चलते हैं' },
   'Every orator, SikhNet and SikhLive.com': { pa: 'ਹਰ ਕਥਾਵਾਚਕ, SikhNet ਅਤੇ SikhLive.com', hi: 'हर कथावाचक, SikhNet और SikhLive.com' },
   'Videos': { pa: 'ਵੀਡੀਓ', hi: 'वीडियो' },
-  'Golden Temple, katha and Sikh song videos': { pa: 'ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੀਆਂ ਵੀਡੀਓ', hi: 'हरमंदिर साहिब, कथा और सिख गीतों के वीडियो' },
+  'Golden Temple, katha and Sikh song videos': { pa: 'ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੀਆਂ ਵੀਡੀਓ', hi: 'हरिमंदिर साहिब, कथा और सिख गीतों के वीडियो' },
   'Speeches': { pa: 'ਭਾਸ਼ਣ', hi: 'भाषण' },
   'Audio and video speeches': { pa: 'ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਭਾਸ਼ਣ', hi: 'ऑडियो और वीडियो भाषण' },
   'Dhadi Vaar and SikhSong': { pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाडी वार और सिख गीत' },
@@ -174,7 +174,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Settings': { pa: 'ਸੈਟਿੰਗਾਂ', hi: 'सेटिंग्स' },
   'Every Gurbani source in one place': { pa: 'ਇੱਕ ਥਾਂ ਹਰ ਗੁਰਬਾਣੀ ਸਰੋਤ', hi: 'हर गुरबाणी स्रोत एक जगह' },
   "Read today's message": { pa: 'ਅੱਜ ਦਾ ਸੰਦੇਸ਼ ਪੜ੍ਹੋ', hi: 'आज का संदेश पढ़ें' },
-  'Listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से सुनें' },
+  'Listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरिमंदिर साहिब से सुनें' },
   'Text size, language, reminders': { pa: 'ਲਿਖਤ ਦਾ ਆਕਾਰ, ਭਾਸ਼ਾ, ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'लिखावट का आकार, भाषा, रिमाइंडर' },
   'View all': { pa: 'ਸਭ ਵੇਖੋ', hi: 'सभी देखें' },
   'Credits': { pa: 'ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'आभार' },
@@ -295,7 +295,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Start': { pa: 'ਸ਼ੁਰੂ', hi: 'शुरू' }, // src/dailyhukamnama/logic.ts TEXT.start
   'Today': { pa: 'ਅੱਜ', hi: 'आज' }, // TEXT.today
   'Tomorrow': { pa: 'ਕੱਲ੍ਹ', hi: 'कल' }, // src/calendar/remindStrings.ts
-  'All': { pa: 'ਸਾਰੀਆਂ', hi: 'सभी' }, // src/affirmations/everywhereText.ts
+  'All': { pa: 'ਸਭ', hi: 'सभी' }, // src/affirmations/everywhereText.ts
   // Screen names of Learn Gurmukhi / Punjabi and the Listen tab's Kirtan (status list B3). NEW: none of these has been
   // read by a native speaker yet. Drafts and notes for that check: docs/NATIVE-CHECK-SCREEN-NAMES.csv.
   'Learn Gurmukhi / Punjabi': { pa: 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ', hi: 'गुरमुखी / पंजाबी सीखें' }, // same words as the search page (src/search/logic.ts)
@@ -326,7 +326,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'The same notes held steady, with no pulse.': { pa: 'ਇਹੀ ਸੁਰ ਬਿਨਾਂ ਧੜਕਣ ਦੇ ਟਿਕੇ ਰਹਿੰਦੇ ਹਨ।', hi: 'यही स्वर बिना धड़कन के ठहरे रहते हैं।' },
   'First string': { pa: 'ਪਹਿਲੀ ਤਾਰ', hi: 'पहली तार' },
   'First string: {name}': { pa: 'ਪਹਿਲੀ ਤਾਰ: {name}', hi: 'पहली तार: {name}' },
-  'The usual tuning: Pa, Sa, Sa, low Sa.': { pa: 'ਆਮ ਸੁਰ-ਮੇਲ: ਪਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ।', hi: 'आम सुर-मेल: पा, सा, सा, मंद्र सा।' },
+  'The usual tuning: Pa, Sa, Sa, low Sa.': { pa: 'ਆਮ ਸੁਰ-ਮੇਲ: ਪਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ।', hi: 'आम सुर-मेल: प, सा, सा, मंद्र सा।' },
   'Ma, Sa, Sa, low Sa, for a tune that leaves out Pa.': { pa: 'ਮਾ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ, ਉਸ ਧੁਨ ਲਈ ਜਿਸ ਵਿੱਚ ਪਾ ਨਹੀਂ ਲੱਗਦਾ।', hi: 'मा, सा, सा, मंद्र सा, उस धुन के लिए जिसमें पा नहीं लगता।' },
   'Ni, Sa, Sa, low Sa, for a tune that leaves out Pa.': { pa: 'ਨੀ, ਸਾ, ਸਾ, ਮੰਦਰ ਸਾ, ਉਸ ਧੁਨ ਲਈ ਜਿਸ ਵਿੱਚ ਪਾ ਨਹੀਂ ਲੱਗਦਾ।', hi: 'नी, सा, सा, मंद्र सा, उस धुन के लिए जिसमें पा नहीं लगता।' },
   'How fast': { pa: 'ਕਿੰਨੀ ਤੇਜ਼', hi: 'कितनी तेज़' },
@@ -348,12 +348,12 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Five notes': { pa: 'ਪੰਜ ਸੁਰ', hi: 'पाँच स्वर' },
   'Every other note': { pa: 'ਇੱਕ ਛੱਡ ਕੇ ਇੱਕ ਸੁਰ', hi: 'एक छोड़कर एक स्वर' },
   'Step and back': { pa: 'ਇੱਕ ਕਦਮ ਅੱਗੇ, ਫਿਰ ਪਿੱਛੇ', hi: 'एक कदम आगे, फिर पीछे' },
-  'Sa-Re, Re-Ga, Ga-Ma, and on up the scale.': { pa: 'ਸਾ-ਰੇ, ਰੇ-ਗਾ, ਗਾ-ਮਾ, ਅਤੇ ਇਸੇ ਤਰ੍ਹਾਂ ਸਰਗਮ ਉੱਤੇ ਤੱਕ।', hi: 'सा-रे, रे-गा, गा-मा, और इसी तरह सरगम में ऊपर तक।' },
-  'Sa-Re-Ga, Re-Ga-Ma, Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ, ਰੇ-ਗਾ-ਮਾ, ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा, रे-गा-मा, गा-मा-पा, और आगे।' },
-  'Sa-Re-Ga-Ma, Re-Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा-मा, रे-गा-मा-पा, और आगे।' },
-  'Sa-Re-Ga-Ma-Pa, Re-Ga-Ma-Pa-Dha, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ-ਧਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-गा-मा-पा, रे-गा-मा-पा-धा, और आगे।' },
+  'Sa-Re, Re-Ga, Ga-Ma, and on up the scale.': { pa: 'ਸਾ-ਰੇ, ਰੇ-ਗਾ, ਗਾ-ਮਾ, ਅਤੇ ਇਸੇ ਤਰ੍ਹਾਂ ਸਰਗਮ ਉੱਤੇ ਤੱਕ।', hi: 'सा-रे, रे-ग, ग-म, और इसी तरह सरगम में ऊपर तक।' },
+  'Sa-Re-Ga, Re-Ga-Ma, Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ, ਰੇ-ਗਾ-ਮਾ, ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग, रे-ग-म, ग-म-प, और आगे।' },
+  'Sa-Re-Ga-Ma, Re-Ga-Ma-Pa, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग-म, रे-ग-म-प, और आगे।' },
+  'Sa-Re-Ga-Ma-Pa, Re-Ga-Ma-Pa-Dha, and on.': { pa: 'ਸਾ-ਰੇ-ਗਾ-ਮਾ-ਪਾ, ਰੇ-ਗਾ-ਮਾ-ਪਾ-ਧਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-ग-म-प, रे-ग-म-प-ध, और आगे।' },
   'Sa-Ga, Re-Ma, Ga-Pa, and on.': { pa: 'ਸਾ-ਗਾ, ਰੇ-ਮਾ, ਗਾ-ਪਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-गा, रे-मा, गा-पा, और आगे।' },
-  'Sa-Re-Sa, Re-Ga-Re, Ga-Ma-Ga, and on.': { pa: 'ਸਾ-ਰੇ-ਸਾ, ਰੇ-ਗਾ-ਰੇ, ਗਾ-ਮਾ-ਗਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-सा, रे-गा-रे, गा-मा-गा, और आगे।' },
+  'Sa-Re-Sa, Re-Ga-Re, Ga-Ma-Ga, and on.': { pa: 'ਸਾ-ਰੇ-ਸਾ, ਰੇ-ਗਾ-ਰੇ, ਗਾ-ਮਾ-ਗਾ, ਅਤੇ ਅੱਗੇ।', hi: 'सा-रे-सा, रे-ग-रे, ग-म-ग, और आगे।' },
   'Direction': { pa: 'ਦਿਸ਼ਾ', hi: 'दिशा' },
   'Direction: {name}': { pa: 'ਦਿਸ਼ਾ: {name}', hi: 'दिशा: {name}' },
   'Going up': { pa: 'ਉੱਪਰ ਵੱਲ', hi: 'ऊपर की ओर' },

@@ -220,7 +220,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Sound not added yet': { pa: 'ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ ਗਈ', hi: 'आवाज़ अभी नहीं जोड़ी गई' },
     'Looking for recordings': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭ ਰਹੇ ਹਾਂ', hi: 'रिकॉर्डिंग ढूँढ रहे हैं' },
     "Offline: recordings cannot be reached, so the phone's own voice is used when it has one.": {
-      pa: 'ਔਫ਼ਲਾਈਨ: ਰਿਕਾਰਡਿੰਗਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ, ਇਸ ਲਈ ਜੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਉਹ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।',
+      pa: 'ਆਫ਼ਲਾਈਨ: ਰਿਕਾਰਡਿੰਗਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ, ਇਸ ਲਈ ਜੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਉਹ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।',
       hi: 'ऑफ़लाइन: रिकॉर्डिंग तक नहीं पहुँच सकते, इसलिए फ़ोन की अपनी आवाज़ हो तो वही इस्तेमाल होती है।',
     },
     'Barakhadi: a letter with each vowel sign': { pa: 'ਬਾਰਾਖੜੀ: ਹਰ ਲਗ ਨਾਲ ਇੱਕ ਅੱਖਰ', hi: 'बारहखड़ी: हर मात्रा के साथ एक अक्षर' },
@@ -655,7 +655,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'All names': { pa: 'ਸਾਰੇ ਨਾਮ', hi: 'सभी नाम' },
     'My shortlist': { pa: 'ਮੇਰੀ ਪਸੰਦ ਦੀ ਸੂਚੀ', hi: 'मेरी पसंद की सूची' },
     'My shortlist · {n}': { pa: 'ਮੇਰੀ ਪਸੰਦ ਦੀ ਸੂਚੀ · {n}', hi: 'मेरी पसंद की सूची · {n}' },
-    'Offline: showing the names saved in the app.': { pa: 'ਔਫ਼ਲਾਈਨ: ਐਪ ਵਿੱਚ ਸੰਭਾਲੇ ਨਾਮ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।', hi: 'ऑफ़लाइन: ऐप में सहेजे गए नाम दिखाए जा रहे हैं।' },
+    'Offline: showing the names saved in the app.': { pa: 'ਆਫ਼ਲਾਈਨ: ਐਪ ਵਿੱਚ ਸੰਭਾਲੇ ਨਾਮ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।', hi: 'ऑफ़लाइन: ऐप में सहेजे गए नाम दिखाए जा रहे हैं।' },
     'Loading names…': { pa: 'ਨਾਮ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…', hi: 'नाम लोड हो रहे हैं…' },
     'At Naam Karan the Hukamnama gives the first letter of the name.': { pa: 'ਨਾਮ ਕਰਨ ਵੇਲੇ ਹੁਕਮਨਾਮਾ ਨਾਮ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਦੱਸਦਾ ਹੈ।', hi: 'नाम करण के समय हुकमनामा नाम का पहला अक्षर बताता है।' },
     'First letter (from the Hukamnama at Naam Karan)': { pa: 'ਪਹਿਲਾ ਅੱਖਰ (ਨਾਮ ਕਰਨ ਵੇਲੇ ਹੁਕਮਨਾਮੇ ਤੋਂ)', hi: 'पहला अक्षर (नाम करण के समय हुकमनामे से)' },

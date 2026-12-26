@@ -8,10 +8,10 @@ export type Tr = (en: string, values?: Record<string, string | number>) => strin
 export const sameTr: Tr = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
 
 // Radio rows are built in src/radio/logic.ts in English. These two read the fixed phrase at the end of a row's line
-// ("Amritsar · Plays here", "Station. Plays here. 3 sound qualities") and leave a name or place as it was.
+// ("Amritsar · Plays here", "Station. Plays here. 3 sound qualities") and leave a name or place that the word table does not have as it was.
 export function trDetail(detail: string, tr: Tr): string {
   const i = detail.lastIndexOf(' · ');
-  return i < 0 ? tr(detail) : `${detail.slice(0, i)} · ${tr(detail.slice(i + 3))}`;
+  return i < 0 ? tr(detail) : `${tr(detail.slice(0, i))} · ${tr(detail.slice(i + 3))}`;
 }
 // The credit line of creditText() (src/radio/logic.ts): the fixed sentence, with the names it lists kept as they are.
 export function trCredit(credit: string, tr: Tr): string {
