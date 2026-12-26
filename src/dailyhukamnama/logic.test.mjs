@@ -283,7 +283,7 @@ test('wiring: off by default in the app and on the server, a Feature check row, 
 
 test('one page: either switch opens it, each part has its own, and the old address leads there (27 Dec 2026)', () => {
   const page = read('../../app/hukamnama.tsx');
-  assert.match(page, /<FeatureGate flag=\{!on\('hukamnama'\) && on\('daily_hukamnama'\) \? 'daily_hukamnama' : 'hukamnama'\}/);
+  assert.match(page, /<FeatureGate flag="hukamnama" or="daily_hukamnama" /); assert.match(read('../page/WayOn.tsx'), /if \(on\(flag\) \|\| \(or && on\(or\)\)\) return/);
   assert.match(page, /const serverOn = on\('daily_hukamnama'\);/); assert.match(page, /\{withServer \? <DayAudioRow /); assert.match(page, /if \(withServer\) loadArchive\(\)/);
   assert.equal(page.match(/<Reader /g).length, 1, 'the shabad is there once, in the shared reader (Save, text size, Find, letters and meanings)');
   for (const part of ['<HukamAlert />', '{earlier}', '<FeedbackLink screen="hukamnama" />', 'FLAG.sangrand']) assert.ok(page.includes(part), part);

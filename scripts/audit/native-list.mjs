@@ -26,6 +26,8 @@ import { WORDS as PROFESSIONAL_WORDS } from '../../src/professionals/logic.ts';
 import { DRAFT_NOTE, POLICY_TEXT } from '../../src/privacy/translations.ts';
 import { LANG_HINT_IN } from '../../src/keyboard/logic.ts';
 import { WORDS as REMIND } from '../../src/calendar/remindStrings.ts';
+import { A as ALL_DAY } from '../../src/affirmations/allDayText.ts';
+import { V as BG_VOICE } from '../../src/affirmations/bgvoiceText.ts';
 import ALERT_WORDS from '../../backend/alertwords.js';
 
 // The drafts of the daily screens (Round 4 block of src/chrome/strings.ts, each under a comment "<screen>: new drafts (24 Dec 2026)").
@@ -93,6 +95,7 @@ const WORD_TABLES = [
   ...Object.values(PROFESSIONAL_WORDS).map((x) => ({ where: 'src/professionals/logic.ts (Punjabi and Sikh Professionals)', ...x })),
   { where: 'src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads)', en: LANG_HINT_IN.en.join(''), pa: LANG_HINT_IN.pa.join(''), hi: LANG_HINT_IN.hi.join('') },
   ...['webPushAsk', 'webPushBlocked', 'webPushLater', 'webDaily'].map((k) => ({ where: 'src/calendar/remindStrings.ts (what the website says about reminders while it is closed)', en: REMIND.en[k], pa: REMIND.pa[k], hi: REMIND.hi[k] })),
+  ...[ALL_DAY.batteryHow, ALL_DAY.batterySettings, BG_VOICE.batteryFree, BG_VOICE.batteryLimited].map((w) => ({ where: 'src/affirmations/allDayText.ts and bgvoiceText.ts (the phone\'s own battery setting for the app)', ...w })),
   ...Object.values(ALERT_WORDS.WORDS).map((w) => ({ where: 'backend/alertwords.js (the notification itself; {name} is a paper, {n} and {m} are numbers)', ...w })),
 ];
 

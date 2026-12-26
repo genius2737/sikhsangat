@@ -63,7 +63,7 @@ export function EarlierDays({ archive, shown, lang, onOpen, onToday }: { archive
       <SectionTitle title={tr('archive', lang)} />
       {onToday ? <View style={{ alignSelf: 'flex-start', marginBottom: 10 }}><Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={onToday} /></View> : null}
       {needsDropdown(archive.items.length) ? (
-        <Dropdown label={tr('archive', lang)} value={shown ?? ''} style={{ maxWidth: 420 }} onChange={onOpen}
+        <Dropdown label={chromeText(lang, 'Date')} value={shown ?? ''} style={{ maxWidth: 420 }} onChange={onOpen}
           choices={archive.items.map((x) => ({ value: x.date, label: label(x), keywords: x.date, detail: x.karaoke ? tr('karaoke', lang) : x.audio ? chromeText(lang, 'Audio') : undefined }))} />
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

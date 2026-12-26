@@ -23,9 +23,8 @@ of it was guessed. The documents are in docs/release (start with RELEASE-CHECKLI
 3. **Remote switches and the store forms.** Declare in Play's Data safety form only what is on now (Part A of
    DATA-SAFETY.md), or also every off-by-default feature you may switch on during this release (Part B). Switching a
    feature on without updating the form first breaks Play's User Data policy.
-4. **`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`** is added to every Android build by plugins/withBgVoice.js, though only
-   the background voice (off) uses it. Play restricts this permission. Decide: have a developer remove it for this
-   release, or keep it and justify it in Play Console. (Checklist section 5.)
+4. **`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`**: decided on 26 December 2026, left out of the first store release
+   (`extra.askBattery` in app.json brings it back). (Checklist section 5.)
 5. **The Khanda on the Home hero** (src/home/PolishHero.tsx, on by default) against the project rule "never a sacred
    symbol as decoration". Decide before screenshots are taken. (Checklist section 6.)
 6. **Ask Sangat Saathi's provider.** If Ask is switched on, decide whether Anthropic is declared as "shared" or as a

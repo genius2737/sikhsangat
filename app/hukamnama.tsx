@@ -41,8 +41,7 @@ import { setHukamReminder } from '@/notifications';
 const HUKAM_PLACE = { granth: 'G', quiet: true };
 
 export default function HukamnamaGated() {
-  const { on } = useContent();
-  return <FeatureGate flag={!on('hukamnama') && on('daily_hukamnama') ? 'daily_hukamnama' : 'hukamnama'} title="Hukamnama"><Hukamnama /></FeatureGate>;
+  return <FeatureGate flag="hukamnama" or="daily_hukamnama" title="Hukamnama"><Hukamnama /></FeatureGate>;
 }
 
 function Hukamnama() {

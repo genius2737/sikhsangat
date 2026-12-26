@@ -1,4 +1,5 @@
 import React from 'react';
+import { View } from 'react-native';
 import { LinksFolder } from '@/officiallinks/LinksFolder';
 import { TEXT } from '@/officiallinks/logic';
 import { ListGroup, ListItem } from '@/ui';
@@ -14,9 +15,11 @@ export default function Katha() {
   const { on } = useContent();
   const ct = useChrome();
   const vyakhya = on('vyakhya') ? (
-    <ListGroup>
-      <ListItem icon="headset-outline" label={ct('Vyakhya')} detail={ct('Katha of each bani and Ang')} href="/vyakhya" />
-    </ListGroup>
+    <View style={{ marginBottom: 16 }}>
+      <ListGroup>
+        <ListItem icon="headset-outline" label={ct('Vyakhya')} detail={ct('Katha of each bani and Ang')} href="/vyakhya" />
+      </ListGroup>
+    </View>
   ) : null;
   return <LinksFolder list="katha_links" title={TEXT.kathaTitle} intro={TEXT.kathaIntro} off={TEXT.kathaOff} top={vyakhya} />;
 }

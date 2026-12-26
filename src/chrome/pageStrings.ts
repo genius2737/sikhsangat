@@ -1640,6 +1640,15 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'From {site}. Not made by Sangat Saathi.': { pa: '{site} ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ।', hi: '{site} से। संगत साथी का बनाया हुआ नहीं।' },
     },
   },
+  {
+    where: 'app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026)',
+    text: {
+      'Card, wallpaper and status cards': { pa: 'ਕਾਰਡ, ਵਾਲਪੇਪਰ ਅਤੇ ਸਟੇਟਸ ਕਾਰਡ', hi: 'कार्ड, वॉलपेपर और स्टेटस कार्ड' },
+      'By orator, and of each bani and Ang': { pa: 'ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ, ਅਤੇ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਦੀ', hi: 'कथावाचक के अनुसार, और हर बाणी और अंग की' },
+      'Read and listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से पढ़ें और सुनें' },
+      'about {km} km': { pa: 'ਲਗਭਗ {km} ਕਿ.ਮੀ.', hi: 'लगभग {km} कि.मी.' },
+    },
+  },
 ];
 
 export const PAGE_TEXT: DraftGroup['text'] = Object.assign({}, ...PAGE_GROUPS.map((g) => g.text));

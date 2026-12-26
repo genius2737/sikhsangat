@@ -22,9 +22,9 @@ const OWN_PAGES: { flag: string; href: string; icon: IconName; label: string; de
   { flag: FLAG.terms, href: '/terms', icon: 'book-outline', label: 'Sikh terms and meanings', detail: 'Searchable, in three languages' },
 ];
 
-// Sikh History (feat_history, on by default): the one Sikh History folder, opened from Home and More. Seven sections,
-// each with its count: The 10 Guru Sahib (first the Gurus timeline already in the app, with its own text, then the
-// official pages), the Gurus' family and early Sikhs, early Gursikhs, the chronology by date, the Bhakti movement and
+// Sikh History (feat_history, on by default): the one Sikh History folder, opened from Home and More. First the ten Gurus' timeline
+// already in the app, with its own text (More has one tile for the two: JOINED in src/more/sections.ts), and our own pages.
+// Then seven sections, each with its count: The 10 Guru Sahib (the official pages), the Gurus' family and early Sikhs, early Gursikhs, the chronology by date, the Bhakti movement and
 // the Bhagats, Sikh life (in the official History menu's own parts) and warriors and martyrs. Every topic is a link to
 // its official page with credit (Read the page here); no text is copied. See docs/SIKH-HISTORY.md.
 export default function History() {
@@ -45,7 +45,7 @@ export default function History() {
       </View>
     </EntryRow>
   );
-  const ownCards = own.length ? <View style={{ marginBottom: 16 }}><Cols gap={24}>{own.map((p) => row(p.href, p.icon, ct(p.label), ct(p.detail), ct(p.detail), () => router.push(p.href as never)))}</Cols></View> : null;
   const gurusCard = on('gurus') && gurus.length ? row('gurus', 'people-outline', ct(TEXT.historyGurus), `${ct(TEXT.historyGurusDetail)} · ${gurus.length}`, ct(TEXT.historyGurusDetail), () => router.push('/gurus')) : null;
-  return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS !== 'web' ? TEXT.historyIntro : saved.ready && anySaved('sikh-history.com') ? TEXT.historyIntroSaved : TEXT.historyIntroWeb} off={TEXT.historyOff} top={ownCards} sectionTop={{ 'The 10 Guru Sahib': gurusCard }} />;
+  const ownCards = gurusCard || own.length ? <View style={{ marginBottom: 16 }}><Cols gap={24}>{[...(gurusCard ? [gurusCard] : []), ...own.map((p) => row(p.href, p.icon, ct(p.label), ct(p.detail), ct(p.detail), () => router.push(p.href as never)))]}</Cols></View> : null;
+  return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS !== 'web' ? TEXT.historyIntro : saved.ready && anySaved('sikh-history.com') ? TEXT.historyIntroSaved : TEXT.historyIntroWeb} off={TEXT.historyOff} top={ownCards} />;
 }
