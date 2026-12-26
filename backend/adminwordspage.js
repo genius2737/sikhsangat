@@ -1,5 +1,6 @@
 // The rest of the dashboard in Punjabi: the menu, headings, buttons, field labels, table headings, choices and the common
-// messages of every page. The pages go on writing English; while Punjabi is chosen, this file puts the Punjabi over the
+// messages of every page. The explanations, the switches and the server's answers are in adminwordslong.js, fetched only
+// when Punjabi is chosen. The pages go on writing English; while Punjabi is chosen, this file puts the Punjabi over the
 // words it knows, and only where the dashboard itself speaks. What the owner typed (table rows, boxes, the app preview) is
 // left as it is, a choice keeps its value, and a line with no Punjabi stays in English.
 // EVERY PUNJABI LINE HERE IS A DRAFT: no Punjabi reader has checked it. The menu says so while Punjabi is chosen.
@@ -63,7 +64,8 @@
     'All changes': 'ਸਾਰੀਆਂ ਤਬਦੀਲੀਆਂ', 'Last changes': 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ', 'Every part': 'ਹਰ ਹਿੱਸਾ', Everybody: 'ਹਰ ਕੋਈ', 'All sources': 'ਸਾਰੇ ਸਰੋਤ', 'Any status': 'ਕੋਈ ਵੀ ਹਾਲਤ', 'All categories': 'ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ', 'Every kind': 'ਹਰ ਕਿਸਮ', 'All kinds': 'ਸਾਰੀਆਂ ਕਿਸਮਾਂ', 'All ragis': 'ਸਾਰੇ ਰਾਗੀ', 'All ragas': 'ਸਾਰੇ ਰਾਗ', 'All lists': 'ਸਾਰੀਆਂ ਸੂਚੀਆਂ', 'Any grade': 'ਕੋਈ ਵੀ ਦਰਜਾ', 'Every bani': 'ਹਰ ਬਾਣੀ',
     'Not checked yet': 'ਅਜੇ ਜਾਂਚਿਆ ਨਹੀਂ', 'Waiting for review': 'ਜਾਂਚ ਦੀ ਉਡੀਕ', 'Waiting for Approve': 'ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ', 'No recording': 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ', 'no link': 'ਲਿੰਕ ਨਹੀਂ', 'shown in app': 'ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'hidden in app': 'ਐਪ ਵਿੱਚ ਲੁਕਾਇਆ', 'official page': 'ਅਧਿਕਾਰਤ ਪੰਨਾ', 'just now': 'ਹੁਣੇ',
     // Messages
-    'Punjabi is chosen: a draft that no Punjabi reader has checked yet. Longer explanations stay in English.': 'ਪੰਜਾਬੀ ਚੁਣੀ ਗਈ ਹੈ: ਇਹ ਖਰੜਾ ਹੈ, ਅਜੇ ਕਿਸੇ ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਨੇ ਨਹੀਂ ਜਾਂਚਿਆ। ਲੰਮੀਆਂ ਵਿਆਖਿਆਵਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ।',
+    'Punjabi is chosen: a draft that no Punjabi reader has checked yet.': 'ਪੰਜਾਬੀ ਚੁਣੀ ਗਈ ਹੈ: ਇਹ ਖਰੜਾ ਹੈ, ਅਜੇ ਕਿਸੇ ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਨੇ ਨਹੀਂ ਜਾਂਚਿਆ।',
+    'The longer explanations could not be fetched, so they stay in English. Press Language twice to try again.': 'ਲੰਮੀਆਂ ਵਿਆਖਿਆਵਾਂ ਨਹੀਂ ਆ ਸਕੀਆਂ, ਇਸ ਲਈ ਉਹ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਲਈ ਭਾਸ਼ਾ ਦੋ ਵਾਰ ਦਬਾਓ।',
     'No results.': 'ਕੁਝ ਨਹੀਂ ਲੱਭਿਆ।', 'Nothing here yet': 'ਅਜੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ', 'Nothing yet.': 'ਅਜੇ ਕੁਝ ਨਹੀਂ।', 'None yet.': 'ਅਜੇ ਕੋਈ ਨਹੀਂ।', 'No posts yet': 'ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ', 'No feedback yet': 'ਅਜੇ ਕੋਈ ਸੁਝਾਅ ਨਹੀਂ', 'No alerts yet.': 'ਅਜੇ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ।', 'No bani matches.': 'ਕੋਈ ਬਾਣੀ ਨਹੀਂ ਮਿਲੀ।', 'No difference found.': 'ਕੋਈ ਫ਼ਰਕ ਨਹੀਂ ਮਿਲਿਆ।', 'No library yet': 'ਅਜੇ ਲਾਇਬ੍ਰੇਰੀ ਨਹੀਂ', 'Nothing attached yet.': 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ।',
     'Choose Add new to create the first item.': 'ਪਹਿਲੀ ਚੀਜ਼ ਬਣਾਉਣ ਲਈ ਨਵਾਂ ਜੋੜੋ ਚੁਣੋ।', 'You are offline. Nothing can be saved until the connection is back.': 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਜੋੜ ਮੁੜ ਆਉਣ ਤੱਕ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।', 'Unsaved changes': 'ਨਾ ਸੰਭਾਲੀਆਂ ਤਬਦੀਲੀਆਂ', 'Last saved': 'ਪਿਛਲੀ ਵਾਰ ਸੰਭਾਲਿਆ', 'Published to app': 'ਐਪ ਵਿੱਚ ਭੇਜਿਆ', 'Publishing…': 'ਐਪ ਵਿੱਚ ਭੇਜ ਰਹੇ ਹਾਂ…',
     'Save the points formula?': 'ਅੰਕਾਂ ਦਾ ਫ਼ਾਰਮੂਲਾ ਸੰਭਾਲਣਾ ਹੈ?', 'will be removed from the app. You can take it back with Undo for one minute, and later under Changes.': 'ਐਪ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗਾ। ਇੱਕ ਮਿੰਟ ਤੱਕ ਵਾਪਸ ਕਰੋ ਨਾਲ, ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਮੁੜ ਲਿਆ ਸਕਦੇ ਹੋ।',

@@ -137,11 +137,13 @@ export function labels() {
   return [...stringsOf('server.js', readFile('server.js'), inside(['SCHEMA', 'CONFIG_FIELDS', 'ORDERABLE'])), ...stringsOf('review.js', readFile('review.js'), inside(['FLAGS']))].map((l) => ({ ...l, en: l.en.replace(/^Feature: /, '') }));
 }
 // What the server answers when something is refused.
-const FOR_PROGRAMS = /^(offset|limit|lat|url|hidden|paused|kind|action|items|sources|gender|letter|karaoke|tune|play|grade|sort|from|keep|id|target|date|status|model|redirect|page|baniId|GET|not |bad |too |already |lines|switched off|Use \/api|Expected an object|Send )\b|robots only/;
+const FOR_PROGRAMS = /^(SangatSaathiNews|You sort news|fires|offset|limit|lat|url|hidden|paused|kind|action|items|sources|gender|letter|karaoke|tune|play|grade|sort|from|keep|id|target|date|status|model|redirect|page|baniId|GET|not |bad |too |already |lines|switched off|Use \/api|Expected an object|Send )\b|robots only/;
 export function answers() {
+  // What a check of a box answers, and why a change cannot be taken back: words given by return, or kept under a name.
+  const CHECKS = /^(server|names|harmonium|changelog|undostore|news|review|structure|structuremore)\.js$/, reason = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p)) p = p.parent; return CHECKS.test(n.getSourceFile().fileName) && (ts.isReturnStatement(p) || ts.isArrowFunction(p) || (ts.isVariableDeclaration(p) && /^[A-Z_]+$/.test(p.name.getText()))) && / [a-z]+ /.test(n.getText()); };
   // Not for the owner's eyes: what only a program or the app's own screens ask for, and what a script prints.
   const files = fs.readdirSync(BACK).filter((f) => f.endsWith('.js') && !/(^|\.)test\.js$|^admin|^run-tests|^(alerts|accounts|sociallogin|kirtanlines|singpitch|singwords|loudness|linksmove|savedpages|framecheck|shabadnotes|onboarding|affirmwindows|kirtanlocal)\.js$/.test(f));
-  const want = (n) => { const p = n.parent; if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && /^(Error|HttpError|httpError|bad|fail|refuse|err|oops|problem)$/.test(calleeName(p))) return true; for (let q = p, i = 0; q && i < 4; q = q.parent, i++) if (ts.isPropertyAssignment(q)) return /^(error|message|problem|why)$/.test(q.name.text || ''); return false; };
+  const want = (n) => { let p = n.parent; while (ts.isConditionalExpression(p) || ts.isParenthesizedExpression(p) || ts.isBinaryExpression(p) || ts.isTemplateSpan(p) || ts.isTemplateExpression(p)) p = p.parent; if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && /^(Error|HttpError|httpError|fieldError|badPhoto|fault|bad|fail|refuse|err|oops|problem)$/.test(calleeName(p))) return true; if (reason(n)) return true; for (let q = p, i = 0; q && i < 4; q = q.parent, i++) if (ts.isPropertyAssignment(q)) return /^(error|message|problem|why)$/.test(q.name.text || ''); return false; };
   return files.flatMap((f) => stringsOf(f, readFile(f), want)).filter((l) => !FOR_PROGRAMS.test(l.en));
 }
 
@@ -149,9 +151,9 @@ export function answers() {
 // Left in Latin letters on purpose: names of products, sites, people's apps, files and formats, units and codes.
 export const KEEP = /\b(Sangat Saathi|AMRITVELA TRUST LIVE|SikhNet Play|SikhNet|SikhLive|SikhSong|Sikh-History|YouTube|SoundCloud|Spotify|Vimeo|WhatsApp|Apple Music|Apple|Google|BaniDB|OpenStreetMap|Anthropic|Expo push token|Expo|Windows|Android|iPhone|iPad|Chrome|Edge|Wi-Fi|WebP|Unicode|Claude|Whisper|Web Audio|Ctrl|Enter|Tab|Esc|Shift|A or B|keys?|[Ii]d|px|dB|k?Hz|mp3|m4a|ogg|wav|webm|csv|sitemap|git|localhost|tunnel|scrypt|hash|hex|https?|zip|InScript|highpass|lowpass|afftdn|loudnorm|singpitch|singbacking|feed|Atom|KEEPME)\b/g;
 // A path, an address, a file, a setting of the server, a command or a code.
-const CODE = /npm run \S+( -- --\w+)?|node scripts\/[^|]*?"<data folder>"|\S*[_/\\=@#{}][^\s\u0A00-\u0A7F]*|\b[\w-]+\.(js|mjs|json|csv|ps1|md|txt|zip|com|org|net|in|m4a)\b|\b[A-Z][A-Z0-9.&-]+\b|<[^>]*>|"[^"\u0A00-\u0A7F]*"/g;
+const CODE = /npm run \S+( -- --\w+)?|node scripts\/[^|]*?"<data folder>"|\S*[_/\\=@#{}][^\s\u0A00-\u0A7F]*|\b[\w-]+\.(js|mjs|json\.bak|json|csv|ps1|md|txt|zip|com|org|net|in|m4a)\b|\b[A-Z][A-Z0-9.&-]+\b|<[^>]*>|"[^"\u0A00-\u0A7F]*"/g;
 // What the owner has to type or read letter by letter: values of a setting or a column, examples of typing, headings of a file in docs.
-const AS_IS = /\b(Shabad OS|owner to ask|deployable yes|Subliminal Affirmation|approx\.|week, month, season|all(?= ਹੋਣਾ)|(review|on|off|free|once|signedout|google)(?=\)| =| ਲਈ)|HAR-preet|preet|paani|vaahiguroo|namaste|mera man lochai gur darshan taaee|bhai-harjinder-singh-sri-nagar-wale|Start-Affirmations|Harmonium, Nitnem|Chandi di Vaar(?= ਲਿਖ)|Raag list|Our own copies|Tune guide|via list|\bapi|\bhs|urls)/g;
+const AS_IS = /\b(Shabad OS|owner to ask|deployable yes|Subliminal Affirmation|approx\.|week, month, season|all(?= ਹੋਣਾ)|(review|on|off|free|once|signedout|google)(?=\)| =| ਲਈ)|HAR-preet|preet|paani|vaahiguroo|namaste|true|false|null|tag|ids|conf|sung|sequence|trackId|mera man lochai gur darshan taaee|bhai-harjinder-singh-sri-nagar-wale|Start-Affirmations|Harmonium, Nitnem|Chandi di Vaar(?= ਲਿਖ)|Raag list|Our own copies|Tune guide|via list|\bapi|\bhs|urls)/g;
 const SAMPLES = ['12', 'KEEPME', ''];
 export function left(en) { // what stays in English of a line, or '' when none of it does
   const one = (t) => {
