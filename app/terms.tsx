@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { H, P, column, type, typo, useTheme } from '@/ui';
+import { Cols, H, P, gridColumn, type, typo, useTheme } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { useContent } from '@/content';
@@ -26,7 +26,7 @@ export default function Terms() {
   const list = useMemo(() => filterTerms(all, q), [all, q]);
   const count = list.length === 1 ? ct('1 term') : ct('{n} terms', { n: list.length });
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Sikh terms and meanings') }} />
       <H>{ct('Sikh terms and meanings')}</H>
       <P muted style={{ marginBottom: 12 }}>{ct('Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.')}</P>
@@ -34,6 +34,7 @@ export default function Terms() {
         <WordLangChooser />
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search a word')} accessibilityLabel={ct('Search Sikh terms')} autoCapitalize="none" style={{ marginVertical: 12 }} />
         <Text accessibilityLiveRegion="polite" style={[typo('small', count), { color: t.sub, marginBottom: 8 }]}>{count}</Text>
+        <Cols gap={24}>
         {list.map((x) => (
           <EntryRow key={x.id} label={`${x.term}: ${termMeaning(x, langs[0])}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10 }}>
@@ -45,6 +46,7 @@ export default function Terms() {
             {open === x.id ? <Sources list={x.sources} /> : null}
           </EntryRow>
         ))}
+        </Cols>
         {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={ct(all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.')} />}
       </ReviewGate>
     </ScrollView>

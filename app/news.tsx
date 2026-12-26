@@ -79,8 +79,8 @@ export default function NewsScreen() {
   const save = (p: Prefs) => { setPrefs(p); AsyncStorage.setItem(PREFS_KEY, JSON.stringify(p)).then(() => syncAlerts()).catch(() => {}); };
   const title = <Stack.Screen options={{ title: tr(TEXT.title) }} />;
 
-  if (!on('news')) return <Screen>{title}<StateNote art={EmptySearch} body={T.off}><HomeButton /></StateNote></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer}><HomeButton /></StateNote></Screen>;
+  if (!on('news')) return <Screen grid>{title}<StateNote art={EmptySearch} body={T.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen grid>{title}<StateNote art={EmptyOffline} body={T.noServer}><HomeButton /></StateNote></Screen>;
 
   const open = (i: Item) => {
     setLinkError(false);
@@ -98,7 +98,7 @@ export default function NewsScreen() {
   const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
 
   return (
-    <Screen>
+    <Screen grid>
       {title}
       <P muted>{T.intro}</P>
       <NewsAlerts open={showAlerts === '1'} />

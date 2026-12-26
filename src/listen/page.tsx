@@ -3,7 +3,7 @@
 // Colours, faces and pictures come from the theme and src/art only.
 import React from 'react';
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { MIN_TOUCH, type, typo, useA11yPass, useReveal, useTheme, radius } from '@/ui';
+import { TEXT_MAX, MIN_TOUCH, type, typo, useA11yPass, useReveal, useTheme, radius } from '@/ui';
 import { decorative, pressedState } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
 import type { ArtProps } from '@/art/kit';
@@ -17,7 +17,7 @@ export function Opener({ art: Art, width = 300, children }: { art?: Picture; wid
   return (
     <View style={{ alignItems: 'center', marginBottom: 20 }}>
       {Art ? <Art style={{ maxWidth: width, marginBottom: children ? 14 : 0 }} /> : null}
-      {children ? <Text style={[typo('body', children), { color: t.sub, textAlign: 'left', alignSelf: 'flex-start', maxWidth: 480 }]}>{children}</Text> : null}
+      {children ? <Text style={[typo('body', children), { color: t.sub, textAlign: 'left', maxWidth: TEXT_MAX }]}>{children}</Text> : null}
     </View>
   );
 }

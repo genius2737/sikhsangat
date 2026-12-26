@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, router, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { ListGroup, ListItem, type, typo, useTheme, column } from '@/ui';
+import { ListGroup, ListItem, type, typo, useTheme, gridColumn } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -44,10 +44,10 @@ export default function Banis() {
   // of Search's "See all in Banis" (?q=) kept for the folder's own Banis box.
   if (regroup) return <Redirect href={{ pathname: '/granths/folder', params: { id: folder ? `b:${folder}` : 'f:banis', ...(typeof q === 'string' && q ? { q } : {}) } } as unknown as Href} />;
 
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: open ? L.folders[open.id as FolderId] : L.banis }} />
       {data && find.on ? <ScopedBox scope="banis" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
       {!data ? <Loading err={err} retry={retry} /> : find.active ? (

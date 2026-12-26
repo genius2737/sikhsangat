@@ -193,7 +193,7 @@ function Listen() {
   };
 
   return (
-    <Screen>
+    <Screen grid>
       <NowPlaying ragiPage={{ follow: setPlayerRagi }} />
       <ContinueListening resumeOnly />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}

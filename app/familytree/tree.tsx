@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
 import { IconName, MIN_TOUCH, radius, typo, column, type } from '@/ui';
+import { useDisplay } from '@/display/context';
 import { Icon } from '@/art/Icon';
 import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, SwitchRow, T, useRelationText } from '@/familytree/components';
 import { currentTree, useFamily, useLook, useWords, type Look } from '@/familytree/hooks';
@@ -36,6 +37,7 @@ function TreeView() {
   const relText = useRelationText();
   const { t } = look;
   const { width: winW } = useWindowDimensions();
+  const { content } = useDisplay();
   const [zoom, setZoom] = useState(1);
   const [q, setQ] = useState('');
   const three = useContent().on('keypads');
@@ -90,7 +92,10 @@ function TreeView() {
 
   const cw = cardWidth(zoom, look.scale);
   const rowW = (r: Row) => r.groups.reduce((s, g) => s + groupWidth(g.members.length, cw), 0) + (r.groups.length - 1) * GROUP_GAP + SIDE * 2;
-  const contentW = Math.max(winW, ...L.rows.map(rowW));
+  const area = content ?? winW; // beside the side menu of a computer window
+  const widest = Math.max(...L.rows.map(rowW));
+  const contentW = Math.max(area, widest);
+  const fits = widest <= area; // a tree with room to spare stands in the middle
   const step = (d: number) => { const i = ZOOMS.findIndex((z) => z >= zoom - 0.001); setZoom(ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, (i < 0 ? 3 : i) + d))]); };
   const half = winW / 2;
   const left = band * half - winW, right = band * half + 2 * winW; // a screen either side of what shows
@@ -104,7 +109,7 @@ function TreeView() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: tree.name }} />
       <View style={{ paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 8, borderBottomWidth: look.border, borderBottomColor: look.line }}>
-        <View style={[column, { alignSelf: 'flex-start' }]}>{/* over the tree, which starts at the left edge */}
+        <View style={[column, fits ? null : { alignSelf: 'flex-start' }]}>{/* over the tree, which starts at the left edge when it is wider than the screen */}
         <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} />
         {!q.trim() ? (
           <>
@@ -149,7 +154,7 @@ function TreeView() {
         </ScrollView>
       ) : (
         <View style={{ flex: 1 }} onLayout={(e) => setHeight(e.nativeEvent.layout.height)} {...responder.panHandlers}>
-          <T muted size={12} style={{ paddingHorizontal: SIDE, paddingTop: 4 }}>{S.pinchHint}</T>
+          <T muted size={12} style={{ paddingHorizontal: SIDE, paddingTop: 4, textAlign: fits ? 'center' : 'left' }}>{S.pinchHint}</T>
           {height > 0 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator scrollEventThrottle={100}
               onScroll={(e) => { const b = Math.floor(e.nativeEvent.contentOffset.x / half); setBand((x) => (x === b ? x : b)); }}>
@@ -163,7 +168,7 @@ function TreeView() {
                 windowSize={5}
                 maxToRenderPerBatch={2}
                 renderItem={({ item }) => (
-                  <RowView row={item} tree={tree} idx={idx} rels={rels} zoom={zoom} look={look} hiddenUnder={L.hiddenUnder} onPress={openPerson} onToggle={toggle} left={left} right={right} />
+                  <RowView row={item} tree={tree} idx={idx} rels={rels} zoom={zoom} look={look} hiddenUnder={L.hiddenUnder} onPress={openPerson} onToggle={toggle} left={left} right={right} middle={fits} />
                 )}
               />
             </ScrollView>
@@ -188,9 +193,9 @@ function Tool({ icon, label, onPress, look, disabled }: { icon: IconName; label:
   );
 }
 
-const RowView = memo(function RowView({ row, tree, idx, rels, zoom, look, hiddenUnder, onPress, onToggle, left, right }: {
+const RowView = memo(function RowView({ row, tree, idx, rels, zoom, look, hiddenUnder, onPress, onToggle, left, right, middle }: {
   row: Row; tree: Tree; idx: Index; rels: Map<string, Relation>; zoom: number; look: Look; hiddenUnder: Map<string, number>;
-  onPress: (id: string) => void; onToggle: (id: string) => void; left: number; right: number;
+  onPress: (id: string) => void; onToggle: (id: string) => void; left: number; right: number; middle: boolean;
 }) {
   const { t } = look;
   const S = useWords();
@@ -206,7 +211,7 @@ const RowView = memo(function RowView({ row, tree, idx, rels, zoom, look, hidden
   });
   const spacer = (k: number, key: string) => (k > 0 ? <View key={key} style={{ width: k * cw + (k - 1) * GAP }} /> : null);
   return (
-    <View style={{ paddingHorizontal: SIDE, paddingTop: 10 }}>
+    <View style={{ paddingHorizontal: SIDE, paddingTop: 10, alignItems: middle ? 'center' : undefined }}>
       {row.apart ? <Text style={[typo('heading', S.notLinked, look.fs(16)), { color: t.ink, marginTop: 10 }]}>{S.notLinked}</Text> : null}
       <Text accessibilityRole="header" style={[typo('overline', S.generation(row.gen + 1), look.fs(11)), { color: look.sub, marginBottom: 6 }]}>{S.generation(row.gen + 1).toUpperCase()}</Text>
       <View style={{ flexDirection: 'row', gap: GROUP_GAP, alignItems: 'flex-start', minHeight: skipped ? Math.round(150 * zoom * look.scale) + MIN_TOUCH : undefined }}>

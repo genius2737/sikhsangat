@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } 
 import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, column, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, gridColumn, fonts, hasGurmukhi, radius, type, typo, useTheme, type Palette } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Icon, type IconName } from '@/art/Icon';
 import { EmptyListen, EmptyOffline } from '@/art';
@@ -32,6 +32,7 @@ import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
+import { useRowColumns } from '@/display/across';
 
 // One row of a long list: on the page, between hairlines (the FlatList form of ListGroup).
 export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
@@ -212,10 +213,17 @@ export function LibraryHeader({ children }: { children?: React.ReactNode }) {
   return <View>{children}</View>;
 }
 // FlatList styling shared by the Library screens (page padding plus room for the mini player).
+// Two or three rows stand side by side in a computer window (src/display/across.ts); each row is a <ListCell>, and the
+// list takes key={list.numColumns}, as a FlatList cannot change its columns once drawn.
 export function useListStyle() {
   const t = useTheme();
   const space = useMiniPlayerSpace();
-  return { style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: [column, { padding: 20, paddingBottom: 48 + space }], keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
+  const cols = useRowColumns();
+  return { numColumns: cols, columnWrapperStyle: cols > 1 ? { marginHorizontal: -12 } : undefined, style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: [gridColumn, { padding: 20, paddingBottom: 48 + space }], keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
+}
+export function ListCell({ children }: { children: React.ReactNode }) {
+  const cols = useRowColumns();
+  return cols > 1 ? <View style={{ width: `${100 / cols}%`, paddingHorizontal: 12 }}>{children}</View> : <>{children}</>;
 }
 export function useLibraryOn() {
   const { on } = useContent();

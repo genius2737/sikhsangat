@@ -32,7 +32,7 @@ export default function Vyakhya() {
   const langs = useMemo(() => languages(shownItems), [shownItems]);
   // Speakers for the chosen language, so the two filters never combine into nothing.
   const names = useMemo(() => speakers(filterItems(shownItems, { language })), [shownItems, language]);
-  if (!on('vyakhya')) return <Screen><Stack.Screen options={{ title: ct(TEXT.screenTitle) }} /><Card><P>{ct(TEXT.off)}</P></Card></Screen>;
+  if (!on('vyakhya')) return <Screen grid><Stack.Screen options={{ title: ct(TEXT.screenTitle) }} /><Card><P>{ct(TEXT.off)}</P></Card></Screen>;
   const f = { language, speaker: names.includes(speaker) ? speaker : ALL };
   const filtered = f.language !== ALL || f.speaker !== ALL;
 
@@ -51,7 +51,7 @@ export default function Vyakhya() {
   };
 
   return (
-    <Screen>
+    <Screen grid>
       <Stack.Screen options={{ title: ct(TEXT.screenTitle) }} />
       {item?.kind === 'vyakhya' ? <NowPlaying /> : null}
       <Card>

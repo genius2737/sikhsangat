@@ -3,7 +3,7 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ArchGrid, ArchTile, SectionTitle, typo, useTheme, column } from '@/ui';
+import { ArchGrid, ArchTile, SectionTitle, typo, useTheme, gridColumn } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -27,7 +27,7 @@ export default function Granths() {
   const last = (k: string) => (state.last[k] ? L.continueAt(state.last[k].label) : undefined);
   if (!on('sources')) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
         <StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote>
       </ScrollView>
@@ -39,7 +39,7 @@ export default function Granths() {
       'x:vaar-s': last('S') ?? L.bhaiGurdasSinghDetail, 'x:nandlal': last('N'), 'x:rehit': last('R') ?? L.rehitDetail,
     };
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
         <Stack.Screen options={{ title: nameOf(tree.nodes.granths, lang) }} />
         <LangPicker />
         <ArchGrid>
@@ -55,7 +55,7 @@ export default function Granths() {
     );
   }
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: L.title }} />
       <LangPicker />
       <Text style={[typo('body', L.intro), { color: t.sub, marginBottom: 8 }]}>{L.intro}</Text>

@@ -14,7 +14,7 @@ import { type LibraryHeading } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import { useContent } from '@/content';
 import { toGurmukhi } from '@/keyboard/logic';
-import { LibraryHeader, LibraryOff, LoadState, PageFooter, SearchBox, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
+import { LibraryHeader, LibraryOff, ListCell, LoadState, PageFooter, SearchBox, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 const ICONS: Record<string, IconName> = {
@@ -37,7 +37,7 @@ export default function Library() {
   // With feat_search_scopes the server matches across scripts, so the words go as typed.
   const search = useTracks({ q: three && !scopes ? toGurmukhi(query.trim()) : query.trim() }, enabled && searching);
 
-  if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
+  if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
 
   const cards: { name: string; detail: string; icon: IconName; go: () => void }[] = headings.data.map((h: LibraryHeading) => ({
     name: h.name, detail: trCount(ct, h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes-outline',
@@ -76,11 +76,11 @@ export default function Library() {
 
   return (
     <FlatList
-      {...list}
+      key={list.numColumns} {...list}
       keyboardDismissMode="on-drag"
       data={searching && search.load === 'ready' ? search.tracks : []}
       keyExtractor={(tr) => tr.id}
-      renderItem={({ item: tr, index }) => <TrackRow track={tr} index={index} first={index === 0} last={index === search.tracks.length - 1} />}
+      renderItem={({ item: tr, index }) => <ListCell><TrackRow track={tr} index={index} first={index < list.numColumns} last={index === search.tracks.length - 1} /></ListCell>}
       ListHeaderComponent={header}
       ListFooterComponent={searching && search.load === 'ready' ? <PageFooter more={search.more} canLoadMore={search.canLoadMore} loadMore={search.loadMore} shown={search.tracks.length} total={search.total} /> : null}
       onEndReached={searching ? search.loadMore : undefined}

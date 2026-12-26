@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { Button, Card, GText, P, Row, Screen, radius, type, typo, useTheme } from '@/ui';
+import { Cols, Button, Card, GText, P, Row, Screen, radius, type, typo, useTheme } from '@/ui';
+import { useAcross } from '@/display/across';
 import { useLines } from '@/display/lines';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
@@ -47,6 +48,7 @@ function PostCard({ post }: { post: Post }) {
 
 export default function Kirat() {
   const t = useTheme();
+  const across = useAcross();
   const { on } = useContent();
   const TEXT = useWords(EN);
   const say = useSaid();
@@ -105,8 +107,8 @@ export default function Kirat() {
   useEffect(() => { if (enabled) load(0); }, [enabled, load]);
 
   const title = <Stack.Screen options={{ title: tr('Kirat') }} />;
-  if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
+  if (!on('kirat')) return <Screen grid>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
+  if (!API_URL) return <Screen grid>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
 
   const filtered = !!(kind || category || city || q);
   const clear = () => { setKind(''); setCategory(''); setCity(''); setTyped(''); setQ(''); };
@@ -116,7 +118,7 @@ export default function Kirat() {
   const post = () => router.push({ pathname: '/kirat/post', params: { type: defaultType(tab) } } as never);
 
   return (
-    <Screen>
+    <Screen grid>
       {title}
       <View style={{ marginBottom: 4 }}>
         <GText size={34} bold>{ownWord('pa', 'Kirat') ?? NAME_GURMUKHI}</GText>
@@ -133,20 +135,20 @@ export default function Kirat() {
       <SearchField value={typed} onChangeText={setTyped} placeholder={TEXT.searchPlaceholder} accessibilityLabel={TEXT.searchPlaceholder} autoCapitalize="none" style={{ marginTop: 16 }} />
 
       {/* Each filter is one line that opens a searchable list. */}
-      <View style={{ marginTop: 12 }}>
+      <View style={[{ marginTop: 12 }, across && { flexDirection: 'row', gap: 12 }]}>
         {kinds.length > 1 ? (
-          <Picker label={TEXT.kindLine} empty={TEXT.allKinds} value={say(kinds.find((k) => k.id === kind)?.label ?? '')} selected={kind}
-            options={[{ id: '', label: TEXT.allKinds }, ...kinds.map((k) => ({ id: k.id, label: say(k.label) }))]} onSelect={setKind} />
+          <View style={across && { flex: 1 }}><Picker label={TEXT.kindLine} empty={TEXT.allKinds} value={say(kinds.find((k) => k.id === kind)?.label ?? '')} selected={kind}
+            options={[{ id: '', label: TEXT.allKinds }, ...kinds.map((k) => ({ id: k.id, label: say(k.label) }))]} onSelect={setKind} /></View>
         ) : null}
         {categories.length ? (
-          <Picker label={TEXT.category} empty={TEXT.allCategories}
+          <View style={across && { flex: 1 }}><Picker label={TEXT.category} empty={TEXT.allCategories}
             value={category.startsWith(CUSTOM_PREFIX) ? category.slice(CUSTOM_PREFIX.length) : say(categories.find((c) => c.id === category)?.label ?? '')} selected={category}
-            options={[{ id: '', label: TEXT.allCategories }, ...categories.map((c) => ({ id: c.id, label: say(c.label) })), ...namesFor('category', tab === 'seva' ? 'seva' : 'work', saved, own).map((n) => ({ id: customFilter(n), label: n }))]} onSelect={setCategory} />
+            options={[{ id: '', label: TEXT.allCategories }, ...categories.map((c) => ({ id: c.id, label: say(c.label) })), ...namesFor('category', tab === 'seva' ? 'seva' : 'work', saved, own).map((n) => ({ id: customFilter(n), label: n }))]} onSelect={setCategory} /></View>
         ) : null}
         {tab !== 'ardas' && (list.cities.length || city) ? (
-          <Picker label={TEXT.city} empty={TEXT.allCities} value={city} selected={city.toLowerCase()}
+          <View style={across && { flex: 1 }}><Picker label={TEXT.city} empty={TEXT.allCities} value={city} selected={city.toLowerCase()}
             options={[{ id: '', label: TEXT.allCities }, ...(list.cities.some((c) => c.name.toLowerCase() === city.toLowerCase()) || !city ? list.cities : [{ name: city, count: 0 }, ...list.cities]).map((c) => ({ id: c.name.toLowerCase(), label: c.count ? `${c.name} (${c.count})` : c.name }))]}
-            onSelect={(id) => setCity(id ? (list.cities.find((c) => c.name.toLowerCase() === id)?.name ?? city) : '')} last />
+            onSelect={(id) => setCity(id ? (list.cities.find((c) => c.name.toLowerCase() === id)?.name ?? city) : '')} /></View>
         ) : null}
       </View>
       {tab === 'seva' ? <Text style={[typo('small', TEXT.sevaNote), { color: t.sub, marginTop: 4 }]}>{TEXT.sevaNote}</Text> : null}
@@ -163,7 +165,9 @@ export default function Kirat() {
       {list.items.length ? (
         <>
           <Text accessibilityLiveRegion="polite" style={[typo('small', TEXT.count(list.total, list.items.length)), { color: t.sub, marginTop: 12 }]}>{TEXT.count(list.total, list.items.length)}</Text>
+          <Cols gap={12}>
           {list.items.map((p) => <PostCard key={p.id} post={p} />)}
+          </Cols>
           {moreFailed ? <Text accessibilityLiveRegion="polite" style={[typo('small', TEXT.moreFailed), { color: t.danger, marginTop: 12 }]}>{TEXT.moreFailed}</Text> : null}
           {list.next < list.total ? <View style={{ marginTop: 16 }}><Button title={more ? TEXT.loading : moreFailed ? TEXT.retry : TEXT.more} tone="ghost" disabled={more} onPress={() => load(list.next)} /></View> : null}
         </>

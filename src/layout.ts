@@ -4,7 +4,7 @@
 // On a phone the screen is the page and nothing here changes it. On a wide screen (a website window, or a tablet held
 // sideways) from WIDE_MIN_WIDTH on, the bottom tab bar becomes a side menu at the left edge, and the screens use the
 // rest of the width: reading screens a comfortable reading column (READING_WIDE), screens of tiles a wider one
-// (GRID_WIDE) so their tiles fall into three columns. Below that width a website window keeps the app in a centred
+// (GRID_WIDE) so their tiles and rows stand side by side. Below that width a website window keeps the app in a centred
 // column, and the bottom bar's buttons line up with the screen's column (barInset), never wider than it.
 
 export const PAGE_MAX_WIDTH = 960;
@@ -12,7 +12,7 @@ export const WIDE_MIN_WIDTH = 1024; // the side menu from this width
 export const TABLET_MIN_SHORT_SIDE = 600; // a phone's short side is under 600 even on the largest phones
 export const SIDE_NAV_WIDTH = 248; // the app name and each place with its icon, at the larger text sizes
 export const READING_WIDE = 820; // a comfortable line: a Gurbani line of 6 to 9 words, a meaning of 70 to 80 letters
-export const GRID_WIDE = 1040; // three tiles of about 330 px
+export const GRID_WIDE = 1280; // screens of tiles and lists: four or five tiles, two or three columns of rows (listColumns)
 export const SECTIONS_PANE_WIDTH = 300; // the reader's Sections pane when it stands beside the text
 export const READING_MIN = 640; // the narrowest the text may get to make room for that pane
 const EDGE = 48; // a column never touches the edges of the area it sits in (24 px each side)
@@ -75,6 +75,11 @@ export function columns(opts: { chosen: number; content: number; side: boolean; 
   return { reading, grid: Math.min(Math.max(reading, GRID_WIDE), room) };
 }
 
+// How many columns a list of rows or cards takes in the width it has (ListGroup and Cols in src/ui.tsx): one everywhere the
+// reading column is used, two or three in the wide `gridColumn`, so a list never stands as one thin column in an empty
+// window. `k`: the app text size, larger words need more room.
+export const listColumns = (available: number, k = 1) => (available >= 1240 * k ? 3 : available >= 860 * k ? 2 : 1);
+
 // How far the bar's buttons and the header's title and search button move in from the frame's edges so they line up
 // with a screen's column (the bar is as wide as the frame; the screen's column is narrower).
 export const barInset = (frame: number, column: number) => Math.max(0, Math.round((frame - column) / 2));
@@ -116,7 +121,7 @@ export const paneBeside = (area: number) => area >= SECTIONS_PANE_WIDTH + READIN
 // The side menu is not drawn over screens that take the whole window on purpose: the first-run tour and welcome, and
 // the harmonium's playing screens, whose key row is sized to the window's width (src/harmonium/landscape.ts) and would
 // run under a 248 px menu.
-export const FULL_WINDOW_PATHS = ['/onboarding', '/welcome', '/harmonium/play', '/harmonium/instrument', '/harmonium/step', '/harmonium/missed'];
+export const FULL_WINDOW_PATHS = ['/onboarding', '/welcome', '/harmonium/play', '/harmonium/instrument', '/harmonium/step', '/harmonium/missed', '/harmonium/tutor-play', '/harmonium/game-play'];
 export const menuShown = (path: string) => !FULL_WINDOW_PATHS.some((p) => path === p || path.startsWith(p + '/'));
 
 // How far the floating mini player stands above the bottom edge: above the tab bar on a tab, but with the side menu the

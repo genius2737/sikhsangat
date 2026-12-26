@@ -5,6 +5,7 @@ import { Card, GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, showO
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import { DateTile, NextHero } from '@/calendar/Layout';
 import { useTextScale } from '@/display/lines';
+import { useAcross } from '@/display/across';
 import { LARGE_TEXT } from '@/display/logic';
 import { localDate } from '@/chrome/dates';
 import { Icon } from '@/art/Icon';
@@ -105,6 +106,7 @@ function CalendarScreen() {
   const { on } = useContent();
   const nsOn = on('calendar_nanakshahi'); // feat_calendar_nanakshahi
   const remindersFix = on('reminders_fix'); // feat_reminders_fix
+  const across = useAcross();
   const lay = on('calendar_layout'); // feat_calendar_layout: next-event hero, grid on a card, date tiles (src/calendar/Layout.tsx)
   // ?date=YYYY-MM-DD (from a Guru's page): that month opens with the day chosen, so its events show under the grid.
   const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
@@ -215,7 +217,7 @@ function CalendarScreen() {
   </>);
 
   return (
-    <Screen>
+    <Screen grid>
       {lay && hero && !find.active ? <NextHero occ={hero} onOpen={() => setOpen(hero.event)} /> : null}
       {lay ? null : header}
 
@@ -225,8 +227,8 @@ function CalendarScreen() {
         <ListGroup>
           {found.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
         </ListGroup>
-      ) : null) : (<>
-
+      ) : null) : (<View style={across && { flexDirection: 'row', alignItems: 'flex-start', gap: 24 }}>
+      <View style={across && { flex: 1 }}>
       {lay ? (
         <Card style={{ paddingHorizontal: 8, paddingTop: 8 }}>
           {header}
@@ -237,6 +239,9 @@ function CalendarScreen() {
           {grid}
         </View>
       )}
+      </View>
+      {/* A computer window: the days of the month beside the month, not far under it. */}
+      <View style={across && { flex: 1, marginTop: -16 }}>
 
       {message ? <Text accessibilityLiveRegion="polite" style={[typo('small', ct(message)), { color: t.sub, marginBottom: 8 }]}>{ct(message)}</Text> : null}
       {noYear ? <View accessibilityLiveRegion="polite"><P muted>{ct('Dates for this year are not added yet.')}</P></View> : null}
@@ -269,7 +274,8 @@ function CalendarScreen() {
           {list.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
         </ListGroup>
       )}
-      </>)}
+      </View>
+      </View>)}
       {remindersFix ? <RemindersPanel events={all} /> : null}
       <P muted style={{ marginTop: 12 }}>
         {ct('Dates are the day in India. Main calendar: Nanakshahi (2003), with the Bikrami date given beside it. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara.') + (remindersFix ? '' : ' ' + ct('The switch reminds you at 8 AM the day before.'))}

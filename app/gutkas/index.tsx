@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ListGroup, ListItem, SectionTitle, column, type, typo, useTheme } from '@/ui';
+import { Cols, ListGroup, ListItem, SectionTitle, gridColumn, type, typo, useTheme } from '@/ui';
 import { plainRoman } from '@/paath/logic';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -54,13 +54,13 @@ export default function Gutkas() {
   const byId = useMemo(() => new Map(folders.flatMap((f) => f.banis).map((b) => [b.id, b])), [banis.data]);
 
   if (!on('gutkas_pothi')) {
-    return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
+    return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
   }
   const searching = !!q.trim();
   const myList = mine.filter((id) => !inDailyNitnem(id, on('nitnem_ardas'))).map((id) => byId.get(id)).filter((b): b is NonNullable<typeof b> => !!b);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]}>
       <Stack.Screen options={{ title: regroup ? nameOf(tree.nodes.pothi, lang) : L.title }} />
       <Text style={[typo('body', L.howTo), { color: t.sub, marginBottom: 12 }]}>{L.howTo}</Text>
       {lang === 'en' ? <TermLink term="Pothi" /> : null}
@@ -70,9 +70,11 @@ export default function Gutkas() {
         <View accessibilityLiveRegion="polite">
           {banis.err && heads.err ? <Loading err={banis.err} retry={() => { banis.retry(); heads.retry(); }} /> : null}
           {found.length ? <Text style={[typo('small', L.results(found.length)), { color: t.sub }]}>{L.results(found.length)}</Text> : !banis.err || !heads.err ? <Text style={[typo('body', banis.data || heads.data ? L.noResults : L.loading), { color: t.sub }]}>{banis.data || heads.data ? L.noResults : L.loading}</Text> : null}
+          <Cols gap={24}>
           {found.map((r, i) => r.kind === 'bani'
             ? <BaniRow key={`b${r.id}`} id={r.id} gurmukhi={r.gurmukhi} translit={r.translit} title={regroup && tree.nodes[`bani:${r.id}`]?.renamed ? nameOf(tree.nodes[`bani:${r.id}`], lang) : undefined} L={L} last={i === found.length - 1} />
             : <ListItemKeertan key={`k${r.id}`} gurmukhi={r.gurmukhi} translit={r.translit} L={L} id={r.id} />)}
+          </Cols>
         </View>
       ) : (
         <>
@@ -81,7 +83,9 @@ export default function Gutkas() {
               <SectionTitle title={L.myNitnem} />
               <Text style={[typo('small', L.myNitnemNote), { color: t.sub }]}>{L.myNitnemNote}</Text>
               <GutkaList.Provider value={myList.map((b) => b.id)}>
+                <Cols gap={24}>
                 {myList.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === myList.length - 1} />)}
+                </Cols>
               </GutkaList.Provider>
             </>
           ) : null}
@@ -94,7 +98,9 @@ export default function Gutkas() {
               <SectionTitle title={L.sections[s.id]} />
               {L.sectionNote[s.id] ? <Text style={[typo('small', L.sectionNote[s.id]), { color: t.sub }]}>{L.sectionNote[s.id]}</Text> : null}
               <GutkaList.Provider value={s.banis.map((b) => b.id)}>
+                <Cols gap={24}>
                 {s.banis.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === s.banis.length - 1} />)}
+                </Cols>
               </GutkaList.Provider>
             </View>
           ))}
@@ -135,7 +141,9 @@ function OpenSection({ tree, id, lang, L }: { tree: ReturnType<typeof useTree>['
     <View>
       <SectionTitle title={nameOf(tree.nodes[id], lang)} />
       <GutkaList.Provider value={list.flatMap((n) => (n.kind === 'bani' ? n.baniId! : []))}>
+        <Cols gap={24}>
         {list.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === list.length - 1} />)}
+        </Cols>
       </GutkaList.Provider>
     </View>
   );

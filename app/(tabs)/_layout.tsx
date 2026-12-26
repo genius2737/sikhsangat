@@ -26,8 +26,9 @@ export default function TabsLayout() {
   const { page, appText, side, content, column: reading, grid } = useDisplay();
   const frame = content ?? (Platform.OS === 'web' ? Math.min(win, page) : win);
   const inset = barInset(frame, reading);
-  // Nitnem without design polish is a grid of tiles in the wider tile column (app/(tabs)/nitnem.tsx: <Screen grid={!polish}>).
-  const nitnemInset = polish ? inset : barInset(frame, grid ?? reading);
+  // Nitnem, Listen and More take the wide `gridColumn` (<Screen grid>), Simran the reading column.
+  const wideInset = barInset(frame, grid ?? reading);
+  const lineUp = { headerTitleContainerStyle: { marginLeft: wideInset ? wideInset + 20 : undefined }, headerRight: ({ tintColor }: { tintColor?: ColorValue }) => <SearchButton color={tintColor} style={{ marginRight: 8 + wideInset }} /> };
   const bigger = Math.min(appText, 1.25); // the tab bar and header have fixed heights
   // A soft gold wash behind the chosen tab's icon.
   const icon = (name: IconName) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
@@ -61,8 +62,8 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: ct('Home'), headerShown: false, tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="nitnem" options={{ title: ct('Nitnem'), tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null, headerTitleContainerStyle: { marginLeft: nitnemInset ? nitnemInset + 20 : undefined }, headerRight: ({ tintColor }) => <SearchButton color={tintColor} style={{ marginRight: 8 + nitnemInset }} /> }} />
-      <Tabs.Screen name="listen" options={{ title: ct('Listen'), tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null }} />
+      <Tabs.Screen name="nitnem" options={{ title: ct('Nitnem'), tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null, ...lineUp }} />
+      <Tabs.Screen name="listen" options={{ title: ct('Listen'), tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null, ...lineUp }} />
       <Tabs.Screen
         name="simran"
         options={{
@@ -71,7 +72,7 @@ export default function TabsLayout() {
           href: on('simran') ? undefined : null,
         }}
       />
-      <Tabs.Screen name="more" options={{ title: ct('More'), tabBarIcon: icon('grid') }} />
+      <Tabs.Screen name="more" options={{ title: ct('More'), tabBarIcon: icon('grid'), ...lineUp }} />
     </Tabs>
   );
 }

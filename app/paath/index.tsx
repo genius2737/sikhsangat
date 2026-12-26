@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ArchGrid, ArchTile, column, ListGroup, ListItem, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, ListGroup, ListItem, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { EmptyListen, OnboardListen } from '@/art/objects';
@@ -36,7 +36,7 @@ export default function PaathAudio() {
   const library = rec.data;
   const settled = rec.load === 'ready';
   const paths = useHeadings().data.find((h) => h.name === LIBRARY_PATHS);
-  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title }} /><StateNote art={EmptySaved} body={ct('Paath audio is not switched on.')}><HomeButton /></StateNote></Screen>;
+  if (!enabled) return <Screen grid><Stack.Screen options={{ title }} /><StateNote art={EmptySaved} body={ct('Paath audio is not switched on.')}><HomeButton /></StateNote></Screen>;
   // feat_bani_folders: one folder per bani (Nitnem always, any other bani once it has a recording), each opening to every reciter version.
   const folders = on('bani_folders');
   const groups: FolderGroup[] = folders ? [] : groupByFolder(items, Object.keys(library).map(Number));
@@ -45,7 +45,7 @@ export default function PaathAudio() {
   const read = (id: number) => router.push({ pathname: '/bani/[id]', params: { id: String(id), title: nameOf(id) } });
   const empty = settled && !items.length && !Object.keys(library).length;
   return (
-    <Screen style={column}>
+    <Screen grid>
       <Stack.Screen options={{ title }} />
       <View style={{ alignItems: 'center', gap: 12 }}>
         {empty ? null : <OnboardListen style={{ maxWidth: 220 }} />}

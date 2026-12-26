@@ -4,7 +4,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Card, MIN_TOUCH, fonts, latinText, radius, raised, space, type, typo, useTheme } from '@/ui';
+import { ListBlock, ListGroup, Card, MIN_TOUCH, fonts, latinText, radius, raised, space, type, typo, useTheme } from '@/ui';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { InLangs } from '@/reading/Written';
@@ -62,14 +62,14 @@ export function GuruListCard({ gurus, number }: { gurus: Guru[]; number: (g: Gur
   const ct = useChrome();
   if (!gurus.length) return null;
   return (
-    <View style={[raised(t), { overflow: 'hidden' }]}>
-      {gurus.map((g, k) => {
+    <ListGroup>
+      {gurus.map((g) => {
         const n = number(g);
         const line = listLine(g, ct);
         return (
-          <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={rowLabel({ ...g, name: ct(g.name) }, n, ct)}
+          <ListBlock key={g.id}><Pressable accessibilityRole="button" accessibilityLabel={rowLabel({ ...g, name: ct(g.name) }, n, ct)}
             onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}
-            style={({ pressed }) => [styles.row, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line }, pressed && { backgroundColor: t.sand }]}>
+            style={({ pressed }) => [styles.row, pressed && { backgroundColor: t.sand }]}>
             <GuruNumber n={n} />
             <View style={{ flex: 1 }}>
               <Text style={[typo('heading', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
@@ -78,10 +78,10 @@ export function GuruListCard({ gurus, number }: { gurus: Guru[]; number: (g: Gur
               <LifeBar guru={g} />
             </View>
             <Icon name="chevron-forward" size={18} color={t.sub} style={{ marginTop: space.md }} />
-          </Pressable>
+          </Pressable></ListBlock>
         );
       })}
-    </View>
+    </ListGroup>
   );
 }
 

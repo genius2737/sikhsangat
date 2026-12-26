@@ -4,7 +4,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { ArchGrid, ArchTile, Button, ListGroup, Pill, Screen, column, radius, type, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, Button, ListGroup, Pill, Screen, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
 import { SearchField, StateNote } from '@/page/parts';
@@ -57,7 +57,7 @@ export default function SikhnetPlay() {
     [data, picked, by, query, three]);
 
   const title = <Stack.Screen options={{ title: TITLE }} />;
-  if (!enabled) return <Screen style={column}>{title}<StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
+  if (!enabled) return <Screen grid>{title}<StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
 
   const typed = (v: string) => { setQuery(v); setShown(PAGE); };
   const more = (total: number) => (total > shown ? <Button title={L.more} tone="ghost" onPress={() => setShown(shown + PAGE)} style={{ marginTop: 12 }} /> : null);
@@ -83,7 +83,7 @@ export default function SikhnetPlay() {
   const searchingTracks = picked || by === 'category';
 
   return (
-    <Screen style={column}>
+    <Screen grid>
       {title}
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
         {LANGS.map((x) => <Pill key={x.id} label={x.label} active={lang === x.id} onPress={() => setLang(x.id)} accessibilityLabel={x.label} />)}
