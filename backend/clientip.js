@@ -42,15 +42,30 @@ function limiter(max, windowMs, { group = 20, now: clock = Date.now } = {}) {
   const seen = new Map();
   const room = (k, most) => {
     const now = clock();
-    if (seen.size > 10000) for (const [x, v] of seen) if (!v.some((t) => now - t < windowMs)) seen.delete(x);
-    const a = (seen.get(k) || []).filter((t) => now - t < windowMs);
+    if (seen.size > 10000) for (const [x, v] of seen) if (!v.some((t) => t <= now && now - t < windowMs)) seen.delete(x);
+    while (seen.size > 20000) seen.delete(seen.keys().next().value); // made-up browsers without end: the oldest are forgotten
+    const a = (seen.get(k) || []).filter((t) => t <= now && now - t < windowMs); // a time still to come: the clock was put back
     seen.set(k, a);
     return a.length < most ? () => a.push(now) : null;
   };
   return { take(k) {
-    const own = room(k, max), all = inGroup(k) ? room(GROUP, max * group) : () => {};
+    const own = room(k, max), all = inGroup(k) && group !== Infinity ? room(GROUP, max * group) : () => {};
     if (!own || !all) return false;
     own(); all(); return true;
   } };
 }
-module.exports = { limitKey, namedVisitor, isShared, unnamed, inGroup, limiter };
+// Opening one entry with a phone number in it: `max` an hour for one key. The unnamed visitors together may open `entries`
+// different ones in that time. An entry somebody opened already goes on opening for everybody, so one program that changes
+// what it says of itself gets fewer numbers than before and cannot shut the others out of what is being read.
+function viewLimiter(max, windowMs, { entries = 300, now: clock = Date.now } = {}) {
+  const own = limiter(max, windowMs, { group: Infinity, now: clock }), opened = new Map();
+  return { take(k, id) {
+    if (!own.take(k)) return false;
+    if (!id || !inGroup(k)) return true;
+    const now = clock();
+    for (const [x, t] of opened) if (t > now || now - t >= windowMs) opened.delete(x);
+    if (!opened.has(id)) { if (opened.size >= entries) return false; opened.set(id, now); }
+    return true;
+  } };
+}
+module.exports = { viewLimiter, limitKey, namedVisitor, isShared, unnamed, inGroup, limiter };

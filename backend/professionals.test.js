@@ -57,7 +57,10 @@ async function direct() {
   r = await pub('PUT', '/api/professionals/' + id, { ...person({ city: 'Mohali' }), key: ownerKey }); ok(r.s === 200, 'the person changes the city');
   ok((await pub('GET', '/api/professionals/list')).j.total === 0 && (await pub('GET', '/api/professionals/' + id)).s === 404, 'and the entry waits for approval again');
   ok(forgotten.includes('professionals:' + id), 'the copy kept for Undo goes with the change');
-  await adm('POST', `/api/admin/professionals/${id}/hide`);
+  r = (await adm('GET', '/api/admin/professionals?status=pending')).j.items[0]; now += 1000;
+  await pub('PUT', '/api/professionals/' + id, { ...person({ city: 'Words nobody checked' }), key: ownerKey });
+  ok((await adm('POST', `/api/admin/professionals/${id}/approve`, { _seen: r.updatedAt })).s === 409 && (await pub('GET', '/api/professionals/' + id)).s === 404, 'changed after the dashboard showed it: Approve does nothing, so nobody sees unchecked words');
+  now += 1000; await adm('POST', `/api/admin/professionals/${id}/hide`);
   ok((await pub('POST', '/api/professionals/mine', { entries: [{ id, key: ownerKey }] })).j.items[0].state === 'hidden', 'mine: hidden is said');
   r = await pub('POST', `/api/professionals/${id}/delete`, { key: bad }); ok(r.s === 404, 'a wrong key deletes nothing');
   r = await pub('POST', `/api/professionals/${id}/delete`, { key: ownerKey }); ok(r.s === 200 && !fs.readFileSync(file, 'utf8').includes('Harpreet'), 'the person removes the entry: nothing of it is left in the file');
@@ -66,6 +69,14 @@ async function direct() {
   await adm('POST', `/api/admin/professionals/${two[0]}/reject`); await adm('POST', `/api/admin/professionals/${two[1]}/approve`);
   now += 29 * 86400000; r = await adm('GET', '/api/admin/professionals?status=all'); ok(r.j.items.length === 2, 'a rejected entry is still there after 29 days');
   now += 2 * 86400000; r = await adm('GET', '/api/admin/professionals?status=all'); ok(r.j.items.length === 1 && r.j.items[0].id === two[1] && !fs.readFileSync(file, 'utf8').includes('Harpreet') && forgotten.includes('professionals:' + two[0]), 'after 30 days it is deleted for good, with its copy');
+  {
+    const l = require('./clientip').viewLimiter(60, 3600000), ua = (i) => 'shared/' + String(i).padStart(16, '0'); let got = 0;
+    for (let i = 0; i < 2000; i++) if (l.take(ua(i), 'entry' + i)) got++;
+    ok(got === 300 && l.take(ua(9999), 'entry5') && !l.take(ua(9999), 'entry1999'), 'behind a tunnel: a program with a new browser name each time gets 300 different numbers an hour, and what is open stays open for the others');
+    let one = 0; for (let i = 0; i < 70; i++) if (l.take(ua(7777), 'entry5')) one++; ok(one === 60, 'one browser: 60 an hour');
+    let named = 0; for (let i = 0; i < 400; i++) if (l.take('10.0.0.' + i, 'x' + i)) named++; ok(named === 400, 'visitors with an address of their own are not counted together');
+  }
+  { let at = 1e12; const l = require('./clientip').limiter(1, 3600000, { now: () => at }); l.take('a'); at -= 5 * 86400000; ok(l.take('a') && !l.take('a'), 'a clock put back does not keep a visitor out for days'); }
   // Five new entries an hour from one address, and no more.
   let codes = []; for (let i = 0; i < 6; i++) codes.push((await pub('POST', '/api/professionals', person({ name: 'Person ' + 'abcdef'[i], phone: '900000010' + i }), '2.2.2.2')).s);
   ok(codes.join() === '201,201,201,201,201,429', 'five stored entries an hour from one address: ' + codes.join());

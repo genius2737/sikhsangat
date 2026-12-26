@@ -97,6 +97,8 @@ ok('changed, kept, back, searched, damaged: only the changed words are kept and 
     out.appWords = { Home: { en: 'C', pa: 5 } }; assert.equal((await api('POST', '/api/admin/import', out)).s, 200); assert.deepEqual((await api('GET', '/api/content')).j.words.k, { Home: { en: 'C' } });
     fs.writeFileSync(path.join(dir, 'word-edits.json'), 'not json'); const hurt = await api('GET', '/api/content'); assert.equal(hurt.s, 200, 'a damaged file never takes the app\'s content away');
     assert.equal((await api('PUT', '/api/admin/words', { key: 'Home', en: 'D' })).s, 500); assert.equal(fs.readFileSync(path.join(dir, 'word-edits.json'), 'utf8'), 'not json');
+    const names = async () => (await api('GET', '/api/content')).j.gurus, before = await names(), bad = await api('POST', '/api/admin/import', { ...out, collections: { gurus: [] } });
+    assert.equal(bad.s, 500); assert.ok(before.length > 1); assert.deepEqual(await names(), before, 'an import that cannot save the words writes nothing at all');
     ok('Structure editor names beside the word, export and import, and a damaged file left as it is');
   } finally { srv.kill(); await new Promise((r) => { srv.once('exit', r); setTimeout(r, 2000); }); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows may still hold it */ } }
   console.log('\napp words: all tests passed');

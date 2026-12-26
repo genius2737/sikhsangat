@@ -94,6 +94,9 @@ function create({ dataDir, sources = SOURCES, fetchImpl = (...a) => fetch(...a),
   const waiting = []; let busy = 0;
   const stats = { asked: 0, served: 0, lastError: null, lastAnswer: 0 };
 
+  // Less than `ms` ago. A time still to come was written before this computer's clock was put back: it counts for nothing.
+  const within = (at, ms) => { const age = now() - at; return age >= 0 && age < ms; };
+
   // ---------- what is kept ----------
   function areas() {
     if (index) return index;
@@ -142,7 +145,7 @@ function create({ dataDir, sources = SOURCES, fetchImpl = (...a) => fetch(...a),
   function mayAsk(client) {
     const t = now(), today = new Date(t).toISOString().slice(0, 10);
     if (day.of !== today) day = { of: today, n: 0 };
-    asks = asks.filter((a) => t - a.t < WINDOW_MS);
+    asks = asks.filter((a) => within(a.t, WINDOW_MS));
     if (day.n >= max.day || asks.length >= max.window || (client && asks.filter((a) => a.client === client).length >= max.visitor)) return false;
     asks.push({ t, client }); day.n++;
     return true;
@@ -211,8 +214,8 @@ function create({ dataDir, sources = SOURCES, fetchImpl = (...a) => fetch(...a),
     }
     return pending.get(key);
   }
-  const isFresh = (a) => now() - a.at < (a.elements.length ? FRESH_MS : EMPTY_FRESH_MS);
-  const rests = (key) => now() - (resting.get(key) ?? -Infinity) < RETRY_MS;
+  const isFresh = (a) => within(a.at, a.elements.length ? FRESH_MS : EMPTY_FRESH_MS);
+  const rests = (key) => within(resting.get(key) ?? -Infinity, RETRY_MS);
 
   async function near(q, client) {
     const num = (v) => (/^-?\d{1,3}(\.\d{1,10})?$/.test(String(v ?? '')) ? Number(v) : NaN);
@@ -247,7 +250,7 @@ function create({ dataDir, sources = SOURCES, fetchImpl = (...a) => fetch(...a),
     placesWaiting++;
     const run = placeQueue.then(async () => {
       const gap = lastPlace + placeGapMs - now();
-      if (gap > 0) await new Promise((r) => setTimeout(r, gap));
+      if (gap > 0 && gap <= placeGapMs) await new Promise((r) => setTimeout(r, gap));
       lastPlace = now();
       return ask(`${sources.nominatim}?q=${encodeURIComponent(words)}&format=jsonv2&limit=1&accept-language=en`, {}, new AbortController());
     }).finally(() => { placesWaiting--; });
@@ -262,7 +265,7 @@ function create({ dataDir, sources = SOURCES, fetchImpl = (...a) => fetch(...a),
     if (city) return { status: 200, body: { lat: city.lat, lon: city.lon, label: city.label } };
     const known = placeList().get(key);
     if (known && now() - known.at < PLACE_MS) return { status: 200, body: { lat: known.lat, lon: known.lon, label: known.label } };
-    if (now() - (notFound.get(key) ?? -Infinity) < WINDOW_MS) return none;
+    if (within(notFound.get(key) ?? -Infinity, WINDOW_MS)) return none;
     if (!askingPlace.has(key)) {
       if (!mayAsk(client)) return { status: 429, body: { error: 'Too many new searches just now', reason: 'limit' } };
       askingPlace.set(key, lookUp(words).finally(() => askingPlace.delete(key)));
@@ -338,6 +341,7 @@ function routes({ send, sendCached, clientIp, config, ...opts }) {
     adminRoute(req, res, parts) {
       if (parts.length !== 3) return send(res, 404, { error: 'Not found' });
       if (req.method === 'DELETE') { finder.clear(); return send(res, 200, finder.status()); }
+      if (req.method === 'POST' && !on()) return send(res, 409, { error: 'The Gurdwara finder is switched off in App settings, so no city is read.' });
       if (req.method === 'POST') { finder.warm(0); return send(res, 200, finder.status()); }
       return req.method === 'GET' ? send(res, 200, finder.status()) : send(res, 405, { error: 'GET, POST or DELETE' });
     },

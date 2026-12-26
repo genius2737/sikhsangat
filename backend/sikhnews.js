@@ -138,19 +138,25 @@ const tokens = (s) => norm(s).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').split(' ').f
 // Same story from two papers (or twice from one): the same words in the headline, 80% or more. Keeps the first in the list.
 // The owner's own item (`own`) is never dropped: the owner wrote it on purpose, so it stays even beside a paper's newer
 // headline of the same story (and a paper's later copy of it is still dropped).
+const alike = (a, b) => {
+  if (!a.size || !b.size) return false;
+  let both = 0; for (const w of a) if (b.has(w)) both++;
+  return both / (a.size + b.size - both) >= 0.8;
+};
 function dedupe(list) {
   const kept = [], sets = [];
   for (const it of list) {
-    const tk = tokens(it.title), set = new Set(tk);
-    const dup = !it.own && sets.some((o) => {
-      if (!set.size || !o.size) return false;
-      let both = 0; for (const w of set) if (o.has(w)) both++;
-      return both / (set.size + o.size - both) >= 0.8;
-    });
-    if (dup) continue;
+    const set = new Set(tokens(it.title));
+    if (!it.own && sets.some((o) => alike(set, o))) continue;
     kept.push(it); sets.push(set);
   }
   return kept;
 }
+// For the stories in `ids` (a Set): id -> the other stories of the list that tell the same. The owner's own items have none.
+function twins(list, ids) {
+  const sets = ids.size ? list.map((i) => new Set(tokens(i.title))) : [], out = new Map();
+  list.forEach((it, n) => { if (ids.has(it.id) && !it.own) out.set(it.id, list.filter((x, m) => m !== n && alike(sets[n], sets[m]))); });
+  return out;
+}
 
-module.exports = { SIKH, PUNJAB, CATEGORIES, categoryOf, categoryOfTopic, cleanTerms, relevance, dedupe, MAX_TERMS };
+module.exports = { SIKH, PUNJAB, CATEGORIES, categoryOf, categoryOfTopic, cleanTerms, relevance, dedupe, twins, MAX_TERMS };

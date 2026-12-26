@@ -45,6 +45,12 @@ setInterval(() => {}, 1000); // the finder's own timers never keep a program run
     assert.equal((await later.f.near(Q, 'v')).status, 200, 'and after a restart');
     assert.equal((await later.f.near({ ...Q, km: '5' }, 'v')).body.elements.length, 3, 'the 5 km of an area whose 15 km is kept: cut from it');
   });
+  await test('the clock put back: a kept area from "the future" is read again, and a place is still looked up at once', async () => {
+    const s = setup((u) => reply(u.startsWith(F.SOURCES.nominatim) ? [{ lat: '1', lon: '2', name: 'Testpur', display_name: 'Testpur, India', category: 'place', type: 'town' }] : MAP), { placeGapMs: 50 });
+    await s.f.near(Q, 'v'); assert.equal((await s.f.place('Testpur', 'v')).status, 200); s.tick(-30 * DAY);
+    assert.ok((await s.f.near(Q, 'v')).body.stale); await new Promise((r) => setTimeout(r, 20)); assert.ok(!(await s.f.near(Q, 'v')).body.stale);
+    const slow = Symbol('slow'); assert.notEqual(await Promise.race([s.f.place('Otherpur', 'v'), new Promise((r) => setTimeout(r, 1500, slow))]), slow);
+  });
   await test('an answer older than a week is given at once and read again behind it', async () => {
     let which = MAP;
     const s = setup(() => reply(which));

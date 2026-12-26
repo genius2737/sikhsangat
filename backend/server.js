@@ -1302,6 +1302,7 @@ function importAll(input) {
   const credits = input.libraryCredits == null ? null : artists.cleanCredits(input.libraryCredits, { strict: true });
   // The owner's own words: the same, only when the file has them.
   const words = input.appWords == null ? null : appWordsMod.clean({ words: input.appWords });
+  if (words) appWords.read(); // a damaged file is refused here, before anything of the import is written
   for (const [c, rows] of Object.entries(staged)) save(c, rows);
   if (words) appWords.save(words);
   if (config) saveConfig(config);

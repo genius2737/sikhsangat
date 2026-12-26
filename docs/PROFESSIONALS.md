@@ -14,7 +14,7 @@ themselves, and the sangat searches by profession and city. Code: `backend/profe
   changes or deletes those in the dashboard when asked.
 - **Search**: by name, city or profession, typed in English, Punjabi or Hindi (`backend/searchkey.js`).
 - **Not approved**: deleted for good 30 days after Reject.
-- **Phone**: only in one entry's own answer (60 an hour per address), never in a list page. The registration number is never sent to
+- **Phone**: only in one entry's own answer (60 an hour per address; visitors nobody names, behind a tunnel without PROXY_KEY, together at most 300 different entries an hour), never in a list page. The registration number is never sent to
   the public: the owner checks it before pressing Approve. This app verifies nobody, and the screen says so.
 - **Dashboard** (all of it in the dashboard, nothing needs a code change): approve, reject, hide, show again, edit every field,
   delete (Undo for 24 hours, or "for good"), search, and **edit the list of professions** (English, Punjabi, Hindi per line; a

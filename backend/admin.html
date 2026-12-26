@@ -4028,6 +4028,10 @@ async function showFeedback() {
 const kiView = { status: 'pending', type: '', q: '' };
 const kiQuery = () => new URLSearchParams(Object.entries(kiView).filter(([, v]) => v)).toString();
 const KI_STATUSES = [['pending', 'Waiting for approval'], ['reported', 'Reported'], ['approved', 'Public'], ['expired', 'Ended'], ['rejected', 'Rejected'], ['all', 'All']];
+// Makes public what is on the screen, never words the person changed meanwhile: then the page is drawn again to be read.
+async function approveSeen(path, x, reload) {
+  try { await api('POST', path, { _seen: x.updatedAt }); } catch (e) { if (e.status === 409) await reload(); throw e; }
+}
 async function showKirat() {
   if (!redraw('_kirat')) return;
   current = '_kirat'; mark('_kirat');
@@ -4086,7 +4090,7 @@ async function showKirat() {
     act('approve', async () => {
       const again = x.status === 'approved';
       if (!(await ask(again ? 'Make this post public again?' : 'Approve this post?', `<p><b>${esc(x.title)}</b> ${again ? `is shown to everyone for another ${Number(d.limits.jobDays)} days` : 'becomes public in the app'}${x.type === 'ardas-request' ? '' : ', with its contact details'}.</p>`, again ? 'Renew' : 'Approve'))) return;
-      await api('POST', path + '/approve'); toast('Approved. It is public now.'); await reload(); });
+      await approveSeen(path + '/approve', x, reload); toast('Approved. It is public now.'); await reload(); });
     act('reject', async () => {
       if (!(await ask('Reject this post?', '<p>It will not be shown. Say why if you like (the author is not told; it is for your own notes).</p><input id="kiWhy" type="text" maxlength="200" aria-label="Reason" style="width:100%">', 'Reject', true))) return;
       await api('POST', path + '/reject', { reason: $('#kiWhy').value }); toast('Rejected'); await reload();
@@ -4153,8 +4157,8 @@ async function showProfessionals() {
   $$('.fb-item').forEach((el) => {
     const id = el.dataset.id, x = d.items.find((i) => i.id === id), path = '/admin/professionals/' + encodeURIComponent(id);
     const act = (n, fn) => { const b = $(`[data-act="${n}"]`, el); if (b) b.onclick = async () => { try { await fn(); } catch (e) { toastErr(e); } }; };
-    act('approve', async () => { if (!(await ask('Approve this entry?', `<p><b>${esc(x.name)}</b>, ${esc(name(x.profession))}, ${esc(x.city)}, becomes public in the app with their phone number.</p>`, 'Approve'))) return; await api('POST', path + '/approve'); toast('Approved. It is public now.'); await reload(); });
-    act('show', async () => { await api('POST', path + '/show'); toast('Shown again'); await reload(); });
+    act('approve', async () => { if (!(await ask('Approve this entry?', `<p><b>${esc(x.name)}</b>, ${esc(name(x.profession))}, ${esc(x.city)}, becomes public in the app with their phone number.</p>`, 'Approve'))) return; await approveSeen(path + '/approve', x, reload); toast('Approved. It is public now.'); await reload(); });
+    act('show', async () => { await approveSeen(path + '/show', x, reload); toast('Shown again'); await reload(); });
     act('hide', async () => { await api('POST', path + '/hide'); toast('Hidden from the app'); await reload(); });
     act('reject', async () => { if (!(await ask('Reject this entry?', '<p>It will not be shown, and it is deleted for good after 30 days. The person sees in the app that it was not approved.</p>', 'Reject', true))) return; await api('POST', path + '/reject'); toast('Rejected'); await reload(); });
     act('delete', async () => { if (!(await ask('Delete this entry?', `<p>The entry will be deleted.</p>${foreverBox('for example when the person asked for it')}`, 'Delete', true))) return; await api('DELETE', path + foreverQuery()); toast('Entry deleted'); await reload(); });
