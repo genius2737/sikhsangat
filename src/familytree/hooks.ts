@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/ui';
 import { useChromeLang } from '@/chrome/useChrome';
 import type { FamilyState, Prefs, Tree } from './logic';
 import { familyStore } from './saved';
+import { deletePhoto } from './files';
 import { wordsFor, type Words } from './strings';
 
 // ---------- saved trees: on this device only, no account, never uploaded ----------
@@ -32,12 +33,30 @@ export function useFamily() {
   }, []);
   const saveTree = useCallback((t: Tree) => set({ ...store.get(), trees: store.get().trees.map((x) => (x.id === t.id ? t : x)) }), []);
   const addTree = useCallback((t: Tree) => set({ ...store.get(), trees: [t, ...store.get().trees.filter((x) => x.id !== t.id)] }), []);
+  // Back at its old place in the list, after a delete is taken back.
+  const restoreTree = useCallback((t: Tree, at: number) => { const trees = store.get().trees.filter((x) => x.id !== t.id); trees.splice(at, 0, t); set({ ...store.get(), trees }); }, []);
   const deleteTree = useCallback((id: string) => set({ ...store.get(), trees: store.get().trees.filter((x) => x.id !== id) }), []);
   const setPrefs = useCallback((p: Partial<Prefs>) => set({ ...store.get(), prefs: { ...store.get().prefs, ...p } }), []);
-  return { state: s, ready, saveTree, addTree, deleteTree, setPrefs };
+  return { state: s, ready, saveTree, addTree, deleteTree, restoreTree, setPrefs };
 }
 // The latest copy of a tree, for event handlers that run after other changes.
 export const currentTree = (id: string) => store.get().trees.find((t) => t.id === id);
+
+// ---------- the last person or tree removed, which can still be brought back ----------
+// Offered on the family tree screens until something else is removed or the phone app is left. Only then are the photos
+// deleted from the app's folder, so what comes back has its photo again.
+export type Removed = { kind: 'person' | 'tree'; name: string; treeId: string; photos: string[]; back: () => void };
+let removed: Removed | null = null;
+const removedSubs = new Set<() => void>();
+const say = (r: Removed | null) => { removed = r; removedSubs.forEach((l) => l()); };
+export function letGo() {
+  removed?.photos.forEach(deletePhoto);
+  if (removed) say(null);
+}
+export function offerBack(r: Removed) { letGo(); say(r); }
+export function takeBack() { const r = removed; say(null); r?.back(); }
+export const useRemoved = () => useSyncExternalStore((l) => { removedSubs.add(l); return () => { removedSubs.delete(l); }; }, () => removed, () => removed);
+if (Platform.OS !== 'web') AppState.addEventListener('change', (st) => { if (st === 'background') letGo(); });
 
 // What went wrong with the saved trees (null: nothing), the copies kept, and the ways on. Shown by ./SavedCopies.tsx.
 export function useSavedCopies() {

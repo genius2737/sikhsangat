@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { type, useTheme, radius } from '@/ui';
-import { Guru, TIMELINE, guruship, lifeYears, toFraction, labelBox, labelLayout } from './logic';
+import { Guru, TIMELINE, guruNumber, guruship, lifeYears, toFraction, labelBox, labelLayout } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 import { useTextScale } from '@/display/lines';
 
@@ -21,10 +21,10 @@ export function TimelineStrip({ gurus, active }: { gurus: Guru[]; active?: strin
   return (
     <View accessible accessibilityLabel={label} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <View style={{ height: width > 0 ? rowCount * rowH : rowH }}>
-        {width > 0 ? bands.map(({ g, i }, k) => {
+        {width > 0 ? bands.map(({ g }, k) => {
           return (
             <Text key={g.id} style={[type.overline, { position: 'absolute', top: spots[k].row * rowH, left: spots[k].left, width: box, textAlign: 'center', letterSpacing: 0, color: !active || g.id === active ? t.ink : t.sub }]}>
-              {i + 1}
+              {guruNumber(g, gurus)}
             </Text>
           );
         }) : null}

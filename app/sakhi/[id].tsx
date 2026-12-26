@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { shareWords } from '@/share';
 import { useSaveItem } from '@/favourites/FavSheet';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
-import { Button, GURMUKHI_LINE, IconName, MIN_TOUCH, P, Screen, fonts, hasGurmukhi, latinText, radius, readingTime, typo, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, IconName, MIN_TOUCH, P, Screen, fonts, hasGurmukhi, latinText, radius, raised, readingTime, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
 import { useApp } from '@/store';
@@ -19,6 +19,11 @@ import { pressedState } from '@/a11y';
 import { useChrome } from '@/chrome/useChrome';
 import { useLines } from '@/display/lines';
 import { FeatureGate } from '@/page/WayOn';
+
+// Smaller and larger letters, said as letters (A− A+), as everywhere else a text size is chosen.
+function SizeAction({ sign, label, onPress, disabled }: { sign: string; label: string; onPress: () => void; disabled?: boolean }) {
+  return <Button title={sign} tone="ghost" accessibilityLabel={label} onPress={onPress} disabled={disabled} />;
+}
 
 // Round icon button for the row of reading controls.
 function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; selected?: boolean }) {
@@ -44,10 +49,10 @@ function StoryLink({ story, dir, lang }: { story: Story | null; dir: 'prev' | 'n
   if (!story) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
   const { title } = sakhiIn({ ...story, ...story.extra }, lang); // in the language the story above is read in
-  const stepWord = next ? ct('Next') : ct('Previous');
+  const stepWord = next ? ct('Next story') : ct('Previous story');
   return (
     <Pressable
-      style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
+      style={({ pressed }) => [raised(t, pressed ? t.sand : t.card), { flex: 1, minHeight: MIN_TOUCH, padding: 12 }]}
       accessibilityRole="button"
       accessibilityLabel={ct(next ? 'Next story: {title}' : 'Previous story: {title}', { title })}
       onPress={() => router.replace({ pathname: '/sakhi/[id]', params: { id: story.id } })}
@@ -103,8 +108,8 @@ function Sakhi() {
       <Text style={[typo('small', readingTime(text.body, ct)), { color: t.sub, marginTop: 4 }]}>{[s.guru && ct(s.guru), readingTime(text.body, ct)].filter(Boolean).join(' · ')}</Text>
       {langs.length > 1 ? <View style={{ marginTop: 12 }}><WordLangChooser langs={more.shown ? undefined : langs} /></View> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 }}>
-        <HeaderAction icon="remove" label={ct('Smaller text')} disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
-        <HeaderAction icon="add" label={ct('Larger text')} disabled={size === TEXT_SIZES[TEXT_SIZES.length - 1]} onPress={() => setSize(stepTextSize(size, 1))} />
+        <SizeAction sign="A−" label={ct('Smaller text')} disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
+        <SizeAction sign="A+" label={ct('Larger text')} disabled={size === TEXT_SIZES[TEXT_SIZES.length - 1]} onPress={() => setSize(stepTextSize(size, 1))} />
         <View style={{ flex: 1 }} />
         <HeaderAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? ct('Remove from Saved') : ct('Save story')} selected={saved} onPress={() => save({ key: favKey(s.id), title: s.title })} />
         <HeaderAction icon="share-outline" label={ct('Share story')} onPress={share} />
@@ -130,7 +135,7 @@ function Sakhi() {
       ))}
       {more.shown ? <Sources list={sourcesList(s.extra?.sources)} /> : null}
       {prev || next ? (
-        <View style={{ flexDirection: 'row', gap: 20, marginTop: 28 }}>
+        <View style={{ flexDirection: 'row', gap: 12, marginTop: 28 }}>
           <StoryLink story={prev} dir="prev" lang={text.lang} />
           <StoryLink story={next} dir="next" lang={text.lang} />
         </View>

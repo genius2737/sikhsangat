@@ -104,6 +104,8 @@ export async function simranCounted(day: string, count: number) {
   done(state.local.events.length > before);
 }
 export const simranReset = (day: string) => change((l) => resetMalas(l, day));
+// "Start over" taken back: the malas already credited count as credited again, so none is credited twice.
+export const simranBack = (day: string, count: number) => change((l) => ({ ...l, malas: { ...l.malas, [day]: Math.floor(count / 108) } }));
 
 // A paath counts when it has been read to the end, after at least its shortest believable time. Time is gathered only
 // while the bani is on screen. Call the returned function whenever the reader may be at the end.

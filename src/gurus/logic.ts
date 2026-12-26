@@ -9,6 +9,13 @@ export type Guru = {
   summaryEn: string; // the English life summary, kept for finding the banis a summary names
 };
 
+// The Guru's own place, 1 to 10. The starter rows carry it in their id (g1 to g10), so a Guru hidden or moved in the
+// dashboard never makes the ones after count one short; a row added there takes its place in the list.
+export function guruNumber(g: { id: string }, list: { id: string }[]): number {
+  const n = Number(/^g(\d{1,2})$/.exec(g.id)?.[1]);
+  return n >= 1 && n <= 10 ? n : list.findIndex((x) => x.id === g.id) + 1;
+}
+
 // Axis of the timeline strip: Guru Nanak Dev Ji's birth to Guru Gobind Singh Ji's passing.
 export const TIMELINE = { start: 1469, end: 1708 };
 

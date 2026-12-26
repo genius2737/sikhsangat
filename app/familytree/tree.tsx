@@ -6,7 +6,7 @@ import { searchAny } from '@/keyboard/logic';
 import { IconName, MIN_TOUCH, radius, typo, column, type } from '@/ui';
 import { useDisplay } from '@/display/context';
 import { Icon } from '@/art/Icon';
-import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, SwitchRow, T, useRelationText } from '@/familytree/components';
+import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, SwitchRow, T, TakeBack, useRelationText } from '@/familytree/components';
 import { currentTree, useFamily, useLook, useWords, type Look } from '@/familytree/hooks';
 import { useChromeLang } from '@/chrome/useChrome';
 import {
@@ -100,6 +100,8 @@ function TreeView() {
   const half = winW / 2;
   const left = band * half - winW, right = band * half + 2 * winW; // a screen either side of what shows
   const me = displayName(tree.people[tree.meId]) || S.unknownName;
+  const count = Object.keys(tree.people).length;
+  const small = count <= 3; // a new tree: only what to press next, not the tools of a large one
   const run = async (f: () => Promise<void>, ok: string) => {
     setMsg({ text: '' });
     try { await f(); if (ok) setMsg({ text: ok }); } catch (e) { setMsg({ text: (e as Error).message || S.shareError, bad: true }); }
@@ -110,18 +112,21 @@ function TreeView() {
       <Stack.Screen options={{ title: tree.name }} />
       <View style={{ paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 8, borderBottomWidth: look.border, borderBottomColor: look.line }}>
         <View style={[column, fits ? null : { alignSelf: 'flex-start' }]}>{/* over the tree, which starts at the left edge when it is wider than the screen */}
-        <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} />
+        <TakeBack treeId={tree.id} />
+        {count > 6 ? <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} /> : null}
+        {small ? <T style={{ marginBottom: 10 }}>{S.startHint}</T> : null}
+        {count === 1 ? <View style={{ marginBottom: 14 }}><BigButton wide tone="primary" icon="people" label={S.addFamilyOf(me)} onPress={() => openPerson(tree.rootId)} /></View> : null}
         {!q.trim() ? (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -4 }}>
-              <Tool icon="remove" label={S.zoomOut} onPress={() => step(-1)} look={look} disabled={zoom <= ZOOMS[0]} />
-              <Tool icon="add" label={S.zoomIn} onPress={() => step(1)} look={look} disabled={zoom >= ZOOMS[ZOOMS.length - 1]} />
-              {tree.collapsed.length ? <Tool icon="expand" label={S.showAll} onPress={() => saveTree({ ...tree, collapsed: [] })} look={look} />
+              {count > 1 ? <Tool icon="remove" label={S.zoomOut} onPress={() => step(-1)} look={look} disabled={zoom <= ZOOMS[0]} /> : null}
+              {count > 1 ? <Tool icon="add" label={S.zoomIn} onPress={() => step(1)} look={look} disabled={zoom >= ZOOMS[ZOOMS.length - 1]} /> : null}
+              {count <= 12 && !tree.collapsed.length ? null : tree.collapsed.length ? <Tool icon="expand" label={S.showAll} onPress={() => saveTree({ ...tree, collapsed: [] })} look={look} />
                 : <Tool icon="contract" label={S.foldAll} onPress={() => saveTree({ ...tree, collapsed: autoCollapse(tree, tree.rootId, 40) })} look={look} />}
               <Tool icon={panel ? 'close' : 'document-text-outline'} label={S.backup} onPress={() => setPanel(!panel)} look={look} />
             </View>
-            <T muted size={13} style={{ marginTop: 6 }}>{S.viewFrom(me)} {(DEBUG && !hideDev) ? S.reviewNote : ''}</T>
-            {L.visible < Object.keys(tree.people).length ? <T muted size={13}>{S.bigTree}</T> : null}
+            {count > 1 ? <T muted size={13} style={{ marginTop: 6 }}>{S.viewFrom(me)} {(DEBUG && !hideDev) ? S.reviewNote : ''}</T> : null}
+            {L.visible < count ? <T muted size={13}>{S.bigTree}</T> : null}
             {panel ? (
               <View style={{ marginTop: 8 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 }}>
@@ -154,7 +159,7 @@ function TreeView() {
         </ScrollView>
       ) : (
         <View style={{ flex: 1 }} onLayout={(e) => setHeight(e.nativeEvent.layout.height)} {...responder.panHandlers}>
-          <T muted size={12} style={{ paddingHorizontal: SIDE, paddingTop: 4, textAlign: fits ? 'center' : 'left' }}>{S.pinchHint}</T>
+          {small ? null : <T muted size={13} style={{ paddingHorizontal: SIDE, paddingTop: 4, textAlign: fits ? 'center' : 'left' }}>{S.pinchHint}</T>}
           {height > 0 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator scrollEventThrottle={100}
               onScroll={(e) => { const b = Math.floor(e.nativeEvent.contentOffset.x / half); setBand((x) => (x === b ? x : b)); }}>

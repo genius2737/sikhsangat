@@ -7,7 +7,7 @@ import { Divider } from '@/art';
 import { EntryRow } from '@/page/parts';
 import { useContent } from '@/content';
 import { useGurus } from '@/gurus/hooks';
-import { bornText, Guru as GuruRow, guruDays, gurdwarasOf, gurushipLabel, isoDay, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
+import { bornText, Guru as GuruRow, guruDays, guruNumber, gurdwarasOf, gurushipLabel, isoDay, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
 import { banisOf, type BaniRow } from '@/gurus/banis';
 import banisFile from '@/search/banis.json';
 import { BANI_NAMES, baniTitleOf } from '@/search/logic';
@@ -31,7 +31,7 @@ import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
 
 const BANI_ROWS = (banisFile as { banis: BaniRow[] }).banis;
-const BANIS_NOTE = 'Banis whose heading names this Guru, or that the text above names. Not every shabad of the Guru is listed here.';
+const BANIS_NOTE = 'Not every bani of Guru Sahib is listed here.';
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
@@ -93,8 +93,8 @@ function Guru() {
   // Drawn again each time the page comes back into view, so a Gurpurab that has passed meanwhile moves to its next date.
   const [, setSeen] = useState(0);
   useFocusEffect(useCallback(() => { setSeen((v) => v + 1); }, []));
-  const index = gurus.findIndex((x) => x.id === id);
-  const g = gurus[index];
+  const g = gurus.find((x) => x.id === id);
+  const index = g ? guruNumber(g, gurus) - 1 : -1; // his own place, also while a Guru before him is hidden
   // The Guru's name is the page's title, also in the browser's tab and to a screen reader (M43).
   const header = <Stack.Screen options={{ title: g ? (on('header_i18n') ? ct(g.name) : g.name) : ct('The Ten Gurus'), headerStyle: { backgroundColor: t.reader } }} />;
   const banis = useMemo(() => (g ? banisOf(index + 1, g.summaryEn, BANI_ROWS, baniTitleOf, (n) => BANI_NAMES[n] ?? []) : []), [g, index]);
@@ -118,11 +118,10 @@ function Guru() {
   return (
     <Screen bg={t.reader}>
       {header}
-      {/* feat_gurus_layout (off by default): a hero card with the facts at a glance, then the timeline in its card. */}
+      {/* feat_gurus_layout (off by default): a hero card with the facts at a glance, the timeline is at the end. */}
       {cards ? (<>
         <GuruHero guru={g} index={index} />
         <GuruPortrait name={g.name} id={g.id} />
-        <TimelineCard gurus={gurus} active={g.id} />
       </>) : (<>
       <Text accessibilityRole="header" style={[typo('display', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
       <Text style={[typo('body', order), { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
@@ -158,18 +157,18 @@ function Guru() {
       {banis.length ? (
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Banis')), { color: t.ink, marginBottom: 4 }]}>{ct('Banis')}</Text>
-          <Text style={[typo('small', ct(BANIS_NOTE)), { color: t.sub, marginBottom: 4 }]}>{ct(BANIS_NOTE)}</Text>
           {banis.map((b) => (
             <EntryRow key={b.id} label={ct('Read {title}', { title: baniIn(lang, b.id, b.title) })} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}>
               {lang === 'pa' ? null : <Text style={[typo('heading', baniIn(lang, b.id, b.title)), { color: t.ink }]}>{baniIn(lang, b.id, b.title)}</Text>}
               <GText size={17} muted={lang !== 'pa'}>{ownBani('pa', b.id) ?? b.gurmukhi}</GText>
             </EntryRow>
           ))}
+          <Text style={[typo('small', ct(BANIS_NOTE)), { color: t.sub, marginTop: 8 }]}>{ct(BANIS_NOTE)}</Text>
         </View>
       ) : null}
       {related.length ? (
         <View style={{ marginTop: 28 }}>
-          <Text accessibilityRole="header" style={[typo('title', ct('Related sakhis')), { color: t.ink, marginBottom: 4 }]}>{ct('Related sakhis')}</Text>
+          <Text accessibilityRole="header" style={[typo('title', ct('Sakhis')), { color: t.ink, marginBottom: 4 }]}>{ct('Sakhis')}</Text>
           {related.map((r) => ({ ...r, ...inApp(r) })).map((s) => (
             <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body, ct)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
               <Text style={[typo('heading', s.title), { color: t.ink }]}>{s.title}</Text>
@@ -212,7 +211,8 @@ function Guru() {
           ))}
         </View>
       ) : null}
-      {cards ? <NeighbourCards prev={prev} next={next} number={(x) => gurus.indexOf(x) + 1} /> : prev || next ? (
+      {cards ? <View style={{ marginTop: 28 }}><TimelineCard gurus={gurus} active={g.id} /></View> : null}
+      {cards ? <NeighbourCards prev={prev} next={next} number={(x) => guruNumber(x, gurus)} /> : prev || next ? (
         <View style={{ flexDirection: 'row', gap: 20, marginTop: 28 }}>
           <GuruLink guru={prev} dir="prev" />
           <GuruLink guru={next} dir="next" />

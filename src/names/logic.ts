@@ -28,9 +28,9 @@ export const GENDER_FILTERS: { value: GenderFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'M', label: 'Boys' },
   { value: 'F', label: 'Girls' },
-  { value: 'U', label: 'Unisex' },
+  { value: 'U', label: 'Both' },
 ];
-export const genderLabel = (g: Gender) => (g === 'M' ? 'Boy' : g === 'F' ? 'Girl' : 'Unisex');
+export const genderLabel = (g: Gender) => (g === 'M' ? 'Boy' : g === 'F' ? 'Girl' : 'Boy or girl');
 
 // Vowel letters sit on one of the three vowel carriers; dotted letters count as their plain letter (Gurbani has none).
 const TO_AKHAR: Record<string, string> = {

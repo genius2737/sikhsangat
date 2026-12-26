@@ -3,11 +3,11 @@ import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { GText, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { EmptySaved, EmptySearch } from '@/art';
+import { EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
-import { ReviewGate, Sources } from '@/review/components';
+import { NothingYet, ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
 import { FLAG, filterPersonalities, paragraphs, toPersonalities } from '@/review/logic';
@@ -42,8 +42,8 @@ export default function Personalities() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Sikh personalities and martyrs') }} />
-      <P muted style={{ marginBottom: 12 }}>{ct('Short pages in our own words, with the sources the facts were checked in.')}</P>
       <ReviewGate flag={FLAG.personalities} name={ct('Sikh personalities and martyrs')}>
+        {all.length ? <>
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search names')} accessibilityLabel={ct('Search personalities and martyrs')} style={{ marginBottom: 12 }} />
         {needsDropdown(kinds.length) ? (
           <Dropdown style={{ marginBottom: 12 }} label={ct('Kind')} value={kind} choices={kinds.map((k) => ({ value: k, label: ct(k) }))} onChange={setKind} />
@@ -74,7 +74,9 @@ export default function Personalities() {
             </View>
           );
         })}
-        {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? ct('Nothing matches. Try another word.') : ct('Nothing has been published here yet. Please check back soon.')} />}
+        {list.length ? null : <StateNote art={EmptySearch} body={ct('Nothing matches. Try another word.')} action={ct('Show all')} onAction={() => { setQ(''); setKind('All'); }} />}
+        <P muted style={{ marginTop: 16 }}>{ct('Short pages in our own words, with the sources the facts were checked in.')}</P>
+        </> : <NothingYet />}
       </ReviewGate>
     </ScrollView>
   );

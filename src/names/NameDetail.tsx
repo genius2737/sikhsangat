@@ -74,7 +74,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
             ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
               <Button style={{ flexGrow: 1, flexBasis: 180 }}
-                title={saved ? ct('Remove from shortlist') : ct('Add to shortlist')}
+                title={saved ? ct('Take out of Saved names') : ct('Save this name')}
                 icon={saved ? 'heart-dislike-outline' : 'heart-outline'}
                 tone={saved ? 'ghost' : 'primary'}
                 onPress={() => toggleFav(favKey(n.id))}
@@ -130,7 +130,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
             ) : null}
             <View style={{ gap: 10, marginTop: 8 }}>
               <Button
-                title={saved ? ct('Remove from shortlist') : ct('Add to shortlist')}
+                title={saved ? ct('Take out of Saved names') : ct('Save this name')}
                 icon={saved ? 'heart-dislike-outline' : 'heart-outline'}
                 tone={saved ? 'ghost' : 'primary'}
                 onPress={() => toggleFav(favKey(n.id))}

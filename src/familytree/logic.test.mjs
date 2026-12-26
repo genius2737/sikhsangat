@@ -1,7 +1,7 @@
 // Tests for src/familytree/logic.ts. Run: npm run test:familytree (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
-  photoName,  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem,
+  photoName,  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem, dateText, putBack,
   createTree, displayName, exportTree, formOf, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
   relationPath, relationsFrom, relinkParent, relinkSpouse, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkParent, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
@@ -192,6 +192,11 @@ test('person details and the notes timeline', () => {
   assert.equal(cleanDate('2024-02-29'), '2024-02-29');
   assert.equal(cleanDate('2023-02-29'), '');
   assert.equal(cleanDate('1950-07'), '1950-07');
+  // Day first, as people write it here, is kept the same way and shown day first again.
+  for (const v of ['02-03-1950', '2/3/1950', '2.3.1950']) assert.equal(cleanDate(v), '1950-03-02');
+  assert.equal(cleanDate('31-02-1950'), '');
+  assert.equal(cleanDate('3-1950'), '');
+  for (const v of ['1950-03-02', '1950', '1950-07', '']) assert.equal(cleanDate(dateText(v)), v);
   const now = new Date(2026, 9, 26);
   assert.equal(dateProblem('1950', '2010-05-01', now), null);
   assert.equal(dateProblem('1950-06', '1950', now), null, 'same year, finer date: not known to be out of order');
