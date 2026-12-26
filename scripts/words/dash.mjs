@@ -12,10 +12,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), BACK = path.join(ROOT, 'backend');
-const W = require(path.join(BACK, 'adminwordspage.js'));
+const W = require(path.join(BACK, 'adminwordspage.js')), AW = require(path.join(BACK, 'adminwords.js'));
 if (fs.existsSync(path.join(BACK, 'adminwordslong.js'))) W.add(require(path.join(BACK, 'adminwordslong.js')));
 
 // ---------- a small page made from a template, with what W.lines needs ----------
+// Only these are tags; `<id>` in a sentence is words.
+const TAG = /^(a|abbr|article|aside|audio|b|body|br|button|caption|circle|code|col|colgroup|datalist|details|dialog|div|dl|dt|dd|em|fieldset|figcaption|figure|form|g|h[1-6]|header|footer|hr|i|iframe|img|input|kbd|label|legend|li|main|mark|meta|nav|ol|optgroup|option|output|p|path|picture|polyline|pre|progress|rect|s|section|select|small|source|span|strong|style|sub|summary|sup|svg|table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr|track|u|ul|use|video)$/i;
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
 class Node0 {
   constructor(type, name = '', attrs = {}) { this.nodeType = type; this.tagName = name.toUpperCase(); this.attrs = attrs; this.childNodes = []; this.data = ''; this.parent = null; }
@@ -31,12 +33,13 @@ class Node0 {
   closest(sel) { for (let e = this; e; e = e.parent) if (e.matches(sel)) return e; return null; }
   querySelector(sel) { for (const n of this.childNodes) { if (n.matches(sel)) return n; const q = n.querySelector(sel); if (q) return q; } return null; }
 }
-const entity = (t) => t.replace(/&(amp|lt|gt|quot|nbsp|middot|times|hellip|#39);/g, (_, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', times: '×', hellip: '…', '#39': "'" }[k]));
+const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', times: '×', hellip: '…', ndash: '–', larr: '←', rarr: '→', uarr: '↑', darr: '↓', '#39': "'" };
+const entity = (t) => t.replace(/&([a-z]+|#39);/g, (all, k) => ENTITY[k] ?? all);
 function parse(html) {
   const root = new Node0(1, 'root'); let at = root; const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|[^<]+|</g;
   for (const m of html.matchAll(re)) {
     if (m[0].startsWith('<!--')) continue;
-    if (!m[2]) { const n = new Node0(3); n.data = entity(m[0]); at.add(n); continue; }
+    if (!m[2] || !TAG.test(m[2])) { const last = at.childNodes.at(-1), n = last?.nodeType === 3 ? last : at.add(new Node0(3)); n.data += entity(m[0]); continue; }
     if (m[1]) { let e = at; while (e && e.tagName !== m[2].toUpperCase()) e = e.parent; if (e) at = e.parent || root; continue; }
     const attrs = {}; for (const a of m[3].matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) attrs[a[1]] = entity(a[2] ?? a[3] ?? a[4] ?? '');
     const e = at.add(new Node0(1, m[2], attrs));
@@ -51,11 +54,18 @@ const ours = (e) => !e.closest(W.OWN) && (!inBody(e) || !!e.closest('button, sum
 // ---------- the lines of one template ----------
 const HOLE = /[\uE000-\uE0FF]/g, WORD = /[A-Za-z]{2}/;
 const letters = (t) => t.replace(HOLE, '').replace(/<\/?\d\/?>/g, '');
-const shown = (t) => { const seen = new Map(); return t.replace(HOLE, (c) => { if (!seen.has(c)) seen.set(c, seen.size + 1); return `{x${seen.get(c)}}`; }); };
+// A hole in a template: {n1} a number, {s} the s of many, {x1} anything else.
+const kindOf = (c) => 'xns'[Math.floor((c.charCodeAt(0) - 0xE000) / 80)];
+const shown = (t) => { const seen = new Map(); return t.replace(HOLE, (c) => { if (kindOf(c) === 's') return '{s}'; if (!seen.has(c)) seen.set(c, seen.size + 1); return `{${kindOf(c)}${seen.get(c)}}`; }); };
+function holeKind(n) {
+  const words = (x) => (ts.isParenthesizedExpression(x) ? words(x.expression) : isText(x) ? [x.text] : ts.isConditionalExpression(x) ? [...words(x.whenTrue), ...words(x.whenFalse)] : [null]), t = n.getText();
+  if (ts.isConditionalExpression(n) && words(n).every((w) => /^(|s|es|y|ies)$/.test(w ?? '-'))) return 2;
+  return /^(n|num|fmt|Number|Math\.\w+)\(.*\)$|(\.length|Count|count|total|\.n|size|toLocaleString\(\))\)?$|^\w+(\.\w+)* [-+*/] [\w.]+$|^(n|i|k|total|left|done|max|min)$/.test(t) ? 1 : 0;
+}
 function linesOf(html) {
   const out = []; const add = (t) => { const s = t.replace(/\s+/g, ' ').trim(); if (WORD.test(letters(s))) out.push(s); };
+  const inRun = new Set();
   const go = (e) => {
-    const inRun = new Set();
     if (e.tagName !== 'ROOT' ? ours(e) : true) for (const run of W.lines(e)) { const whole = W.lineOf(run); if (!WORD.test(letters(whole))) continue; const parts = run.map((n) => (n.nodeType === 3 ? n : n.childNodes.length === 1 && n.childNodes[0].nodeType === 3 ? n.childNodes[0] : null)).filter(Boolean); add('\u0001' + whole + '\u0001' + parts.filter((n) => WORD.test(letters(n.data)) && ours(n.parent)).map((n) => n.data.trim()).join('\u0002')); parts.forEach((n) => inRun.add(n)); }
     for (const n of e.childNodes) { if (n.nodeType === 3) { if (!inRun.has(n) && (e.tagName === 'ROOT' || ours(e))) add(n.data); } else go(n); }
     if (e.tagName !== 'ROOT' && ours(e)) for (const k of W.NAMES) if (e.attrs[k]) add(e.attrs[k]);
@@ -81,11 +91,12 @@ function stringsOf(file, src, want = () => true) {
     if (ts.isParenthesizedExpression(n)) return read(n.expression, holes);
     return hole(n, holes);
   };
-  const hole = (n, holes) => { holes.push(n); return String.fromCharCode(0xE000 + ((holes.length - 1) % 256)); };
+  const hole = (n, holes) => { holes.push(n); return String.fromCharCode(0xE000 + holeKind(n) * 80 + ((holes.length - 1) % 80)); };
   const visit = (n) => {
     if (joinsText(n) && !ts.isPropertyAssignment(n.parent) || joinsText(n) && n.parent.initializer === n) {
       const holes = []; const text = read(n, holes);
-      if (codeAt(n) || !want(n, sf)) { holes.forEach(visit); return; }
+      if (codeAt(n) || inPreview(n) || !want(n, sf)) { holes.forEach(visit); return; }
+      if (NOT_WORDS.test(text.trim())) { holes.forEach(visit); return; }
       if (/</.test(text) || !looksCode(text.replace(HOLE, 'x'))) for (const l of linesOf(text)) out.push({ en: l, at: `${file}:${line(n)}` });
       holes.forEach(visit); return;
     }
@@ -93,6 +104,7 @@ function stringsOf(file, src, want = () => true) {
   };
   const codeAt = (n) => {
     const p = n.parent;
+    if (ts.isStringLiteral(n) && AW.PA[n.text]) { let q = p; while (ts.isConditionalExpression(q) || ts.isParenthesizedExpression(q)) q = q.parent; if (ts.isCallExpression(q) && /^(aw|w)$/.test(calleeName(q))) return true; } // adminwords.js has it
     if (ts.isCallExpression(p) || ts.isNewExpression(p)) return CODE_CALL.test(calleeName(p)) && !(calleeName(p) === 'setAttribute');
     if (ts.isElementAccessExpression(p) || ts.isCaseClause(p) || ts.isImportDeclaration(p)) return true;
     if (ts.isBinaryExpression(p) && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(p.operatorToken.kind)) return true;
@@ -102,6 +114,12 @@ function stringsOf(file, src, want = () => true) {
   visit(sf); return out;
 }
 
+// Strings of more than one word that are no words: styles, headers, names of boxes.
+const NOT_WORDS = /^(use strict|danger solid|card section|8px 0|dot none|encrypted-media; .*|Bearer \uE000|GET \uE000|dot \uE000|\(ਪੰਜਾਬੀ, English, हिन्दी\))$|^(class|id|type|inputmode|required)\b[^<]*="/;
+// Not the dashboard's own words: what the app preview shows (adminpreview.js previewHtml, App screens in admin.html), and
+// lists of names the app itself shows.
+const APP_PREVIEW = /^(previewHtml|gurbaniScreen|simranScreen|gamesScreen|gurdwarasScreen|countdown|readingTime|gurushipLabel|LOCATION_NOTICE)$/;
+const inPreview = (n) => { for (let p = n; p; p = p.parent) if ((ts.isFunctionDeclaration(p) && APP_PREVIEW.test(p.name?.text)) || (ts.isVariableDeclaration(p) && APP_PREVIEW.test(p.name.getText()))) return true; return false; };
 export const PAGES = ['adminplay.js', 'adminpreview.js', 'adminstructure.js', 'admintreemore.js', 'adminpeople.js', 'adminhealth.js', 'admingurdwaras.js', 'adminappwords.js', 'adminkeyboard.js', 'audiocleanpage.js'];
 const readFile = (f) => fs.readFileSync(path.join(BACK, f), 'utf8').replace(/\r\n/g, '\n');
 export function sweep() {
@@ -119,24 +137,30 @@ export function labels() {
   return [...stringsOf('server.js', readFile('server.js'), inside(['SCHEMA', 'CONFIG_FIELDS', 'ORDERABLE'])), ...stringsOf('review.js', readFile('review.js'), inside(['FLAGS']))].map((l) => ({ ...l, en: l.en.replace(/^Feature: /, '') }));
 }
 // What the server answers when something is refused.
+const FOR_PROGRAMS = /^(offset|limit|lat|url|hidden|paused|kind|action|items|sources|gender|letter|karaoke|tune|play|grade|sort|from|keep|id|target|date|status|model|redirect|page|baniId|GET|not |bad |too |already |lines|switched off|Use \/api|Expected an object|Send )\b|robots only/;
 export function answers() {
-  const files = fs.readdirSync(BACK).filter((f) => f.endsWith('.js') && !/\.test\.js$|^admin|^run-tests|adminwords/.test(f));
+  // Not for the owner's eyes: what only a program or the app's own screens ask for, and what a script prints.
+  const files = fs.readdirSync(BACK).filter((f) => f.endsWith('.js') && !/(^|\.)test\.js$|^admin|^run-tests|^(alerts|accounts|sociallogin|kirtanlines|singpitch|singwords|loudness|linksmove|savedpages|framecheck|shabadnotes|onboarding|affirmwindows|kirtanlocal)\.js$/.test(f));
   const want = (n) => { const p = n.parent; if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && /^(Error|HttpError|httpError|bad|fail|refuse|err|oops|problem)$/.test(calleeName(p))) return true; for (let q = p, i = 0; q && i < 4; q = q.parent, i++) if (ts.isPropertyAssignment(q)) return /^(error|message|problem|why)$/.test(q.name.text || ''); return false; };
-  return files.flatMap((f) => stringsOf(f, readFile(f), want));
+  return files.flatMap((f) => stringsOf(f, readFile(f), want)).filter((l) => !FOR_PROGRAMS.test(l.en));
 }
 
 // ---------- is there Punjabi for it? ----------
-// Left in Latin letters on purpose: names of products, sites, files and formats, and codes.
-export const KEEP = /\b(SikhNet|SikhLive|SikhSong|YouTube|SoundCloud|Spotify|Apple|Google|BaniDB|SGPC|OpenStreetMap|Shabad ?OS|CSV|JSON|MP3|mp3|https?|RSS|URL|API|PIN|PC|TV|Ctrl|Enter|Tab|Esc|Shift|Windows|Android|iPhone|Chrome|Edge|Wi-Fi|A\/B|AI|Claude|Whisper|XX|KEEPME)\b/g;
+// Left in Latin letters on purpose: names of products, sites, people's apps, files and formats, units and codes.
+export const KEEP = /\b(Sangat Saathi|AMRITVELA TRUST LIVE|SikhNet Play|SikhNet|SikhLive|SikhSong|Sikh-History|YouTube|SoundCloud|Spotify|Vimeo|WhatsApp|Apple Music|Apple|Google|BaniDB|OpenStreetMap|Anthropic|Expo push token|Expo|Windows|Android|iPhone|iPad|Chrome|Edge|Wi-Fi|WebP|Unicode|Claude|Whisper|Web Audio|Ctrl|Enter|Tab|Esc|Shift|A or B|keys?|[Ii]d|px|dB|k?Hz|mp3|m4a|ogg|wav|webm|csv|sitemap|git|localhost|tunnel|scrypt|hash|hex|https?|zip|InScript|highpass|lowpass|afftdn|loudnorm|singpitch|singbacking|feed|Atom|KEEPME)\b/g;
+// A path, an address, a file, a setting of the server, a command or a code.
+const CODE = /npm run \S+( -- --\w+)?|node scripts\/[^|]*?"<data folder>"|\S*[_/\\=@#{}][^\s\u0A00-\u0A7F]*|\b[\w-]+\.(js|mjs|json|csv|ps1|md|txt|zip|com|org|net|in|m4a)\b|\b[A-Z][A-Z0-9.&-]+\b|<[^>]*>|"[^"\u0A00-\u0A7F]*"/g;
+// What the owner has to type or read letter by letter: values of a setting or a column, examples of typing, headings of a file in docs.
+const AS_IS = /\b(Shabad OS|owner to ask|deployable yes|Subliminal Affirmation|approx\.|week, month, season|all(?= ਹੋਣਾ)|(review|on|off|free|once|signedout|google)(?=\)| =| ਲਈ)|HAR-preet|preet|paani|vaahiguroo|namaste|mera man lochai gur darshan taaee|bhai-harjinder-singh-sri-nagar-wale|Start-Affirmations|Harmonium, Nitnem|Chandi di Vaar(?= ਲਿਖ)|Raag list|Our own copies|Tune guide|via list|\bapi|\bhs|urls)/g;
 const SAMPLES = ['12', 'KEEPME', ''];
 export function left(en) { // what stays in English of a line, or '' when none of it does
   const one = (t) => {
     const holes = [...new Set(t.match(HOLE) || [])]; let best = null;
     const tries = holes.length ? [...SAMPLES.map(() => null), null] : [null];
     for (let i = 0; i < tries.length; i++) {
-      const line = holes.reduce((s, h, k) => s.replaceAll(h, i < 3 ? SAMPLES[i] : SAMPLES[k % 2]), t).replace(/<(\d)><\/\1>/g, '<$1>KEEPME</$1>').replace(/\s+/g, ' ').trim();
-      if (!WORD.test(line.replace(KEEP, ''))) { best = ''; break; }
-      const pa = W.say(line); const rest = pa === null ? line : pa.replace(KEEP, '').replace(/<\/?\d\/?>/g, '').match(/[A-Za-z]{2,}[^\u0A00-\u0A7F]*/g)?.join(' … ') || '';
+      const line = holes.reduce((s, h, k) => s.replaceAll(h, kindOf(h) === 'n' ? '12' : kindOf(h) === 's' ? 's' : i < 3 ? SAMPLES[i] : SAMPLES[k % 2]), t).replace(/<(\d)><\/\1>/g, '<$1>KEEPME</$1>').replace(/\s+/g, ' ').trim();
+      if (!WORD.test(line.replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, ''))) { best = ''; break; }
+      const pa = W.say(line); const rest = pa === null ? line : pa.replace(/<\/?\d\/?>/g, ' ').replace(AS_IS, ' ').replace(CODE, ' ').replace(KEEP, '').match(/[A-Za-z]{2,}[^\u0A00-\u0A7F]*/g)?.join(' … ') || '';
       if (best === null || rest.length < best.length) best = rest; if (!best) break;
     }
     return best;

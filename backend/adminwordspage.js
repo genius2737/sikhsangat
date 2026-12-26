@@ -94,17 +94,17 @@
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const squash = (t) => String(t).replace(/\s+/g, ' ').trim();
 
-  // The long lines (backend/adminwordslong.js) come in when Punjabi is chosen: add(). A key may hold {n} (a number), {x} (any
-  // words; said in Punjabi when they are ours) and <1>words</1> (the first bold, link or code in the line, wherever the
+  // The long lines (backend/adminwordslong.js) come in when Punjabi is chosen: add(). A key may hold {n} (a number), {s} (the s of
+  // many), {x} (any words; said in Punjabi when they are ours) and <1>words</1> (the first bold, link or code in the line, wherever the
   // Punjabi puts it). Lines with {} are kept by how they begin or end, so one line is held against a few of them only.
   const exact = new Map(), begins = new Map(), ends = new Map(), loose = []; let said = new Map();
   const safe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const HOLE = /\{([nx]\d?)\}|<(\d)>|<\/(\d)>|<(\d)\/>/g;
+  const HOLE = /\{([nxs]\d?)\}|<(\d)>|<\/(\d)>|<(\d)\/>/g;
   function compile(en, pa) {
     let re = '^', at = 0; const names = [], tags = new Map();
     for (const m of en.matchAll(HOLE)) {
       re += safe(en.slice(at, m.index)); at = m.index + m[0].length;
-      if (m[1]) { names.push(m[1]); re += m[1][0] === 'n' ? '([\\d,.%:–-]*)' : '(.*?)'; }
+      if (m[1]) { names.push(m[1]); re += { n: '([\\d,.%:–-]*)', s: '(s|es|y|ies|)', x: '(.*?)' }[m[1][0]]; }
       else if (m[2]) { names.push('<' + m[2]); tags.set(m[2], names.length); re += '<(\\d)>'; }
       else if (m[3]) re += `</\\${tags.get(m[3])}>`;
       else { names.push('<' + m[4]); re += '<(\\d)/>'; }
@@ -113,7 +113,7 @@
   }
   function add(words) {
     for (const [en, pa] of Object.entries(words)) {
-      if (!/\{[nx]\d?\}|<\d/.test(en)) { exact.set(en, pa); continue; }
+      if (!/\{[nxs]\d?\}|<\d/.test(en)) { exact.set(en, pa); continue; }
       const line = compile(en, pa), first = en.search(HOLE), head = en.slice(0, first), tail = /[^}>]*$/.exec(en)[0];
       const put = (map, k) => { if (!map.has(k)) map.set(k, []); map.get(k).push(line); };
       line.weight = en.replace(HOLE, '').length;
