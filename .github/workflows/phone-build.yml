@@ -1,0 +1,92 @@
+name: Phone build
+# The phone apps built on GitHub's own machines: a real Android APK (then started on an emulator) and the iPhone app for
+# the simulator. No secrets, no signing key of ours (the APK carries Expo's public debug key) and nothing is released.
+# The live server is never called: the emulator's copy of the app talks to a server on the same machine.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci/phone-*']
+concurrency:
+  group: phone-build-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  CI: '1'
+  EXPO_NO_TELEMETRY: '1'
+  # The address inside the APK that is kept as this run's file (the same one as in eas.json, preview).
+  PUBLIC_API: https://sangat-saathi.genius2737.workers.dev
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # An APK already built from exactly these files is used again.
+      - name: APK of these files
+        id: apk
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apk
+          key: apk-${{ hashFiles('app/**', 'routes/**', 'src/**', 'assets/**', 'public/**', 'babel/**', 'modules/**', 'plugins/**', 'app.json', 'package-lock.json', 'babel.config.js', 'metro.config.js', '.github/workflows/phone-build.yml') }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.apk.outputs.cache-hit != 'true'
+        with: { node-version: 22, cache: npm }
+      - name: Gradle's downloads and finished pieces
+        if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/build-cache-1
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json', 'app.json', 'modules/**', 'plugins/**') }}
+          restore-keys: gradle-
+      - name: Build
+        if: steps.apk.outputs.cache-hit != 'true'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          npm ci --no-audit --no-fund
+          npx expo prebuild --platform android --no-install
+          mkdir -p apk
+          cp android/app/src/main/AndroidManifest.xml apk/AndroidManifest.xml
+          cd android
+          # New phones (arm64) and the emulator (x86_64).
+          build() { ./gradlew :app:assembleRelease --build-cache --console=plain -PreactNativeArchitectures=arm64-v8a,x86_64 "$@"; }
+          EXPO_PUBLIC_API_URL="$PUBLIC_API" build
+          cp app/build/outputs/apk/release/app-release.apk ../apk/sangat-saathi-test.apk
+          # The emulator's copy: the server is on this machine, over plain http, which the app itself never allows.
+          sed -i 's|</network-security-config>|<domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">localhost</domain></domain-config></network-security-config>|' app/src/main/res/xml/network_security_config.xml
+          rm -rf app/build/generated/assets app/build/ASSETS app/build/intermediates/assets
+          EXPO_PUBLIC_API_URL="http://localhost:8790" build
+          cp app/build/outputs/apk/release/app-release.apk ../apk/emulator.apk
+          unzip -p ../apk/emulator.apk assets/index.android.bundle | grep -aq "localhost:8790" || { echo "::error::the emulator's APK has another server address"; exit 1; }
+          unzip -p ../apk/sangat-saathi-test.apk assets/index.android.bundle | grep -aq "localhost:8790" && { echo "::error::the kept APK has the test address"; exit 1; } || true
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: sangat-saathi-test-apk, path: apk/sangat-saathi-test.apk, retention-days: 7 }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: emulator-apk, path: "apk/emulator.apk\napk/AndroidManifest.xml", retention-days: 1 }
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx expo prebuild --platform ios --no-install
+      - name: Pods
+        run: cd ios && xcodebuild -version && pod install
+      - name: Build for the simulator, unsigned
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:8790
+        run: |
+          cd ios
+          set -o pipefail
+          ws=$(ls -d *.xcworkspace)
+          xcodebuild -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build > ../xcodebuild.log 2>&1 \
+            || { grep -nE "error:|fatal|FAILED" ../xcodebuild.log | sort -u | head -60; tail -60 ../xcodebuild.log; exit 1; }
+          tail -3 ../xcodebuild.log; ls build/Build/Products/Release-iphonesimulator | head
