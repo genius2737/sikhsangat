@@ -164,6 +164,20 @@ async function main() {
       await page.getByText('Place saved').waitFor({ timeout: 5000 });
       assert(await page.evaluate(() => Object.keys(localStorage).some((k) => k.includes('pathmark:bani:31'))), 'saved in the browser');
     });
+    await check('phone: after a reload the kept place is offered and goes there', async () => {
+      const kept = suk[ash[9].first].gurmukhi;
+      await page.goto(page.url().split('/bani/')[0] + '/bani/31?title=Sukhmani%20Sahib');
+      await page.getByRole('button', { name: 'Sections' }).first().click();
+      const row = page.getByRole('button', { name: /^Ashtpadi 2\./ }).first();
+      await row.waitFor({ timeout: 10000 });
+      await row.click();
+      await page.waitForTimeout(1200);
+      assert(!(await inView(page, kept)), 'moved away first');
+      await page.getByRole('button', { name: 'Sections' }).first().click();
+      await page.getByRole('button', { name: /^Back to my place/ }).first().click();
+      await page.waitForTimeout(1500);
+      assert(await inView(page, kept), 'ashtpadi 10 is on screen again');
+    });
     await context.close();
   }
   {
@@ -173,6 +187,15 @@ async function main() {
     await check('phone: Anand Sahib counts its pauris', async () => {
       await page.getByText('Sections · 40 pauris').waitFor({ timeout: 10000 });
       assert(an.last === 40, 'forty pauris');
+    });
+    await check('phone: a number that is not there says so, and Close shuts the pane', async () => {
+      await page.getByRole('textbox', { name: 'Join at pauri' }).fill('999');
+      await page.getByRole('button', { name: 'Go', exact: true }).click();
+      await page.getByText(/40/).last().waitFor({ timeout: 3000 });
+      assert(await page.getByText('Sections · 40 pauris').isVisible(), 'the pane stays open to try again');
+      await page.getByRole('button', { name: /^Close/ }).first().click();
+      await page.waitForTimeout(600);
+      assert((await page.getByText('Sections · ').count()) === 0, 'pane closed');
     });
     await shot(page, 'phone-anand-pane.png');
     await context.close();

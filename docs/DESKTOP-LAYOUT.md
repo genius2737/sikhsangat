@@ -26,7 +26,9 @@ All rules are pure functions in `src/layout.ts`, tested in `src/layout.test.mjs`
 | When the desktop layout is in force | `desktopLayout({ flagOn, os, width, layout })` | switch on, `os === 'web'`, window `>= DESKTOP_MIN_WIDTH` (900 px), and the person has not chosen "Phone layout" in Settings > Display |
 | Side menu | `sideNav({ ..., desktopOn })` | true whenever the desktop layout is in force, even with `feat_desktop_menu` off; otherwise the old rules unchanged |
 | Reading column | `columns({ ..., desktop })` | `DESKTOP_READING` = 768 px, which is `DESKTOP_TEXT_MAX` (720 px) of text plus the reader's 24 px padding on each side; never more than the room beside the menu less 24 px per edge; a wider width chosen in Settings > Display is kept |
-| Tile column | `columns` | unchanged: `GRID_WIDE` (1040 px), so tiles stand three across |
+| Tile column | `columns` | `GRID_WIDE` = 1280 px (was 1040 until 26 Dec 2026): four tiles across at 1280 px, five at 1920 px (`tileColumns` in `src/display/logic.ts`) |
+| Rows of a list | `listColumns(width, textSize)` | one across up to 860 px, two from 860 px, three from 1240 px; larger app text needs more room. `ListGroup` and `Cols` in `src/ui.tsx` ask it with the width they really have |
+| Dialogs | `sheetCentred(width)`, `src/page/sheet.ts` | along the bottom edge on a phone, in the middle of the window from 700 px |
 | Bottom tab bar | `app/(tabs)/_layout.tsx` | hidden (`display: 'none'`) whenever the side menu shows |
 | Sections pane | `paneBeside(area)` | unchanged: beside the text only with room for 300 px pane + 640 px text; a sheet otherwise. The Hukamnama never has one (`<Reader noSections />`) |
 
@@ -43,6 +45,13 @@ lists match.
 | 1024 px | side | 776 px | 728 px | 680 px |
 | 1280 px | side | 1032 px | 768 px | 720 px |
 | 1920 px | side | 1672 px | 768 px | 720 px |
+
+### Which column a screen takes (26 Dec 2026)
+
+A screen of tiles, cards or rows is `<Screen grid>` (or `gridColumn` on its list), and its rows go in a `ListGroup` or
+`Cols`, so they stand two or three across. A screen of running words (a bani, a sakhi, an article, a form, the pages
+inside Settings) keeps the reading column. A paragraph (`P`) on a wide screen is never wider than `TEXT_MAX` (760 px).
+Historic Gurdwaras and Personalities stay in the reading column on purpose: their rows open into articles.
 
 Screens made with `Screen` from `@/ui` pad 20 px, so their text lines are 728 px at most.
 
