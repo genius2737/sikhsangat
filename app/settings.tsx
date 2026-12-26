@@ -33,7 +33,7 @@ import { useAlarmChoices } from '@/alarm/choices';
 import type { ListenItem } from '@/listen/logic';
 import { useAlarmText } from '@/alarm/useAlarmText';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, loadTurnedOff, permissionHelp, sendTestNotification, useReminders, type DailyKey, type Permission } from '@/notifications';
-import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
+import { LanguageChips } from '@/reading/LanguageChooser';
 import { MeaningSettings } from '@/dailyquote/MeaningSettings';
 import { SettingsAlerts } from '@/alerts/SettingsAlerts';
 
@@ -435,17 +435,12 @@ function ReadingPage() {
   const { state, setSetting, clearProgress } = useApp();
   const { on } = useContent();
   const s = state.settings;
-  const meanings = useMeaningChoice().prefs;
   return (
     <>
       <SectionTitle title={ct('Reading')} />
+      {/* The letters and meanings of the Gurbani: the same chips as on every Gurbani page (src/reading), one choice. */}
+      <View style={{ marginBottom: 12 }}><LanguageChips /></View>
       <ListGroup>
-        {/* The meanings under Gurbani in every reader: the same three switches as a reader's Text panel (one store,
-            src/library/kirtanPrefs.ts), so a change in either place shows in both. */}
-        <Toggle label={ct('English translation')} value={meanings.en} onChange={(v) => setMeaningPrefs({ ...meanings, en: v })} />
-        <Toggle label={ct('Punjabi translation')} value={meanings.pa} onChange={(v) => setMeaningPrefs({ ...meanings, pa: v })} />
-        <Toggle label={ct('Hindi translation')} value={meanings.hi} onChange={(v) => setMeaningPrefs({ ...meanings, hi: v })} />
-        <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
         {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
         <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress, ct)} />

@@ -5,6 +5,7 @@ import { writtenDate } from '../chrome/dates.ts';
 export type Guru = {
   id: string; name: string; years: string; gurgaddi: string; born: string; place: string;
   essence: string; summary: string; teachings: string;
+  texts: Record<'essence' | 'summary' | 'teachings', { en: string; pa: string; hi: string }>; // all three, for the Guru's own page
   summaryEn: string; // the English life summary, kept for finding the banis a summary names
 };
 
@@ -23,9 +24,11 @@ export function toGurus(rows: unknown, lang = 'en'): Guru[] {
     if (!r || typeof r !== 'object') continue;
     const o = r as Record<string, unknown>;
     const pick = (k: string) => (lang === 'pa' || lang === 'hi') && str(o[k + (lang === 'pa' ? 'Pa' : 'Hi')]) ? str(o[k + (lang === 'pa' ? 'Pa' : 'Hi')]) : str(o[k]);
+    const all = (k: string) => ({ en: str(o[k]), pa: str(o[k + 'Pa']), hi: str(o[k + 'Hi']) });
     const g = {
       id: str(o.id), name: str(o.name), years: str(o.years), gurgaddi: str(o.gurgaddi), born: str(o.born), place: str(o.place),
       essence: pick('essence'), summary: pick('summary'), teachings: pick('teachings'), summaryEn: str(o.summary),
+      texts: { essence: all('essence'), summary: all('summary'), teachings: all('teachings') },
     };
     if (!g.id || !g.name || seen.has(g.id)) continue;
     seen.add(g.id);

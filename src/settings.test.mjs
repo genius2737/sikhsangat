@@ -220,7 +220,7 @@ test('/settings is the list, /settings?page=x is a page, and an unknown or empty
 test('every control Settings had is still on one of the pages', () => {
   const s = sources.find(([p]) => p.replace(/\\/g, '/') === 'app/settings.tsx')[1];
   const pages = s.slice(s.indexOf('export default function Settings'));
-  for (const c of ['<DisplaySection gurbani={<TextSize />}', "ct('Dark mode')", "ct('English translation')", "ct('Punjabi translation')", "ct('Hindi translation')", "ct('Roman transliteration')", "ct('Larivaar')",
+  for (const c of ['<DisplaySection gurbani={<TextSize />}', "ct('Dark mode')", '<LanguageChips />', "ct('Larivaar')",
     "ct('Keep screen on while reading')", "ct('Reset reading progress')", '<MeaningSettings />', "ct('App language')", "ct('Repeat the welcome tour')", '<AlarmSettings />', "ct('Use the in-app keyboard on every text box')",
     '<AffirmRow />', "'/affirmations/voice'", '<ReminderSettings />', "ct('Simran goal')", '"/account"', '"/privacy"', '"/credits"', '<ContentRow']) assert.ok(pages.includes(c), c);
 });

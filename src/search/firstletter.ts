@@ -7,6 +7,7 @@
 //   2 whole Gurmukhi words, 3 words of the English meaning  (as used by baniDbPlan; not re-checked for this feature)
 // The Ang number is not a BaniDB search: the Ang is opened directly (/angs/:n/G in the reader).
 import { asciiDigits } from '../../backend/keyboard.js';
+import { otherAids } from '../reading/choice.ts';
 import type { L, Lang } from './logic';
 
 export const FLAG = 'search_firstletter';
@@ -83,7 +84,7 @@ export function plan(text: string, mode: Mode, toGurmukhi: (s: string) => string
 
 // ---------- the answer ----------
 
-export type Hit = { id: string; gurmukhi: string; english: string; translit: string; ang: number | null; shabadId: number | null };
+export type Hit = { id: string; gurmukhi: string; english: string; translit: string; punjabi?: string; hindi?: string; hindiTranslit?: string; ang: number | null; shabadId: number | null };
 export type Page = { hits: Hit[]; total: number; page: number; pages: number };
 
 const pick = (...v: unknown[]): string => v.find((x): x is string => typeof x === 'string' && x.trim().length > 0) ?? '';
@@ -102,6 +103,7 @@ export function mapSearch(j: any, page = 1): Page {
       gurmukhi: pick(x?.verse?.unicode, x?.unicode, x?.gurmukhi?.unicode),
       english: pick(en.bdb, en.ssk, en.ms),
       translit: pick(tl.en, tl.english),
+      ...otherAids(x),
       ang: Number.isInteger(ang) && ang >= 1 && ang <= LAST_ANG ? ang : null,
       shabadId: Number.isInteger(shabad) ? shabad : null,
     };

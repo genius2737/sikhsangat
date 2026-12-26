@@ -26,7 +26,8 @@ the website and phones); without a server an entry says "Playing needs the app s
 `src/data/seed/sehaj_mehnga.json`, built into the app: `no`, `original_name` (the title), `file` (the exact file name),
 `angFrom`, `angTo`, `duration` (of the owner's file), `timing`.
 
-Neighbouring recordings often share a boundary Ang (for example Ang 22). On that Ang the reader lists both.
+Neighbouring recordings often share a boundary Ang (for example Ang 22). On that Ang the reader's player offers both, in
+its drop-down (`src/library/ReaderAudio.tsx`; which ones: `sehajFor` in `src/readaudio/logic.ts`).
 
 ## Two files to check by ear
 

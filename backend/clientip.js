@@ -24,4 +24,33 @@ function namedVisitor(headers, proxyKey) {
   const h = (s) => crypto.createHash('sha256').update(s).digest();
   return crypto.timingSafeEqual(h(given), h(proxyKey)) ? ip : '';
 }
-module.exports = { limitKey, namedVisitor };
+
+// Visitors nobody names. Behind a Worker or tunnel that sends no PROXY_KEY every visitor has one address: this computer's own
+// (cloudflared) or the one Cloudflare gives a Worker. Counted as one person, the sixth sign-up of the hour and the 61st "Show
+// phone" would be refused for everybody. They are told apart by what their browser says of itself instead. That is a weak
+// sign: two phones of one kind still count as one, and a program can change it. So a limit also holds for the whole group
+// (`limiter` below, and GROUP_CHANGES in server.js), and signing in to the dashboard never uses it. PROXY_KEY is the real cure.
+const GROUP = 'shared/';
+const WORKER = '2a06:98c0:3600:0::/64'; // what Cloudflare writes for a Worker that asks another zone, as limitKey gives it
+const isShared = (address, viaTunnel) => address === WORKER || (viaTunnel && /^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(address));
+const SAYS = ['user-agent', 'accept-language', 'sec-ch-ua', 'sec-ch-ua-platform', 'sec-ch-ua-mobile'];
+const unnamed = (headers) => GROUP + crypto.createHash('sha256').update(SAYS.map((h) => String(headers[h] || '')).join('\n')).digest('hex').slice(0, 16);
+const inGroup = (key) => /^shared\/[0-9a-f]{16}$/.test(String(key));
+
+// At most `max` in `windowMs` for one key; for all the unnamed visitors together `group` times as many.
+function limiter(max, windowMs, { group = 20, now: clock = Date.now } = {}) {
+  const seen = new Map();
+  const room = (k, most) => {
+    const now = clock();
+    if (seen.size > 10000) for (const [x, v] of seen) if (!v.some((t) => now - t < windowMs)) seen.delete(x);
+    const a = (seen.get(k) || []).filter((t) => now - t < windowMs);
+    seen.set(k, a);
+    return a.length < most ? () => a.push(now) : null;
+  };
+  return { take(k) {
+    const own = room(k, max), all = inGroup(k) ? room(GROUP, max * group) : () => {};
+    if (!own || !all) return false;
+    own(); all(); return true;
+  } };
+}
+module.exports = { limitKey, namedVisitor, isShared, unnamed, inGroup, limiter };

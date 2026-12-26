@@ -14,6 +14,7 @@ import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ScrollRow } from '@/ScrollRow';
 import { AddedNitnem, openBani as openListedBani } from '@/gutkas/added';
+import { gutkaParam } from '@/readaudio/gutka';
 import { baniKey, isNitnem } from '@/gutkas/logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { FeatureGate } from '@/page/WayOn';
@@ -52,7 +53,11 @@ function Nitnem() {
   const groups = nitnemGroups(SEVEN, on('nitnem_ardas') ? ARDAS : null);
   const isRead = (b: (typeof NITNEM)[number], when: Time) => readToday(rs, b.id === ARDAS.id ? ardasMark(when) : keyOf(b));
   const count = filter === 'All' ? doneCount : groups[filter].filter((b) => isRead(b, filter)).length;
-  const openBani = (b: (typeof NITNEM)[number]) => (isNitnem(b.id) ? router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } }) : openListedBani(b.id));
+  // Opened from a part of the day: its recording plays on to the next bani of that part (src/readaudio/useGutka.ts).
+  const openBani = (b: (typeof NITNEM)[number], when?: Time) => {
+    const gutka = (when ? groups[when] : NITNEM).map((x) => x.id);
+    if (isNitnem(b.id)) router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title, ...gutkaParam(gutka) } }); else openListedBani(b.id, gutka);
+  };
   // Which version these are, as the source marks it (src/api/banidb.ts asks BaniDB for length s, its SGPC version).
   const lengthNote = ct('These banis are the SGPC length, as marked by BaniDB.');
   const Sky = filter === 'All' ? skyNow(new Date().getHours()) : SKY[filter];
@@ -81,7 +86,7 @@ function Nitnem() {
             const pos = rs.pos[key];
             const pct = pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; // today's reading only
             return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : baniIn(lang, b.id, b.title)} when={ct(when)} progress={isRead(b, when) ? 0 : pct} done={isRead(b, when)}
-              status={isRead(b, when) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b)} />;
+              status={isRead(b, when) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b, when)} />;
           }) : <ArchGrid>
             {groups[when].map((b) => {
               const key = keyOf(b);
@@ -97,7 +102,7 @@ function Nitnem() {
                   gurmukhi={b.gurmukhi || undefined}
                   label={pa && b.gurmukhi ? '' : name}
                   accessibilityLabel={`${name}, ${ct(when)}${status ? ', ' + status : ''}`}
-                  onPress={() => openBani(b)}
+                  onPress={() => openBani(b, when)}
                   footer={done ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} {...decorative(a11y)}>
                       <Icon name="checkmark-circle" size={18} color={t.icon} />

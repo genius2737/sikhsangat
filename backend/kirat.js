@@ -51,6 +51,7 @@
 // Request bodies are never logged.
 const fs = require('fs');
 const path = require('path');
+const { limiter } = require('./clientip');
 const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const zlib = require('zlib');
@@ -497,18 +498,6 @@ function prune(state, now = Date.now()) {
   return before !== state.posts.length;
 }
 
-function limiter(max, windowMs) {
-  const seen = new Map();
-  return {
-    take(k) {
-      const now = Date.now();
-      if (seen.size > 10000) for (const [x, v] of seen) if (!v.some((t) => now - t < windowMs)) seen.delete(x);
-      const a = (seen.get(k) || []).filter((t) => now - t < windowMs);
-      if (a.length >= max) { seen.set(k, a); return false; }
-      a.push(now); seen.set(k, a); return true;
-    },
-  };
-}
 
 // clock is Date.now; tests pass their own to move time on without waiting.
 // changes: the dashboard's change log (backend/changelog.js), for Undo and History.

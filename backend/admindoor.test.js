@@ -41,6 +41,15 @@ test('the visitor named by our Worker counts only with the shared key', () => {
   const k = 'k'.repeat(32), h = (key, ip) => ({ 'x-sangat-proxy-key': key, 'x-sangat-visitor': ip });
   assert.equal(namedVisitor(h(k, '203.0.113.7'), k), '203.0.113.7'); assert.equal(namedVisitor(h('no', '203.0.113.7'), k), ''); assert.equal(namedVisitor(h(k, 'x'), k), ''); assert.equal(namedVisitor(h('', '1.1.1.1'), ''), ''); assert.equal(namedVisitor(h('short', '1.1.1.1'), 'short'), ''); assert.equal(namedVisitor({}, k), '');
 });
+test('visitors nobody names are told apart by their browser, and the whole group has a limit of its own', () => {
+  const C = require('./clientip');
+  assert.ok(C.isShared('127.0.0.1', true) && C.isShared(C.limitKey('2a06:98c0:3600::103'), false)); assert.ok(!C.isShared('127.0.0.1', false), 'a person at this computer'); assert.ok(!C.isShared('203.0.113.7', true));
+  const a = C.unnamed({ 'user-agent': 'A' }), b = C.unnamed({ 'user-agent': 'B' }); assert.notEqual(a, b); assert.equal(a, C.unnamed({ 'user-agent': 'A' })); assert.ok(C.inGroup(a) && !C.inGroup('shared/') && !C.inGroup(a + '|post'));
+  let t = 0; const l = C.limiter(2, 1000, { group: 2, now: () => t });
+  assert.deepEqual([l.take(a), l.take(a), l.take(a)], [true, true, false], 'one visitor'); assert.deepEqual([l.take(b), l.take(b)], [true, true], 'another is not held back');
+  assert.equal(l.take(C.unnamed({ 'user-agent': 'C' })), false, 'a program that changes its name each time meets the limit of the group'); assert.equal(l.take('203.0.113.7'), true, 'a visitor with an address is not in it');
+  t = 1001; assert.equal(l.take(a), true);
+});
 test('server: another website gets no answer it can read, the owner gets in while a stranger is locked out', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-door-')), port = pickPort(6500, 60), base = `http://localhost:${port}`, KEY = 'proxy-key-for-the-test-0123456789';
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'door-test-password', ADMIN_ORIGINS: 'https://app.example.org', PROXY_KEY: KEY }, stdio: ['ignore', 'pipe', 'pipe'] });

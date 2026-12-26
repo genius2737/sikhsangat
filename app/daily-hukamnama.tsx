@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, column, usePolish, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useMotionOff, useTheme } from '@/ui';
+import { Button, column, usePolish, GText, GURMUKHI_LINE, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useMotionOff, useTheme } from '@/ui';
 import { scrollAnimated } from '@/a11y';
 import { ScrollTop } from '@/scrollTop';
 import { useMiniPlayerSpace } from '@/listen/placement';
@@ -18,8 +18,8 @@ import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { lineStarts, roughLine } from '@/library/roughFollow';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs, tr as barTr } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, archiveRows, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, recordingTitle, reminderTime, scrollForLine, timingsId, titleDate, tr, USER_SCROLL_PAUSE_MS,
-  type ArchiveItem, type HukamDay, type Lang,
+  archiveRows, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, recordingTitle, reminderTime, scrollForLine, timingsId, titleDate, tr, USER_SCROLL_PAUSE_MS,
+  type ArchiveItem, type HukamDay,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
 import { NoServer, NotYet, loadArchive, openDay, type DayResult } from '@/dailyhukamnama/api';
@@ -27,14 +27,16 @@ import { ASK_AGAIN_MS, fileReady, type Ready } from '@/dailyhukamnama/audioReady
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { calendarLine } from '@/review/sangrand';
 import { openLink } from '@/links/open';
-import { tidyMeaning } from '@/reader/closing';
+import { linesFor } from '@/scripts/logic';
+import { AidLines } from '@/reading/AidLines';
+import { LanguageChooser } from '@/reading/LanguageChooser';
+import { useReading } from '@/reading/useReading';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
 import { useSaveItem } from '@/favourites/FavSheet';
 import { dropSaved, hukamKey, justUnsaved, keepSaved, snapshotOfDay } from '@/favourites/savedHukam';
 import { useChrome } from '@/chrome/useChrome';
 import { chromeText } from '@/words/words';
-import { useShownLang } from '@/words/useShownLang';
 import { pageLocale } from '@/chrome/dates';
 import { setHukamReminder } from '@/notifications';
 import { HukamAlert } from '@/alerts/HukamAlert';
@@ -42,25 +44,13 @@ import { isDeadHere } from '@/links/useWebDead';
 
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
 // with its Ang, Play (the Hukamnama Audio) and Katha (the Katha Audio), both streamed from SGPC's own links with SGPC
-// named; the text from BaniDB in Gurmukhi with Punjabi, English or Hindi; and the archive of earlier days.
+// named; the text from BaniDB with the letters and meanings of the app's one choice (src/reading); and the archive of
+// earlier days. The page's own words are in the app language.
 // Karaoke: lines light in time when the day has grade A or B line timings and its audio plays here. While the audio
 // plays without timings, the line moves with it, estimated from how far it has played (src/library/roughFollow.ts).
 // The sung or followed line is kept in the middle of the screen (scrollForLine), and a hand scroll pauses that for a moment.
 // Otherwise Follow along lights one line at a time at a reading pace. If the audio fails, the text stays.
-const PREFS_KEY = 'sangat-saathi:daily-hukamnama:v1';
 const TICK_MS = 200;
-const meaningFace = { fontFamily: fonts.body, fontSize: 17, lineHeight: GURMUKHI_LINE(17) };
-
-function usePrefs() {
-  const app = useAppLang();
-  // Only a tapped chip is saved; without one the screen follows the app language.
-  const [picked, setLangState] = useState<Lang | null>(null);
-  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setLangState(cleanPrefs(s).lang); }).catch(() => {}); }, []);
-  // A chip whose words are not read in yet (src/words/words.ts): the page turns when they are here.
-  const lang = useShownLang(picked ?? app, true).lang ?? app;
-  const setLang = useCallback((l: Lang) => { setLangState(l); AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ lang: l })).catch(() => {}); }, []);
-  return { lang, setLang };
-}
 
 // Follow along: a clock that lights the non-heading lines one by one at `wpm` words a minute.
 function useFollow(day: HukamDay | null) {
@@ -98,7 +88,7 @@ export default function DailyHukamnama() {
   const [reminded, setReminded] = useState<boolean | null>(null); // false: asked, and reminders cannot be shown here
   const { date: param } = useLocalSearchParams<{ date?: string }>();
   const want = typeof param === 'string' && isDate(param) ? param : 'today';
-  const { lang, setLang } = usePrefs();
+  const lang = useAppLang();
   const [day, setDay] = useState<HukamDay | null>(null);
   const [fromCache, setFromCache] = useState(false);
   const [problem, setProblem] = useState<'' | 'noserver' | 'notyet' | 'error'>('');
@@ -136,6 +126,11 @@ export default function DailyHukamnama() {
     else if (day && justUnsaved(lastSave.current, saveKey, isSaved)) dropSaved(AsyncStorage, day.date).catch(() => {});
     lastSave.current = day ? { key: saveKey, saved: isSaved } : null;
   }, [isSaved, day, saveKey]);
+
+  // The letters and meanings chosen for all Gurbani; the lines' own fields under the names every reader uses.
+  const aids = useMemo(() => (day?.lines ?? []).map((l) => ({ translit: l.translit, hindiTranslit: l.translitHi, punjabi: l.punjabi, hindi: l.hindi, english: l.english })), [day]);
+  const reading = useReading(aids);
+  const hideGurmukhi = (l: (typeof aids)[number]) => !linesFor({ gurmukhi: '', ...l }, reading.letters).gurmukhi;
 
   // ---------- audio: the shared player streams SGPC's link; nothing is downloaded ----------
   const listen = useListen();
@@ -320,10 +315,7 @@ export default function DailyHukamnama() {
           )}
 
           {want === 'today' ? <View style={{ marginBottom: 8 }}><HukamAlert /></View> : null}
-
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }} accessibilityRole="radiogroup">
-            {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={lang === l} icon={lang === l ? 'checkmark' : undefined} onPress={() => setLang(l)} />)}
-          </View>
+          <LanguageChooser have={reading.have} style={{ marginTop: 12, marginBottom: 0 }} />
 
           <View style={{ marginTop: 16, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
             {mode === 'timed' ? (
@@ -359,16 +351,13 @@ export default function DailyHukamnama() {
           <FixedText>
           <View style={{ marginTop: 20, gap: 4 }} onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }}>
             {day.lines.map((l, i) => {
-              const a = aidsFor(l, lang);
               const on = i === active;
               const centre = l.heading ? ({ textAlign: 'center' } as const) : null;
-              const small = typo('small', a.translit), body = [typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace];
               return (
                 <View key={l.id} onLayout={(e) => { const { y, height } = e.nativeEvent.layout; lineBoxes.current.set(l.id, { y, h: height }); }} style={{ paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: on && lit ? t.accent : 'transparent', backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent' }}
                   accessibilityLabel={on ? ct('Now: {line}', { line: l.gurmukhi }) : undefined}>
-                  <GText size={l.heading ? verse * 0.8 : verse} muted={l.heading} style={[centre, spaced(GURMUKHI_LINE(l.heading ? verse * 0.8 : verse))]}>{l.gurmukhi}</GText>
-                  {a.translit ? <Text style={[small, sized(small), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
-                  {a.meaning ? <Text style={[body, sized(StyleSheet.flatten(body)), { color: t.sub, marginTop: 4 }]}>{a.meaningLang === 'en' ? a.meaning : tidyMeaning(a.meaning)}</Text> : null}
+                  {!l.heading && hideGurmukhi(aids[i]) ? null : <GText size={l.heading ? verse * 0.8 : verse} muted={l.heading} style={[centre, spaced(GURMUKHI_LINE(l.heading ? verse * 0.8 : verse))]}>{l.gurmukhi}</GText>}
+                  {l.heading ? null : <AidLines line={aids[i]} reading={reading} raw size={sized} />}
                 </View>
               );
             })}

@@ -26,7 +26,7 @@ A strict review found developer notes in the app. This switch hides them for rel
 | "Timing is line by line, not word by word..." (`TIMING_NOTE`) | src/library/KirtanLines.tsx | src/library/KirtanLines.tsx |
 | Karaoke timing label under a track (`timingLabel`) | src/library/karaokeLabel.ts | `TrackRow` in src/library/components.tsx |
 | "Not yet checked by a granthi" on every vyakhya item (`TEXT.notChecked`) | src/vyakhya/logic.ts | src/vyakhya/Panel.tsx |
-| Sehaj Paath raw source folder "GurmatVeechar.com folder Gurbani_Ucharan/Bhai_Mehnga_Singh" (`SOURCE_FOLDER`) | src/sehajpaath/logic.ts | app/sehaj-paath.tsx, `SehajForAng` in src/sehajpaath/components.tsx |
+| Sehaj Paath raw source folder "GurmatVeechar.com folder Gurbani_Ucharan/Bhai_Mehnga_Singh" (`SOURCE_FOLDER`) | src/sehajpaath/logic.ts | app/sehaj-paath.tsx |
 | Sehaj Paath track timing, e.g. "timing: not aligned yet" (`track.timing`) | src/data/seed/sehaj_mehnga.json | `TrackRow` in src/sehajpaath/components.tsx |
 | Native speaker: "Punjabi words: needs review by a Punjabi speaker." | src/harmonium/course.ts (`PA_REVIEW`) | src/harmonium/pages/glossary.tsx |
 | Native speaker: "Punjabi: needs review", "Punjabi words: needs review." | src/harmonium/course.ts, src/harmonium/coach.ts (`CHEER_PA.review`) | `Gurmukhi`, `WordsBox` in src/harmonium/tutor.tsx; `Shabaash` in src/harmonium/coachUi.tsx |

@@ -86,7 +86,8 @@ test('failing politely: no internet or a bad answer is said plainly with Try aga
   const c = read('./components.tsx');
   assert.match(c, /rec\.load === 'offline'\) return <StateNote[^\n]*action=\{tr\('tryAgain', lang\)\} onAction=\{rec\.reload\}/);
   assert.match(c, /rec\.load === 'error'\) return <StateNote[^\n]*action=\{tr\('tryAgain', lang\)\} onAction=\{rec\.reload\}/);
-  assert.match(c, /none: !official\.length && !tracks\.length && \(!library \|\| load === 'ready'\)/);
+  assert.match(read('../readaudio/Recordings.tsx'), /known && state !== 'loading' && !plays && !approved\.length/);
+  assert.match(read('../library/ReaderAudio.tsx'), /known = !!verses && \(!baniId \|\| load === 'ready'\)/);
   const screen = read('../../app/paath/bani.tsx');
   assert.match(screen, /rec\.load === 'ready' && \(!folder \|\| !folder\.count\)/);
 });

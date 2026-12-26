@@ -12,12 +12,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
-import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
+import type { ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
-import { search, setLang, setPace, toggleAid, useSources, type Aid } from './api';
+import { search, setLang, setPace, useSources } from './api';
 import {
-  LANGS, PACES, SEARCH_SOURCES, SOURCES, aidsOf, lineMs, problemOf, targetParams,
-  type Hit, type Lang, type SearchSource, type SourceId, type SourceVerse, type Target,
+  LANGS, PACES, SEARCH_SOURCES, SOURCES, lineMs, problemOf,
+  type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
 import { openTarget, useLoad } from './load';
 import { S } from './strings';
@@ -27,8 +27,8 @@ import { joinClosingMarks } from '@/reader/closing';
 import { ScrollRow } from '@/ScrollRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
-import { readerMeaningOrder, shownMeanings, toggleMeaningRow, type MeaningKey } from '@/library/rowsLogic';
-import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
+import { AidLines } from '@/reading/AidLines';
+import { LanguageChooser } from '@/reading/LanguageChooser';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { dropSourceCodes, sourceChipLabel, unknownSource } from '@/devnotes/logic';
@@ -81,24 +81,10 @@ export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
   return <StateNote kind="loading" body={ct('Loading…')} />;
 }
 
-// The Reader's extras for these screens: the aids BaniDB returned for this text, Follow along, and labels.
-// The Punjabi, English and Hindi meanings are the switches every reader and Settings share (src/library/kirtanPrefs.ts),
-// one meaning until the person chooses; the two transliterations stay this screen's own.
-export function useReaderExtras(verses: SourceVerse[] | null) {
+// The Reader's extras for these screens: Follow along, and labels. The letters and meanings are the ones every Gurbani
+// screen shares (src/reading/choice.ts), chosen in the Reader itself.
+export function useReaderExtras() {
   const { L, state, lang } = useStrings();
-  const { on } = useContent();
-  const has = aidsOf(verses ?? []);
-  const mp = shownMeanings(useMeaningChoice(), { pa: has.punjabi, hi: has.hindi, en: has.english });
-  const AID_OF: Record<MeaningKey, Aid> = { pa: 'punjabi', hi: 'hindi', en: 'english' };
-  const KEY_OF: Partial<Record<Aid, MeaningKey>> = { punjabi: 'pa', hindi: 'hi', english: 'en' };
-  const isOn = (k: Aid) => { const m = KEY_OF[k]; return m ? mp[m] : state.aids[k]; };
-  const toggle = (k: Aid) => { const m = KEY_OF[k]; if (m) setMeaningPrefs(toggleMeaningRow(mp, m)); else toggleAid(k); };
-  const order: Aid[] = [...readerMeaningOrder(on('meanings_punjabi')).map((m) => AID_OF[m]), 'hindiTranslit', 'translit'];
-  const shown = { punjabi: has.punjabi && mp.pa, english: has.english && mp.en, hindi: has.hindi && mp.hi, hindiTranslit: has.hindiTranslit && state.aids.hindiTranslit, translit: has.translit && state.aids.translit };
-  const aids: ReaderAids = {
-    options: order.filter((k) => has[k]).map((k) => ({ key: k, label: L.aids[k], on: isOn(k), toggle: () => toggle(k) })),
-    shown,
-  };
   const follow: ReaderFollow = {
     start: L.follow, stop: L.followStop, note: L.followNote, next: L.nextLine, paceLabel: L.paceLabel,
     pace: state.pace, paces: PACES, paceName: (p) => L.pace(p as (typeof PACES)[number]), setPace: (p) => setPace(p as (typeof PACES)[number]), lineMs,
@@ -106,7 +92,7 @@ export function useReaderExtras(verses: SourceVerse[] | null) {
   const text: Partial<ReaderText> = { credit: L.credit, retry: L.retry, noText: L.noText, sections: L.sections, larivaar: L.aids.larivaar, options: L.textOptions, optionsLabel: L.textOptionsLabel,
     // The bottom bar speaks the same language as the rest of this screen.
     autoScroll: tr('barAuto', lang), stopScroll: tr('barStop', lang), save: tr('barSave', lang), saved: tr('barSaved', lang) };
-  return { aids, follow, text, errorOf: (e: unknown) => L.problems[problemOf(e)] };
+  return { follow, text, errorOf: (e: unknown) => L.problems[problemOf(e)] };
 }
 
 // Where a search hit opens: a page of G, D, B or S at that line, or the shabad of N or R.
@@ -205,6 +191,7 @@ export function SourceSearch() {
         ) : null}
         {status.kind === 'done' && status.hits.length ? <Text style={[typo('small', L.results(status.total)), { color: t.sub, marginBottom: 6 }]}>{L.results(status.total)}</Text> : null}
       </View>
+      {status.kind === 'done' && status.hits.length ? <LanguageChooser /> : null}
       {status.kind === 'done' ? status.hits.map((h, i) => {
         const to = hitTarget(h);
         const where = h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang === 'number' && h.source && h.source !== 'N' && h.source !== 'R' ? L.pageN(h.ang) : '';
@@ -218,7 +205,7 @@ export function SourceSearch() {
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{joinClosingMarks(h.gurmukhi)}</Text>
-            {h.english ? <Text numberOfLines={2} style={[typo('small', h.english), { color: t.sub }]}>{h.english}</Text> : null}
+            <AidLines line={h} lines={2} />
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <SourceBadge src={h.source} lang={lang} />
               {where ? <Text style={[typo('small', where), { color: t.sub, marginTop: 4 }]}>{where}</Text> : null}

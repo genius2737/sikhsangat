@@ -9,6 +9,8 @@ import { searchShabadsPage } from '@/api/banidb';
 import { ScrollRow } from '@/ScrollRow';
 import { Button, GURMUKHI_LINE, Pill, fonts, typo, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { joinClosingMarks } from '@/reader/closing';
+import { AidLines } from '@/reading/AidLines';
+import { LanguageChooser } from '@/reading/LanguageChooser';
 import { t as tr } from '@/search/logic';
 import { useSearchHistory } from '@/search/hooks';
 import { LETTER_ROW, MODES, S, addPage, failureOf, noneText, plan, type Hit, type Mode, type Page } from '@/search/firstletter';
@@ -136,6 +138,7 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
           <Text style={[typo('small', tr(S.oneLine, lang)), { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? tr(S.oneLine, lang) : tr(S.lines(status.hits.length, status.total), lang)}</Text>
         ) : null}
       </View>
+      {status.kind === 'done' && status.hits.length ? <LanguageChooser /> : null}
 
       {status.kind === 'done'
         ? status.hits.map((h, i) => (
@@ -148,7 +151,7 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
           >
             <View style={{ flex: 1 }}>
               <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
-              {h.english ? <Text numberOfLines={2} style={[typo('small', h.english), { color: t.sub }]}>{h.english}</Text> : null}
+              <AidLines line={h} lines={2} />
             </View>
             <Text style={[typo('label', S.angTag(h.ang, lang)), { color: t.sub }]}>{S.angTag(h.ang, lang)}</Text>
           </Pressable>

@@ -111,6 +111,14 @@ export const filterTerms = (list: Term[], q: string) => list.filter((t) => has(q
 export const termMeaning = (t: Term, lang: Lang) => (lang === 'pa' ? t.pa : lang === 'hi' ? t.hi : '') || t.en;
 
 // ---------- About Sikhism ----------
+// The same parts with every language they are written in, for the page that can show two or three at once.
+export type AboutTexts = { id: string; heading: Record<Lang, string>; text: Record<Lang, string>; sources: string[] };
+export function aboutParts(rows: unknown): AboutTexts[] {
+  return aboutIn(rows, 'en').map((p) => {
+    const o = (rows as Record<string, unknown>[]).find((r) => r && str(r.id) === p.id)!;
+    return { id: p.id, sources: p.sources, heading: { en: p.heading, pa: str(o.headingPa), hi: str(o.headingHi) }, text: { en: p.text, pa: str(o.pa), hi: str(o.hi) } };
+  });
+}
 export type AboutPart = { id: string; heading: string; text: string; sources: string[] };
 export function aboutIn(rows: unknown, lang: Lang): AboutPart[] {
   if (!Array.isArray(rows)) return [];

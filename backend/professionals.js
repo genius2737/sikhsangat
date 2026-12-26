@@ -28,6 +28,7 @@
 // An entry that was not approved is deleted for good 30 days later, as in Kirat, so phone numbers do not linger.
 const fs = require('fs');
 const path = require('path');
+const { limiter } = require('./clientip');
 const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const { plain } = require('./feedback');
@@ -124,16 +125,6 @@ const ownerState = (p) => ({ pending: 'waiting', approved: 'public', hidden: 'hi
 const same = (a, b) => a.profession === b.profession && a.phone === b.phone && fold(a.name) === fold(b.name);
 const counting = (p) => p.status === 'pending' || p.status === 'approved';
 
-function limiter(max, windowMs) {
-  const seen = new Map();
-  return { take(k) {
-    const now = Date.now();
-    if (seen.size > 10000) for (const [x, v] of seen) if (!v.some((t) => now - t < windowMs)) seen.delete(x);
-    const a = (seen.get(k) || []).filter((t) => now - t < windowMs);
-    if (a.length >= max) { seen.set(k, a); return false; }
-    a.push(now); seen.set(k, a); return true;
-  } };
-}
 
 function routes({ dataDir, send, body, clientIp, config, clock = Date.now, changes = NO_LOG }) {
   const f = path.join(dataDir, 'professionals.json');

@@ -5,6 +5,7 @@
 //              GET /api/library/track/:id/words (word timings; 200 { id, none: true } when the track has none, 404 for an unknown track),
 //              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 200 { id, none: true } otherwise),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
+//              GET /api/affirmations/windows, GET /api/affirmations/windows.zip (Positive affirmations: the program for Windows)
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones), GET /api/pothi/shabads?source= (Shabads with kirtan)
 //              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
@@ -114,6 +115,7 @@ const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const loudness = require('./loudness').store(DATA_DIR);
 const sehaj = require('./sehaj');
+const affirmWindows = require('./affirmwindows');
 const sehajCorrectedDir = process.env.SEHAJ_CORRECTED_DIR || path.join(DATA_DIR, 'sehaj-corrected');
 const avLocal = require('./amritvelalocal');
 const avLocalDir = process.env.AMRITVELA_LOCAL_DIR || path.join(DATA_DIR, 'amritvela-audio');
@@ -127,7 +129,7 @@ const pageAudio = require('./pageaudio').create();
 // Saved pages of four sites that refuse framing, for the app's own reader (backend/savedpages.js; saved by
 // backend/scripts/save-pages.js into DATA_DIR/saved_pages).
 const savedPages = require('./savedpages').create({ dataDir: DATA_DIR });
-const { limitKey, namedVisitor } = require('./clientip');
+const { limitKey, namedVisitor, isShared, unnamed, inGroup, limiter } = require('./clientip');
 const adminOrigin = require('./adminorigin');
 const signinLimit = require('./signinlimit');
 const helpersMod = require('./helpers');
@@ -156,13 +158,20 @@ const FROM_PROXY = /^(127\.|::1$|::ffff:127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|::f
 // PROXY_KEY: our own Worker in front names the visitor (backend/clientip.js namedVisitor).
 const PROXY_KEY = process.env.PROXY_KEY || '';
 if (PROXY_KEY && PROXY_KEY.length < 16) console.warn('WARNING: PROXY_KEY is too short to be used; give it at least 16 random characters.');
-function clientIp(req) {
+// The address itself. Signing in to the dashboard goes by this one.
+function addressOf(req) {
   const named = PROXY_KEY && namedVisitor(req.headers, PROXY_KEY);
   if (named) return limitKey(named);
   const peer = req.socket.remoteAddress || '';
   const fwd = process.env.TRUST_PROXY === '1' && FROM_PROXY.test(peer) ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
   return limitKey(fwd || peer); // an IPv6 address counts as its /64, so a limit cannot be walked round (backend/clientip.js)
 }
+// Who a limit counts: the address, or for visitors nobody names their browser's own words (backend/clientip.js).
+function clientIp(req) {
+  const ip = addressOf(req);
+  return isShared(ip, viaTunnel(req)) ? unnamed(req.headers) : ip;
+}
+const GROUP_CHANGES = limiter(600, 3600000, { group: 10 }); // changes an hour: one unnamed visitor, and all of them together
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 // Official links: rows stored before the media folders were split move to their own folder lists (backend/linksmove.js).
@@ -552,6 +561,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_bg_voice', label: 'Feature: Background voice for affirmations (a calm voice at a low audible volume, only after the person presses Start; Run all day on Android; needs Positive affirmations on every screen)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_edit', label: 'Feature: Change affirmation lists (edit, reorder, add, duplicate and reset the ready lists and your own; safety limits cannot be changed)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirm_layout', label: 'Feature: Affirmations layout (each group of choices on a paper card, the player\'s controls grouped under labels, the words on a quiet panel; every notice and safety limit unchanged)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirm_small_window', label: 'Feature: Affirmations on a computer (one Start on the website: a small window that stays over other programs in Chrome and Edge, or the words in the page; needs Positive affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirm_windows', label: 'Feature: Affirmations program for Windows (offers the download on Positive affirmations; the file is made from desktop/affirmations; needs Positive affirmations)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sync_saved_simran', label: 'Feature: Save my progress online also keeps Saved items and Simran counts (needs Save my progress online on; the settings stay on the phone)', type: 'select', options: ['on', 'off'] },
@@ -592,7 +603,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_my_nitnem', label: 'Feature: My Nitnem recordings (the person keeps a list of Nitnem recordings, by bani and reciter; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_quote', label: 'Feature: Pangti of the day (one line of the day\'s Hukamnama as a card or phone wallpaper, with Save, Share and an optional daily reminder)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_quote_meaning_toggle', label: 'Feature: Pangti of the day meaning pills (English, Punjabi, Hindi on the card; only meanings BaniDB has for that line, the others disabled)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_quote_meaning_toggle', label: 'Feature: Pangti of the day, letters and meanings chosen on the page (one, two or all three; what BaniDB does not have for the line is said)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_saved_quotes', label: 'Feature: Saved quotes (Save on the Pangti of the day card, and a Saved quotes list on the Saved screen, kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_design_saved', label: 'Feature: Saved screen layout (a summary card with the count of each kind, filter pills, an icon and count by each section heading; only while Favourites with folders is off)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meaning_by_section', label: 'Feature: Meaning language by section (Settings: one meaning choice for the Pangti of the day and one for Nitnem, apart from the shared reading choice)', type: 'select', options: ['on', 'off'] },
@@ -645,7 +656,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_voice_paath', label: 'Feature: Voice Paath (read aloud and each word lights as it is matched; resume and start again. Shows only on a phone build that has a speech recogniser)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reader_small_player', label: 'Feature: Small player in the reader (the listener can fold the player under the text to one small bar; the choice is remembered)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_clean_names',label: 'Feature: Clean ragi names (one name per person with the title kept, bani kept apart from the name, people grouped with a count, Unknown ragi when blank)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_three_scripts', label: 'Feature: Three scripts on every Gurbani page (Gurmukhi, Roman and Hindi letters; Gurmukhi can be hidden while another is on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_design_polish', label: 'Feature: Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_credits_page', label: 'Feature: Credits page (pictures, fonts, text and audio sources, each with its licence)', type: 'select', options: ['on', 'off'] },
@@ -738,6 +749,11 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: the Calm, Confidence, Sleep and other lists must be editable, and new lists can be
   // added): every line of a ready list can be changed in place; the original can always be brought back.
   'feat_affirm_edit',
+  // On since 2026-12-26 (owner, 25 Dec: "if somebody opens our link they should be able to start it", "there should be an option
+  // for downloading"): Positive affirmations itself, its Start on a computer and the Windows program's download.
+  'feat_affirmations', 'feat_affirm_small_window', 'feat_affirm_windows',
+  // On since 2026-12-26 (owner, 25 Dec: letters and meanings, one or all three, on every Gurbani page): src/reading.
+  'feat_three_scripts', 'feat_karaoke_scripts', 'feat_quote_meaning_toggle',
   // On since 2026-12-20 (owner: "Reminders in calendars are not working"): calendar reminders on the phone, and on the
   // web sent by this server at their time so they arrive with the page closed (backend/remindpush.js).
   'feat_reminders_fix',
@@ -1165,7 +1181,7 @@ function whoIs(t) {
 // Sign-in limits per device (backend/signinlimit.js): a stranger's wrong tries never keep the owner out.
 const signins = signinLimit.create({ secret: () => SECRET });
 // A person at this very computer and a visitor through a tunnel on it both come from 127.0.0.1: counted apart.
-const signinAddress = (req) => { const ip = clientIp(req); return isLoopback(ip) && viaTunnel(req) ? 'tunnel' : ip; };
+const signinAddress = (req) => { const ip = addressOf(req); return isLoopback(ip) && viaTunnel(req) ? 'tunnel' : ip; };
 // Web pages on other addresses may not use the dashboard's own addresses (backend/adminorigin.js).
 const ADMIN_ORIGINS = adminOrigin.parseOrigins(process.env.ADMIN_ORIGINS, (m) => console.warn('WARNING: ' + m));
 
@@ -1691,6 +1707,7 @@ const libraryHealthApi = libraryHealth.create({
   own: () => { const i = loadConfig().feat_local_library === 'on' ? privateLibrary() : null; return { state: !i ? 'off' : i.items.length ? 'on' : 'none', key: privateLibCache.at, items: i ? i.items.map((x) => ({ id: x.id, title: x.title, artist: x.ragi, disk: kirtanLocal.fileOf(i.root, x.file) })) : [] }; },
 });
 if (process.env.LIBRARY_CHECK !== 'off') libraryHealthApi.start();
+const affirmWindowsApi = affirmWindows.routes({ send, on: () => { const c = loadConfig(); return c.feat_affirmations === 'on' && c.feat_affirm_windows === 'on'; } });
 const PLAY_LISTS = { radio: 'Radio stations', kirtan: 'Kirtan library', library: 'Library (SikhLive)', sehaj: 'Sehaj Paath', hukamnama: 'Daily Hukamnama and Katha', amritvela: 'Amritvela (local files)', vyakhya: 'Vyakhya', links: 'Katha, videos and other links' };
 // The dashboard's first page (M58): what fails to play in every list, recordings that are not on the server at all, and
 // what waits for somebody.
@@ -2260,6 +2277,10 @@ const server = http.createServer(guard.listener(async (req, res) => {
     // "//x" reads as another host and does not parse: the caller's mistake, so a 400, not a fault of the server.
     let url; try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, { error: 'Bad address' }); }
     const parts = url.pathname.split('/').filter(Boolean);
+    if (req.method !== 'GET' && req.method !== 'HEAD' && parts[1] !== 'admin') {
+      const who = clientIp(req);
+      if (inGroup(who) && !GROUP_CHANGES.take(who)) return send(res, 429, { error: 'Many people are using this just now. Please try again in a while.' });
+    }
 
     // The worker behind "Send a test to this browser" on the News and Hukamnama pages: the app's own (public/news-sw.js).
     if (url.pathname === '/admin/alert-sw.js') {
@@ -2299,6 +2320,8 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const local = localIndex();
       return local.at ? kirtanLocal.serve(req, res, local.index, parts[2]) : send(res, 404, { error: 'Our own kirtan copies are turned off' });
     }
+    // Positive affirmations: the Windows program as a .zip (backend/affirmwindows.js).
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'affirmations' && parts.length === 3) return affirmWindowsApi(req, res, parts[2]);
     // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
     // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
@@ -2423,7 +2446,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
     // admin
     if (parts[1] === 'admin') {
       if (parts[2] === 'login' && req.method === 'POST') {
-        const ip = clientIp(req);
+        const ip = addressOf(req);
         if (DEFAULT_PASSWORD && (!isLoopback(ip) || !isLoopback(req.socket.remoteAddress || '') || viaTunnel(req))) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address).' });
         const TOO_MANY = { error: 'Too many attempts. Try later.' };
         const { name, password, device } = await body(req, 10_000);

@@ -14,7 +14,9 @@ import { ALL, favKey, filterSakhis, people } from '@/sakhis/logic';
 import { useSakhis } from '@/sakhis/hooks';
 import { ID, arrange, useMoreTree } from '@/structure/more';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { LangPills, ReviewNote, useLang, useSection } from '@/review/components';
+import { ReviewNote, useSection } from '@/review/components';
+import { WordLangChooser } from '@/reading/LanguageChooser';
+import { useWordLangs } from '@/reading/letters';
 import { FLAG, sakhiIn, sakhiLangs } from '@/review/logic';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -54,9 +56,9 @@ function Sakhis() {
   const filtered = (scoped.on ? scoped.active : query.trim() !== '') || active !== ALL;
   // Punjabi and Hindi, and the new stories (feat_sakhis_more): only while the server sends them.
   const more = useSection(FLAG.sakhisMore);
-  const [lang, setLang] = useLang('sakhis');
+  const [chosen] = useWordLangs(); // the list shows each story in the first of them; the story itself in all
   const langs = useMemo(() => (more.shown ? sakhiLangs(sakhis.map((s) => ({ ...s, ...s.extra }))) : ['en' as const]), [more.shown, sakhis]);
-  const shownLang = langs.includes(lang) ? lang : 'en';
+  const shownLang = chosen.find((l) => langs.includes(l)) ?? 'en';
   const storiesLine = ct('{n} stories from Sikh history, told simply.', { n: sakhis.length });
   const countLine = shown.length === 1 ? ct('1 story') : ct('{n} stories', { n: shown.length });
   return (
@@ -74,7 +76,7 @@ function Sakhis() {
         {scoped.on ? <View style={{ marginTop: 16 }}><ScopedBox scope="sakhis" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} placeholder={ct('Search stories')} /></View>
           : <SearchField value={query} onChangeText={setQuery} placeholder={ct('Search stories')} accessibilityLabel={ct('Search stories')} style={{ marginTop: 16 }} />}
       </View>
-      {langs.length > 1 ? <View style={{ paddingHorizontal: 20, paddingTop: 16 }}><LangPills lang={shownLang} onChange={setLang} langs={langs} /></View> : null}
+      {langs.length > 1 ? <View style={{ paddingHorizontal: 20, paddingTop: 16 }}><WordLangChooser langs={langs} /></View> : null}
       {more.review ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><ReviewNote /></View> : null}
       {persons.length > 1 && needsDropdown(persons.length + 1) ? (
         <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>

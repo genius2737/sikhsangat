@@ -2,7 +2,10 @@
 
 A small program for Windows 10 and 11. It needs nothing installed and no internet. Nothing is sent anywhere.
 
-**To use:** double-click `Start-Affirmations.cmd`, then press the big **Start**.
+**To get it:** Positive affirmations in the app, on a computer, has **Download for Windows**: the server makes the .zip from this folder
+(`backend/affirmwindows.js`). The steps people see are in `how-to-start.json`.
+
+**To use:** double-click `Start-Affirmations.cmd`, then press the big **Start**. Keep the files together.
 
 What you can set: theme (or your own lines), language (English, Punjabi or both), position (top, middle, low, anywhere),
 font and size, colour, how faint, seconds between lines, seconds each line stays, seconds to fade, a soft panel behind the

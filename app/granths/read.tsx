@@ -22,7 +22,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
-import { AngListen } from '@/officiallinks/AngListen';
+import { useGutka } from '@/readaudio/useGutka';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { useChrome } from '@/chrome/useChrome';
 import { ownBani } from '@/words/own';
@@ -43,7 +43,8 @@ export default function Read() {
   const target = parseTarget(params);
   const [verses, setVerses] = useState<SourceVerse[] | null>(null);
   const [info, setInfo] = useState<Info>(EMPTY);
-  const extras = useReaderExtras(verses);
+  const extras = useReaderExtras();
+  const gutka = useGutka(target?.kind === 'bani' ? target.n : null); // opened from a list of banis: the recordings play on
 
   if (!on('sources') || !target) {
     return (
@@ -116,7 +117,8 @@ export default function Read() {
         id={key}
         load={load}
         baniId={target.kind === 'bani' ? target.n : undefined}
-        aids={extras.aids}
+        place={target.kind === 'page' ? { granth: target.src, ang: target.n } : target.kind === 'shabad' ? { granth: target.src } : target.kind === 'keertan' && info.source ? { granth: info.source } : undefined}
+        gutka={gutka}
         follow={extras.follow}
         sections={info.sections}
         text={extras.text}
@@ -146,9 +148,6 @@ export default function Read() {
                   {info.choices.map((c) => <Pill key={c} label={L.lengths[c]} active={c === len} icon={c === len ? 'checkmark' : undefined} onPress={() => router.setParams({ len: c })} />)}
                 </ScrollRow>
               </View>
-            ) : null}
-            {target.kind === 'page' && (target.src === 'D' || target.src === 'G') ? (
-              <View style={{ marginTop: 12 }}><AngListen dasam={target.src === 'D'} ang={target.src === 'G' ? target.n : undefined} /></View>
             ) : null}
             {pothi && shabadId ? (
               <Pill label={L.readAlongPothi} icon="musical-notes" onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(shabadId) } })} />

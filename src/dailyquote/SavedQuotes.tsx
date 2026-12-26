@@ -13,6 +13,7 @@ import { confirmAction } from '@/ask';
 import { dayLabel } from '@/dailyhukamnama/logic';
 import { PREFS_KEY, cleanPrefs } from './logic';
 import { effectiveQuotePref, quoteMeaning } from './meaning';
+import { AidLines } from '@/reading/AidLines';
 import { useSavedQuotes } from './savedStore';
 
 export function SavedQuotes() {
@@ -27,7 +28,8 @@ export function SavedQuotes() {
   const screenLang = picked ?? app;
   useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setScreenLang(cleanPrefs(s).lang); }).catch(() => {}); }, []);
   if (!on('saved_quotes') || !list.length) return null;
-  const pref = effectiveQuotePref(state.settings.quoteMeaning, on('quote_meaning_toggle'), on('meaning_by_section'));
+  const pref = effectiveQuotePref(state.settings.quoteMeaning, on('meaning_by_section'));
+  const shared = on('quote_meaning_toggle') && pref === 'same'; // the meanings chosen for all Gurbani (src/reading)
   return (
     <>
       <SectionTitle title={ct('Saved quotes')} />
@@ -37,7 +39,7 @@ export function SavedQuotes() {
         return (
           <Card key={q.key} style={{ marginBottom: 12 }}>
             <Text style={[typo('heading', q.gurmukhi), { color: t.ink }]} accessibilityLanguage="pa">{q.gurmukhi}</Text>
-            {m ? <Text style={[typo('body', m), { color: t.ink, marginTop: 8 }]}>{m}</Text> : null}
+            {shared ? <AidLines line={{ punjabi: q.meanings.pa, hindi: q.meanings.hi, english: q.meanings.en }} /> : m ? <Text style={[typo('body', m), { color: t.ink, marginTop: 8 }]}>{m}</Text> : null}
             <Text style={[typo('small', where), { color: t.ink, marginTop: 8 }]}>{where}</Text>
             <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
               {q.ang && on('sggs') ? <Button title={ct('Open Ang {n}', { n: q.ang })} icon="book" tone="ghost" onPress={() => router.push({ pathname: '/sggs', params: { ang: String(q.ang) } })} /> : null}

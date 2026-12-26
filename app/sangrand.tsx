@@ -22,6 +22,7 @@ import { monthLabel, monthLabelGurmukhi, sangrandDates, sangrandNow } from '@/re
 // Audio (owner v5, part 2.3): the dashboard can set a hosted file or an allowed official player for the reading; the
 // server sends it only once a permission or licence note is recorded (backend/review.js, sangrandAudio). Without one,
 // the text alone is shown, as before. The text always stays.
+const SANGRAND_PLACE = { baniId: BARAH_MAHA_BANI, granth: 'G' }; // its recordings, as on the bani's own page
 const SANGRAND_TEXT = {
   listen: 'Listen to the reading',
   pause: 'Pause',
@@ -65,7 +66,7 @@ export default function Sangrand() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: title('Sangrand') }} />
-      {gate(<View style={{ flex: 1 }}><Reader id={'sangrand:' + now.sangrandKey} load={load} header={header} /></View>)}
+      {gate(<View style={{ flex: 1 }}><Reader place={SANGRAND_PLACE} id={'sangrand:' + now.sangrandKey} load={load} header={header} /></View>)}
     </View>
   );
 }

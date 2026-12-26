@@ -4,7 +4,7 @@ People see it as **Positive affirmations** (More, Your things; the screen title,
 
 Short, kind sentences shown one at a time, with optional sound. Our own design, wording and code: no other app's layout, text or audio is used.
 
-**Off by default.** `feat_affirmations` is not in `MVP_ON` (`backend/server.js`) and is `'off'` in `DEFAULT_CONFIG` (`src/content.tsx`). Switch it on in the dashboard (App settings). While it is off, the More card is hidden and the screens say "not switched on yet".
+**On by default since 26 December 2026** (owner: "if somebody opens our link they should be able to start it"). A server that saved its settings while the switch was off keeps it off until it is switched on in the dashboard (Positive affirmations, "What people get", or App settings). While it is off, the More card is hidden and the screens say "not switched on yet".
 
 ## What it does
 
@@ -120,10 +120,20 @@ background voice keeps going after the app is closed.
 
 ## Windows program (offline) and the website
 
+- **On a computer, on the website** (`feat_affirm_small_window`, on): `/affirmations` on a window 760 px or wider begins with one **Start**
+  (`src/affirmations/ComputerCard.tsx`). In Chrome and Edge the words come in a small window that stays over other programs (the browser's
+  Document Picture-in-Picture, `deskStore.ts`); in Firefox and Safari they show in the page, and the page says so. It runs while the
+  page is open, on any screen of the app; closing the page or the window ends it. The words are the list chosen on the card (a theme or your own).
+  The limits are the ones above (`planFor`, `createLimiter`, `CAPS`): a line every 4 seconds at most, opacity 0.22 at most, slow fades, no
+  fade with reduced motion. Both notes (first use, moving words) are accepted once, on one card. The words rest while the app is in front on a
+  page with Gurbani, and while the app plays anything (`DeskGuard.tsx`). Tests: `node src/affirmations/desk.test.mjs`.
+- **Windows program** (`feat_affirm_windows`, on): the same card offers **Download for Windows** with three steps in English, Punjabi and Hindi
+  (`desktop/affirmations/how-to-start.json`). The server makes the .zip itself (`backend/affirmwindows.js`, `backend/zipstore.js`): `GET
+  /api/affirmations/windows.zip`, the same bytes each time, Windows line ends, START-HERE.txt inside. A phone sees one line that it is for a computer.
+  Without a server there is no download and nothing is offered. The dashboard page Positive affirmations has the switches and the same file.
+  Tests: `node backend/affirmwindows.test.js`.
 - **Windows**: `desktop/affirmations/` (Affirmations.ps1 with Start-Affirmations.cmd; see its README.md). One big Start; theme or your own
   lines; English, Punjabi or both; position; font, size and colour; faintness; seconds between lines, each line and its fade;
   a soft panel behind the words; a voice with its own volume; a sound file of your own with its own volume; start with Windows.
   Soft and faint, slow fades, nothing flashes, no hidden sound. Needs nothing installed. Its lines come from this app's words
-  (`node desktop/affirmations/make-lines.mjs`). Not yet tried by a person on a real Windows desktop over a long time, only started and self-tested.
-- **Website**: the web app has the same screens as the phone (`/affirmations`), behind `feat_affirmations`, which stays off until the owner decides.
-  Words show only inside the page while it is open: over other windows and all day need the Windows program or the Android app.
+  (`node desktop/affirmations/make-lines.mjs`). The script was read through on 26 Dec 2026 and corrected (Start with Windows pointed at no file; the last rows were below the window's edge; closing it held up Windows shutting down; a second copy could start; the self test removed the person's settings); there was no Windows computer to run the corrected script on.

@@ -1,10 +1,10 @@
-// Karaoke in three languages (feat_karaoke_scripts, off by default): under each Gurmukhi line of a kirtan or paath
+// Karaoke in three languages (feat_karaoke_scripts, on by default): under each Gurmukhi line of a kirtan or paath
 // track, BaniDB's Hindi (Devanagari) words, Roman words, English meaning and Hindi meaning for that same line. Pure
 // (no React, no native modules), so it runs under plain Node tests (src/library/rowsLogic.test.mjs).
 //
-// Gurmukhi is always shown. Each other row has its own switch, remembered per person; the default is Gurmukhi plus the
-// English meaning. Nothing is edited or invented: a row BaniDB has no text for is marked missing, and the screen says
-// "not available" for it. The line being sung is lit in every row. Kirtan timing is per line, so the whole line is lit;
+// Which rows show is the app's one reading choice (src/reading/choice.ts), remembered per person.
+// Nothing is edited or invented: a row BaniDB has no text for is marked missing, and the screen says "not available" for
+// it. The line being sung is lit in every row. Kirtan timing is per line, so the whole line is lit;
 // where the timing is word by word (paath), Roman and Devanagari light word by word, but only when their word count
 // equals the Gurmukhi line's, otherwise the whole line is lit.
 import { norm, type LineAids } from './kirtanText.ts';
@@ -45,7 +45,7 @@ export const toggleRow = (p: RowPrefs, k: ToggleKey): RowPrefs => ({ ...p, [k]: 
 // ---- Punjabi meaning first (feat_meanings_punjabi, off by default) ----
 // While it is on, the meanings have their own three switches, all on by default, and sit right under the Gurmukhi in
 // this order: Punjabi, Hindi, English. The Devanagari and Roman word rows keep their switches and follow. The Punjabi
-// meaning is BaniDB's translation.pu.ss.unicode; a line without it has no Punjabi row. Meanings are per line, so word
+// meaning is BaniDB's translation.pu.ss.unicode; a line without it says so, like the others. Meanings are per line, so word
 // timing files are not touched.
 export const MEANING_ORDER = ['pa', 'hi', 'en'] as const;
 export type MeaningKey = (typeof MEANING_ORDER)[number];
@@ -105,14 +105,14 @@ export type LineRow = { key: RowKey; kind: 'script' | 'meaning'; text: string; m
 
 // The rows for one line, in a fixed order, for the rows that are on. `gur` is the Gurmukhi of the timing file.
 // `meanings` is given only while feat_meanings_punjabi is on.
-export function buildRows(gur: string, aids: LineAids | undefined, prefs: RowPrefs, meanings?: MeaningPrefs): LineRow[] {
+// Meanings before the word rows while the Punjabi meaning comes first (feat_meanings_punjabi), else after them.
+export function buildRows(gur: string, aids: LineAids | undefined, prefs: RowPrefs, meanings?: MeaningPrefs, meaningsFirst = true): LineRow[] {
   const rows: LineRow[] = [{ key: 'gurmukhi', kind: 'script', text: gur, missing: false }];
-  const keys: Exclude<RowKey, 'gurmukhi'>[] = meanings
-    ? [...MEANING_ORDER.filter((k) => meanings[k]), ...WORD_KEYS.filter((k) => prefs[k])]
-    : TOGGLE_KEYS.filter((k) => prefs[k]);
+  const words = WORD_KEYS.filter((k) => prefs[k]);
+  const meant = meanings ? readerMeaningOrder(meaningsFirst).filter((k) => meanings[k]) : [];
+  const keys: Exclude<RowKey, 'gurmukhi'>[] = !meanings ? TOGGLE_KEYS.filter((k) => prefs[k]) : meaningsFirst ? [...meant, ...words] : [...words, ...meant];
   for (const k of keys) {
     const text = (k === 'pa' && aids?.paFallback ? '' : aids?.[k]) ?? '';
-    if (k === 'pa' && !text) continue;
     rows.push({ key: k, kind: ROW_KIND[k], text, missing: !text });
   }
   return rows;

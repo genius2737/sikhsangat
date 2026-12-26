@@ -29,6 +29,8 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 - [MEDIA-FOLDERS.md](MEDIA-FOLDERS.md) - Media folders: one folder each, its own list, switch, Check link and Play.
 - [NEWS.md](NEWS.md) - News and news alerts.
 - [PAATH-AUDIO.md](PAATH-AUDIO.md) - Paath audio (`feat_paath_audio`).
+- [BANI-RECORDINGS.md](BANI-RECORDINGS.md) - Which bani and Granth has a recording, and which has not.
+- [READING-LANGUAGES.md](READING-LANGUAGES.md) - Choosing letters and meanings on every reading page.
 - [PUNJABI-COACH.md](PUNJABI-COACH.md) - Learn Punjabi coach.
 - [RADIO.md](RADIO.md) - Radio (`feat_radio`).
 - [RAGI-VARIANTS.md](RAGI-VARIANTS.md) - Possible spelling variants of ragi names.

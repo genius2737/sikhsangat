@@ -755,7 +755,7 @@ const FEATURE_INFO = {
   feat_search_scopes: 'Search in two ways: everywhere (results by section with See all) and only in this section (a search box in Kirtan, Katha, Banis, Sakhis, Gurus, Learn, Radio, names, Gurdwaras, Calendar and more). Gurmukhi, Roman and Hindi spellings all match. Off: search looks as before.',
   feat_share_card: 'Share as a picture: long-press a verse in the reader, then Share picture, or use the button on Learn Gurmukhi. The web downloads a PNG; phones open the share sheet with the card. The verse is exactly as BaniDB gives it, with the app name.',
   feat_pothi: 'Kirtan Pothi: find a Shabad (first letters, words, Ang or raag), read it with translations from BaniDB, and play along with Library tracks attached under Kirtan Pothi tracks. Personal lists stay on the phone. Needs the Library on for the kirtan bar.',
-  feat_affirmations: 'Positive affirmations (called Subliminal Affirmation before; Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. Switch on after a Punjabi speaker has checked the Punjabi lines.',
+  feat_affirmations: 'Positive affirmations (called Subliminal Affirmation before; Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. The Punjabi lines are drafts: they show only when a person turns "Show Punjabi too" on.',
   feat_social_login: 'Sign in with Google (and Apple on iPhone) as another way into the same account. Only the account number Google or Apple gives is kept: no name, email or photo. The buttons work once the keys are in (docs/LOGIN-SETUP.md); making new accounts this way also needs Save my progress online.',
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
@@ -801,6 +801,8 @@ const FEATURE_INFO = {
   feat_preview_stamp: 'Preview only: shows when the preview was built and from which commit, at the foot of the app and this dashboard, so you can see a refresh brought the update. A normal server shows nothing even when this is on.',
   feat_design_polish: 'Design polish: a hero card on Home with today\'s Hukamnama and where you left off, four large quick tiles, calmer loading placeholders, a paper-toned reading page and a refined tab bar. Off keeps the earlier look.',
   feat_affirm_layout: 'Affirmations layout: on the Affirmations screen the themes, your lists and Sound and look each sit on one paper card; in Sound and look every group (voice, background sound, mode, speed, colours, reminder) has its own card; the player groups Speed, Text size and More under small labels and puts the words on a quiet panel. Every button, notice, photosensitivity warning and safety limit stays exactly as it is. Off keeps the earlier layout.',
+  feat_affirm_small_window: 'Affirmations on a computer: on the website, Positive affirmations opens with one Start. In Chrome and Edge the words come in a small window that stays over other programs; in other browsers they show in the page, and the page says so. It works while the page is open. Faint, slow fades, at most one line every 4 seconds, and the moving-words notice first: these limits cannot be changed here.',
+  feat_affirm_windows: 'Affirmations program for Windows: offers the download on Positive affirmations with three steps to start it. The .zip is made by this server from its own copy of the program (desktop/affirmations), so nothing has to be uploaded. Off: the download is not offered and its address answers "not offered".',
   feat_names_layout: 'Baby names new layout: needs Baby names on. Search, gender, first letter and the Hukamnama letter button in one card; the count and a chip for each filter in force above the list (tap a chip to remove it); each first letter in its own card; a clearer name sheet with the meaning in its own card. Same names and shortlist. Off keeps the earlier look.',
   feat_credits_page: 'Credits page: a Credits screen reached from More and Settings listing every picture, font, text source and audio source with its licence. Off hides the screen and both links.',
   feat_gurus_layout: 'Gurus layout: the timeline in a card with a key, the Gurus in one card with their numbers in round seats, and each Guru\'s page opening with a card of facts at a glance. Uses only the Guru rows you keep here; no pictures. Off keeps the earlier layout.',
@@ -2197,6 +2199,7 @@ async function showList(k) {
     ${flag && !featureOn(k) ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>This section is hidden in the app because <b>${esc(flagLabel(flag))}</b> is off. You can still prepare content. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
     ${k === 'kirtan' ? '<div class="notice" role="note"><span class="i i-information-circle" aria-hidden="true"></span><div>These are the <b>Portals</b> of the Kirtan library (official pages and playlists). The recorded kirtan tracks, with Play, Preview, Check link and Karaoke, are in the <a id="goKirtanLib" tabindex="0">Kirtan library</a>.</div></div>' : ''}
     ${def.notice ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}
+    ${k === 'affirm_lines' ? '<div class="card section" id="affirmParts" aria-live="polite" style="margin-bottom:20px"></div>' : ''}
     ${PLAY_KINDS[k] ? '<div class="pills" id="playPills"></div>' : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
     ${k === 'radio' ? '<div class="card section" id="stationCheck" style="margin-top:20px"></div>' : ''}
@@ -2212,6 +2215,27 @@ async function showList(k) {
   if (k === 'radio') { paintStationCheck(); followStationCheck(); }
   if (k === 'city_gurdwaras') paintGurdwaraFinder(); // search and maps (backend/admingurdwaras.js)
   if (k === 'vyakhya') renderCoverage();
+  if (k === 'affirm_lines') paintAffirmParts();
+}
+// Positive affirmations: what is on in the app, and the Windows program as people get it (backend/affirmwindows.js).
+const AFFIRM_PARTS = [['feat_affirmations', 'Positive affirmations in the app and on the website'], ['feat_affirm_small_window', 'Start on a computer, with the small window over other programs'],
+  ['feat_affirm_windows', 'Download for Windows'], ['feat_affirm_everywhere', 'Faint words behind the app\'s own pages (from the list below)'], ['feat_bg_voice', 'Background voice (needs the faint words)']];
+async function paintAffirmParts() {
+  let cfg, win = null;
+  try { cfg = await api('GET', '/admin/config'); } catch (e) { const el = $('#affirmParts'); if (el) el.innerHTML = `<p class="hint">${esc(e.message)}</p>`; return; }
+  try { const r = await fetch('/api/affirmations/windows'); win = r.ok ? await r.json() : null; } catch {}
+  const el = $('#affirmParts'); if (!el || current !== 'affirm_lines') return;
+  const offered = cfg.feat_affirmations === 'on' && cfg.feat_affirm_windows === 'on';
+  el.innerHTML = `<h2>What people get</h2>
+    ${AFFIRM_PARTS.map(([key, label]) => `<div class="switch-row"><div><b id="ap_${key}">${esc(label)}</b></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-affirm="${key}" aria-labelledby="ap_${key}" ${cfg[key] === 'on' ? 'checked' : ''}><span></span></label></div>`).join('')}
+    ${win ? `<p style="margin-top:10px"><a class="btn" id="affirmZip" href="/api/affirmations/windows.zip" download="${esc(win.file)}">Download the Windows program</a></p><p class="hint">The same file people get: ${Math.ceil(win.bytes / 1024)} KB, made from the program on this server.</p>`
+      : offered ? '<p class="hint" style="color:var(--danger);font-weight:600">The program\'s files (desktop/affirmations) are not on this server, so the app offers no download.</p>' : '<p class="hint">The Windows program is not offered now.</p>'}
+    <p class="hint">The safe limits (faint words, slow fades, never flashing) are fixed and are the same for everybody.</p>`;
+  $$('[data-affirm]').forEach((box) => { box.onchange = async () => {
+    box.disabled = true;
+    try { await putSettings(cfg, { [box.dataset.affirm]: box.checked ? 'on' : 'off' }); await afterSave('Positive affirmations'); } catch (e) { toastErr(e); }
+    paintAffirmParts();
+  }; });
 }
 // Vyakhya: which Nitnem banis and Guru Granth Sahib Ang ranges have no audio katha yet (hidden rows and sources not counted).
 async function renderCoverage() {

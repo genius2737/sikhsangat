@@ -16,8 +16,8 @@ assert.equal(all.roman, v.translit); assert.equal(all.devanagari, v.hindiTransli
 // Hidden Gurmukhi comes back when no other script has text for the verse.
 assert.equal(linesFor({ gurmukhi: 'x' }, { gurmukhi: false, roman: true, devanagari: true }).gurmukhi, true);
 assert.equal(linesFor(v, { gurmukhi: false, roman: true, devanagari: false }).gurmukhi, false);
-// Wiring: the switch is off by default, in the admin list, and the reader reads it.
-assert.match(read('../content.tsx'), /feat_three_scripts: 'off'/);
+// Wiring: the switch is on by default (owner, 25 Dec 2026: the letters are chosen on every Gurbani page), in the admin list, and the reader reads it.
+assert.match(read('../content.tsx'), /feat_three_scripts: 'on'/);
 assert.match(read('../../backend/server.js'), /key: 'feat_three_scripts'/);
 assert.match(read('../Reader.tsx'), /on\('three_scripts'\)/);
 console.log('three-scripts: all tests passed');

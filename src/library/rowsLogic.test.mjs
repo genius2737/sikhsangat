@@ -114,18 +114,18 @@ test('the ang cache keeps only the 50 used most recently', () => {
   assert.ok(c.has('t:11') && !c.has('t:12'));
 });
 
-test('wiring: behind feat_karaoke_scripts (default off), remembered per person, kirtan keeps its not verified label, no playback changes', () => {
+test('wiring: behind feat_karaoke_scripts (on by default since 25 Dec 2026), remembered per person, kirtan keeps its not verified label, no playback changes', () => {
   const content = readFileSync(join(ROOT, 'src/content.tsx'), 'utf8');
-  assert.match(content, /feat_karaoke_scripts: 'off'/);
+  assert.match(content, /feat_karaoke_scripts: 'on'/);
   assert.match(readFileSync(join(ROOT, 'backend/server.js'), 'utf8'), /key: 'feat_karaoke_scripts'/);
   for (const f of ['KirtanLines', 'SyncedText']) {
     const ui = readFileSync(join(ROOT, `src/library/${f}.tsx`), 'utf8');
     assert.match(ui, /on\('karaoke_scripts'\)/, f);
-    assert.match(ui, /setRowPrefs/, f);
+    assert.match(ui, /<LanguageChooser navy/, `${f}: the choice is on the view itself, the same one as everywhere`);
     assert.doesNotMatch(ui, /seekTo|seekBy|\.play\(|toggle\(/, f);
   }
   assert.match(readFileSync(join(ROOT, 'src/library/KirtanLines.tsx'), 'utf8'), /NOT_VERIFIED_LABEL/);
-  assert.match(readFileSync(join(ROOT, 'src/library/kirtanPrefs.ts'), 'utf8'), /sangat\.karaokeRows\.v1/);
+  assert.match(readFileSync(join(ROOT, 'src/reading/letters.ts'), 'utf8'), /sangat\.karaokeRows\.v1/, 'the rows chosen before the one store are carried over');
 });
 
 // ---- Punjabi meaning first (feat_meanings_punjabi) ----
@@ -174,10 +174,8 @@ test('earlier meaning choices carry over to the shared store; an unchanged or ne
 
 test('the Granths and Banis reader (Gutkas, and Ardas from Nitnem) uses the same meaning switches', () => {
   const c = readFileSync(new URL('../sources/components.tsx', import.meta.url), 'utf8');
-  const fn = c.slice(c.indexOf('export function useReaderExtras'), c.indexOf('\n}\n', c.indexOf('export function useReaderExtras')));
-  assert.match(fn, /shownMeanings\(useMeaningChoice\(\), \{ pa: has\.punjabi, hi: has\.hindi, en: has\.english \}\)/);
-  assert.match(fn, /setMeaningPrefs\(toggleMeaningRow\(mp, m\)\)/);
-  assert.doesNotMatch(fn, /state\.aids\.(punjabi|english|hindi)\b/, 'not its own meaning switches');
+  assert.doesNotMatch(c, /state\.aids/, 'no switches of its own: the Reader uses the shared ones for every text');
+  assert.match(readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8'), /useReading\(verses, ownMeanings\?\.choice\)/);
 });
 
 test('with the switch on: Gurmukhi, Punjabi, Hindi, English, then the word rows', () => {
@@ -188,19 +186,20 @@ test('with the switch on: Gurmukhi, Punjabi, Hindi, English, then the word rows'
   assert.deepEqual([rows[1].kind, rows[1].text], ['meaning', 'ਅਰਥ']);
   assert.deepEqual(R.buildRows('ਕਖ', aids, words, { pa: false, hi: false, en: true }).map((r) => r.key), ['gurmukhi', 'en', 'devanagari', 'roman']);
   assert.deepEqual(R.litFor(rows[1], 'ਕਖ', true, 0), { whole: true, word: -1 }, 'a meaning lights the whole line');
+  assert.deepEqual(R.buildRows('ਕਖ', aids, words, ALL, false).map((r) => r.key), ['gurmukhi', 'devanagari', 'roman', 'pa', 'en', 'hi'], 'switch off: the words first, all three meanings still there');
 });
 
-test('a line with no Punjabi meaning has no Punjabi row at all', () => {
+test('a line with no Punjabi meaning says so, like the other two (owner, 25 Dec 2026: the page says plainly what BaniDB lacks)', () => {
   const words = { devanagari: false, roman: false, en: false, hi: false };
   const rows = R.buildRows('ਕਖ', { en: 'e' }, words, ALL);
-  assert.deepEqual(rows.map((r) => [r.key, r.missing]), [['gurmukhi', false], ['hi', true], ['en', false]]);
+  assert.deepEqual(rows.map((r) => [r.key, r.missing]), [['gurmukhi', false], ['pa', true], ['hi', true], ['en', false]]);
 });
 
 test('the Punjabi row is BaniDB translation.pu.ss.unicode only', () => {
   const words = { devanagari: false, roman: false, en: false, hi: false };
   const pa = (v) => R.buildRows('x', aidsOfVerse(v), words, R.DEFAULT_MEANING_PREFS).find((r) => r.key === 'pa')?.text;
   assert.equal(pa(verse(1, 1, 'x')), 'ਪੰਜਾਬੀ 1');
-  assert.equal(pa(verse(1, 1, 'x', {}, { pu: { ft: { unicode: 'ft' } } })), undefined);
+  assert.equal(pa(verse(1, 1, 'x', {}, { pu: { ft: { unicode: 'ft' } } })), '', 'another translator is not passed off as it');
 });
 
 test('extra text is asked for when any row or meaning is on; the credit counts the meanings shown', () => {

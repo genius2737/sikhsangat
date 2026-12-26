@@ -1,16 +1,19 @@
 // What the Nitnem tab needs of Gutkas and Pothi Sahib: opening a bani, and the banis the person added under the daily Nitnem.
 // The rows themselves (./components.tsx) load with Granths and Gutkas, or here once a person has added one.
-import React from 'react';
-import { router } from 'expo-router';
+import React, { createContext } from 'react';
+import { router, type Href } from 'expo-router';
 import { useContent } from '@/content';
 import { lazyPiece } from '@/page/LazyPage';
 import { reading } from '@/page/areas';
-import { openTarget } from '@/sources/load';
+import { targetParams } from '@/sources/logic';
+import { gutkaParam } from '@/readaudio/gutka';
 import { inDailyNitnem, isNitnem } from './logic';
 import { useExtraNitnem } from './store';
 
-export const openBani = (id: number) =>
-  isNitnem(id) ? router.push({ pathname: '/bani/[id]', params: { id: String(id) } }) : openTarget({ kind: 'bani', n: id, len: 's' });
+// `gutka`: the banis of the list it stands in, so its recording plays on to the next one (src/readaudio/useGutka.ts).
+export const openBani = (id: number, gutka?: readonly number[]) =>
+  router.push((isNitnem(id) ? { pathname: '/bani/[id]', params: { id: String(id), ...gutkaParam(gutka) } } : { pathname: '/granths/read', params: { ...targetParams({ kind: 'bani', n: id, len: 's' }), ...gutkaParam(gutka) } }) as unknown as Href);
+export const GutkaList = createContext<readonly number[]>([]);
 
 const Rows = lazyPiece(() => reading((m) => m.AddedNitnem));
 

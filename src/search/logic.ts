@@ -134,6 +134,7 @@ import type { Key } from '../../backend/searchkey.js';
 export { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton, filterRows } from '../../backend/searchkey.js';
 export type { Key } from '../../backend/searchkey.js';
 // English bani names and the plain form of BaniDB's transliteration: no title shows "aradhaas" or "baa(n)Te".
+import { otherAids, type AidLine } from '../reading/choice.ts';
 import { BANI_NAMES as EN_BANI_NAMES, plainRoman, plainTitle } from '../paath/logic.ts';
 import { firstWords, ownBani, ownBaniNames } from '../words/own.ts';
 
@@ -153,6 +154,7 @@ export type Item = {
   source?: SourceId | 'mixed';
   unsure?: boolean; // a calendar day that is not confirmed yet
   target: Target | null; // null: shown, but there is nothing to open
+  aids?: AidLine; // a Gurbani line: its letters and meanings, shown as chosen (src/reading/choice.ts)
   names: string[]; // what is searched, best first
   extra?: string[]; // searched too, but a match counts for less (artist, meaning, a sakhi's summary)
 };
@@ -530,7 +532,7 @@ export function baniDbPlan(query: string, source: SourceFilter = 'all'): { url: 
   return { url: `${BANIDB}/search/${encodeURIComponent(q)}?searchtype=${type}&source=${source}&results=20`, type, q };
 }
 
-export type BaniLine = { id: string; gurmukhi: string; english: string; translit: string; hindi: string; source: SourceId | null; ang: number | null; shabadId: number | null; writer: string };
+export type BaniLine = { id: string; gurmukhi: string; english: string; translit: string; hindi: string; aids: AidLine; source: SourceId | null; ang: number | null; shabadId: number | null; writer: string };
 export function parseBaniDbLines(j: any): BaniLine[] {
   return rows(j?.verses).map((v: any, i: number) => {
     const src = v?.source?.sourceId ?? v?.source?.id;
@@ -542,6 +544,7 @@ export function parseBaniDbLines(j: any): BaniLine[] {
       english: str(en.bdb) || str(en.ssk) || str(en.ms),
       translit: str(tl.en) || str(tl.english),
       hindi: str(tl.hi) || str(tl.hindi),
+      aids: { translit: str(tl.en) || str(tl.english), english: str(en.bdb) || str(en.ssk) || str(en.ms), ...otherAids(v) },
       source: isSource(src) ? src : null,
       ang: Number.isInteger(v?.pageNo) ? v.pageNo : null,
       shabadId: Number.isInteger(v?.shabadId) ? v.shabadId : null,
@@ -559,7 +562,7 @@ export function lineItems(lines: BaniLine[], o: { pothi: boolean; sggs: boolean 
     return {
       // BaniDB's transliteration as plain words ("baa(n)Te" reads "baante"); the raw spelling is still searched.
       id: 'line:' + l.id, kind: 'line' as const, title: plainRoman(l.translit) || l.gurmukhi, gurmukhi: l.gurmukhi, hindi: l.hindi || undefined,
-      detail: l.english, source: l.source ?? 'mixed', target, names: [l.gurmukhi, l.translit, l.hindi].filter(Boolean), extra: [l.english].filter(Boolean),
+      detail: l.english, aids: l.aids, source: l.source ?? 'mixed', target, names: [l.gurmukhi, l.translit, l.hindi].filter(Boolean), extra: [l.english].filter(Boolean),
     };
   });
 }

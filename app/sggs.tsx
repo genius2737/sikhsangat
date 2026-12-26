@@ -25,12 +25,11 @@ import { angTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
-import { SehajForAng, TRACKS } from '@/sehajpaath/components';
+import { useSehajTracks } from '@/sehajpaath/lazyTracks';
 import { useSehajHave } from '@/sehajpaath/have';
-import { onServer, tracksForAng } from '@/sehajpaath/logic';
+import { onServer } from '@/sehajpaath/logic';
 import { TITLE as SEHAJ_TITLE } from '@/sehajpaath/logic';
 import { FeatureGate } from '@/page/WayOn';
-import { AngListen } from '@/officiallinks/AngListen';
 
 // "Last read today" or "Last read 3 Dec" in the app language (the date in the phone's own form while it is English).
 const lastRead = (ms: number, ct: ReturnType<typeof useChrome>, lang: string) => {
@@ -73,10 +72,9 @@ function Sggs() {
   const goBack = () => { if (ang != null && angBack(under()) === 'angs') showMenu(); else router.back(); };
   const backRef = useRef(goBack);
   backRef.current = goBack;
-  // The recordings of Sehaj Paath that are on the server, and whether one reads this Ang.
+  // The recordings of Sehaj Paath that are on the server, for the row on the index.
   const { have } = useSehajHave(on('sehaj'));
-  const recordings = onServer(TRACKS, have);
-  const sehaj = on('sehaj') && ang != null && tracksForAng(recordings, ang).length > 0;
+  const recordings = onServer(useSehajTracks(on('sehaj')), have);
   const [placing, setPlacing] = useState(!!linkedLine);
   const opening = useRef(false);
 
@@ -142,17 +140,15 @@ function Sggs() {
         />
         <Reader
           id={'ang:' + ang}
+          place={{ granth: 'G', ang }} // its recordings: the Sehaj Paath of this Ang in the player, official pages above the text
           load={() => loadAng(ang).then((v) => { setLastAng(ang); prefetchAng(ang + 1); return v; })}
           header={
             <>
               <Text style={[typo('small', where), { color: t.sub, textAlign: 'center', marginBottom: 16 }]}>{where}</Text>
-              <AngListen ang={ang} />
-              {on('vyakhya') || sehaj ? (
-                <Fold key={ang} label={ct(sehaj && on('vyakhya') ? 'Listen and vyakhya' : sehaj ? 'Listen' : 'Vyakhya')} startOpen={on('vyakhya') && vy.mode === 'vyakhya'}>
+              {on('vyakhya') ? (
+                <Fold key={ang} label={ct('Vyakhya')} startOpen={vy.mode === 'vyakhya'}>
                   {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
                   <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
-                  {/* Sehaj Paath (feat_sehaj): the recording of this Ang, or both on a shared boundary Ang. */}
-                  {sehaj ? <SehajForAng ang={ang} onGo={setAng} flat /> : null}
                 </Fold>
               ) : null}
             </>

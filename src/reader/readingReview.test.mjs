@@ -11,16 +11,21 @@ const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 
 test('the reader shows the meanings of the one shared store, defaulting to one meaning', () => {
   const r = read('src/Reader.tsx');
-  assert.match(r, /useMeaningChoice\(\)/);
-  assert.match(r, /shownMeanings\(meaningChoice, haveMeaning\)/);
+  assert.match(r, /useReading\(verses, ownMeanings\?\.choice\)/);
+  const u = read('src/reading/useReading.ts');
+  assert.match(u, /const shared = useMeaningChoice\(\);/);
+  assert.match(u, /meanings: shownMeanings\(choice, have\)/);
   assert.doesNotMatch(r, /setSetting\('(english|hindi|punjabi)'/, 'no second, separate meaning switch in the Text panel');
   assert.doesNotMatch(r, /\bs\.(english|hindi|punjabi)\b/, 'the old settings no longer decide the meanings');
-  assert.match(r, /readerMeaningOrder\(on\('meanings_punjabi'\)\)\.filter\(\(k\) => haveMeaning\[k\]\)/, 'a switch only for a meaning the text has');
+  assert.match(r, /<LanguageChooser have=\{have\}/, 'chosen on the page itself; a meaning BaniDB lacks is said there (owner, 25 Dec 2026)');
 });
 
 test('Settings has the English, Punjabi and Hindi meaning switches, on the same store, always shown', () => {
   const s = read('app/settings.tsx');
-  for (const k of ['en', 'pa', 'hi']) assert.match(s, new RegExp(`value=\\{meanings\\.${k}\\} onChange=\\{\\(v\\) => setMeaningPrefs\\(\\{ \\.\\.\\.meanings, ${k}: v \\}\\)\\}`), k);
+  assert.match(s, /<LanguageChips \/>/, 'the same chips as on every Gurbani page');
+  const c = read('src/reading/LanguageChooser.tsx');
+  assert.match(c, /const set = own\?\.set \?\? setMeaningPrefs;/);
+  assert.match(c, /readerMeaningOrder\(on\('meanings_punjabi'\)\)\.map\(\(k\) => <Pill/, 'all three, always');
   assert.doesNotMatch(s, /punjabi_meaning_first/, 'no switch name that does not exist');
   assert.doesNotMatch(s, /setSetting\('(english|hindi|punjabi)'/);
   assert.doesNotMatch(read('app/onboarding.tsx'), /setSetting\('(english|hindi|punjabi)'/, 'the tour no longer sets three meanings at once');

@@ -7,7 +7,7 @@ import { NITNEM } from '@/data/nitnem';
 import { baniTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { ListenPanel, NoBaniAudioNote, useBaniRecordings } from '@/paath/components';
+import { useGutka } from '@/readaudio/useGutka';
 import { Fold } from '@/reader/Fold';
 import { useAppLang } from '@/onboarding/store';
 import { readerTitle, tr } from '@/paath/logic';
@@ -20,7 +20,7 @@ import { nitnemOverride } from '@/dailyquote/meaning';
 import type { MeaningPrefs } from '@/library/rowsLogic';
 import { baniIn } from '@/nitnem/baniIn';
 
-// One Nitnem bani in the reader, with its Listen and Vyakhya panels. Used by the bani screen (below) and by
+// One Nitnem bani in the reader, with its recordings and its Vyakhya panel. Used by the bani screen (below) and by
 // the Amritvela routine (app/amritvela-routine/read.tsx), which adds its own step bar above (`top`) and its Next button
 // below (`after`). `id` is the BaniDB bani id as a string, as in the route. `readerId` and `load` are for a bani that is
 // not one of the seven (Ardas in the routine): it keeps the key and the text of the reader the Nitnem tab opens it in.
@@ -32,29 +32,26 @@ export function BaniView({ id, top, after, readerId, load }: { id: string; top?:
   const t = useTheme();
   const ct = useChrome();
   const { saved } = useVyakhyaSaved();
-  // Paath audio (feat_paath_audio, on by default since 21 Dec 2026): Listen on the official player, when there is one. Both stay folded,
-  // so the bani starts at the top of the page; someone who reads with vyakhya finds it open.
-  const paath = useBaniRecordings(Number(id)).items.length > 0;
+  // Its recordings (the player at the foot, the official ones folded above the text, or the line that says there are none)
+  // are the Reader's, as on every reading page (src/readaudio). Vyakhya stays folded, so the bani starts at the top of the
+  // page; someone who reads with it finds it open.
   const vyakhya = on('vyakhya') && !!bani;
-  // One honest line, only when neither the official links nor the Library has a recording of this bani (with Paath
-  // audio or feat_bani_audio_fix on).
-  const noAudio = (on('paath_audio') || on('bani_audio_fix')) && Number(id) > 0 ? <NoBaniAudioNote baniId={Number(id)} /> : null;
-  const folded = paath || vyakhya ? (
-    <Fold label={[paath ? tr('listenTitle', lang) : null, vyakhya ? tr('vyakhya', lang) : null].filter(Boolean).join(' · ')} startOpen={vyakhya && saved.mode === 'vyakhya'}>
-      {paath ? <ListenPanel baniId={Number(id)} /> : null}
-      {vyakhya ? <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader /> : null}
+  const folded = vyakhya ? (
+    <Fold label={tr('vyakhya', lang)} startOpen={saved.mode === 'vyakhya'}>
+      <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader />
     </Fold>
   ) : null;
   // Which version this is, as the source marks it: getBani asks BaniDB for its SGPC version (M6).
   const version = load ? null : <Text style={[typo('small', ct('SGPC length')), { color: t.sub, textAlign: 'center', marginBottom: 12 }]}>{ct('SGPC length')}</Text>;
-  const header = <>{top}{version}{noAudio}{folded}</>;
+  const header = <>{top}{version}{folded}</>;
+  const gutka = useGutka(Number(id) || null); // opened from a list of banis: the recordings play on through it
   // Meaning language by section (feat_meaning_by_section, off by default): a Nitnem bani (one of the Nitnem list, or the
   // routine's Ardas) uses Nitnem's own meanings from Settings when the person made that choice; otherwise the shared one.
   const { state, setSetting } = useApp();
   const own = nitnemOverride(state.settings.nitnemMeanings, on('meaning_by_section'), !!bani || !!readerId);
   const meanings = own ? { choice: own, set: (p: MeaningPrefs) => setSetting('nitnemMeanings', p) } : undefined;
   // Send feedback (feat_feedback, off by default): the link renders nothing while it is off.
-  return <Reader id={readerId ?? 'bani:' + id} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} header={header} footer={<>{after}<FeedbackLink screen="bani" /></>} meanings={meanings} />;
+  return <Reader id={readerId ?? 'bani:' + id} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} gutka={gutka} header={header} footer={<>{after}<FeedbackLink screen="bani" /></>} meanings={meanings} />;
 }
 
 export default function BaniScreen() {

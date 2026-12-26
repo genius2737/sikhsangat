@@ -16,8 +16,9 @@ import { NOT_VERIFIED_LABEL } from './karaokeLabel';
 import { usePlaybackTime } from './SyncedText';
 import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, kirtanWord, lineText, stepSize } from './kirtansync';
 import { TIER_NOTE } from './wordsync';
-import { setKirtanPrefs, setRowPrefs, setTextPrefs, useKirtanPrefs, useMeaningPrefs, useRowPrefs, useTextPrefs } from './kirtanPrefs';
-import { LineRows, RowToggles } from './ThreeLanguageRows';
+import { setKirtanPrefs, useKirtanPrefs, useMeaningChoice, useRowPrefs, useTextPrefs } from './kirtanPrefs';
+import { LineRows } from './ThreeLanguageRows';
+import { LanguageChooser } from '@/reading/LanguageChooser';
 import { buildRows, rowsCredit, rowsWanted } from './rowsLogic';
 import { useKirtanAids } from './hooks';
 import KirtanPractice from './KirtanPractice';
@@ -28,9 +29,7 @@ import KirtanTurns from './KirtanTurns';
 import KirtanSpeed from './KirtanSpeed';
 import KirtanLog from './KirtanLog';
 import KirtanBacking from './KirtanBacking';
-import {
-  MEANINGS, MEANING_TEXT, SCRIPTS, SCRIPT_TEXT, aidsCredit, rowsFor, toggleMeaning, toggleScript, type Meaning, type Script,
-} from './kirtanText';
+import { MEANING_TEXT, SCRIPT_TEXT, aidsCredit, rowsFor, type Meaning, type Script } from './kirtanText';
 import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
@@ -54,10 +53,11 @@ export default function KirtanLines() {
   const tm = useKirtanLines(id);
   const prefs = useKirtanPrefs();
   const tp = useTextPrefs();
-  // Karaoke in three languages (feat_karaoke_scripts): one switch per extra row, Gurmukhi plus English meaning by default.
+  // Karaoke in three languages (feat_karaoke_scripts): the extra rows, from the app's one reading choice.
   const three = on('karaoke_scripts');
   const rp = useRowPrefs();
-  const mp = useMeaningPrefs(on('meanings_punjabi')); // Punjabi, Hindi, English first (feat_meanings_punjabi)
+  const mp = useMeaningChoice().prefs;
+  const first = on('meanings_punjabi'); // the meanings right under the Gurmukhi, Punjabi first
   const needAids = three ? rowsWanted(rp, mp) : tp.meanings.length > 0 || tp.scripts.some((x) => x !== 'gurmukhi');
   const aids = useKirtanAids(tm, prefs.show && needAids);
   const now = usePlaybackTime(currentTime, phase === 'playing', speed);
@@ -80,7 +80,8 @@ export default function KirtanLines() {
   const nextLine = nextRows ? (nextRows.rows[0] ?? { kind: 'script', key: 'gurmukhi', text: next }) : null;
   const credit = trKaraokeCredit(ct, three ? rowsCredit(aids.used, rp, mp) : aidsCredit(aids.used, tp));
   // While BaniDB's answer is still coming, only the rows that exist are drawn, so nothing says "not available" too early.
-  const rows3 = three && cur ? buildRows(cur, aids.aids.get(curId), rp, mp).filter((r) => !r.missing || aids.state === 'ready') : null;
+  const rows3 = three && cur ? buildRows(cur, aids.aids.get(curId), rp, mp, first)
+    .filter((r, _, all) => (!r.missing || aids.state === 'ready') && !(r.key === 'gurmukhi' && !tp.scripts.includes('gurmukhi') && all.some((x) => x.kind === 'script' && x.key !== 'gurmukhi' && !x.missing))) : null;
   const fontOf = (key: string) => (key === 'gurmukhi' || key === 'pa' ? fonts.gurmukhi : key === 'devanagari' || key === 'hi' ? fonts.devanagari : fonts.medium);
   const size = prefs.size, nextSize = Math.round(size * NEXT_SCALE);
   const smallest = size === KIRTAN_SIZES[0], largest = size === KIRTAN_SIZES[KIRTAN_SIZES.length - 1];
@@ -98,16 +99,8 @@ export default function KirtanLines() {
     </Pressable>
   );
 
+  const litWords = (ws: { w: string }[]) => ws.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? spaceBefore(ws.map((x) => x.w), j) : ''}{w.w}</Text>);
   const note = (text: string) => <Text style={[typo('small', text), { color: t.onNavySub, marginTop: 6 }]}>{text}</Text>;
-
-  const chip = (label: string, a11y: string, active: boolean, onPress: () => void, fontFamily: string, locked = false) => (
-    <Pressable key={label} onPress={onPress} accessibilityRole="checkbox" accessibilityLabel={a11y}
-      accessibilityState={{ checked: active, disabled: locked }} aria-checked={active}
-      accessibilityHint={locked ? ct('At least one reading script stays on') : undefined}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
-      <Text style={{ fontFamily, fontSize: 15, lineHeight: lineFor(fontFamily, 15), color: active ? t.onAccent : t.onNavy }}>{label}</Text>
-    </Pressable>
-  );
 
   return (
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 8 }}>
@@ -126,30 +119,17 @@ export default function KirtanLines() {
             {sizeButton('A-', ct('Smaller Gurbani text'), -1, smallest)}
             {sizeButton('A+', ct('Larger Gurbani text'), 1, largest)}
           </View>
-          {three ? (
-            <>
-              <Text style={[typo('small', ct('Rows under each Gurmukhi line (each on or off)')), { color: t.onNavySub, marginBottom: 6 }]}>{ct('Rows under each Gurmukhi line (each on or off)')}</Text>
-              <RowToggles prefs={rp} onChange={setRowPrefs} meanings={mp} />
-            </>
-          ) : (
-            <>
-          <Text style={[typo('small', ct('Read in (one or more)')), { color: t.onNavySub, marginBottom: 6 }]}>{ct('Read in (one or more)')}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-            {SCRIPTS.map((sc) => chip(SCRIPT_TEXT[sc].label, ct(SCRIPT_TEXT[sc].a11y), tp.scripts.includes(sc), () => setTextPrefs(toggleScript(tp, sc)), fontOf(sc), tp.scripts.length === 1 && tp.scripts[0] === sc))}
-          </View>
-          <Text style={[typo('small', ct('Meaning (none, one, two or all three)')), { color: t.onNavySub, marginBottom: 6 }]}>{ct('Meaning (none, one, two or all three)')}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-            {chip(ct('None'), ct('No meanings'), tp.meanings.length === 0, () => setTextPrefs({ ...tp, meanings: [] }), fonts.medium)}
-            {MEANINGS.map((m) => chip(MEANING_TEXT[m].label, ct(MEANING_TEXT[m].a11y),tp.meanings.includes(m), () => setTextPrefs(toggleMeaning(tp, m)), fontOf(m)))}
-          </View>
-            </>
-          )}
+          <LanguageChooser navy />
           <View
             accessible
             accessibilityLabel={cur ? `${ct(view.lit ? 'Being sung: {rows}' : 'Last sung: {rows}', { rows: (rows3 ?? curRows?.rows ?? []).filter((r) => !('missing' in r && r.missing)).map((r) => r.text).join('. ') })}${next ? `. ${ct('Next: {line}', { line: next })}` : ''}` : next ? ct('Next line: {line}', { line: next }) : ct('Gurbani lines')}
             style={{ minHeight: Math.round(size * GURMUKHI_LINE_RATIO * 2 + nextSize * GURMUKHI_LINE_RATIO * 2) }}
           >
-            {rows3 ? <LineRows rows={rows3} gur={cur} active={view.lit} word={null} size={size} /> : null}
+            {/* Where the words are timed, the Gurmukhi lights word by word; Roman and Hindi letters too when they match it. */}
+            {rows3 && words && view.lit && rows3[0]?.key === 'gurmukhi' ? (
+              <Text style={{ fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), color: t.onNavy }}>{litWords(words)}</Text>
+            ) : null}
+            {rows3 ? <LineRows rows={rows3} gur={cur} active={view.lit} word={words ? word : null} size={size} gurRow={!(words && view.lit)} /> : null}
             {!three && curRows ? curRows.rows.map((r, i) => {
               // The first script row is the large lit line; other scripts a little smaller; meanings smaller again.
               const fs = r.kind === 'meaning' ? Math.max(15, Math.round(size * 0.55)) : i === 0 ? size : Math.round(size * 0.72);
@@ -157,7 +137,7 @@ export default function KirtanLines() {
               return (
                 <Text key={`${r.kind}:${r.key}`} style={{ fontFamily: fontOf(r.key), fontSize: fs, lineHeight: lineFor(fontOf(r.key), fs), color, marginTop: i === 0 ? 0 : 4 }}>
                   {r.kind === 'script' && r.key === 'gurmukhi' && words && view.lit
-                    ? words.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? spaceBefore(words.map((x) => x.w), j) : ''}{w.w}</Text>)
+                    ? litWords(words)
                     : joinClosingMarks(r.text)}
                 </Text>
               );

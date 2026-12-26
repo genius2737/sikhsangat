@@ -10,5 +10,5 @@ const missing = senders.filter((f) => !paper.includes(f)); assert.deepEqual(miss
 console.log(`ok  : all ${senders.length} files of the app that send something are named in DATA-SAFETY.md`);
 const server = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8'), on = server.slice(server.indexOf('const MVP_ON'), server.indexOf('const ALWAYS_ON')).replace(/\/\/.*$/gm, '');
 const partB = paper.slice(paper.indexOf('## Part B'), paper.indexOf('## Apple')), flags = [...partB.matchAll(/^\| `(feat_\w+)`/gm)].map((m) => m[1]);
-assert.ok(flags.length >= 8); for (const f of flags) assert.ok(!on.includes(`'${f}'`), `${f} is on by default now: move its row to Part A`);
+assert.ok(flags.length >= 7); for (const f of flags) assert.ok(!on.includes(`'${f}'`), `${f} is on by default now: move its row to Part A`);
 console.log(`ok  : the ${flags.length} switches of Part B are off by default`);

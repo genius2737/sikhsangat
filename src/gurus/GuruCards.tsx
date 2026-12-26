@@ -7,7 +7,8 @@ import { router } from 'expo-router';
 import { Card, MIN_TOUCH, fonts, latinText, radius, raised, space, type, typo, useTheme } from '@/ui';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
-import type { Guru } from './logic';
+import { InLangs } from '@/reading/Written';
+import { teachingsList, type Guru } from './logic';
 import { LifeBar, TimelineStrip } from './Timeline';
 import { glanceFacts, heroLines, listLine, rowLabel, showsLifeBars } from './cards';
 
@@ -102,9 +103,9 @@ export function GuruHero({ guru, index }: { guru: Guru; index: number }) {
         </View>
       </View>
       <Text accessibilityRole="header" style={[typo('display', ct(guru.name)), { color: t.ink, marginTop: space.md }]}>{ct(guru.name)}</Text>
-      {guru.essence ? (
-        <Text style={[typo('heading', guru.essence), latinText(guru.essence) ? { fontFamily: fonts.serifItalic } : null, { color: t.sub, marginTop: space.sm }]}>{guru.essence}</Text>
-      ) : null}
+      <View style={{ marginTop: space.sm }}>
+        <InLangs quiet gap={space.xs} texts={guru.texts.essence}>{(x) => <Text style={[typo('heading', x), latinText(x) ? { fontFamily: fonts.serifItalic } : null, { color: t.sub }]}>{x}</Text>}</InLangs>
+      </View>
       {facts.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.lg }}>
           {facts.map((f) => (
@@ -124,21 +125,23 @@ export function GuruHero({ guru, index }: { guru: Guru; index: number }) {
 }
 
 // Key teachings in one card, a hairline between them and a small gold dot at each (a plain dot, not a symbol).
-export function TeachingsCard({ lines }: { lines: string[] }) {
+export function TeachingsCard({ texts }: { texts: Guru['texts']['teachings'] }) {
   const t = useTheme();
   const ct = useChrome();
-  if (!lines.length) return null;
+  if (!texts.en && !texts.pa && !texts.hi) return null;
   return (
     <View style={{ marginTop: space.xl }}>
       <Text accessibilityRole="header" style={[typo('title', ct('Key teachings')), { color: t.ink, marginBottom: space.sm }]}>{ct('Key teachings')}</Text>
+      <InLangs texts={texts}>{(text) => (
       <View style={[raised(t), { paddingHorizontal: space.lg }]}>
-        {lines.map((line, i) => (
+        {teachingsList(text).map((line, i) => (
           <View key={i} style={[{ flexDirection: 'row', gap: space.md, paddingVertical: space.md }, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line }]}>
             <View style={{ width: 6, height: 6, borderRadius: radius.round, backgroundColor: t.gold, marginTop: 12 }} />
             <Text style={[typo('reading', line), { color: t.ink, flex: 1 }]}>{line}</Text>
           </View>
         ))}
       </View>
+      )}</InLangs>
     </View>
   );
 }

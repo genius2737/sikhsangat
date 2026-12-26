@@ -1,5 +1,8 @@
 // Writes docs/NATIVE-READER-LIST.md: every user-facing Punjabi or Hindi string that is missing or still English, from the
 // offline scanners in scripts/audit/translations.mjs. Run: node scripts/audit/native-list.mjs  (no network, no packages)
+import { READING_TEXT } from '../../src/reading/text.ts';
+import { COMPUTER } from '../../src/affirmations/computerText.ts';
+import { READ_AUDIO_TEXT } from '../../src/readaudio/text.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +20,7 @@ import { LEARN_AREA } from '../../src/chrome/learnArea.ts';
 import { CHROME_TEXT } from '../../src/chrome/strings.ts';
 import { S as POTHI_EN } from '../../src/pothi/strings.ts';
 import { POTHI_HI, POTHI_PA } from '../../src/pothi/translations.ts';
-import { ANG_LISTEN, SIDH_GOSHT_WORDS } from '../../src/officiallinks/words.ts';
+import { SIDH_GOSHT_WORDS } from '../../src/officiallinks/words.ts';
 import { WORDS as PROFESSIONAL_WORDS } from '../../src/professionals/logic.ts';
 import { DRAFT_NOTE, POLICY_TEXT } from '../../src/privacy/translations.ts';
 import { LANG_HINT_IN } from '../../src/keyboard/logic.ts';
@@ -42,6 +45,8 @@ function dailyDrafts() {
   }
   return rows;
 }
+
+const HOW_TO_START = JSON.parse(fs.readFileSync(new URL('../../desktop/affirmations/how-to-start.json', import.meta.url), 'utf8'));
 
 // Entries the table scanner finds that are not words a person reads: type shapes, empty holders filled at run time,
 // option keys and review markers.
@@ -72,11 +77,17 @@ const said = (v) => (typeof v === 'function' ? v(...Array.from({ length: v.lengt
 function wordTable(where, en, pa, hi) {
   return Object.keys(en).flatMap((k) => (en[k] && typeof en[k] === 'object' ? wordTable(where, en[k], pa[k], hi[k]) : [{ where, en: said(en[k]), pa: said(pa[k]), hi: said(hi[k]) }]));
 }
+// Tables with the three languages side by side ({ key: { en, pa, hi } }).
+const sideBySide = (where, table) => Object.values(table).map((v) => ({ where, en: v.en, pa: v.pa, hi: v.hi }));
 const WORD_TABLES = [
+  ...sideBySide('src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages)', READING_TEXT),
+  ...sideBySide('src/readaudio/text.ts (recordings on every reading page)', READ_AUDIO_TEXT),
+  ...sideBySide('src/affirmations/computerText.ts (Positive affirmations on a computer)', COMPUTER),
+  ...wordTable('desktop/affirmations/how-to-start.json (the three steps with the Windows program, also inside its folder)', ...['en', 'pa', 'hi'].map((l) => ({ ...HOW_TO_START[l], steps: { ...HOW_TO_START[l].steps } }))),
   ...wordTable('src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number)', FAV_EN, FAV.FAV_PA, FAV.FAV_HI),
   ...wordTable('src/favourites/translations.ts (my Nitnem recordings; 3 stands for any name or number)', NITNEM_EN, FAV.NITNEM_PA, FAV.NITNEM_HI),
   ...wordTable('src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number)', POTHI_EN, POTHI_PA, POTHI_HI),
-  ...[...Object.values(SIDH_GOSHT_WORDS), ANG_LISTEN].map((x) => ({ where: 'src/officiallinks/words.ts (Sidh Gosht, and Listen under an Ang)', ...x })),
+  ...Object.values(SIDH_GOSHT_WORDS).map((x) => ({ where: 'src/officiallinks/words.ts (Sidh Gosht)', ...x })),
   ...Object.values(PROFESSIONAL_WORDS).map((x) => ({ where: 'src/professionals/logic.ts (Punjabi and Sikh Professionals)', ...x })),
   { where: 'src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads)', en: LANG_HINT_IN.en.join(''), pa: LANG_HINT_IN.pa.join(''), hi: LANG_HINT_IN.hi.join('') },
   ...['webPushAsk', 'webPushBlocked', 'webPushLater', 'webDaily'].map((k) => ({ where: 'src/calendar/remindStrings.ts (what the website says about reminders while it is closed)', en: REMIND.en[k], pa: REMIND.pa[k], hi: REMIND.hi[k] })),

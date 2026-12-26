@@ -95,10 +95,11 @@ test('C3: only the recordings the server says it has are shown; an unknown answe
   assert.deepEqual(onServer(tracks, null), [], 'not known yet: nothing that may not play');
   assert.deepEqual(tracksForAng(onServer(tracks, [2]), 22).map((t) => t.no), [2], 'the Ang reader offers only the one that is there');
   const row = read('./components.tsx'), screen = read('../../app/sehaj-paath.tsx'), sggs = read('../../app/sggs.tsx');
-  assert.match(row, /tracksForAng\(onServer\(TRACKS, have\), ang\)/);
-  assert.match(row, /onServer\(TRACKS, have\)\.map\(\(t\) => listenItem/, 'Next never lands on a missing recording');
-  assert.match(screen, /const READY = onServer\(TRACKS, have\)/);
-  assert.match(sggs, /tracksForAng\(recordings, ang\)/);
+  assert.match(row, /onServer\(tracks, have\)\.map\(\(t\) => listenItem/, 'Next never lands on a missing recording');
+  assert.match(screen, /const READY = onServer\(tracks, have\)/);
+  const bar = read('../library/ReaderAudio.tsx');
+  assert.match(bar, /onServer\(whole, have\)/, 'the reader offers only the ones the server has');
+  assert.match(bar, /sehajFor\(there, span\)/);
 });
 
 test('M11: every word of these screens has its Punjabi and Hindi, and no row shows the file name', () => {
@@ -125,7 +126,7 @@ test('wiring: the switch is on, the screens play the rows, and they are no longe
   assert.match(read('../../app/sehaj-paath.tsx'), /on\('sehaj'\)/);
   assert.match(read('../../app/sehaj-paath.tsx'), /NowPlaying/);
   assert.match(read('./components.tsx'), /playList/);
-  assert.match(read('../../app/sggs.tsx'), /SehajForAng/);
+  assert.match(read('../../app/sggs.tsx'), /place=\{\{ granth: 'G', ang \}\}/, 'the recording of an Ang plays in its reader');
   assert.match(read('../library/SyncedText.tsx'), /'sehaj'/);
   const require = createRequire(import.meta.url);
   const rows = require('../../backend/cannotplay.js').report(() => []).items.filter((i) => i.list === 'sehaj_paath');

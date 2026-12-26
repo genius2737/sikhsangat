@@ -1,4 +1,4 @@
-// Three scripts (feat_three_scripts, off by default): Gurmukhi, Roman and Devanagari lines of the same Gurbani, with the
+// Three scripts (feat_three_scripts, on by default since 25 Dec 2026): Gurmukhi, Roman and Devanagari lines of the same Gurbani, with the
 // meanings BaniDB provides. Pure helpers, no imports. The text is never changed: Roman is BaniDB's transliteration.en,
 // Devanagari is BaniDB's transliteration.hi (kept only where it really is Devanagari, see toVerse in src/api/banidb.ts).
 export type ScriptVerse = { gurmukhi: string; english?: string; translit?: string; hindi?: string; hindiTranslit?: string };

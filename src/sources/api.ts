@@ -30,7 +30,7 @@ async function ask(path: string): Promise<any> {
 export type Aid = 'punjabi' | 'english' | 'hindi' | 'hindiTranslit' | 'translit';
 export type SourcesState = {
   lang: Lang;
-  aids: Record<Aid, boolean>;
+  aids: Record<Aid, boolean>; // this screen's own choices before the shared ones (src/reading/choice.ts); kept to be carried over
   pace: Pace;
   picked: boolean; // a language chip was tapped; until then the screens follow the app language
   saved: string[]; // copy keys, most recently read first
@@ -90,7 +90,6 @@ export function useSources() {
   return { state: s, ready: loaded };
 }
 export const setLang = (lang: Lang) => update((s) => ({ ...s, lang, picked: true }));
-export const toggleAid = (k: Aid) => update((s) => ({ ...s, aids: { ...s.aids, [k]: !s.aids[k] } }));
 export const setPace = (pace: Pace) => update((s) => ({ ...s, pace }));
 export const setLast = (where: string, label: string) => update((s) => ({ ...s, last: { ...s.last, [where]: { label, at: Date.now() } } }));
 

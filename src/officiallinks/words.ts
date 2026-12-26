@@ -1,4 +1,4 @@
-// Words of the Sidh Gosht page (app/granths/sidhgosht.tsx) and of the Listen row under an Ang (AngListen.tsx). Punjabi and Hindi
+// Words of the Sidh Gosht page (app/granths/sidhgosht.tsx). Punjabi and Hindi
 // are drafts for the native reader (docs/NATIVE-READER-LIST.md).
 type L3 = { en: string; pa: string; hi: string };
 export const SIDH_GOSHT_WORDS = {
@@ -14,4 +14,3 @@ export const SIDH_GOSHT_WORDS = {
   none: { en: 'The recordings are not loaded yet.', pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਹਾਲੇ ਨਹੀਂ ਆਈਆਂ।', hi: 'रिकॉर्डिंग अभी नहीं आई हैं।' },
 } satisfies Record<string, L3>;
 
-export const ANG_LISTEN: L3 = { en: 'Listen (official page, opens in the app)', pa: 'ਸੁਣੋ (ਅਧਿਕਾਰਤ ਪੰਨਾ, ਐਪ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ)', hi: 'सुनें (आधिकारिक पृष्ठ, ऐप में खुलता है)' };

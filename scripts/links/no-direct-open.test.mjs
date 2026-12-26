@@ -43,6 +43,7 @@ const ALLOWED = [
   ['src/library/exportTake.ts', /createElement\('a'\)/, 'saves the singer\'s own take (a download made on the device)'],
   ['src/sing/saveTake.web.ts', /createElement\('a'\)/, 'saves the singer\'s own take from the Sing screen (a download made on the device)'],
   ['src/sharecard/share.ts', /createElement\('a'\)/, 'saves the share picture made on the device (a download, web only)'],
+  ['src/affirmations/ComputerCard.tsx', /createElement\('a'\)/, 'downloads the Windows affirmations program our own server makes (a file, no page is opened)'],
   ['public/news-sw.js', /clients\.openWindow\(/, 'a news alert tap opens the app\'s own viewer (a path inside the app)'],
   ['tv/app/index.html', /location\.replace\(p \+ '\/' \+ location\.search/, 'the TV page moves /tv to /tv/ on our own server (the same page, never another site)'],
 ];
@@ -53,7 +54,7 @@ const COMMENT = /^\s*(\/\/|\/\*|\*\/|\*\s|\*$)/;
 // in-dashboard viewer), be a #section link, or be the app's own sangatsaathi:// link; font <link> tags and downloads of
 // files the server made are fine. A new tab, window.open, a page change or a popup-allowed frame fails.
 const DASH_PATTERNS = [/window\.open\s*\(/, /target=["']_blank["']/, /location\s*\.\s*(href\s*=(?!=)|assign\s*\(|replace\s*\()/, /allow-popups|allow-top-navigation/, /leaves the app\)/];
-const DASH_ANCHOR = /<a\s(?![^>]*\bdata-inapp\b)[^>]*href="(?!#|\$\{esc\(AV\.openLink)/i;
+const DASH_ANCHOR = /<a\s(?![^>]*\bdata-inapp\b)[^>]*href="(?!#|\/api\/[^"]*" download=|\$\{esc\(AV\.openLink)/i;
 export function scanText(rel, text) {
   const out = [];
   const dash = rel === 'backend/admin.html';

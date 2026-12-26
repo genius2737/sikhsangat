@@ -5,7 +5,10 @@ import { H, P, column, type, typo, useTheme } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { useContent } from '@/content';
-import { LangPills, ReviewGate, Sources, useLang } from '@/review/components';
+import { ReviewGate, Sources } from '@/review/components';
+import { WordLangChooser } from '@/reading/LanguageChooser';
+import { InLangs } from '@/reading/Written';
+import { useWordLangs } from '@/reading/letters';
 import { useChrome } from '@/chrome/useChrome';
 import { FLAG, filterTerms, termMeaning, toTerms } from '@/review/logic';
 
@@ -18,7 +21,7 @@ export default function Terms() {
   const all = useMemo(() => toTerms(content.sikh_terms), [content.sikh_terms]);
   const params = useLocalSearchParams<{ q?: string }>(); // from a TermLink: the word to look up
   const [q, setQ] = useState(typeof params.q === 'string' ? params.q.slice(0, 40) : '');
-  const [lang, setLang] = useLang('terms');
+  const [langs] = useWordLangs();
   const [open, setOpen] = useState<string | null>(null);
   const list = useMemo(() => filterTerms(all, q), [all, q]);
   const count = list.length === 1 ? ct('1 term') : ct('{n} terms', { n: list.length });
@@ -28,17 +31,17 @@ export default function Terms() {
       <H>{ct('Sikh terms and meanings')}</H>
       <P muted style={{ marginBottom: 12 }}>{ct('Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.')}</P>
       <ReviewGate flag={FLAG.terms} name="Sikh terms">
-        <LangPills lang={lang} onChange={setLang} />
+        <WordLangChooser />
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search a word')} accessibilityLabel={ct('Search Sikh terms')} autoCapitalize="none" style={{ marginVertical: 12 }} />
         <Text accessibilityLiveRegion="polite" style={[typo('small', count), { color: t.sub, marginBottom: 8 }]}>{count}</Text>
         {list.map((x) => (
-          <EntryRow key={x.id} label={`${x.term}: ${termMeaning(x, lang)}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
+          <EntryRow key={x.id} label={`${x.term}: ${termMeaning(x, langs[0])}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10 }}>
               <Text style={[typo('heading', x.term), { color: t.ink }]}>{x.term}</Text>
               <Text style={[typo('body', x.gurmukhi), { color: t.ink }]}>{x.gurmukhi}</Text>
               {x.hindi ? <Text style={[typo('body', x.hindi), { color: t.sub }]}>{x.hindi}</Text> : null}
             </View>
-            <Text style={[typo('body', termMeaning(x, lang)), { color: t.ink, marginTop: 4 }]}>{termMeaning(x, lang)}</Text>
+            <View style={{ marginTop: 4 }}><InLangs gap={6} texts={{ en: x.en, pa: x.pa, hi: x.hi }}>{(m) => <Text style={[typo('body', m), { color: t.ink }]}>{m}</Text>}</InLangs></View>
             {open === x.id ? <Sources list={x.sources} /> : null}
           </EntryRow>
         ))}

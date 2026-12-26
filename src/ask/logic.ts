@@ -28,7 +28,7 @@ export type Kind = 'gurbani' | 'sakhi' | 'guru' | 'event' | 'vyakhya' | 'bani' |
 const KINDS: Kind[] = ['gurbani', 'sakhi', 'guru', 'event', 'vyakhya', 'bani', 'granth'];
 export type Source = {
   n: number; kind: Kind; label: string; title: string; ref: string; id: string; cited: boolean;
-  gurmukhi?: string; translit?: string; english?: string; source?: string; ang?: number | null; shabadId?: number | null;
+  gurmukhi?: string; translit?: string; english?: string; punjabi?: string; hindi?: string; hindiTranslit?: string; source?: string; ang?: number | null; shabadId?: number | null;
   scope?: string; baniId?: string; angFrom?: string; angTo?: string; date?: string;
 };
 export type Answer = { answer: string; language: Lang; noSource: boolean; refused: boolean; note: string; sources: Source[] };
@@ -43,7 +43,7 @@ export function parseAnswer(j: unknown): Answer | null {
     if (!x || !KINDS.includes(x.kind) || !Number.isInteger(x.n)) return null;
     return {
       n: x.n, kind: x.kind, label: s(x.label, 80), title: s(x.title, 200), ref: s(x.ref, 200), id: s(x.id, 40), cited: x.cited === true,
-      gurmukhi: s(x.gurmukhi, 600) || undefined, translit: s(x.translit, 600) || undefined, english: s(x.english, 600) || undefined,
+      gurmukhi: s(x.gurmukhi, 600) || undefined, translit: s(x.translit, 600) || undefined, english: s(x.english, 600) || undefined, punjabi: s(x.punjabi, 1500) || undefined, hindi: s(x.hindi, 1500) || undefined, hindiTranslit: s(x.hindiTranslit, 600) || undefined,
       source: s(x.source, 10) || undefined, ang: int(x.ang), shabadId: int(x.shabadId),
       scope: s(x.scope, 20) || undefined, baniId: s(x.baniId, 10) || undefined, angFrom: s(x.angFrom, 10) || undefined, angTo: s(x.angTo, 10) || undefined, date: s(x.date, 20) || undefined,
     };
