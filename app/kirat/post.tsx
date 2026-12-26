@@ -229,7 +229,7 @@ export default function KiratPost() {
           {/* The day read back in words, so a day and a month put the wrong way round are seen before sending. */}
           {day ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', day), { color: t.ink, marginTop: 6 }]}>{day}</Text> : null}
           {label(TEXT.startTime)}
-          <TextBox value={draft.startTime} onChangeText={set('startTime')} accessibilityLabel={TEXT.startTime} accessibilityHint={TEXT.startTimeHint} placeholder={TEXT.startTimeHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={5} style={input(bad('startTime'))} />
+          <TextBox value={draft.startTime} onChangeText={set('startTime')} accessibilityLabel={TEXT.startTime} accessibilityHint={TEXT.startTimeHint} placeholder={TEXT.startTimeHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={10} style={input(bad('startTime'))} />
           {fieldError('startTime')}
         </>
       ) : null}
