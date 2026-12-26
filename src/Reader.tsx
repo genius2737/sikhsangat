@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isFastFail } from '@/api/retry';
 import { isNotFound, loadMessage } from '@/offline/logic';
-import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Icon, type IconName } from './art/Icon';
 import { EmptyOffline } from './art/objects';
@@ -161,7 +161,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // Follow along: the highlighted line (-1 for none) and whether it is moving on by itself.
   const [hl, setHl] = useState(-1);
   const [following, setFollowing] = useState(false);
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollViewInstance>(null);
   const y = useRef(0);
   const view = useRef({ h: 0, content: 0 });
   const boxes = useRef<(VerseBox | undefined)[]>([]);

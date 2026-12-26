@@ -158,7 +158,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
           windowSize={7}
           keyboardShouldPersistTaps="handled"
           onScrollToIndexFailed={(info) => { list.current?.scrollToOffset({ offset: Math.max(0, info.averageItemLength * info.index - 120), animated: false }); }}
-          ListFooterComponent={hits && hits.length >= SEARCH_MAX ? <Text style={[typo('small', L.capped(SEARCH_MAX)), { color: t.sub, padding: 14 }]}>{L.capped(SEARCH_MAX)}</Text> : null}
+          ListFooterComponent={hits && hits.length >= SEARCH_MAX ? <Text style={[typo('small', L.capped(SEARCH_MAX)), { color: t.sub, padding: 14 }]}>{L.capped(SEARCH_MAX)}</Text> : undefined}
         />
       )}
     </View>

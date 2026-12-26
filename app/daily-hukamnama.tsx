@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { useDisplay } from '@/display/context';
 import { FixedText } from '@/display/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -192,7 +192,7 @@ export default function DailyHukamnama() {
   // ---------- the page follows the line, as the bani reader does (src/Reader.tsx) ----------
   const still = useMotionOff();
   const space = useMiniPlayerSpace();
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const view = useRef({ y: 0, h: 0, content: 0 });
   const listY = useRef(0);
   const lineBoxes = useRef(new Map<number, { y: number; h: number }>()); // by BaniDB line id, inside the list

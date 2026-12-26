@@ -3,7 +3,7 @@
 // With a screen reader on, every key is its own button instead (double tap plays it), since that is how
 // VoiceOver and TalkBack users play. On the web every key is always named and can be played that way (webKeys.ts).
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle } from 'react-native';
+import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle, type ScrollViewInstance } from 'react-native';
 import { fonts, light, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useScreenReader } from '@/learn/hooks';
@@ -41,7 +41,7 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
   const t = useTheme();
   const sr = useScreenReader();
   const layout = useMemo(() => keyboardLayout(whiteW, keyH), [whiteW, keyH]);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const [viewW, setViewW] = useState(0);
   const [x, setX] = useState(() => Math.max(0, keyX(layout, MIDDLE_SA) - whiteW)); // open on the middle octave
   const [down, setDown] = useState<number[]>([]);

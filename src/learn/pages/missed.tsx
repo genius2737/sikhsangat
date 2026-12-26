@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollTop } from '@/scrollTop';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, column, fonts, P, typo } from '@/ui';
 import { useChrome, useSaid } from '@/chrome/useChrome';
@@ -40,7 +40,7 @@ function Missed() {
   const [round, setRound] = useState(0);
   const [scroll, setScroll] = useState(true);
   const onTouching = useCallback((on: boolean) => setScroll(!on), []);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const toTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   // A new round only when one starts: getting an answer right changes the list, and must not reshuffle the screen.
   const questions = useMemo(() => (ready ? practiceRound(state, data, x, Math.random, known) : []), [ready, round, data, x, known]);

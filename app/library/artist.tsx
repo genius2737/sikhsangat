@@ -32,7 +32,7 @@ export default function Artist() {
   const total = rows.reduce((n, a) => n + a.count, 0);
   const scoped = useScoped(`albums:${artist}`, rows, TEXT_OF.album);
   const openAll = () => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, all: '1', heading: String(heading) } });
-  if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
+  if (!enabled) return <FlatList {...list} data={[]} renderItem={undefined} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
       <Stack.Screen options={{ title: '' }} />

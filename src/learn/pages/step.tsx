@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollTop } from '@/scrollTop';
-import { Platform, ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FavButton } from '@/favourites/FavSheet';
 import { fonts, GURMUKHI_LINE, latinText, ProgressBar, radius, typo, column } from '@/ui';
@@ -53,7 +53,7 @@ function Step() {
   const [attempt, setAttempt] = useState(0);
   const [scroll, setScroll] = useState(true);
   const onTouching = useCallback((on: boolean) => setScroll(!on), []);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const toTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   // Start where the learner left off in this step.
   useEffect(() => { if (ready && page == null) setPage(Math.min(course.page[step.id] ?? 0, pages.length - 1)); }, [ready, page, course.page, step.id, pages.length]);

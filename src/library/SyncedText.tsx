@@ -2,7 +2,7 @@
 // white before. Shown in the player card (Library screens and the Listen tab) when the track has word timings;
 // without them, or for words marked not sung, nothing is lit and nothing is said. Keeps the sung line in view.
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { fonts, GURMUKHI_LINE, type, typo, useMotionOff, useTheme } from '@/ui';
 import { trKaraokeCredit } from '@/listen/say';
 import { scrollAnimated } from '@/a11y';
@@ -85,7 +85,7 @@ export default function SyncedText() {
   const first = on('meanings_punjabi'); // the meanings right under the Gurmukhi, Punjabi first
   const letters = useLetters();
   const now = usePlaybackTime(currentTime, phase === 'playing', speed);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const ys = useRef<number[]>([]);
   const userAt = useRef(0);
   const focus = tm ? focusLine(tm, now) : 0;

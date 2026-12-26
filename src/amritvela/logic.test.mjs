@@ -299,7 +299,7 @@ test('the player is an iframe on the web and a WebView on phones, and the phone 
   assert.match(phone, /baseUrl: playerBaseUrl/);
   const pkg = JSON.parse(read('../../package.json'));
   assert.ok(pkg.dependencies['react-native-webview'], 'react-native-webview is a dependency');
-  assert.match(pkg.dependencies.expo, /^\^57/, 'the Expo SDK is unchanged');
+  assert.match(pkg.dependencies.expo, /^\^58/, 'the Expo SDK is unchanged');
 });
 test('the screen shows a plain Watch button first and loads the player only after the tap', () => {
   const src = read('../../app/amritvela.tsx');

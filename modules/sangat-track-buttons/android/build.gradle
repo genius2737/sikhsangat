@@ -23,6 +23,6 @@ dependencies {
   // The same Media3 version as expo-audio brings itself (node_modules/expo-audio/android/build.gradle). Nothing new comes
   // into the app; it is named here because expo-audio does not pass it on for compiling. src/listen/trackButtons.test.mjs
   // fails when the two versions differ.
-  implementation 'androidx.media3:media3-session:1.9.0'
-  implementation 'androidx.media3:media3-exoplayer:1.9.0'
+  implementation 'androidx.media3:media3-session:1.9.1'
+  implementation 'androidx.media3:media3-exoplayer:1.9.1'
 }

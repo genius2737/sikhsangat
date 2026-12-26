@@ -22,7 +22,7 @@ function stand(helper = true) {
     setActiveForLockScreen: (on, meta, options) => did.push(['show', meta.title, options]),
     clearLockScreenControls: () => did.push(['clear']),
   };
-  const native = { before: () => did.push(['before']), set: (b) => { if (fail) throw new Error('no'); did.push(['set', b.next, b.previous]); } };
+  const native = { set: (b) => { if (fail) throw new Error('no'); did.push(['set', b.next, b.previous]); } };
   return { lock: T.lockScreen(player, helper ? native : null, (x) => ({ title: x.title, artist: x.artist, album: 'A' })), did, take: () => did.splice(0), breakIt: () => { fail = true; } };
 }
 const SECONDS = { showSeekForward: true, showSeekBackward: true };
@@ -65,14 +65,14 @@ test('tracks take the place of the seconds; without the helper nothing changes',
   s.lock.show(it('a'), b(true, true)); s.lock.update(b(false, true)); s.lock.update(b(false, false)); s.lock.unavailable(); s.lock.clear();
   assert.deepEqual(s.did, [['show', 'T a', SECONDS], ['clear']]);
 });
-test('every track: old handlers off, the title with it, then its buttons', () => {
+test('every track: its title, then its buttons', () => {
   const s = stand();
   s.lock.show(it('a'), b(true, false));
-  assert.deepEqual(s.take(), [['before'], ['show', 'T a', TRACKS], ['set', true, false]]);
+  assert.deepEqual(s.take(), [['show', 'T a', TRACKS], ['set', true, false]]);
   s.lock.show(it('b'), b(true, true));
-  assert.deepEqual(s.take(), [['before'], ['show', 'T b', TRACKS], ['set', true, true]]);
+  assert.deepEqual(s.take(), [['show', 'T b', TRACKS], ['set', true, true]]);
   s.lock.show(it('live', 'radio'), b(false, false));
-  assert.deepEqual(s.take(), [['before'], ['show', 'T live', { isLiveStream: true }], ['set', false, false]], 'radio takes them away');
+  assert.deepEqual(s.take(), [['show', 'T live', { isLiveStream: true }], ['set', false, false]], 'radio takes them away');
 });
 test('a change while it plays only switches the buttons, unless they change places with the seconds', () => {
   const s = stand();
@@ -82,23 +82,23 @@ test('a change while it plays only switches the buttons, unless they change plac
   s.lock.update(b(true, true));
   assert.deepEqual(s.take(), [['set', true, true]], 'Shuffle turned on');
   s.lock.update(b(false, false));
-  assert.deepEqual(s.take(), [['before'], ['show', 'T a', SECONDS], ['set', false, false]]);
+  assert.deepEqual(s.take(), [['show', 'T a', SECONDS], ['set', false, false]]);
   s.lock.update(b(true, false));
-  assert.deepEqual(s.take(), [['before'], ['show', 'T a', TRACKS], ['set', true, false]]);
+  assert.deepEqual(s.take(), [['show', 'T a', TRACKS], ['set', true, false]]);
 });
 test('Stop, and another sound of the app, leave nothing behind; Play takes the lock screen back', () => {
   const s = stand();
   s.lock.update(b(true, true)); s.lock.lost();
-  assert.deepEqual(s.take(), [['before']], 'nothing shown yet: only the old handlers go');
+  assert.deepEqual(s.take(), [], 'nothing shown yet');
   s.lock.show(it('a'), b(true, true)); s.take();
   s.lock.back(it('a'), b(true, true));
   assert.deepEqual(s.take(), [], 'still ours');
   s.lock.lost();
-  assert.deepEqual(s.take(), [['before'], ['set', false, false]]);
+  assert.deepEqual(s.take(), [['set', false, false]]);
   s.lock.update(b(true, false));
   assert.deepEqual(s.take(), [], 'not while the affirmations sound has it');
   s.lock.back(it('a'), b(true, true));
-  assert.deepEqual(s.take(), [['before'], ['show', 'T a', TRACKS], ['set', true, true]]);
+  assert.deepEqual(s.take(), [['show', 'T a', TRACKS], ['set', true, true]]);
   s.lock.clear();
   assert.deepEqual(s.take(), [['clear'], ['set', false, false]]);
 });
@@ -111,7 +111,7 @@ test('a phone that cannot put them up shows the seconds, now and for the next tr
   assert.deepEqual(s.take(), [['show', 'T b', SECONDS]]);
   const t = stand(); t.breakIt();
   t.lock.show(it('a'), b(true, true));
-  assert.deepEqual(t.take(), [['before'], ['show', 'T a', TRACKS], ['show', 'T a', SECONDS]], 'the call itself failed');
+  assert.deepEqual(t.take(), [['show', 'T a', TRACKS], ['show', 'T a', SECONDS]], 'the call itself failed');
 });
 test('one press is one jump', () => {
   let t = 1000;
@@ -151,8 +151,7 @@ test('the native helper is one Expo module with both phones in it, and both side
     assert.match(s, /Events\("onTrackButton"\)/);
     assert.match(s, /Function\("setTrackButtons"\)/);
   }
-  assert.match(swift, /Function\("beforeLockScreen"\)/);
-  for (const w of ['SangatTrackButtons', 'onTrackButton', 'setTrackButtons', 'beforeLockScreen']) assert.ok(ts.includes(w), w);
+  for (const w of ['SangatTrackButtons', 'onTrackButton', 'setTrackButtons']) assert.ok(ts.includes(w), w);
 });
 test('Android adds no permission, no service, no session and no notification channel of its own', () => {
   const manifest = read(`${M}/android/src/main/AndroidManifest.xml`);
@@ -164,7 +163,7 @@ test('Android adds no permission, no service, no session and no notification cha
 // docs/LOCK-SCREEN.md, "When expo-audio is updated", says what to look for.
 test('expo-audio and Media3 are the versions the helper was written against', () => {
   const pkg = 'node_modules/expo-audio';
-  assert.equal(JSON.parse(read(`${pkg}/package.json`)).version, '57.0.5', 'expo-audio changed: see docs/LOCK-SCREEN.md, "When expo-audio is updated"');
+  assert.equal(JSON.parse(read(`${pkg}/package.json`)).version, '58.0.12', 'expo-audio changed: see docs/LOCK-SCREEN.md, "When expo-audio is updated"');
   const theirs = /androidxMedia3Version = "([^"]+)"/.exec(read(`${pkg}/android/build.gradle`))[1];
   const ours = [...read(`${M}/android/build.gradle`).matchAll(/androidx\.media3:[\w-]+:([\d.]+)'/g)].map((m) => m[1]);
   assert.equal(ours.length, 2);
@@ -173,18 +172,19 @@ test('expo-audio and Media3 are the versions the helper was written against', ()
 test('what the helper relies on inside expo-audio is still there', () => {
   const a = 'node_modules/expo-audio/android/src/main/java/expo/modules/audio';
   const service = read(`${a}/service/AudioControlsService.kt`), callback = read(`${a}/service/AudioMediaSessionCallback.kt`);
-  assert.match(read(`${a}/AudioPlayer.kt`), /\n  val serviceConnection = AudioPlaybackServiceConnection/);
+  const player = read(`${a}/AudioPlayer.kt`);
+  assert.match(player, /\n  override val serviceConnection = AudioPlaybackServiceConnection/);
   assert.match(read(`${a}/service/AudioPlaybackServiceConnection.kt`), /var playbackServiceBinder: AudioPlaybackServiceBinder\? = null\n    private set/);
   assert.match(service, /addSession\(session\)/);
-  assert.match(service, /get\(\) = currentPlayer\?\.hashCode\(\)/, 'the id of its notification');
-  assert.match(callback, /\.remove\(Player\.COMMAND_SEEK_TO_NEXT\)/, 'why the commands have to be allowed again');
+  assert.match(service, /get\(\) = currentPlayable\?\.hashCode\(\)/, 'the id of its notification');
+  // Its own Next and Previous are for its playlists: for a single player they are off, so the commands are ours to allow.
+  assert.match(callback, /if \(service\.supportsNextTrack\(\)\)/);
+  assert.doesNotMatch(player, /supportsNextTrack|supportsPreviousTrack/, 'expo-audio can do it for one player now: use that and delete the helper');
   const ios = read('node_modules/expo-audio/ios/MediaController.swift');
-  assert.doesNotMatch(ios, /nextTrackCommand|previousTrackCommand/, 'expo-audio leaves these two to us');
-  // The six that beforeLockScreen() clears are exactly the ones expo-audio adds to.
-  const added = new Set([...ios.matchAll(/remoteCommandCenter\.(\w+)\.addTarget/g)].map((m) => m[1]));
+  assert.match(ios, /removeRemoteCommandTargets\(\)/, 'it takes its own handlers away before it adds them again');
+  assert.doesNotMatch(read('node_modules/expo-audio/ios/AudioPlayer.swift'), /supportsNextTrack|supportsPreviousTrack/);
   const swift = read(`${M}/ios/TrackButtonsModule.swift`);
-  const cleared = new Set([...swift.slice(swift.indexOf('let used'), swift.indexOf('used.forEach')).matchAll(/center\.(\w+Command)/g)].map((m) => m[1]));
-  assert.deepEqual([...cleared].sort(), [...added].sort());
+  assert.match(swift, /command\.removeTarget\(nil\)/, 'and ours takes its next and previous out');
 });
 test('the background permissions it needs are the ones the app already has', () => {
   const app = JSON.parse(read('app.json')).expo;

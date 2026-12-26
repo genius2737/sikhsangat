@@ -14,7 +14,7 @@ import expo.modules.audio.AudioPlayer
 import expo.modules.audio.service.AudioControlsService
 
 // Puts Next and Previous into the ONE media session that expo-audio's playback service already has. It makes no second
-// session, service or notification. It uses only public parts of expo-audio 57.0.5 and Media3 1.9.0:
+// session, service or notification. It uses only public parts of expo-audio 58.0.12 and Media3 1.9.1:
 //   1. player.serviceConnection.playbackServiceBinder.service.getSessions(): expo-audio's session for this player;
 //   2. session.setPlayer(TrackButtonsPlayer): the same player with the two commands added;
 //   3. session.setAvailableCommands(): expo-audio's session refuses the two commands to everyone (its

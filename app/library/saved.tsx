@@ -69,7 +69,7 @@ export default function Saved() {
   const named = off.saved.map((s) => ({ ...s, artist: ragi(s.id, s.artist) ?? s.artist }));
   const scoped = useScoped('library-saved', named, TEXT_OF.track);
   const playable = scoped.shown.filter((s) => !removed.has(s.id));
-  if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
+  if (!enabled) return <FlatList {...list} data={[]} renderItem={undefined} ListHeaderComponent={<LibraryOff />} />;
   return (
     <FlatList
       {...list}

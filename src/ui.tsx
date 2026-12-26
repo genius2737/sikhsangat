@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewProps, ViewStyle } from 'react-native';
+import { LayoutChangeEvent, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewProps, ViewStyle, type ScrollViewInstance } from 'react-native';
 import { Icon, IconName } from './art/Icon';
 import { Href, router, useFocusEffect, usePathname } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
@@ -100,7 +100,7 @@ export function Screen({ children, padded = true, top, bg, style, wide, grid, on
   useDisplay(); // draws again when the window crosses the side-menu width, so the column follows
   const insets = useSafeAreaInsets();
   const extra = useMiniPlayerSpace();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const toTop = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
   return (
     <ScrollView

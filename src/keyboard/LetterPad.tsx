@@ -1,7 +1,7 @@
 // The letter keypad for first-letter search: big letters, Clear and Delete. Gurmukhi, or (feat_keypads) the Devanagari
 // or English letters. Letters are big enough to tap (44 px or more).
 import React, { useEffect, useRef } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View, type ViewInstance } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { edge, fonts, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { LETTER_ROWS, type Lang } from './logic';
@@ -14,7 +14,7 @@ export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear, empty }
   const t = useTheme();
   const font = lang === 'pa' ? fonts.gurmukhiBold : lang === 'hi' ? fonts.devanagari : fonts.medium;
   // On the web a click on a key must not take the focus (and the cursor) away from the letters box.
-  const pad = useRef<View>(null);
+  const pad = useRef<ViewInstance>(null);
   const ct = useChrome();
   useEffect(() => {
     if (Platform.OS !== 'web') return;

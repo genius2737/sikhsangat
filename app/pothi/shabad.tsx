@@ -2,7 +2,7 @@
 // text size, night mode, screen kept on, copy and share as text, and the kirtan bar. With ?list=<id> it can open the
 // next Shabad in that list.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Modal, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { BackHandler, Modal, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { shareWords } from '@/share';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -96,7 +96,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const [barOpen, setBarOpen] = useState(false);
   const byPaath = !pa.track && paath.mine && paath.focus >= 0;
 
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollViewInstance>(null);
   const y = useRef(0);
   const view = useRef({ h: 0, content: 0 });
   const boxes = useRef<(Box | undefined)[]>([]);

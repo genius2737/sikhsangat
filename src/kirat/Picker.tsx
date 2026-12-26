@@ -111,7 +111,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
                           <Icon name="chevron-forward" size={18} color={t.icon} />
                         </Pressable>
                       </>
-                    ) : null}
+                    ) : undefined}
                   />
                 </>
               ) : (

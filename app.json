@@ -36,7 +36,10 @@
       [
         "expo-router",
         {
-          "root": "routes"
+          "root": "routes",
+          "asyncRoutes": {
+            "web": false
+          }
         }
       ],
       [
@@ -88,6 +91,7 @@
     },
     "icon": "./assets/icon.png",
     "web": {
+      "output": "single",
       "favicon": "./assets/favicon.png"
     }
   }

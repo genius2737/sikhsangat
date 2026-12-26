@@ -15,7 +15,7 @@ type Props = { widgetUrl: string; label: string; onHeard: (h: Heard | 'timeout')
 
 const SoundCloudPlayer = forwardRef<PlayerHandle, Props>(function SoundCloudPlayer({ widgetUrl, label, onHeard }, handle) {
   const noWayOut = useNoWayOut();
-  const web = useRef<WebView | null>(null);
+  const web = useRef<WebView<object> | null>(null);
   const source = useMemo(() => ({ html: playerPage(widgetUrl), baseUrl: BASE }), [widgetUrl]);
   useImperativeHandle(handle, () => ({
     send: (c: Command) => web.current?.injectJavaScript(`window.ssCmd && window.ssCmd(${JSON.stringify(c)}); true;`),

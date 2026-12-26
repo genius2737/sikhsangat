@@ -72,7 +72,7 @@ export default function OverlayDriver() {
   // The helper draws only while the app is not on screen: inside the app the app's own layer shows the words.
   useEffect(() => {
     if (!live || !native) return;
-    const set = (s: string) => { try { native!.setAppForeground(s === 'active'); } catch {} };
+    const set = (s?: string | null) => { try { native!.setAppForeground(s === 'active'); } catch {} };
     set(AppState.currentState);
     const sub = AppState.addEventListener('change', set);
     return () => sub.remove();

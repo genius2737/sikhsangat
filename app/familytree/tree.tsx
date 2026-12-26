@@ -62,11 +62,11 @@ function TreeView() {
   zoomRef.current = zoom;
   const pinch = useRef({ dist: 0, start: 1 });
   const responder = useMemo(() => {
-    const dist = (e: { nativeEvent: { touches: { pageX: number; pageY: number }[] } }) => {
+    const dist = (e: { nativeEvent: { touches: readonly { pageX: number; pageY: number }[] } }) => {
       const [a, b] = e.nativeEvent.touches;
       return Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
     };
-    const two = (e: { nativeEvent: { touches: unknown[] } }) => e.nativeEvent.touches.length === 2;
+    const two = (e: { nativeEvent: { touches: readonly unknown[] } }) => e.nativeEvent.touches.length === 2;
     return PanResponder.create({
       onStartShouldSetPanResponderCapture: two,
       onMoveShouldSetPanResponderCapture: two,

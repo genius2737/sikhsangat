@@ -1,7 +1,7 @@
 // React Native's Text and TextInput at the App text size (Settings > Display). babel/appText.js points app/ and src/
 // here, so screens keep importing from 'react-native'.
 import React, { createContext, useContext } from 'react';
-import { StyleSheet, Text as NativeText, TextInput as NativeTextInput, type TextInputProps, type TextProps } from 'react-native';
+import { StyleSheet, Text as NativeText, TextInput as NativeTextInput, type TextInputInstance, type TextInputProps, type TextInstance, type TextProps } from 'react-native';
 import { DisplayContext, useDisplay } from './context';
 import { gurmukhiLine, scaledText } from './logic';
 import { GURMUKHI_LINE_RATIO } from '@/theme';
@@ -23,7 +23,7 @@ function useScale() {
   return useContext(Fixed) ? 1 : appText;
 }
 
-export function Text(props: TextProps & { ref?: React.Ref<NativeText> }) {
+export function Text(props: TextProps & { ref?: React.Ref<TextInstance> }) {
   const k = useScale();
   const nested = useContext(Nested);
   const flat = StyleSheet.flatten(props.style) ?? {};
@@ -35,7 +35,7 @@ export function Text(props: TextProps & { ref?: React.Ref<NativeText> }) {
   return scaled ? <Nested.Provider value>{text}</Nested.Provider> : text;
 }
 
-function ScaledTextInput(props: TextInputProps & { ref?: React.Ref<NativeTextInput> }) {
+function ScaledTextInput(props: TextInputProps & { ref?: React.Ref<TextInputInstance> }) {
   const k = useScale();
   if (k === 1 || props.allowFontScaling === false) return <NativeTextInput {...props} />;
   return <NativeTextInput {...props} style={[props.style, scaledText(StyleSheet.flatten(props.style) ?? {}, k, false)]} />;

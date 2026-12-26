@@ -58,7 +58,7 @@ internal class TrackButtonsPlayer(
     .build()
 
   // The session's listener hears the title from expo-audio's player and everything else from the real player. It cannot
-  // hear all of it from expo-audio's player: in version 57.0.5 that one passes on only the title (its listener is written
+  // hear all of it from expo-audio's player: in version 58.0.12 that one passes on only the title (its listener is written
   // with Kotlin's "by", which does not pass on the default methods of a Java interface; seen in its compiled class).
   // The same two objects are handed back when the listener goes, or the old session would stay on the player for good.
   override fun addListener(listener: Player.Listener) {
@@ -80,7 +80,7 @@ internal class TrackButtonsPlayer(
     override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = to.onMediaMetadataChanged(mediaMetadata)
   }
 
-  // Every event a media session listens to (Media3 1.9.0, MediaSessionImpl.PlayerListener) that a sound can have; the
+  // Every event a media session listens to (Media3 1.9.1, MediaSessionImpl.PlayerListener) that a sound can have; the
   // picture and subtitle ones are left out.
   private inner class Rest(private val to: Player.Listener) : Player.Listener {
     override fun onAvailableCommandsChanged(availableCommands: Player.Commands) =

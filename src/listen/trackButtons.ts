@@ -52,7 +52,7 @@ export type LockPlayer = {
   clearLockScreenControls: () => void;
 };
 // modules/sangat-track-buttons, put into one shape for both phones by trackButtonsNative.ts.
-export type NativeButtons = { before: () => void; set: (b: TrackButtons) => void };
+export type NativeButtons = { set: (b: TrackButtons) => void };
 
 const same = (a: TrackButtons, b: TrackButtons) => a.next === b.next && a.previous === b.previous;
 
@@ -64,7 +64,6 @@ export function lockScreen(player: LockPlayer, native: NativeButtons | null, des
   const put = (b: TrackButtons) => { try { helper?.set(b); } catch { helper = null; } };
   function show(item: ListenItem, b: TrackButtons) {
     const m = describe(item);
-    try { helper?.before(); } catch { helper = null; }
     player.setActiveForLockScreen(true, { title: m.title, artist: m.artist, albumTitle: m.album }, lockOptions(item.kind, b, !!helper));
     shown = { item, buttons: b };
     // Always, also with no buttons: Android has a new session after every call above, and iOS keeps the last ones.
@@ -92,9 +91,8 @@ export function lockScreen(player: LockPlayer, native: NativeButtons | null, des
       put(NO_BUTTONS);
     },
     // Another player of the app is about to take the lock screen (the affirmations sound): nothing of this one is offered
-    // there, and its call starts clean like every other (before).
+    // there.
     lost() {
-      try { helper?.before(); } catch { helper = null; }
       if (!shown) return;
       shown = null;
       put(NO_BUTTONS);

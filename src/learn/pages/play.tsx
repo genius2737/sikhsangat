@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, column, radius, typo } from '@/ui';
 import { useChrome, useSaid } from '@/chrome/useChrome';
@@ -59,7 +59,7 @@ function Play() {
   const extra = useMiniPlayerSpace();
   const [round, setRound] = useState(0);
   const [scroll, setScroll] = useState(true);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const toTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   const onTouching = useCallback((on: boolean) => setScroll(!on), []);
 

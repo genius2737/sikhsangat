@@ -37,7 +37,7 @@ export default function Library() {
   // With feat_search_scopes the server matches across scripts, so the words go as typed.
   const search = useTracks({ q: three && !scopes ? toGurmukhi(query.trim()) : query.trim() }, enabled && searching);
 
-  if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
+  if (!enabled) return <FlatList {...list} data={[]} renderItem={undefined} ListHeaderComponent={<LibraryOff />} />;
 
   const cards: { name: string; detail: string; icon: IconName; go: () => void }[] = headings.data.map((h: LibraryHeading) => ({
     name: h.name, detail: trCount(ct, h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes-outline',
@@ -82,7 +82,7 @@ export default function Library() {
       keyExtractor={(tr) => tr.id}
       renderItem={({ item: tr, index }) => <TrackRow track={tr} index={index} first={index === 0} last={index === search.tracks.length - 1} />}
       ListHeaderComponent={header}
-      ListFooterComponent={searching && search.load === 'ready' ? <PageFooter more={search.more} canLoadMore={search.canLoadMore} loadMore={search.loadMore} shown={search.tracks.length} total={search.total} /> : null}
+      ListFooterComponent={searching && search.load === 'ready' ? <PageFooter more={search.more} canLoadMore={search.canLoadMore} loadMore={search.loadMore} shown={search.tracks.length} total={search.total} /> : undefined}
       onEndReached={searching ? search.loadMore : undefined}
       onEndReachedThreshold={0.5}
     />

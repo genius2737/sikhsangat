@@ -39,7 +39,7 @@ export default function Album() {
   const albumName = every ? ct('All tracks') : String(album) ? tt('album', String(album), albumLabel(String(album))) : ct(albumLabel(''));
   const albumNote = !every && String(album) ? flag('album', String(album), albumLabel(String(album))) : '';
   const byLine = [String((by && artist ? tt('ragi', String(artist), by) : by) || '').trim(), tracks.load === 'ready' && !q ? trCount(ct, tracks.total, 'track') : ''].filter(Boolean).join(' - ');
-  if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
+  if (!enabled) return <FlatList {...list} data={[]} renderItem={undefined} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
       <Stack.Screen options={{ title: '' }} />

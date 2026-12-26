@@ -240,7 +240,7 @@ const EVERYDAY = ['(tabs)/_layout', '(tabs)/index', '(tabs)/listen', '(tabs)/mor
 const pagesOf = (dir) => walk(join(ROOT, dir)).map((f) => relative(join(ROOT, dir), f).replace(/\\/g, '/').replace(/\.tsx$/, '')).sort();
 const partsIn = (file, how) => new Map([...read(file).matchAll(new RegExp(`export const (\\w+) = part\\(\\(\\) => ${how}\\('([^']+)'\\)`, 'g'))].map((m) => [m[1], m[2]]));
 await test('every page of app/ has its address in routes/, and opens itself', () => {
-  assert.match(read('app.json'), /"expo-router",\s*\{\s*"root": "routes"\s*\}/);
+  assert.match(read('app.json'), /"expo-router",\s*\{\s*"root": "routes",\s*"asyncRoutes": \{\s*"web": false\s*\}\s*\}/);
   assert.deepEqual(pagesOf('routes'), pagesOf('app'), 'one thin file in routes/ for each page of app/');
   const web = partsIn('src/page/areas.web.ts', 'import'), phone = partsIn('src/page/areas.ts', 'require');
   assert.deepEqual([...phone], [...web], 'the phone apps and the website have the same parts');

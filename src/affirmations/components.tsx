@@ -142,7 +142,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
           data={rows}
           keyExtractor={(x) => x.key}
           keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={ready && load === 'ready' ? <Help>{tracks.length ? S.bgOnlyMusic : S.bgNoResults}</Help> : null}
+          ListEmptyComponent={ready && load === 'ready' ? <Help>{tracks.length ? S.bgOnlyMusic : S.bgNoResults}</Help> : undefined}
           renderItem={({ item }) => (
             <Pressable onPress={() => choose(item)} accessibilityRole="button" accessibilityLabel={item.title}
               style={({ pressed }) => ({ minHeight: MIN_TOUCH + 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>

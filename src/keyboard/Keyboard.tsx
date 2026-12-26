@@ -9,7 +9,7 @@
 import React, { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler, Keyboard as DeviceKeyboard, Platform, Pressable, StyleSheet, Text, TextInput, View,
-  type NativeSyntheticEvent, type StyleProp, type TextInputProps, type TextInputSelectionChangeEventData, type TextStyle, type ViewStyle,
+  type StyleProp, type TextInputInstance, type TextInputProps, type TextInputSelectionChangeEvent, type TextStyle, type ViewInstance, type ViewStyle,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -116,7 +116,7 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
   }, [onClose]);
 
   // On the web a click on a key must not take the focus (and the cursor) away from the box.
-  const panel = useRef<View>(null);
+  const panel = useRef<ViewInstance>(null);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const node = panel.current as unknown as HTMLElement | null;
@@ -230,7 +230,7 @@ const OUTER = ['flex', 'flexGrow', 'flexShrink', 'flexBasis', 'width', 'minWidth
   'marginRight', 'marginHorizontal', 'marginVertical', 'marginStart', 'marginEnd', 'position', 'top', 'left', 'right', 'bottom', 'zIndex'] as const;
 
 let lastId = 0;
-export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ inAppKeyboard = true, ...props }, fwd) {
+export const TextBox = forwardRef<TextInputInstance, TextBoxProps>(function TextBox({ inAppKeyboard = true, ...props }, fwd) {
   const host = useContext(HostCtx);
   const ct = useChrome();
   const { on } = useContent();
@@ -241,8 +241,8 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
 
   const id = useRef(0);
   if (!id.current) id.current = ++lastId;
-  const input = useRef<TextInput | null>(null);
-  const setRef = useCallback((r: TextInput | null) => {
+  const input = useRef<TextInputInstance | null>(null);
+  const setRef = useCallback((r: TextInputInstance | null) => {
     input.current = r;
     if (typeof fwd === 'function') fwd(r); else if (fwd) fwd.current = r;
   }, [fwd]);
@@ -344,7 +344,7 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
           latest.current = { props, value: txt };
           props.onChangeText?.(txt);
         }}
-        onSelectionChange={(e: NativeSyntheticEvent<TextInputSelectionChangeEventData>) => {
+        onSelectionChange={(e: TextInputSelectionChangeEvent) => {
           const s2 = e.nativeEvent.selection;
           if (s2.start !== sel.current.start || s2.end !== sel.current.end) { roman.current = ''; setForced(null); }
           sel.current = { start: s2.start, end: s2.end };

@@ -5,7 +5,7 @@
 // as a collapsed or expanded button and each row as selected or not. Text goes in a TextBox (the app's keyboard).
 // Screens pass the same choices they showed as chips; what a choice does stays in the screen's onChange.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Modal, Platform, Pressable, StyleProp, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { FlatList, Modal, Platform, Pressable, StyleProp, Text, useWindowDimensions, View, ViewStyle, type ViewInstance } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useAppLang } from '@/onboarding/store';
@@ -47,7 +47,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   const rowLines = k < 1.3 ? 1 : 2;
   const lang = useAppLang();
   const win = useWindowDimensions();
-  const box = useRef<View>(null);
+  const box = useRef<ViewInstance>(null);
   const [rect, setRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const [query, setQuery] = useState('');
   const [lit, setLit] = useState(-1);

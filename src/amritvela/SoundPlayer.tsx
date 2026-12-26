@@ -18,7 +18,7 @@ export default function SoundPlayer({ onReport, volume = 100 }: { volume?: numbe
   const source = useMemo(() => ({ html: soundcloudHtml(), baseUrl: playerBaseUrl(APP_ID) }), []);
   const base = source.baseUrl;
   // The app's Volume (0-100), through the player's own volume API in our page (window.ssSetVolume).
-  const web = useRef<WebView | null>(null);
+  const web = useRef<WebView<object> | null>(null);
   const set = (v: number) => web.current?.injectJavaScript(`window.ssSetVolume && window.ssSetVolume(${Math.round(v)}); true;`);
   useEffect(() => { set(volume); }, [volume]);
   // The player page and SoundCloud's widget stay inside; anything else is refused and dropped (owner v5, part 1.3).

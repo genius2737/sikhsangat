@@ -7,7 +7,7 @@ import type { AudioPlayer } from 'expo-audio';
 import type { NativeButtons, TrackAction } from './trackButtons';
 
 type Listener = { addListener(event: 'onTrackButton', f: (e: { action: TrackAction | 'unavailable' }) => void): { remove(): void } };
-type Ios = Listener & { beforeLockScreen(): void; setTrackButtons(next: boolean, previous: boolean): void };
+type Ios = Listener & { setTrackButtons(next: boolean, previous: boolean): void };
 type Android = Listener & { setTrackButtons(player: AudioPlayer, next: boolean, previous: boolean): void };
 
 const module = Platform.OS === 'web' ? null : requireOptionalNativeModule<Ios | Android>('SangatTrackButtons');
@@ -16,10 +16,10 @@ export function nativeButtons(player: AudioPlayer): NativeButtons | null {
   if (!module) return null;
   if (Platform.OS === 'ios') {
     const m = module as Ios;
-    return { before: () => m.beforeLockScreen(), set: (b) => m.setTrackButtons(b.next, b.previous) };
+    return { set: (b) => m.setTrackButtons(b.next, b.previous) };
   }
   const m = module as Android;
-  return { before: () => {}, set: (b) => m.setTrackButtons(player, b.next, b.previous) };
+  return { set: (b) => m.setTrackButtons(player, b.next, b.previous) };
 }
 
 export function onTrackButton(f: (action: TrackAction | 'unavailable') => void): () => void {

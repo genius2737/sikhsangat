@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, GText, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
@@ -35,7 +35,7 @@ export default function HistoricGurdwaras() {
   // ?open=<id> (from a Guru's page): that Gurdwara opens with its history, scrolled into view once.
   const { open: openId } = useLocalSearchParams<{ open?: string }>();
   const [open, setOpen] = useState<string | null>(typeof openId === 'string' && openId ? openId : null);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const scrolled = useRef(false);
   const placed = (id: string, y: number) => {
     if (scrolled.current || id !== openId) return;

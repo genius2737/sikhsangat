@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Keyboard, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, column, type, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
@@ -67,7 +67,7 @@ function Gurdwaras() {
   }, [!busy, since]);
   useEffect(() => () => job.current?.abort(), []);
   // What is being done, and then the answers, stand below the boxes: on a phone the page moves there by itself.
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const answersAt = useRef(0);
   const toAnswers = () => { setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, answersAt.current - 72), animated: true }), 60); };
   const newJob = () => { job.current?.abort(); return (job.current = new AbortController()); };

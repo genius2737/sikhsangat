@@ -1,7 +1,7 @@
 // Every sideways row in the app (chips, pickers, filters, tabs): arrows and a fade only while there is more that way,
 // the chosen chip kept in view, and arrow keys on the web. A row that fits looks as it always did.
 import React, { useCallback, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps, type StyleProp, type ViewStyle, type ScrollViewInstance } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { useAppLang } from '@/onboarding/store';
 import { useReducedMotion } from '@/simran/hooks';
@@ -27,7 +27,7 @@ export function ScrollRow({ children, compact, navy, bg, style, contentContainer
   const t = useTheme();
   const lang = useAppLang();
   const still = useReducedMotion();
-  const row = useRef<ScrollView>(null);
+  const row = useRef<ScrollViewInstance>(null);
   const at = useRef({ x: 0, view: 0, content: 0 });
   const want = useRef<{ x: number; w: number } | null>(null);
   const [more, setMore] = useState({ left: false, right: false });
