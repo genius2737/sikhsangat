@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Button, GText, P, Pill, column, type, typo, useTheme } from '@/ui';
+import { GText, P, Pill, Row, column, type, typo, useTheme } from '@/ui';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { placeParams } from '@/gurdwaras/params';
+import { Action } from '@/gurdwaras/Action';
 import { ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
@@ -61,8 +62,9 @@ export default function HistoricGurdwaras() {
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: title('Historical Gurdwaras') }} />
-      <P muted style={{ marginBottom: 12 }}>{ct('Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.')}</P>
+      <P muted style={{ marginBottom: 12 }}>{ct('Gurdwaras of India and Pakistan linked with the Gurus and Sikh history. Tap one to read about it and see the way there.')}</P>
       <ReviewGate flag={FLAG.historic} name={ct('Historical Gurdwaras')}>
+        {all.length ? <>
         {scoped.on ? <ScopedBox scope="gurdwaras" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? list.length : null} /> : (
           <SearchField value={q} onChangeText={setQ} placeholder={ct('Search by name, place or Guru')} accessibilityLabel={ct('Search historical gurdwaras')} style={{ marginBottom: 12 }} />
         )}
@@ -74,7 +76,7 @@ export default function HistoricGurdwaras() {
           </View>
         )}
         <Text accessibilityLiveRegion="polite" style={[typo('small', countLine), { color: t.sub, marginBottom: 8 }]}>{countLine}</Text>
-        <WordLangChooser style={{ marginBottom: 12 }} />
+        </> : null}
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} onPlaced={(y) => placed(g.id, y)} />)}
         {list.length || scoped.active ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? ct('Nothing matches. Try another word.') : ct('Nothing has been published here yet. Please check back soon.')} />}
         <Text style={[typo('small', mapsCredit), { color: t.sub, marginTop: 8 }]}>{mapsCredit}</Text>
@@ -86,6 +88,8 @@ export default function HistoricGurdwaras() {
 function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boolean; onToggle: () => void; onPlaced?: (y: number) => void }) {
   const t = useTheme();
   const ct = useChrome();
+  const google = useContent().on('gurdwara_google_map'); // directions are drawn by Google's map
+  const toMap = (way: boolean) => router.push({ pathname: '/gurdwara-map', params: placeParams({ lat: g.lat as number, lon: g.lon as number, name }, way) } as never);
   const name = ct(g.name), town = placeIn(ct, g.place);
   const where = [`${town} · ${ct(g.country)}`, g.guru && peopleIn(ct, g.guru)].filter(Boolean).join(' · ');
   return (
@@ -97,10 +101,13 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
       </EntryRow>
       {open ? (
         <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
+          <WordLangChooser style={{ marginBottom: 12 }} />
           <InLangs texts={{ en: g.history, pa: g.historyPa, hi: g.historyHi }}>{(text) => paragraphs(text).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}</InLangs>
           {g.lat !== null && g.lon !== null ? (
-            <Button title={ct('Map')} icon="map-outline" tone="ghost" accessibilityLabel={ct('Map of {name}, shown in the app', { name })}
-              onPress={() => router.push({ pathname: '/gurdwara-map', params: placeParams({ lat: g.lat as number, lon: g.lon as number, name }) } as never)} />
+            <Row gap={8} style={{ marginTop: 6, marginBottom: 12 }}>
+              {google ? <Action main icon="navigate-outline" label={ct('Directions')} a11y={ct('Directions to {name}, inside the app', { name })} onPress={() => toMap(true)} /> : null}
+              <Action icon="map-outline" label={ct('Map')} a11y={ct('Map of {name}, shown in the app', { name })} onPress={() => toMap(false)} />
+            </Row>
           ) : null}
           <Sources list={g.sources} />
         </View>

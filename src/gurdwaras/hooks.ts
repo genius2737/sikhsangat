@@ -70,8 +70,9 @@ export function openAreaMap(origin: Origin, town: string) {
   router.push({ pathname: '/gurdwara-map', params: town ? townParams(town, origin) : aroundParams() } as never);
 }
 
-// "Google receives..." is read once, before the first Google map (app/gurdwara-map.tsx). Kept on this phone only.
-const GOOGLE_READ_KEY = 'sangat-saathi:gurdwaras:google-map:v1';
+// "Google receives..." is read once, before the first Google map (app/gurdwara-map.tsx). Kept on this phone only. v2 (27 Dec
+// 2026): the note also says that the way starts near the person by itself, so those who read the first one read it again.
+const GOOGLE_READ_KEY = 'sangat-saathi:gurdwaras:google-map:v2';
 let googleRead: boolean | null = null;
 export function useGoogleNote(): [boolean | null, () => void] {
   const [read, setRead] = useState<boolean | null>(googleRead);
