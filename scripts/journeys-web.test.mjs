@@ -246,7 +246,7 @@ async function main() {
       assert(/Hukamnama|Ang \d+|ANG \d+/.test(fav), `Saved does not list it: ${fav.slice(0, 200)}`);
     });
 
-    await check('Simran: taps count, Undo takes one off, Add 10, the count is kept after a reload, Reset today asks and clears', async () => {
+    await check('Simran: taps count, Undo takes one off, Add 10, the count is kept after a reload, Start over asks and clears', async () => {
       await go('/simran');
       const count = page.getByRole('button', { name: /^Count, \d+ of \d+/ }).first();
       const n0 = Number(/Count, (\d+)/.exec(await count.getAttribute('aria-label'))[1]);
@@ -260,9 +260,8 @@ async function main() {
       await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of`) }).waitFor({ timeout: 5000 });
       await btn('Goal 11').click();
       await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of 11`) }).waitFor({ timeout: 3000 });
-      await btn('Reset today').click();
-      const yes = page.getByRole('button', { name: /^(Reset|Yes|Clear)/ }).filter({ hasNotText: 'today' });
-      if (await yes.count()) await yes.last().click();
+      await btn('Start over').click();
+      await btn('Yes, start over').click();
       await page.getByRole('button', { name: /^Count, 0 of/ }).waitFor({ timeout: 3000 });
       await fits('simran');
     });
@@ -458,20 +457,20 @@ async function main() {
       await fits('gurmukhi practice');
     });
 
-    await check('Baby names: search narrows the list; a name goes on the shortlist and is still there after a reload', async () => {
+    await check('Baby names: search narrows the list; a name is saved and is still there after a reload', async () => {
       await go('/names');
       const s = page.getByPlaceholder(/Search names/).or(page.getByRole('textbox', { name: /Search names/ })).first();
-      const allNames = await page.getByRole('button', { name: /^Add .* to shortlist$/ }).count();
+      const allNames = await page.getByRole('button', { name: /^Save (?!story)[A-Z]/ }).count();
       await s.click();
       await s.fill('Amandeep');
       await page.waitForTimeout(500);
-      const found = await page.getByRole('button', { name: /^Add .* to shortlist$/ }).count();
+      const found = await page.getByRole('button', { name: /^Save (?!story)[A-Z]/ }).count();
       assert(found >= 1 && found < allNames, `search shows ${found} of ${allNames} names`);
-      await btn('Add Amandeep to shortlist').click();
+      await btn('Save Amandeep').click();
       await page.reload({ waitUntil: 'networkidle' });
-      await btn(/My shortlist/).click();
+      await btn(/^Saved names/).click();
       await page.waitForTimeout(400);
-      assert(/Amandeep/.test(await body()), 'Amandeep is not on the shortlist after a reload');
+      assert(/Amandeep/.test(await body()), 'Amandeep is not in Saved names after a reload');
       await fits('names');
     });
 
@@ -521,8 +520,8 @@ async function main() {
       await go('/familytree');
       await btn('Start a new tree').click();
       await page.waitForTimeout(500);
-      await page.getByLabel('Name of the tree').fill('Journey Test Family');
-      await page.getByLabel('Name in English').first().fill('Journey Grandfather');
+      await page.getByLabel(/^Name of the tree/).fill('Journey Test Family');
+      await page.getByLabel('Name', { exact: true }).first().fill('Journey Grandfather');
       await page.getByRole('radio', { name: 'Man', exact: true }).first().click();
       await btn('Create tree').click();
       await page.waitForTimeout(800);

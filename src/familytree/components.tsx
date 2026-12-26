@@ -3,18 +3,19 @@ import { Image, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { asciiDigits } from '@/keyboard/logic';
-import { edge, fonts, GURMUKHI_LINE, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { edge, fonts, GURMUKHI_LINE, IconName, MIN_TOUCH, radius, Screen, type, typo } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { displayName, lifeYears, type Person, type Relation } from './logic';
-import { useFamily, useLook, useWords, type Look } from './hooks';
+import { takeBack, useFamily, useLook, useRemoved, useWords, type Look } from './hooks';
 import { photoUri } from './files';
 import { useChromeLang } from '@/chrome/useChrome';
 import { relationPath } from './logic';
 import type { Words } from './strings';
 import { HomeButton } from '@/page/WayOn';
+import { router } from 'expo-router';
 
 // Shown instead of a Family tree screen while the feature is switched off (e.g. an old link).
 export function FamilyGate({ children }: { children: React.ReactNode }) {
@@ -26,13 +27,47 @@ export function FamilyGate({ children }: { children: React.ReactNode }) {
 
 export function NotFound() {
   const S = useWords();
-  return <Screen><P>{S.notFound}</P></Screen>;
+  return (
+    <Screen>
+      <StateNote art={EmptySaved} body={S.notFound} action={S.myTrees} onAction={() => router.replace('/familytree')} />
+    </Screen>
+  );
 }
 
 // A part of a page: set off by a hairline, not boxed.
 export function Block({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const look = useLook();
   return <View style={[{ borderTopWidth: look.border, borderTopColor: look.line, paddingVertical: 14 }, style]}>{children}</View>;
+}
+
+// One row that opens the parts a beginner does not need yet. `startOpen` for a part that already holds something.
+export function More({ label, startOpen = false, children }: { label: string; startOpen?: boolean; children: React.ReactNode }) {
+  const look = useLook();
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <View style={{ borderTopWidth: look.border, borderBottomWidth: look.border, borderColor: look.line, marginVertical: 10 }}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open}
+        style={({ pressed }) => ({ minHeight: Math.max(56, look.fs(48)), flexDirection: 'row', alignItems: 'center', gap: 10, opacity: pressed ? 0.7 : 1 })}>
+        <T bold style={{ flex: 1 }}>{label}</T>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={look.fs(20)} color={look.t.icon} />
+      </Pressable>
+      {open ? <View style={{ paddingTop: 6, paddingBottom: 14 }}>{children}</View> : null}
+    </View>
+  );
+}
+
+// "Gurdev Singh was removed from the tree. Undo": on every family tree screen after a person or a whole tree is removed.
+export function TakeBack({ treeId }: { treeId?: string }) {
+  const look = useLook();
+  const S = useWords();
+  const r = useRemoved();
+  if (!r || (treeId && r.treeId !== treeId)) return null;
+  return (
+    <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: look.t.sand, borderRadius: radius.card, padding: 10, paddingLeft: 16, marginBottom: 12 }}>
+      <T style={{ flex: 1 }}>{r.kind === 'tree' ? S.treeDeleted(r.name) : S.removed(r.name)}</T>
+      <View style={{ width: '42%' }}><BigButton wide label={S.undo} icon="refresh" onPress={takeBack} /></View>
+    </View>
+  );
 }
 
 // Plain text, sized by the Large text setting.
@@ -173,11 +208,11 @@ export function DisplayPrefs() {
   const { state, setPrefs } = useFamily();
   const S = useWords();
   return (
-    <Block>
+    <View>
       <T bold size={17}>{S.displayTitle}</T>
       <SwitchRow label={S.largeText} detail={S.largeTextDetail} value={state.prefs.largeText} onChange={(v) => setPrefs({ largeText: v })} />
       <SwitchRow label={S.highContrast} detail={S.highContrastDetail} value={state.prefs.highContrast} onChange={(v) => setPrefs({ highContrast: v })} />
-    </Block>
+    </View>
   );
 }
 

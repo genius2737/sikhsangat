@@ -156,7 +156,7 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
       });
       await check(`${label}: Sikh terms: search finds a term and shows its meaning`, async () => {
         await go('/terms'); await see('Waiting for review');
-        await page.getByLabel('Search Sikh terms').fill('langar'); await see('3 terms'); await see('Free kitchen');
+        await page.getByLabel('Search Sikh terms').fill('langar'); await see('3 words'); await see('Free kitchen');
       });
       await check(`${label}: Personalities: list and a page opens`, async () => {
         await go('/personalities'); await see('Waiting for review'); await see('Baba Deep Singh');

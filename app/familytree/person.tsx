@@ -4,13 +4,12 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { MIN_TOUCH, Screen, SectionTitle, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { dayKey } from '@/simran/logic';
-import { Avatar, BigButton, Block, FamilyGate, Field, Notice, NotFound, T, useRelationText } from '@/familytree/components';
-import { currentTree, useFamily, useLook, useWords } from '@/familytree/hooks';
+import { Avatar, BigButton, Block, FamilyGate, Field, More, Notice, NotFound, T, TakeBack, useRelationText } from '@/familytree/components';
+import { currentTree, offerBack, useFamily, useLook, useWords } from '@/familytree/hooks';
 import { useUndo } from '@/page/Undo';
 import {
-  addNote, canAddParent, canAddSpouse, childrenOf, cleanDate, displayName, indexTree, lifeYears, relationsFrom, removeNote, relinkParent, relinkSpouse, removePerson, siblingsOf, unlinkParent, unlinkSpouse, type LinkError, type Note, type Tree,
+  addNote, canAddParent, canAddSpouse, childrenOf, cleanDate, dateText, displayName, indexTree, lifeYears, putBack, relationsFrom, removeNote, relinkParent, relinkSpouse, removePerson, siblingsOf, unlinkParent, unlinkSpouse, type LinkError, type Note, type Tree,
 } from '@/familytree/logic';
-import { deletePhoto } from '@/familytree/files';
 import { REL_BUTTONS } from '@/familytree/strings';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
@@ -30,7 +29,7 @@ function Person() {
   const p = tree?.people[id];
   const idx = useMemo(() => (tree ? indexTree(tree) : null), [tree]);
   const rels = useMemo(() => (tree && idx ? relationsFrom(tree, tree.meId, idx) : null), [tree, idx]);
-  const [noteDate, setNoteDate] = useState(dayKey());
+  const [noteDate, setNoteDate] = useState(() => dateText(dayKey()));
   const [noteText, setNoteText] = useState('');
   const [noteErr, setNoteErr] = useState('');
   const [confirm, setConfirm] = useState(false);
@@ -82,8 +81,8 @@ function Person() {
   const remove = () => {
     const r = removePerson(tree, p.id);
     if (!r.ok) { setConfirm(false); return setMsg({ text: S.linkError[r.error], bad: true }); }
-    if (p.photo) deletePhoto(p.photo);
     save(r.tree);
+    offerBack({ kind: 'person', name, treeId: tree.id, photos: p.photo ? [p.photo] : [], back: () => { const now = currentTree(tree.id); if (now) save(putBack(now, tree, p.id)); } });
     router.back();
   };
 
@@ -118,6 +117,7 @@ function Person() {
   return (
     <Screen>
       <Stack.Screen options={{ title: name }} />
+      <TakeBack treeId={tree.id} />
       <Notice text={msg.text} bad={msg.bad} />
       <View style={{ alignItems: 'center', paddingBottom: 8 }}>
         <Avatar p={p} size={look.fs(96)} />
@@ -126,6 +126,9 @@ function Person() {
         {p.nickname ? <T muted>{S.nickname}: {p.nickname}</T> : null}
         {lifeYears(p, S) ? <T muted>{lifeYears(p, S)}</T> : null}
         {p.place ? <T muted>{p.place}</T> : null}
+        {/* The number can be selected and copied; the app no longer hands it to the phone dialler (owner, 30 Nov 2026:
+            nothing opens another app). */}
+        {p.phone ? <T size={18} selectable>{p.phone}</T> : null}
         <View style={{ marginTop: 10, alignItems: 'center' }}>
           {p.id === tree.meId ? <T muted size={14}>{S.you}</T> : (
             <>
@@ -138,17 +141,7 @@ function Person() {
         </View>
       </View>
 
-      <SectionTitle title={S.contact} />
-      <Block>
-        {p.phone ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            {/* The number can be selected and copied; the app no longer hands it to the phone dialler (owner, 30 Nov 2026:
-                nothing opens another app). */}
-            <T size={18} style={{ flex: 1 }} selectable>{p.phone}</T>
-          </View>
-        ) : <T muted>{S.noPhone}</T>}
-        {p.place ? <T muted style={{ marginTop: 6 }}>{S.place}: {p.place}</T> : null}
-      </Block>
+      <BigButton wide label={S.edit} icon="create-outline" onPress={() => router.push({ pathname: '/familytree/edit', params: { tree: tree.id, id: p.id } })} />
 
       <SectionTitle title={S.add} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
@@ -166,8 +159,8 @@ function Person() {
         <People title={S.siblings} ids={sibs.map((s) => s.id)} half={new Set(sibs.filter((s) => s.half).map((s) => s.id))} />
       </Block>
 
-      <SectionTitle title={S.notes} />
-      <Block>
+      <View style={{ height: 20 }} />
+      <More label={p.notes.length ? `${S.notes} · ${p.notes.length}` : S.notes}>
         <T muted size={14} style={{ marginBottom: 10 }}>{S.notesHint}</T>
         <Field label={S.noteDate} value={noteDate} onChange={(v) => { setNoteDate(v); setNoteErr(''); }} hint={S.noteDateHint} keyboard="numbers-and-punctuation" error={noteErr} />
         <Field label={S.noteText} value={noteText} onChange={setNoteText} multiline />
@@ -180,7 +173,7 @@ function Person() {
                 <View style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: look.t.accent }} />
               </View>
               <View style={{ flex: 1 }}>
-                <T bold size={14}>{n.date || S.undated}</T>
+                <T bold size={14}>{n.date ? dateText(n.date) : S.undated}</T>
                 <T>{n.text}</T>
               </View>
               <Pressable onPress={() => deleteNote(n)} accessibilityRole="button" accessibilityLabel={`${S.deleteNote}: ${n.text}`} hitSlop={6}
@@ -190,14 +183,13 @@ function Person() {
             </View>
           ))}
         </View>
-      </Block>
-
-      <SectionTitle title={S.details} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
-        <BigButton label={S.edit} icon="create-outline" onPress={() => router.push({ pathname: '/familytree/edit', params: { tree: tree.id, id: p.id } })} />
-        <BigButton label={S.startHere} icon="git-network-outline" onPress={() => { save({ ...tree, rootId: p.id, collapsed: [] }); router.back(); }} />
-        <BigButton wide label={S.seeFromHere} icon="eye-outline" disabled={tree.meId === p.id} onPress={() => save({ ...tree, meId: p.id })} />
-      </View>
+      </More>
+      <More label={S.more}>
+        <View style={{ gap: 10 }}>
+          <BigButton wide label={S.startHere} icon="git-network-outline" onPress={() => { save({ ...tree, rootId: p.id, collapsed: [] }); router.back(); }} />
+          <BigButton wide label={S.seeFromHere} icon="eye-outline" disabled={tree.meId === p.id} onPress={() => save({ ...tree, meId: p.id })} />
+        </View>
+      </More>
       <View style={{ marginTop: 16 }}>
         {confirm ? (
           <Block>

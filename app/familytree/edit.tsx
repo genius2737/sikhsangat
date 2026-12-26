@@ -4,7 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
 import { Screen, SectionTitle } from '@/ui';
-import { Avatar, BigButton, Block, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
+import { Avatar, BigButton, Block, Choice, FamilyGate, Field, GurmukhiName, More, Notice, NotFound, T } from '@/familytree/components';
 import { useFamily, useLook, useWords } from '@/familytree/hooks';
 import {
   addRelative, changedFields, cleanDate, dateProblem, displayName, formOf, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel, type Tree,
@@ -46,6 +46,11 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
   const [q, setQ] = useState('');
   const three = useContent().on('keypads');
   const candidates = useMemo(() => (of && rel && picking ? linkCandidates(tree, of.id, rel) : []), [tree, of, rel, picking]);
+
+  // Offered only when there is someone to choose. A large tree is not gone through before it is asked for.
+  const anyone = useMemo(() => !!of && !!rel && (Object.keys(tree.people).length > 200 || linkCandidates(tree, of.id, rel).length > 0), [tree, of, rel]);
+  const told = !!rel && !!REL_GENDER[rel]; // "Add father" already says a man
+  const [detailed] = useState(() => [filled.nickname, filled.born, filled.died, filled.place, filled.phone, filled.photo, filled.gurmukhi].some(Boolean));
 
   const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setErr({}); };
   const title = editing ? S.editTitle : S.addTitle(S.relWord[rel as Rel], displayName(of) || S.unknownName);
@@ -98,14 +103,15 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
       <Notice text={err.top ?? ''} bad />
 
       <Field label={S.nameEnglish} value={f.name} onChange={set('name')} error={err.name} autoFocus={!editing} maxLength={80} />
-      <GurmukhiName value={f.gurmukhi} onChange={set('gurmukhi')} />
-      <Field label={S.nickname} value={f.nickname} onChange={set('nickname')} maxLength={60} />
-      <Choice label={S.gender} value={f.gender} onChange={set('gender') as (v: Gender) => void}
-        options={[{ value: 'm', label: S.man }, { value: 'f', label: S.woman }, { value: '', label: S.notSet }]} />
+      {told ? null : <Choice label={S.gender} value={f.gender} onChange={set('gender') as (v: Gender) => void}
+        options={[{ value: 'm', label: S.man }, { value: 'f', label: S.woman }, { value: '', label: S.notSet }]} />}
       {isChild && of && of.spouses.length ? (
         <Choice label={S.otherParent} value={other} onChange={setOther}
           options={[...of.spouses.map((s) => ({ value: s, label: displayName(tree.people[s]) || S.unknownName })), { value: '', label: S.otherParentNone }]} />
       ) : null}
+      <More label={S.moreDetails} startOpen={detailed}>
+      <GurmukhiName value={f.gurmukhi} onChange={set('gurmukhi')} />
+      <Field label={S.nickname} value={f.nickname} onChange={set('nickname')} maxLength={60} />
       <Field label={S.born} value={f.born} onChange={set('born')} hint={S.dateHint} keyboard="numbers-and-punctuation" error={err.born} maxLength={10} />
       <Field label={S.died} value={f.died} onChange={set('died')} hint={S.dateHint} keyboard="numbers-and-punctuation" error={err.died} maxLength={10} />
       <Field label={S.place} value={f.place} onChange={set('place')} maxLength={80} />
@@ -119,14 +125,15 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
           {f.photo ? <BigButton wide label={S.removePhoto} icon="close-circle-outline" onPress={() => { if (f.photo !== editing?.photo) deletePhoto(f.photo); set('photo')(''); }} /> : null}
         </View>
       </View>
-      <T muted size={13} style={{ marginBottom: 16 }}>{S.photoNote}</T>
+      <T muted size={13}>{S.photoNote}</T>
+      </More>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <BigButton label={S.save} icon="checkmark" tone="primary" onPress={submit} />
         <BigButton label={S.cancel} onPress={cancel} />
       </View>
 
-      {!editing ? (
+      {!editing && anyone ? (
         <>
           <SectionTitle title={S.orExisting} />
           {!picking ? <BigButton wide label={S.chooseExisting} icon="people-outline" onPress={() => setPicking(true)} /> : (

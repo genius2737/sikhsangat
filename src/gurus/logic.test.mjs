@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dateInYear, linkedDay, nextOccurrence, toEvents } from '../calendar/logic.ts';
 import { toHistoric } from '../review/logic.ts';
-import { TIMELINE, eventGuru, guruDays, guruKey, gurdwarasOf, isoDay, labelBox, labelLayout, namesIn, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
+import { TIMELINE, eventGuru, guruDays, guruKey, guruNumber, gurdwarasOf, isoDay, labelBox, labelLayout, namesIn, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
 const list = toGurus(read('gurus'));
@@ -47,6 +47,12 @@ test('related sakhis match by name, ignoring honorifics', () => {
   assert.equal(relatedTo(list[0], sakhis).length, sakhis.filter((s) => s.guru === 'Guru Nanak Dev Ji').length);
   assert.ok(relatedTo(list[0], [{ guru: 'guru nanak' }]).length === 1);
   assert.equal(relatedTo(list[6], [{ guru: 'Guru Har Krishan Sahib Ji' }]).length, 0);
+});
+test('each Guru keeps his own number while another is hidden or moved in the dashboard', () => {
+  const without = list.filter((g) => g.id !== 'g2');
+  assert.deepEqual(without.map((g) => guruNumber(g, without)), [1, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.deepEqual([...list].reverse().map((g) => guruNumber(g, list)), [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  assert.equal(guruNumber({ id: 'added' }, [{ id: 'g1' }, { id: 'added' }]), 2, 'a row added in the dashboard: its place');
 });
 test('neighbours', () => {
   assert.equal(neighbours(list, 'g1').prev, null); assert.equal(neighbours(list, 'g1').next.id, 'g2');

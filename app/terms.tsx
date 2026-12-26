@@ -2,10 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Cols, P, gridColumn, type, typo, useTheme } from '@/ui';
-import { EmptySaved, EmptySearch } from '@/art';
+import { EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { useContent } from '@/content';
-import { ReviewGate, Sources } from '@/review/components';
+import { NothingYet, ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
 import { useWordLangs } from '@/reading/letters';
@@ -25,14 +25,15 @@ export default function Terms() {
   const [langs] = useWordLangs();
   const [open, setOpen] = useState<string | null>(null);
   const list = useMemo(() => filterTerms(all, q), [all, q]);
-  const count = list.length === 1 ? ct('1 term') : ct('{n} terms', { n: list.length });
+  const count = list.length === 1 ? ct('1 word') : ct('{n} words', { n: list.length });
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Sikh terms and meanings') }} />
       <P muted style={{ marginBottom: 12 }}>{ct('Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.')}</P>
       <ReviewGate flag={FLAG.terms} name="Sikh terms">
-        <WordLangChooser />
+        {all.length ? <>
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search a word')} accessibilityLabel={ct('Search Sikh terms')} autoCapitalize="none" style={{ marginVertical: 12 }} />
+        <WordLangChooser style={{ marginBottom: 12 }} />
         <Text accessibilityLiveRegion="polite" style={[typo('small', count), { color: t.sub, marginBottom: 8 }]}>{count}</Text>
         <Cols gap={24}>
         {list.map((x) => (
@@ -48,7 +49,8 @@ export default function Terms() {
           </EntryRow>
         ))}
         </Cols>
-        {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={ct(all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.')} />}
+        {list.length ? null : <StateNote art={EmptySearch} body={ct('Nothing matches. Try another word.')} action={ct('Show all')} onAction={() => setQ('')} />}
+        </> : <NothingYet />}
       </ReviewGate>
     </ScrollView>
   );
