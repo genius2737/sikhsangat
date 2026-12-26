@@ -14,6 +14,7 @@ import { useContinueBani } from '@/nitnem/useContinue';
 import { useSggsState } from '@/sggsState';
 import { HomeRow, HomeRows } from '@/home/HomeRow';
 import { DASAM_TILE, dasamTileOn, liveKirtanLinks } from '@/home/liveKirtan';
+import { quickPlaces, standAbove, type QuickPlace } from '@/home/places';
 import NextUp from '@/home/NextUp';
 import NitnemNow from '@/home/NitnemNow';
 import TodayBlock from '@/home/TodayBlock';
@@ -33,6 +34,11 @@ import { useDisplay } from '@/display/context';
 import { listedSections, ROW_SECTIONS } from '@/display/home';
 import type { HomeSection } from '@/display/logic';
 import { baniIn } from '@/nitnem/baniIn';
+
+const TILE: Record<QuickPlace, { icon: QuickTile['icon']; label: string }> = {
+  '/nitnem': { icon: 'book', label: 'Nitnem' }, '/sggs': { icon: 'library', label: 'Guru Granth Sahib' }, '/gurdwaras': { icon: 'location', label: 'Gurdwaras' },
+  '/simran': { icon: 'mala', label: 'Simran' }, '/calendar': { icon: 'calendar', label: 'Calendar' }, '/sakhis': { icon: 'chatbubbles', label: 'Sakhis' },
+};
 
 type CT = (en: string, values?: Record<string, string | number>) => string;
 const greeting = (h: number, ct: CT) => ct(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
@@ -117,14 +123,8 @@ function FullHome() {
   const listed = listedSections(display.homeOrder, on, { polish, hasApi: !!API_URL }).filter((id) => !display.homeHidden.includes(id));
   const showReading = !display.homeHidden.includes('reading');
   // A place that already stands higher on the page has no second tile in Explore.
-  const quick: QuickTile[] = [
-    ...(on('nitnem') ? [{ icon: 'book' as const, label: ct('Nitnem'), href: '/nitnem' }] : []),
-    ...(on('sggs') ? [{ icon: 'library' as const, label: ct('Guru Granth Sahib'), href: '/sggs' }] : []),
-    // Simran has its own row and its own tab.
-    ...(on('gurdwaras') ? [{ icon: 'location' as const, label: ct('Gurdwaras'), href: '/gurdwaras' }] : on('simran') ? [{ icon: 'mala' as const, label: ct('Simran'), href: '/simran' }] : []),
-    ...(on('calendar') ? [{ icon: 'calendar' as const, label: ct('Calendar'), href: '/calendar' }] : on('sakhis') ? [{ icon: 'chatbubbles' as const, label: ct('Sakhis'), href: '/sakhis' }] : []),
-  ];
-  const above = new Set([...(polish && listed.includes('picture') ? quick.map((q) => q.href) : []), ...(listed.includes('news') ? ['/news'] : [])]);
+  const quick: QuickTile[] = quickPlaces(on).map((href) => ({ href, ...TILE[href], label: ct(TILE[href].label) }));
+  const above = standAbove(listed, polish, quick.map((q) => q.href));
   const lower = (href: string) => !above.has(href);
   // The Nanakshahi date in both calendars, one under the other.
   const dates = showCalendarLine ? calendarLine(today, ct, lang).replace(' · ', '\n') : '';

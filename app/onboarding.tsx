@@ -133,7 +133,8 @@ export default function Onboarding() {
             <Text style={[typo('label', t('skip')), { color: th.ink }]}>{t('skip')}</Text>
           </Pressable>
         </View>
-        <Picture style={{ alignSelf: 'center', maxWidth: 320 }} />
+        {/* The size step shows a line of Gurbani of its own, and needs the room for its buttons. */}
+        {step === 'size' ? null : <Picture style={{ alignSelf: 'center', maxWidth: 320 }} />}
         <Text accessibilityRole="header" style={[typo('title', title), { color: th.ink }]}>{title}</Text>
         {body ? <Text style={[typo('reading', body), { color: th.sub }]}>{body}</Text> : null}
         {step === 'language' ? <Language /> : step === 'size' ? <Size /> : step === 'reminders' ? <ReminderStep /> : step === 'respect' ? <Respect /> : null}
