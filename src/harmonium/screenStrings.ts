@@ -76,6 +76,7 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/instrument.tsx (Play freely and record)',
     text: {
+      'Press any key to play. Everything here is extra: use it when you want it.': { pa: 'ਵਜਾਉਣ ਲਈ ਕੋਈ ਵੀ ਕੁੰਜੀ ਦਬਾਓ। ਇੱਥੇ ਬਾਕੀ ਸਭ ਵਾਧੂ ਹੈ: ਜਦੋਂ ਚਾਹੋ ਵਰਤੋ।', hi: 'बजाने के लिए कोई भी कुंजी दबाएँ। यहाँ बाकी सब अतिरिक्त है: जब चाहें इस्तेमाल करें।' },
       'Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' },
       'Record (on this phone only)': { pa: 'ਰਿਕਾਰਡ ਕਰੋ (ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ)', hi: 'रिकॉर्ड करें (केवल इसी फ़ोन में)' },
       'Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time.': {
@@ -140,6 +141,12 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/practice.tsx (Exercises and tunes)',
     text: {
+      'Short melodies to play once your fingers know the way.': { pa: 'ਛੋਟੀਆਂ ਧੁਨਾਂ, ਜਦੋਂ ਤੁਹਾਡੀਆਂ ਉਂਗਲਾਂ ਰਾਹ ਪਛਾਣ ਲੈਣ।', hi: 'छोटी धुनें, जब आपकी उँगलियाँ रास्ता पहचान लें।' },
+      'Small patterns that climb and come down the notes, one step at a time. Start with the first one.': { pa: 'ਛੋਟੇ ਪੈਟਰਨ ਜੋ ਸੁਰਾਂ ਉੱਤੇ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਚੜ੍ਹਦੇ ਅਤੇ ਉਤਰਦੇ ਹਨ। ਪਹਿਲੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ।', hi: 'छोटे पैटर्न जो सुरों पर एक-एक करके चढ़ते और उतरते हैं। पहले से शुरू करें।' },
+      'One finger for each key, slowly, up and down.': { pa: 'ਹਰ ਕੁੰਜੀ ਲਈ ਇੱਕ ਉਂਗਲ, ਹੌਲੀ-ਹੌਲੀ, ਉੱਪਰ ਅਤੇ ਹੇਠਾਂ।', hi: 'हर कुंजी के लिए एक उँगली, धीरे-धीरे, ऊपर और नीचे।' },
+      'Reading the written notes, and keeping an even beat.': { pa: 'ਲਿਖੇ ਹੋਏ ਸੁਰ ਪੜ੍ਹਨਾ, ਅਤੇ ਤਾਲ ਇੱਕੋ ਜਿਹੀ ਰੱਖਣਾ।', hi: 'लिखे हुए सुर पढ़ना, और ताल एक-सी रखना।' },
+      'The soft and sharp notes on the black keys.': { pa: 'ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ ਉੱਤੇ ਕੋਮਲ ਅਤੇ ਤੀਵਰ ਸੁਰ।', hi: 'काली कुंजियों पर कोमल और तीव्र सुर।' },
+      'Playing under your own singing, and pressing notes together.': { pa: 'ਆਪਣੇ ਗਾਉਣ ਦੇ ਨਾਲ ਵਜਾਉਣਾ, ਅਤੇ ਇਕੱਠੇ ਸੁਰ ਦਬਾਉਣਾ।', hi: 'अपने गाने के साथ बजाना, और एक साथ सुर दबाना।' },
       'Tunes': { pa: 'ਧੁਨਾਂ', hi: 'धुनें' },
       'Alankars': { pa: 'ਅਲੰਕਾਰ', hi: 'अलंकार' },
       'Fingers and scales': { pa: 'ਉਂਗਲਾਂ ਅਤੇ ਸਕੇਲ', hi: 'उँगलियाँ और स्केल' },
@@ -164,6 +171,8 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/play.tsx (one piece)',
     text: {
+      'Next: {title}': { pa: 'ਅੱਗੇ: {title}', hi: 'आगे: {title}' },
+      'Play the next one': { pa: 'ਅਗਲਾ ਵਜਾਓ', hi: 'अगला बजाएँ' },
       'Practice': { pa: 'ਅਭਿਆਸ', hi: 'अभ्यास' },
       'Waiting': { pa: 'ਉਡੀਕ', hi: 'प्रतीक्षा' },
       'Slow': { pa: 'ਹੌਲੀ', hi: 'धीमा' },
@@ -299,6 +308,10 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/step.tsx (a step of Start here)',
     text: {
+      'Read more': { pa: 'ਹੋਰ ਪੜ੍ਹੋ', hi: 'और पढ़ें' },
+      'New words: {list}': { pa: 'ਨਵੇਂ ਸ਼ਬਦ: {list}', hi: 'नए शब्द: {list}' },
+      'Previous step': { pa: 'ਪਿਛਲਾ ਕਦਮ', hi: 'पिछला कदम' },
+      'There is no hurry. Would you like to hear it again, slowly?': { pa: 'ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। ਕੀ ਤੁਸੀਂ ਇਸ ਨੂੰ ਦੁਬਾਰਾ, ਹੌਲੀ-ਹੌਲੀ ਸੁਣਨਾ ਚਾਹੋਗੇ?', hi: 'कोई जल्दी नहीं। क्या आप इसे फिर से, धीरे-धीरे सुनना चाहेंगे?' },
       'Start here': { pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ', hi: 'यहाँ से शुरू करें' },
       'This step is not available.': { pa: 'ਇਹ ਕਦਮ ਮੌਜੂਦ ਨਹੀਂ ਹੈ।', hi: 'यह कदम उपलब्ध नहीं है।' },
       'Step {n}': { pa: 'ਕਦਮ {n}', hi: 'कदम {n}' },
@@ -324,7 +337,6 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
       'Well done!': { pa: 'ਸ਼ਾਬਾਸ਼!', hi: 'शाबाश!' },
       'Well done, you got there.': { pa: 'ਸ਼ਾਬਾਸ਼, ਤੁਸੀਂ ਪਹੁੰਚ ਗਏ।', hi: 'शाबाश, आप पहुँच गए।' },
       'Next: step {n}, {title}': { pa: 'ਅਗਲਾ: ਕਦਮ {n}, {title}', hi: 'अगला: कदम {n}, {title}' },
-      'All steps done: back to Start here': { pa: 'ਸਾਰੇ ਕਦਮ ਪੂਰੇ: ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਤੇ ਵਾਪਸ', hi: 'सभी कदम पूरे: यहाँ से शुरू करें पर वापस' },
       'Repeat this step': { pa: 'ਇਹ ਕਦਮ ਦੁਹਰਾਓ', hi: 'यह कदम दोहराएँ' },
     },
   },
@@ -478,10 +490,6 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
     text: {
       'Try again': { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' },
       'Harmonium tutor': { pa: 'ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ', hi: 'हारमोनियम ट्यूटर' },
-      '15 levels: the next key glows, with your accuracy and speed': {
-        pa: '15 ਪੱਧਰ: ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ, ਨਾਲ ਤੁਹਾਡੀ ਸ਼ੁੱਧਤਾ ਅਤੇ ਰਫ਼ਤਾਰ',
-        hi: '15 स्तर: अगली कुंजी चमकती है, साथ में आपकी सटीकता और रफ़्तार',
-      },
     },
   },
   {

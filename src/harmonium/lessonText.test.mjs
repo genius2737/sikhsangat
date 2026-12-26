@@ -19,7 +19,7 @@ const lessons = toLessons(seed('lessons')), pieces = [...toExercises(seed('exerc
 // Every line, with where it is, so a line changed in English says where its drafts are missing.
 const LINES = [
   ...[...CHAPTERS, ...CHAPTERS_MORE].flatMap((c) => [[c.code, c.title], [c.code, c.goal]]),
-  ...steps.flatMap((s) => [s.title, ...s.explain, s.doing, ...s.hints, s.recap, s.reminder, ...(s.tryIt.kind === 'checks' ? s.tryIt.checks : [])].map((l) => [`step ${s.id}`, l])),
+  ...steps.flatMap((s) => [s.title, ...s.explain, s.doing, ...s.hints, ...(s.lead ? [s.lead] : []), s.recap, s.reminder, ...(s.tryIt.kind === 'checks' ? s.tryIt.checks : [])].map((l) => [`step ${s.id}`, l])),
   ...GLOSSARY.flatMap((g) => [[`word ${g.id}`, g.term], [`word ${g.id}`, g.plain]]),
   ...lessons.flatMap((l) => [l.title, l.goal, ...l.body].map((x) => [`lesson ${l.code}`, x])),
   ...pieces.flatMap((p) => [p.title, p.about].filter(Boolean).map((x) => [p.id, x])),

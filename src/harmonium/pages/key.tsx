@@ -29,6 +29,12 @@ function NotationKey() {
     <Screen>
       <Stack.Screen options={{ title: ct('Notation key') }} />
       <Para size={15 * s} line={22 * s}>{ct('This is the simple way sargam is written in Sangat Saathi. On the keys and in the lessons, komal notes are underlined, tivra Ma has a small line above, and a dot above or below a note means the high or low octave.')}</Para>
+      <LHeading x={x}>{ct('Example')}</LHeading>
+      <View>
+        <Text style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s, marginBottom: 10 }]}>{EXAMPLE}</Text>
+        <NotationView events={parseSargam(EXAMPLE).events} at={-1} x={x} />
+        <P style={{ fontSize: 14 * s, marginTop: 10 }}>{ct('Sa, Re, Ga held for two beats, Ma for two beats, Pa, a rest, low Ni, Sa and high Sa.')}</P>
+      </View>
       <LHeading x={x}>{ct('Signs')}</LHeading>
       <View>
         {NOTATION_KEY.map((k, i) => {
@@ -56,12 +62,6 @@ function NotationKey() {
             </View>
           );
         })}
-      </View>
-      <LHeading x={x}>{ct('Example')}</LHeading>
-      <View>
-        <Text style={[type.bodyStrong, { color: t.ink, fontSize: 16 * s, marginBottom: 10 }]}>{EXAMPLE}</Text>
-        <NotationView events={parseSargam(EXAMPLE).events} at={-1} x={x} />
-        <P style={{ fontSize: 14 * s, marginTop: 10 }}>{ct('Sa, Re, Ga held for two beats, Ma for two beats, Pa, a rest, low Ni, Sa and high Sa.')}</P>
       </View>
       <HarmoniumButton />
     </Screen>

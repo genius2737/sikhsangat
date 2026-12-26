@@ -81,21 +81,6 @@ function DayPage() {
 
       <LHeading x={x}>{ct('What to do today')}</LHeading>
       <Body x={x}>{pick(day.how, lang, enabled)}</Body>
-      <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, marginTop: 14, gap: 4 }}>
-        <Body x={x} bold size={15}>{ct('A tip')}</Body>
-        <Body x={x} size={15}>{pick(day.tip, lang, enabled)}</Body>
-      </View>
-
-      {toolPath ? (
-        <View style={{ marginTop: 16 }}>
-          <Button title={ct(toolIsFallback ? 'Free play: keys, bellows, drone and metronome' : 'Open the practice screen')} icon="musical-notes" tone="ghost" onPress={() => router.push(toolPath as never)} />
-        </View>
-      ) : null}
-      {stepIsOpen && day.step ? (
-        <View style={{ marginTop: 10 }}>
-          <Button title={ct('Read more in Start here')} icon="book" tone="ghost" onPress={() => router.push(`/harmonium/step?id=${day.step}`)} />
-        </View>
-      ) : null}
 
       {resolved.length ? (
         <>
@@ -124,6 +109,22 @@ function DayPage() {
         </>
       ) : null}
 
+      {toolPath ? (
+        <View style={{ marginTop: 16 }}>
+          <Button title={ct(toolIsFallback ? 'Free play: keys, bellows, drone and metronome' : 'Open the practice screen')} icon="musical-notes" tone="ghost" onPress={() => router.push(toolPath as never)} />
+        </View>
+      ) : null}
+      {stepIsOpen && day.step ? (
+        <View style={{ marginTop: 10 }}>
+          <Button title={ct('Read more in Start here')} icon="book" tone="ghost" onPress={() => router.push(`/harmonium/step?id=${day.step}`)} />
+        </View>
+      ) : null}
+
+      <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, marginTop: 14, gap: 4 }}>
+        <Body x={x} bold size={15}>{ct('A tip')}</Body>
+        <Body x={x} size={15}>{pick(day.tip, lang, enabled)}</Body>
+      </View>
+
       <View style={{ marginTop: 28, gap: 10 }}>
         {status === 'done' ? (
           <>
@@ -133,7 +134,7 @@ function DayPage() {
         ) : (
           <>
             {!can ? <Body x={x} muted size={14}>{ct('Play every piece above through to finish this day.')}</Body> : null}
-            <Button title={needsPieces(day) && resolved.length ? ct('Finish day {n}', { n: day.n }) : ct('I practised this')} icon="checkmark" disabled={!can} onPress={finishNow} />
+            <Button title={needsPieces(day) && resolved.length ? ct('Finish day {n}', { n: day.n }) : ct('I practised this')} tone="accent" icon="checkmark" disabled={!can} onPress={finishNow} />
           </>
         )}
       </View>
