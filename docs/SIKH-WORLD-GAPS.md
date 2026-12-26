@@ -62,7 +62,8 @@ only.
 
 1. Read each section in the preview build and turn its switch to **on** when happy, or **off** to hide it.
 2. Punjabi and Hindi of the sakhis, terms and About Sikhism: please have a fluent reader check them.
-3. Historical Gurdwaras whose map point says it is the town: check the point and correct it in the dashboard.
+3. Historical Gurdwaras: the 26 map points were compared with a page of each Gurdwara on 26 Dec 2026 and 11 were moved
+   ([MAP-POINTS.md](MAP-POINTS.md)). A look at the pins on a satellite map is still worth doing.
 4. Turban tying: SikhNet's permission is marked "owner to ask". YouTube allows the embed, but please confirm with
    SikhNet.
 5. Gatka: if you know an official channel (for example a Gatka federation) that allows embedding, add its videos in

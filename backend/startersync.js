@@ -6,7 +6,8 @@
 //   - a new starter row is added WAITING FOR REVIEW, whatever the starter file says: no one but the owner sees it until it
 //     is approved in the dashboard's Review queue;
 //   - a row the list already has is never changed (the owner's edits and approvals stay), with one exception: a field that
-//     is still, letter for letter, a text we shipped and have since corrected (CORRECTED below) takes the corrected text;
+//     is still, letter for letter, a text we shipped and have since corrected (CORRECTED below) takes the corrected text,
+//     and a map point still exactly where we first put it (MOVED below) goes to the corrected place;
 //   - a row the owner deleted does not come back: what was added once is in the record. On a server with no record yet, the
 //     first sakhis (shipped already approved, so without a review value) count as deleted when they are missing. Any other
 //     missing starter row arrives as waiting for review; deleted once more, it stays away.
@@ -39,8 +40,39 @@ const FILL_ONCE = {
   gurus: ['essencePa', 'essenceHi', 'summaryPa', 'summaryHi', 'teachingsPa', 'teachingsHi'], // not a Review list: only these fields are filled, no row is ever added
 };
 
+// Map points we shipped in the wrong place (26 Dec 2026: Muktsar was 20 km off, others stood on the middle of the town).
+// { list: { row: [latitude, longitude, the "Map point:" line of its sources] } }, all as first shipped. A row takes the new
+// point only while both numbers are still the shipped ones, so a point the owner set is never moved. The source line
+// changes with the point, and only where it still reads as shipped; the rest of the sources stay.
+const townLine = (town) => `Map point: the town of ${town} (OpenStreetMap), not the gurdwara itself; owner to check`;
+const MOVED = {
+  historic_gurdwaras: {
+    'hg-patna': [25.5929, 85.2295, 'Map point: Gurdwara Bal Leela Sahib nearby in old Patna (OpenStreetMap); owner to check'],
+    'hg-fatehgarh-sahib': [30.6634, 76.3803, townLine('Fatehgarh Sahib')],
+    'hg-chamkaur-sahib': [30.8972, 76.4116, townLine('Chamkaur Sahib')],
+    'hg-goindwal-sahib': [31.3655, 75.1406, townLine('Goindwal Sahib')],
+    'hg-khadur-sahib': [31.4242, 75.0982, townLine('Khadur Sahib')],
+    'hg-ber-sahib': [31.2145, 75.1948, townLine('Sultanpur Lodhi')],
+    'hg-kiratpur-sahib': [31.1866, 76.5676, townLine('Kiratpur Sahib')],
+    'hg-baba-bakala': [31.5547, 75.2659, townLine('Baba Bakala')],
+    'hg-muktsar': [30.2867, 74.5262, townLine('Sri Muktsar Sahib')],
+    'hg-rori-sahib': [32.0420, 74.2601, townLine('Eminabad')],
+    'hg-sacha-sauda': [31.7494, 73.8001, 'Map point: the place named Sacha Sauda on OpenStreetMap; owner to check'],
+  },
+};
+const pointLine = (v) => String(v == null ? '' : v).split(/\r?\n/).find((l) => l.startsWith('Map point:')) || '';
+const num = (v) => (String(v == null ? '' : v).trim() ? Number(v) : NaN);
+// Changes the row in place; true when the point moved.
+function movePoint(row, s, was) {
+  if (num(row.lat) !== was[0] || num(row.lon) !== was[1] || (num(s.lat) === was[0] && num(s.lon) === was[1])) return false;
+  row.lat = s.lat; row.lon = s.lon;
+  const line = pointLine(s.sources);
+  if (line && row.sources) row.sources = String(row.sources).split(/\r?\n/).map((l) => (l.trim() === was[2] ? line : l)).join('\n');
+  return true;
+}
+
 // Pure. stored: the server's rows; seed: the starter rows; applied: { id: true } from earlier runs, or null for none.
-function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], addNew = true) {
+function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], addNew = true, moved = {}) {
   const rows = (Array.isArray(stored) ? stored : []).map((r) => (r && typeof r === 'object' ? { ...r } : r));
   const done = { ...(applied || {}) };
   const at = new Map(rows.map((r, i) => [r && String(r.id), i]));
@@ -54,6 +86,7 @@ function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], add
       for (const [k, h] of Object.entries(corrected[s.id] || {})) {
         if (s[k] && rows[i][k] !== s[k] && textHash(rows[i][k]) === h) { rows[i][k] = s[k]; fixed++; }
       }
+      if (moved[s.id] && rows[i] && movePoint(rows[i], s, moved[s.id])) fixed++;
     } else if (addNew && !done[s.id] && (applied || s.review)) {
       rows.push({ ...s, review: 'needs review' });
       added++;
@@ -78,7 +111,7 @@ function syncStarters(dataDir, seedDir) {
       const stored = readJson(file, null);
       // Not stored yet: the server copies the whole starter file when the list is first read, so every row is on record now.
       const r = stored === null ? { added: 0, fixed: 0, applied: { ...(before || {}), ...Object.fromEntries(seed.filter((s) => s && s.id).map((s) => [s.id, true])) } }
-        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list], FILL_ONCE[list] || [], ITEM_COLLECTIONS.includes(list)) : null;
+        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list], FILL_ONCE[list] || [], ITEM_COLLECTIONS.includes(list), MOVED[list]) : null;
       if (!r) continue;
       if (r.added || r.fixed) { writeAtomic(file, JSON.stringify(r.rows, null, 2)); writeVersion(dataDir); report[list] = { added: r.added, fixed: r.fixed }; }
       if (!before || Object.keys(r.applied).some((id) => !before[id])) writeAtomic(recFile, JSON.stringify({ applied: r.applied, updatedAt: new Date().toISOString() }));
@@ -87,4 +120,4 @@ function syncStarters(dataDir, seedDir) {
   return report;
 }
 
-module.exports = { syncStarters, mergeStarters, textHash, CORRECTED, FILL_ONCE };
+module.exports = { syncStarters, mergeStarters, textHash, CORRECTED, FILL_ONCE, MOVED };
