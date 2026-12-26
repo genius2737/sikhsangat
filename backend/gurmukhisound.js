@@ -96,8 +96,7 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
   };
   const writeRecorders = (list) => {
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(recordersFile + '.tmp', JSON.stringify({ recorders: list }, null, 1), { mode: 0o600 });
-    fs.renameSync(recordersFile + '.tmp', recordersFile);
+    writeAtomic(recordersFile, JSON.stringify({ recorders: list }, null, 1), { mode: 0o600 });
   };
   // Wrong codes, per address: { n, first, until }.
   const misses = new Map();
@@ -136,8 +135,7 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
   };
   const write = (clips) => {
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(indexFile + '.tmp', JSON.stringify({ clips }, null, 1), { mode: 0o600 });
-    fs.renameSync(indexFile + '.tmp', indexFile);
+    writeAtomic(indexFile, JSON.stringify({ clips }, null, 1), { mode: 0o600 });
     writeVersion(dataDir); // the app asks again after a change
   };
 

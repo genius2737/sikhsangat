@@ -174,6 +174,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Roman | ਰੋਮਨ | रोमन |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Punjabi | ਪੰਜਾਬੀ | पंजाबी |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | BaniDB has no Hindi meaning for some lines. For those the words are shown in Hindi letters. | ਕੁਝ ਪੰਕਤੀਆਂ ਦਾ ਹਿੰਦੀ ਅਰਥ BaniDB ਕੋਲ ਨਹੀਂ ਹੈ। ਉਨ੍ਹਾਂ ਦੇ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ। | कुछ पंक्तियों का हिंदी अर्थ BaniDB के पास नहीं है। उनके शब्द हिंदी अक्षरों में दिखाए गए हैं। |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Night | ਰਾਤ | रात |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Screen on | ਸਕਰੀਨ ਚਾਲੂ | स्क्रीन चालू |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Copy | ਕਾਪੀ ਕਰੋ | कॉपी करें |
@@ -189,6 +191,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Gurbani and transliteration from BaniDB (banidb.com) | ਗੁਰਬਾਣੀ ਅਤੇ ਉਸ ਦਾ ਰੋਮਨ ਅੱਖਰਾਂ ਵਾਲਾ ਰੂਪ BaniDB (banidb.com) ਤੋਂ | गुरबाणी और उसका रोमन अक्षरों वाला रूप BaniDB (banidb.com) से |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | English translation: 3 | ਅੰਗਰੇਜ਼ੀ ਅਰਥ: 3 | अंग्रेज़ी अर्थ: 3 |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Punjabi translation: 3 | ਪੰਜਾਬੀ ਅਰਥ: 3 | पंजाबी अर्थ: 3 |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Hindi translation: 3 | ਹਿੰਦੀ ਅਰਥ: 3 | हिंदी अर्थ: 3 |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | . | । | । |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Sri Guru Granth Sahib Ji | ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ | श्री गुरु ग्रंथ साहिब जी |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Ang 3 | ਅੰਗ 3 | अंग 3 |
@@ -244,6 +247,71 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Add to which list? | ਕਿਸ ਸੂਚੀ ਵਿੱਚ ਜੋੜਨਾ ਹੈ? | किस सूची में जोड़ना है? |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Added to 3 | "3" ਵਿੱਚ ਜੋੜਿਆ ਗਿਆ | "3" में जोड़ा गया |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Removed from 3 | "3" ਵਿੱਚੋਂ ਹਟਾਇਆ ਗਿਆ | "3" में से हटाया गया |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Punjabi and Sikh Professionals | ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ | पंजाबी और सिख पेशेवर |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Advocates, doctors, accountants and more | ਵਕੀਲ, ਡਾਕਟਰ, ਅਕਾਊਂਟੈਂਟ ਅਤੇ ਹੋਰ | वकील, डॉक्टर, अकाउंटेंट और अन्य |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Find a Punjabi or Sikh professional by profession and city. Everyone listed has been looked at by us before showing, but we do not check their work or their papers. Please ask for their registration yourself. | ਪੇਸ਼ੇ ਅਤੇ ਸ਼ਹਿਰ ਨਾਲ ਪੰਜਾਬੀ ਜਾਂ ਸਿੱਖ ਪੇਸ਼ੇਵਰ ਲੱਭੋ। ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਨਾਂ ਸਾਡੇ ਵੱਲੋਂ ਵੇਖਿਆ ਜਾਂਦਾ ਹੈ, ਪਰ ਅਸੀਂ ਉਨ੍ਹਾਂ ਦੇ ਕੰਮ ਜਾਂ ਕਾਗਜ਼ਾਂ ਦੀ ਪੜਤਾਲ ਨਹੀਂ ਕਰਦੇ। ਕਿਰਪਾ ਕਰਕੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਆਪ ਪੁੱਛੋ। | पेशे और शहर से पंजाबी या सिख पेशेवर खोजें। दिखाने से पहले हर नाम हम देखते हैं, पर उनके काम या कागज़ों की जाँच नहीं करते। कृपया रजिस्ट्रेशन खुद पूछें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Search by name, city or profession | ਨਾਂ, ਸ਼ਹਿਰ ਜਾਂ ਪੇਸ਼ੇ ਨਾਲ ਲੱਭੋ | नाम, शहर या पेशे से खोजें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | All professions | ਸਾਰੇ ਪੇਸ਼ੇ | सभी पेशे |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | All cities | ਸਾਰੇ ਸ਼ਹਿਰ | सभी शहर |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | City | ਸ਼ਹਿਰ | शहर |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Profession | ਪੇਸ਼ਾ | पेशा |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Nobody is listed here yet. | ਇੱਥੇ ਅਜੇ ਕੋਈ ਨਹੀਂ ਹੈ। | यहाँ अभी कोई नहीं है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Nobody matches. Try other words, or choose all professions and all cities. | ਕੋਈ ਨਹੀਂ ਮਿਲਿਆ। ਹੋਰ ਸ਼ਬਦ ਲਿਖੋ, ਜਾਂ ਸਾਰੇ ਪੇਸ਼ੇ ਅਤੇ ਸਾਰੇ ਸ਼ਹਿਰ ਚੁਣੋ। | कोई नहीं मिला। दूसरे शब्द लिखें, या सभी पेशे और सभी शहर चुनें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Clear the search | ਖੋਜ ਸਾਫ਼ ਕਰੋ | खोज साफ़ करें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Show more | ਹੋਰ ਦਿਖਾਓ | और दिखाएँ |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | More names could not be loaded. Check the internet and try again. | ਹੋਰ ਨਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | और नाम लोड नहीं हो सके। इंटरनेट देखें और फिर कोशिश करें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | The list could not be read. Check the internet and try again. | ਸੂਚੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | सूची पढ़ी नहीं जा सकी। इंटरनेट देखें और फिर कोशिश करें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Try again | ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर कोशिश करें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | years of experience | ਸਾਲ ਦਾ ਤਜਰਬਾ | साल का अनुभव |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Languages | ਭਾਸ਼ਾਵਾਂ | भाषाएँ |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Copy the number | ਨੰਬਰ ਕਾਪੀ ਕਰੋ | नंबर कॉपी करें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Copied | ਕਾਪੀ ਹੋ ਗਿਆ | कॉपी हो गया |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Show phone | ਫ਼ੋਨ ਵੇਖੋ | फ़ोन देखें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | The number could not be read. Check the internet and try again. | ਨੰਬਰ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | नंबर पढ़ा नहीं जा सका। इंटरनेट देखें और फिर कोशिश करें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This person is not in the list any more. | ਇਹ ਨਾਂ ਹੁਣ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੈ। | यह नाम अब सूची में नहीं है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Too many tries just now. Please try again a little later. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਵਾਰ ਕੋਸ਼ਿਸ਼ ਹੋ ਗਈ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | अभी बहुत बार कोशिश हो चुकी है। कृपया थोड़ी देर बाद फिर कोशिश करें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | It could not be copied. You can select the number and copy it yourself. | ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਤੁਸੀਂ ਨੰਬਰ ਚੁਣ ਕੇ ਆਪ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ। | कॉपी नहीं हो सका। आप नंबर चुनकर खुद कॉपी कर सकते हैं। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | List myself | ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ | अपना नाम दर्ज करें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | List myself | ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ | अपना नाम दर्ज करें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Nothing is shown until we have looked at it. Your registration number is only for us to check and is never shown to anyone. | ਸਾਡੇ ਵੇਖਣ ਤੋਂ ਪਹਿਲਾਂ ਕੁਝ ਵੀ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ। ਤੁਹਾਡਾ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਿਰਫ਼ ਸਾਡੀ ਜਾਂਚ ਲਈ ਹੈ ਅਤੇ ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ। | हमारे देखने से पहले कुछ भी नहीं दिखाया जाता। आपका रजिस्ट्रेशन नंबर केवल हमारी जाँच के लिए है और किसी को नहीं दिखाया जाता। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Full name | ਪੂਰਾ ਨਾਂ | पूरा नाम |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Years of experience | ਤਜਰਬੇ ਦੇ ਸਾਲ | अनुभव के साल |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Phone number | ਫ਼ੋਨ ਨੰਬਰ | फ़ोन नंबर |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Registration number (bar council, medical council, ICAI and so on) | ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ (ਬਾਰ ਕੌਂਸਲ, ਮੈਡੀਕਲ ਕੌਂਸਲ, ICAI ਆਦਿ) | रजिस्ट्रेशन नंबर (बार काउंसिल, मेडिकल काउंसिल, ICAI आदि) |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | I agree that my name, profession, city, experience, languages and phone number can be seen by everyone who opens this list. | ਮੈਂ ਮੰਨਦਾ/ਮੰਨਦੀ ਹਾਂ ਕਿ ਮੇਰਾ ਨਾਂ, ਪੇਸ਼ਾ, ਸ਼ਹਿਰ, ਤਜਰਬਾ, ਭਾਸ਼ਾਵਾਂ ਅਤੇ ਫ਼ੋਨ ਨੰਬਰ ਸਭ ਨੂੰ ਦਿਖਾਏ ਜਾਣ। | मैं मानता/मानती हूँ कि मेरा नाम, पेशा, शहर, अनुभव, भाषाएँ और फ़ोन नंबर सबको दिखाए जाएँ। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Send | ਭੇਜੋ | भेजें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Sending | ਭੇਜ ਰਹੇ ਹਾਂ | भेज रहे हैं |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Enter a phone number with 7 to 15 digits (a + at the start is fine). | 7 ਤੋਂ 15 ਅੰਕਾਂ ਦਾ ਫ਼ੋਨ ਨੰਬਰ ਲਿਖੋ (ਸ਼ੁਰੂ ਵਿੱਚ + ਠੀਕ ਹੈ)। | 7 से 15 अंकों का फ़ोन नंबर लिखें (शुरू में + ठीक है)। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Write the years of experience as a number from 0 to 70. | ਤਜਰਬੇ ਦੇ ਸਾਲ 0 ਤੋਂ 70 ਤੱਕ ਅੰਕ ਵਿੱਚ ਲਿਖੋ। | अनुभव के साल 0 से 70 तक अंक में लिखें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Please tick the box to agree that everyone can see these details. | ਕਿਰਪਾ ਕਰਕੇ ਖ਼ਾਨੇ ਉੱਤੇ ਨਿਸ਼ਾਨ ਲਾਓ ਕਿ ਇਹ ਜਾਣਕਾਰੀ ਸਭ ਨੂੰ ਦਿਸ ਸਕਦੀ ਹੈ। | कृपया खाने पर निशान लगाएँ कि यह जानकारी सबको दिख सकती है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | You are already in the list, or waiting to be checked. To change your entry, open My entry on the phone that sent it. | ਤੁਹਾਡਾ ਨਾਂ ਪਹਿਲਾਂ ਹੀ ਸੂਚੀ ਵਿੱਚ ਹੈ ਜਾਂ ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ। ਬਦਲਣ ਲਈ ਉਸ ਫ਼ੋਨ ਉੱਤੇ ਮੇਰਾ ਨਾਂ ਖੋਲ੍ਹੋ ਜਿਸ ਤੋਂ ਭੇਜਿਆ ਸੀ। | आपका नाम पहले से सूची में है या जाँच की प्रतीक्षा में है। बदलने के लिए उस फ़ोन पर मेरा नाम खोलें जिससे भेजा था। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Too many people are waiting to be checked. Please try again in a few days. | ਬਹੁਤ ਸਾਰੇ ਨਾਂ ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਦਿਨਾਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | बहुत से नाम जाँच की प्रतीक्षा में हैं। कृपया कुछ दिनों बाद फिर कोशिश करें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | My entry | ਮੇਰਾ ਨਾਂ | मेरा नाम |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | What you sent from this phone. You can change it or remove it here. A changed entry is checked again, and is hidden until then. | ਜੋ ਤੁਸੀਂ ਇਸ ਫ਼ੋਨ ਤੋਂ ਭੇਜਿਆ। ਤੁਸੀਂ ਇੱਥੇ ਇਸ ਨੂੰ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ। ਬਦਲੀ ਹੋਈ ਜਾਣਕਾਰੀ ਮੁੜ ਜਾਂਚੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਉਦੋਂ ਤੱਕ ਲੁਕੀ ਰਹਿੰਦੀ ਹੈ। | जो आपने इस फ़ोन से भेजा। आप यहाँ इसे बदल या हटा सकते हैं। बदली हुई जानकारी फिर से जाँची जाती है, और तब तक छिपी रहती है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | You have not listed yourself from this phone. | ਤੁਸੀਂ ਇਸ ਫ਼ੋਨ ਤੋਂ ਆਪਣਾ ਨਾਂ ਦਰਜ ਨਹੀਂ ਕੀਤਾ। | आपने इस फ़ोन से अपना नाम दर्ज नहीं किया है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Your entry could not be read. Check the internet and try again. | ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपकी जानकारी पढ़ी नहीं जा सकी। इंटरनेट देखें और फिर कोशिश करें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This phone keeps a private key for your entry. If you remove the app or clear its data, ask us with Send feedback to change or remove it. | ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਲਈ ਇੱਕ ਨਿੱਜੀ ਕੁੰਜੀ ਰੱਖਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਬਦਲਣ ਜਾਂ ਹਟਾਉਣ ਲਈ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ। | यह फ़ोन आपकी जानकारी के लिए एक निजी कुंजी रखता है। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो बदलने या हटाने के लिए सुझाव भेजें से हमें बताएँ। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This phone could not keep the key for your entry. To change or remove it later, ask us with Send feedback. | ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਦੀ ਕੁੰਜੀ ਨਹੀਂ ਰੱਖ ਸਕਿਆ। ਬਾਅਦ ਵਿੱਚ ਬਦਲਣ ਜਾਂ ਹਟਾਉਣ ਲਈ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ। | यह फ़ोन आपकी जानकारी की कुंजी नहीं रख सका। बाद में बदलने या हटाने के लिए सुझाव भेजें से हमें बताएँ। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Waiting to be checked. Nobody sees it yet. | ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ। ਅਜੇ ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਸਦਾ। | जाँच की प्रतीक्षा में। अभी किसी को नहीं दिखता। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | In the list. Everyone can see it. | ਸੂਚੀ ਵਿੱਚ ਹੈ। ਸਭ ਨੂੰ ਦਿਸਦਾ ਹੈ। | सूची में है। सबको दिखता है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Hidden by us. Nobody sees it. | ਅਸੀਂ ਲੁਕਾਇਆ ਹੈ। ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਸਦਾ। | हमने छिपाया है। किसी को नहीं दिखता। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Not approved, so it is not shown. You can change it and send it again. | ਮਨਜ਼ੂਰ ਨਹੀਂ ਹੋਇਆ, ਇਸ ਲਈ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ। ਤੁਸੀਂ ਬਦਲ ਕੇ ਮੁੜ ਭੇਜ ਸਕਦੇ ਹੋ। | मंज़ूर नहीं हुआ, इसलिए नहीं दिखाया जाता। आप बदलकर फिर भेज सकते हैं। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This entry is not there any more. | ਇਹ ਜਾਣਕਾਰੀ ਹੁਣ ਨਹੀਂ ਹੈ। | यह जानकारी अब नहीं है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Change | ਬਦਲੋ | बदलें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Remove my entry | ਮੇਰਾ ਨਾਂ ਹਟਾਓ | मेरा नाम हटाएँ |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Remove your entry for good? This cannot be undone. | ਕੀ ਤੁਹਾਡਾ ਨਾਂ ਹਮੇਸ਼ਾ ਲਈ ਹਟਾਉਣਾ ਹੈ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ। | क्या आपका नाम हमेशा के लिए हटाना है? यह वापस नहीं हो सकता। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Yes, remove it | ਹਾਂ, ਹਟਾਓ | हाँ, हटाएँ |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Cancel | ਰਹਿਣ ਦਿਓ | रहने दें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Your entry has been removed. | ਤੁਹਾਡਾ ਨਾਂ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। | आपका नाम हटा दिया गया है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | It could not be removed. Check the internet and try again. | ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | हटाया नहीं जा सका। इंटरनेट देखें और फिर कोशिश करें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Take it off this screen | ਇਸ ਸਕ੍ਰੀਨ ਤੋਂ ਹਟਾਓ | इस स्क्रीन से हटाएँ |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Change my entry | ਮੇਰੀ ਜਾਣਕਾਰੀ ਬਦਲੋ | मेरी जानकारी बदलें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Your changes are with us and will be checked. Until then your entry is hidden. | ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਸਾਡੇ ਕੋਲ ਹਨ ਅਤੇ ਜਾਂਚੀਆਂ ਜਾਣਗੀਆਂ। ਉਦੋਂ ਤੱਕ ਤੁਹਾਡਾ ਨਾਂ ਲੁਕਿਆ ਰਹੇਗਾ। | आपके बदलाव हमारे पास हैं और जाँचे जाएँगे। तब तक आपका नाम छिपा रहेगा। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Thank you. Your details are with us and will be checked before anyone sees them. | ਧੰਨਵਾਦ। ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਸਾਡੇ ਕੋਲ ਹੈ ਅਤੇ ਕਿਸੇ ਨੂੰ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚੀ ਜਾਵੇਗੀ। | धन्यवाद। आपकी जानकारी हमारे पास है और किसी को दिखाने से पहले जाँची जाएगी। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | It could not be sent. Check the details and the internet, then try again. | ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਜਾਣਕਾਰੀ ਅਤੇ ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | भेजी नहीं जा सकी। जानकारी और इंटरनेट देखकर फिर कोशिश करें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Please fill in every box and choose a profession and a language. | ਕਿਰਪਾ ਕਰਕੇ ਹਰ ਖ਼ਾਨਾ ਭਰੋ ਅਤੇ ਪੇਸ਼ਾ ਤੇ ਭਾਸ਼ਾ ਚੁਣੋ। | कृपया हर खाना भरें और पेशा तथा भाषा चुनें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This section is not switched on yet. | ਇਹ ਭਾਗ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | यह भाग अभी चालू नहीं है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This needs the internet. | ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। | इसके लिए इंटरनेट चाहिए। |
 | src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads) (NEW DRAFT) | Type in ਪੰਜਾਬੀ, English or हिन्दी | ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਜਾਂ हिन्दी ਵਿੱਚ ਲਿਖੋ | ਪੰਜਾਬੀ, अंग्रेज़ी या हिन्दी में लिखें |
 | app/harmonium/glossary.tsx (Words) (NEW DRAFT) | Words in plain English | ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ ਸ਼ਬਦਾਂ ਦੇ ਅਰਥ | सरल भाषा में शब्दों के अर्थ |
 | app/harmonium/glossary.tsx (Words) (NEW DRAFT) | Every music word used in Start here, in the order you meet it. | ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਵਰਤਿਆ ਹਰ ਸੰਗੀਤ ਦਾ ਸ਼ਬਦ, ਉਸੇ ਤਰਤੀਬ ਵਿੱਚ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਉਸ ਨੂੰ ਮਿਲਦੇ ਹੋ। | यहाँ से शुरू करें में आया हर संगीत का शब्द, उसी क्रम में जिसमें आप उससे मिलते हैं। |
@@ -4453,7 +4521,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/history.tsx | Sikh terms and meanings | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ | सिख शब्दावली और अर्थ |
 | app/history.tsx | Searchable, in three languages | ਖੋਜਣਯੋਗ, ਤਿੰਨ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ | खोजने योग्य, तीन भाषाओं में |
 
-## Privacy policy page: drafts for a native reader (88)
+## Privacy policy page: drafts for a native reader (96)
 
 Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native speaker. The English itself still waits for the owner. This page is a promise to the people who use the app, so please check that each line says exactly what the English says, no more and no less ("only", "may", "never", numbers, days, who gets what), and then the language. {holes} are the owner's details. Until these are checked the page says at the top that it is a draft and that the English counts. When a line is checked, correct it in that file and run this script again.
 
@@ -4495,6 +4563,14 @@ Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native spea
 | Finding Gurdwaras near you | ਤੁਹਾਡੇ ਨੇੜੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣਾ | आपके पास गुरुद्वारे खोजना |
 | Only when you ask for Gurdwaras near you, and allow it, the app reads your location. It rounds it to about 100 metres and sends that area to the OpenStreetMap search service at overpass-api.de. If that does not answer, the same search goes to overpass.private.coffee, a community copy that OpenStreetMap does not run. | ਐਪ ਤੁਹਾਡੀ ਥਾਂ (ਲੋਕੇਸ਼ਨ) ਸਿਰਫ਼ ਉਦੋਂ ਪੜ੍ਹਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਮੰਗਦੇ ਹੋ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ। ਇਹ ਉਸ ਨੂੰ ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕਰ ਕੇ ਉਹ ਇਲਾਕਾ OpenStreetMap ਦੀ ਖੋਜ ਸੇਵਾ overpass-api.de ਨੂੰ ਭੇਜਦੀ ਹੈ। ਜੇ ਉੱਥੋਂ ਜਵਾਬ ਨਾ ਆਵੇ, ਤਾਂ ਉਹੀ ਖੋਜ overpass.private.coffee ਨੂੰ ਜਾਂਦੀ ਹੈ, ਜੋ ਇੱਕ ਭਾਈਚਾਰਕ ਕਾਪੀ ਹੈ ਅਤੇ ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ। | ऐप आपकी लोकेशन केवल तब पढ़ता है जब आप अपने पास के गुरुद्वारे माँगते हैं और इसकी अनुमति देते हैं। यह उसे लगभग 100 मीटर तक गोल करके वह इलाक़ा OpenStreetMap की खोज सेवा overpass-api.de को भेजता है। अगर वहाँ से जवाब न आए, तो वही खोज overpass.private.coffee को जाती है, जो एक सामुदायिक कॉपी है और जिसे OpenStreetMap नहीं चलाता। |
 | If you type a town instead, its name is sent to OpenStreetMap’s place search, nominatim.openstreetmap.org. Your location is not saved and is never sent to our server. | ਜੇ ਤੁਸੀਂ ਇਸ ਦੇ ਬਦਲੇ ਕਿਸੇ ਸ਼ਹਿਰ ਦਾ ਨਾਮ ਲਿਖਦੇ ਹੋ, ਤਾਂ ਉਹ ਨਾਮ OpenStreetMap ਦੀ ਥਾਵਾਂ ਦੀ ਖੋਜ nominatim.openstreetmap.org ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਤੁਹਾਡੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ ਅਤੇ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਕਦੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ। | अगर आप इसके बदले किसी शहर का नाम लिखते हैं, तो वह नाम OpenStreetMap की जगहों की खोज nominatim.openstreetmap.org को भेजा जाता है। आपकी लोकेशन सहेजी नहीं जाती और हमारे सर्वर को कभी नहीं भेजी जाती। |
+| We ask for contact details only if you choose to post on Kirat or list yourself in Professionals, because people use them to reach you. | ਅਸੀਂ ਸੰਪਰਕ ਵੇਰਵੇ ਸਿਰਫ਼ ਉਦੋਂ ਮੰਗਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਕਿਰਤ ਵਿੱਚ ਪੋਸਟ ਪਾਉਂਦੇ ਹੋ ਜਾਂ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਕਿਉਂਕਿ ਲੋਕ ਇਨ੍ਹਾਂ ਰਾਹੀਂ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਹਨ। | हम संपर्क विवरण केवल तब माँगते हैं जब आप अपनी मर्ज़ी से किरत में पोस्ट डालते हैं या पेशेवरों में अपना नाम दर्ज करते हैं, क्योंकि लोग इन्हीं से आपसे संपर्क करते हैं। |
+| We ask for contact details only if you choose to list yourself in Professionals, because people use them to reach you. | ਅਸੀਂ ਸੰਪਰਕ ਵੇਰਵੇ ਸਿਰਫ਼ ਉਦੋਂ ਮੰਗਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਕਿਉਂਕਿ ਲੋਕ ਇਨ੍ਹਾਂ ਰਾਹੀਂ ਤੁਹਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਹਨ। | हम संपर्क विवरण केवल तब माँगते हैं जब आप अपनी मर्ज़ी से पेशेवरों में अपना नाम दर्ज करते हैं, क्योंकि लोग इन्हीं से आपसे संपर्क करते हैं। |
+| Punjabi and Sikh Professionals | ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ | पंजाबी और सिख पेशेवर |
+| If you list yourself, your name, profession, city, years of experience, languages, phone number and registration number are sent to our server. We look at each entry first. Once it is approved, anyone using the app can see it, and can ask for its phone number, as you agree on the form. The registration number is only for us to check and is never shown. | ਜੇ ਤੁਸੀਂ ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ, ਪੇਸ਼ਾ, ਸ਼ਹਿਰ, ਤਜਰਬੇ ਦੇ ਸਾਲ, ਭਾਸ਼ਾਵਾਂ, ਫ਼ੋਨ ਨੰਬਰ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜੇ ਜਾਂਦੇ ਹਨ। ਅਸੀਂ ਪਹਿਲਾਂ ਹਰ ਨਾਂ ਵੇਖਦੇ ਹਾਂ। ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ, ਐਪ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਸ ਨੂੰ ਵੇਖ ਸਕਦਾ ਹੈ, ਅਤੇ ਇਸ ਦਾ ਫ਼ੋਨ ਨੰਬਰ ਮੰਗ ਸਕਦਾ ਹੈ, ਜਿਵੇਂ ਤੁਸੀਂ ਫ਼ਾਰਮ ਉੱਤੇ ਸਹਿਮਤੀ ਦਿੰਦੇ ਹੋ। ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਿਰਫ਼ ਸਾਡੀ ਜਾਂਚ ਲਈ ਹੈ ਅਤੇ ਕਦੇ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ। | अगर आप अपना नाम दर्ज करते हैं, तो आपका नाम, पेशा, शहर, अनुभव के साल, भाषाएँ, फ़ोन नंबर और रजिस्ट्रेशन नंबर हमारे सर्वर को भेजे जाते हैं। हम पहले हर नाम देखते हैं। मंज़ूर होने के बाद, ऐप इस्तेमाल करने वाला हर कोई उसे देख सकता है, और उसका फ़ोन नंबर माँग सकता है, जैसी सहमति आप फ़ॉर्म पर देते हैं। रजिस्ट्रेशन नंबर केवल हमारी जाँच के लिए है और कभी नहीं दिखाया जाता। |
+| An entry stays until you, or we, delete it. One that is not approved is deleted 30 days later. | ਦਰਜ ਕੀਤਾ ਨਾਂ ਉਦੋਂ ਤੱਕ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਜਾਂ ਅਸੀਂ ਇਸ ਨੂੰ ਮਿਟਾ ਨਹੀਂ ਦਿੰਦੇ। ਜਿਹੜਾ ਮਨਜ਼ੂਰ ਨਹੀਂ ਹੁੰਦਾ, ਉਹ 30 ਦਿਨਾਂ ਬਾਅਦ ਮਿਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। | दर्ज नाम तब तक रहता है जब तक आप या हम उसे मिटा नहीं देते। जो मंज़ूर नहीं होता, वह 30 दिन बाद मिटा दिया जाता है। |
+| You can change or remove your entry at any time in My entry, on the device that sent it. A changed entry is checked again, and is hidden until then. | ਤੁਸੀਂ “ਮੇਰਾ ਨਾਂ” ਵਿੱਚ, ਉਸ ਡਿਵਾਈਸ ਉੱਤੇ ਜਿਸ ਤੋਂ ਭੇਜਿਆ ਸੀ, ਕਿਸੇ ਵੀ ਵੇਲੇ ਆਪਣੀ ਜਾਣਕਾਰੀ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ। ਬਦਲੀ ਹੋਈ ਜਾਣਕਾਰੀ ਮੁੜ ਜਾਂਚੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਉਦੋਂ ਤੱਕ ਲੁਕੀ ਰਹਿੰਦੀ ਹੈ। | आप “मेरा नाम” में, उस डिवाइस पर जिससे भेजा था, कभी भी अपनी जानकारी बदल या हटा सकते हैं। बदली हुई जानकारी फिर से जाँची जाती है, और तब तक छिपी रहती है। |
+| From another device, ask us with Send feedback in the app. | ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਤੋਂ, ਐਪ ਵਿੱਚ “ਸੁਝਾਅ ਭੇਜੋ” ਰਾਹੀਂ ਸਾਨੂੰ ਕਹੋ। | किसी और डिवाइस से, ऐप में “सुझाव भेजें” से हमें कहें। |
+| the entry you sent to Professionals from this device, with the key that lets you change or remove it | ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਪੇਸ਼ੇਵਰਾਂ ਵਿੱਚ ਭੇਜਿਆ ਤੁਹਾਡਾ ਨਾਂ, ਅਤੇ ਉਹ ਕੁੰਜੀ ਜਿਸ ਨਾਲ ਤੁਸੀਂ ਇਸ ਨੂੰ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ | इस डिवाइस से पेशेवरों में भेजा गया आपका नाम, और वह कुंजी जिससे आप उसे बदल या हटा सकते हैं |
 | Kirat posts | ਕਿਰਤ ਦੀਆਂ ਪੋਸਟਾਂ | किरत की पोस्ट |
 | If you post on Kirat, your words, town, photos and the contact details you type are sent to our server. We check each post first. Once it is approved, anyone using Kirat can see it, with your contact details, as you agree on the form. An Ardas request holds no contact details, and can have no name. | ਜੇ ਤੁਸੀਂ ਕਿਰਤ ਵਿੱਚ ਪੋਸਟ ਪਾਉਂਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡੀ ਲਿਖਤ, ਸ਼ਹਿਰ, ਤਸਵੀਰਾਂ ਅਤੇ ਤੁਹਾਡੇ ਲਿਖੇ ਸੰਪਰਕ ਵੇਰਵੇ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜੇ ਜਾਂਦੇ ਹਨ। ਅਸੀਂ ਪਹਿਲਾਂ ਹਰ ਪੋਸਟ ਜਾਂਚਦੇ ਹਾਂ। ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ, ਕਿਰਤ ਵਰਤਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਸ ਨੂੰ ਤੁਹਾਡੇ ਸੰਪਰਕ ਵੇਰਵਿਆਂ ਸਮੇਤ ਵੇਖ ਸਕਦਾ ਹੈ, ਜਿਵੇਂ ਤੁਸੀਂ ਫ਼ਾਰਮ ਉੱਤੇ ਸਹਿਮਤੀ ਦਿੰਦੇ ਹੋ। ਅਰਦਾਸ ਦੀ ਬੇਨਤੀ ਵਿੱਚ ਕੋਈ ਸੰਪਰਕ ਵੇਰਵਾ ਨਹੀਂ ਹੁੰਦਾ, ਅਤੇ ਇਹ ਨਾਮ ਤੋਂ ਬਿਨਾਂ ਵੀ ਹੋ ਸਕਦੀ ਹੈ। | अगर आप किरत में पोस्ट डालते हैं, तो आपकी लिखी बात, शहर, तस्वीरें और आपके लिखे संपर्क विवरण हमारे सर्वर को भेजे जाते हैं। हम पहले हर पोस्ट जाँचते हैं। मंज़ूर होने के बाद, किरत इस्तेमाल करने वाला हर कोई उसे आपके संपर्क विवरण सहित देख सकता है, जैसी सहमति आप फ़ॉर्म पर देते हैं। अरदास की विनती में कोई संपर्क विवरण नहीं होता, और वह बिना नाम के भी हो सकती है। |
 | Where a photo was taken is removed from it. Job, seva and Ardas posts end 45 days after approval, and a satsang ends after its date. An ended post, or one that was not approved, is deleted 30 days later. Other posts stay until they are deleted. You can delete your own post at any time in My posts, on the device that sent it. If you report a post, only the reason and your note are kept. | ਤਸਵੀਰ ਕਿੱਥੇ ਖਿੱਚੀ ਗਈ ਸੀ, ਇਹ ਜਾਣਕਾਰੀ ਉਸ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਨੌਕਰੀ, ਸੇਵਾ ਅਤੇ ਅਰਦਾਸ ਦੀਆਂ ਪੋਸਟਾਂ ਮਨਜ਼ੂਰੀ ਤੋਂ 45 ਦਿਨ ਬਾਅਦ ਖ਼ਤਮ ਹੋ ਜਾਂਦੀਆਂ ਹਨ, ਅਤੇ ਸਤਸੰਗ ਦੀ ਪੋਸਟ ਉਸ ਦੀ ਤਾਰੀਖ਼ ਲੰਘਣ ਤੋਂ ਬਾਅਦ। ਜਿਹੜੀ ਪੋਸਟ ਖ਼ਤਮ ਹੋ ਗਈ ਹੋਵੇ, ਜਾਂ ਮਨਜ਼ੂਰ ਨਾ ਹੋਈ ਹੋਵੇ, ਉਹ ਉਸ ਤੋਂ 30 ਦਿਨ ਬਾਅਦ ਮਿਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਬਾਕੀ ਪੋਸਟਾਂ ਮਿਟਾਏ ਜਾਣ ਤੱਕ ਰਹਿੰਦੀਆਂ ਹਨ। ਤੁਸੀਂ ਆਪਣੀ ਪੋਸਟ ਕਿਸੇ ਵੀ ਵੇਲੇ "ਮੇਰੀਆਂ ਪੋਸਟਾਂ" ਵਿੱਚ, ਉਸੇ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾ ਸਕਦੇ ਹੋ ਜਿਸ ਤੋਂ ਭੇਜੀ ਸੀ। ਜੇ ਤੁਸੀਂ ਕਿਸੇ ਪੋਸਟ ਦੀ ਰਿਪੋਰਟ ਕਰਦੇ ਹੋ, ਤਾਂ ਸਿਰਫ਼ ਕਾਰਨ ਅਤੇ ਤੁਹਾਡਾ ਨੋਟ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ। | तस्वीर कहाँ खींची गई थी, यह जानकारी उसमें से हटा दी जाती है। नौकरी, सेवा और अरदास की पोस्ट मंज़ूरी के 45 दिन बाद समाप्त हो जाती हैं, और सत्संग की पोस्ट उसकी तारीख़ बीतने के बाद। जो पोस्ट समाप्त हो गई हो, या मंज़ूर न हुई हो, वह उसके 30 दिन बाद मिटा दी जाती है। बाकी पोस्ट मिटाए जाने तक रहती हैं। आप अपनी पोस्ट किसी भी समय "मेरी पोस्ट" में, उसी डिवाइस से मिटा सकते हैं जिससे भेजी थी। अगर आप किसी पोस्ट की रिपोर्ट करते हैं, तो केवल कारण और आपका नोट रखा जाता है। |
@@ -4614,7 +4690,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/voice/notes.ts:15 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
 | src/voice/scripts.ts:482 | Punjabi missing | Take your time. If something goes wrong, the coach will help. | (none) | आराम से खेलिए। कुछ छूट जाए तो कोच मदद करेगा। |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (152)
+## B. English written straight into a screen, with no Punjabi or Hindi (155)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -4627,12 +4703,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/familytree/tree.tsx:98 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
-### Gurbani reading (20)
+### Gurbani reading (21)
 
 | Where | Kind | English |
 |---|---|---|
 | app/bani/[id].tsx:27 | text | Promise |
 | app/granths/banis.tsx:64 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
+| app/granths/sidhgosht.tsx:48 | label | ${w('ang')} ${num(a, lang)} |
 | app/hukamnama.tsx:26 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
 | app/pothi/gutka.tsx:49 | label | ${S.moveUp}: ${l.name} |
@@ -4642,10 +4719,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:239 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/pothi/index.tsx:244 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/index.tsx:245 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
-| app/sggs.tsx:45 | title | Guru Granth Sahib |
+| app/sggs.tsx:46 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:41 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:93 | text | Promise |
-| src/Reader.tsx:662 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:665 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:82 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:76 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
@@ -4707,7 +4784,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:49 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (85)
+### Other screens (87)
 
 | Where | Kind | English |
 |---|---|---|
@@ -4753,6 +4830,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:22 | detail | Searchable, in three languages |
 | app/names.tsx:30 | title | Baby names |
 | app/news.tsx:185 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
+| app/professionals/index.tsx:43 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
+| app/professionals/register.tsx:56 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w('keyLost', lang) : ''} |
 | app/sakhi/[id].tsx:61 | title | Sakhi |
 | app/sakhis.tsx:28 | title | Sakhis |
 | app/sakhis.tsx:93 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |

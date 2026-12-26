@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeAtomic } = require('./atomicjson');
 const artists = require('./artists');
 const { foldLatin } = require('./namefold');
 
@@ -80,8 +81,7 @@ function create(dataDir, { log = (m) => console.log(m), onChange = () => {} } = 
     if (damaged) throw fieldError('file', 'ragi-names.json is damaged. Nothing was changed: repair it from ragi-names.json.bak first.', 500);
     const next = { ...data, ...change };
     if (fs.existsSync(file)) fs.copyFileSync(file, file + '.bak');
-    fs.writeFileSync(file + '.tmp', JSON.stringify(next, null, 1));
-    fs.renameSync(file + '.tmp', file);
+    writeAtomic(file, JSON.stringify(next, null, 1));
     cache = null;
     log(`${new Date().toISOString()} ragi names ${what}`);
     onChange();

@@ -4018,6 +4018,15 @@ async function showKirat() {
 // and delete; the list of professions is edited at the foot. The registration number is shown here only, never in the app.
 const prView = { status: 'pending', q: '' };
 const PR_STATUSES = [['pending', 'Waiting for approval'], ['approved', 'Public'], ['hidden', 'Hidden'], ['rejected', 'Rejected'], ['all', 'All']];
+// The lines of the box as professions. A line keeps the id of the one it was (the people listed under it stay): found by any of
+// its three names, else by its place when no line was added or taken out, so a spelling can be put right while in use.
+function prProfessions(text, old) {
+  const rows = text.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [en, pa = '', hi = ''] = l.split('|').map((v) => v.trim()); return { en, pa, hi }; });
+  const free = new Set(old.map((p) => p.id)), take = (r, p) => { if (p && free.has(p.id)) { free.delete(p.id); r.id = p.id; } };
+  for (const k of ['en', 'pa', 'hi']) for (const r of rows) if (!r.id && r[k]) take(r, old.find((p) => p[k] === r[k] && free.has(p.id)));
+  if (rows.length === old.length) rows.forEach((r, i) => { if (!r.id) take(r, old[i]); });
+  return rows;
+}
 async function showProfessionals() {
   if (!redraw('_professionals')) return;
   current = '_professionals'; mark('_professionals');
@@ -4051,7 +4060,9 @@ async function showProfessionals() {
   $('#prQ').onkeydown = (e) => { if (e.key === 'Enter') { prView.q = e.target.value.trim(); showProfessionals(); } };
   $('#prQ').onsearch = (e) => { if (!e.target.value && prView.q) { prView.q = ''; showProfessionals(); } };
   $('#prSaveList').onclick = async () => {
-    const professions = $('#prList').value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [en, pa = '', hi = ''] = l.split('|').map((v) => v.trim()); const old = d.professions.find((p) => p.en === en); return { id: old && old.id, en, pa, hi }; });
+    const professions = prProfessions($('#prList').value, d.professions);
+    const renamed = professions.flatMap((p) => { const was = p.id && d.professions.find((x) => x.id === p.id); return was && was.en !== p.en ? [`<li><b>${esc(was.en)}</b> becomes <b>${esc(p.en)}</b></li>`] : []; });
+    if (renamed.length && !(await ask('Rename a profession?', `<ul>${renamed.join('')}</ul><p>Everybody listed under the old name is shown under the new one. If you meant a new profession, press Cancel and add it on a line of its own.</p>`, 'Rename'))) return;
     try { await api('PUT', '/admin/professionals/professions', { professions }); toast('Professions saved'); showProfessionals(); } catch (e) { toastErr(e); }
   };
   $$('.fb-item').forEach((el) => {
@@ -4060,7 +4071,7 @@ async function showProfessionals() {
     act('approve', async () => { if (!(await ask('Approve this entry?', `<p><b>${esc(x.name)}</b>, ${esc(name(x.profession))}, ${esc(x.city)}, becomes public in the app with their phone number.</p>`, 'Approve'))) return; await api('POST', path + '/approve'); toast('Approved. It is public now.'); await reload(); });
     act('show', async () => { await api('POST', path + '/show'); toast('Shown again'); await reload(); });
     act('hide', async () => { await api('POST', path + '/hide'); toast('Hidden from the app'); await reload(); });
-    act('reject', async () => { if (!(await ask('Reject this entry?', '<p>It will not be shown.</p>', 'Reject', true))) return; await api('POST', path + '/reject'); toast('Rejected'); await reload(); });
+    act('reject', async () => { if (!(await ask('Reject this entry?', '<p>It will not be shown, and it is deleted for good after 30 days. The person sees in the app that it was not approved.</p>', 'Reject', true))) return; await api('POST', path + '/reject'); toast('Rejected'); await reload(); });
     act('delete', async () => { if (!(await ask('Delete this entry?', `<p>The entry will be deleted.</p>${foreverBox('for example when the person asked for it')}`, 'Delete', true))) return; await api('DELETE', path + foreverQuery()); toast('Entry deleted'); await reload(); });
     act('edit', async () => prEdit(d, x, reload));
   });

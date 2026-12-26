@@ -41,6 +41,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const push = require('./newspush');
 const sikh = require('./sikhnews');
@@ -301,8 +302,8 @@ function publicHttps(v) {
     return u.href;
   } catch { return ''; }
 }
-function readJson(file, dflt) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return dflt; } }
-function writeJson(file, v) { try { fs.writeFileSync(file + '.tmp', JSON.stringify(v)); fs.renameSync(file + '.tmp', file); } catch (e) { console.error(`News: ${path.basename(file)} not saved:`, e.code || 'error'); } }
+function readJson(file, dflt) { try { return readStore(file); } catch { return dflt; } }
+function writeJson(file, v) { try { writeAtomic(file, JSON.stringify(v)); } catch (e) { console.error(`News: ${path.basename(file)} not saved:`, e.code || 'error'); } }
 
 // ---------- the routes ----------
 // deps: { dataDir, send, body, clientIp, config(), env, fetchImpl, now, autoStart, sources, changes }

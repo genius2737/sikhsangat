@@ -25,7 +25,8 @@ function create(dataDir, { now = Date.now, list }) {
   const dir = path.join(dataDir, 'admin-undo');
   const fileOf = (id) => path.join(dir, `${id}.json.gz`);
   const drop = (id) => { try { fs.unlinkSync(fileOf(id)); } catch (e) { if (e.code !== 'ENOENT') console.error('A copy kept for Undo could not be deleted:', e.code || e.message); } };
-  const ended = (x) => !!(x.held && x.held.until && now() >= x.held.until);
+  // Also ended when its end is further away than a copy can ever be kept: the computer's clock was put back since.
+  const ended = (x) => !!(x.held && x.held.until && (now() >= x.held.until || x.held.until - now() > KEEP_MS + 60_000));
   const has = (x) => !!x.held && !ended(x) && fs.existsSync(fileOf(x.id));
 
   // Deletes every copy whose time is over, whose change is not in the log any more, or that is past the limits.

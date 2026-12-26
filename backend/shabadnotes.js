@@ -36,7 +36,7 @@
 //          POST /api/admin/harmonium-shabads/<id>/restore
 const fs = require('fs');
 const path = require('path');
-const { writeVersion } = require('./atomicjson');
+const { readStore, writeAtomic, writeVersion } = require('./atomicjson');
 
 const FORMAT = 'sangat-saathi-harmonium-shabads';
 const COUNT = 5;
@@ -361,15 +361,14 @@ function create({ dataDir, send, body, config, sources, allowed = () => true, ra
   const read = () => {
     if (cache) return cache;
     try {
-      const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const raw = readStore(file);
       if (raw && raw.format === FORMAT && Array.isArray(raw.lessons)) return (cache = { made: raw.made || '', source: raw.source || '', lessons: raw.lessons.filter((l) => l && /^sh-\d+$/.test(l.id) && Array.isArray(l.lines)) });
     } catch { /* missing or broken: start again */ }
     return (cache = { made: '', source: '', lessons: [] });
   };
   const write = (st) => {
     fs.mkdirSync(dataDir, { recursive: true });
-    fs.writeFileSync(file + '.tmp', JSON.stringify({ format: FORMAT, v: 1, ...st }, null, 1));
-    fs.renameSync(file + '.tmp', file);
+    writeAtomic(file, JSON.stringify({ format: FORMAT, v: 1, ...st }, null, 1));
     cache = st;
     try { writeVersion(dataDir); } catch { /* the app asks again later anyway */ }
   };

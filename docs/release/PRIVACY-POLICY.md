@@ -102,8 +102,9 @@ which is not run by OpenStreetMap. If you type a town instead, the name is sent 
 **Punjabi and Sikh Professionals (on since 25 December 2026).** If you list yourself, your name, profession, city, years of
 experience, languages, phone number and registration number are sent to our server. We look at each entry first. Once it
 is approved, anyone using the app can see it, and can ask for its phone number, as you agree on the form. The registration
-number is only for us to check and is never shown. An entry stays until we hide or delete it. To change or remove your
-entry, ask us with Send feedback in the app.
+number is only for us to check and is never shown. An entry stays until you, or we, delete it. One that is not approved
+is deleted 30 days later. You can change or remove your entry at any time in My entry, on the device that sent it. A
+changed entry is checked again, and is hidden until then. From another device, ask us with Send feedback in the app.
 
 **Kirat (on at launch).** If you post on Kirat, your words, town, photos and the contact details you type are sent to our
 server. Each post is checked first. Once approved, anyone using Kirat can see it, with your contact details, as you agree

@@ -5,6 +5,7 @@
 //     source, first, ang, suggested, rejected, offered, owner } } }   (the fields are explained at cleanEntry below)
 const fs = require('fs');
 const path = require('path');
+const { writeAtomic } = require('./atomicjson');
 
 const FORMAT = 'sangat-saathi-pothi';
 const MAX_SHABADS = 20000;
@@ -170,8 +171,7 @@ function store(dataDir) {
       return data;
     },
     write(data) {
-      fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2));
-      fs.renameSync(file + '.tmp', file);
+      writeAtomic(file, JSON.stringify(data, null, 2));
       cache = { m: -1, data };
     },
   };

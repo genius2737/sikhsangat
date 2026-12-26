@@ -1,8 +1,9 @@
 // Punjabi and Sikh Professionals: the form to list yourself (feat_professionals). Sent as pending; the server shows nothing until an
 // admin approves it, and checks everything again. The registration number is kept for the admin and never shown to the public.
-import React, { useEffect, useState } from 'react';
+// With ?edit=<id> it changes an entry sent from this phone (app/professionals/mine.tsx), which then waits for approval again.
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Button, MIN_TOUCH, Screen, radius, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
@@ -10,21 +11,49 @@ import { EmptyOffline } from '@/art';
 import { API_URL, useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { HomeButton } from '@/page/WayOn';
-import { LANGUAGES, draftProblem, emptyDraft, nameIn, payload, w, type Draft, type Lang, type Profession } from '@/professionals/logic';
+import { LANGUAGES, draftOf, draftProblem, emptyDraft, failKey, nameIn, parseMineReply, payload, w, type Draft, type Lang, type MineEntry, type Profession } from '@/professionals/logic';
+import { keepMine, loadMine } from '@/professionals/mine';
 
 export default function RegisterProfessional() {
   const t = useTheme();
   const { on } = useContent();
   const lang = (useAppLang() as Lang) || 'en';
+  const editId = String(useLocalSearchParams<{ edit?: string }>().edit || '');
   const [professions, setProfessions] = useState<Profession[]>([]);
   const [d, setD] = useState<Draft>(emptyDraft);
-  const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'failed'>('edit');
+  const [own, setOwn] = useState<MineEntry | null>(null);
+  const [ready, setReady] = useState<'loading' | 'ready' | 'failed' | 'gone'>('loading');
+  const [state, setState] = useState<'edit' | 'sending' | 'sent'>('edit');
   const [problem, setProblem] = useState('');
-  const title = <Stack.Screen options={{ title: w('registerTitle', lang) }} />;
-  useEffect(() => { if (API_URL) fetch(`${API_URL}/api/professionals`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.professions)) setProfessions(j.professions); }).catch(() => {}); }, []);
+  const [keyLost, setKeyLost] = useState(false);
+  const title = <Stack.Screen options={{ title: w(editId ? 'changeTitle' : 'registerTitle', lang) }} />;
+  const enabled = on('professionals') && !!API_URL;
+  // The professions to choose from come from the server: without them nothing can be sent, so the form waits for them.
+  const load = useCallback(async () => {
+    setReady('loading');
+    try {
+      const r = await fetch(`${API_URL}/api/professionals`), j = r.ok ? await r.json() : null;
+      if (!j || !Array.isArray(j.professions) || !j.professions.length) { setReady('failed'); return; }
+      setProfessions(j.professions);
+      if (editId) {
+        const e = (await loadMine()).find((x) => x.id === editId);
+        if (!e) { setReady('gone'); return; }
+        const m = await fetch(`${API_URL}/api/professionals/mine`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ entries: [{ id: e.id, key: e.key }] }) });
+        if (!m.ok) { setReady('failed'); return; }
+        const [it] = parseMineReply(await m.json());
+        if (!it || !it.entry) { setReady('gone'); return; }
+        setOwn(e); setD(draftOf(it.entry));
+      }
+      setReady('ready');
+    } catch { setReady('failed'); }
+  }, [editId]);
+  useEffect(() => { if (enabled) load(); }, [enabled, load]);
   if (!on('professionals')) return <Screen>{title}<StateNote art={EmptyOffline} body={w('off', lang)}><HomeButton /></StateNote></Screen>;
   if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={w('noServer', lang)}><HomeButton /></StateNote></Screen>;
-  if (state === 'sent') return <Screen>{title}<StateNote body={w('thanks', lang)} action={w('title', lang)} onAction={() => (router.canGoBack() ? router.back() : router.replace('/professionals' as never))} /></Screen>;
+  if (ready === 'loading') return <Screen>{title}<StateNote kind="loading" body="" /></Screen>;
+  if (ready === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={w(editId ? 'mineFailed' : 'failed', lang)} action={w('retry', lang)} onAction={load} /></Screen>;
+  if (ready === 'gone') return <Screen>{title}<StateNote art={EmptyOffline} body={w('gone', lang)} action={w('title', lang)} onAction={() => router.replace('/professionals' as never)} /></Screen>;
+  if (state === 'sent') return <Screen>{title}<StateNote body={`${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w('keyLost', lang) : ''}`} action={w(keyLost ? 'title' : 'mine', lang)} onAction={() => router.replace((keyLost ? '/professionals' : '/professionals/mine') as never)} /></Screen>;
   const set = (k: keyof Draft) => (v: string) => setD((x) => ({ ...x, [k]: v }));
   const input = { minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 14, color: t.ink } as const;
   const label = (k: string) => <Text style={[typo('overline', w(k, lang)), { color: t.icon, marginTop: 14, marginBottom: 6 }]}>{w(k, lang)}</Text>;
@@ -33,9 +62,13 @@ export default function RegisterProfessional() {
     const p = draftProblem(d); setProblem(p); if (p) return;
     setState('sending');
     try {
-      const r = await fetch(`${API_URL}/api/professionals`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload(d)) });
-      setState(r.status === 201 ? 'sent' : 'failed');
-    } catch { setState('failed'); }
+      const r = await fetch(`${API_URL}/api/professionals${own ? '/' + encodeURIComponent(own.id) : ''}`, { method: own ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload(d), ...(own ? { key: own.key } : {}) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setProblem(r.status === 404 && own ? 'gone' : failKey(r.status, String(j.field || ''))); setState('edit'); return; }
+      const e = own ? { ...own, name: d.name.trim() } : { id: String(j.id || ''), key: String(j.ownerKey || ''), name: d.name.trim() };
+      const kept = await keepMine(e).catch(() => []);
+      setKeyLost(!own && !kept.some((x) => x.id === e.id)); setState('sent');
+    } catch { setProblem('sendFailed'); setState('edit'); }
   };
   const choice = (label: string, on_: boolean, onPress: () => void, key: string) => (
     <Pressable key={key} onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on_ }} aria-selected={on_} style={{ minHeight: MIN_TOUCH, paddingHorizontal: 14, justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1, borderColor: on_ ? t.icon : t.line, backgroundColor: on_ ? t.sunk : 'transparent', marginRight: 8, marginBottom: 8 }}>
@@ -59,7 +92,6 @@ export default function RegisterProfessional() {
           <Text style={[typo('small', w('consent', lang)), { color: t.ink, flex: 1 }]}>{w('consent', lang)}</Text>
         </Pressable>
         {problem ? <Text accessibilityLiveRegion="polite" style={[typo('small', w(problem, lang)), { color: t.ink, marginTop: 8 }]}>{w(problem, lang)}</Text> : null}
-        {state === 'failed' ? <Text accessibilityLiveRegion="polite" style={[typo('small', w('sendFailed', lang)), { color: t.ink, marginTop: 8 }]}>{w('sendFailed', lang)}</Text> : null}
         <View style={{ marginTop: 16 }}><Button title={state === 'sending' ? w('sending', lang) : w('send', lang)} onPress={submit} disabled={state === 'sending'} /></View>
       </ScrollView>
     </Screen>

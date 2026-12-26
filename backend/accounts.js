@@ -34,7 +34,7 @@ const crypto = require('crypto');
 const progress = require('./progress');
 const sociallogin = require('./sociallogin');
 const httpError = require('./httperror');
-const { writeAtomic } = require('./atomicjson');
+const { readStore, removeStore, writeAtomic } = require('./atomicjson');
 
 const FORMAT = 'sangat-saathi-accounts';
 const SESSION_MS = Number(process.env.ACCOUNT_SESSION_MS) > 0 ? Number(process.env.ACCOUNT_SESSION_MS) : 30 * 24 * 3600 * 1000; // 30 days
@@ -131,7 +131,7 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
   const accountsFile = path.join(dataDir, 'accounts.json');
   const sessionsFile = path.join(dataDir, 'account-sessions.json');
   const progressDir = path.join(dataDir, 'progress');
-  const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+  const readJson = (f, d) => { try { return readStore(f); } catch { return d; } };
   const writeJson = (f, v) => writeAtomic(f, JSON.stringify(v), { mode: 0o600 });
   const db = readJson(accountsFile, null) || { format: FORMAT, users: {} };
   if (!db.users || typeof db.users !== 'object') db.users = {};
@@ -344,7 +344,7 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
           await checkSecret(req, user.key, b.password, 'password', M.wrongPw, 403);
         } else if ((await checkSocial(req, b)) !== user[b.provider]) throw fieldError('social', M.socialBad, 403);
         if (user.apple && b.appleCode) await provider.revokeApple(b.appleCode);
-        fs.rmSync(progressFile(user.id), { force: true });
+        removeStore(progressFile(user.id));
         if (hooks.onDelete) hooks.onDelete(user.id);
         delete db.users[user.id]; usual.delete(user.key); saveUsers(); endSessions(user.id);
         return reply(200, { ok: true });

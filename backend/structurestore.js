@@ -3,6 +3,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { writeAtomic } = require('./atomicjson');
 const structure = require('./structure');
 
 const MAX_HISTORY = 50;
@@ -12,7 +13,7 @@ function create(dataDir, { base, onChange = () => {}, apply = structure.apply })
   const file = path.join(dataDir, 'structure.json');
   const histFile = path.join(dataDir, 'structure-history.json');
   const read = (f, or) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw new Error(`${path.basename(f)} cannot be read; it was left as it is`); return or; } };
-  const write = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v)); fs.renameSync(f + '.tmp', f); };
+  const write = (f, v) => { writeAtomic(f, JSON.stringify(v)); };
   const data = () => structure.clean(read(file, {}));
   const history = () => { const h = read(histFile, []); return Array.isArray(h) ? h : []; };
   const save = (next, what, hist) => {

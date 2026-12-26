@@ -54,6 +54,7 @@ const COMMANDS = [
   "node kirat-media.test.js",
   "node security.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/kirat/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/professionals/logic.test.mjs",
   "node onboarding.test.js",
   "node gurmukhisound.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurmukhi/recorder.test.mjs",

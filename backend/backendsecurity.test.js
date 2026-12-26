@@ -33,11 +33,40 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   ok(busyErr && busyErr.code === 'EBUSY' && JSON.parse(fs.readFileSync(f, 'utf8')).a === 4 && fs.readdirSync(d).join() === 'x.json', 'writeAtomic: a rename that stays refused gives up, keeps the old file whole and removes its temporary file');
   A.writeVersion(d);
   ok(typeof JSON.parse(fs.readFileSync(path.join(d, 'version.json'), 'utf8')).version === 'number', 'writeVersion: version.json holds a number');
-  // No direct writes of the shared data files remain in the server and the modules that write beside it.
+  // A store that cannot be read counts as empty; the next save must never write over what is in it.
+  const err = console.error; const said = []; console.error = (...a) => said.push(a.join(' '));
+  try {
+    const p = path.join(d, 'people.json'), half = '{"people":[{"name":"Harpreet Kaur","phone":"+9198';
+    fs.writeFileSync(p, half);
+    let v = null; try { v = A.readStore(p); } catch { v = 'none'; }
+    A.writeAtomic(p, JSON.stringify({ people: ['new'] })); A.writeAtomic(p, JSON.stringify({ people: ['new', 'two'] }));
+    const copies = A.damagedIn(d);
+    ok(v === 'none' && copies.length === 1 && fs.readFileSync(path.join(d, copies[0]), 'utf8') === half && JSON.parse(fs.readFileSync(p, 'utf8')).people.length === 2, 'writeAtomic: what was in a damaged file is kept beside it, once, and the new file is saved');
+    ok(said.length === 1 && /people\.json was damaged/.test(said[0]) && !/Harpreet|9198/.test(said[0]), 'the log says so, without a word of what was in it');
+    fs.writeFileSync(p, half + 'again'); fs.utimesSync(p, new Date(), new Date(Date.now() + 5000));
+    const at = new Date().toISOString().replace(/\D/g, '').slice(0, 14); while (new Date().toISOString().replace(/\D/g, '').slice(0, 14) === at) { /* the next second: a name of its own */ }
+    A.writeAtomic(p, '{}');
+    ok(A.damagedIn(d).length === 2, 'a file damaged while the server runs is kept too');
+    A.removeStore(p);
+    ok(!fs.existsSync(p) && A.damagedIn(d).length === 0, 'removeStore: a person\'s own file goes with its damaged copies');
+    // Locked for good while it was read (Windows): the file may be whole, so nothing is saved over it.
+    const whole = path.join(d, 'whole.json'); fs.writeFileSync(whole, '{"a":"kept"}');
+    const read = fs.readFileSync; fs.readFileSync = (f, ...a) => { if (f === whole) throw Object.assign(new Error('locked'), { code: 'EBUSY' }); return read(f, ...a); };
+    let refused = null; try { A.readStore(whole); } catch { /* counts as empty */ } finally { fs.readFileSync = read; }
+    try { A.writeAtomic(whole, '{"a":"empty"}'); } catch (e) { refused = e; }
+    ok(refused && refused.status === 500 && JSON.parse(fs.readFileSync(whole, 'utf8')).a === 'kept', 'a file that could not be opened is never written over');
+    A.readStore(whole); A.writeAtomic(whole, '{"a":"new"}');
+    ok(JSON.parse(fs.readFileSync(whole, 'utf8')).a === 'new', 'once it can be read, saving works again');
+    // A crash in the middle of a save: its temporary file (whole of the store) does not stay for ever.
+    const s = path.join(d, 'stray.json'); for (const n of ['.4242.7.tmp', '.tmp']) { fs.writeFileSync(s + n, '{"phone":"+91 98765"}'); fs.utimesSync(s + n, new Date(0), new Date(0)); }
+    A.writeAtomic(s, '{}');
+    ok(fs.readdirSync(d).filter((n) => n.startsWith('stray')).join() === 'stray.json', 'temporary files of a crashed save are deleted with the next save');
+  } finally { console.error = err; }
+  // Every module saves its JSON files through writeAtomic. The lines that may write directly: pictures and the Amritvela CSV.
   const bad = [];
-  for (const name of ['server.js', 'gurmukhisound.js', 'linksmove.js', 'shabadnotes.js', 'remindpush.js']) {
+  for (const name of fs.readdirSync(__dirname).filter((n) => n.endsWith('.js') && !/\.test\.js$|^test\.js$|^atomicjson\.js$|^run-tests\.js$/.test(n))) {
     fs.readFileSync(path.join(__dirname, name), 'utf8').split('\n').forEach((line, i) => {
-      if (/writeFileSync\(/.test(line) && !/\.tmp|writeFileSync\(tmp/.test(line)) bad.push(`${name}:${i + 1}`);
+      if (/writeFileSync\(/.test(line) && !/photoFile\(|toCsv\(/.test(line)) bad.push(`${name}:${i + 1}`);
     });
   }
   ok(bad.length === 0, 'no plain writeFileSync of a data file is left in the server code' + (bad.length ? ' (' + bad.join(', ') + ')' : ''));

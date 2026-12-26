@@ -19,6 +19,7 @@
     "test:points": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/points/queue.test.mjs",
     "test:admin-press": "node scripts/admin-press-web.mjs",
     "test:points-web": "node scripts/points-web.test.mjs",
+    "test:professionals-web": "node scripts/professionals-web.test.mjs",
     "test:simran": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-simran.mjs",
     "test:voice-paath": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/voicepaath/match.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/voicepaath/wiring.test.mjs",
     "test:reader-find":"node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/reader/find.test.mjs",

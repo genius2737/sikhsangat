@@ -14,6 +14,7 @@
 // Nothing else is stored: no address, device identifier, location or account. Request bodies are never logged.
 const fs = require('fs');
 const path = require('path');
+const { readStore, writeAtomic } = require('./atomicjson');
 const crypto = require('crypto');
 const { NO_LOG, rowSteps } = require('./changelog');
 
@@ -105,10 +106,10 @@ function limiter(max, windowMs) {
 // changes: the dashboard's change log (backend/changelog.js), for Undo and History.
 function routes({ dataDir, send, body, clientIp, config, changes = NO_LOG }) {
   const f = path.join(dataDir, 'feedback.json');
-  const read = () => { try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const read = () => { try { const v = readStore(f); return Array.isArray(v) ? v : []; } catch { return []; } };
   let items = read();
   let rev = 0; // goes up on every change, so the admin search knows when to read the messages again
-  const save = () => { rev++; fs.writeFileSync(f + '.tmp', JSON.stringify(items, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
+  const save = () => { rev++; writeAtomic(f, JSON.stringify(items, null, 1), { mode: 0o600 }); };
   const hourly = limiter(IP_PER_HOUR, HOUR), daily = limiter(IP_PER_DAY, 24 * HOUR);
   const isOn = () => config().feat_feedback === 'on';
   // Full: drop the oldest Done item, else the oldest item. It is gone for good, with any copy kept for Undo.
