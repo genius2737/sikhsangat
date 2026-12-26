@@ -1,0 +1,180 @@
+import React, { useRef, useState } from 'react';
+import { ActivityIndicator, Keyboard, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Button, Card, P, Pill, Row, column, typo, useTheme } from '@/ui';
+import { EmptySearch } from '@/art';
+import { StateNote, SearchField } from '@/page/parts';
+import { FeatureGate } from '@/page/WayOn';
+import { useContent } from '@/content';
+import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
+import { FLAG } from '@/review/logic';
+import { openLink } from '@/links/open';
+import { isDeadHere } from '@/links/useWebDead';
+import OfficialEmbed from '@/listen/OfficialEmbed';
+import GoogleMap from '@/gurdwaras/GoogleMap';
+import { OsmCredit } from '@/gurdwaras/PlaceCard';
+import { directionsUrl, noLocationNote, type Origin } from '@/gurdwaras/logic';
+import { locate, useGoogleNote } from '@/gurdwaras/hooks';
+import { googleFor, googleWay, mapKinds, osmFor, targetOf, type By, type MapKind, type Target } from '@/gurdwaras/maps';
+
+// The map of a Gurdwara, or of the Gurdwaras of an area (owner, 25 Dec 2026): Google's own map and OpenStreetMap's, one tap
+// apart, and directions, all inside the app. Google's map is Google's own keyless frame (backend/mediaresolve.js): nothing
+// is read from it, and it is asked for only after the person has read once what Google receives.
+export default function GurdwaraMapGated() {
+  const { on } = useContent();
+  return on(FLAG.historic) ? <GurdwaraMap /> : <FeatureGate flag="gurdwaras" title="Gurdwara map"><GurdwaraMap /></FeatureGate>;
+}
+
+const NAME: Record<MapKind, string> = { google: 'Google map', openstreetmap: 'OpenStreetMap' };
+const WAYS: [By, string][] = [['d', 'By car'], ['w', 'On foot'], ['r', 'Bus and train']];
+
+function GurdwaraMap() {
+  const t = useTheme();
+  const ct = useChrome();
+  const tr = useHeaderTitle();
+  const params = useLocalSearchParams();
+  // Read once: the person's own area is in memory only, and a new search must not move a map that is already open.
+  const [target] = useState<Target | null>(() => targetOf(params));
+  if (!target) {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
+        <Stack.Screen options={{ title: tr('Gurdwara map') }} />
+        <StateNote art={EmptySearch} body={ct('No place was given for the map. Choose a Gurdwara first.')}>
+          <Button title={ct('Find a Gurdwara')} icon="location" onPress={() => router.replace('/gurdwaras')} />
+        </StateNote>
+      </ScrollView>
+    );
+  }
+  return <Maps target={target} way={params.do === 'way'} />;
+}
+
+function Maps({ target, way }: { target: Target; way: boolean }) {
+  const t = useTheme();
+  const ct = useChrome();
+  const tr = useHeaderTitle();
+  const { on, content } = useContent();
+  const { height, width } = useWindowDimensions();
+  const kinds = mapKinds(on('gurdwara_google_map'), content.config.gurdwara_map_first);
+  // Directions are drawn by Google's map; OpenStreetMap has them on its own page, which the phone app can show.
+  const osmWay = target.kind === 'place' && !isDeadHere(directionsUrl(target));
+  const canWay = target.kind === 'place' && (kinds.includes('google') || osmWay);
+  const [doWay, setDoWay] = useState(way && canWay);
+  const [picked, setPicked] = useState<MapKind | null>(null);
+  const kind: MapKind = picked && kinds.includes(picked) ? picked : doWay && kinds.includes('google') ? 'google' : kinds[0];
+  const [read, setRead] = useGoogleNote();
+
+  const [from, setFrom] = useState('');
+  const [by, setBy] = useState<By>('d');
+  const [route, setRoute] = useState<{ url: string; from: string; mine: boolean } | null>(null);
+  const start = useRef<string | Origin | null>(null);
+  const [note, setNote] = useState('');
+  const [finding, setFinding] = useState(false);
+  const draw = (o: string | Origin | null, how: By) => {
+    if (o === null || target.kind !== 'place') return;
+    start.current = o;
+    const url = googleWay(o, target, how);
+    setNote(url ? '' : ct('Type where you start, or choose From where I am.'));
+    setRoute(url ? { url, from: typeof o === 'string' ? o : '', mine: typeof o !== 'string' } : null);
+  };
+  const typed = () => { Keyboard.dismiss(); if (from.trim()) draw(from.trim(), by); else setNote(ct('Type where you start, or choose From where I am.')); };
+  const here = async () => {
+    setFinding(true); setNote('');
+    const r = await locate();
+    setFinding(false);
+    if (r.ok) draw(r.origin, by); else setNote(ct(r.reason === 'denied' ? 'No problem. Type where you start instead.' : noLocationNote(r.reason)));
+  };
+
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const pick = (k: MapKind) => { setPicked(k); setFailed(false); setLoading(true); };
+  const mapHeight = Math.round(Math.max(300, Math.min(640, height - (doWay ? 420 : 300))));
+
+  const place = target.kind === 'place' ? target.name || ct('Gurdwara map') : target.kind === 'near' ? ct('Gurdwaras near {place}', { place: target.label }) : ct('Gurdwaras near you');
+  const title = doWay ? ct('Directions to {name}', { name: place }) : place;
+  const googleUrl = doWay ? route?.url ?? '' : googleFor(target);
+
+  const osm = (
+    <View testID="osm-map">
+      <OfficialEmbed key={`osm#${tries}`} url={osmFor(target)} title={title} height={mapHeight} label={ct('{site} map: {title}', { site: 'OpenStreetMap', title })} onFailed={() => { if (kind === 'openstreetmap') setFailed(true); }} />
+    </View>
+  );
+  const small = (text: string) => <Text style={[typo('small', text), { color: t.sub }]}>{text}</Text>;
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 16, paddingBottom: 48, gap: 12 }, width >= 1024 && { maxWidth: 960 }]} keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ title: tr('Gurdwara map') }} />
+      <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink }]}>{title}</Text>
+
+      {canWay ? (
+        <Row>
+          <Pill label={ct('Map')} active={!doWay} onPress={() => { setDoWay(false); setFailed(false); setLoading(true); }} />
+          <Pill label={ct('Directions')} active={doWay} onPress={() => { setDoWay(true); setPicked(null); setFailed(false); setLoading(true); }} />
+        </Row>
+      ) : null}
+      {kinds.length > 1 ? (
+        <Row>
+          {kinds.map((k) => <Pill key={k} label={k === 'google' ? ct(NAME.google) : NAME.openstreetmap} active={kind === k} onPress={() => pick(k)} accessibilityLabel={ct('Show {what}', { what: k === 'google' ? ct(NAME.google) : NAME.openstreetmap })} />)}
+        </Row>
+      ) : null}
+
+      {kind === 'google' && read === false ? (
+        <Card tone="sand">
+          <P>{ct("This is Google's own map. To show it, Google receives this place, your internet (IP) address and, for directions, the start you give.")}</P>
+          <View style={{ gap: 8, marginTop: 12 }}>
+            <Button title={ct('Show the Google map')} icon="map-outline" onPress={setRead} />
+            {!doWay ? <Button title={ct('Use OpenStreetMap')} tone="ghost" onPress={() => pick('openstreetmap')} /> : null}
+          </View>
+        </Card>
+      ) : null}
+
+      {kind === 'google' && read && doWay ? (
+        <View style={{ gap: 10 }}>
+          <Text style={[typo('label', ct('Where do you start?')), { color: t.ink }]}>{ct('Where do you start?')}</Text>
+          <Button title={ct('From where I am')} icon="location" tone={route?.mine ? 'primary' : 'ghost'} onPress={here} disabled={finding} />
+          <SearchField value={from} onChangeText={setFrom} onSubmitEditing={typed} maxLength={100} placeholder={ct('Or type a town, street or station')} accessibilityLabel={ct('Where do you start?')} />
+          <Row>
+            {WAYS.map(([k, label]) => <Pill key={k} label={ct(label)} active={by === k} onPress={() => { setBy(k); draw(start.current, k); }} />)}
+          </Row>
+          <Button title={ct('Show the way')} icon="navigate-outline" onPress={typed} disabled={finding} />
+          {finding ? <ActivityIndicator color={t.icon} accessibilityLabel={ct('Finding your location…')} /> : null}
+          {note ? <View accessibilityLiveRegion="polite"><P>{note}</P></View> : null}
+          {small(ct('Google receives the start (where you are is rounded to about 100 m) and the Gurdwara. We do not keep it.'))}
+          {route ? <Text accessibilityLiveRegion="polite" style={[typo('body', title), { color: t.ink }]}>{ct('From: {place}', { place: route.mine ? ct('your location') : route.from })}</Text> : null}
+        </View>
+      ) : null}
+
+      {kind === 'google' && read && googleUrl ? (
+        failed ? (
+          <View style={{ gap: 10 }} accessibilityLiveRegion="polite">
+            <P>{ct(doWay ? "Google's map did not load here, so the way cannot be shown just now. The place is on the OpenStreetMap map below." : "Google's map did not load here. The OpenStreetMap map is shown below.")}</P>
+            <Button title={ct('Try again')} icon="refresh" tone="ghost" onPress={() => { setFailed(false); setLoading(true); setTries((n) => n + 1); }} />
+            {osm}
+          </View>
+        ) : (
+          <View>
+            <GoogleMap key={`${googleUrl}#${tries}`} url={googleUrl} title={ct('{site} map: {title}', { site: 'Google', title })} height={mapHeight} onLoaded={() => setLoading(false)} onFailed={() => setFailed(true)} />
+            {loading ? <ActivityIndicator pointerEvents="none" color={t.icon} accessibilityLabel={ct('Loading')} style={{ position: 'absolute', top: 24, alignSelf: 'center' }} /> : null}
+          </View>
+        )
+      ) : null}
+      {kind === 'google' && read && !failed ? small(ct("Google's own map, inside Sangat Saathi. If it stays empty, choose OpenStreetMap above.")) : null}
+
+      {kind === 'openstreetmap' ? (
+        failed ? (
+          <View style={{ gap: 10 }} accessibilityLiveRegion="polite">
+            <P>{ct("{site}'s map did not load here. Check the connection and try again.", { site: 'OpenStreetMap' })}</P>
+            <Button title={ct('Try again')} icon="refresh" tone="ghost" onPress={() => { setFailed(false); setTries((n) => n + 1); }} />
+          </View>
+        ) : osm
+      ) : null}
+      {kind === 'openstreetmap' && target.kind !== 'place' ? small(ct('This map shows the area. The Gurdwaras found there are in the list on the page before.')) : null}
+      {kind === 'openstreetmap' && doWay && target.kind === 'place' ? (
+        osmWay ? <Button title={ct('Directions on OpenStreetMap')} icon="navigate-outline" tone="ghost" onPress={() => openLink(directionsUrl(target), { title, source: 'OpenStreetMap' })} />
+          : small(ct('Directions are on the Google map: choose it above.'))
+      ) : null}
+
+      {kind === 'openstreetmap' || failed ? <OsmCredit /> : null}
+    </ScrollView>
+  );
+}

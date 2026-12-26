@@ -15,11 +15,12 @@ export const { YOUTUBE_CHANNELS, EMBED_ALLOWLIST, EMBED_ORIGINS, FRAME_SANDBOX, 
 // The website's Content-Security-Policy (csp.web.ts). Media is https only, except from the app's own server when that is
 // plain http (the preview on this PC): without it the server's own recordings could not play there.
 // Frames: the official players and the map (CSP_FRAME_SRC), then the pages of the sites whose own headers allow being
-// shown inside another site (src/links/webFrame.ts, owner 24 Dec 2026). No other site can be framed.
+// shown inside another site (src/links/webFrame.ts, owner 24 Dec 2026). No other site can be framed. Google's own map
+// (the Gurdwara map screen, owner 25 Dec 2026) by its two exact addresses, nothing else of Google's.
 export function webCsp(apiUrl: string): string {
   const own = /^http:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(apiUrl) ? ` ${apiUrl.replace(/\/$/, '')}` : '';
   const pages = FRAME_PAGE_SOURCES.length ? ` ${FRAME_PAGE_SOURCES.join(' ')}` : '';
-  return `${CSP_FRAME_SRC}${pages}; ${CSP_MEDIA_SRC}${own}`;
+  return `${CSP_FRAME_SRC} ${R.GOOGLE_MAP_SRC}${pages}; ${CSP_MEDIA_SRC}${own}`;
 }
 
 export const youtubeLive = R.youtubeLive;
@@ -28,6 +29,10 @@ export const mapEmbed = R.mapEmbed;
 export const mapPage = R.mapPage;
 export const isAllowedEmbed = R.isAllowedEmbed;
 export const isMapEmbed = R.isMapEmbed;
+export const GOOGLE_MAP_SRC = R.GOOGLE_MAP_SRC;
+export const googleMap = R.googleMap;
+export const isGoogleMapEmbed = R.isGoogleMapEmbed;
+export const googleMapMayLoad = R.googleMapMayLoad;
 export const embedMayLoad = R.embedMayLoad;
 export const playsOn = R.playsOn;
 

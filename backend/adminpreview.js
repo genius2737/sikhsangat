@@ -514,7 +514,9 @@
     { flag: 'feat_gurdwaras', open: 'gurdwaras', api: { url: `https://overpass-api.de/api/interpreter?data=${PROBE_QUERY}`, external: 'OpenStreetMap',
         // The finder tries the main server, then this mirror (src/gurdwaras/logic.ts): the main one often answers 502 when busy, which is not a broken finder.
         fallbacks: [`https://overpass.private.coffee/api/interpreter?data=${PROBE_QUERY}`] },
-      works: ['Asks for location, then lists Gurdwaras nearby', 'Search a city instead', 'Directions open the map app'] },
+      works: ['Asks for location, then lists Gurdwaras nearby', 'Search a city instead: common cities and spellings are known at once', 'Your own checked list and the Historical Gurdwaras of the city show first', 'The search asks this server first (/api/gurdwaras/near), then OpenStreetMap itself'] },
+    { flag: 'feat_gurdwara_google_map', open: 'gurdwaras', note: 'No API: Google\'s own keyless map in a frame. Nothing is read from it. The switch, which map opens first and the kept areas are on Gurdwaras by city.',
+      works: ['Google map on each Gurdwara card, beside OpenStreetMap', 'See this area on the Google map, after a search', 'Directions by car, on foot, or bus and train, from a typed place or where you are', 'Says once what Google receives, before the first Google map', 'If Google\'s map does not load, the OpenStreetMap map is shown'] },
     { flag: 'feat_gurmukhi', open: 'learn/letters', works: ['Every letter of the Gurmukhi script, one by one', 'Progress stays on the phone (no API)'] },
     { flag: 'feat_names', open: 'names', counts: ['names'], api: { url: '/api/names?limit=1', count: (j) => (j && Number(j.total)) || 0 },
       works: ['Search names, also by roman spelling', 'Gender and first-letter filters', 'Pages of 50 and a shortlist'] },
@@ -848,7 +850,7 @@
     return { state: 'ok', status, count, note: d ? d.note : '' };
   }
   // Gurdwara finder (src/gurdwaras/logic.ts): the location notice and the Overpass query, copied.
-  const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
+  const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: an area rounded to about 1 km is sent to our server, which asks OpenStreetMap and keeps only the map\'s answer for that area, never who asked. If our server does not answer, your phone sends a rounded area (about 100 m) to the OpenStreetMap map service at overpass-api.de, or to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
   const OVERPASS = 'https://overpass-api.de/api/interpreter';
   const OVERPASS_MIRROR = 'https://overpass.private.coffee/api/interpreter';
   const roundCoord = (n) => Math.round(n * 1000) / 1000;

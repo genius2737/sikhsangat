@@ -2,6 +2,7 @@
 // city_gurdwaras). It starts empty and the app carries no row of its own: every name, address and place on the map in it
 // was typed by the owner, who also writes there who checked it. docs/CITY-GURDWARAS.md.
 // Pure: no React Native imports, so Node can test it.
+import { cityOf } from '../../backend/gurdwaracities.js';
 import { core, distanceKm, twins, type Origin, type Place } from './logic.ts';
 
 export type CheckedRow = { id: string; city: string; name: string; gurmukhi: string; address: string; lat: number; lon: number };
@@ -16,15 +17,38 @@ export function toChecked(rows: unknown): CheckedRow[] {
 }
 
 const cityKey = (s: string) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+// Two ways of writing one town: the same letters, or one of its known spellings ("Hydrabad" and "Hyderabad, India").
+export const sameTown = (a: string, b: string) => { const k = cityKey(a), c = cityOf(a); return !!k && (k === cityKey(b) || (!!c && c === cityOf(b))); };
+const inTown = (towns: string | string[], city: string) => (Array.isArray(towns) ? towns : [towns]).some((x) => !!x && sameTown(x, city));
+
+// Where a town of the owner's own list is: the middle of its Gurdwaras. Used when a typed town is not a known city, so a
+// town the owner added is found even when no map answers. null when the list has none there.
+export function townOf(rows: CheckedRow[], typed: string): Origin | null {
+  const own = rows.filter((r) => sameTown(typed, r.city));
+  return own.length ? { lat: own.reduce((n, r) => n + r.lat, 0) / own.length, lon: own.reduce((n, r) => n + r.lon, 0) / own.length } : null;
+}
 
 // The checked Gurdwaras for a search: those inside the chosen distance, and, when a city was typed, all of that city's
 // (a well-known one may be further from the centre than the distance chosen). Nearest first.
-export function checkedNear(rows: CheckedRow[], origin: Origin, radiusKm: number, city = ''): Place[] {
+export function checkedNear(rows: CheckedRow[], origin: Origin, radiusKm: number, city: string | string[] = ''): Place[] {
   return rows.map((r) => ({ r, km: distanceKm(origin, r) }))
-    .filter(({ r, km }) => km <= radiusKm || (!!city && cityKey(city) === cityKey(r.city)))
+    .filter(({ r, km }) => km <= radiusKm || inTown(city, r.city))
     .sort((a, b) => a.km - b.km)
     .map(({ r, km }) => ({ id: `own/${r.id}`, name: r.name, altName: r.gurmukhi, address: r.address, lat: r.lat, lon: r.lon, km }));
 }
 // The map's results without the ones the checked list already shows (the same name close by, or a map entry with no name
 // of its own, only "Gurdwara", at the same spot). Two different Gurdwaras beside each other both stay.
 export const withoutChecked = (map: Place[], checked: Place[]): Place[] => map.filter((p) => !checked.some((c) => twins(c, p) || (!core(p.name) && distanceKm(c, p) < 0.15)));
+
+// The Historical Gurdwaras (src/review/logic.ts toHistoric) of a search, shown at once while the map is asked: those inside
+// the chosen distance, and those whose place names the town that was typed. Nearest first. The id says which it is, so the
+// card can open its history.
+export type HistoricPlace = { id: string; name: string; gurmukhi: string; place: string; lat: number | null; lon: number | null };
+export const HISTORIC_ID = 'historic/';
+export function historicNear(rows: HistoricPlace[], origin: Origin, radiusKm: number, city: string | string[] = ''): Place[] {
+  return rows.flatMap((g) => {
+    if (g.lat === null || g.lon === null) return [];
+    const at = { lat: g.lat, lon: g.lon }, km = distanceKm(origin, at);
+    return km <= radiusKm || g.place.split(/[,()]/).some((part) => inTown(city, part)) ? [{ id: HISTORIC_ID + g.id, name: g.name, altName: g.gurmukhi, address: g.place, ...at, km }] : [];
+  }).sort((a, b) => a.km - b.km);
+}

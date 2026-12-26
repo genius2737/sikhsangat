@@ -21,7 +21,8 @@ Store rules change. Check each item against the Play Console and App Store Conne
 
 - Everything in the store listing (name, icon, screenshots, feature graphic, descriptions) and in the app must be your own work or clearly licensed to you. Do not copy text, images, icons, audio, logos, layouts or names from other Sikh apps or websites (see `CONTENT_LICENSING.md`).
 - Gurbani text comes from the BaniDB API at runtime. Keep the BaniDB credit (Settings and the readers) and follow BaniDB's terms.
-- Gurdwara finder data comes from OpenStreetMap via Overpass. Keep "© OpenStreetMap contributors".
+- Gurdwara finder data comes from OpenStreetMap via Overpass, kept by our own server for a week at a time (`backend/gurdwarafind.js`). Keep "© OpenStreetMap contributors".
+- The Google map on the Gurdwara map screen is Google's own keyless frame (`output=embed`): no key, nothing read or copied from it, and Google's own credit stays visible inside it. Google does not document this address as an API and may change it; the OpenStreetMap map then stays. For a supported version, Google offers the Maps Embed API, which needs the owner's own key.
 - Radio and kirtan URLs: only streams you own or have written permission to use. Keep that permission on file; stores ask for proof when a rights owner complains.
 - Screenshots must show the real app. Do not put other apps' artwork or third-party logos in them.
 - Apple asks "Does your app contain, show, or access third-party content?" Answer **Yes** and be ready to show you have the rights (BaniDB terms, OSM licence, audio permissions).

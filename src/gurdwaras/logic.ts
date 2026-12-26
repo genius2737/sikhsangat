@@ -15,8 +15,8 @@ const FETCH_LIMIT = MAX_RESULTS * 10;
 export const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 export const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 // What the location notice says. It names every server the rounded location can go to (audit M11); a test checks
-// that each OVERPASS host is in it.
-export const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
+// that each OVERPASS host is in it. The app asks our own server first (src/gurdwaras/find.ts), with a coarser area.
+export const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: an area rounded to about 1 km is sent to our server, which asks OpenStreetMap and keeps only the map\'s answer for that area, never who asked. If our server does not answer, your phone sends a rounded area (about 100 m) to the OpenStreetMap map service at overpass-api.de, or to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
 // Both services ask apps to identify themselves.
 export const USER_AGENT = 'SangatSaathi/1.0 (Gurdwara finder; https://github.com/punjabiworld2737/sangat-saathi)';
 // Time limits. The whole search, from the tap to the answer (finding the location or looking up the city
@@ -34,7 +34,7 @@ export const MIN_ATTEMPT_MS = 4000;
 export const CACHE_MS = 10 * 60 * 1000;
 const CACHE_MAX = 20;
 
-type Fetch = (url: string, init?: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
+export type Fetch = (url: string, init?: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
 const defaultFetch: Fetch = (url, init) => globalThis.fetch(url, init);
 
 // The line under the spinner. It states the limit that findGurdwaras keeps (SEARCH_LIMIT_MS from the tap).
@@ -79,6 +79,8 @@ export function formatKm(km: number): string {
 
 // The search area sent to the servers is rounded to about 100 m; exact distances are worked out on the phone.
 export const roundCoord = (n: number) => Math.round(n * 1000) / 1000;
+// Our own server gets less: 2 decimals, about 1 km (src/gurdwaras/find.ts).
+export const coarse = (n: number) => { const v = Math.round(n * 100) / 100; return Object.is(v, -0) ? 0 : v; };
 
 // Places of worship tagged religion=sikh, and also those named as a Gurdwara whose religion tag is missing or wrong
 // on the map. Both go through the same checks in parseOverpass (isSikhPlace), so a mosque or a temple stays out.
@@ -278,7 +280,7 @@ export function parseOverpass(json: unknown, origin: Origin): Place[] {
 // `read` runs inside the same time limit, so a server that sends its headers and then stalls on the body still
 // counts as timed out (the answer is read in full before the clock stops).
 type Res = Awaited<ReturnType<Fetch>>;
-async function timed<T = Res>(fetcher: Fetch, url: string, init: RequestInit, ms: number, signal?: AbortSignal, read?: (r: Res) => Promise<T>): Promise<T> {
+export async function timed<T = Res>(fetcher: Fetch, url: string, init: RequestInit, ms: number, signal?: AbortSignal, read?: (r: Res) => Promise<T>): Promise<T> {
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, rej) => { timer = setTimeout(() => { ctl?.abort(); rej(new FinderError('timeout')); }, ms); });
@@ -320,6 +322,16 @@ async function overpassOnce(fetcher: Fetch, url: string, q: string, ms: number, 
 const answerCache = new Map<string, { at: number; json: unknown }>();
 export const cacheKey = (o: Origin, radiusKm: number) => `${roundCoord(o.lat)},${roundCoord(o.lon)},${radiusKm}`;
 export const _resetAnswers = () => answerCache.clear();
+// An answer our own server gave is kept the same way (src/gurdwaras/find.ts).
+export function recall(o: Origin, radiusKm: number, now = Date.now()): unknown {
+  const hit = answerCache.get(cacheKey(o, radiusKm));
+  return hit && now - hit.at < CACHE_MS ? hit.json : null;
+}
+export function remember(o: Origin, radiusKm: number, json: unknown, now = Date.now()) {
+  const key = cacheKey(o, radiusKm);
+  answerCache.delete(key); answerCache.set(key, { at: now, json });
+  while (answerCache.size > CACHE_MAX) answerCache.delete(answerCache.keys().next().value as string);
+}
 
 // Main server; if it fails quickly (busy or a dropped connection) one retry after a short pause;
 // then the mirror. A timeout skips the retry. Every try fits inside `deadline` (by default SEARCH_LIMIT_MS from the
@@ -343,9 +355,7 @@ export async function findGurdwaras(
     const left = deadline - now();
     if (left < minMs) throw new FinderError('timeout', 'no time left');
     const json = await overpassOnce(fetcher, url, q, Math.min(ms, left), opts.signal);
-    answerCache.delete(key);
-    answerCache.set(key, { at: now(), json });
-    while (answerCache.size > CACHE_MAX) answerCache.delete(answerCache.keys().next().value as string);
+    remember(origin, radiusKm, json, now());
     return parseOverpass(json, origin);
   };
   try { return await attempt(OVERPASS[0]); } catch (e) { last = e as FinderError; }

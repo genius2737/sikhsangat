@@ -190,6 +190,9 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/storeSaved.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/favourites/savedShabads.test.mjs",
   "node citygurdwaras.test.js",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON gurdwarafind.test.js",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurdwaras/find.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurdwaras/maps.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../tv/tests/gurbani.test.mjs"
 ];
 

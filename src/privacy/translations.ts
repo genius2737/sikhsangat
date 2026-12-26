@@ -112,6 +112,10 @@ export const POLICY_TEXT: Words = {
     pa: 'ਉਹ ਥਾਂ ਜਿੱਥੇ ਤੁਹਾਡੀ ਚਲਾਈ ਚੀਜ਼ ਰੱਖੀ ਹੈ। ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਪ੍ਰਸਾਰਕ, SikhLive.com, SGPC, SikhNet ਜਾਂ ਸਾਡੇ ਆਪਣੇ ਸਰਵਰ ਤੋਂ, ਜਾਂ ਐਪ ਦੇ ਅੰਦਰ ਦਿਖਾਏ YouTube, SoundCloud, Spotify ਜਾਂ Apple Music ਦੇ ਅਧਿਕਾਰਤ ਪਲੇਅਰਾਂ ਤੋਂ ਆਉਂਦੇ ਹਨ। ਕੁਝ ਪੰਨੇ ਵੀ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਇਹ ਸੇਵਾਵਾਂ ਆਪਣੀਆਂ ਪਰਦੇਦਾਰੀ ਨੀਤੀਆਂ ਅਨੁਸਾਰ ਕੂਕੀਜ਼ ਵਰਤ ਸਕਦੀਆਂ ਹਨ।',
     hi: 'वह जगह जहाँ आपकी चलाई चीज़ रखी है। ऑडियो और वीडियो प्रसारक, SikhLive.com, SGPC, SikhNet या हमारे अपने सर्वर से, या ऐप के अंदर दिखाए गए YouTube, SoundCloud, Spotify या Apple Music के आधिकारिक प्लेयर से आते हैं। कुछ पन्ने भी ऐप के अंदर खुलते हैं। ये सेवाएँ अपनी गोपनीयता नीतियों के अनुसार कुकीज़ इस्तेमाल कर सकती हैं।',
   },
+  'Google, for the map and directions you open for a Gurdwara.': {
+    pa: 'Google, ਉਸ ਨਕਸ਼ੇ ਅਤੇ ਰਸਤੇ ਲਈ ਜੋ ਤੁਸੀਂ ਕਿਸੇ ਗੁਰਦੁਆਰੇ ਲਈ ਖੋਲ੍ਹਦੇ ਹੋ।',
+    hi: 'Google, उस नक़्शे और रास्ते के लिए जो आप किसी गुरुद्वारे के लिए खोलते हैं।',
+  },
   'OpenStreetMap, for maps and directions shown inside the app.': {
     pa: 'OpenStreetMap, ਐਪ ਦੇ ਅੰਦਰ ਦਿਖਾਏ ਨਕਸ਼ਿਆਂ ਅਤੇ ਰਸਤਿਆਂ ਲਈ।',
     hi: 'OpenStreetMap, ऐप के अंदर दिखाए गए नक़्शों और रास्तों के लिए।',
@@ -119,6 +123,18 @@ export const POLICY_TEXT: Words = {
 
   // Finding Gurdwaras near you
   'Finding Gurdwaras near you': { pa: 'ਤੁਹਾਡੇ ਨੇੜੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣਾ', hi: 'आपके पास गुरुद्वारे खोजना' },
+  'Only when you ask for Gurdwaras near you, and allow it, the app reads your location. It rounds it to about 1 km and sends that area to our server, which asks OpenStreetMap and keeps only what the map answers for that area, never who asked. If our server does not answer, the app sends an area rounded to about 100 metres to the OpenStreetMap search service at overpass-api.de, or to overpass.private.coffee, a community copy that OpenStreetMap does not run.': {
+    pa: 'ਐਪ ਤੁਹਾਡੀ ਥਾਂ (ਲੋਕੇਸ਼ਨ) ਸਿਰਫ਼ ਉਦੋਂ ਪੜ੍ਹਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਮੰਗਦੇ ਹੋ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ। ਇਹ ਉਸ ਨੂੰ ਲਗਭਗ 1 ਕਿਲੋਮੀਟਰ ਤੱਕ ਗੋਲ ਕਰ ਕੇ ਉਹ ਇਲਾਕਾ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜਦੀ ਹੈ, ਜੋ OpenStreetMap ਤੋਂ ਪੁੱਛਦਾ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਉਹੀ ਰੱਖਦਾ ਹੈ ਜੋ ਨਕਸ਼ਾ ਉਸ ਇਲਾਕੇ ਲਈ ਦੱਸਦਾ ਹੈ, ਇਹ ਕਦੇ ਨਹੀਂ ਕਿ ਕਿਸ ਨੇ ਪੁੱਛਿਆ। ਜੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਾ ਦੇਵੇ, ਤਾਂ ਐਪ ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤਾ ਇਲਾਕਾ OpenStreetMap ਦੀ ਖੋਜ ਸੇਵਾ overpass-api.de ਨੂੰ, ਜਾਂ overpass.private.coffee ਨੂੰ ਭੇਜਦੀ ਹੈ, ਜੋ ਇੱਕ ਭਾਈਚਾਰਕ ਕਾਪੀ ਹੈ ਅਤੇ ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ।',
+    hi: 'ऐप आपकी लोकेशन केवल तब पढ़ता है जब आप अपने पास के गुरुद्वारे माँगते हैं और इसकी अनुमति देते हैं। यह उसे लगभग 1 किलोमीटर तक गोल करके वह इलाक़ा हमारे सर्वर को भेजता है, जो OpenStreetMap से पूछता है और केवल वही रखता है जो नक़्शा उस इलाक़े के लिए बताता है, यह कभी नहीं कि किसने पूछा। अगर हमारा सर्वर जवाब न दे, तो ऐप लगभग 100 मीटर तक गोल किया हुआ इलाक़ा OpenStreetMap की खोज सेवा overpass-api.de को, या overpass.private.coffee को भेजता है, जो एक सामुदायिक कॉपी है और जिसे OpenStreetMap नहीं चलाता।',
+  },
+  'If you type a town that the app does not know, its name is sent to our server, which asks OpenStreetMap’s place search, nominatim.openstreetmap.org. If our server does not answer, the app asks that search itself. Our server may keep where a town is, never who asked, and your own location is not saved.': {
+    pa: 'ਜੇ ਤੁਸੀਂ ਕੋਈ ਅਜਿਹਾ ਸ਼ਹਿਰ ਲਿਖਦੇ ਹੋ ਜੋ ਐਪ ਨੂੰ ਪਤਾ ਨਹੀਂ, ਤਾਂ ਉਸ ਦਾ ਨਾਮ ਸਾਡੇ ਸਰਵਰ ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ, ਜੋ OpenStreetMap ਦੀ ਥਾਵਾਂ ਦੀ ਖੋਜ nominatim.openstreetmap.org ਤੋਂ ਪੁੱਛਦਾ ਹੈ। ਜੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਾ ਦੇਵੇ, ਤਾਂ ਐਪ ਆਪ ਉਸ ਖੋਜ ਤੋਂ ਪੁੱਛਦੀ ਹੈ। ਸਾਡਾ ਸਰਵਰ ਇਹ ਰੱਖ ਸਕਦਾ ਹੈ ਕਿ ਕੋਈ ਸ਼ਹਿਰ ਕਿੱਥੇ ਹੈ, ਇਹ ਕਦੇ ਨਹੀਂ ਕਿ ਕਿਸ ਨੇ ਪੁੱਛਿਆ, ਅਤੇ ਤੁਹਾਡੀ ਆਪਣੀ ਥਾਂ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾਂਦੀ।',
+    hi: 'अगर आप कोई ऐसा शहर लिखते हैं जो ऐप को पता नहीं, तो उसका नाम हमारे सर्वर को भेजा जाता है, जो OpenStreetMap की जगहों की खोज nominatim.openstreetmap.org से पूछता है। अगर हमारा सर्वर जवाब न दे, तो ऐप ख़ुद उस खोज से पूछता है। हमारा सर्वर यह रख सकता है कि कोई शहर कहाँ है, यह कभी नहीं कि किसने पूछा, और आपकी अपनी लोकेशन सहेजी नहीं जाती।',
+  },
+  'When you open the Google map of a Gurdwara, a town or the area around you (rounded to about 1 km), Google receives that place and your IP address. If you ask it for directions, Google also receives the start you type, or where you are, rounded to about 100 metres. The app says this before the first Google map, and Google handles it under its own privacy policy.': {
+    pa: 'ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਗੁਰਦੁਆਰੇ, ਸ਼ਹਿਰ ਜਾਂ ਆਪਣੇ ਆਲੇ-ਦੁਆਲੇ ਦੇ ਇਲਾਕੇ (ਲਗਭਗ 1 ਕਿਲੋਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤਾ) ਦਾ Google ਨਕਸ਼ਾ ਖੋਲ੍ਹਦੇ ਹੋ, ਤਾਂ Google ਨੂੰ ਉਹ ਥਾਂ ਅਤੇ ਤੁਹਾਡਾ IP ਪਤਾ ਮਿਲਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਉਸ ਤੋਂ ਰਸਤਾ ਪੁੱਛਦੇ ਹੋ, ਤਾਂ Google ਨੂੰ ਤੁਹਾਡੀ ਲਿਖੀ ਸ਼ੁਰੂ ਦੀ ਥਾਂ, ਜਾਂ ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ, ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕੀਤੀ, ਵੀ ਮਿਲਦੀ ਹੈ। ਐਪ ਇਹ ਪਹਿਲੇ Google ਨਕਸ਼ੇ ਤੋਂ ਪਹਿਲਾਂ ਦੱਸਦੀ ਹੈ, ਅਤੇ Google ਇਸ ਨੂੰ ਆਪਣੀ ਪਰਦੇਦਾਰੀ ਨੀਤੀ ਅਨੁਸਾਰ ਵਰਤਦਾ ਹੈ।',
+    hi: 'जब आप किसी गुरुद्वारे, शहर या अपने आसपास के इलाक़े (लगभग 1 किलोमीटर तक गोल किया हुआ) का Google नक़्शा खोलते हैं, तो Google को वह जगह और आपका IP पता मिलता है। अगर आप उससे रास्ता पूछते हैं, तो Google को आपकी लिखी शुरुआत की जगह, या जहाँ आप हैं, लगभग 100 मीटर तक गोल की हुई, भी मिलती है। ऐप यह पहले Google नक़्शे से पहले बताता है, और Google इसे अपनी निजता नीति के अनुसार इस्तेमाल करता है।',
+  },
   'Only when you ask for Gurdwaras near you, and allow it, the app reads your location. It rounds it to about 100 metres and sends that area to the OpenStreetMap search service at overpass-api.de. If that does not answer, the same search goes to overpass.private.coffee, a community copy that OpenStreetMap does not run.': {
     pa: 'ਐਪ ਤੁਹਾਡੀ ਥਾਂ (ਲੋਕੇਸ਼ਨ) ਸਿਰਫ਼ ਉਦੋਂ ਪੜ੍ਹਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਮੰਗਦੇ ਹੋ ਅਤੇ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ। ਇਹ ਉਸ ਨੂੰ ਲਗਭਗ 100 ਮੀਟਰ ਤੱਕ ਗੋਲ ਕਰ ਕੇ ਉਹ ਇਲਾਕਾ OpenStreetMap ਦੀ ਖੋਜ ਸੇਵਾ overpass-api.de ਨੂੰ ਭੇਜਦੀ ਹੈ। ਜੇ ਉੱਥੋਂ ਜਵਾਬ ਨਾ ਆਵੇ, ਤਾਂ ਉਹੀ ਖੋਜ overpass.private.coffee ਨੂੰ ਜਾਂਦੀ ਹੈ, ਜੋ ਇੱਕ ਭਾਈਚਾਰਕ ਕਾਪੀ ਹੈ ਅਤੇ ਜਿਸ ਨੂੰ OpenStreetMap ਨਹੀਂ ਚਲਾਉਂਦਾ।',
     hi: 'ऐप आपकी लोकेशन केवल तब पढ़ता है जब आप अपने पास के गुरुद्वारे माँगते हैं और इसकी अनुमति देते हैं। यह उसे लगभग 100 मीटर तक गोल करके वह इलाक़ा OpenStreetMap की खोज सेवा overpass-api.de को भेजता है। अगर वहाँ से जवाब न आए, तो वही खोज overpass.private.coffee को जाती है, जो एक सामुदायिक कॉपी है और जिसे OpenStreetMap नहीं चलाता।',
@@ -248,9 +264,9 @@ export const POLICY_TEXT: Words = {
     pa: 'ਤੁਸੀਂ ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਲਈ ਵੀ ਨਾਂਹ ਕਰ ਸਕਦੇ ਹੋ। ਬਾਕੀ ਐਪ ਚੱਲਦੀ ਰਹਿੰਦੀ ਹੈ।',
     hi: 'आप इनमें से किसी के लिए भी मना कर सकते हैं। बाकी ऐप चलता रहता है।',
   },
-  'Location: only to find Gurdwaras near you, when you ask.': {
-    pa: 'ਥਾਂ (ਲੋਕੇਸ਼ਨ): ਸਿਰਫ਼ ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣ ਲਈ, ਜਦੋਂ ਤੁਸੀਂ ਕਹੋ।',
-    hi: 'लोकेशन: केवल आपके पास के गुरुद्वारे खोजने के लिए, जब आप कहें।',
+  'Location: only to find Gurdwaras near you, or the way to one, when you ask.': {
+    pa: 'ਥਾਂ (ਲੋਕੇਸ਼ਨ): ਸਿਰਫ਼ ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ, ਜਾਂ ਕਿਸੇ ਗੁਰਦੁਆਰੇ ਦਾ ਰਸਤਾ ਲੱਭਣ ਲਈ, ਜਦੋਂ ਤੁਸੀਂ ਕਹੋ।',
+    hi: 'लोकेशन: केवल आपके पास के गुरुद्वारे, या किसी गुरुद्वारे का रास्ता खोजने के लिए, जब आप कहें।',
   },
   'Notifications and alarms: for the reminders you set.': {
     pa: 'ਸੂਚਨਾਵਾਂ ਅਤੇ ਅਲਾਰਮ: ਤੁਹਾਡੀਆਂ ਲਗਾਈਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ।',

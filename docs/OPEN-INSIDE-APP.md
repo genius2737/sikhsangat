@@ -73,7 +73,7 @@ The owner reports he has the permissions for this content.
 | `openLink` handed `tel:` and `mailto:` to the phone | Not opened (returns false); `leaveApp` is **deleted** |
 | Amritvela: "Open on YouTube", "Open on SoundCloud", "Open the Amritvela app" (store), the SoundCloud automatic station | **Removed.** "More from the trust" now plays each channel or album in its provider's official player inside the app (YouTube channel uploads with Live now, SoundCloud widget, Apple Music embed). The automatic station has no player (oEmbed 404), so it is no longer listed |
 | Any YouTube, SoundCloud, Apple Music, Spotify, Vimeo or OpenStreetMap link opened that site's page | The viewer shows the provider's **official embed player** instead (`src/links/embed.ts`), on phones and the web. Nothing is downloaded; nothing autoplays |
-| Gurdwaras "Directions" opened the maps app | **Map**: OpenStreetMap's own embeddable map of the place, inside the app |
+| Gurdwaras "Directions" opened the maps app | **Map** and **Directions** (since 26 Dec 2026): Google's own map and OpenStreetMap's, one tap apart, on our Gurdwara map screen inside the app (`app/gurdwara-map.tsx`) |
 | "Open Settings" buttons (Gurdwaras location, harmonium microphone, reminders) opened the phone's Settings app | Written steps instead |
 | Family tree "Call" handed the number to the dialler | The number is shown as selectable text |
 | Family tree Print opened a new browser window (web) | Prints from a hidden frame inside the page |
@@ -301,3 +301,17 @@ Hukamnama and the map credit (their text stays), Kirtan library entries that ope
 Paath rows that open a page, a station's own site in the player, a gurdwara's website and directions, and the owner's
 own news item's link. Newspaper rows stay (owner: "news paper is fine"); they show the story card, and a web news
 alert opens the News screen.
+
+## Google's map (owner, 25 Dec 2026)
+
+The Gurdwara map screen (`app/gurdwara-map.tsx`) shows Google's own keyless map. `backend/mediaresolve.js` builds and checks
+the only four addresses allowed (`googleMap`, `isGoogleMapEmbed`): a place, `gurdwara near <town>`, `gurdwara` around a
+point, and directions, each with `output=embed`. Google answers them with a redirect to `/maps/embed?origin=mfe&pb=...`
+(seen on 26 Dec 2026) and shows the map **only inside a frame**.
+
+- **Website:** a sandboxed frame (no popups, no top navigation). The Content-Security-Policy adds `https://www.google.com/maps`
+  and `https://www.google.com/maps/embed`, nothing else of Google's. It is not in `CSP_FRAME_SRC`, so the dashboard and
+  `/tv` cannot show it.
+- **Phones:** the WebView loads our own small page that holds the frame (`src/gurdwaras/googleFrame.ts`), and
+  `googleMapMayLoad` refuses every other address: a larger map, a place page, a sign-in, the Maps app.
+- **When it does not load:** a plain message, Try again, and OpenStreetMap's map in its place.

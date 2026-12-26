@@ -87,6 +87,7 @@ const DEFAULT_CONFIG: Config = {
   feat_harm_reed_sound: 'off', // Learn Harmonium: the richer synthesised reed sound (three reeds, bellows attack and release, seamless loop; scripts/make-harmonium-sounds.js); needs Learn Harmonium
   feat_harm_home: 'off', // Learn Harmonium home: progress, tutor tip, entries to the other Learn Harmonium parts, daily reminder, Punjabi and Hindi
   feat_gurdwara_details: 'on', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
+  feat_gurdwara_google_map: 'on', gurdwara_map_first: 'google', // Gurdwara map screen: Google's own map, area search and directions beside OpenStreetMap, and which opens first (src/gurdwaras/maps.ts)
   feat_gurdwara_follow: 'on', // Gurdwara finder: Follow and Mark visited on each place, and My Gurdwaras (kept on this phone only)
   feat_share_card: 'off',
   // Always on since 19 Dec 2026 (owner request: every link plays or opens inside the app). ALWAYS_ON below keeps them on

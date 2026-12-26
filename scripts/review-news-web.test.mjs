@@ -162,8 +162,10 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
         await page.getByText('Pakistan', { exact: true }).first().click(); await see('Nankana');
         await page.getByText('Nankana').first().click();
         await page.getByLabel(/Map of .*shown in the app/).first().click();
-        await page.waitForURL(/\/view\?/, { timeout: 10000 });
-        assert(decodeURIComponent(page.url()).includes('openstreetmap.org'), page.url());
+        await page.waitForURL(/\/gurdwara-map\?/, { timeout: 10000 });
+        // Google's map is offered first, after its note; OpenStreetMap is one tap away (scripts/gurdwaras-web.test.mjs has the rest).
+        await see('Google receives this place'); await page.getByRole('button', { name: 'Use OpenStreetMap' }).click();
+        await page.locator('[data-testid="osm-map"] iframe[src^="https://www.openstreetmap.org/export/embed.html"]').waitFor({ timeout: 10000 });
         assert(popups.length === 0, 'a new window opened');
       });
       await check(`${label}: Sangrand shows this month's pauri of Barah Maha`, async () => {

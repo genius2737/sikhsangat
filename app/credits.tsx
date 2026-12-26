@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { column, ListGroup, ListItem, MIN_TOUCH, P, raised, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { audioShown, BANIDB_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
+import { audioShown, BANIDB_CREDIT, GOOGLE_MAP_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { notHereLine } from '@/links/webFrame';
@@ -55,6 +55,7 @@ export default function Credits() {
       <P muted>{ct(BANIDB_CREDIT)}</P>
       <SectionTitle title={ct('Maps')} />
       <P muted>{ct(OSM_CREDIT)}</P>
+      {on('gurdwara_google_map') ? <P muted style={{ marginTop: 8 }}>{ct(GOOGLE_MAP_CREDIT)}</P> : null}
       {photos.length ? <SectionTitle title={ct('Pictures')} /> : null}
       {photos.map((r) => <LinkRow key={r.id} row={r} label={ct('Source and licence')} />)}
       <SectionTitle title={ct('Drawings')} />
