@@ -46,6 +46,8 @@ export function DisplaySection({ gurbani }: { gurbani: React.ReactNode }) {
     setSetting('fontSize', DEFAULT_SETTINGS.fontSize);
     setSetting('dark', DEFAULT_SETTINGS.dark);
   };
+  // Greyed while everything is as it came: a press would do nothing.
+  const asCame = (Object.keys(DISPLAY_DEFAULTS) as (keyof DisplayPrefs)[]).every((k) => JSON.stringify(d[k]) === JSON.stringify(DISPLAY_DEFAULTS[k])) && s.fontSize === DEFAULT_SETTINGS.fontSize && s.dark === DEFAULT_SETTINGS.dark;
   return (
     <>
       <SectionTitle title={ct('Display')} />
@@ -85,7 +87,7 @@ export function DisplaySection({ gurbani }: { gurbani: React.ReactNode }) {
           </ListGroup>
         </>
       )}
-      <Button title={ct('Reset to default')} tone="ghost" icon="refresh" onPress={reset} style={{ marginBottom: 8, alignSelf: 'flex-start' }} />
+      <Button title={ct('Reset to default')} tone="ghost" icon="refresh" onPress={reset} disabled={asCame} style={{ marginBottom: 8, alignSelf: 'flex-start' }} />
     </>
   );
 }
