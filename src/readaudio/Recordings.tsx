@@ -33,7 +33,7 @@ export function Recordings({ place, plays, known }: { place: Place; plays: numbe
   const { ids, whole } = linksFor(place);
   const links = whole && (plays || approved.length) ? [] : ids.flatMap((id) => rows.find((r) => r.id === id && !isDeadHere(r.url)) ?? []);
   // Said once, and only when every place has answered and none has a recording of this very text.
-  const none = (on('paath_audio') || on('bani_audio_fix')) && known && state !== 'loading' && !plays && !approved.length && (!links.length || whole) && granth.state !== 'loading';
+  const none = (on('paath_audio') || on('bani_audio_fix')) && known && state !== 'loading' && !plays && !approved.length && (!links.length || whole) && granth.state === 'ready';
   if (!none && !approved.length && !links.length) return null;
   const note = place.baniId ? tr('baniNoAudioYet', lang) : rat('none', lang);
   const small = (s: string) => <Text style={[typo('small', s), { color: t.sub }]}>{s}</Text>;
@@ -41,7 +41,7 @@ export function Recordings({ place, plays, known }: { place: Place; plays: numbe
     <View style={{ marginBottom: 12 }}>
       {none ? <View style={{ paddingVertical: 8 }}>{small(note)}</View> : null}
       {approved.length || links.length ? (
-        <Fold label={whole ? rat('wholeFold', lang) : `${tr('listenTitle', lang)} (${approved.length + links.length})`}>
+        <Fold label={whole && links.length ? rat('wholeFold', lang) : `${tr('listenTitle', lang)} (${approved.length + links.length})`}>
           <View style={{ gap: 8, marginBottom: 16 }}>
             {ofBani.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}
             {ofPage.map((x) => <GranthRow key={x.id} item={x} lang={lang} />)}

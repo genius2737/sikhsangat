@@ -29,6 +29,7 @@ const LISTS = {
   news: { screen: 'News', fields: { link: 'page' } },
   library: { screen: 'Library (player)', fields: { url: 'media', page: 'page' } },
   bani_audio: { screen: 'Paath audio (recordings, permission pending)' },
+  granth_audio: { screen: 'Paath audio and the reading pages (Vaaran and Granths, permission pending)' },
   announcements: { screen: 'Home announcements' },
   events: { screen: 'Calendar' },
   gurus: { screen: 'Gurus' },

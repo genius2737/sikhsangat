@@ -1,8 +1,9 @@
 // GET /api/granth_audio (approved rows only), asked again when the content version changes and kept on the phone for reading without
 // internet. It is a request of its own, not part of /api/content, because the list is long and only a few pages need it.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
+import { isDeadHere } from '@/links/useWebDead';
 import { cleanGranth, type GranthItem } from './granth';
 
 const KEY = 'sangat-saathi:granth-audio:v1';
@@ -50,5 +51,7 @@ export function useGranthAudio(wanted = true): { items: GranthItem[]; state: Gra
     })();
     return () => { live = false; };
   }, [want, content.version]);
-  return want ? view : NONE;
+  // On the website, a recording whose page it cannot show is left out, as in Paath audio (usePaathItems).
+  const items = useMemo(() => view.items.filter((x) => !isDeadHere(x.url)), [view.items]);
+  return want ? { items, state: view.state } : NONE;
 }

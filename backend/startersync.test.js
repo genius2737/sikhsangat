@@ -5,7 +5,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { syncStarters, mergeStarters, textHash, CORRECTED, MOVED } = require('./startersync');
+const { syncStarters, mergeStarters, textHash, CORRECTED, MOVED, PERMISSION_LISTS } = require('./startersync');
 const review = require('./review');
 
 const SEED = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -152,6 +152,38 @@ test('map points: every starter Gurdwara stands in its own town', () => {
   }
   assert.ok(near >= 18, `${near} compared with the towns list`);
 });
+
+// The two lists of recordings (27 Dec 2026): Paath audio, and Vaaran and Granth audio.
+const publicOf = { bani_audio: require('./paathaudio').publicView, granth_audio: require('./granthaudio').publicView };
+test('recordings: a server with some of them gets the others, pending, and keeps every approval, edit and own row', () => {
+  assert.deepEqual(PERMISSION_LISTS, ['bani_audio', 'granth_audio']);
+  for (const list of PERMISSION_LISTS) inDir((d) => {
+    const all = seed(list);
+    const mine = all.slice(0, 10).map((r, i) => (i === 0 ? { ...r, permission: 'approved', permissionNote: 'By letter' } : i === 1 ? { ...r, title: 'My title' } : r)).concat({ ...all[0], id: 'own', permission: 'approved' });
+    write(d, `${list}.json`, mine);
+    assert.deepEqual(syncStarters(d, SEED)[list], { added: all.length - 10, fixed: 0 }, list);
+    const now = read(d, `${list}.json`);
+    assert.deepEqual(now.slice(0, 11), mine, 'not one stored row is touched');
+    assert.ok(now.slice(11).every((x) => x.permission === 'pending' && !('review' in x)), 'they wait for the owner, on the list itself');
+    assert.deepEqual(publicOf[list](now).map((x) => x.id), [all[0].id, 'own'], 'the app still gets only what the owner approved');
+    assert.ok(fs.existsSync(path.join(d, 'version.json')), 'the app is told to refresh');
+    assert.deepEqual(syncStarters(d, SEED), {}, 'the next start changes nothing');
+    write(d, `${list}.json`, now.slice(0, 20)); // the owner deletes the rest
+    assert.deepEqual(syncStarters(d, SEED), {});
+    assert.equal(read(d, `${list}.json`).length, 20, 'what the owner deleted stays away');
+  });
+});
+test('recordings: a starter row that says approved still arrives pending', () => {
+  const r = mergeStarters([], [{ id: 'a', permission: 'approved' }], null, {}, [], true, {}, { permission: 'pending' });
+  assert.deepEqual(r.rows, [{ id: 'a', permission: 'pending' }]);
+});
+test('recordings: a server that has never read a list takes the starter file, and nothing of it reaches the app', () => inDir((d) => {
+  assert.deepEqual(syncStarters(d, SEED), {});
+  for (const list of PERMISSION_LISTS) {
+    assert.ok(!fs.existsSync(path.join(d, `${list}.json`)) && Object.keys(read(d, `${list}-seed.json`).applied).length === seed(list).length, list);
+    assert.deepEqual(publicOf[list](seed(list)), [], list);
+  }
+}));
 
 test('the server does it before it reads any list', () => {
   const src = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');

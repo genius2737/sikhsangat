@@ -14,10 +14,11 @@ export const granthName = (x: GranthItem, lang: Lang) => granthTitle(x.title, (k
 
 export function GranthRow({ item, lang, read }: { item: GranthItem; lang: Lang; read?: boolean }) {
   const title = granthName(item, lang);
+  const artist = item.artist === 'Reciter not named' ? rat('noName', lang) : item.artist; // how the starter rows say it
   const notes = [item.length, ...granthNotes(item).map((k) => rat(k, lang))].filter(Boolean).join(' · ');
   return (
     <View>
-      <SourceRow item={{ ...item, title }} lang={lang} notes={notes} />
+      <SourceRow item={{ ...item, title, artist }} lang={lang} notes={notes} />
       {read ? (
         <View style={{ alignSelf: 'flex-start', paddingBottom: 6 }}>
           <Pill label={tr('read', lang)} icon="book-outline" accessibilityLabel={`${tr('read', lang)}: ${title}`} onPress={() => router.push(readParams(item) as any)} />

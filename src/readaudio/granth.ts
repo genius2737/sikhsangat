@@ -19,7 +19,7 @@ export function spotsOf(v: unknown): Spot[] {
   const parts = str(v).split(',').map((x) => x.trim()).filter(Boolean);
   const out: Spot[] = [];
   for (const p of parts) {
-    const m = /^(G|D|B|S|N|R|bani):(\d{1,5})(?:-(\d{1,5}))?$/.exec(p);
+    const m = /^(D|B|S|N|R|bani):(\d{1,5})(?:-(\d{1,5}))?$/.exec(p);
     const from = m ? Number(m[2]) : 0, to = m ? Number(m[3] ?? m[2]) : -1;
     if (!m || to < from) return []; // one bad place: the row is left out, not half understood
     out.push({ src: m[1], from, to });

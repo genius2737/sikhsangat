@@ -46,7 +46,7 @@ export default function PaathAudio() {
   const perBani = folders ? shownFolders(baniFolders(items, Object.fromEntries(Object.entries(library).map(([id, x]) => [id, x.length]))), settled) : [];
   const nameOf = (id: number) => NITNEM.find((x) => x.id === id)?.title ?? baniName(id);
   const read = (id: number) => router.push({ pathname: '/bani/[id]', params: { id: String(id), title: nameOf(id) } });
-  const empty = settled && granth.state !== 'loading' && !granth.items.length && !items.length && !Object.keys(library).length;
+  const empty = settled && granth.state === 'ready' && !granth.items.length && !items.length && !Object.keys(library).length;
   return (
     <Screen grid>
       <Stack.Screen options={{ title }} />

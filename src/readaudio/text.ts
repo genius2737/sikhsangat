@@ -20,6 +20,7 @@ export const READ_AUDIO_TEXT = {
   partOf: { en: 'Only a part of the text', pa: 'ਪਾਠ ਦਾ ਸਿਰਫ਼ ਇੱਕ ਹਿੱਸਾ', hi: 'पाठ का केवल एक हिस्सा' },
   maybePart: { en: 'May not hold all of the text', pa: 'ਹੋ ਸਕਦਾ ਹੈ ਪੂਰਾ ਪਾਠ ਨਾ ਹੋਵੇ', hi: 'हो सकता है पूरा पाठ न हो' },
   readsMore: { en: 'A recording can read more than this page. Its name says what it reads.', pa: 'ਰਿਕਾਰਡਿੰਗ ਇਸ ਪੰਨੇ ਤੋਂ ਵੱਧ ਪੜ੍ਹ ਸਕਦੀ ਹੈ। ਉਸ ਦਾ ਨਾਂ ਦੱਸਦਾ ਹੈ ਕਿ ਉਹ ਕੀ ਪੜ੍ਹਦੀ ਹੈ।', hi: 'रिकॉर्डिंग इस पेज से ज़्यादा पढ़ सकती है। उसका नाम बताता है कि वह क्या पढ़ती है।' },
+  noName: { en: 'Reciter not named', pa: 'ਪਾਠੀ ਦਾ ਨਾਂ ਨਹੀਂ ਲਿਖਿਆ', hi: 'पाठी का नाम नहीं लिखा' },
   granthsTitle: { en: 'Vaaran and Granths', pa: 'ਵਾਰਾਂ ਅਤੇ ਗ੍ਰੰਥ', hi: 'वारां और ग्रंथ' },
   otherBanis: { en: 'More banis', pa: 'ਹੋਰ ਬਾਣੀਆਂ', hi: 'और बाणियाँ' },
   fromHere: { en: 'Play from this page', pa: 'ਇਸ ਪੰਨੇ ਤੋਂ ਚਲਾਓ', hi: 'इस पेज से चलाएँ' },

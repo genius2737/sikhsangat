@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { linksFor } from '../../src/readaudio/logic.ts';
 import { ANG_AUDIO } from '../../src/readaudio/links.ts';
 import { baniTitle } from '../../src/paath/logic.ts';
-import { PAGES, SOURCES } from '../../src/sources/logic.ts';
+import { PAGES, SHABAD_RUNS, SOURCES } from '../../src/sources/logic.ts';
+import { spotsOf } from '../../src/readaudio/granth.ts';
 
 const at = (p) => new URL(`../../${p}`, import.meta.url);
 const read = (p) => fs.readFileSync(at(p), 'utf8').replace(/\r\n/g, '\n');
@@ -15,7 +16,16 @@ export function buildDoc() {
   const banis = JSON.parse(read('src/search/banis.json')).banis;
   const audit = new Map(read('docs/bani-audio/bani-audio-audit.csv').trim().split('\n').slice(1).map((l) => l.split(',')).map((c) => [Number(c[0]), { timed: Number(c[4]), named: Number(c[5]) + Number(c[6]) }]));
   const waiting = {};
-  for (const r of JSON.parse(read('src/data/seed/bani_audio.json'))) if (r.permission !== 'allowed') waiting[r.baniId] = (waiting[r.baniId] ?? 0) + 1;
+  for (const r of JSON.parse(read('src/data/seed/bani_audio.json'))) if (r.permission !== 'approved') waiting[r.baniId] = (waiting[r.baniId] ?? 0) + 1;
+  // Vaaran and Granth audio (backend/granthaudio.js): a row waits under each bani, and each part of a Granth, its place names.
+  const granth = JSON.parse(read('src/data/seed/granth_audio.json')).filter((r) => r.permission !== 'approved').map((r) => spotsOf(r.place));
+  for (const spots of granth) for (const s of spots) if (s.src === 'bani') waiting[s.from] = (waiting[s.from] ?? 0) + 1;
+  const waits = (src, all, unit) => {
+    const mine = granth.filter((spots) => spots.some((s) => s.src === src));
+    const have = all.filter((n) => mine.some((spots) => spots.some((s) => s.src === src && n >= s.from && n <= s.to))).length;
+    return mine.length ? `${mine.length} waiting, for ${have === all.length ? `all ${have}` : `${have} of ${all.length}`} ${unit}` : 'none';
+  };
+  const from = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const out = [];
   const p = (s = '') => out.push(s);
   p('# Recordings of every bani and Granth: what is there and what is not');
@@ -27,7 +37,7 @@ export function buildDoc() {
   p('- **Library**: recordings of that very bani that play in the reader. "with words" means the words light up as they are read. The numbers are from the last audit on the owner\'s PC (docs/bani-audio/bani-audio-audit.csv).');
   p('- **Sehaj Paath**: Giani Mehnga Singh reads the whole of Sri Guru Granth Sahib, Ang 1 to 1430, in 143 recordings. A page of it offers the recording that reads its Angs, when the server has that file. "by its Angs" needs the bani to stand in one place in the Granth, without a gap.');
   p('- **Official pages**: recordings on SikhLive.com that open inside the app. One stands under a bani only when its title names that bani and no other.');
-  p('- **Waiting**: recordings found and listed, but not shown until the owner has the permission and approves them (dashboard, Paath audio). Nothing here approves them.');
+  p('- **Waiting**: recordings found and listed, but not shown until the owner has the permission and approves them (dashboard, Paath audio and Vaaran and Granth audio). Nothing here approves them.');
   p();
   p('Where nothing is there, the page says so once, in plain words, and shows no Play button.');
   p();
@@ -51,13 +61,14 @@ export function buildDoc() {
   p();
   p('## Granths, by page');
   p();
-  p('| Granth | Pages | Recordings |');
-  p('|---|---|---|');
+  p('| Granth | Pages | Recordings | Waiting |');
+  p('|---|---|---|---|');
   const span = (k) => (PAGES[k] ? `${PAGES[k].unit === 'vaar' ? 'Vaar' : k === 'G' ? 'Ang' : 'Page'} ${PAGES[k].first} to ${PAGES[k].last}` : 'section by section');
-  p(`| ${SOURCES.G.en} | ${span('G')} | Sehaj Paath for every Ang the server has the file of; official pages on the Angs below |`);
-  p(`| ${SOURCES.D.en} | ${span('D')} | none of a single page. The page says so and names recordings of whole Dasam banis (Akal Ustat, Bachittar Natak, Chandi Charitar, Chandi di Vaar, Nehaklank Avtar, Shabad Hazare Patshahi 10). Zafarnama has none |`);
-  for (const k of ['B', 'S', 'N', 'R']) p(`| ${SOURCES[k].en} | ${span(k)} | none |`);
-  p(`| ${SOURCES.A?.en ?? 'Amrit Keertan'} | shabad by shabad | Sehaj Paath by its Angs when the shabad is of Sri Guru Granth Sahib |`);
+  p(`| ${SOURCES.G.en} | ${span('G')} | Sehaj Paath for every Ang the server has the file of; official pages on the Angs below | |`);
+  p(`| ${SOURCES.D.en} | ${span('D')} | none of a single page. The page says so and names recordings of whole Dasam banis (Akal Ustat, Bachittar Natak, Chandi Charitar, Chandi di Vaar, Nehaklank Avtar, Shabad Hazare Patshahi 10). Zafarnama has none | ${waits('D', from(PAGES.D.first, PAGES.D.last), 'pages')} |`);
+  // The two opening lines before Vaar 1 (BaniDB's page 0) are not counted as a Vaar.
+  for (const [k, all, unit] of [['B', from(1, PAGES.B.last), 'Vaaran'], ['S', from(PAGES.S.first, PAGES.S.last), 'pauris'], ...['N', 'R'].map((x) => [x, SHABAD_RUNS[x].flatMap((r) => r.ids), 'sections'])]) p(`| ${SOURCES[k].en} | ${span(k)} | none | ${waits(k, all, unit)} |`);
+  p(`| ${SOURCES.A?.en ?? 'Amrit Keertan'} | shabad by shabad | Sehaj Paath by its Angs when the shabad is of Sri Guru Granth Sahib | |`);
   p();
   p('Angs with official pages: ' + ANG_AUDIO.map((r) => `${r.name} (${r.first === r.last ? r.first : `${r.first} to ${r.last}`})`).join(', ') + '.');
   p();
@@ -65,7 +76,7 @@ export function buildDoc() {
   p();
   p('- These titles do not say for certain which text they are, so they stand under no bani: "Shabad Hazare" (there are two), "Savaiye" and "Sawaiyae", "Tetee Savaiyai", and "Ramkali Ki Vaar" (three; it is offered on its Angs). "Chandi Di Vaar" stands with the whole Dasam banis, by the owner\'s earlier rule.');
   p('- The waiting recordings need the permission of their owners first (docs/bani-audio-missing.md).');
-  p('- Bhai Gurdas Ji\'s Vaaran and Kabit Savaiye, Bhai Nand Lal Ji, the Rehatname and Zafarnama have no recording in any list we hold.');
+  p('- Bhai Gurdas Ji\'s Vaaran, the pages of Dasam Bani (Zafarnama too), Bhai Nand Lal Ji and the Rehatname have recordings only in the waiting list (Vaaran and Granth audio). Nobody has listened to them yet. Kabit Savaiye have none, and are not a text in the app.');
   return out.join('\n') + '\n';
 }
 

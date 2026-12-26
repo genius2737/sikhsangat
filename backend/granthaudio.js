@@ -14,8 +14,9 @@ const paath = require('./paathaudio');
 const LANGUAGES = ['pa', 'fa', 'hi', 'en'];
 const KINDS = ['paath', 'sung', 'santhya'];
 const COVERS = ['whole', 'part', 'not checked'];
-// The numbers each source has (src/sources/logic.ts PAGES and SHABAD_RUNS; N and R by BaniDB's shabad number).
-const SOURCES = { G: [1, 1430], D: [1, 1428], B: [0, 40], S: [1, 28], N: [30000, 32999], R: [31000, 43999], bani: [1, 999] };
+// The numbers each source has (src/sources/logic.ts PAGES and SHABAD_RUNS; N and R by BaniDB's shabad number). Sri Guru Granth
+// Sahib is not one of them: its Angs have the Sehaj Paath, and the reading page of an Ang does not ask this list.
+const SOURCES = { D: [1, 1428], B: [0, 40], S: [1, 28], N: [30000, 32999], R: [31000, 43999], bani: [1, 999] };
 
 const NOTICE = 'Recordings of the Vaaran, Dasam Bani, Bhai Nand Lal Ji and the Rehatname. Links only: nothing is uploaded, downloaded or copied. A row stays "pending" (not shown in the app) until you have listened and have the permission; then press Approve. "Why it is this text" says what to listen for.';
 
@@ -35,6 +36,9 @@ function parsePlace(v) {
   return { places };
 }
 
+// https only, and written as the app can open it: a pasted address with a space in it would be approved and then never show.
+const checkUrl = (v) => paath.checkUrl(v) || (/\s/.test(v) ? 'The link has a space in it. Copy it again from the address bar.' : '');
+
 const FIELDS = [
   { key: 'title', label: 'Title shown in the app', type: 'text', required: true },
   { key: 'place', label: 'What it is a recording of', type: 'text', required: true, check: (v) => parsePlace(v).error || '',
@@ -45,7 +49,7 @@ const FIELDS = [
   { key: 'covers', label: 'How much of the text', type: 'select', options: COVERS, required: true, default: 'not checked', hint: 'whole: by its title and length. part: only some of it, and the app says so. not checked: listen to the end first.' },
   { key: 'length', label: 'Length', type: 'text', check: (v) => (!v || Number.isFinite(paath.seconds(v)) ? '' : 'Write it as 7:35 or 1:02:03'), hint: 'As the source gives it, e.g. 26:06.' },
   { key: 'language', label: 'Language of the recording (pa Punjabi, fa Persian, hi Hindi, en English)', type: 'select', options: LANGUAGES, required: true, default: 'pa' },
-  { key: 'url', label: 'Link: the source\'s own page, video or audio address', type: 'url', required: true, check: paath.checkUrl, hint: 'A YouTube video plays in YouTube\'s own player, an audio address straight from its site. Never a copy.' },
+  { key: 'url', label: 'Link: the source\'s own page, video or audio address', type: 'url', required: true, check: checkUrl, hint: 'A YouTube video plays in YouTube\'s own player, an audio address straight from its site. Never a copy.' },
   { key: 'credit', label: 'Credit shown in the app', type: 'text', required: true, hint: 'e.g. "Gurmat Veechar" or "YouTube: Jatha Har Sangat".' },
   { key: 'matchNote', label: 'Why it is this text, and what to listen for (dashboard only)', type: 'textarea' },
   { key: 'permission', label: 'Permission', type: 'select', options: paath.PERMISSIONS, default: 'pending', hint: 'pending: not shown in the app. approved: you have listened and have the permission.' },
@@ -55,7 +59,7 @@ const FIELDS = [
 // What the app may see: approved rows with a place it can read, without the owner's notes and the set's name.
 function publicView(rows) {
   return (Array.isArray(rows) ? rows : [])
-    .filter((r) => r && r.permission === 'approved' && r.title && !parsePlace(r.place).error && !paath.checkUrl(String(r.url || '')))
+    .filter((r) => r && r.permission === 'approved' && r.title && !parsePlace(r.place).error && !checkUrl(String(r.url || '')))
     .map(({ id, title, place, artist, language, kind, covers, length, url, credit }) => ({ id, title, place, artist, language, kind, covers, length: length || '', url, credit }));
 }
 
@@ -73,4 +77,4 @@ function setPermission(rows, ids, permission) {
   return { rows: out, changed };
 }
 
-module.exports = { setPermission, FIELDS, NOTICE, LANGUAGES, KINDS, COVERS, SOURCES, parsePlace, publicView };
+module.exports = { setPermission, FIELDS, NOTICE, LANGUAGES, KINDS, COVERS, SOURCES, parsePlace, checkUrl, publicView };

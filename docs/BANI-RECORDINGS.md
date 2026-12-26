@@ -7,7 +7,7 @@ How a reading page finds its recordings is one rule for the whole app (`src/read
 - **Library**: recordings of that very bani that play in the reader. "with words" means the words light up as they are read. The numbers are from the last audit on the owner's PC (docs/bani-audio/bani-audio-audit.csv).
 - **Sehaj Paath**: Giani Mehnga Singh reads the whole of Sri Guru Granth Sahib, Ang 1 to 1430, in 143 recordings. A page of it offers the recording that reads its Angs, when the server has that file. "by its Angs" needs the bani to stand in one place in the Granth, without a gap.
 - **Official pages**: recordings on SikhLive.com that open inside the app. One stands under a bani only when its title names that bani and no other.
-- **Waiting**: recordings found and listed, but not shown until the owner has the permission and approves them (dashboard, Paath audio). Nothing here approves them.
+- **Waiting**: recordings found and listed, but not shown until the owner has the permission and approves them (dashboard, Paath audio and Vaaran and Granth audio). Nothing here approves them.
 
 Where nothing is there, the page says so once, in plain words, and shows no Play button.
 
@@ -26,12 +26,12 @@ Where nothing is there, the page says so once, in plain words, and shows no Play
 | 5 | Shabad Hazare Patshahi 10 (ਸ਼ਬਦ ਹਜ਼ਾਰੇ ਪਾਤਿਸ਼ਾਹੀ ੧੦) | none | no | 2 | 3 |
 | 6 | Tav-Prasad Savaiye (ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ)) | 14 (1 with words) | no | 5 |  |
 | 7 | Savaiye (Deenan) (ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਦੀਨਨ ਕੀ)) | none | no | 1 | 1 |
-| 8 | Akal Ustat (Chaupai) (ਅਕਾਲ ਉਸਤਤ ਚੌਪਈ) | none | no | only the whole Dasam banis | 1 |
+| 8 | Akal Ustat (Chaupai) (ਅਕਾਲ ਉਸਤਤ ਚੌਪਈ) | none | no | only the whole Dasam banis | 2 |
 | 9 | Chaupai Sahib (ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ) | 13 (1 with words) | no | 9 | 11 |
 | 10 | Anand Sahib (ਅਨੰਦੁ ਸਾਹਿਬ) | 30 (13 with words) | by its Angs | 8 | 10 |
 | 11 | Laavan (ਲਾਵਾਂ) | none | no | none | 1 |
-| 12 | Chandi Charitar (ਅਥ ਚੰਡੀਚਰਿਤ੍ਰ) | none | no | only the whole Dasam banis |  |
-| 13 | Chandi di Vaar (ਚੰਡੀ ਦੀ ਵਾਰ) | none | no | only the whole Dasam banis |  |
+| 12 | Chandi Charitar (ਅਥ ਚੰਡੀਚਰਿਤ੍ਰ) | none | no | only the whole Dasam banis | 2 |
+| 13 | Chandi di Vaar (ਚੰਡੀ ਦੀ ਵਾਰ) | none | no | only the whole Dasam banis | 2 |
 | 14 | Kuchaji (ਕੁਚਜੀ) | none | by its Angs | none | 1 |
 | 15 | Suchaji (ਸੁਚਜੀ) | none | by its Angs | none | 1 |
 | 16 | Gunvanti (ਗੁਣਵੰਤੀ) | none | by its Angs | none | 1 |
@@ -45,15 +45,15 @@ Where nothing is there, the page says so once, in plain words, and shows no Play
 | 25 | Bhagauti Astotar (ਸ੍ਰੀ ਭਗਉਤੀ ਅਸਤੋਤ੍ਰ (ਪੰਥ ਪ੍ਰਕਾਸ਼)) | none | no | only the whole Dasam banis |  |
 | 26 | Bhagauti Astotar (Hazoor Sahib) (ਸ੍ਰੀ ਭਗਉਤੀ ਅਸਤੋਤ੍ਰ (ਸ੍ਰੀ ਹਜ਼ੂਰ ਸਾਹਿਬ)) | none | no | only the whole Dasam banis |  |
 | 27 | Baarah Maha (ਬਾਰਹ ਮਾਹਾ ਮਾਂਝ) | 1 (1 with words) | by its Angs | 1 |  |
-| 28 | Baarah Maha Savaiye (ਬਾਰਹ ਮਾਹਾ ਸਵੈਯਾ) | none | no | none |  |
+| 28 | Baarah Maha Savaiye (ਬਾਰਹ ਮਾਹਾ ਸਵੈਯਾ) | none | no | none | 1 |
 | 29 | Akal Ustat (ਅਕਾਲ ਉਸਤਤ) | none | no | 1 | 4 |
 | 30 | Salok Mahalla 9 (ਸਲੋਕ ਮਹਲਾ ੯) | none | by its Angs | none | 2 |
 | 31 | Sukhmani Sahib (ਸੁਖਮਨੀ ਸਾਹਿਬ) | 8 (5 with words) | by its Angs | 5 | 3 |
-| 32 | Sukhmana Sahib (ਸੁਖਮਨਾ ਸਾਹਿਬ) | none | by its Angs | none |  |
+| 32 | Sukhmana Sahib (ਸੁਖਮਨਾ ਸਾਹਿਬ) | none | by its Angs | none | 1 |
 | 33 | Bavan Akhri (ਬਾਵਨ ਅਖਰੀ) | 1 (1 with words) | by its Angs | 1 |  |
 | 34 | Sidh Gosht (ਸਿਧ ਗੋਸਟਿ) | 2 (2 with words) | by its Angs | 2 |  |
 | 35 | Dakhni Oankar (ਦਖਣੀ ਓਅੰਕਾਰੁ) | 2 (2 with words) | by its Angs | 2 |  |
-| 36 | Dukh Bhanjani (ਦੁਖ ਭੰਜਨੀ ਸਾਹਿਬ) | none | no | none |  |
+| 36 | Dukh Bhanjani (ਦੁਖ ਭੰਜਨੀ ਸਾਹਿਬ) | none | no | none | 1 |
 | 38 | Raagmala (ਰਾਗ ਮਾਲਾ) | 2 (2 with words) | by its Angs | 3 |  |
 | 39 | Bavan Akhri (Kabir Ji) (ਬਾਵਨ ਅਖਰੀ ਕਬੀਰ ਜੀਉ ਕੀ) | none | by its Angs | none |  |
 | 40 | Ghoriaan (ਘੋੜੀਆ) | none | by its Angs | none |  |
@@ -94,13 +94,13 @@ Where nothing is there, the page says so once, in plain words, and shows no Play
 | 76 | Raag Prabhati (ਰਾਗੁ ਪ੍ਰਭਾਤੀ) | none | by its Angs | none |  |
 | 77 | Salok Bhagat Kabir Ji (ਸਲੋਕ ਭਗਤ ਕਬੀਰ ਜੀਉ ਕੇ) | 1 (1 with words) | by its Angs | 1 |  |
 | 78 | Salok Sheikh Farid Ji (ਸਲੋਕ ਸੇਖ ਫਰੀਦ ਕੇ) | 1 (1 with words) | by its Angs | 1 | 1 |
-| 79 | Savaiye Sri Mukhvak Mahalla 5 (1) (ਸਵਯੇ ਸ੍ਰੀ ਮੁਖਬਾਕੵ ਮਹਲਾ ੫ - ੧) | none | by its Angs | none |  |
-| 80 | Savaiye Sri Mukhvak Mahalla 5 (2) (ਸਵਯੇ ਸ੍ਰੀ ਮੁਖਬਾਕੵ ਮਹਲਾ ੫ - ੨) | none | by its Angs | none |  |
-| 81 | Savaiye Mahalle Pehle Ke (ਸਵਈਏ ਮਹਲੇ ਪਹਿਲੇ ਕੇ) | none | by its Angs | none |  |
-| 82 | Savaiye Mahalle Dooje Ke (ਸਵਈਏ ਮਹਲੇ ਦੂਜੇ ਕੇ) | none | by its Angs | none |  |
-| 83 | Savaiye Mahalle Teeje Ke (ਸਵਈਏ ਮਹਲੇ ਤੀਜੇ ਕੇ) | none | by its Angs | none |  |
-| 84 | Savaiye Mahalle Chauthe Ke (ਸਵਈਏ ਮਹਲੇ ਚਉਥੇ ਕੇ) | none | by its Angs | none |  |
-| 85 | Savaiye Mahalle Panjve Ke (ਸਵਈਏ ਮਹਲੇ ਪੰਜਵੇ ਕੇ) | none | by its Angs | none |  |
+| 79 | Savaiye Sri Mukhvak Mahalla 5 (1) (ਸਵਯੇ ਸ੍ਰੀ ਮੁਖਬਾਕੵ ਮਹਲਾ ੫ - ੧) | none | by its Angs | none | 1 |
+| 80 | Savaiye Sri Mukhvak Mahalla 5 (2) (ਸਵਯੇ ਸ੍ਰੀ ਮੁਖਬਾਕੵ ਮਹਲਾ ੫ - ੨) | none | by its Angs | none | 1 |
+| 81 | Savaiye Mahalle Pehle Ke (ਸਵਈਏ ਮਹਲੇ ਪਹਿਲੇ ਕੇ) | none | by its Angs | none | 1 |
+| 82 | Savaiye Mahalle Dooje Ke (ਸਵਈਏ ਮਹਲੇ ਦੂਜੇ ਕੇ) | none | by its Angs | none | 1 |
+| 83 | Savaiye Mahalle Teeje Ke (ਸਵਈਏ ਮਹਲੇ ਤੀਜੇ ਕੇ) | none | by its Angs | none | 1 |
+| 84 | Savaiye Mahalle Chauthe Ke (ਸਵਈਏ ਮਹਲੇ ਚਉਥੇ ਕੇ) | none | by its Angs | none | 1 |
+| 85 | Savaiye Mahalle Panjve Ke (ਸਵਈਏ ਮਹਲੇ ਪੰਜਵੇ ਕੇ) | none | by its Angs | none | 1 |
 | 86 | Sri Raag Ki Vaar Mahalla 4 (ਸਿਰੀਰਾਗ ਕੀ ਵਾਰ ਮਹਲਾ ੪) | none | by its Angs | none |  |
 | 87 | Vaar Majh Ki (ਵਾਰ ਮਾਝ ਕੀ) | none | by its Angs | none |  |
 | 88 | Gauri Ki Vaar Mahalla 4 (ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪) | none | by its Angs | none |  |
@@ -111,30 +111,30 @@ Where nothing is there, the page says so once, in plain words, and shows no Play
 | 93 | Bihagre Ki Vaar Mahalla 4 (ਬਿਹਾਗੜੇ ਕੀ ਵਾਰ ਮਹਲਾ ੪) | none | by its Angs | none |  |
 | 94 | Vadhans Ki Vaar Mahalla 4 (ਵਡਹੰਸ ਕੀ ਵਾਰ ਮਹਲਾ ੪) | none | by its Angs | none |  |
 | 95 | Raag Sorath Vaar Mahalle 4 Ki (ਰਾਗੁ ਸੋਰਠਿ ਵਾਰ ਮਹਲੇ ੪ ਕੀ) | none | by its Angs | none |  |
-| 96 | Jaitsri Ki Vaar (ਜੈਤਸਰੀ ਕੀ ਵਾਰ) | none | by its Angs | 1 |  |
+| 96 | Jaitsri Ki Vaar (ਜੈਤਸਰੀ ਕੀ ਵਾਰ) | none | by its Angs | 1 | 1 |
 | 97 | Vaar Suhi Ki (ਵਾਰ ਸੂਹੀ ਕੀ) | none | by its Angs | none |  |
 | 98 | Bilaval Ki Vaar Mahalla 4 (ਬਿਲਾਵਲੁ ਕੀ ਵਾਰ ਮਹਲਾ ੪) | none | by its Angs | none |  |
 | 99 | Ramkali Ki Vaar Mahalla 3 (ਰਾਮਕਲੀ ਕੀ ਵਾਰ ਮਹਲਾ ੩) | none | by its Angs | none | 1 |
 | 100 | Ramkali Ki Vaar Mahalla 5 (ਰਾਮਕਲੀ ਕੀ ਵਾਰ ਮਹਲਾ ੫) | none | by its Angs | none | 1 |
-| 101 | Ramkali Ki Vaar (Rai Balvand and Satta) (ਰਾਮਕਲੀ ਕੀ ਵਾਰ (ਰਾਇ ਬਲਵੰਡਿ ਤਥਾ ਸਤੈ)) | none | by its Angs | none | 1 |
+| 101 | Ramkali Ki Vaar (Rai Balvand and Satta) (ਰਾਮਕਲੀ ਕੀ ਵਾਰ (ਰਾਇ ਬਲਵੰਡਿ ਤਥਾ ਸਤੈ)) | none | by its Angs | none | 2 |
 | 102 | Maru Vaar Mahalla 3 (ਮਾਰੂ ਵਾਰ ਮਹਲਾ ੩) | none | by its Angs | none |  |
-| 103 | Maru Vaar Mahalla 5 Dakhne (ਮਾਰੂ ਵਾਰ ਮਹਲਾ ੫ ਡਖਣੇ) | none | by its Angs | none |  |
-| 104 | Basant Ki Vaar (ਬਸੰਤ ਕੀ ਵਾਰ) | none | by its Angs | 3 |  |
+| 103 | Maru Vaar Mahalla 5 Dakhne (ਮਾਰੂ ਵਾਰ ਮਹਲਾ ੫ ਡਖਣੇ) | none | by its Angs | none | 1 |
+| 104 | Basant Ki Vaar (ਬਸੰਤ ਕੀ ਵਾਰ) | none | by its Angs | 3 | 1 |
 | 105 | Sarang Ki Vaar Mahalla 4 (ਸਾਰੰਗ ਕੀ ਵਾਰ ਮਹਲਾ ੪) | none | by its Angs | none |  |
 | 106 | Vaar Malar Ki Mahalla 1 (ਵਾਰ ਮਲਾਰ ਕੀ ਮਹਲਾ ੧) | none | by its Angs | none |  |
 | 107 | Kanre Ki Vaar Mahalla 4 (ਕਾਨੜੇ ਕੀ ਵਾਰ ਮਹਲਾ ੪) | none | by its Angs | none |  |
 
 ## Granths, by page
 
-| Granth | Pages | Recordings |
-|---|---|---|
-| Sri Guru Granth Sahib Ji | Ang 1 to 1430 | Sehaj Paath for every Ang the server has the file of; official pages on the Angs below |
-| Dasam Bani | Page 1 to 1428 | none of a single page. The page says so and names recordings of whole Dasam banis (Akal Ustat, Bachittar Natak, Chandi Charitar, Chandi di Vaar, Nehaklank Avtar, Shabad Hazare Patshahi 10). Zafarnama has none |
-| Bhai Gurdas Ji Vaaran | Vaar 0 to 40 | none |
-| Bhai Gurdas Singh Ji Vaaran | Vaar 1 to 28 | none |
-| Bhai Nand Lal Ji | section by section | none |
-| Codes of Conduct and Other Panthic Sources | section by section | none |
-| Amrit Keertan | shabad by shabad | Sehaj Paath by its Angs when the shabad is of Sri Guru Granth Sahib |
+| Granth | Pages | Recordings | Waiting |
+|---|---|---|---|
+| Sri Guru Granth Sahib Ji | Ang 1 to 1430 | Sehaj Paath for every Ang the server has the file of; official pages on the Angs below | |
+| Dasam Bani | Page 1 to 1428 | none of a single page. The page says so and names recordings of whole Dasam banis (Akal Ustat, Bachittar Natak, Chandi Charitar, Chandi di Vaar, Nehaklank Avtar, Shabad Hazare Patshahi 10). Zafarnama has none | 118 waiting, for all 1428 pages |
+| Bhai Gurdas Ji Vaaran | Vaar 0 to 40 | none | 71 waiting, for all 40 Vaaran |
+| Bhai Gurdas Singh Ji Vaaran | Vaar 1 to 28 | none | 1 waiting, for all 28 pauris |
+| Bhai Nand Lal Ji | section by section | none | 14 waiting, for 522 of 591 sections |
+| Codes of Conduct and Other Panthic Sources | section by section | none | 4 waiting, for 27 of 37 sections |
+| Amrit Keertan | shabad by shabad | Sehaj Paath by its Angs when the shabad is of Sri Guru Granth Sahib | |
 
 Angs with official pages: Japji Sahib (1 to 8), Sohila Sahib (12 to 13), Baareh Maah (Maajh) (133 to 136), Bavan Akhri (250 to 262), Sukhmani Sahib (262 to 296), Asa Di Vaar (462 to 475), Jaitsri Ki Vaar (705 to 710), Anand Sahib (917 to 922), Dakhni Oankar (929 to 938), Sidh Gosht (938 to 946), Ramkali Ki Vaar (947 to 968), Baareh Maah (Tukhari) (1107 to 1110), Basant Ki Vaar (1193), Salok Bhagat Kabir Ji (1364 to 1377), Salok Sheikh Farid Ke (1377 to 1384), Raagmala (1429 to 1430).
 
@@ -142,4 +142,4 @@ Angs with official pages: Japji Sahib (1 to 8), Sohila Sahib (12 to 13), Baareh 
 
 - These titles do not say for certain which text they are, so they stand under no bani: "Shabad Hazare" (there are two), "Savaiye" and "Sawaiyae", "Tetee Savaiyai", and "Ramkali Ki Vaar" (three; it is offered on its Angs). "Chandi Di Vaar" stands with the whole Dasam banis, by the owner's earlier rule.
 - The waiting recordings need the permission of their owners first (docs/bani-audio-missing.md).
-- Bhai Gurdas Ji's Vaaran and Kabit Savaiye, Bhai Nand Lal Ji, the Rehatname and Zafarnama have no recording in any list we hold.
+- Bhai Gurdas Ji's Vaaran, the pages of Dasam Bani (Zafarnama too), Bhai Nand Lal Ji and the Rehatname have recordings only in the waiting list (Vaaran and Granth audio). Nobody has listened to them yet. Kabit Savaiye have none, and are not a text in the app.
