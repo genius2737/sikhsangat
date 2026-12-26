@@ -34,7 +34,7 @@ export const END_TEXT: Record<EndMode, { label: string; note: string }> = {
   shuffle: { label: 'Shuffle', note: 'When this ends, another one from the list plays at random. Recent ones are not picked again.' },
   repeat: { label: 'Repeat this', note: 'This one plays again each time it ends, until you change this.' },
   all: { label: 'Repeat all', note: 'When this ends, the next one in the list plays. After the last one the list starts again.' },
-  stop: { label: 'Stop', note: 'Playback stops when this one ends.' },
+  stop: { label: 'Stop', note: 'It stops when this one ends.' },
 };
 
 // Shuffle avoids the last RECENT played (fewer when the list is short), so a short list still moves on.
@@ -162,8 +162,8 @@ export function seekTarget(to: number, duration: number): number {
 // The seek step of the player's Back and Forward buttons, and their words.
 export const SEEK_STEP = 10;
 export const SEEK_TEXT = {
-  back: `Back −${SEEK_STEP} s`,
-  forward: `Forward +${SEEK_STEP} s`,
+  back: `Back ${SEEK_STEP} sec`,
+  forward: `Forward ${SEEK_STEP} sec`,
   backLabel: `Back ${SEEK_STEP} seconds in this recording`,
   forwardLabel: `Forward ${SEEK_STEP} seconds in this recording`,
 };

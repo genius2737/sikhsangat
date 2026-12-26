@@ -70,12 +70,12 @@ export const VOLUME_TEXT = {
   unmute: 'Unmute',
   quieter: 'Quieter',
   louder: 'Louder',
-  appOnly: "Sets the recordings this app plays (Listen, Library, Paath, Katha, karaoke, Learn clips), not your phone's volume. The harmonium and Affirmations keep their own sound settings; spoken voices follow the phone's volume.",
+  appOnly: "Makes the recordings in this app louder or softer. Your phone's own volume stays as it is.",
   iosWeb: "On iPhone and iPad the browser uses only the phone's side buttons for volume, so this page cannot set a level. Mute works.",
   evenOn: 'Even volume',
-  evenNote: 'Turns louder recordings down to match the others. It cannot make a quiet one louder.',
+  evenNote: 'Every recording plays about as loud as the next one.',
   boostName: 'Louder boost',
-  boostNote: 'Makes quiet recordings louder, with a limiter so loud parts do not distort badly. Background noise gets louder too. Start with your volume low.',
+  boostNote: 'Makes a soft recording louder. Background noise gets louder too, so start with your volume low.',
   boostBlocked: 'This recording cannot be boosted here, so it plays at its normal level.',
 };
 

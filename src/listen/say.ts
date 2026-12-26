@@ -104,3 +104,10 @@ export function trEntry(tr: Tr, e: { at: number; kind: 'tune' | 'turns'; lines: 
   return e.score == null ? tr('{when}, tune guide: too little heard to say over {lines}', { when, lines })
     : tr('{when}, tune guide: {score}% on the tune over {lines}', { when, score: e.score, lines });
 }
+
+// What the player says after it moved on by itself (skipNote, END_OF_LIST and STOP_AFTER_SKIPS in ./queue.ts).
+export function trNote(tr: Tr, note: string): string {
+  const m = /^Skipped (a track|(\d+) tracks) that would not play\.( .+)?$/.exec(note);
+  if (m) return [m[2] ? tr('Skipped {n} tracks that would not play.', { n: m[2] }) : tr('Skipped a track that would not play.'), m[3] ? tr(m[3].trim()) : ''].filter(Boolean).join(' ');
+  return tr(note);
+}

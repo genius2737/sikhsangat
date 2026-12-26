@@ -157,19 +157,23 @@ export const PLAY_TEXT = {
   embedHere: 'Official player here',
   opensSite: 'Read the page here',
   openOnSite: 'Open on site',
-  embedNote: 'This is the station\'s own player. Press its play button to listen.',
-  embedFailed: 'The station\'s player did not load here. Check the connection and try again.',
-  failed: 'This station is not playing right now. We tried again for you. It may be off air; try again in a little while.',
+  embedNote: 'Press play in the picture below.',
+  embedFailed: 'This station did not open. Check your internet and try again.',
+  failed: 'This station is not playing right now. We tried again for you. Choose another station, or try this one again in a little while.',
   retrying: 'This station is not playing right now. Trying again…',
 } as const;
 // "Source: SikhNet Radio (play.sikhnet.com)": the credit line under the station name in the player.
 export const sourceLine = (credit: string) => (credit ? `Source: ${credit}` : '');
 // A link with an official stream, as an item for the shared player. Its key differs from the link's own key, so the
 // two never mix; page is the official site (Open on site), and report names the row for the failure count.
+// "(128 kbps on the SGPC website)" at the end of a station's note says nothing to a listener.
+export const plainNote = (note: string) => note.replace(/\s*\([^()]*\bkbps\b[^()]*\)\s*$/i, '');
+// The station that plays kirtan live from Sri Harmandir Sahib by its own stream: the first card of Listen and Radio.
+export const isDarbarSahib = (r: { stream?: string }, name: string) => !!r.stream && /\bhari?mandir sahib\b/i.test(name);
 export function linkToItem(l: ListenLink): ListenItem | null {
   if (!l.stream) return null;
   return {
-    key: `${l.kind}-stream:${l.id}`, id: l.id, kind: l.kind, title: l.title, artist: '', theme: '', note: l.detail || (l.kind === 'radio' ? 'Live radio' : ''),
+    key: `${l.kind}-stream:${l.id}`, id: l.id, kind: l.kind, title: l.title, artist: '', theme: '', note: plainNote(l.detail) || (l.kind === 'radio' ? 'Live radio' : ''),
     url: l.stream, license: '', page: l.url, credit: sourceLine(l.credit), report: { list: l.kind, id: l.id },
   };
 }
@@ -238,7 +242,7 @@ export const phaseLabel: Record<Phase, string> = {
   idle: '',
   loading: 'Connecting…',
   playing: 'Playing',
-  buffering: 'Buffering…',
+  buffering: 'Loading…',
   paused: 'Paused',
   error: "Couldn't play",
 };
@@ -247,16 +251,16 @@ export const phaseLabel: Record<Phase, string> = {
 export function friendlyError(raw: string | null | undefined, kind: ListenKind) {
   const r = (raw || '').toLowerCase();
   const network = /network|internet|offline|host|resolve|connect|timed out|unreachable/.test(r);
-  // Library: anything but a connection problem means the SikhLive link is dead or moved; the player offers the original page.
+  // Library: anything but a connection problem means the SikhLive link is dead or moved; the person plays another one.
   // A link that never answers is not known to be gone: say it did not respond (C-3/C-4 tester).
-  if (kind === 'library' && r === 'timeout') return 'This track is not responding. Try again later, or the original page on SikhLive.com.';
-  if (kind === 'library') return network ? "You're offline or the connection dropped. Check your internet and try again. Tracks saved for offline still play." : 'This track is not available. Try the original page on SikhLive.com.';
+  if (kind === 'library' && r === 'timeout') return 'This track is not responding. Try again, or play another one.';
+  if (kind === 'library') return network ? "You're offline or the connection dropped. Check your internet and try again. Tracks saved for offline still play." : 'This track is not available just now. Try again later, or play another one.';
   const what = kind === 'radio' ? 'This stream' : 'This recording';
-  if (r === 'timeout') return `${what} didn't start. The link may be down, or it may not be a direct audio link.`;
+  if (r === 'timeout') return `${what} didn't start. Try again, or play another one.`;
   if (/network|internet|offline|host|resolve|connect|timed out|unreachable/.test(r)) return `${what} couldn't be reached. Check your internet connection and try again.`;
-  if (/403|401|forbidden|unauthori/.test(r)) return `${what} refused the connection. Try again later.`;
-  if (/404|not found|410/.test(r)) return `${what} was not found at its link. It may have moved. Try again later.`;
-  if (/format|codec|unsupported|decod|source error|parser/.test(r)) return `${what} isn't in a format this phone can play.`;
+  if (/403|401|forbidden|unauthori/.test(r)) return `${what} cannot be played just now. Try again later.`;
+  if (/404|not found|410/.test(r)) return `${what} was not found. Play another one, or try again later.`;
+  if (/format|codec|unsupported|decod|source error|parser/.test(r)) return `${what} cannot be played on this phone. Play another one.`;
   return `${what} couldn't be played. Try again later.`;
 }
 

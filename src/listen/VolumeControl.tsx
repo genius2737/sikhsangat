@@ -1,6 +1,6 @@
 // The Volume button and panel (owner request A, 29 Nov 2026), shared by the full player card (NowPlaying), the mini
 // player, the Reader and Pothi audio bars and the Amritvela embedded players. Slider, Quieter / Louder, Mute, the current
-// percentage, and the Even volume switch. Everything is saved between sessions by the player (PlayerProvider) and
+// percentage, and, folded under More sound settings, Even volume and Louder boost. Everything is saved between sessions by the player (PlayerProvider) and
 // changes only the app's sound, never the phone's own volume (src/listen/volume.ts).
 // Drawn on navy everywhere. Plain responder events for the slider, like SeekBar, so no extra library.
 import React, { useRef, useState } from 'react';
@@ -47,7 +47,8 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
   const [drag, setDrag] = useState<number | null>(null);
   const sup = support ?? volumeSupport;
   const full = sup === 'full';
-  const appNote = `${ct(note ?? VOLUME_TEXT.appOnly)}${full ? ` ${ct('Step {n}%.', { n: Math.round(VOLUME_STEP * 100) })}` : ''}`;
+  const appNote = ct(note ?? VOLUME_TEXT.appOnly);
+  const [more, setMore] = useState(false); // Even volume and Louder boost: set once, so they are folded
   const shown = drag ?? (muted ? 0 : appVolume);
   const at = (e: GestureResponderEvent) => Math.max(0, Math.min(1, e.nativeEvent.locationX / width.current));
   // The sound follows the finger while dragging (each step is saved; cheap on the phone and the web).
@@ -124,6 +125,13 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
       )}
       {sup !== 'none' ? <Text style={[typo('small', appNote), { color: t.onNavySub }]}>{appNote}</Text> : null}
       {showEven ? (
+        <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityState={{ expanded: more }} aria-expanded={more}
+          style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)' }, pressed && { opacity: 0.85 }]}>
+          <Text style={[typo('label', ct('More sound settings')), { color: t.onNavy }]}>{ct('More sound settings')}</Text>
+          <Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={18} color={t.onNavy} />
+        </Pressable>
+      ) : null}
+      {showEven && more ? (
         <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 10, gap: 4 }}>
           <Pressable onPress={() => setEvenVolume(!evenVolume)} accessibilityRole="switch" accessibilityLabel={`${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)}`} accessibilityState={{ checked: evenVolume }} aria-checked={evenVolume}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }, pressed && { opacity: 0.85 }]}>
@@ -136,7 +144,7 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
           {item ? <Text testID="even-volume-state" style={[typo('small', ct(VOLUME_TEXT.evenNote)), { color: t.onNavySub }]}>{evenNoteFor(loudness, evenVolume, trackGain, full, ct)}</Text> : null}
         </View>
       ) : null}
-      {showEven && boostAvailable ? (
+      {showEven && more && boostAvailable ? (
         <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 10, gap: 4 }}>
           <Pressable onPress={() => setBoost(!boost)} accessibilityRole="switch" accessibilityLabel={`${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)}`} accessibilityState={{ checked: boost }} aria-checked={boost}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }, pressed && { opacity: 0.85 }]}>
