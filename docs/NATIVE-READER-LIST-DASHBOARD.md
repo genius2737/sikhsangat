@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4178), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4222), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -234,7 +234,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Check the links of {x1} | {x1} ਦੇ ਲਿੰਕ ਜਾਂਚੋ |
 | Checking… | ਜਾਂਚ ਰਹੇ ਹਾਂ… |
 | not checked ({x1}) | ਨਹੀਂ ਜਾਂਚਿਆ ({x1}) |
-| not checked | ਨਹੀਂ ਜਾਂਚਿਆ |
+| not checked | ਜਾਂਚਿਆ ਨਹੀਂ |
 | Checking… {x1} of {x2} rows | ਜਾਂਚ ਰਹੇ ਹਾਂ… {x2} ਵਿੱਚੋਂ {x1} ਕਤਾਰਾਂ |
 | Checked {x1} row{s}: {n2} answered, {x3} with a failed link. Results are in each row (not saved). | {x1} ਕਤਾਰਾਂ ਜਾਂਚੀਆਂ: {n2} ਨੇ ਜਵਾਬ ਦਿੱਤਾ, {x3} ਦਾ ਲਿੰਕ ਨਹੀਂ ਚੱਲਿਆ। ਨਤੀਜੇ ਹਰ ਕਤਾਰ ਵਿੱਚ ਹਨ (ਸੰਭਾਲੇ ਨਹੀਂ ਜਾਂਦੇ)। |
 | Proof: {x1} | ਸਬੂਤ: {x1} |
@@ -4188,6 +4188,50 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | {x1} Newest copy: <1>{x2}</1> ({x3} MB). {n4} kept, the last {n5} at most. | {x1} ਸਭ ਤੋਂ ਨਵੀਂ ਕਾਪੀ: <1>{x2}</1> ({x3} MB)। {n4} ਸੰਭਾਲੀਆਂ ਹਨ, ਵੱਧ ਤੋਂ ਵੱਧ ਪਿਛਲੀਆਂ {n5}। |
 | Native reader's file ({x1}): {n2} line{s} changed | ਪੜ੍ਹਨ ਵਾਲੇ ਦੀ ਫ਼ਾਈਲ ({x1}): {n2} ਲਾਈਨਾਂ ਬਦਲੀਆਂ |
 | There is nothing to change in this file. | ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਬਦਲਣ ਵਾਲਾ ਕੁਝ ਨਹੀਂ ਹੈ। |
+| Approve these {n1} | ਇਹ {n1} ਮਨਜ਼ੂਰ ਕਰੋ |
+| Set these {n1} back to pending | ਇਹ {n1} ਮੁੜ ਉਡੀਕ ਵਿੱਚ ਰੱਖੋ |
+| Approve these {n1}? | ਇਹ {n1} ਮਨਜ਼ੂਰ ਕਰਨੀਆਂ ਹਨ? |
+| <1>{n1}</1> recording{s} by <2>{x2}</2> will show in the app. | <2>{x2}</2> ਦੀਆਂ <1>{n1}</1> ਰਿਕਾਰਡਿੰਗਾਂ ਐਪ ਵਿੱਚ ਦਿਸਣਗੀਆਂ। |
+| Marked <1>not checked</1>: {x1}. Listen to these first (filter "How much: not checked"). | <1>ਜਾਂਚਿਆ ਨਹੀਂ</1> ਲਿਖਿਆ ਹੈ: {x1}। ਪਹਿਲਾਂ ਇਹ ਸੁਣੋ (ਛਾਂਟੀ "ਕਿੰਨਾ ਪਾਠ: ਜਾਂਚਿਆ ਨਹੀਂ")। |
+| Approve only once the owner has listened and has the permission, and note it in the permission notes. | ਮਾਲਕ ਦੇ ਸੁਣਨ ਅਤੇ ਇਜਾਜ਼ਤ ਮਿਲਣ ਤੋਂ ਬਾਅਦ ਹੀ ਮਨਜ਼ੂਰ ਕਰੋ, ਅਤੇ ਇਸ ਨੂੰ ਇਜਾਜ਼ਤ ਦੇ ਨੋਟ ਵਿੱਚ ਲਿਖੋ। |
+| {n1} set to pending | {n1} ਉਡੀਕ ਵਿੱਚ ਰੱਖੀਆਂ |
+| A YouTube video shows in YouTube's own player in the bar, a direct audio address streams in the bar, and any other page shows inside the dashboard. | ਯੂਟਿਊਬ ਵੀਡੀਓ ਪੱਟੀ ਵਿੱਚ ਯੂਟਿਊਬ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਦਿਸਦੀ ਹੈ, ਆਵਾਜ਼ ਦਾ ਸਿੱਧਾ ਪਤਾ ਪੱਟੀ ਵਿੱਚ ਚੱਲਦਾ ਹੈ, ਅਤੇ ਬਾਕੀ ਪੰਨੇ ਡੈਸ਼ਬੋਰਡ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੇ ਹਨ। |
+| Vaaran and Granth audio | ਵਾਰਾਂ ਅਤੇ ਗ੍ਰੰਥਾਂ ਦੀ ਆਵਾਜ਼ |
+| How much | ਕਿੰਨਾ ਪਾਠ |
+| Set | ਲੜੀ |
+| Title shown in the app | ਐਪ ਵਿੱਚ ਦਿਸਣ ਵਾਲਾ ਸਿਰਲੇਖ |
+| What it is a recording of | ਇਹ ਕਿਸ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ ਹੈ |
+| B:5 Vaar 5 of Bhai Gurdas Ji (B:2-3 two Vaaran in one recording), S:1-28 the Vaar of Bhai Gurdas Singh Ji, D:115-126 pages of Dasam Bani, N:30000 or R:31080-31090 BaniDB's shabad numbers, "bani:13" a bani. A comma between several. | B:5 ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀ ਵਾਰ 5 (B:2-3 ਇੱਕ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਦੋ ਵਾਰਾਂ), S:1-28 ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀ ਵਾਰ, D:115-126 ਦਸਮ ਬਾਣੀ ਦੇ ਪੰਨੇ, N:30000 ਜਾਂ R:31080-31090 BaniDB ਦੇ ਸ਼ਬਦ ਨੰਬਰ, "bani:13" ਇੱਕ ਬਾਣੀ। ਕਈ ਹੋਣ ਤਾਂ ਵਿਚਕਾਰ ਕਾਮਾ ਲਾਓ। |
+| Reader, ragi or jatha | ਪਾਠੀ, ਰਾਗੀ ਜਾਂ ਜਥਾ |
+| Set (rows that belong together) | ਲੜੀ (ਇਕੱਠੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ) |
+| e.g. "Vaaran 1 to 40: S. Manjit Singh". Only the dashboard shows it: filter by it to see one voice. | ਜਿਵੇਂ "Vaaran 1 to 40: S. Manjit Singh"। ਇਹ ਸਿਰਫ਼ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਦਿਸਦਾ ਹੈ: ਇੱਕੋ ਪਾਠੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦੇਖਣ ਲਈ ਇਸ ਨਾਲ ਛਾਂਟੋ। |
+| paath: read. sung: kirtan. santhya: teaching, with repetition. The app says so when it is not paath. | ਪਾਠ: ਪੜ੍ਹਿਆ ਹੋਇਆ। ਗਾਇਆ: ਕੀਰਤਨ। ਸੰਥਿਆ: ਦੁਹਰਾ ਕੇ ਸਿਖਾਇਆ। ਪਾਠ ਨਾ ਹੋਵੇ ਤਾਂ ਐਪ ਇਹ ਦੱਸਦੀ ਹੈ। |
+| How much of the text | ਪਾਠ ਦਾ ਕਿੰਨਾ ਹਿੱਸਾ |
+| whole: by its title and length. part: only some of it, and the app says so. not checked: listen to the end first. | ਪੂਰਾ: ਸਿਰਲੇਖ ਅਤੇ ਲੰਬਾਈ ਅਨੁਸਾਰ। ਹਿੱਸਾ: ਸਿਰਫ਼ ਕੁਝ ਪਾਠ, ਅਤੇ ਐਪ ਇਹ ਦੱਸਦੀ ਹੈ। ਜਾਂਚਿਆ ਨਹੀਂ: ਪਹਿਲਾਂ ਅੰਤ ਤੱਕ ਸੁਣੋ। |
+| Length | ਲੰਬਾਈ |
+| As the source gives it, e.g. 26:06. | ਜਿਵੇਂ ਸਰੋਤ ਨੇ ਲਿਖੀ ਹੈ, ਜਿਵੇਂ 26:06। |
+| Language of the recording (pa Punjabi, fa Persian, hi Hindi, en English) | ਰਿਕਾਰਡਿੰਗ ਦੀ ਭਾਸ਼ਾ |
+| fa | ਫ਼ਾਰਸੀ |
+| paath | ਪਾਠ |
+| sung | ਗਾਇਆ |
+| santhya | ਸੰਥਿਆ |
+| whole | ਪੂਰਾ |
+| part | ਹਿੱਸਾ |
+| Link: the source's own page, video or audio address | ਲਿੰਕ: ਸਰੋਤ ਦਾ ਆਪਣਾ ਪੰਨਾ, ਵੀਡੀਓ ਜਾਂ ਆਵਾਜ਼ ਦਾ ਪਤਾ |
+| A YouTube video plays in YouTube's own player, an audio address straight from its site. Never a copy. | ਯੂਟਿਊਬ ਵੀਡੀਓ ਯੂਟਿਊਬ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀ ਹੈ, ਆਵਾਜ਼ ਦਾ ਪਤਾ ਸਿੱਧਾ ਉਸ ਦੀ ਸਾਈਟ ਤੋਂ। ਕਾਪੀ ਕਦੇ ਨਹੀਂ। |
+| e.g. "Gurmat Veechar" or "YouTube: Jatha Har Sangat". | ਜਿਵੇਂ "Gurmat Veechar" ਜਾਂ "YouTube: Jatha Har Sangat"। |
+| Why it is this text, and what to listen for (dashboard only) | ਇਹ ਉਹੀ ਪਾਠ ਕਿਉਂ ਹੈ, ਅਤੇ ਸੁਣਦੇ ਸਮੇਂ ਕੀ ਦੇਖਣਾ ਹੈ (ਸਿਰਫ਼ ਡੈਸ਼ਬੋਰਡ) |
+| pending: not shown in the app. approved: you have listened and have the permission. | ਉਡੀਕ ਵਿੱਚ: ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਸਦੀ। ਮਨਜ਼ੂਰ: ਤੁਸੀਂ ਸੁਣ ਲਈ ਹੈ ਅਤੇ ਇਜਾਜ਼ਤ ਮਿਲ ਗਈ ਹੈ। |
+| Recordings of the Vaaran, Dasam Bani, Bhai Nand Lal Ji and the Rehatname. Links only: nothing is uploaded, downloaded or copied. A row stays "pending" (not shown in the app) until you have listened and have the permission; then press Approve. "Why it is this text" says what to listen for. | ਵਾਰਾਂ, ਦਸਮ ਬਾਣੀ, ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਅਤੇ ਰਹਿਤਨਾਮਿਆਂ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਸਿਰਫ਼ ਲਿੰਕ: ਕੁਝ ਵੀ ਚੜ੍ਹਾਇਆ, ਡਾਊਨਲੋਡ ਜਾਂ ਕਾਪੀ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ। ਜਦ ਤੱਕ ਤੁਸੀਂ ਸੁਣ ਨਾ ਲਵੋ ਅਤੇ ਇਜਾਜ਼ਤ ਨਾ ਮਿਲੇ, ਰਿਕਾਰਡਿੰਗ "ਉਡੀਕ ਵਿੱਚ" ਰਹਿੰਦੀ ਹੈ (ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਸਦੀ); ਫਿਰ ਮਨਜ਼ੂਰ ਦਬਾਓ। "ਇਹ ਉਹੀ ਪਾਠ ਕਿਉਂ ਹੈ" ਵਿੱਚ ਲਿਖਿਆ ਹੈ ਕਿ ਸੁਣਦੇ ਸਮੇਂ ਕੀ ਦੇਖਣਾ ਹੈ। |
+| Say what it is a recording of, e.g. B:5 for Vaar 5 | ਲਿਖੋ ਕਿ ਇਹ ਕਿਸ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ ਹੈ, ਜਿਵੇਂ ਵਾਰ 5 ਲਈ B:5 |
+| "{x1}" is not a place: use B:5, B:2-3, S:1-28, D:115-126, N:30000, R:31080-31090 or "bani:13" | "{x1}" ਥਾਂ ਨਹੀਂ ਹੈ: ਇਉਂ ਲਿਖੋ B:5, B:2-3, S:1-28, D:115-126, N:30000, R:31080-31090 ਜਾਂ "bani:13" |
+| "{x1}": {x2} goes from {x3} to {x4}, the smaller number first | "{x1}": {x2} ਦੇ ਨੰਬਰ {x3} ਤੋਂ {x4} ਤੱਕ ਹਨ, ਛੋਟਾ ਨੰਬਰ ਪਹਿਲਾਂ |
+| Permission is pending or approved | ਇਜਾਜ਼ਤ ਉਡੀਕ ਵਿੱਚ ਜਾਂ ਮਨਜ਼ੂਰ ਹੁੰਦੀ ਹੈ |
+| Say which rows, each once | ਦੱਸੋ ਕਿਹੜੀਆਂ ਕਤਾਰਾਂ, ਹਰ ਇੱਕ ਇੱਕ ਵਾਰ |
+| The list has changed since this page was opened. Open it again, then try once more. | ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਸੂਚੀ ਬਦਲ ਗਈ ਹੈ। ਇਸ ਨੂੰ ਮੁੜ ਖੋਲ੍ਹੋ, ਫਿਰ ਇੱਕ ਵਾਰ ਹੋਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
+| "{x1}" cannot be shown yet: check its place and its link | "{x1}" ਅਜੇ ਦਿਖਾਈ ਨਹੀਂ ਜਾ ਸਕਦੀ: ਇਸ ਦੀ ਥਾਂ ਅਤੇ ਲਿੰਕ ਦੇਖੋ |
+| The link has a space in it. Copy it again from the address bar. | ਲਿੰਕ ਵਿੱਚ ਖਾਲੀ ਥਾਂ ਹੈ। ਇਸ ਨੂੰ ਪਤੇ ਵਾਲੀ ਪੱਟੀ ਤੋਂ ਮੁੜ ਕਾਪੀ ਕਰੋ। |
+| Write it as 7:35 or 1:02:03 | ਇਉਂ ਲਿਖੋ: 7:35 ਜਾਂ 1:02:03 |
 
 ## Short words: menu, headings, buttons, boxes (513), backend/adminwordspage.js
 

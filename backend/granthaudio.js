@@ -28,7 +28,7 @@ function parsePlace(v) {
   for (const p of parts) {
     const m = /^([A-Za-z]+):(\d{1,5})(?:-(\d{1,5}))?$/.exec(p);
     const lim = m && Object.prototype.hasOwnProperty.call(SOURCES, m[1]) ? SOURCES[m[1]] : null;
-    if (!lim) return { error: `"${p}" is not a place: use B:5, B:2-3, S:1-28, D:115-126, N:30000, R:31080-31090 or bani:13` };
+    if (!lim) return { error: `"${p}" is not a place: use B:5, B:2-3, S:1-28, D:115-126, N:30000, R:31080-31090 or "bani:13"` };
     const from = Number(m[2]), to = m[3] === undefined ? from : Number(m[3]);
     if (from < lim[0] || to > lim[1] || to < from) return { error: `"${p}": ${m[1]} goes from ${lim[0]} to ${lim[1]}, the smaller number first` };
     places.push({ src: m[1], from, to });
@@ -42,9 +42,9 @@ const checkUrl = (v) => paath.checkUrl(v) || (/\s/.test(v) ? 'The link has a spa
 const FIELDS = [
   { key: 'title', label: 'Title shown in the app', type: 'text', required: true },
   { key: 'place', label: 'What it is a recording of', type: 'text', required: true, check: (v) => parsePlace(v).error || '',
-    hint: 'B:5 Vaar 5 of Bhai Gurdas Ji (B:2-3 two Vaaran in one recording), S:1-28 the Vaar of Bhai Gurdas Singh Ji, D:115-126 pages of Dasam Bani, N:30000 or R:31080-31090 BaniDB\'s shabad numbers, bani:13 a bani. A comma between several.' },
+    hint: 'B:5 Vaar 5 of Bhai Gurdas Ji (B:2-3 two Vaaran in one recording), S:1-28 the Vaar of Bhai Gurdas Singh Ji, D:115-126 pages of Dasam Bani, N:30000 or R:31080-31090 BaniDB\'s shabad numbers, "bani:13" a bani. A comma between several.' },
   { key: 'artist', label: 'Reader, ragi or jatha', type: 'text', required: true },
-  { key: 'set', label: 'Set (rows that belong together)', type: 'text', hint: 'e.g. "Vaaran 1 to 40: S. Manjit Singh". Only the dashboard shows it: search by it to see one voice.' },
+  { key: 'set', label: 'Set (rows that belong together)', type: 'text', hint: 'e.g. "Vaaran 1 to 40: S. Manjit Singh". Only the dashboard shows it: filter by it to see one voice.' },
   { key: 'kind', label: 'Kind', type: 'select', options: KINDS, required: true, default: 'paath', hint: 'paath: read. sung: kirtan. santhya: teaching, with repetition. The app says so when it is not paath.' },
   { key: 'covers', label: 'How much of the text', type: 'select', options: COVERS, required: true, default: 'not checked', hint: 'whole: by its title and length. part: only some of it, and the app says so. not checked: listen to the end first.' },
   { key: 'length', label: 'Length', type: 'text', check: (v) => (!v || Number.isFinite(paath.seconds(v)) ? '' : 'Write it as 7:35 or 1:02:03'), hint: 'As the source gives it, e.g. 26:06.' },

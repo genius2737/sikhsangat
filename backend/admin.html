@@ -3131,7 +3131,7 @@ async function approveShown(permission, rows) {
   const on = permission === 'approved', list = rows.filter((r) => (r.permission === 'approved') !== on), open = list.filter((r) => r.covers === 'not checked').length;
   if (!list.length || current !== 'granth_audio') return;
   const by = [...new Set(list.map((r) => r.artist))];
-  if (on && !(await ask(`Approve these ${list.length}?`, `<p><b>${list.length}</b> recording${list.length === 1 ? '' : 's'} by <b>${esc(by.slice(0, 4).join(', '))}${by.length > 4 ? ` and ${by.length - 4} more` : ''}</b> will show in the app.</p>${open ? `<p>${open} of them ${open === 1 ? 'is' : 'are'} marked <b>not checked</b>: listen to ${open === 1 ? 'it' : 'those'} first (filter "How much: not checked").</p>` : ''}<p>Approve only once the owner has listened and has the permission, and note it in the permission notes.</p>`, 'Approve'))) return;
+  if (on && !(await ask(`Approve these ${list.length}?`, `<p><b>${list.length}</b> recording${list.length === 1 ? '' : 's'} by <b>${esc(by.slice(0, 4).join(', ') + (by.length > 4 ? ', …' : ''))}</b> will show in the app.</p>${open ? `<p>Marked <b>not checked</b>: ${open}. Listen to these first (filter "How much: not checked").</p>` : ''}<p>Approve only once the owner has listened and has the permission, and note it in the permission notes.</p>`, 'Approve'))) return;
   try { view.rows = await api('PUT', `/admin/${current}/permission`, { ids: list.map((r) => r.id), permission }); renderTable(); afterSave(on ? `${list.length} approved` : `${list.length} set to pending`); }
   catch (e) { toastErr(e); }
 }
