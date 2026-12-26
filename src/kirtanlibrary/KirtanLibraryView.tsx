@@ -95,7 +95,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       if (current && current.key === it.key) toggle(); else startIn(e);
       return;
     }
-    if (!openLink(e.url, { title: e.title })) setFailed(`${L.error} ${e.url}`);
+    if (!openLink(e.url, { title: e.title })) setFailed(`${L.linkError} ${e.url}`);
   };
   // Karaoke: start the track (unless it is already the one playing) and open the karaoke screen (the player card with
   // the lines lit in time).

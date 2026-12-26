@@ -31,7 +31,7 @@ export const WORDS: Record<string, L3> = {
   experience: { en: 'Years of experience', pa: 'ਤਜਰਬੇ ਦੇ ਸਾਲ', hi: 'अनुभव के साल' },
   phone: { en: 'Phone number', pa: 'ਫ਼ੋਨ ਨੰਬਰ', hi: 'फ़ोन नंबर' },
   registration: { en: 'Registration number (bar council, medical council, ICAI and so on)', pa: 'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ (ਬਾਰ ਕੌਂਸਲ, ਮੈਡੀਕਲ ਕੌਂਸਲ, ICAI ਆਦਿ)', hi: 'रजिस्ट्रेशन नंबर (बार काउंसिल, मेडिकल काउंसिल, ICAI आदि)' },
-  consent: { en: 'I agree that my name, profession, city, experience, languages and phone number are shown to everyone.', pa: 'ਮੈਂ ਮੰਨਦਾ/ਮੰਨਦੀ ਹਾਂ ਕਿ ਮੇਰਾ ਨਾਂ, ਪੇਸ਼ਾ, ਸ਼ਹਿਰ, ਤਜਰਬਾ, ਭਾਸ਼ਾਵਾਂ ਅਤੇ ਫ਼ੋਨ ਨੰਬਰ ਸਭ ਨੂੰ ਦਿਖਾਏ ਜਾਣ।', hi: 'मैं मानता/मानती हूँ कि मेरा नाम, पेशा, शहर, अनुभव, भाषाएँ और फ़ोन नंबर सबको दिखाए जाएँ।' },
+  consent: { en: 'I agree that my name, profession, city, experience, languages and phone number can be seen by everyone who opens this list.', pa: 'ਮੈਂ ਮੰਨਦਾ/ਮੰਨਦੀ ਹਾਂ ਕਿ ਮੇਰਾ ਨਾਂ, ਪੇਸ਼ਾ, ਸ਼ਹਿਰ, ਤਜਰਬਾ, ਭਾਸ਼ਾਵਾਂ ਅਤੇ ਫ਼ੋਨ ਨੰਬਰ ਸਭ ਨੂੰ ਦਿਖਾਏ ਜਾਣ।', hi: 'मैं मानता/मानती हूँ कि मेरा नाम, पेशा, शहर, अनुभव, भाषाएँ और फ़ोन नंबर सबको दिखाए जाएँ।' },
   send: { en: 'Send', pa: 'ਭੇਜੋ', hi: 'भेजें' },
   sending: { en: 'Sending', pa: 'ਭੇਜ ਰਹੇ ਹਾਂ', hi: 'भेज रहे हैं' },
   thanks: { en: 'Thank you. Your details are with us and will be checked before anyone sees them.', pa: 'ਧੰਨਵਾਦ। ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਸਾਡੇ ਕੋਲ ਹੈ ਅਤੇ ਕਿਸੇ ਨੂੰ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚੀ ਜਾਵੇਗੀ।', hi: 'धन्यवाद। आपकी जानकारी हमारे पास है और किसी को दिखाने से पहले जाँची जाएगी।' },
