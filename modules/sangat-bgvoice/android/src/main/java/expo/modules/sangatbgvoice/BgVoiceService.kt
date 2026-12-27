@@ -98,7 +98,9 @@ class BgVoiceService : Service() {
       } catch (e: Exception) {}
     }
 
-    fun intent(context: Context, action: String, title: String = "", text: String = "", pause: String = "Pause", play: String = "Play", stop: String = "Stop"): Intent =
+    // Only Start carries the words. Empty here: with English words as the defaults, every later call put "Stop" and "Pause" over
+    // Turn off and the person's own language (seen on Android 12 and 16, 27 December 2026).
+    fun intent(context: Context, action: String, title: String = "", text: String = "", pause: String = "", play: String = "", stop: String = ""): Intent =
       Intent(context, BgVoiceService::class.java).setAction(action)
         .putExtra("title", title).putExtra("text", text).putExtra("pause", pause).putExtra("play", play).putExtra("stop", stop)
   }
@@ -111,7 +113,7 @@ class BgVoiceService : Service() {
   private var text = ""
   private var pauseLabel = "Pause"
   private var playLabel = "Play"
-  private var stopLabel = "Stop"
+  private var stopLabel = "Turn off"
   private var playing = false
   val isPlaying: Boolean get() = playing
   private var fromBoot = false

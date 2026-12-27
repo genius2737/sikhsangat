@@ -40,7 +40,8 @@ when the track has just moved on by itself. No timer is used, because Android st
   be missing for a moment after a press.
   Play from the lock screen, the notification or a headset is also told to the app, which calls play itself: expo-audio
   asks the phone for the sound (audio focus) only then. Without it a call, or another music app, did not stop the
-  recording (seen on emulators, 27 December 2026).
+  recording (seen on emulators, 27 December 2026). expo-audio also gives the sound back whenever its player loads (after a
+  jump, on a slow line) and does not ask again, so the app calls play once more when the sound goes on (`soundHold`).
 - **iPhone.** iOS has one command centre for the app. expo-audio never uses its Next and Previous, so the helper does,
   and turns them on and off. The helper also clears expo-audio's old handlers before each track: expo-audio adds new
   ones every time without removing the old, so (read in its code) a headset's Play / Pause would have acted twice from

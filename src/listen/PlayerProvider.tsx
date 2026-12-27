@@ -14,7 +14,7 @@ import {
 } from './logic';
 import { reportFailure } from './report';
 import { attach as attachSession, metaOf, sessionOf, setPositionState } from './mediaSession';
-import { buttonsFor, lockScreen, pressGate } from './trackButtons';
+import { buttonsFor, lockScreen, pressGate, soundHold } from './trackButtons';
 import { nativeButtons, onLockScreenTaken, onTrackButton } from './trackButtonsNative';
 import type { BoostState } from './boost';
 import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
@@ -165,6 +165,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // The phone's lock screen, notification and headset buttons (./trackButtons).
   const lock = useMemo(() => lockScreen(player, nativeButtons(player), metaOf), [player]);
   const [gate] = useState(() => pressGate());
+  // Android: a call must stop the recording also after a jump or a slow moment (soundHold in ./trackButtons).
+  const hold = useMemo(() => soundHold(player, Platform.OS === 'android'), [player]);
   // Which of Next and Previous the list has for this item right now (the same rule as hasNext and hasPrev below).
   const lockButtons = (it: ListenItem) => {
     const mode = effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
@@ -250,6 +252,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     const sub = player.addListener('playbackStatusUpdate', (s: AudioStatus) => {
       setStatus(s);
       lastStatus.current = s;
+      if (itemRef.current) hold(s);
       if (s.playing) { seekGrace.current = 0; heldBack.current = false; }
       if (s.error) {
         setError(s.error);
@@ -277,7 +280,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       checkSleep();
     });
     return () => sub.remove();
-  }, [player, checkSleep]);
+  }, [player, checkSleep, hold]);
 
   useEffect(() => {
     if (sleepEndsAt == null) return;

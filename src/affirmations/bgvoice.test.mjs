@@ -68,6 +68,10 @@ test('kirtan takes the sound "for a moment", as a call does: the helper tells th
   // Android 13 and newer draw a media-style notification from the media session: Play / Pause only.
   assert.doesNotMatch(svc, /setStyle\(Notification\.MediaStyle/);
   assert.match(svc, /\.addAction\(toggle\)\.addAction\(stop\)/);
+  // Pause and Play from the app carry no words: they may not write over Turn off, or over Punjabi and Hindi.
+  assert.match(svc, /fun intent\(context: Context, action: String, title: String = "", text: String = "", pause: String = "", play: String = "", stop: String = ""\)/);
+  assert.match(svc, /fun given\(key: String\) = intent\.getStringExtra\(key\)\?\.takeIf \{ it\.isNotEmpty\(\) \}/);
+  assert.match(svc, /given\("stop"\)\?\.let \{ stopLabel = it \}/);
 });
 test('H16: nothing speaks quieter under other sound any more, in the app or in the Android helper', () => {
   const kt = (f) => fs.readFileSync('modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/' + f, 'utf8');

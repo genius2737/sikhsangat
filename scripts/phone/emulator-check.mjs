@@ -25,6 +25,8 @@ const say = (good, name, more = '') => {
 const save = (name, text) => writeFileSync(join(out, name), text);
 // Into the run's own log as well, folded, so a failure can be read without the files.
 const tell = (name, text) => console.log(`::group::${name}\n${String(text).slice(0, 9000)}\n::endgroup::`);
+// And a line that is shown on the run's page whole ("scr" lines), for what a failure needs to be understood.
+const note = (name, text) => console.log(`scr   ${name}: ${String(text).replace(/\s+/g, ' ').slice(0, 2200)}`);
 function shot(name) {
   try { writeFileSync(join(out, `${String(++shots).padStart(2, '0')}-${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
 }
@@ -43,7 +45,7 @@ function nodes() {
     return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].map((m) => {
       const at = Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((x) => [x[1], plain(x[2])]));
       const b = (at.bounds || '').match(/\d+/g)?.map(Number) || [0, 0, 0, 0];
-      return { text: at.text || '', desc: at['content-desc'] || '', on: at.checked === 'true', pkg: at.package, clickable: at.clickable === 'true', enabled: at.enabled === 'true', b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, h: b[3] - b[1] };
+      return { text: at.text || '', desc: at['content-desc'] || '', on: at.checked === 'true', pkg: at.package, box: /EditText/.test(at.class || ''), clickable: at.clickable === 'true', enabled: at.enabled === 'true', b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, h: b[3] - b[1] };
     });
   }
   return [];
@@ -52,17 +54,23 @@ const hits = (n, what) => (what instanceof RegExp ? what.test(n.text) || what.te
 const [W, H] = (sh('wm size').match(/(\d+)x(\d+)/) || [0, 1080, 2400]).slice(1).map(Number);
 const find = (what, list = nodes()) => { const all = list.filter((n) => hits(n, what) && n.h > 0); return all.find((n) => n.clickable) || all[0]; };
 const seen = (what, ms = 15000) => until(() => find(what), ms);
+// One pull of the page upwards (to see further down), as a thumb does it: beside a text box, not starting on one.
+function pull(list = []) {
+  const on = (y) => list.some((n) => n.box && W / 2 > n.b[0] && W / 2 < n.b[2] && y > n.b[1] - 12 && y < n.b[3] + 12);
+  const from = [0.7, 0.62, 0.76, 0.55].map((f) => Math.round(H * f)).find((y) => !on(y)) || Math.round(H * 0.7);
+  sh(`input swipe ${W / 2} ${from} ${W / 2} ${from - Math.round(H * 0.35)} 500`);
+}
 // Looks for it down the page, then from the top. Kept away from the edges, where a bar may lie over it.
 async function look(what, pages = 8) {
   const well = (n) => n && n.y > H * 0.14 && n.y < H * 0.78;
-  let n = await seen(what, 4000);
+  let n = await seen(what, 4000), l = nodes();
   for (const pass of [1, 2]) {
-    if (pass === 2) { if (n) return n; for (let i = 0; i < 6; i++) sh(`input swipe ${W / 2} ${H * 0.3} ${W / 2} ${H * 0.75} 120`); await wait(1000); n = find(what); }
+    if (pass === 2) { if (n) return n; for (let i = 0; i < 6; i++) sh(`input swipe ${W / 2} ${H * 0.3} ${W / 2} ${H * 0.75} 120`); await wait(1000); l = nodes(); n = find(what, l); }
     let was = '';
     for (let i = 0; i < pages && !well(n); i++) {
-      if (n && n.y <= H * 0.14) sh(`input swipe ${W / 2} ${H * 0.4} ${W / 2} ${H * 0.6} 400`); else sh(`input swipe ${W / 2} ${H * 0.7} ${W / 2} ${H * 0.35} 500`);
+      if (n && n.y <= H * 0.14) sh(`input swipe ${W / 2} ${H * 0.4} ${W / 2} ${H * 0.6} 400`); else pull(l);
       await wait(900);
-      const l = nodes(); n = find(what, l);
+      l = nodes(); n = find(what, l);
       if (!l.length) continue; // the screen was moving and could not be read: not the end of the page
       const now = l.map((x) => `${x.text}${x.y}`).join(); if (now === was) break; was = now; // the end of the page
     }
@@ -114,8 +122,10 @@ async function ring() {
   const said = adb('emu', 'gsm', 'call', '5550100').trim();
   const rings = await until(() => /mCallState=1/.test(sh('dumpsys telephony.registry')), 8000);
   console.log(`the phone ${rings ? 'rings' : 'does not ring'} (${said})`);
+  return rings;
 }
 const focus = () => { const t = sh('dumpsys audio'); const at = t.indexOf('Audio Focus stack'); return t.slice(at, at + 2500); };
+const holds = () => new RegExp(`source:.*pack: ${PKG}`).test(focus()); // the app was given the phone's sound, so it hears of a call
 
 async function part(name, f) {
   console.log(`\n== ${name}`);
@@ -218,8 +228,12 @@ await part('The lock screen, and a track that ends by itself', async () => {
 
 await part('A phone call during kirtan', async () => {
   if (!kirtan()?.playing) { key('play'); await wait(1500); }
-  await ring();
-  if (!say(!!(await until(() => kirtan() && !kirtan().playing, 12000)), 'kirtan stops for a call', show(kirtan()))) tell('audio focus', focus());
+  say(!!(await until(holds, 5000)), 'the phone was asked for the sound', show(kirtan()));
+  // A jump: more than 3 seconds in, Previous goes to the start of the same track. The player loads for a moment and goes on.
+  await wait(4500); const same = kirtan()?.title; key('previous'); await wait(3000);
+  if (!say(kirtan()?.playing && kirtan().title === same && !!(await until(holds, 5000)), 'and still is after a jump inside the track', show(kirtan()))) note('audio focus', focus());
+  const before = focus(), rings = await ring();
+  if (!say(!!(await until(() => kirtan() && !kirtan().playing, 12000)), 'kirtan stops for a call', `${show(kirtan())}${rings ? '' : '; the phone did not ring'}`)) { note('audio focus before the call', before); note('and now', focus()); }
   shot('call');
   adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);
   if (!kirtan()?.playing) key('play');
@@ -239,9 +253,9 @@ await part('One recording on its own', async () => {
   key('pause'); say(!!(await until(() => kirtan()?.state && !kirtan().playing)), 'Pause pauses it', show(kirtan()));
   key('play'); say(!!(await until(() => kirtan()?.playing)), 'Play plays it again', show(kirtan()));
   await wait(1000);
-  say(new RegExp(`source:.*pack: ${PKG}`).test(focus()), 'the phone was asked for the sound');
+  say(holds(), 'the phone was asked for the sound');
   await ring();
-  if (!say(!!(await until(() => kirtan() && !kirtan().playing, 12000)), 'it stops for a call', show(kirtan()))) tell('audio focus', focus());
+  if (!say(!!(await until(() => kirtan() && !kirtan().playing, 12000)), 'it stops for a call', show(kirtan()))) note('audio focus', focus());
   adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);
   key('pause'); await wait(1000);
 });
@@ -284,20 +298,37 @@ await part('The background voice', async () => {
   say(!!(await until(() => voice()?.playing, 8000)), 'Play in the app starts it again', show(voice()));
 });
 
+// A button of one notification. It may stand below others or be folded: the list is pulled up until its title shows, and its own
+// row is opened; rows that hold several notifications are opened only when the title is nowhere.
+async function inShade(button, title) {
+  const opened = new Set();
+  let l = nodes(), was = '';
+  for (let i = 0; i < 14; i++) {
+    const found = find(button, l); if (found) return found;
+    const own = l.find((n) => title.test(n.text)), folds = l.filter((n) => /^Expand/i.test(n.desc) && n.h > 0);
+    const near = own && folds.map((n) => ({ n, far: Math.abs(n.y - own.y) })).sort((a, b) => a.far - b.far).find((x) => x.far < H * 0.06)?.n;
+    const other = folds.find((n) => !opened.has(l.filter((x) => x.text && x.b[1] <= n.b[3] && x.b[3] >= n.b[1]).map((x) => x.text).join()));
+    const now = l.map((x) => `${x.text}${x.y}`).join();
+    if (near) press(near);
+    else if (now !== was) { was = now; sh(`input swipe ${W / 2} ${H * 0.62} ${W / 2} ${H * 0.4} 400`); }
+    else if (other) { opened.add(l.filter((x) => x.text && x.b[1] <= other.b[3] && x.b[3] >= other.b[1]).map((x) => x.text).join()); press(other); was = ''; }
+    else break;
+    await wait(1500); l = nodes();
+  }
+  note('the notifications of the app', notes().map((n) => `${(n.match(/channel=(\S+)/) || [])[1]} "${(n.match(/android\.title=\w+ \(([^)]*)\)/) || [])[1]}" ${(n.match(/actions=\{[\s\S]*?\n\s*\}/)?.[0] || n.match(/actions=\S*/)?.[0] || 'no actions').replace(/PendingIntent\S*/g, '')}`).join(' // '));
+  note('the list on the screen', l.filter((x) => x.pkg?.includes('systemui')).map((x) => `${x.desc || x.text}@${x.b[1]}`).filter((x) => !x.startsWith('@')).join(' | '));
+  return undefined;
+}
 await part('Turn off and Turn on in the notification', async () => {
   if (!inFront('BgVoiceService')) return;
   await home(); sh('cmd statusbar expand-notifications'); await wait(2500); shot('voice-notification');
-  const l = nodes(); save('voice-notification-ui.txt', l.map((n) => `${n.pkg} ${n.text} | ${n.desc} | ${n.b}`).join('\n'));
-  let off = find(/^Turn off$/i, l);
-  // Folded away under other notifications: the app's own row is opened, then any other that can be.
-  const rows = (list) => { const own = list.find((n) => /affirmations|Sangat Saathi/i.test(n.text)); return list.filter((n) => /^Expand/i.test(n.desc)).sort((a, b) => Math.abs(a.y - (own?.y ?? 0)) - Math.abs(b.y - (own?.y ?? 0))); };
-  for (let i = 0; !off && i < 6; i++) { const more = rows(nodes())[0]; if (more) press(more); else sh(`input swipe ${W / 2} ${H * 0.6} ${W / 2} ${H * 0.3} 300`); await wait(1500); off = find(/^Turn off$/i); }
-  if (say(!!off, 'the notification has Turn off', `${(notes().find((n) => /bgvoice/.test(n)) || '').match(/actions=\{[\s\S]*?\n\s*\}/)?.[0].replace(/\s+/g, ' ').slice(0, 200)} // ${nodes().filter((x) => x.pkg?.includes('systemui')).map((x) => x.desc || x.text).filter(Boolean).join(' | ').slice(0, 400)}`)) {
+  save('voice-notification-ui.txt', nodes().map((n) => `${n.pkg} ${n.text} | ${n.desc} | ${n.b}`).join('\n'));
+  const off = await inShade(/^Turn off$/i, /^Positive affirmations are on$/);
+  if (say(!!off, 'the notification has Turn off')) {
     press(off);
     say(!!(await until(() => !service('BgVoiceService'), 8000)), 'it ends the service');
     await wait(1000); sh('cmd statusbar expand-notifications'); await wait(2000); shot('voice-off-notification');
-    let on = find(/^Turn on$/i);
-    for (let i = 0; !on && i < 6; i++) { const more = rows(nodes())[0]; if (more) press(more); else sh(`input swipe ${W / 2} ${H * 0.6} ${W / 2} ${H * 0.3} 300`); await wait(1500); on = find(/^Turn on$/i); }
+    const on = await inShade(/^Turn on$/i, /^Positive affirmations are off$/);
     if (say(!!on, 'the Off notification has Turn on')) { press(on); say(!!(await until(() => inFront('BgVoiceService') && voice()?.playing, 10000)), 'and it starts again', show(voice())); }
   }
   sh('cmd statusbar collapse');
@@ -329,6 +360,15 @@ await part('The Gurbani alarm', async () => {
   console.log(`exact alarms after a fresh install: ${allowed()}`);
   await open('settings?page=reminders');
   await tap(/^Choose a kirtan$/, 14);
+  // A thumb that starts on the search box must still move the page.
+  await seen(/^Use /, 20000);
+  const box = nodes().find((n) => n.box);
+  if (box) {
+    const top = () => nodes().find((n) => hits(n, /^Search kirtan or radio$/) || n.box)?.b[1];
+    const was = top(); sh(`input swipe ${Math.round(box.x)} ${Math.round(box.y)} ${Math.round(box.x)} ${Math.round(box.y - H * 0.3)} 500`); await wait(1500);
+    const now = top();
+    if (!say(now === undefined || now < was - 100, 'the page moves when the thumb starts on the search box', `${was} -> ${now}`)) note('the box', JSON.stringify(box));
+  }
   await tap(/^Use Test tone 1$/, 20); // below up to 30 stations and recordings
   await tap(/^Alarm at .*\(off\)/, 14);
   await wait(2500);

@@ -156,8 +156,8 @@ jobs:
         if: always()
         run: |
           [ -f phone-out/screens.txt ] || { echo "::error title=Every page::the check did not start"; exit 0; }
-          grep -E '^FAIL|^errors the app|^All |pages failed' phone-out/screens.txt | cut -c1-900 | split -l 8 - part-
-          grep -E '^ok  |^--' phone-out/screens.txt | cut -c1-110 | split -l 34 - part-ok-
+          grep -E '^FAIL|^errors the app|^All |pages failed' phone-out/screens.txt | cut -c1-700 | split -l 40 - part-
+          grep -E '^ok  |^--' phone-out/screens.txt | cut -c1-110 | split -l 60 - part-ok-
           for f in part-*; do awk 'BEGIN{ORS="%0A"}{gsub(/%/,"%25");print}' "$f" | sed "s/^/::notice title=Every page::/"; echo; done | head -40
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

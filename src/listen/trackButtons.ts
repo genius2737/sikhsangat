@@ -47,6 +47,19 @@ export function pressGate(now: () => number = Date.now) {
   };
 }
 
+// Android: expo-audio gives the phone's sound (audio focus) back each time its player stops for a moment, also while it loads
+// after a jump or on a slow line, and then goes on without asking again: a call or another player did not stop the recording.
+// Its play asks again when that is needed, and changes nothing else while the sound is on. Called with every status.
+export function soundHold(player: { readonly playing: boolean; play: () => void }, android: boolean) {
+  let heard = false;
+  return (s: { playing: boolean; isBuffering: boolean }) => {
+    const now = s.playing && !s.isBuffering;
+    // player.playing: not after a Pause that came in between.
+    if (android && now && !heard && player.playing) player.play();
+    heard = now;
+  };
+}
+
 export type LockPlayer = {
   setActiveForLockScreen: (active: boolean, meta?: { title: string; artist: string; albumTitle: string }, options?: LockOptions) => void;
   clearLockScreenControls: () => void;

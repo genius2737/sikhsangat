@@ -62,7 +62,18 @@ console.log(adb('install', '-r', apk).trim());
 for (const p of ['POST_NOTIFICATIONS', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'RECORD_AUDIO']) sh(`pm grant ${PKG} android.permission.${p}`);
 adb('logcat', '-c');
 sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
-for (let i = 0; i < 20 && words().length < 8; i++) await wait(2000);
+for (let i = 0; i < 10 && words().length < 8; i++) await wait(2000);
+// The emulator starts with all movement off, like a phone with "Remove animations" chosen. If the home page cannot be read
+// so, what it keeps telling a screen reader is shown, and the pages are opened with the phone's movement on.
+const events = () => sh('timeout 5 uiautomator events').split('\n').filter((l) => /EventType/.test(l)).slice(-6).map((l) => l.replace(/;\s*(MovementGranularity|Action|ContentChangeTypes: \[\]|BeforeText|FromIndex|ToIndex|ScrollX|ScrollY|MaxScrollX|MaxScrollY|AddedCount|RemovedCount|ParcelableData|Enabled|Password|Checked|FullScreen|Scrollable|ItemCount|CurrentItemIndex)[^;]*/g, '')).join(' // ');
+if (!words().length) {
+  see(`the home page with movement off: ${said} | ${sh('settings get global animator_duration_scale').trim()} | events: ${events()}`);
+  sh('settings put global animator_duration_scale 1'); sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+  for (let i = 0; i < 10 && words().length < 8; i++) await wait(2000);
+  const n = words().length;
+  if (!n) see(`the home page with movement on: ${said} | events: ${events()}`);
+  console.log(`::warning title=Every page, reading::with movement on the home page has ${n} words`);
+}
 
 let opened = 0;
 for (const f of files) {
@@ -78,8 +89,9 @@ for (const f of files) {
   try { writeFileSync(join(out, `${f.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
   const fell = crashes().length > before || !alive();
   const not = (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text);
-  if (!w.length && looked++ < 3) see(`${f}: ${said} | ${sh('dumpsys window').match(/mCurrentFocus=.*/)?.[0]}`);
+  if (!w.length && looked++ < 3) see(`${f}: ${said} | ${sh('dumpsys window').match(/mCurrentFocus=.*/)?.[0]} | events: ${events()}`);
   say(!fell && !not && w.length >= (off ? 1 : 3) && (!need || has()), `/${path}`, fell ? `the app closed: ${crashes().slice(before, before + 4).join(' ')}` : `${off ? 'waits for approval, ' : ''}${w.length} words${need ? (has() ? ', Gurmukhi shown' : ', NO Gurmukhi') : ''}: ${text}`);
+  if (looked >= 4 && !rows.some((x) => x[0])) { console.log('FAIL  none of the first pages could be read: the rest is not opened'); bad++; break; }
   if (fell) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
 }
 writeFileSync(join(out, 'crash.txt'), adb('logcat', '-d', '-b', 'crash'));
