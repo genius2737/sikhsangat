@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
-import { P, column, typo, useTheme } from '@/ui';
+import { Stack, router } from 'expo-router';
+import { Button, P, column, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { EntryRow, SearchField, StateNote } from '@/page/parts';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -18,7 +18,7 @@ export default function Questions() {
   const t = useTheme();
   const ct = useChrome();
   const lang = useChromeLang();
-  const { content } = useContent();
+  const { content, on } = useContent();
   const all = useMemo(() => toQuestions(content.questions), [content.questions]);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
@@ -30,6 +30,7 @@ export default function Questions() {
         {all.length ? <>
           <SearchField value={q} onChangeText={setQ} placeholder={ct('Search the questions')} accessibilityLabel={ct('Search the questions')} style={{ marginBottom: 12 }} />
           <WordLangChooser />
+          {on('ask_pages') ? <Button title={ct('Ask your own question')} icon="help-circle" tone="ghost" style={{ marginTop: 14 }} onPress={() => router.push('/ask')} /> : null}
           {groups.map((g) => (
             <View key={g.topic} style={{ marginTop: 24 }}>
               <Text accessibilityRole="header" style={[typo('title', ct(g.topic)), { color: t.ink, marginBottom: 4 }]}>{ct(g.topic)}</Text>

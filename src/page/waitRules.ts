@@ -29,7 +29,7 @@ const PAGE: Record<string, Rule> = {
   account: { needs: ['accounts'] },
   'affirmations/background': { needs: ['affirm_everywhere'] },
   'affirmations/voice': { needs: ['bg_voice', 'affirm_everywhere'], title: 'Positive affirmations' },
-  ask: { needs: ['ask_ai'] },
+  ask: { needs: ['ask_pages'] },
   calendar: { needs: ['calendar'] },
   dhadi: { needs: ['dhadi'], title: 'Dhadi Vaar and SikhSong' },
   feedback: { needs: ['feedback'] },

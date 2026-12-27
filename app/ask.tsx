@@ -8,13 +8,15 @@ import { EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, parseAnswer, questionError, splitAnswer, thumbsDownBody, type Answer, type Lang, type Source } from '@/ask/logic';
+import { AskPages } from '@/ask/Pages';
 import { joinClosingMarks } from '@/reader/closing';
 import { AidLines } from '@/reading/AidLines';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { HomeButton } from '@/page/WayOn';
 import { useChromeLang } from '@/chrome/useChrome';
 
-// Ask Sangat Saathi (feat_ask_ai, off by default; the server also hides it while it has no key). A question goes to
+// Ask Sangat Saathi, two ways behind one entrance. Free (feat_ask_pages, on): src/ask/Pages.tsx answers from the app's own pages, on the phone.
+// With a paid key (feat_ask_ai, off by default; the server also hides it while it has no key), below: a question goes to
 // POST /api/ask, which finds the sources and writes the answer (backend/ask.js). Each [n] in the answer opens its
 // source; Gurbani is shown from the sources, exactly as BaniDB gave it. A thumbs down goes to the Feedback inbox.
 // The question box is the app's TextBox, so the in-app keyboard (English, Hindi, Punjabi; feat_keyboard) works on it.
@@ -44,8 +46,9 @@ export default function Ask() {
   const T = TEXT[lang];
   const title = <Stack.Screen options={{ title: T.title }} />;
 
-  if (!on('ask_ai')) return <Screen>{title}<StateNote art={EmptyOffline} body={T.off}><HomeButton /></StateNote></Screen>;
-  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer}><HomeButton /></StateNote></Screen>;
+  if (!on('ask_pages')) return <Screen>{title}<StateNote art={EmptyOffline} body={T.off}><HomeButton /></StateNote></Screen>;
+  const written = on('ask_ai') && !!API_URL;
+  if (written === false) return <>{title}<AskPages /></>; // free: the words of the app's own pages, found on this phone
 
   const send = async () => {
     const q = question.trim();

@@ -108,6 +108,7 @@ const COMMANDS = [
   "node review.test.js",
   "node pictures.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/discover/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/ask/find.test.mjs",
   "node routes.test.js",
   "node listenkirtan.test.js",
   "node loudness.test.js",

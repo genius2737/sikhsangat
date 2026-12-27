@@ -6,6 +6,37 @@ import type { DraftGroup } from '../shellStrings.ts';
 
 export const DISCOVER_GROUPS: DraftGroup[] = [
   {
+    where: 'src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026)', text: {
+      'Answers from the pages of this app': { pa: 'ਇਸ ਐਪ ਦੇ ਪੰਨਿਆਂ ਤੋਂ ਜਵਾਬ', hi: 'इस ऐप के पन्नों से उत्तर' },
+      'Ask anything about Sikhi, in English, Punjabi or Hindi. The answer comes from the pages of this app, and you see which page.': { pa: 'ਸਿੱਖੀ ਬਾਰੇ ਕੁਝ ਵੀ ਪੁੱਛੋ, ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ। ਜਵਾਬ ਇਸ ਐਪ ਦੇ ਪੰਨਿਆਂ ਤੋਂ ਆਉਂਦਾ ਹੈ, ਅਤੇ ਪੰਨਾ ਵੀ ਦਿਸਦਾ ਹੈ।', hi: 'सिखी के बारे में कुछ भी पूछें, हिंदी, पंजाबी या अंग्रेज़ी में। उत्तर इस ऐप के पन्नों से आता है, और पन्ना भी दिखता है।' },
+      'Your question': { pa: 'ਤੁਹਾਡਾ ਸਵਾਲ', hi: 'आपका प्रश्न' },
+      'Type your question': { pa: 'ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ', hi: 'अपना प्रश्न लिखें' },
+      'Ask your own question': { pa: 'ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ', hi: 'अपना प्रश्न पूछें' },
+      'Ask your question': { pa: 'ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ', hi: 'अपना प्रश्न पूछें' },
+      'Ask': { pa: 'ਪੁੱਛੋ', hi: 'पूछें' },
+      'Ask by speaking': { pa: 'ਬੋਲ ਕੇ ਪੁੱਛੋ', hi: 'बोलकर पूछें' },
+      'Write a question first.': { pa: 'ਪਹਿਲਾਂ ਸਵਾਲ ਲਿਖੋ।', hi: 'पहले प्रश्न लिखें।' },
+      'This phone has no voice typing. You can use the microphone on your keyboard.': { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਬੋਲ ਕੇ ਲਿਖਣ ਦੀ ਸਹੂਲਤ ਨਹੀਂ ਹੈ। ਤੁਸੀਂ ਆਪਣੇ ਕੀਬੋਰਡ ਦਾ ਮਾਈਕ ਵਰਤ ਸਕਦੇ ਹੋ।', hi: 'इस फ़ोन में बोलकर लिखने की सुविधा नहीं है। आप अपने कीबोर्ड का माइक इस्तेमाल कर सकते हैं।' },
+      'Try one of these': { pa: 'ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਪੁੱਛੋ', hi: 'इनमें से कोई पूछें' },
+      'Who was Guru Nanak Dev Ji?': { pa: 'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਕੌਣ ਸਨ?', hi: 'गुरु नानक देव जी कौन थे?' },
+      'What is langar?': { pa: 'ਲੰਗਰ ਕੀ ਹੈ?', hi: 'लंगर क्या है?' },
+      'What are the five Ks?': { pa: 'ਪੰਜ ਕਕਾਰ ਕਿਹੜੇ ਹਨ?', hi: 'पाँच ककार कौन से हैं?' },
+      'When is Vaisakhi?': { pa: 'ਵਿਸਾਖੀ ਕਦੋਂ ਹੈ?', hi: 'वैसाखी कब है?' },
+      'Who are the ten Gurus?': { pa: 'ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ ਕੌਣ ਹਨ?', hi: 'दस गुरु साहिबान कौन हैं?' },
+      'What should I do when I visit a Gurdwara?': { pa: 'ਗੁਰਦੁਆਰੇ ਜਾ ਕੇ ਕੀ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ?', hi: 'गुरुद्वारे जाकर क्या करना चाहिए?' },
+      'Sikh personalities': { pa: 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ', hi: 'सिख व्यक्तित्व' },
+      'Open the full page': { pa: 'ਪੂਰਾ ਪੰਨਾ ਖੋਲ੍ਹੋ', hi: 'पूरा पन्ना खोलें' },
+      'This app has no answer to that yet': { pa: 'ਇਸ ਐਪ ਵਿੱਚ ਇਸ ਦਾ ਜਵਾਬ ਅਜੇ ਨਹੀਂ ਹੈ', hi: 'इस ऐप में इसका उत्तर अभी नहीं है' },
+      'It does not guess. Try other words, look at the pages below, or ask a granthi or the sangat at your Gurdwara.': { pa: 'ਇਹ ਅੰਦਾਜ਼ਾ ਨਹੀਂ ਲਾਉਂਦੀ। ਹੋਰ ਸ਼ਬਦਾਂ ਨਾਲ ਪੁੱਛੋ, ਹੇਠਲੇ ਪੰਨੇ ਦੇਖੋ, ਜਾਂ ਆਪਣੇ ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ ਦੇ ਗ੍ਰੰਥੀ ਸਿੰਘ ਜਾਂ ਸੰਗਤ ਤੋਂ ਪੁੱਛੋ।', hi: 'यह अंदाज़ा नहीं लगाता। दूसरे शब्दों में पूछें, नीचे के पन्ने देखें, या अपने गुरुद्वारा साहिब के ग्रंथी सिंह या संगत से पूछें।' },
+      'More on this': { pa: 'ਇਸ ਬਾਰੇ ਹੋਰ', hi: 'इस बारे में और' },
+      'Closest pages': { pa: 'ਸਭ ਤੋਂ ਨੇੜਲੇ ਪੰਨੇ', hi: 'सबसे नज़दीकी पन्ने' },
+      'Search Gurbani and the whole app': { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਸਾਰੀ ਐਪ ਵਿੱਚ ਖੋਜੋ', hi: 'गुरबाणी और पूरे ऐप में खोजें' },
+      'Your question is not sent to us or kept.': { pa: 'ਤੁਹਾਡਾ ਸਵਾਲ ਸਾਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ ਅਤੇ ਰੱਖਿਆ ਨਹੀਂ ਜਾਂਦਾ।', hi: 'आपका प्रश्न हमें नहीं भेजा जाता और रखा नहीं जाता।' },
+      'When you speak, your phone’s own voice typing writes your words down.': { pa: 'ਜਦੋਂ ਤੁਸੀਂ ਬੋਲਦੇ ਹੋ, ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਬੋਲ ਕੇ ਲਿਖਣ ਦੀ ਸਹੂਲਤ ਸ਼ਬਦ ਲਿਖਦੀ ਹੈ।', hi: 'जब आप बोलते हैं, आपके फ़ोन की अपनी बोलकर लिखने की सुविधा शब्द लिखती है।' },
+      'If you are thinking of ending your life, please talk to someone now. In India call Tele MANAS on 14416, free, day and night. Anywhere else, call your local emergency number. Please also tell a person you trust.': { pa: 'ਜੇ ਤੁਹਾਡੇ ਮਨ ਵਿੱਚ ਆਪਣੀ ਜਾਨ ਲੈਣ ਦਾ ਖ਼ਿਆਲ ਆ ਰਿਹਾ ਹੈ, ਤਾਂ ਹੁਣੇ ਕਿਸੇ ਨਾਲ ਗੱਲ ਕਰੋ। ਭਾਰਤ ਵਿੱਚ ਟੈਲੀ ਮਾਨਸ ਨੂੰ 14416 ਉੱਤੇ ਫ਼ੋਨ ਕਰੋ, ਮੁਫ਼ਤ, ਦਿਨ ਰਾਤ। ਹੋਰ ਥਾਂ ਆਪਣੇ ਦੇਸ਼ ਦੇ ਐਮਰਜੈਂਸੀ ਨੰਬਰ ਉੱਤੇ ਫ਼ੋਨ ਕਰੋ। ਕਿਸੇ ਭਰੋਸੇ ਵਾਲੇ ਨੂੰ ਵੀ ਦੱਸੋ।', hi: 'अगर आपके मन में अपनी जान लेने का ख़याल आ रहा है, तो अभी किसी से बात करें। भारत में टेली मानस को 14416 पर फ़ोन करें, मुफ़्त, दिन-रात। कहीं और हों तो अपने देश के आपातकालीन नंबर पर फ़ोन करें। किसी भरोसेमंद व्यक्ति को भी बताएँ।' },
+    },
+  },
+  {
     where: 'app/(tabs)/more.tsx', text: {
       'Days and places': { pa: 'ਦਿਨ ਅਤੇ ਅਸਥਾਨ', hi: 'दिन और स्थान' },
       'History and stories': { pa: 'ਇਤਿਹਾਸ ਅਤੇ ਸਾਖੀਆਂ', hi: 'इतिहास और साखियाँ' },

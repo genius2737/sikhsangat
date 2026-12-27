@@ -719,6 +719,9 @@
         'Lines light in time where the PC made graded A or B line timings for that day, else Follow along at a reading pace',
         'Nothing but the date, the Ang and the two links is read from the SGPC page; no audio is downloaded, stored or proxied by the server',
         'Dashboard: the Daily Hukamnama page shows every saved day and refetches one'] },
+    { flag: 'feat_ask_pages', open: 'ask', note: 'No API and no key: the phone finds the answer in the lists you approved.',
+      works: ['A typed or spoken question in English, Punjabi or Hindi is answered with the words of a page of the app, with its sources and a button to that page',
+        'It reads only sections that are on, and in them only what you approved: the more you approve, the more it can answer', 'With no answer it says so and shows the closest pages'] },
     // Ask Sangat Saathi: 404 while off, and also while the server has no ASK_AI_KEY (the app hides it then).
     { flag: 'feat_ask_ai', open: 'ask', offStatus: 404, api: { url: '/api/ask', count: (j) => ((j && j.languages) || []).length },
       note: 'Needs ASK_AI_KEY on the server: with the switch on and no key, this test shows an error (404).',

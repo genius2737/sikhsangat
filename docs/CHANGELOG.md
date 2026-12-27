@@ -2,6 +2,7 @@
 
 ## Android app 1.0.9 (27 December 2026, `duet/apk`): what other Sikh apps had and we did not
 
+- **Ask Sangat Saathi, free.** Type or speak any question about Sikhi in English, Punjabi or Hindi (also Punjabi in English letters). The answer is found on the phone, in the words of the app's own approved pages, with the page and its sources. No key, no cost, nothing sent. It says so when it has no answer. Switch: `feat_ask_pages` (on).
 - **Everyone sees at once:** Gurbani in **Shahmukhi letters** (BaniDB's own, chosen under Letters and meanings); the **Dasam Bani list** with 16 banis in place of 3, each
   page opened on BaniDB; **Listen to simran** on the Simran page (SikhNet's Simran channel, already in Radio); a **clearer order** of More, Explore on Home and More to listen.
 - **Waiting for the owner in the Review queue** (nothing shows until it is approved and its switch is on): 18 new sakhis (s19 to s36); facts about each Guru; 24 pictures
