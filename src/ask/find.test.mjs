@@ -101,6 +101,11 @@ test(`${QUESTIONS.length} questions find their page, and those outside the app f
   assert.deepEqual(wrong, []);
 });
 
+test('the pages of Know Sikhi answer too, by their other names as well', () => {
+  for (const [q, id] of [['who was baba farid', 'farid'], ['ਭਗਤ ਨਾਮਦੇਵ ਜੀ ਕੌਣ ਸਨ', 'namdev'], ['what is mukti', 'mukti'], ['what is maya', 'maya'], ['what was the partition of punjab', 'punjab-1947'], ['what is sgpc', 'gurdwara-reform'], ['what is dasvandh', 'three-ways'],
+    ['does sarovar water heal', 'sarovar-about'], ['how is a gurpurab celebrated', 'gurpurab'], ['how many sikhs are in canada', 'sikhs-world'], ['what were the anglo sikh wars', 'sikh-wars'], ['गुरमुखी क्या है', 'gurmukhi-script'], ['what is komagata maru', 'komagata-maru']]) assert.equal(ask(q).answer?.page.id, `topic:${id}`, q);
+});
+
 test('the answer is the words of the page itself, short, in the language asked in', () => {
   const texts = JSON.stringify(lists).replace(/\\n/g, ' ').replace(/\\"/g, '"');
   for (const [q, want] of QUESTIONS) {

@@ -50,9 +50,9 @@ caste castes casteism jaat jaati jati ਜਾਤ ਜਾਤੀ ਜਾਤਾਂ ज
 marriage wedding weddings marry married viah vyah shaadi shadi vivah karaj ਵਿਆਹ ਕਾਰਜ विवाह शादी कारज
 seva service volunteer volunteering volunteers serve serving ਸੇਵਾ सेवा
 god waheguru vaheguru rabb rab ishwar bhagwan parmatma ਵਾਹਿਗੁਰੂ ਰੱਬ ਪਰਮਾਤਮਾ ਪ੍ਰਭੂ परमात्मा ईश्वर भगवान प्रभु वाहेगुरु वाहिगुरु
-visit visiting visitor visitors enter entering ਜਾਣਾ जाना
+visit behave behaviour behavior manners etiquette visiting visitor visitors enter entering ਜਾਣਾ जाना
 wear wearing worn wears sajaunde pehnde ਪਹਿਨਣਾ ਪਹਿਨਦੇ ਸਜਾਉਂਦੇ पहनना पहनते सजाते
-keep keeping kept keeps rakhna rakhde rakhte ਰੱਖਦੇ ਰੱਖਣਾ रखते रखना
+keep celebrate celebrated celebrates celebrating celebration manaya manaunde manate ਮਨਾਇਆ ਮਨਾਉਂਦੇ मनाया मनाते keeping kept keeps rakhna rakhde rakhte ਰੱਖਦੇ ਰੱਖਣਾ रखते रखना
 eat eating food meal meals khana ਖਾਣਾ ਭੋਜਨ खाना भोजन
 child children baby babies kid kids bacha bache bachhe ਬੱਚਾ ਬੱਚੇ ਬੱਚਿਆਂ बच्चा बच्चे बच्चों
 story stories sakhi sakhis saakhi kahani ਸਾਖੀ ਕਹਾਣੀ साखी कहानी
@@ -110,7 +110,7 @@ function meets(q: Word, set: Set<string>, sounds: Set<string>): number {
 // ---------- the pages ----------
 export type Lists = { topics?: unknown; questions?: unknown; about_sikhism?: unknown; sikh_terms?: unknown; gurus?: unknown; guru_facts?: unknown; historic_gurdwaras?: unknown; personalities?: unknown; sakhis?: unknown; journeys?: unknown; events?: unknown };
 type Tr = (lang: Lang, en: string, values?: Record<string, string>) => string;
-type Prepared = { page: Page; head: Set<string>; headSounds: Set<string>; own: number; parts: { set: Set<string>; sounds: Set<string> }[]; all: Set<string>; allSounds: Set<string> };
+type Prepared = { page: Page; head: Set<string>; headSounds: Set<string>; own: number; also: Set<string>[]; parts: { set: Set<string>; sounds: Set<string> }[]; all: Set<string>; allSounds: Set<string> };
 export type Book = { pages: Prepared[]; weight: Map<string, number>; most: number; gurus: Row[]; facts: Map<string, Row>; events: Row[] };
 const setOf = (texts: string[]) => { const w = texts.flatMap(wordsOf); return { set: new Set(w.map((x) => x.w)), sounds: new Set(w.map((x) => x.sk).filter((x) => x.length >= 3)) }; };
 const LANGS: Lang[] = ['en', 'pa', 'hi'];
@@ -146,7 +146,9 @@ export function buildBook(lists: Lists, name?: Tr): Book {
   const pages = pagesOf(lists, name).map((page): Prepared => {
     const head = setOf(page.head), parts = LANGS.flatMap((l) => paragraphs(page.text[l]).map((p) => setOf([p])));
     const own = new Set(wordsOf(page.title.en).map((x) => x.w)).size;
-    return { page, head: head.set, headSounds: head.sounds, own, parts, all: new Set([...head.set, ...parts.flatMap((p) => [...p.set])]), allSounds: new Set([...head.sounds, ...parts.flatMap((p) => [...p.sounds])]) };
+    // Another name of a topic ("Partition of Punjab"): the whole of it in a question names the page as its title does.
+    const also = page.kind === 'topic' ? page.head.slice(1).map((h) => setOf([h]).set).filter((x) => x.size) : [];
+    return { page, head: head.set, headSounds: head.sounds, own, also, parts, all: new Set([...head.set, ...parts.flatMap((p) => [...p.set])]), allSounds: new Set([...head.sounds, ...parts.flatMap((p) => [...p.sounds])]) };
   });
   const seen = new Map<string, number>();
   for (const p of pages) for (const w of p.all) seen.set(w, (seen.get(w) ?? 0) + 1);
@@ -224,8 +226,8 @@ export function reply(question: string, book: Book, app: Lang, tools: Tools): Re
       for (const w of q) { const a = meets(w, p.head, p.headSounds), b = meets(w, part.set, part.sounds); h += weight(w.w) * Math.max(a, b, 0.5 * meets(w, p.all, p.allSounds)); if (a) inHead += a; }
       held = Math.max(held, h);
     }
-    const cover = total ? held / total : 0, name = p.own ? Math.min(1, inHead / p.own) : 0;
-    return { p, cover, name, score: cover ? cover + 0.35 * name + fits(p.page, cover) : 0 };
+    const cover = total ? held / total : 0, named = p.own ? Math.min(1, inHead / p.own) : 0, name = p.also.some((a) => [...a].every((x) => q.some((w) => w.w === x))) ? Math.max(0.6, named) : named;
+    return { p, cover, name, score: cover ? cover + 0.35 * named + fits(p.page, cover) : 0 };
   }).filter((x) => x.score > 0.25).sort((a, b) => b.score - a.score);
 
   const words = q.map((w) => w.w).join(' '), made = (page: Page, text: string, heading?: string): Found => ({ page, text, lang: text === '' ? 'en' : lang, heading });
