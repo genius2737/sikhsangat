@@ -188,6 +188,8 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
   await check(`${label}: a historical Gurdwara shows at once in its city, and History opens it`, async () => {
     await page.goto(origin + '/gurdwaras', { waitUntil: 'load' }); world.delay = 3000; await search('ਅੰਮ੍ਰਿਤਸਰ'); await see('Sri Harmandir Sahib', 1500);
     await see('Gurdwara Stand-in One', 8000); world.delay = 0; await btn(/^Show more about Sri Harmandir Sahib/).click(); await btn(/^The history of Sri Harmandir Sahib/).click(); await page.waitForURL(/historic-gurdwaras\?open=/); await see('Sources');
+    const find = page.getByRole('textbox', { name: /^(Search in Gurdwaras|Search historical gurdwaras)$/ }).filter({ visible: true });
+    await find.fill('harmandir'); await see('Sri Harmandir Sahib'); await see(/^\d+ (results?|gurdwaras?)$/); await fits(); await find.fill('qqqqzzzz'); await see(/^(No results|Nothing matches)/); assert(await gone('Sri Harmandir Sahib'), 'the search narrows nothing');
   });
   await check(`${label}: our server is away: the phone asks OpenStreetMap itself; everything away: a plain end and Try again`, async () => {
     await page.goto(origin + '/gurdwaras', { waitUntil: 'load' }); net.api = false; net.out.length = 0; await search('Bidar'); await see('No Gurdwaras found within 15 km', 8000); assert(asks(/overpass/).length >= 1, 'OpenStreetMap was not asked');

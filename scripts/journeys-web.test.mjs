@@ -832,7 +832,7 @@ async function main() {
           // any other long folder (Amrit Keertan, its headings) keeps its own "Search this list" box. With the switch off the
           // old Banis list has the same Banis box, and the Amrit Keertan list has the Granths box.
           const regroupOff = (process.env.JOURNEY_OFF || '').includes('feat_granths_regroup');
-          for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/historic-gurdwaras', 'Search in Gurdwaras'], ['/katha', 'Search in Katha'],
+          for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/katha', 'Search in Katha'],
             ['/granths/banis?folder=other', 'Search in Banis'],
             regroupOff ? ['/granths/keertan', 'Search in Granths'] : ['/granths/folder?id=f:keertan', 'Search this list']]) {
             await go(path);
@@ -842,6 +842,13 @@ async function main() {
             const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
             assert(wide <= 1, `${path} scrolls sideways by ${wide}`);
           }
+          // Historical Gurdwaras has nothing published on a fresh server: it says so with a way on, and no search box over nothing.
+          // Its box over real rows: scripts/gurdwaras-web.test.mjs.
+          await go('/historic-gurdwaras');
+          await text(/^Nothing has been published here yet/).waitFor({ timeout: 10000 });
+          assert((await box('Search in Gurdwaras').count()) === 0, 'a search box over an empty list');
+          await btn('Find a Gurdwara').click();
+          await page.waitForURL(/\/gurdwaras/, { timeout: 10000 });
           assert(!consoleErrors.length, 'console errors: ' + consoleErrors.slice(0, 3).join(' | '));
         } finally {
           page.off('console', note);
