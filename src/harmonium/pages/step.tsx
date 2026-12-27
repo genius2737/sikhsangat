@@ -308,7 +308,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   );
 
   const body = phase === 'learn' ? learn : phase === 'try' ? trying : recap;
-  if (keysStep) return <PlayingScreen title={ct('Step {n}', { n })} sideTitle={ct('Step {n}: {title}', { n, title })} follow lit={lit} onDown={onDown} onUp={onUp} dock={bar} page={phase}>{body}</PlayingScreen>;
+  if (keysStep) return <PlayingScreen title={ct('Step {n}', { n })} follow sideTitle={ct('Step {n}: {title}', { n, title })} lit={lit} onDown={onDown} onUp={onUp} dock={bar} page={phase}>{body}</PlayingScreen>;
   return <PlainStep title={ct('Step {n}', { n })} bar={bar} page={phase}>{body}</PlainStep>;
 }
 

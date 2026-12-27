@@ -155,6 +155,7 @@ test('stopping the placement check: the question on screen counts as a miss', ()
   assert.equal(placementStop([r(1), r(1), r(2), r(2)], 3), 3);
   assert.equal(placementStop([r(1), r(1, false)], 2), 1);
   assert.equal(placementStop([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6].map((l) => r(l)), undefined), 7);
+  assert.match(read('src/learn/pages/placement.tsx'), /\{result > 1 \? <Button title=\{ct\('Start at Level 1 instead'\)\}/, 'one button when Level 1 is the suggestion');
   assert.match(read('src/learn/pages/placement.tsx'), /placementStop\(soFar\.current\.results, questions\[soFar\.current\.at\]\?\.level\)/);
 });
 test('a tap on a letter or a sound changes what is shown and never moves what is under the finger', () => {

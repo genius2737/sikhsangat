@@ -60,7 +60,7 @@ function Placement() {
           {state.reached > result ? <P muted style={{ textAlign: 'center', marginTop: 6 }}>{ct('You already have up to Level {n} open; that stays as it is.', { n: state.reached })}</P> : null}
           <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 16 }}>
             <Button title={ct('Start at Level {n}', { n: result })} tone="accent" icon="arrow-forward" onPress={() => { place(result); router.replace(`/learn/level?n=${result}`); }} />
-            <Button title={ct('Start at Level 1 instead')} tone="ghost" onPress={() => { place(1); router.replace('/learn/level?n=1'); }} />
+            {result > 1 ? <Button title={ct('Start at Level 1 instead')} tone="ghost" onPress={() => { place(1); router.replace('/learn/level?n=1'); }} /> : null}
           </View>
         </View>
       )}
