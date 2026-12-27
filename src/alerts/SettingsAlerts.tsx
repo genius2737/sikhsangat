@@ -1,24 +1,27 @@
 // Alerts in Settings, Reminders: the Hukamnama alert, the quiet hours for every alert, and the way to the news alerts.
 import React, { useState } from 'react';
 import { router } from 'expo-router';
-import { ListGroup, ListItem, P } from '@/ui';
+import { ListGroup, ListItem, P, SectionTitle } from '@/ui';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
-import { anyOn } from './logic';
+import { anyOn, showsHukam } from './logic';
 import { HukamAlert } from './HukamAlert';
 import { QuietSwitch } from './NewsAlerts';
 import { changeAlerts, useAlerts, type Changed } from './store';
 import { whyNot } from './words';
 
-export function SettingsAlerts({ onHukam }: { onHukam: () => void }) {
+export function SettingsAlerts({ title, onHukam }: { title: string; onHukam: () => void }) {
   const ct = useChrome();
   const { on } = useContent();
   const { alerts, offer, server } = useAlerts();
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<Changed>('ok');
   const newsRow = server && on('news') && on('news_alerts') && (!!alerts.news || !!offer?.news);
+  // No title over nothing: without a server that sends alerts there is nothing to choose here.
+  if (!showsHukam({ alerts, offer, server }, on('hukamnama_alert')) && !anyOn(alerts) && !newsRow) return null;
   return (
     <>
+      <SectionTitle title={title} />
       <HukamAlert inSettings onChanged={(v) => { if (v) onHukam(); }} />
       {anyOn(alerts) || newsRow ? (
         <ListGroup>

@@ -8,6 +8,7 @@ import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { AlertRow } from './AlertRow';
 import { changeAlerts, useAlerts, type Changed } from './store';
+import { showsHukam } from './logic';
 import { whyNot } from './words';
 
 export function HukamAlert({ inSettings, onChanged }: { inSettings?: boolean; onChanged?: (on: boolean) => void }) {
@@ -17,8 +18,7 @@ export function HukamAlert({ inSettings, onChanged }: { inSettings?: boolean; on
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<Changed | null>(null);
   const isOn = a.alerts.hukamnama;
-  // Nothing while the server has not said that it sends these, unless it is on already: that can always be switched off.
-  if (!a.server || !on('hukamnama_alert') || (!isOn && !a.offer?.hukamnama)) return null;
+  if (!showsHukam(a, on('hukamnama_alert'))) return null;
   const label = ct("Tell me when today's Hukamnama comes");
   const toggle = async (v: boolean) => {
     if (busy) return;

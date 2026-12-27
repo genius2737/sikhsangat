@@ -54,4 +54,12 @@ test('the note comes before the first Google map, and a map that fails leaves Op
   assert.match(src, /failed \? \([\s\S]{0,700}\{osm\}/);
   assert.doesNotMatch(src + read('src/gurdwaras/hooks.ts'), /Linking|maps\.app|geo:/);
 });
+test('the way from where the person is starts by itself only after a press on Directions, never from an address or a reload', () => {
+  const src = read('app/gurdwara-map.tsx');
+  assert.match(src, /const asked = useRef\(way && router\.canGoBack\(\)\);/); assert.match(src, /if \(!asked\.current \|\| began\.current/);
+  assert.match(src, /if \(w\) \{ asked\.current = true;/);
+});
+test('after a search that failed the distances stand there, as its message says to choose a smaller one', () => {
+  assert.match(read('app/gurdwaras.tsx'), /\{!busy && search\.current \? \([\s\S]{0,900}RADII\.map/);
+});
 console.log(`\n${n} passed`);

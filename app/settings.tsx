@@ -152,8 +152,7 @@ function ReminderSettings() {
       {/* Does a reminder reach this phone at all: one try for all of them. */}
       <Button title={ct('Send test notification')} tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 16, alignSelf: 'flex-start' }} />
       {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginTop: 8 }}>{words.webDaily}</P> : null}
-      <SectionTitle title={ct('When something new comes')} />
-      <SettingsAlerts onHukam={() => { update({ ...r, hukam: { ...r.hukam, enabled: false } }); }} />
+      <SettingsAlerts title={ct('When something new comes')} onHukam={() => { update({ ...r, hukam: { ...r.hukam, enabled: false } }); }} />
     </>
   );
 }

@@ -259,8 +259,8 @@ function Gurdwaras() {
         </Card>
       ) : null}
 
-      {/* What was found, how far to look, and the searched area on Google's or OpenStreetMap's own map (app/gurdwara-map.tsx). */}
-      {!busy && search.current && (places || already) ? (
+      {/* What was found, how far to look (also after a search that failed: a smaller distance may answer), and the searched area on Google's or OpenStreetMap's own map (app/gurdwara-map.tsx). */}
+      {!busy && search.current ? (
         <View style={{ gap: 10, marginBottom: 8 }}>
           {shownFor && total ? (
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typo('bodyStrong', ct('Gurdwaras')), { color: t.ink }]}>

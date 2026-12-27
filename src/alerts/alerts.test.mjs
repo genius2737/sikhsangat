@@ -136,4 +136,11 @@ await test('wired: both switches on in the bundled settings, the pages, Settings
   assert.match(read('../../app/news.tsx'), /<NewsAlerts /); for (const f of ['../../app/hukamnama.tsx']) assert.match(read(f), /<HukamAlert \/>/, f); assert.match(read('../../app/settings.tsx'), /<SettingsAlerts /); assert.match(read('../calendar/ReminderEngine.tsx'), /syncAlerts\(pageLang\)/);
   assert.match(read('./NewsAlerts.tsx'), /<Dropdown /);
 });
+await test('the title in Settings stands only over something: an alert that is offered, or one that is on', () => {
+  const offer = { hukamnama: true }, off = { alerts: L.NONE, offer: null, server: true };
+  assert.equal(L.showsHukam(off, true), false, 'not offered'); assert.equal(L.showsHukam({ ...off, offer }, true), true);
+  assert.equal(L.showsHukam({ ...off, offer }, false), false, 'switched off'); assert.equal(L.showsHukam({ ...off, offer, server: false }, true), false);
+  assert.equal(L.showsHukam({ ...off, alerts: { ...L.NONE, hukamnama: true } }, true), true, 'on already: it can be switched off');
+  const s = read('./SettingsAlerts.tsx'); assert.ok(s.indexOf('return null;') > 0 && s.indexOf('return null;') < s.indexOf('<SectionTitle title={title} />')); assert.match(read('./HukamAlert.tsx'), /if \(!showsHukam\(a, on\('hukamnama_alert'\)\)\) return null;/);
+});
 console.log(`alerts (app): ${passed} tests passed`);

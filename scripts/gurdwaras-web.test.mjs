@@ -171,6 +171,9 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
     assert(!page.url().includes('17.41'), 'where the person is stands in the address bar'); await fits();
     // Location allowed: Directions shows the way at once, rounded in the same way, with the start to change.
     await page.goBack(); await btn(/^Directions to Gurdwara Stand-in One/).click(); await see('From: your location'); assert((await q()).saddr === '17.41,78.48' && (await q()).dirflg === 'd', JSON.stringify(await q())); assert(!page.url().includes('17.41'), 'the address bar');
+    // Loaded again, or opened from an address somebody sent: no press asked for the way, so nothing is read and Google gets no start.
+    net.out.length = 0; await page.reload({ waitUntil: 'load' }); await see('Where do you start?'); await page.waitForTimeout(600); assert(await gone('From: your location') && !asks(/google.*saddr/).length, 'the place was read with no press');
+    await btn(/^From where I am/).click(); await see('From: your location');
   });
   await check(`${label}: Google cannot be reached: a plain message, OpenStreetMap's map, and Try again that works`, async () => {
     net.google = false; await page.goto(origin + '/gurdwara-map?lat=17.4&lon=78.49&name=Test', { waitUntil: 'load' });
@@ -194,6 +197,7 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
   await check(`${label}: our server is away: the phone asks OpenStreetMap itself; everything away: a plain end and Try again`, async () => {
     await page.goto(origin + '/gurdwaras', { waitUntil: 'load' }); net.api = false; net.out.length = 0; await search('Bidar'); await see('No Gurdwaras found within 15 km', 8000); assert(asks(/overpass/).length >= 1, 'OpenStreetMap was not asked');
     world.phoneDown = true; await search('Patiala'); await see('You seem to be offline', 15000); assert(await gone('so far.'), 'still searching'); await shot('11-offline');
+    assert(await btn(/^Search within 5 kilometres/).count(), 'no smaller distance to choose after a search that failed');
     world.phoneDown = false; net.api = true; await btn(/^Try again/).click(); await see('Gurdwara Stand-in One', 8000); await see('of Patiala, India');
   });
   await check(`${label}: a place that is not known says so and offers the city that was meant`, async () => {
