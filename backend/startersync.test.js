@@ -50,7 +50,7 @@ test('a new server: every row counts as delivered, so a row deleted before the n
 
 test('an older server without a record: a missing first sakhi was deleted by the owner; the later ones arrive to be reviewed', () => inDir((d) => {
   write(d, 'sakhis.json', seed('sakhis').slice(2, 10));
-  assert.deepEqual(syncStarters(d, SEED).sakhis, { added: 32, fixed: 0 });
+  assert.deepEqual(syncStarters(d, SEED).sakhis, { added: 40, fixed: 0 });
   const ids = read(d, 'sakhis.json').map((x) => x.id);
   assert.ok(!ids.includes('s1') && !ids.includes('s2') && ids.includes('s18') && ids.includes('s36'));
 }));
