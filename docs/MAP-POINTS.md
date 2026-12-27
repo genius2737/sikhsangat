@@ -35,6 +35,9 @@ made from OpenStreetMap (gurdwara-sahib.pages.dev) is 24 m away.
 - Rori Sahib: Wikipedia's page "Gurdwara Rori Sahib" without "Eminabad" is another one, at Jahman near Lahore.
 - Patna Sahib, Ber Sahib, Rori Sahib, Patalpuri Sahib and Sacha Sauda rest on one page each. OpenStreetMap's own search and Wikidata could not be opened.
 
+**Two new rows, 27 December 2026.** Sri Darbar Sahib, Dera Baba Nanak: 32.0341, 75.0263 (WG; WP's page of the town is about 300 m away). Gurdwara Sri
+Hemkund Sahib: 30.7002, 79.6160 (WP; the Google map its page refers to is about 300 m away; SW's point, 30.6408, 79.6929, is some 10 km off and was not used).
+
 ## How a server that already has the rows gets them
 
 `backend/startersync.js` (`MOVED`) runs at every start of the server. A row whose two numbers are still exactly the ones we first

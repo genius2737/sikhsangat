@@ -317,6 +317,7 @@ const SCHEMA = {
     { key: 'titleHi', label: 'What it shows, in Hindi', type: 'text' },
     { key: 'kind', label: 'Kind', type: 'select', options: PICTURE_KINDS, required: true },
     { key: 'guru', label: 'On the page of which Guru (g1 to g10; blank for a place)', type: 'select', options: GURU_IDS },
+    { key: 'gurdwara', label: 'On which historical Gurdwara (its id there, like "hg-patna"; blank = none)', type: 'text', check: (v) => (!v || /^[\w-]{1,60}$/.test(v) ? '' : 'an id like "hg-patna"') },
     { key: 'image', label: 'Address of the picture file', type: 'text', required: true, check: (v) => (pictures.imageOk(v) ? '' : 'must start with https://commons.wikimedia.org/ or https://upload.wikimedia.org/') },
     { key: 'size', label: 'Size of the whole picture, when only a part is shown (width x height)', type: 'text', check: (v) => (!v || /^\d{2,5}x\d{2,5}$/.test(v) ? '' : 'like 1920x1473') },
     { key: 'crop', label: 'Part to show: left, top, width, height, each from 0 to 1 (blank = the whole picture)', type: 'text', check: (v) => (!v || (v.split(',').length === 4 && v.split(',').every((n) => n.trim() !== '' && +n >= 0 && +n <= 1)) ? '' : 'four numbers from 0 to 1 with commas') },

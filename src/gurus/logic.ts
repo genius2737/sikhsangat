@@ -197,5 +197,8 @@ export function gurdwarasOf<T extends { guru: string }>(g: Guru, list: T[]): T[]
   return key ? list.filter((p) => namesIn(p.guru.replace(/\([^)]*\)/g, ' ')).some((n) => guruKey(n) === key)) : [];
 }
 
+// The other way round: the Gurus a historical Gurdwara names, for the links on its own page.
+export const gurusOf = <T extends { guru: string }>(place: T, gurus: Guru[]): Guru[] => gurus.filter((g) => gurdwarasOf(g, [place]).length > 0);
+
 // YYYY-MM-DD in local time, for the Calendar's `date` link.
 export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

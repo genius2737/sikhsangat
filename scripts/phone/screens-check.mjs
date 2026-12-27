@@ -117,7 +117,7 @@ function holdKeys([x1, y1, x2, y2]) {
     return !heard ? -1 : silent() ? Number(heard[1]) : -2;
   });
 }
-let opened = 0;
+let opened = 0, last = '';
 const twoLetters = (w) => w.some((x) => /[\u0A00-\u0A7F]{2}/.test(x)), manyLetters = (w) => new Set(w.filter((x) => /^[\u0A00-\u0A7F]$/.test(x))).size >= 20;
 // Opens one page. need: what must be on it besides words. Returns true when the check should go on with the next one.
 async function visit(f, path, need, chosen) {
@@ -155,8 +155,24 @@ async function visit(f, path, need, chosen) {
   if (!w.length && looked++ < 3) see(`${f}: ${said} | ${sh('dumpsys window').match(/mCurrentFocus=.*/)?.[0]} | events: ${events()}`);
   say(!fell && !not && w.length >= (off ? 1 : 3) && has(), `/${path}`, fell ? `the app closed: ${crashes().slice(before, before + 4).join(' ')}` : `${keys}${off ? 'waits for approval, ' : ''}${w.length} words${need ? (has() ? ', Gurmukhi shown' : ', NO Gurmukhi') : ''}: ${text}`);
   if (looked >= 4 && !rows.some((x) => x[0])) { console.log('FAIL  none of the first pages could be read: the rest is not opened'); bad++; return false; }
-  if (fell) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
+  if (fell) await fellAgain(path, last);
+  last = path;
   return true;
+}
+// The app closed on a page (that page has failed): where in the code, and does it close again when the same two pages are opened one
+// after the other, six times, each in an app started anew? Only told, on the run's page.
+async function fellAgain(path, before) {
+  const buffer = () => adb('logcat', '-d', '-b', 'crash').split('\n'), start = async () => { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); };
+  const trace = buffer().slice(-60).join('\n').split(/(?=.*FATAL EXCEPTION)/).at(-1).split('\n').map((l) => l.replace(/^.*?(AndroidRuntime|DEBUG\s*):\s*/, '').trim()).filter(Boolean).slice(0, 26).join(' // ');
+  let again = 0;
+  for (let i = 0; i < 6; i++) {
+    await start();
+    const had = crashes().length;
+    for (const p of [before, path]) if (p) { sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${p}' ${PKG}`); await wait(5000); }
+    if (crashes().length > had || !alive()) again++;
+  }
+  console.log(`::warning title=Every page, the app closed::/${path} after /${before}: ${again} of 6 times again. ${trace.slice(0, 2600)}`);
+  await start();
 }
 let go = true;
 const open = async (paths) => { for (const path of paths) go = go && await visit(path.split('?')[0], path, CHOSEN_GURBANI.test(path) ? twoLetters : null, true); };

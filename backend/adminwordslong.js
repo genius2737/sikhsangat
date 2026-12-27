@@ -4353,6 +4353,8 @@ module.exports = {
   'What happened here': 'ਇੱਥੇ ਕੀ ਹੋਇਆ',
   'On the page of which Guru (g1 to g10; blank for a place)': 'ਕਿਸ ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਪੰਨੇ ਤੇ (g1 ਤੋਂ g10; ਅਸਥਾਨ ਲਈ ਖਾਲੀ)',
   'Address of the picture file': 'ਤਸਵੀਰ ਦੀ ਫਾਈਲ ਦਾ ਪਤਾ',
+  'On which historical Gurdwara (its id there, like "hg-patna"; blank = none)': 'ਕਿਹੜੇ ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਉੱਤੇ (ਉੱਥੇ ਇਸ ਦੀ id, ਜਿਵੇਂ "hg-patna"; ਖਾਲੀ = ਕੋਈ ਨਹੀਂ)',
+  'an id like "hg-patna"': 'id ਜਿਵੇਂ "hg-patna"',
   'Size of the whole picture, when only a part is shown (width x height)': 'ਪੂਰੀ ਤਸਵੀਰ ਦਾ ਆਕਾਰ, ਜਦੋਂ ਇੱਕ ਹਿੱਸਾ ਹੀ ਦਿਖਾਉਣਾ ਹੋਵੇ (ਚੌੜਾਈ x ਉਚਾਈ)',
   'Part to show: left, top, width, height, each from 0 to 1 (blank = the whole picture)': 'ਦਿਖਾਉਣ ਵਾਲਾ ਹਿੱਸਾ: ਖੱਬੇ, ਉੱਪਰ, ਚੌੜਾਈ, ਉਚਾਈ, ਹਰ ਇੱਕ 0 ਤੋਂ 1 (ਖਾਲੀ = ਪੂਰੀ ਤਸਵੀਰ)',
   'Its own page (picture, maker and licence)': 'ਇਸ ਦਾ ਆਪਣਾ ਪੰਨਾ (ਤਸਵੀਰ, ਬਣਾਉਣ ਵਾਲਾ ਅਤੇ ਲਾਇਸੈਂਸ)',

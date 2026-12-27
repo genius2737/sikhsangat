@@ -15,7 +15,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g2",
@@ -33,7 +34,8 @@
     "licence": "Public domain (old painting)",
     "note": "From another set than the other nine, where the painting of Guru Angad Dev Ji is missing.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g3",
@@ -51,7 +53,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g4",
@@ -69,7 +72,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g5",
@@ -87,7 +91,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g6",
@@ -105,7 +110,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g7",
@@ -123,7 +129,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g8",
@@ -141,7 +148,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g9",
@@ -159,7 +167,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi. On this one the name is worn away; the list of the sale names it.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-g10",
@@ -177,7 +186,8 @@
     "licence": "Public domain (old painting)",
     "note": "One of nine small paintings on card, each with the name written on top in Gurmukhi.",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": ""
   },
   {
     "id": "pic-akal-takht",
@@ -195,7 +205,8 @@
     "licence": "CC BY-SA 4.0",
     "note": "",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": "hg-akal-takht"
   },
   {
     "id": "pic-darbar-sahib",
@@ -213,7 +224,8 @@
     "licence": "CC BY-SA 4.0",
     "note": "",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": "hg-harmandir"
   },
   {
     "id": "pic-kesgarh",
@@ -231,7 +243,8 @@
     "licence": "CC BY-SA 4.0",
     "note": "",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": "hg-kesgarh"
   },
   {
     "id": "pic-hazur",
@@ -249,7 +262,8 @@
     "licence": "CC BY-SA 3.0",
     "note": "",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": "hg-hazur-sahib"
   },
   {
     "id": "pic-nankana",
@@ -267,7 +281,8 @@
     "licence": "Public domain (given free by the photographer)",
     "note": "",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": "hg-nankana-sahib"
   },
   {
     "id": "pic-kartarpur",
@@ -285,7 +300,8 @@
     "licence": "CC BY-SA 4.0",
     "note": "",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": "hg-kartarpur"
   },
   {
     "id": "pic-hemkund",
@@ -303,6 +319,140 @@
     "licence": "CC BY-SA 4.0",
     "note": "",
     "checkedOn": "2026-12-27",
-    "review": "needs review"
+    "review": "needs review",
+    "gurdwara": "hg-hemkund"
+  },
+  {
+    "id": "pic-damdama",
+    "kind": "Heritage",
+    "guru": "",
+    "title": "Takht Sri Damdama Sahib, Talwandi Sabo",
+    "titlePa": "ਤਖ਼ਤ ਸ੍ਰੀ ਦਮਦਮਾ ਸਾਹਿਬ, ਤਲਵੰਡੀ ਸਾਬੋ",
+    "titleHi": "तख़्त श्री दमदमा साहिब, तलवंडी साबो",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Takht_Sri_Damdama_Sahib,_Talwandi_Sabo.jpg?width=960",
+    "crop": "",
+    "size": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Takht_Sri_Damdama_Sahib,_Talwandi_Sabo.jpg",
+    "maker": "Kuldeepburjbhalaike",
+    "date": "2025",
+    "licence": "CC BY-SA 4.0",
+    "note": "",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": "hg-damdama"
+  },
+  {
+    "id": "pic-patna",
+    "kind": "Heritage",
+    "guru": "",
+    "title": "Takht Sri Harimandir Ji Patna Sahib",
+    "titlePa": "ਤਖ਼ਤ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਜੀ ਪਟਨਾ ਸਾਹਿਬ",
+    "titleHi": "तख़्त श्री हरिमंदिर जी पटना साहिब",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Patna_Sahib_Gurudwara.jpg?width=960",
+    "crop": "",
+    "size": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Patna_Sahib_Gurudwara.jpg",
+    "maker": "Shivamsetu",
+    "date": "2016",
+    "licence": "CC BY-SA 4.0",
+    "note": "",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": "hg-patna"
+  },
+  {
+    "id": "pic-sis-ganj",
+    "kind": "Heritage",
+    "guru": "",
+    "title": "Gurdwara Sis Ganj Sahib, Chandni Chowk, Delhi",
+    "titlePa": "ਗੁਰਦੁਆਰਾ ਸੀਸ ਗੰਜ ਸਾਹਿਬ, ਚਾਂਦਨੀ ਚੌਕ, ਦਿੱਲੀ",
+    "titleHi": "गुरुद्वारा सीस गंज साहिब, चाँदनी चौक, दिल्ली",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sis_Ganj_Sahib_Gurudwara,_Chandni_Chowk,_Delhi.JPG?width=960",
+    "crop": "",
+    "size": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Sis_Ganj_Sahib_Gurudwara,_Chandni_Chowk,_Delhi.JPG",
+    "maker": "Deeporaj",
+    "date": "2014",
+    "licence": "CC BY-SA 4.0",
+    "note": "",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": "hg-sis-ganj"
+  },
+  {
+    "id": "pic-ber-sahib",
+    "kind": "Heritage",
+    "guru": "",
+    "title": "Gurdwara Ber Sahib, Sultanpur Lodhi",
+    "titlePa": "ਗੁਰਦੁਆਰਾ ਬੇਰ ਸਾਹਿਬ, ਸੁਲਤਾਨਪੁਰ ਲੋਧੀ",
+    "titleHi": "गुरुद्वारा बेर साहिब, सुल्तानपुर लोधी",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ber_Sahib.jpg?width=960",
+    "crop": "",
+    "size": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Ber_Sahib.jpg",
+    "maker": "Jiwanjot (Jjsingh1981)",
+    "date": "2010",
+    "licence": "Public domain",
+    "note": "",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": "hg-ber-sahib"
+  },
+  {
+    "id": "pic-dera-baba-nanak",
+    "kind": "Heritage",
+    "guru": "",
+    "title": "The gate of Sri Darbar Sahib, Dera Baba Nanak",
+    "titlePa": "ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ, ਡੇਰਾ ਬਾਬਾ ਨਾਨਕ ਦੀ ਡਿਉੜੀ",
+    "titleHi": "श्री दरबार साहिब, डेरा बाबा नानक की ड्योढ़ी",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gurudwara_Sri_Chola_Sahib,_Dera_Baba_Nanak_02.jpg?width=960",
+    "crop": "",
+    "size": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Gurudwara_Sri_Chola_Sahib,_Dera_Baba_Nanak_02.jpg",
+    "maker": "Harvinder Chandigarh",
+    "date": "2019",
+    "licence": "CC BY-SA 4.0",
+    "note": "The page calls it Chola Sahib, but the board over the gate reads Sri Darbar Sahib, Dera Baba Nanak. Please look before you approve.",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": "hg-dera-baba-nanak"
+  },
+  {
+    "id": "pic-panja",
+    "kind": "Heritage",
+    "guru": "",
+    "title": "Gurdwara Panja Sahib, Hasan Abdal",
+    "titlePa": "ਗੁਰਦੁਆਰਾ ਪੰਜਾ ਸਾਹਿਬ, ਹਸਨ ਅਬਦਾਲ",
+    "titleHi": "गुरुद्वारा पंजा साहिब, हसन अब्दाल",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gudwara_Panja_Sahib_-_Flickr_-_Al_Jazeera_English_(1).jpg?width=960",
+    "crop": "",
+    "size": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Gudwara_Panja_Sahib_-_Flickr_-_Al_Jazeera_English_(1).jpg",
+    "maker": "Al Jazeera English",
+    "date": "2009",
+    "licence": "CC BY-SA 2.0",
+    "note": "",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": "hg-panja-sahib"
+  },
+  {
+    "id": "pic-dera-sahib",
+    "kind": "Heritage",
+    "guru": "",
+    "title": "Gurdwara Dera Sahib, Lahore, about 1909",
+    "titlePa": "ਗੁਰਦੁਆਰਾ ਡੇਰਾ ਸਾਹਿਬ, ਲਾਹੌਰ, ਲਗਭਗ 1909",
+    "titleHi": "गुरुद्वारा डेरा साहिब, लाहौर, लगभग 1909",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Photograph_of_Gurdwara_Dera_Sahib_in_Lahore,_India_(now_Pakistan),_circa_1909.jpg?width=960",
+    "crop": "",
+    "size": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Photograph_of_Gurdwara_Dera_Sahib_in_Lahore,_India_(now_Pakistan),_circa_1909.jpg",
+    "maker": "Photographer not known",
+    "date": "about 1909",
+    "licence": "Public domain",
+    "note": "An old photo. The place and the year are what its page says; the newer photo there shows the samadhi of Maharaja Ranjit Singh next door, so it was not taken.",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": "hg-dera-sahib"
   }
 ]

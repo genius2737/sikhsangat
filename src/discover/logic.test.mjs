@@ -21,6 +21,19 @@ test('every starter row waits for the owner, names where to check it, and is wri
   for (const p of D.toPictures(seed('pictures'))) assert.ok(full(p.title), p.id);
 });
 
+test('the prominent shrines are all there, each with its picture and its Guru', async () => {
+  const { gurusOf, toGurus } = await import('../gurus/logic.ts');
+  const places = seed('historic_gurdwaras'), pics = D.toPictures(seed('pictures')), gurus = toGurus(seed('gurus'));
+  for (const id of ['harmandir', 'akal-takht', 'kesgarh', 'damdama', 'patna', 'hazur-sahib', 'panja-sahib', 'nankana-sahib', 'dera-sahib', 'ber-sahib', 'kartarpur', 'dera-baba-nanak', 'hemkund', 'sis-ganj']) {
+    const g = places.find((x) => x.id === `hg-${id}`);
+    assert.ok(g, id);
+    assert.ok(D.pictureOfPlace(pics, g.id), `${id}: a picture`);
+    assert.ok(gurusOf(g, gurus).length, `${id}: a Guru`);
+  }
+  for (const p of pics) if (p.gurdwara) assert.ok(places.some((x) => x.id === p.gurdwara), `${p.id}: ${p.gurdwara}`);
+  assert.equal(new Set(pics.map((p) => p.gurdwara).filter(Boolean)).size, pics.filter((p) => p.gurdwara).length, 'one picture each');
+});
+
 test('the note to the owner is not shown as a source', () => {
   for (const q of D.toQuestions(seed('questions'))) assert.deepEqual(q.sources, []);
   assert.deepEqual(D.toQuestions([{ id: 'a', question: 'Q', answer: 'A', sources: 'To be checked in: X\nA book: page 3' }])[0].sources, ['A book: page 3']);

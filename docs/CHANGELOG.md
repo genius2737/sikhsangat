@@ -4,8 +4,10 @@
 
 - **Everyone sees at once:** Gurbani in **Shahmukhi letters** (BaniDB's own, chosen under Letters and meanings); the **Dasam Bani list** with 16 banis in place of 3, each
   page opened on BaniDB; **Listen to simran** on the Simran page (SikhNet's Simran channel, already in Radio); a **clearer order** of More, Explore on Home and More to listen.
-- **Waiting for the owner in the Review queue** (nothing shows until it is approved and its switch is on): 18 new sakhis (s19 to s36); facts about each Guru; 17 pictures
-  (ten old paintings of the Gurus, seven photos of Gurdwaras, each with its maker and licence); 23 common questions; 18 stops of the journeys of Guru Nanak Dev Ji with a map.
+- **Waiting for the owner in the Review queue** (nothing shows until it is approved and its switch is on): 18 new sakhis (s19 to s36); facts about each Guru; 24 pictures
+  (ten old paintings of the Gurus, fourteen photos of Gurdwaras, each with its maker and licence); 23 common questions; 18 stops of the journeys of Guru Nanak Dev Ji with a map.
+- **The prominent shrines** (owner's list of 27 December): 12 of 14 were there; Sri Darbar Sahib, Dera Baba Nanak and Gurdwara Sri Hemkund Sahib are new and wait too. On Historical
+  Gurdwaras an opened one now shows its photo (once approved) and leads to the page of its Guru. The five Takhts as a group: the switch `feat_panj_takht`, still off.
 - A sakhi can be **heard** when a recording is added in the dashboard with the name of its reader. Never a computer voice.
 - The server sends the pictures itself (`backend/pictures.js`): a phone never asks another site. New Punjabi and Hindi lines are drafts for a native reader.
 - Old and new order side by side, and where each part is: docs/SIKH-WORLD-GAPS.md, last section.

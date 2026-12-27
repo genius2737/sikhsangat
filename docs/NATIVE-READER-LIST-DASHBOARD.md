@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4321), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4323), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -4300,6 +4300,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | What happened here | ਇੱਥੇ ਕੀ ਹੋਇਆ |
 | On the page of which Guru (g1 to g10; blank for a place) | ਕਿਸ ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਪੰਨੇ ਤੇ (g1 ਤੋਂ g10; ਅਸਥਾਨ ਲਈ ਖਾਲੀ) |
 | Address of the picture file | ਤਸਵੀਰ ਦੀ ਫਾਈਲ ਦਾ ਪਤਾ |
+| On which historical Gurdwara (its id there, like "hg-patna"; blank = none) | ਕਿਹੜੇ ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ ਉੱਤੇ (ਉੱਥੇ ਇਸ ਦੀ id, ਜਿਵੇਂ "hg-patna"; ਖਾਲੀ = ਕੋਈ ਨਹੀਂ) |
+| an id like "hg-patna" | id ਜਿਵੇਂ "hg-patna" |
 | Size of the whole picture, when only a part is shown (width x height) | ਪੂਰੀ ਤਸਵੀਰ ਦਾ ਆਕਾਰ, ਜਦੋਂ ਇੱਕ ਹਿੱਸਾ ਹੀ ਦਿਖਾਉਣਾ ਹੋਵੇ (ਚੌੜਾਈ x ਉਚਾਈ) |
 | Part to show: left, top, width, height, each from 0 to 1 (blank = the whole picture) | ਦਿਖਾਉਣ ਵਾਲਾ ਹਿੱਸਾ: ਖੱਬੇ, ਉੱਪਰ, ਚੌੜਾਈ, ਉਚਾਈ, ਹਰ ਇੱਕ 0 ਤੋਂ 1 (ਖਾਲੀ = ਪੂਰੀ ਤਸਵੀਰ) |
 | Its own page (picture, maker and licence) | ਇਸ ਦਾ ਆਪਣਾ ਪੰਨਾ (ਤਸਵੀਰ, ਬਣਾਉਣ ਵਾਲਾ ਅਤੇ ਲਾਇਸੈਂਸ) |

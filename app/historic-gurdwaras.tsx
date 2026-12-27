@@ -19,10 +19,14 @@ import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
+import { pictureOfPlace, toPictures } from '@/discover/logic';
+import { Picture } from '@/discover/Picture';
+import { gurusOf, toGurus } from '@/gurus/logic';
 
 // Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js).
 // Part of the Gurdwaras folder (src/gurdwaras): opened from the Gurdwaras screen and from Sikh History. History in our own
 // words with its sources; Map opens the place on Google's or OpenStreetMap's own map inside the app (app/gurdwara-map.tsx).
+// An opened one shows its picture (feat_pictures, once approved) and leads to the pages of its Gurus.
 // Panj Takht (feat_panj_takht, off by default): one more chip that gathers the five Takht entries already in the list.
 export default function HistoricGurdwaras() {
   const t = useTheme();
@@ -89,7 +93,11 @@ export default function HistoricGurdwaras() {
 function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boolean; onToggle: () => void; onPlaced?: (y: number) => void }) {
   const t = useTheme();
   const ct = useChrome();
-  const google = useContent().on('gurdwara_google_map'); // directions are drawn by Google's map
+  const { content, on } = useContent();
+  const google = on('gurdwara_google_map'); // directions are drawn by Google's map
+  const [wide, setWide] = useState(0);
+  const picture = useMemo(() => (open && on('pictures') ? pictureOfPlace(toPictures(content.pictures), g.id) : undefined), [open, on, content.pictures, g.id]);
+  const gurus = useMemo(() => (open && on('gurus') ? gurusOf(g, toGurus(content.gurus)) : []), [open, on, content.gurus, g]);
   const toMap = (way: boolean) => { pressWay(way); router.push({ pathname: '/gurdwara-map', params: placeParams({ lat: g.lat as number, lon: g.lon as number, name }, way) } as never); };
   const name = ct(g.name), town = placeIn(ct, g.place);
   const where = [`${town} · ${ct(g.country)}`, g.guru && peopleIn(ct, g.guru)].filter(Boolean).join(' · ');
@@ -101,7 +109,8 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
         <Text style={[typo('small', where), { color: t.sub }]}>{where}</Text>
       </EntryRow>
       {open ? (
-        <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
+        <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }} onLayout={(e) => setWide(Math.floor(e.nativeEvent.layout.width) - 8)}>
+          {picture && wide > 0 ? <View style={{ marginBottom: 16 }}><Picture row={picture} width={Math.min(wide, 560)} title={false} /></View> : null}
           <WordLangChooser style={{ marginBottom: 12 }} />
           <InLangs texts={{ en: g.history, pa: g.historyPa, hi: g.historyHi }}>{(text) => paragraphs(text).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}</InLangs>
           {g.lat !== null && g.lon !== null ? (
@@ -109,6 +118,11 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
               {google ? <Action main icon="navigate-outline" label={ct('Directions')} a11y={ct('Directions to {name}, inside the app', { name })} onPress={() => toMap(true)} /> : null}
               <Action icon="map-outline" label={ct('Map')} a11y={ct('Map of {name}, shown in the app', { name })} onPress={() => toMap(false)} />
             </Row>
+          ) : null}
+          {gurus.length ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+              {gurus.map((x) => <Action key={x.id} icon="person-outline" label={ct(x.name)} a11y={ct(x.name)} onPress={() => router.push({ pathname: '/guru/[id]', params: { id: x.id } } as never)} />)}
+            </View>
           ) : null}
           <Sources list={g.sources} />
         </View>

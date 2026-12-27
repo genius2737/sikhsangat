@@ -35,7 +35,7 @@ export function factsOf(rows: unknown, guruId: string): { facts: Fact[]; sources
 
 // ---------- pictures ----------
 export type Crop = { x: number; y: number; w: number; h: number; ratio: number };
-export type Picture = { id: string; kind: string; guru: string; title: Three; crop: Crop | null; page: string; maker: string; date: string; licence: string; note: string };
+export type Picture = { id: string; kind: string; guru: string; gurdwara: string; title: Three; crop: Crop | null; page: string; maker: string; date: string; licence: string; note: string };
 // "left,top,width,height" as parts of the whole picture, and the whole picture's size: the part, and its own shape.
 export function cropOf(crop: unknown, size: unknown): Crop | null {
   const n = str(crop).split(',').map((x) => (x.trim() ? Number(x) : NaN)), s = /^(\d+)x(\d+)$/.exec(str(size));
@@ -46,11 +46,12 @@ export function cropOf(crop: unknown, size: unknown): Crop | null {
 }
 export function toPictures(rows: unknown): Picture[] {
   return clean(rows).map((o) => ({
-    id: str(o.id), kind: str(o.kind), guru: str(o.guru), title: three(o, 'title'), crop: cropOf(o.crop, o.size),
+    id: str(o.id), kind: str(o.kind), guru: str(o.guru), gurdwara: str(o.gurdwara), title: three(o, 'title'), crop: cropOf(o.crop, o.size),
     page: str(o.page), maker: str(o.maker), date: str(o.date), licence: str(o.licence), note: str(o.note),
   })).filter((p) => p.title.en && p.maker && p.licence); // no picture without who made it and its licence
 }
 export const pictureOfGuru = (list: Picture[], guruId: string): Picture | undefined => list.find((p) => p.guru === guruId);
+export const pictureOfPlace = (list: Picture[], id: string): Picture | undefined => list.find((p) => p.gurdwara === id);
 /** Where the server sends the picture from (backend/pictures.js). */
 export const pictureSrc = (api: string, id: string): string => `${api}/api/pictures/${encodeURIComponent(id)}`;
 /** Who made it, when and under which licence, as one line. */
