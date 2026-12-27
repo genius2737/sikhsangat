@@ -19,7 +19,7 @@ import { useContent } from '@/content';
 import { pressedState } from '@/a11y';
 import { useApp } from '@/store';
 import {
-  KB_TEXT, LANG_LABEL, LANG_NAME, LANG_WORD, backspace, boxKind, isMark, keyFace, keysFor, nextLang, previewOf, scriptOf,
+  KB_TEXT, LANG_LABEL, LANG_NAME, LANG_WORD, backspace, boxKind, isMark, keyFace, keysFor, nextLang, oneLineRoom, previewOf, scriptOf,
   startFor, state, typeKey, type BoxKind, type EditState, type Lang, type Page, type Prefs,
 } from './logic';
 import { useKeypadPrefs } from './prefs';
@@ -299,14 +299,17 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
   const script = three || enabled ? scriptOf(value) : '';
   const langAttr = three && Platform.OS === 'web' && script ? ({ lang: script } as object) : null;
 
+  const flat = (StyleSheet.flatten(props.style) || {}) as TextStyle & Record<string, unknown>;
+  const room = Platform.OS === 'android' && !props.multiline ? oneLineRoom(flat, MIN_TOUCH) : null;
+
   if (!enabled) {
-    if (!three) return <TextInput ref={setRef} {...props} />;
-    return <TextInput ref={setRef} {...props} {...langAttr} style={script ? [props.style, { fontFamily: script === 'pa' ? fonts.gurmukhi : fonts.devanagari }] : props.style} />;
+    const style = room ? [props.style, room] : props.style;
+    if (!three) return <TextInput ref={setRef} {...props} style={style} />;
+    return <TextInput ref={setRef} {...props} {...langAttr} style={script ? [style, { fontFamily: script === 'pa' ? fonts.gurmukhi : fonts.devanagari }] : style} />;
   }
 
-  const flat = (StyleSheet.flatten(props.style) || {}) as TextStyle & Record<string, unknown>;
   const outer: Record<string, unknown> = {};
-  const inner: Record<string, unknown> = { ...flat };
+  const inner: Record<string, unknown> = { ...flat, ...room };
   for (const k of OUTER) if (k in flat) { outer[k] = flat[k]; delete inner[k]; }
   if (flat.flex || flat.flexGrow) inner.flex = 1;
   if (script) inner.fontFamily = script === 'pa' ? fonts.gurmukhi : fonts.devanagari;

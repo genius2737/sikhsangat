@@ -37,11 +37,24 @@ async function until(test, ms = 15000, step = 700) {
 
 // ---- the screen, as a screen reader hears it ----
 const plain = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
+// "Pixel Launcher isn't responding": the slow emulator's own programs, whose message stands over the app. Wait is pressed, as a
+// person would. The same message about the app itself is a fault.
+let waits = 0, ownStuck = 0;
+function stuck(xml) {
+  const who = xml.match(/text="([^"]*) (?:isn(?:'|&apos;|’)t responding|keeps stopping|has stopped)/)?.[1], b = xml.match(/text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number);
+  if (!who || ++waits > 20) return false;
+  console.log(`the phone says: ${who} does not answer`);
+  if (/Sangat Saathi/.test(who)) ownStuck++;
+  if (b) sh(`input tap ${(b[0] + b[2]) / 2} ${(b[1] + b[3]) / 2}`); else sh('input keyevent KEYCODE_BACK');
+  sh('sleep 2');
+  return true;
+}
 function nodes() {
   for (let i = 0; i < 4; i++) {
     sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml');
     const xml = sh('cat /sdcard/ui.xml');
     if (!xml.includes('<hierarchy')) continue;
+    if (stuck(xml)) { i--; continue; }
     return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].map((m) => {
       const at = Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((x) => [x[1], plain(x[2])]));
       const b = (at.bounds || '').match(/\d+/g)?.map(Number) || [0, 0, 0, 0];
@@ -104,6 +117,7 @@ function sessions() {
 // expo-audio makes an empty session for every player the app has; the one on the phone's screen is the one with a title.
 const shown = () => sessions().filter((s) => s.title && !/^(null)?$/.test(s.title) && !['', 'NONE', '0'].includes(s.state) && !s.voice);
 const kirtan = () => shown()[0];
+const plays = () => { const k = kirtan(); return !!k && k.playing; }, quiet = () => { const k = kirtan(); return !!k && !k.playing; }; // one look each: between two looks the track can change
 const voice = () => sessions().find((s) => s.voice);
 const show = (s) => (s ? `${s.title || '-'} ${s.state} next=${s.next} previous=${s.previous}` : 'no session');
 // A key of a headset or a car. Android 12's own test command does not reach the app, so there it is a real key press.
@@ -124,7 +138,7 @@ async function ring() {
   console.log(`the phone ${rings ? 'rings' : 'does not ring'} (${said})`);
   return rings;
 }
-const focus = () => { const t = sh('dumpsys audio'); const at = t.indexOf('Audio Focus stack'); return t.slice(at, at + 2500); };
+const focus = () => { const t = sh('dumpsys audio'); const at = t.indexOf('Audio Focus stack'); return t.slice(at, at + 2500).split(/\n\s*(?:Multi Audio Focus|Stream volumes)/)[0]; };
 const holds = () => new RegExp(`source:.*pack: ${PKG}`).test(focus()); // the app was given the phone's sound, so it hears of a call
 
 async function part(name, f) {
@@ -143,6 +157,7 @@ adb('logcat', '-c'); adb('logcat', '-G', '16M');
 await part('The app starts', async () => {
   say(/Success/.test(adb('install', '-r', apk)), 'the APK installs');
   if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+  await wait(5000); nodes(); // a new emulator is busy with itself at first
   sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
   const n = await until(() => { const l = nodes().filter((x) => x.pkg === PKG && (x.text || x.desc)); return l.length > 8 ? l : null; }, 60000);
   say(!!n, 'the home screen has words on it', (n || []).map((x) => x.text).filter(Boolean).slice(0, 12).join(' | '));
@@ -180,7 +195,7 @@ await part('Headset keys', async () => {
   s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone 2' ? k : null; });
   say(!!s, 'Previous goes back to the second', show(kirtan()));
   key('pause');
-  say(!!(await until(() => kirtan()?.state && !kirtan().playing)), 'Pause pauses', show(kirtan()));
+  say(!!(await until(() => { const k = kirtan(); return !!k?.state && !k.playing; })), 'Pause pauses', show(kirtan()));
   key('play');
   say(!!(await until(() => kirtan()?.playing)), 'Play plays again', show(kirtan()));
 });
@@ -231,16 +246,16 @@ await part('A phone call during kirtan', async () => {
   say(!!(await until(holds, 5000)), 'the phone was asked for the sound', show(kirtan()));
   // A jump: more than 3 seconds in, Previous goes to the start of the same track. The player loads for a moment and goes on.
   await wait(4500); const same = kirtan()?.title; key('previous'); await wait(3000);
-  if (!say(kirtan()?.playing && kirtan().title === same && !!(await until(holds, 5000)), 'and still is after a jump inside the track', show(kirtan()))) note('audio focus', focus());
+  if (!say(!!(await until(() => { const k = kirtan(); return !!k && k.playing && k.title === same; }, 5000)) && !!(await until(holds, 5000)), 'and still is after a jump inside the track', show(kirtan()))) note('audio focus', focus());
   const before = focus(), rings = await ring();
-  if (!say(!!(await until(() => kirtan() && !kirtan().playing, 12000)), 'kirtan stops for a call', `${show(kirtan())}${rings ? '' : '; the phone did not ring'}`)) { note('audio focus before the call', before); note('and now', focus()); }
+  if (!say(!!(await until(quiet, 12000)), 'kirtan stops for a call', `${show(kirtan())}${rings ? '' : '; the phone did not ring'}`)) { note('audio focus before the call', before); note('and now', focus()); }
   shot('call');
   adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);
   if (!kirtan()?.playing) key('play');
   say(!!(await until(() => kirtan()?.playing)), 'after the call Play works', show(kirtan()));
   const was = kirtan()?.title;
   if (kirtan()?.next) key('next'); else await back();
-  say(!!(await until(() => kirtan() && kirtan().title !== was && kirtan().playing)), 'and Next or Previous too', `${was} -> ${show(kirtan())}`);
+  say(!!(await until(() => { const k = kirtan(); return !!k && k.title !== was && k.playing; })), 'and Next or Previous too', `${was} -> ${show(kirtan())}`);
   key('pause'); await wait(1000);
 });
 
@@ -250,12 +265,12 @@ await part('One recording on its own', async () => {
   await tap(/^Play:? Test tone alone$/);
   const s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone alone' ? k : null; }, 30000);
   if (!say(!!s && !s.next && !s.previous, 'it plays, with no Next and no Previous', show(kirtan()))) return;
-  key('pause'); say(!!(await until(() => kirtan()?.state && !kirtan().playing)), 'Pause pauses it', show(kirtan()));
+  key('pause'); say(!!(await until(() => { const k = kirtan(); return !!k?.state && !k.playing; })), 'Pause pauses it', show(kirtan()));
   key('play'); say(!!(await until(() => kirtan()?.playing)), 'Play plays it again', show(kirtan()));
   await wait(1000);
   say(holds(), 'the phone was asked for the sound');
   await ring();
-  if (!say(!!(await until(() => kirtan() && !kirtan().playing, 12000)), 'it stops for a call', show(kirtan()))) note('audio focus', focus());
+  if (!say(!!(await until(quiet, 12000)), 'it stops for a call', show(kirtan()))) note('audio focus', focus());
   adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);
   key('pause'); await wait(1000);
 });
@@ -283,16 +298,16 @@ await part('The background voice', async () => {
   save('voice-spoken.txt', adb('logcat', '-d', '-t', '4000'));
 
   await ring();
-  if (!say(!!(await until(() => voice() && !voice().playing, 12000)), 'it pauses for a call', show(voice()))) tell('audio focus', focus());
+  if (!say(!!(await until(() => { const v = voice(); return !!v && !v.playing; }, 12000)), 'it pauses for a call', show(voice()))) tell('audio focus', focus());
   adb('emu', 'gsm', 'cancel', '5550100');
   say(!!(await until(() => voice()?.playing, 15000)), 'it goes on after the call', show(voice()));
 
   // Kirtan starts: the voice stops, and stays stopped when the kirtan is paused.
   await open('kirtan-library'); await tap(/^All recordings/); await tap(/^(Play|Pause): Test tone 1$/);
   if (!(await until(() => kirtan()?.playing, 8000))) await tap(/^(Play|Pause): Test tone 1$/);
-  say(!!(await until(() => kirtan()?.playing && voice() && !voice().playing, 12000)), 'it stops when kirtan starts', `${show(kirtan())}; voice ${show(voice())}`);
+  say(!!(await until(() => { const v = voice(); return plays() && !!v && !v.playing; }, 12000)), 'it stops when kirtan starts', `${show(kirtan())}; voice ${show(voice())}`);
   key('pause'); await wait(5000);
-  say(!!voice() && !voice().playing, 'and does not start again by itself', show(voice()));
+  say(((v) => !!v && !v.playing)(voice()), 'and does not start again by itself', show(voice()));
   await open('affirmations/voice'); shot('voice-paused');
   await tap(/^Play$/);
   say(!!(await until(() => voice()?.playing, 8000)), 'Play in the app starts it again', show(voice()));
@@ -365,7 +380,8 @@ await part('The Gurbani alarm', async () => {
   const box = nodes().find((n) => n.box);
   if (box) {
     const top = () => nodes().find((n) => hits(n, /^Search kirtan or radio$/) || n.box)?.b[1];
-    const was = top(); sh(`input swipe ${Math.round(box.x)} ${Math.round(box.y)} ${Math.round(box.x)} ${Math.round(box.y - H * 0.3)} 500`); await wait(1500);
+    // Slowly: a swift one is over before a slow emulator has drawn it twice.
+    const was = top(); sh(`input swipe ${Math.round(box.x)} ${Math.round(box.y)} ${Math.round(box.x)} ${Math.round(box.y - H * 0.3)} 1500`); await wait(1500);
     const now = top();
     if (!say(now === undefined || now < was - 100, 'the page moves when the thumb starts on the search box', `${was} -> ${now}`)) note('the box', JSON.stringify(box));
   }
@@ -407,6 +423,8 @@ await part('Nothing crashed', async () => {
   save('logcat.txt', log);
   save('crash.txt', adb('logcat', '-d', '-b', 'crash'));
   say(!dies().length, 'no crash in the whole run', dies().slice(0, 8).join(' '));
+  const slow = log.split('\n').filter((l) => l.includes(`ANR in ${PKG}`));
+  say(!slow.length && !ownStuck, 'the app always answered', slow.slice(0, 2).join(' '));
   const own = log.split('\n').filter((l) => /SangatTrackButtons|ReactNativeJS.*(Error|error)|Not allowed to start|ForegroundServiceDidNotStart|MissingForeground/.test(l));
   console.log(`worth reading in the log (${own.length}):\n${own.slice(0, 40).join('\n')}`);
 });

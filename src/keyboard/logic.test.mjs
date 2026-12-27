@@ -342,6 +342,18 @@ test('the search boxes that take any script say so, and codes open in English', 
   assert.match(read('app/account.tsx'), /keyboardType=\{latin \? 'ascii-capable'/);
 });
 
+test('a one-line box on Android has its room as height, not as padding, so the page moves under a thumb that starts on it (27 Dec 2026)', () => {
+  const none = { paddingTop: 0, paddingBottom: 0, paddingVertical: 0 };
+  assert.deepEqual(K.oneLineRoom({ minHeight: 48, lineHeight: 26 }, 48), { ...none, minHeight: 48 });
+  assert.deepEqual(K.oneLineRoom({}, 48), { ...none, minHeight: 48 }, 'the phone\'s own padding goes, the box is never small');
+  assert.deepEqual(K.oneLineRoom({ paddingVertical: 14, lineHeight: 28 }, 48), { ...none, minHeight: 56 }, 'as high as with its padding');
+  assert.deepEqual(K.oneLineRoom({ padding: 10, paddingTop: 20, fontSize: 20 }, 48), { ...none, minHeight: 58 });
+  assert.deepEqual(K.oneLineRoom({ height: 40 }, 48), none, 'a set height stays');
+  const box = read('src/keyboard/Keyboard.tsx');
+  assert.match(box, /const room = Platform\.OS === 'android' && !props\.multiline \? oneLineRoom\(flat, MIN_TOUCH\) : null;/);
+  assert.match(box, /\{ \.\.\.flat, \.\.\.room \}/);
+  assert.match(box, /const style = room \? \[props\.style, room\] : props\.style;/);
+});
 test('the Ang box takes Hindi digits too', () => assert.deepEqual(parseAng('७००'), { ang: 700 }));
 
 console.log(`${passed} keyboard tests passed`);

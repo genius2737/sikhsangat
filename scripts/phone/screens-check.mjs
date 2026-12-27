@@ -44,9 +44,19 @@ const files = readdirSync(new URL('routes', ROOT), { recursive: true }).map((f) 
 
 const plain = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
 let said = ''; // what the phone answered when it was asked to read the screen
-function words() {
+let ownStuck = 0;
+function words(again = 0) {
   said = sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml').trim();
   const xml = sh('cat /sdcard/ui.xml');
+  // A message of the slow emulator itself ("Pixel Launcher isn't responding") stood over every page once: Wait is pressed.
+  const who = xml.match(/text="([^"]*) (?:isn(?:'|&apos;|’)t responding|keeps stopping|has stopped)/)?.[1], b = xml.match(/text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number);
+  if (who && again < 3) {
+    console.log(`the phone says: ${who} does not answer`);
+    if (/Sangat Saathi/.test(who)) ownStuck++;
+    if (b) sh(`input tap ${(b[0] + b[2]) / 2} ${(b[1] + b[3]) / 2}`); else sh('input keyevent KEYCODE_BACK');
+    sh('sleep 2');
+    return words(again + 1);
+  }
   if (!xml.includes(`package="${PKG}"`)) said += ` | on the screen: ${[...new Set([...xml.matchAll(/ package="([^"]*)"/g)].map((m) => m[1]))].join(' ')} ${plain([...xml.matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).join(' / ')).slice(0, 200)}`;
   return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].filter((m) => m[1].includes(`package="${PKG}"`)).map((m) => plain((m[1].match(/ text="([^"]*)"/) || [0, ''])[1] || (m[1].match(/content-desc="([^"]*)"/) || [0, ''])[1])).filter(Boolean);
 }
@@ -95,6 +105,7 @@ let opened = 0;
 const twoLetters = (w) => w.some((x) => /[\u0A00-\u0A7F]{2}/.test(x)), manyLetters = (w) => new Set(w.filter((x) => /^[\u0A00-\u0A7F]$/.test(x))).size >= 20;
 // Opens one page. need: what must be on it besides words. Returns true when the check should go on with the next one.
 async function visit(f, path, need, chosen) {
+  const stuckBefore = ownStuck;
   // Nobody has a hundred pages open behind each other: the app starts again after every ten.
   if (++opened % 10 === 0) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
   const before = crashes().length;
@@ -115,7 +126,7 @@ async function visit(f, path, need, chosen) {
   } else if (path === 'harmonium/instrument') keys = 'NO KEYBOARD, ';
   try { writeFileSync(join(out, `${path.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
   const fell = crashes().length > before || !alive();
-  const not = (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text) || (chosen && NOTHING.test(text)) || /NO/.test(keys);
+  const not = ownStuck > stuckBefore || (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text) || (chosen && NOTHING.test(text)) || /NO/.test(keys);
   if (!w.length && looked++ < 3) see(`${f}: ${said} | ${sh('dumpsys window').match(/mCurrentFocus=.*/)?.[0]} | events: ${events()}`);
   say(!fell && !not && w.length >= (off ? 1 : 3) && has(), `/${path}`, fell ? `the app closed: ${crashes().slice(before, before + 4).join(' ')}` : `${keys}${off ? 'waits for approval, ' : ''}${w.length} words${need ? (has() ? ', Gurmukhi shown' : ', NO Gurmukhi') : ''}: ${text}`);
   if (looked >= 4 && !rows.some((x) => x[0])) { console.log('FAIL  none of the first pages could be read: the rest is not opened'); bad++; return false; }
@@ -133,5 +144,7 @@ writeFileSync(join(out, 'crash.txt'), adb('logcat', '-d', '-b', 'crash'));
 writeFileSync(join(out, 'logcat.txt'), adb('logcat', '-d'));
 const js = adb('logcat', '-d').split('\n').filter((l) => /ReactNativeJS/.test(l) && / E /.test(l)).map((l) => l.replace(/^.*ReactNativeJS\s*:?\s*/, ''));
 console.log(`errors the app wrote to the log (${js.length}): ${[...new Set(js)].slice(0, 12).join(' // ').slice(0, 1500)}`);
+const slow = adb('logcat', '-d').split('\n').filter((l) => l.includes(`ANR in ${PKG}`)).length;
+if (slow || ownStuck) { bad++; console.log(`FAIL  the app did not answer ${Math.max(slow, ownStuck)} times`); }
 console.log(bad ? `\n${bad} pages failed of ${rows.length}` : `\nAll ${rows.length} pages opened`);
 process.exit(bad ? 1 : 0);

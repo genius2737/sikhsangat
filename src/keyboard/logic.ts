@@ -17,6 +17,19 @@ export function searchAny<T>(three: boolean, query: string, find: (q: string) =>
   return found.length || pa === query ? found : find(pa);
 }
 
+// The height of a one-line box on Android. The phone's own padding (about 10 above and below) left less room than Android 16
+// gives a line of text; the box then counted as one that scrolls inside, and a thumb that started on it could not move the
+// page (seen on an emulator, 27 December 2026). So the room above and below is height, not padding: it looks the same.
+type BoxStyle = { height?: unknown; minHeight?: unknown; lineHeight?: unknown; fontSize?: unknown; padding?: unknown; paddingVertical?: unknown; paddingTop?: unknown; paddingBottom?: unknown };
+export function oneLineRoom(flat: BoxStyle, least: number): { minHeight?: number; paddingTop: 0; paddingBottom: 0; paddingVertical: 0 } {
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const both = n(flat.paddingVertical) ?? n(flat.padding) ?? 0;
+  const line = n(flat.lineHeight) ?? Math.ceil((n(flat.fontSize) ?? 16) * 1.4);
+  const room = { paddingTop: 0, paddingBottom: 0, paddingVertical: 0 } as const;
+  if (flat.height != null) return room;
+  return { ...room, minHeight: Math.max(n(flat.minHeight) ?? least, line + (n(flat.paddingTop) ?? both) + (n(flat.paddingBottom) ?? both)) };
+}
+
 // What a box is for, from its own props: numbers open on the symbols page; email, web address, user name and password
 // boxes open on English (the language chosen for everything else is not changed).
 export function boxKind(p: { keyboardType?: string; inputMode?: string; secureTextEntry?: boolean; autoComplete?: string; textContentType?: string; autoCapitalize?: string }): BoxKind {

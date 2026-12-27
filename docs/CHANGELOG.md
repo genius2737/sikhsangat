@@ -9,6 +9,7 @@ emulators and fixed:
 - **The background voice** still came back when kirtan was paused within a second or two. After anything but a call or a spoken direction it now waits for Play.
 - **A call did not stop the recording after a jump** (Back, Forward, the bar) or a slow moment: the sound was given back to the phone and not asked for again.
 - **Turn off in the background voice's notification** said "Stop", in English, once the voice had started, and Pause was English too. The app's own words stay now.
+- **A search box held the page still** when the thumb that scrolls started on it (Android 14 and 16): its text needed a little more room than the box had, so the box scrolled instead.
 
 ## Android app 1.0.2 (27 December 2026, `duet/apk`)
 
