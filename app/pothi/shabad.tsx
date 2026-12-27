@@ -387,7 +387,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 14 }}>
               <TextBox value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
                 style={{ flex: 1, minHeight: 48, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: typo('body', name || S.newListHint).fontFamily, fontSize: 16 }} />
-              <Button title={S.newList} icon="add" onPress={make} />
+              <Button title={S.newList} icon="add" onPress={make} disabled={!name.trim()} />
             </View>
           </ScrollView>
           <Button title={S.done} onPress={onClose} style={{ marginTop: 16 }} />
