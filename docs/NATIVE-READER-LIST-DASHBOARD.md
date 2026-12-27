@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4237), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4321), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -4247,6 +4247,90 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | English meaning (when the learner answers in the talk: what to say) | ਅੰਗਰੇਜ਼ੀ ਅਰਥ (ਜਦੋਂ ਗੱਲਬਾਤ ਵਿੱਚ ਸਿੱਖਣ ਵਾਲਾ ਜਵਾਬ ਦਿੰਦਾ ਹੈ: ਕੀ ਕਹਿਣਾ ਹੈ) |
 | Hindi meaning (when the learner answers in the talk: what to say) | ਹਿੰਦੀ ਅਰਥ (ਜਦੋਂ ਗੱਲਬਾਤ ਵਿੱਚ ਸਿੱਖਣ ਵਾਲਾ ਜਵਾਬ ਦਿੰਦਾ ਹੈ: ਕੀ ਕਹਿਣਾ ਹੈ) |
 | Speak Punjabi (short talking lessons: hear a line, say it, say it from memory, then a small talk; free, on the phone; needs Learn Gurmukhi / Punjabi) | ਪੰਜਾਬੀ ਬੋਲੋ (ਬੋਲਣ ਦੇ ਛੋਟੇ ਪਾਠ: ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਯਾਦ ਤੋਂ ਬੋਲੋ, ਫਿਰ ਛੋਟੀ ਗੱਲਬਾਤ; ਮੁਫ਼ਤ, ਫ਼ੋਨ ਤੇ; ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ) |
+| Facts about each Guru (parents, family, towns, joti jot; on the Guru pages) | ਹਰ ਗੁਰੂ ਸਾਹਿਬ ਬਾਰੇ ਜਾਣਕਾਰੀ (ਮਾਤਾ-ਪਿਤਾ, ਪਰਿਵਾਰ, ਨਗਰ, ਜੋਤੀ ਜੋਤ; ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੇ ਪੰਨਿਆਂ ਤੇ) |
+| Pictures of the Gurus and the Gurdwaras (old paintings and photos with a free licence) | ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਗੁਰਦੁਆਰਿਆਂ ਦੀਆਂ ਤਸਵੀਰਾਂ (ਪੁਰਾਣੇ ਚਿੱਤਰ ਅਤੇ ਖੁੱਲ੍ਹੇ ਲਾਇਸੈਂਸ ਵਾਲੀਆਂ ਫੋਟੋਆਂ) |
+| Common questions about Sikhi, with short answers | ਸਿੱਖੀ ਬਾਰੇ ਆਮ ਸਵਾਲ, ਛੋਟੇ ਜਵਾਬਾਂ ਨਾਲ |
+| Journeys of Guru Nanak Dev Ji (each stop, with its map) | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ (ਹਰ ਪੜਾਅ, ਨਕਸ਼ੇ ਨਾਲ) |
+| Facts about the Gurus | ਗੁਰੂ ਸਾਹਿਬਾਨ ਬਾਰੇ ਜਾਣਕਾਰੀ |
+| Pictures | ਤਸਵੀਰਾਂ |
+| Common questions | ਆਮ ਸਵਾਲ |
+| Journeys of Guru Nanak Dev Ji | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ |
+| Guru (g1 to g10) | ਗੁਰੂ (g1 ਤੋਂ g10) |
+| Father | ਪਿਤਾ ਜੀ |
+| Father in Punjabi | ਪਿਤਾ ਜੀ ਪੰਜਾਬੀ ਵਿੱਚ |
+| Father in Hindi | ਪਿਤਾ ਜੀ ਹਿੰਦੀ ਵਿੱਚ |
+| Mother | ਮਾਤਾ ਜੀ |
+| Mother in Punjabi | ਮਾਤਾ ਜੀ ਪੰਜਾਬੀ ਵਿੱਚ |
+| Mother in Hindi | ਮਾਤਾ ਜੀ ਹਿੰਦੀ ਵਿੱਚ |
+| Married to | ਮਹਿਲ |
+| Married to in Punjabi | ਮਹਿਲ ਪੰਜਾਬੀ ਵਿੱਚ |
+| Married to in Hindi | ਮਹਿਲ ਹਿੰਦੀ ਵਿੱਚ |
+| Children | ਸੰਤਾਨ |
+| Children in Punjabi | ਸੰਤਾਨ ਪੰਜਾਬੀ ਵਿੱਚ |
+| Children in Hindi | ਸੰਤਾਨ ਹਿੰਦੀ ਵਿੱਚ |
+| Towns and places | ਨਗਰ ਅਤੇ ਅਸਥਾਨ |
+| Towns and places in Punjabi | ਨਗਰ ਅਤੇ ਅਸਥਾਨ ਪੰਜਾਬੀ ਵਿੱਚ |
+| Towns and places in Hindi | ਨਗਰ ਅਤੇ ਅਸਥਾਨ ਹਿੰਦੀ ਵਿੱਚ |
+| Joti jot (or shaheedi), date and place | ਜੋਤੀ ਜੋਤ (ਜਾਂ ਸ਼ਹੀਦੀ), ਤਾਰੀਖ਼ ਅਤੇ ਅਸਥਾਨ |
+| Joti jot (or shaheedi), date and place in Punjabi | ਜੋਤੀ ਜੋਤ (ਜਾਂ ਸ਼ਹੀਦੀ), ਤਾਰੀਖ਼ ਅਤੇ ਅਸਥਾਨ ਪੰਜਾਬੀ ਵਿੱਚ |
+| Joti jot (or shaheedi), date and place in Hindi | ਜੋਤੀ ਜੋਤ (ਜਾਂ ਸ਼ਹੀਦੀ), ਤਾਰੀਖ਼ ਅਤੇ ਅਸਥਾਨ ਹਿੰਦੀ ਵਿੱਚ |
+| Bani in Punjabi | ਬਾਣੀ ਪੰਜਾਬੀ ਵਿੱਚ |
+| Bani in Hindi | ਬਾਣੀ ਹਿੰਦੀ ਵਿੱਚ |
+| What it shows, in Punjabi | ਇਸ ਵਿੱਚ ਕੀ ਹੈ (ਪੰਜਾਬੀ) |
+| What it shows, in Hindi | ਇਸ ਵਿੱਚ ਕੀ ਹੈ (ਹਿੰਦੀ) |
+| What it shows in Punjabi | ਇਸ ਵਿੱਚ ਕੀ ਹੈ (ਪੰਜਾਬੀ) |
+| What it shows in Hindi | ਇਸ ਵਿੱਚ ਕੀ ਹੈ (ਹਿੰਦੀ) |
+| Question, in Punjabi | ਸਵਾਲ (ਪੰਜਾਬੀ) |
+| Question, in Hindi | ਸਵਾਲ (ਹਿੰਦੀ) |
+| Question in Punjabi | ਸਵਾਲ (ਪੰਜਾਬੀ) |
+| Question in Hindi | ਸਵਾਲ (ਹਿੰਦੀ) |
+| Answer, in Punjabi | ਜਵਾਬ (ਪੰਜਾਬੀ) |
+| Answer, in Hindi | ਜਵਾਬ (ਹਿੰਦੀ) |
+| Answer in Punjabi | ਜਵਾਬ (ਪੰਜਾਬੀ) |
+| Answer in Hindi | ਜਵਾਬ (ਹਿੰਦੀ) |
+| Answer | ਜਵਾਬ |
+| Place, in Punjabi | ਅਸਥਾਨ (ਪੰਜਾਬੀ) |
+| Place, in Hindi | ਅਸਥਾਨ (ਹਿੰਦੀ) |
+| Place in Punjabi | ਅਸਥਾਨ (ਪੰਜਾਬੀ) |
+| Place in Hindi | ਅਸਥਾਨ (ਹਿੰਦੀ) |
+| What happened here, in Punjabi | ਇੱਥੇ ਕੀ ਹੋਇਆ (ਪੰਜਾਬੀ) |
+| What happened here, in Hindi | ਇੱਥੇ ਕੀ ਹੋਇਆ (ਹਿੰਦੀ) |
+| What happened here in Punjabi | ਇੱਥੇ ਕੀ ਹੋਇਆ (ਪੰਜਾਬੀ) |
+| What happened here in Hindi | ਇੱਥੇ ਕੀ ਹੋਇਆ (ਹਿੰਦੀ) |
+| What happened here | ਇੱਥੇ ਕੀ ਹੋਇਆ |
+| On the page of which Guru (g1 to g10; blank for a place) | ਕਿਸ ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਪੰਨੇ ਤੇ (g1 ਤੋਂ g10; ਅਸਥਾਨ ਲਈ ਖਾਲੀ) |
+| Address of the picture file | ਤਸਵੀਰ ਦੀ ਫਾਈਲ ਦਾ ਪਤਾ |
+| Size of the whole picture, when only a part is shown (width x height) | ਪੂਰੀ ਤਸਵੀਰ ਦਾ ਆਕਾਰ, ਜਦੋਂ ਇੱਕ ਹਿੱਸਾ ਹੀ ਦਿਖਾਉਣਾ ਹੋਵੇ (ਚੌੜਾਈ x ਉਚਾਈ) |
+| Part to show: left, top, width, height, each from 0 to 1 (blank = the whole picture) | ਦਿਖਾਉਣ ਵਾਲਾ ਹਿੱਸਾ: ਖੱਬੇ, ਉੱਪਰ, ਚੌੜਾਈ, ਉਚਾਈ, ਹਰ ਇੱਕ 0 ਤੋਂ 1 (ਖਾਲੀ = ਪੂਰੀ ਤਸਵੀਰ) |
+| Its own page (picture, maker and licence) | ਇਸ ਦਾ ਆਪਣਾ ਪੰਨਾ (ਤਸਵੀਰ, ਬਣਾਉਣ ਵਾਲਾ ਅਤੇ ਲਾਇਸੈਂਸ) |
+| Who made it | ਕਿਸ ਨੇ ਬਣਾਈ |
+| Licence | ਲਾਇਸੈਂਸ |
+| Licence read on (YYYY-MM-DD) | ਲਾਇਸੈਂਸ ਕਦੋਂ ਪੜ੍ਹਿਆ (YYYY-MM-DD) |
+| Answer (your own words) | ਜਵਾਬ (ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ) |
+| Part of the journeys | ਉਦਾਸੀਆਂ ਦਾ ਹਿੱਸਾ |
+| What happened here (your own words) | ਇੱਥੇ ਕੀ ਹੋਇਆ (ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ) |
+| Part | ਹਿੱਸਾ |
+| Guru painting | ਗੁਰੂ ਸਾਹਿਬ ਦਾ ਚਿੱਤਰ |
+| Heritage | ਵਿਰਾਸਤ |
+| Beliefs | ਵਿਸ਼ਵਾਸ |
+| Guru Granth Sahib Ji | ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ |
+| Daily life | ਰੋਜ਼ ਦਾ ਜੀਵਨ |
+| At the Gurdwara | ਗੁਰਦੁਆਰੇ ਵਿੱਚ |
+| Family and days | ਪਰਿਵਾਰ ਅਤੇ ਦਿਹਾੜੇ |
+| East | ਪੂਰਬ |
+| South | ਦੱਖਣ |
+| North | ਉੱਤਰ |
+| West | ਪੱਛਮ |
+| The picture could not be read just now. Please try again later. | ਤਸਵੀਰ ਇਸ ਵੇਲੇ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
+| must start with https://commons.wikimedia.org/ or https://upload.wikimedia.org/ | https://commons.wikimedia.org/ ਜਾਂ https://upload.wikimedia.org/ ਨਾਲ ਸ਼ੁਰੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
+| four numbers from 0 to 1 with commas | 0 ਤੋਂ 1 ਤੱਕ ਚਾਰ ਅੰਕ, ਕੌਮਿਆਂ ਨਾਲ |
+| A recording made by a person you know, or one you may use. It plays only when the box below says who reads it. Never a computer voice. | ਕਿਸੇ ਜਾਣੂ ਵਿਅਕਤੀ ਦੀ ਰਿਕਾਰਡਿੰਗ, ਜਾਂ ਜਿਸ ਨੂੰ ਵਰਤਣ ਦੀ ਆਗਿਆ ਹੋਵੇ। ਇਹ ਤਾਂ ਹੀ ਚੱਲਦੀ ਹੈ ਜਦੋਂ ਹੇਠਲੇ ਖਾਨੇ ਵਿੱਚ ਪੜ੍ਹਨ ਵਾਲੇ ਦਾ ਨਾਮ ਹੋਵੇ। ਕਦੇ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। |
+| Story read aloud in English (https address of the recording) | ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਪੜ੍ਹੀ ਸਾਖੀ (ਰਿਕਾਰਡਿੰਗ ਦਾ https ਪਤਾ) |
+| Story read aloud in Punjabi (https address of the recording) | ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੀ ਸਾਖੀ (ਰਿਕਾਰਡਿੰਗ ਦਾ https ਪਤਾ) |
+| Story read aloud in Hindi (https address of the recording) | ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹੀ ਸਾਖੀ (ਰਿਕਾਰਡਿੰਗ ਦਾ https ਪਤਾ) |
+| Who reads it (shown in the app; without a name nothing plays) | ਕੌਣ ਪੜ੍ਹਦਾ ਹੈ (ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ; ਨਾਮ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ) |
+| Guru pictures, the old switch (not used any more: each picture is now approved in the Review queue) | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ, ਪੁਰਾਣਾ ਸਵਿੱਚ (ਹੁਣ ਨਹੀਂ ਵਰਤਿਆ ਜਾਂਦਾ: ਹਰ ਤਸਵੀਰ ਜਾਂਚ ਦੀ ਕਤਾਰ ਵਿੱਚ ਮਨਜ਼ੂਰ ਹੁੰਦੀ ਹੈ) |
+| The old switch for Guru pictures. It does nothing any more: pictures now wait in the Review queue, each with its maker and licence, and show only when you approve them. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ ਦਾ ਪੁਰਾਣਾ ਸਵਿੱਚ। ਇਹ ਹੁਣ ਕੁਝ ਨਹੀਂ ਕਰਦਾ: ਤਸਵੀਰਾਂ ਹੁਣ ਜਾਂਚ ਦੀ ਕਤਾਰ ਵਿੱਚ ਉਡੀਕਦੀਆਂ ਹਨ, ਹਰ ਇੱਕ ਨਾਲ ਬਣਾਉਣ ਵਾਲਾ ਅਤੇ ਲਾਇਸੈਂਸ, ਅਤੇ ਤੁਹਾਡੇ ਮਨਜ਼ੂਰ ਕਰਨ ਤੇ ਹੀ ਦਿਸਦੀਆਂ ਹਨ। |
 
 ## Short words: menu, headings, buttons, boxes (515), backend/adminwordspage.js
 

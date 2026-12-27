@@ -1,5 +1,15 @@
 # Changelog
 
+## Android app 1.0.9 (27 December 2026, `duet/apk`): what other Sikh apps had and we did not
+
+- **Everyone sees at once:** Gurbani in **Shahmukhi letters** (BaniDB's own, chosen under Letters and meanings); the **Dasam Bani list** with 16 banis in place of 3, each
+  page opened on BaniDB; **Listen to simran** on the Simran page (SikhNet's Simran channel, already in Radio); a **clearer order** of More, Explore on Home and More to listen.
+- **Waiting for the owner in the Review queue** (nothing shows until it is approved and its switch is on): 18 new sakhis (s19 to s36); facts about each Guru; 17 pictures
+  (ten old paintings of the Gurus, seven photos of Gurdwaras, each with its maker and licence); 23 common questions; 18 stops of the journeys of Guru Nanak Dev Ji with a map.
+- A sakhi can be **heard** when a recording is added in the dashboard with the name of its reader. Never a computer voice.
+- The server sends the pictures itself (`backend/pictures.js`): a phone never asks another site. New Punjabi and Hindi lines are drafts for a native reader.
+- Old and new order side by side, and where each part is: docs/SIKH-WORLD-GAPS.md, last section.
+
 ## Android app 1.0.8 (27 December 2026, `duet/apk`): Speak Punjabi
 
 - **New in Learn Gurmukhi / Punjabi:** ten short lessons to learn to talk: meeting someone, home, not understanding, family, tea, shop, the way, phone, my day,

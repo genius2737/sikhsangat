@@ -22,12 +22,13 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Gurmukhi | ਗੁਰਮੁਖੀ | गुरमुखी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Roman | ਰੋਮਨ | रोमन |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hindi letters | ਹਿੰਦੀ ਅੱਖਰ | हिंदी अक्षर |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Shahmukhi | ਸ਼ਾਹਮੁਖੀ | शाहमुखी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Punjabi | ਪੰਜਾਬੀ | पंजाबी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | All three | ਤਿੰਨੇ | तीनों |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | None | ਕੋਈ ਨਹੀਂ | कोई नहीं |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | One of the three always stays on. | ਤਿੰਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਹਮੇਸ਼ਾ ਚਾਲੂ ਰਹਿੰਦਾ ਹੈ। | तीनों में से एक हमेशा चालू रहता है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | One of these always stays on. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਇੱਕ ਹਮੇਸ਼ਾ ਚਾਲੂ ਰਹਿੰਦਾ ਹੈ। | इनमें से एक हमेशा चालू रहता है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Your choice is kept and used on every Gurbani page. | ਤੁਹਾਡੀ ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਤੇ ਲੱਗਦੀ ਹੈ। | आपका चुनाव याद रहता है और गुरबाणी के हर पेज पर लागू होता है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | {letters}. Meaning: {meanings} | {letters}। ਅਰਥ: {meanings} | {letters}। अर्थ: {meanings} |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Punjabi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਪੰਜਾਬੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का पंजाबी अर्थ बानीडीबी के पास नहीं है। |
@@ -36,6 +37,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. The words are shown in Hindi letters instead. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਥਾਂ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਹਨ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। उसकी जगह शब्द हिंदी अक्षरों में दिखाए गए हैं। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Roman letters for this text. | ਇਸ ਪਾਠ ਦੇ ਰੋਮਨ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के रोमन अक्षर बानीडीबी के पास नहीं हैं। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi letters for this text. | ਇਸ ਪਾਠ ਦੇ ਹਿੰਦੀ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के हिंदी अक्षर बानीडीबी के पास नहीं हैं। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | This text is not here in Shahmukhi letters. | ਇਹ ਪਾਠ ਇੱਥੇ ਸ਼ਾਹਮੁਖੀ ਅੱਖਰਾਂ ਵਿੱਚ ਨਹੀਂ ਹੈ। | यह पाठ यहाँ शाहमुखी अक्षरों में नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Read in | ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਪੜ੍ਹੋ | इस भाषा में पढ़ें |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Choose one, two or all three. | ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ ਚੁਣੋ। | एक, दो या तीनों चुनें। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in Punjabi yet. | ਅਜੇ ਪੰਜਾਬੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी पंजाबी में नहीं लिखा गया। |
@@ -3412,6 +3414,49 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/kirat/logic.ts (NEW DRAFT) | You can change or delete a post only from the phone that sent it. If you remove the app or clear its data, open the post and use Report to ask for it to be taken down. | ਪੋਸਟ ਸਿਰਫ਼ ਉਸੇ ਫ਼ੋਨ ਤੋਂ ਬਦਲੀ ਜਾਂ ਮਿਟਾਈ ਜਾ ਸਕਦੀ ਹੈ ਜਿਸ ਤੋਂ ਭੇਜੀ ਸੀ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਪੋਸਟ ਖੋਲ੍ਹੋ ਅਤੇ "ਰਿਪੋਰਟ" ਰਾਹੀਂ ਇਸ ਨੂੰ ਹਟਾਉਣ ਲਈ ਕਹੋ। | पोस्ट केवल उसी फ़ोन से बदली या मिटाई जा सकती है जिससे भेजी थी। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो पोस्ट खोलें और "रिपोर्ट" से इसे हटाने के लिए कहें। |
 | app/affirmations/list.tsx (NEW DRAFT) | The line was removed. | ਸਤਰ ਹਟਾ ਦਿੱਤੀ ਗਈ। | पंक्ति हटा दी गई। |
 | app/affirmations/list.tsx (NEW DRAFT) | Your recording of this line goes too. Press the bin again to remove both. | ਇਸ ਸਤਰ ਦੀ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਵੀ ਹਟ ਜਾਵੇਗੀ। ਦੋਵੇਂ ਹਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਮੁੜ ਦਬਾਓ। | इस पंक्ति की आपकी रिकॉर्डिंग भी हट जाएगी। दोनों हटाने के लिए कूड़ेदान फिर दबाएँ। |
+| app/(tabs)/more.tsx (NEW DRAFT) | Days and places | ਦਿਨ ਅਤੇ ਅਸਥਾਨ | दिन और स्थान |
+| app/(tabs)/more.tsx (NEW DRAFT) | History and stories | ਇਤਿਹਾਸ ਅਤੇ ਸਾਖੀਆਂ | इतिहास और साखियाँ |
+| app/(tabs)/more.tsx (NEW DRAFT) | Sangat | ਸੰਗਤ | संगत |
+| app/(tabs)/more.tsx (NEW DRAFT) | Settings and help | ਸੈਟਿੰਗਾਂ ਅਤੇ ਮਦਦ | सेटिंग और मदद |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Listen to simran | ਸਿਮਰਨ ਸੁਣੋ | सिमरन सुनें |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Pause the simran | ਸਿਮਰਨ ਰੋਕੋ | सिमरन रोकें |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Live from SikhNet Radio | SikhNet ਰੇਡੀਓ ਤੋਂ ਲਾਈਵ | SikhNet रेडियो से लाइव |
+| app/sakhi/[id].tsx (NEW DRAFT) | Listen to the story | ਸਾਖੀ ਸੁਣੋ | साखी सुनें |
+| app/sakhi/[id].tsx (NEW DRAFT) | Pause the story | ਸਾਖੀ ਰੋਕੋ | साखी रोकें |
+| app/sakhi/[id].tsx (NEW DRAFT) | Read by {name} | ਆਵਾਜ਼: {name} | आवाज़: {name} |
+| app/guru/[id].tsx (NEW DRAFT) | Family and places | ਪਰਿਵਾਰ ਅਤੇ ਅਸਥਾਨ | परिवार और स्थान |
+| app/guru/[id].tsx (NEW DRAFT) | Father | ਪਿਤਾ ਜੀ | पिता जी |
+| app/guru/[id].tsx (NEW DRAFT) | Mother | ਮਾਤਾ ਜੀ | माता जी |
+| app/guru/[id].tsx (NEW DRAFT) | Married to | ਮਹਿਲ | महल |
+| app/guru/[id].tsx (NEW DRAFT) | Sons and daughters | ਸੰਤਾਨ | संतान |
+| app/guru/[id].tsx (NEW DRAFT) | Towns and places | ਨਗਰ ਅਤੇ ਅਸਥਾਨ | नगर और स्थान |
+| app/guru/[id].tsx (NEW DRAFT) | Bani | ਬਾਣੀ | बाणी |
+| app/guru/[id].tsx (NEW DRAFT) | Joti jot | ਜੋਤੀ ਜੋਤ | ज्योति ज्योत |
+| app/pictures.tsx (NEW DRAFT) | Pictures | ਤਸਵੀਰਾਂ | तस्वीरें |
+| app/pictures.tsx (NEW DRAFT) | Old paintings of the Gurus and photos of Gurdwaras | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੇ ਪੁਰਾਣੇ ਚਿੱਤਰ ਅਤੇ ਗੁਰਦੁਆਰਿਆਂ ਦੀਆਂ ਫੋਟੋਆਂ | गुरु साहिबान के पुराने चित्र और गुरुद्वारों की फ़ोटो |
+| app/pictures.tsx (NEW DRAFT) | Paintings of the Gurus | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੇ ਚਿੱਤਰ | गुरु साहिबान के चित्र |
+| app/pictures.tsx (NEW DRAFT) | Nobody painted the Gurus from life. These are how painters of long ago pictured them. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਨੂੰ ਸਾਹਮਣੇ ਬਿਠਾ ਕੇ ਬਣਾਇਆ ਕੋਈ ਚਿੱਤਰ ਨਹੀਂ ਹੈ। ਇਹ ਪੁਰਾਣੇ ਚਿੱਤਰਕਾਰਾਂ ਦੀ ਕਲਪਨਾ ਹਨ। | गुरु साहिबान को सामने बिठाकर बनाया कोई चित्र नहीं है। ये पुराने चित्रकारों की कल्पना हैं। |
+| app/pictures.tsx (NEW DRAFT) | This picture could not be loaded just now. | ਇਹ ਤਸਵੀਰ ਇਸ ਵੇਲੇ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। | यह तस्वीर अभी नहीं खुल सकी। |
+| app/questions.tsx (NEW DRAFT) | Common questions | ਆਮ ਸਵਾਲ | आम सवाल |
+| app/questions.tsx (NEW DRAFT) | Short answers about Sikhi | ਸਿੱਖੀ ਬਾਰੇ ਛੋਟੇ ਜਵਾਬ | सिखी के बारे में छोटे जवाब |
+| app/questions.tsx (NEW DRAFT) | Search the questions | ਸਵਾਲਾਂ ਵਿੱਚ ਲੱਭੋ | सवालों में खोजें |
+| app/questions.tsx (NEW DRAFT) | Show the answer | ਜਵਾਬ ਦਿਖਾਓ | जवाब दिखाएँ |
+| app/questions.tsx (NEW DRAFT) | Hide the answer | ਜਵਾਬ ਲੁਕਾਓ | जवाब छिपाएँ |
+| app/questions.tsx (NEW DRAFT) | Beliefs | ਵਿਸ਼ਵਾਸ | विश्वास |
+| app/questions.tsx (NEW DRAFT) | Guru Granth Sahib Ji | ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ | गुरु ग्रंथ साहिब जी |
+| app/questions.tsx (NEW DRAFT) | Daily life | ਰੋਜ਼ ਦਾ ਜੀਵਨ | रोज़ का जीवन |
+| app/questions.tsx (NEW DRAFT) | At the Gurdwara | ਗੁਰਦੁਆਰੇ ਵਿੱਚ | गुरुद्वारे में |
+| app/questions.tsx (NEW DRAFT) | Family and days | ਪਰਿਵਾਰ ਅਤੇ ਦਿਹਾੜੇ | परिवार और त्योहार |
+| app/questions.tsx (NEW DRAFT) | For anything about your own life or family, please also ask the Granthi of your Gurdwara. | ਆਪਣੇ ਜੀਵਨ ਜਾਂ ਪਰਿਵਾਰ ਦੀ ਕਿਸੇ ਗੱਲ ਲਈ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਦੇ ਗ੍ਰੰਥੀ ਸਾਹਿਬ ਨੂੰ ਵੀ ਪੁੱਛੋ। | अपने जीवन या परिवार की किसी बात के लिए अपने गुरुद्वारे के ग्रंथी साहिब से भी पूछें। |
+| app/journeys.tsx (NEW DRAFT) | Journeys of Guru Nanak Dev Ji | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ | गुरु नानक देव जी की उदासियाँ |
+| app/journeys.tsx (NEW DRAFT) | Every stop, with its map | ਹਰ ਪੜਾਅ, ਨਕਸ਼ੇ ਨਾਲ | हर पड़ाव, नक्शे के साथ |
+| app/journeys.tsx (NEW DRAFT) | Guru Nanak Dev Ji walked with Bhai Mardana Ji for more than twenty years to share God’s Name. Books differ on the order and the years. | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਨੇ ਭਾਈ ਮਰਦਾਨਾ ਜੀ ਨਾਲ ਵੀਹ ਸਾਲ ਤੋਂ ਵੱਧ ਪੈਦਲ ਚੱਲ ਕੇ ਨਾਮ ਦਾ ਸੁਨੇਹਾ ਦਿੱਤਾ। ਕ੍ਰਮ ਅਤੇ ਸਾਲਾਂ ਬਾਰੇ ਕਿਤਾਬਾਂ ਵੱਖ-ਵੱਖ ਹਨ। | गुरु नानक देव जी ने भाई मरदाना जी के साथ बीस साल से अधिक पैदल चलकर नाम का संदेश दिया। क्रम और सालों पर किताबें अलग-अलग हैं। |
+| app/journeys.tsx (NEW DRAFT) | The beginning | ਸ਼ੁਰੂਆਤ | शुरुआत |
+| app/journeys.tsx (NEW DRAFT) | To the east | ਪੂਰਬ ਵੱਲ | पूर्व की ओर |
+| app/journeys.tsx (NEW DRAFT) | To the south | ਦੱਖਣ ਵੱਲ | दक्षिण की ओर |
+| app/journeys.tsx (NEW DRAFT) | To the north | ਉੱਤਰ ਵੱਲ | उत्तर की ओर |
+| app/journeys.tsx (NEW DRAFT) | To the west | ਪੱਛਮ ਵੱਲ | पश्चिम की ओर |
+| app/journeys.tsx (NEW DRAFT) | Home again | ਘਰ ਵਾਪਸੀ | घर वापसी |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -4117,8 +4162,21 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself) (NEW DRAFT) | plant | ਪੌਦਾ | पौधा |
 | src/learn/lessonText.ts: what a word, sentence or line of a lesson means (the Punjabi describes it and must not hold the word itself) (NEW DRAFT) | grows | ਵੱਡਾ ਹੁੰਦਾ | बढ़ता |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Jaap Sahib | ਜਾਪੁ ਸਾਹਿਬ | जापु साहिब |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Akal Ustat | ਅਕਾਲ ਉਸਤਤ | अकाल उस्तत |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | बचित्र नाटक |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Chandi Charitar (Ukti Bilas) | ਚੰਡੀ ਚਰਿਤ੍ਰ (ਉਕਤਿ ਬਿਲਾਸ) | चंडी चरित्र (उक्ति बिलास) |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Chandi Charitar (second) | ਚੰਡੀ ਚਰਿਤ੍ਰ (ਦੂਜਾ) | चंडी चरित्र (दूसरा) |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Chandi di Vaar | ਚੰਡੀ ਦੀ ਵਾਰ | चंडी दी वार |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Gian Prabodh | ਗਿਆਨ ਪ੍ਰਬੋਧ | ज्ञान प्रबोध |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Chaubis Avtar | ਚੌਬੀਸ ਅਵਤਾਰ | चौबीस अवतार |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Brahma Avtar | ਬ੍ਰਹਮਾ ਅਵਤਾਰ | ब्रह्मा अवतार |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Rudra Avtar | ਰੁਦ੍ਰ ਅਵਤਾਰ | रुद्र अवतार |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Shabad Patshahi 10 | ਸ਼ਬਦ ਪਾਤਿਸ਼ਾਹੀ ੧੦ | शबद पातशाही 10 |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | 33 Savaiye | ੩੩ ਸਵੈਯੇ | 33 सवैये |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Shastar Naam Mala | ਸ਼ਸਤ੍ਰ ਨਾਮ ਮਾਲਾ | शस्त्र नाम माला |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Charitropakhyan | ਚਰਿਤ੍ਰੋਪਾਖ੍ਯਾਨ | चरित्रोपाख्यान |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
+| src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Hikayatan | ਹਿਕਾਇਤਾਂ | हिकायतां |
 
 ## Listening screens: drafts for a native reader (516)
 
@@ -5387,7 +5445,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | Where | Problem | English | Punjabi now | Hindi now |
 |---|---|---|---|---|
 | src/keyboard/logic.ts:65 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
-| src/reading/text.ts:40 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
+| src/reading/text.ts:42 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
 
 ### Voice Tutor (3)
 
@@ -5403,7 +5461,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (166)
+## B. English written straight into a screen, with no Punjabi or Hindi (175)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5434,7 +5492,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sggs.tsx:47 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:98 | text | Promise |
-| src/Reader.tsx:727 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:728 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
@@ -5496,7 +5554,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:149 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (99)
+### Other screens (108)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5508,7 +5566,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/index.tsx:40 | label | Sakhis |
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
 | app/(tabs)/nitnem.tsx:107 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
-| app/(tabs)/simran.tsx:28 | title | Simran |
+| app/(tabs)/simran.tsx:29 | title | Simran |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
 | app/affirmations/index.tsx:77 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
@@ -5537,21 +5595,30 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/gurdwara-map.tsx:25 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:305 | text | SEARCH_FROM \|\| find.query) ? |
-| app/guru/[id].tsx:77 | title | The Gurus |
-| app/guru/[id].tsx:173 | label | ${s.title}, ${readingTime(s.body, ct)} |
+| app/guru/[id].tsx:78 | title | The Gurus |
+| app/guru/[id].tsx:184 | label | ${s.title}, ${readingTime(s.body, ct)} |
 | app/gurus.tsx:23 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
-| app/history.tsx:20 | label | Sikh personalities and martyrs |
-| app/history.tsx:20 | detail | Who they were, in a few lines each |
-| app/history.tsx:21 | label | Historical Gurdwaras |
-| app/history.tsx:21 | detail | In India and Pakistan, with their history |
-| app/history.tsx:22 | label | Sikh terms and meanings |
-| app/history.tsx:22 | detail | Words you hear at the gurdwara, explained |
+| app/history.tsx:20 | label | Common questions |
+| app/history.tsx:20 | detail | Short answers about Sikhi |
+| app/history.tsx:21 | label | Journeys of Guru Nanak Dev Ji |
+| app/history.tsx:21 | detail | Every stop, with its map |
+| app/history.tsx:22 | label | Pictures |
+| app/history.tsx:22 | detail | Old paintings of the Gurus and photos of Gurdwaras |
+| app/history.tsx:23 | label | Sikh personalities and martyrs |
+| app/history.tsx:23 | detail | Who they were, in a few lines each |
+| app/history.tsx:24 | label | Historical Gurdwaras |
+| app/history.tsx:24 | detail | In India and Pakistan, with their history |
+| app/history.tsx:25 | label | Sikh terms and meanings |
+| app/history.tsx:25 | detail | Words you hear at the gurdwara, explained |
 | app/names.tsx:33 | title | Baby names |
 | app/news.tsx:157 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
+| app/pictures.tsx:24 | title | Paintings of the Gurus |
+| app/pictures.tsx:24 | note | Nobody painted the Gurus from life. These are how painters of long ago pictured them. |
+| app/pictures.tsx:25 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/sakhi/[id].tsx:71 | title | Sakhi |
+| app/sakhi/[id].tsx:72 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
 | app/search.tsx:145 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
@@ -5568,7 +5635,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
-| src/content.tsx:179 | text | Promise |
+| src/content.tsx:181 | text | Promise |
 | src/dailyquote/CardPages.tsx:14 | label | Pangti of the day |
 | src/dailyquote/CardPages.tsx:14 | label | Status cards |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |

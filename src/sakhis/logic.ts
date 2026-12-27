@@ -3,7 +3,13 @@
 // extra: the Punjabi and Hindi text and the sources (owner request v4); the server sends them only while
 // feat_sakhis_more shows them (backend/review.js). src/review/logic.ts sakhiIn picks the language.
 export type Sakhi = { id: string; title: string; guru: string; summary: string; body: string; lesson: string; extra?: Record<string, string> };
-const EXTRA = ['titlePa', 'summaryPa', 'bodyPa', 'lessonPa', 'titleHi', 'summaryHi', 'bodyHi', 'lessonHi', 'sources'];
+const EXTRA = ['titlePa', 'summaryPa', 'bodyPa', 'lessonPa', 'titleHi', 'summaryHi', 'bodyHi', 'lessonHi', 'sources', 'audio', 'audioPa', 'audioHi', 'audioBy'];
+
+/** The recording of a story in one language, and who reads it. Only an https file or stream, and only with a reader's name. */
+export function recordingOf(s: Pick<Sakhi, 'extra'>, lang: 'en' | 'pa' | 'hi'): { url: string; by: string } | null {
+  const url = s.extra?.[lang === 'pa' ? 'audioPa' : lang === 'hi' ? 'audioHi' : 'audio'] ?? '', by = s.extra?.audioBy ?? '';
+  return /^https:\/\/\S+$/.test(url) && by ? { url, by } : null;
+}
 
 export const ALL = 'All';
 export const favKey = (id: string) => `sakhi:${id}`;
@@ -39,7 +45,7 @@ export function filterSakhis(list: Sakhi[], query: string, person: string = ALL)
   return list.filter((s) => {
     if (person !== ALL && s.guru !== person) return false;
     if (!words.length) return true;
-    const hay = [s.title, s.guru, s.summary, s.lesson, s.body, ...Object.values(s.extra ?? {})].join(' ').toLowerCase();
+    const hay = [s.title, s.guru, s.summary, s.lesson, s.body, ...Object.entries(s.extra ?? {}).filter(([k]) => !k.startsWith('audio')).map(([, v]) => v)].join(' ').toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }

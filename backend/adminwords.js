@@ -17,7 +17,7 @@
     'Preview build only': 'ਸਿਰਫ਼ ਅਜ਼ਮਾਇਸ਼ ਵਾਲੇ ਸਰਵਰ ਉੱਤੇ', 'On for everyone': 'ਸਭ ਲਈ ਚਾਲੂ', Off: 'ਬੰਦ',
     Waiting: 'ਉਡੀਕ ਵਿੱਚ', Approved: 'ਮਨਜ਼ੂਰ', Hidden: 'ਲੁਕਾਇਆ ਹੋਇਆ',
     Approve: 'ਮਨਜ਼ੂਰ ਕਰੋ', Hide: 'ਲੁਕਾਓ', 'Back to waiting': 'ਮੁੜ ਉਡੀਕ ਵਿੱਚ ਰੱਖੋ', Cancel: 'ਰਹਿਣ ਦਿਓ',
-    'Approve all {n} waiting': 'ਉਡੀਕ ਵਾਲੀਆਂ ਸਾਰੀਆਂ {n} ਮਨਜ਼ੂਰ ਕਰੋ', 'Approve picked': 'ਚੁਣੀਆਂ ਮਨਜ਼ੂਰ ਕਰੋ', 'Hide picked': 'ਚੁਣੀਆਂ ਲੁਕਾਓ', 'Approve all': 'ਸਾਰੀਆਂ ਮਨਜ਼ੂਰ ਕਰੋ',
+    'Approve all {n} waiting': 'ਉਡੀਕ ਵਾਲੀਆਂ ਸਾਰੀਆਂ {n} ਮਨਜ਼ੂਰ ਕਰੋ', 'See the picture': 'ਤਸਵੀਰ ਵੇਖੋ', 'Its page: maker and licence': 'ਇਸ ਦਾ ਪੰਨਾ: ਬਣਾਉਣ ਵਾਲਾ ਅਤੇ ਲਾਇਸੈਂਸ', 'The picture could not be read just now.': 'ਤਸਵੀਰ ਇਸ ਵੇਲੇ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ।', 'Approve picked': 'ਚੁਣੀਆਂ ਮਨਜ਼ੂਰ ਕਰੋ', 'Hide picked': 'ਚੁਣੀਆਂ ਲੁਕਾਓ', 'Approve all': 'ਸਾਰੀਆਂ ਮਨਜ਼ੂਰ ਕਰੋ',
     Pick: 'ਚੁਣੋ', 'Pick {name}': '{name} ਚੁਣੋ', Item: 'ਚੀਜ਼', Review: 'ਜਾਂਚ', Actions: 'ਕੰਮ',
     'permission: {note}': 'ਇਜਾਜ਼ਤ: {note}', 'no permission or licence note yet: cannot be approved': 'ਅਜੇ ਇਜਾਜ਼ਤ ਜਾਂ ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ ਨਹੀਂ ਹੈ: ਮਨਜ਼ੂਰ ਨਹੀਂ ਹੋ ਸਕਦੀ', 'no sources recorded': 'ਕੋਈ ਸਰੋਤ ਨਹੀਂ ਲਿਖਿਆ',
     'Nothing in this section yet.': 'ਇਸ ਭਾਗ ਵਿੱਚ ਅਜੇ ਕੁਝ ਨਹੀਂ।', 'Search this section': 'ਇਸ ਭਾਗ ਵਿੱਚ ਲੱਭੋ',
@@ -27,7 +27,7 @@
     'The public sees approved items once their section is switched on for everyone.': 'ਮਨਜ਼ੂਰ ਚੀਜ਼ਾਂ ਲੋਕਾਂ ਨੂੰ ਉਦੋਂ ਦਿਸਦੀਆਂ ਹਨ ਜਦੋਂ ਉਹਨਾਂ ਦਾ ਭਾਗ ਸਭ ਲਈ ਚਾਲੂ ਹੋਵੇ।', 'Nobody sees hidden items. You can approve them again later.': 'ਲੁਕਾਈਆਂ ਚੀਜ਼ਾਂ ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਸਦੀਆਂ। ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਮਨਜ਼ੂਰ ਕਰ ਸਕਦੇ ਹੋ।', 'and {n} more': 'ਅਤੇ {n} ਹੋਰ',
     'Undo': 'ਵਾਪਸ ਕਰੋ',
     // The sections (backend/review.js FLAGS), in short.
-    feat_sakhis_more: 'ਸਾਖੀਆਂ: ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ, ਅਤੇ ਨਵੀਆਂ ਸਾਖੀਆਂ', feat_historic_gurdwaras: 'ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ', feat_personalities: 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', feat_sikh_terms: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ', feat_about_sikhism: 'ਸਿੱਖੀ ਬਾਰੇ', feat_sangrand: 'ਸੰਗਰਾਂਦ ਦਾ ਹੁਕਮਨਾਮਾ', feat_gatka_turban: 'ਗੱਤਕਾ ਅਤੇ ਦਸਤਾਰ ਸਜਾਉਣ ਦੀਆਂ ਵੀਡੀਓ',
+    feat_sakhis_more: 'ਸਾਖੀਆਂ: ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ, ਅਤੇ ਨਵੀਆਂ ਸਾਖੀਆਂ', feat_historic_gurdwaras: 'ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ', feat_personalities: 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', feat_guru_facts: 'ਗੁਰੂ ਸਾਹਿਬਾਨ ਬਾਰੇ ਜਾਣਕਾਰੀ', feat_pictures: 'ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਗੁਰਦੁਆਰਿਆਂ ਦੀਆਂ ਤਸਵੀਰਾਂ', feat_questions: 'ਆਮ ਸਵਾਲ', feat_journeys: 'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ', feat_sikh_terms: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ', feat_about_sikhism: 'ਸਿੱਖੀ ਬਾਰੇ', feat_sangrand: 'ਸੰਗਰਾਂਦ ਦਾ ਹੁਕਮਨਾਮਾ', feat_gatka_turban: 'ਗੱਤਕਾ ਅਤੇ ਦਸਤਾਰ ਸਜਾਉਣ ਦੀਆਂ ਵੀਡੀਓ',
   };
   const say = (lang, page, text, vars = {}) => {
     const t = lang === 'pa' && READY.includes(page) && Object.prototype.hasOwnProperty.call(PA, text) ? PA[text] : text;

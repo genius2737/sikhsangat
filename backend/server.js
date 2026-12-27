@@ -82,6 +82,7 @@ const gurmukhiSound = require('./gurmukhisound');
 const baniaudio = require('./baniaudio');
 const calendarDates = require('./calendar');
 const listen = require('./listenseed');
+const pictures = require('./pictures');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
 const ragiDisplay = require('./ragidisplay');
@@ -224,6 +225,11 @@ const PIECE_LICENCE = { key: 'licence', label: 'Licence: who wrote it and on wha
 // The owner's own Punjabi and Hindi for a harmonium row, all optional: titlePa, titleHi ... An empty box shows the app's draft.
 const OWN_WORDS_HINT = 'Optional. Leave it empty to show the app\'s own draft where there is one, or else the English. If you change the English above, change this too.';
 const ownWords = (keys) => [['Pa', 'Punjabi (Gurmukhi)'], ['Hi', 'Hindi']].flatMap(([l, name]) => keys.map(([key, label, type]) => ({ key: key + l, label: `${label} in ${name}`, type, hint: OWN_WORDS_HINT })));
+const GURU_IDS = Array.from({ length: 10 }, (_, i) => `g${i + 1}`);
+const FACT_FIELDS = [['father', 'Father'], ['mother', 'Mother'], ['wife', 'Married to'], ['children', 'Children'], ['towns', 'Towns and places'], ['jotiJot', 'Joti jot (or shaheedi), date and place'], ['bani', 'Bani']];
+const PICTURE_KINDS = ['Guru painting', 'Heritage'];
+const QUESTION_TOPICS = ['Beliefs', 'Guru Granth Sahib Ji', 'Daily life', 'At the Gurdwara', 'Family and days'];
+const JOURNEY_PARTS = ['Start', 'East', 'South', 'North', 'West', 'Home'];
 // Field definitions drive both validation and the admin form.
 const SCHEMA = {
   sakhis: { label: 'Sakhis', fields: [
@@ -241,6 +247,10 @@ const SCHEMA = {
     { key: 'summaryHi', label: 'Summary in Hindi', type: 'text' },
     { key: 'bodyHi', label: 'Story in Hindi (your own words)', type: 'textarea' },
     { key: 'lessonHi', label: 'What it teaches, in Hindi', type: 'textarea' },
+    { key: 'audio', label: 'Story read aloud in English (https address of the recording)', type: 'url', hint: 'A recording made by a person you know, or one you may use. It plays only when the box below says who reads it. Never a computer voice.' },
+    { key: 'audioPa', label: 'Story read aloud in Punjabi (https address of the recording)', type: 'url' },
+    { key: 'audioHi', label: 'Story read aloud in Hindi (https address of the recording)', type: 'url' },
+    { key: 'audioBy', label: 'Who reads it (shown in the app; without a name nothing plays)', type: 'text' },
     { key: 'sources', label: 'Sources the facts were checked in (one per line)', type: 'textarea', hint: SOURCES_HINT },
     { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, blankLabel: 'Approved (no review needed)', hint: REVIEW_TEXT_HINT } ] },
   // Owner request v4, part 2c-f: our own words, facts from the sources recorded on each row, every starter row
@@ -291,6 +301,55 @@ const SCHEMA = {
     { key: 'headingHi', label: 'Heading in Hindi', type: 'text' },
     { key: 'hi', label: 'Text in Hindi', type: 'textarea' },
     { key: 'sources', label: 'Sources (one per line)', type: 'textarea', hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
+  // Facts, pictures, questions and journeys (27 December 2026): each behind its own switch in backend/review.js.
+  guru_facts: { label: 'Facts about the Gurus', adminList: true, columns: ['name', 'towns', 'review'],
+    filters: [{ key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
+    { key: 'guru', label: 'Guru (g1 to g10)', type: 'select', options: GURU_IDS, required: true },
+    { key: 'name', label: 'Name', type: 'text', required: true },
+    ...FACT_FIELDS.flatMap(([key, label]) => [{ key, label, type: 'text' }, { key: key + 'Pa', label: `${label} in Punjabi`, type: 'text' }, { key: key + 'Hi', label: `${label} in Hindi`, type: 'text' }]),
+    { key: 'sources', label: 'Sources (one per line)', type: 'textarea', required: true, hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
+  pictures: { label: 'Pictures', adminList: true, columns: ['title', 'maker', 'licence', 'review'],
+    filters: [{ key: 'kind', label: 'Kind', options: PICTURE_KINDS }, { key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
+    { key: 'title', label: 'What it shows', type: 'text', required: true },
+    { key: 'titlePa', label: 'What it shows, in Punjabi', type: 'text' },
+    { key: 'titleHi', label: 'What it shows, in Hindi', type: 'text' },
+    { key: 'kind', label: 'Kind', type: 'select', options: PICTURE_KINDS, required: true },
+    { key: 'guru', label: 'On the page of which Guru (g1 to g10; blank for a place)', type: 'select', options: GURU_IDS },
+    { key: 'image', label: 'Address of the picture file', type: 'text', required: true, check: (v) => (pictures.imageOk(v) ? '' : 'must start with https://commons.wikimedia.org/ or https://upload.wikimedia.org/') },
+    { key: 'size', label: 'Size of the whole picture, when only a part is shown (width x height)', type: 'text', check: (v) => (!v || /^\d{2,5}x\d{2,5}$/.test(v) ? '' : 'like 1920x1473') },
+    { key: 'crop', label: 'Part to show: left, top, width, height, each from 0 to 1 (blank = the whole picture)', type: 'text', check: (v) => (!v || (v.split(',').length === 4 && v.split(',').every((n) => n.trim() !== '' && +n >= 0 && +n <= 1)) ? '' : 'four numbers from 0 to 1 with commas') },
+    { key: 'page', label: 'Its own page (picture, maker and licence)', type: 'url', required: true },
+    { key: 'maker', label: 'Who made it', type: 'text', required: true },
+    { key: 'date', label: 'When', type: 'text' },
+    { key: 'licence', label: 'Licence', type: 'text', required: true },
+    { key: 'note', label: 'Note', type: 'textarea' },
+    { key: 'checkedOn', label: 'Licence read on (YYYY-MM-DD)', type: 'text' },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
+  questions: { label: 'Common questions', adminList: true, columns: ['question', 'topic', 'review'],
+    filters: [{ key: 'topic', label: 'Topic', options: QUESTION_TOPICS }, { key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
+    { key: 'topic', label: 'Topic', type: 'select', options: QUESTION_TOPICS, required: true },
+    { key: 'question', label: 'Question', type: 'text', required: true },
+    { key: 'questionPa', label: 'Question in Punjabi', type: 'text' },
+    { key: 'questionHi', label: 'Question in Hindi', type: 'text' },
+    { key: 'answer', label: 'Answer (your own words)', type: 'textarea', required: true },
+    { key: 'answerPa', label: 'Answer in Punjabi', type: 'textarea' },
+    { key: 'answerHi', label: 'Answer in Hindi', type: 'textarea' },
+    { key: 'sources', label: 'Sources (one per line)', type: 'textarea', required: true, hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
+  journeys: { label: 'Journeys of Guru Nanak Dev Ji', adminList: true, columns: ['place', 'part', 'review'],
+    filters: [{ key: 'part', label: 'Part', options: JOURNEY_PARTS }, { key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
+    { key: 'part', label: 'Part of the journeys', type: 'select', options: JOURNEY_PARTS, required: true },
+    { key: 'place', label: 'Place', type: 'text', required: true },
+    { key: 'placePa', label: 'Place in Punjabi', type: 'text' },
+    { key: 'placeHi', label: 'Place in Hindi', type: 'text' },
+    { key: 'lat', label: 'Latitude (decimal degrees, for the map)', type: 'text', check: (v) => (!v || (/^-?\d+(\.\d+)?$/.test(v) && Math.abs(+v) <= 90) ? '' : 'a number from -90 to 90') },
+    { key: 'lon', label: 'Longitude (decimal degrees, for the map)', type: 'text', check: (v) => (!v || (/^-?\d+(\.\d+)?$/.test(v) && Math.abs(+v) <= 180) ? '' : 'a number from -180 to 180') },
+    { key: 'story', label: 'What happened here (your own words)', type: 'textarea', required: true },
+    { key: 'storyPa', label: 'What happened here, in Punjabi', type: 'textarea' },
+    { key: 'storyHi', label: 'What happened here, in Hindi', type: 'textarea' },
+    { key: 'sources', label: 'Sources (one per line)', type: 'textarea', required: true, hint: SOURCES_HINT },
     { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
   gurus: { label: 'Gurus', fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
@@ -490,7 +549,7 @@ const ORDERABLE = ['speak_lines', 'gurus', 'radio', 'kirtan', 'harmonium_exercis
 // their official stream and embed player addresses, come from /api/radio, so /api/content stays under 150 KB).
 const NOT_IN_CONTENT = ['speak_lines', 'tv_lists', 'names', 'events', 'kirtan', 'radio', 'granth_audio', ...officialLinks.NAMES]; // official links: /api/links/:list
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
-const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
+const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', guru_facts: 'feat_guru_facts', pictures: 'feat_pictures', questions: 'feat_questions', journeys: 'feat_journeys', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games', speak_lines: 'feat_speak',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
   vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio', granth_audio: 'feat_paath_audio', pangti_lines: 'feat_daily_quote', city_gurdwaras: 'feat_gurdwaras',
@@ -684,7 +743,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_design_polish', label: 'Feature: Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_credits_page', label: 'Feature: Credits page (pictures, fonts, text and audio sources, each with its licence)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurus_layout', label: 'Feature: Gurus layout in cards (the timeline in a card with a key, the Gurus in one card with number seats; a Guru\'s page opens with a card of facts at a glance; no pictures; needs Gurus on)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_guru_images', label: 'Feature: Guru pictures (only images with a clear licence that the owner has approved by eye; otherwise a text card)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_guru_images', label: 'Feature: Guru pictures, the old switch (not used any more: each picture is now approved in the Review queue)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reduced_motion', label: 'Feature: Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keep_awake', label: 'Feature: Keep screen on while reading (the screen does not sleep while a bani, Ang or Hukamnama is open; each person can turn it off in Settings)', type: 'select', options: ['on', 'off'] },
   // Preview only: the line is sent only by a server that was also given PREVIEW_BUILD_INFO (the PC's preview scripts).
@@ -2237,6 +2296,7 @@ async function adminRoute(req, res, parts, url, by) {
       //   GET  /api/admin/review-queue
       //   POST /api/admin/review-queue { collection, ids: [...] | 'all', action: approve | hide | wait }
       //   POST /api/admin/review-queue { flag, value: on | off | review }   (a section's switch)
+      if (parts[2] === 'picture' && parts[3]) return pictures.serve(req, res, { row: load('pictures').find((p) => String(p.id) === parts[3]), dir: DATA_DIR, send, more: parts[4] });
       if (parts[2] === 'review-queue' && !parts[3]) {
         if (req.method === 'POST') {
           const b = await body(req);
@@ -2519,6 +2579,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
       return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names };
       });
     }
+    if (parts[1] === 'pictures' && parts[2]) return pictures.serve(req, res, { row: publicRows('pictures').find((p) => String(p.id) === parts[2]), dir: DATA_DIR, send, more: parts[3] });
     if (req.method === 'GET' && isCollection(parts[1])) return sendBuilt(req, res, () => publicRows(parts[1]), { cache: 'no-cache' });
 
     // admin

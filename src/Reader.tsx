@@ -345,7 +345,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
-  }, [s.fontSize, letters.roman, letters.devanagari, letters.gurmukhi, s.larivaar, mp.pa, mp.hi, mp.en]);
+  }, [s.fontSize, letters.roman, letters.devanagari, letters.shahmukhi, letters.gurmukhi, s.larivaar, mp.pa, mp.hi, mp.en]);
 
   // Seva and streak (feat_points): a bani read through to the end counts, not one only opened.
   const countPaath = usePaathPoints(baniId, () => restored.current && !target.current && isRead());
@@ -484,7 +484,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   };
   // A line with the letters and meanings that are on, as Copy and Share pass it on.
   const wordsOf = (v: Verse) => {
-    const words = [letters.roman ? v.translit : '', letters.devanagari ? v.hindiTranslit ?? '' : ''];
+    const words = [letters.roman ? v.translit : '', letters.devanagari ? v.hindiTranslit ?? '' : '', letters.shahmukhi ? v.shahmukhi ?? '' : ''];
     const pa = mp.pa ? v.punjabi ?? '' : '', en = mp.en ? v.english : '', hi = mp.hi ? v.hindi ?? '' : '';
     return [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
       ...(on('meanings_punjabi') ? [pa, hi, en, ...words] : [...words, pa, en, hi])].filter(Boolean).join('\n');
@@ -686,6 +686,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
             punjabi={mp.pa}
             hindi={mp.hi && have.hi}
             hindiTranslit={letters.devanagari}
+            shahmukhi={letters.shahmukhi}
             larivaar={s.larivaar}
             gurmukhi={linesFor(v, { ...letters, gurmukhi: gurmukhiOn }).gurmukhi}
             meaningsFirst={on('meanings_punjabi')}
@@ -786,8 +787,8 @@ function PaneSheet({ children, still, closeLabel, onClose }: { children: React.R
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, heading, fontSize: size, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, nameMeanings, lang }: {
-  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; wash?: boolean; heading?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; nameMeanings?: boolean; lang: Lang;
+const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, heading, fontSize: size, english, translit, punjabi, hindi, hindiTranslit, shahmukhi, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, nameMeanings, lang }: {
+  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; wash?: boolean; heading?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; shahmukhi?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; nameMeanings?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
@@ -809,6 +810,8 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, hea
     ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8, ...centre }}>{words}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
   const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
+  // Shahmukhi, BaniDB's own, read from the right in the phone's letters.
+  const fromRight = shahmukhi && v.shahmukhi ? <Text style={{ color: soft, fontSize: sub * 1.1, lineHeight: spaced(Math.ceil(sub * 2.3)), marginTop: 8, writingDirection: 'rtl', textAlign: heading ? 'center' : 'right' }}>{v.shahmukhi}</Text> : null;
   // With two or three meanings on, each stands under a quiet label naming its language; one alone needs none under every
   // line (M8), its language is said once above the text. The first one chosen reads at full strength, the others softer.
   const meanings = [
@@ -845,7 +848,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, hea
             </React.Fragment>
           ))}
       </Text> : null}
-      {meaningsFirst ? <>{meant}{roman}{devanagari}</> : <>{roman}{devanagari}{meant}</>}
+      {meaningsFirst ? <>{meant}{roman}{devanagari}{fromRight}</> : <>{roman}{devanagari}{fromRight}{meant}</>}
     </Pressable>
     </FixedText>
   );

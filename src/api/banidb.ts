@@ -6,6 +6,7 @@
 //   /banis/:id        -> { baniInfo, verses: [{ existsSGPC, existsMedium, existsTaksal, existsBuddhaDal, verse: line }] }
 //   /search/:q        -> { verses: [line] }
 // where line = { verseId, verse: { unicode }, translation: { en: { bdb, ssk, ms } }, transliteration: { en, english }, pageNo }
+import { shahmukhiOf } from '../reading/choice.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getJson } from './retry';
 import { mapSearch, searchUrl, type Page } from '../search/firstletter';
@@ -18,7 +19,7 @@ const BASE = 'https://api.banidb.com/v2';
 // hindi and hindiTranslit are filled wherever BaniDB returns them (SGGS by Ang, Nitnem banis, Hukamnama: checked live
 // 2026-12-01, translation.hi.ss / .sts and transliteration.hi). punjabi here is translation.pu.ss.unicode; the Granths
 // screens have their own mapper with more fallbacks (src/sources/logic.ts).
-export type Verse = { header?: number; paragraph?: number; id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string };
+export type Verse = { header?: number; paragraph?: number; id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string; shahmukhi?: string };
 
 // The first non-empty text, without the spaces BaniDB sometimes leaves at either end (a Punjabi meaning ending "। "),
 // as every other BaniDB mapper in the app (src/sources, src/pothi, backend) reads it. Nothing inside is changed.
@@ -47,6 +48,8 @@ export function toVerse(raw: any, i = 0): Verse {
   if (hindi) v.hindi = hindi;
   // BaniDB fills the Hindi transliteration with the Gurmukhi itself where it has none: kept only when it is Devanagari.
   if (hindiTranslit && /[\u0900-\u097F]/.test(hindiTranslit)) v.hindiTranslit = hindiTranslit;
+  const shahmukhi = shahmukhiOf(tl.ur); // seen live 27 Dec 2026 on every line asked for
+  if (shahmukhi) v.shahmukhi = shahmukhi;
   return v;
 }
 

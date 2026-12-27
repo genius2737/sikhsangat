@@ -37,6 +37,7 @@ const PAGE: Record<string, Rule> = {
   gurus: { lists: true },
   'historic-gurdwaras': { needs: ['historic_gurdwaras'] },
   // With only the letters on, Learn is a page with one tile; with the lessons on it is another page.
+  journeys: { needs: ['journeys'] },
   'learn/index': { ...LEARN, without: true },
   'learn/course': LEARN, 'learn/level': LEARN, 'learn/missed': LEARN, 'learn/placement': LEARN, 'learn/play': LEARN, 'learn/progress': LEARN, 'learn/step': LEARN, 'learn/speak': LEARN, 'learn/talk': LEARN,
   news: { needs: ['news'] }, 'news-gallery': { needs: ['news'] }, 'news-item': { needs: ['news'] },
@@ -45,6 +46,8 @@ const PAGE: Record<string, Rule> = {
   'paath/bani': { needs: ['bani_folders'] },
   'paath/mynitnem': { needs: ['my_nitnem'] },
   personalities: { needs: ['personalities'] },
+  pictures: { needs: ['pictures'] },
+  questions: { needs: ['questions'] },
   'sakhi/[id]': { lists: true, row: 'sakhis', title: 'Sakhis' },
   sakhis: { lists: true, title: 'Sakhis' },
   sangrand: { needs: ['sangrand'] },

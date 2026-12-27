@@ -1,5 +1,5 @@
 // Letters and meanings, chosen on the page itself: one quiet row that says what is on, and under it, when pressed, the
-// letters (Gurmukhi, Roman, Hindi letters) and the meanings (Punjabi, Hindi, English, any one, two or all three). The
+// letters (Gurmukhi, Roman, Hindi letters, Shahmukhi) and the meanings (Punjabi, Hindi, English, any one, two or all three). The
 // same control on every screen that shows Gurbani, and one shared choice (./choice.ts). What was chosen and BaniDB does
 // not have for this text is said here in plain words, also while the row is closed.
 import React, { useState } from 'react';
@@ -97,7 +97,7 @@ export function LanguageChooser({ have, navy, own, style }: Props) {
   const [open, setOpen] = useState(false);
   const { on } = useContent();
   const box = useBox(navy);
-  const names = (ks: readonly ('pa' | 'hi' | 'en' | 'gurmukhi' | 'roman' | 'devanagari')[]) => ks.map((k) => rt(k, lang)).join(', ');
+  const names = (ks: readonly ('pa' | 'hi' | 'en' | 'gurmukhi' | 'roman' | 'devanagari' | 'shahmukhi')[]) => ks.map((k) => rt(k, lang)).join(', ');
   const meant = readerMeaningOrder(on('meanings_punjabi')).filter((k) => choice.prefs[k]);
   const now = rt('summary', lang, { letters: names(LETTER_ORDER.filter((k) => letters[k])), meanings: meant.length ? names(meant) : rt('none', lang) });
   return (

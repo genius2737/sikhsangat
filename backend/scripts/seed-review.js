@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { SAKHI_LANG_FIELDS } = require('../review');
 
-const LISTS = ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism'];
+const LISTS = ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'guru_facts', 'pictures', 'questions', 'journeys'];
 const FILL = { sakhis: [...SAKHI_LANG_FIELDS, 'sources'] };
 const DRY = process.argv.includes('--dry');
 const ASKED = process.argv.slice(2).filter((a) => !a.startsWith('--'));

@@ -50,9 +50,9 @@ test('a new server: every row counts as delivered, so a row deleted before the n
 
 test('an older server without a record: a missing first sakhi was deleted by the owner; the later ones arrive to be reviewed', () => inDir((d) => {
   write(d, 'sakhis.json', seed('sakhis').slice(2, 10));
-  assert.deepEqual(syncStarters(d, SEED).sakhis, { added: 8, fixed: 0 });
+  assert.deepEqual(syncStarters(d, SEED).sakhis, { added: 26, fixed: 0 });
   const ids = read(d, 'sakhis.json').map((x) => x.id);
-  assert.ok(!ids.includes('s1') && !ids.includes('s2') && ids.includes('s18'));
+  assert.ok(!ids.includes('s1') && !ids.includes('s2') && ids.includes('s18') && ids.includes('s36'));
 }));
 
 test('M44: the shipped texts that said "Nanak" are corrected where nobody edited them, and only there', () => inDir((d) => {
@@ -70,7 +70,7 @@ test('M44: the shipped texts that said "Nanak" are corrected where nobody edited
 test('M44: no starter sakhi names a Guru without "Guru" and "Ji", in the three languages', () => {
   for (const s of seed('sakhis')) for (const [k, v] of Object.entries(s)) {
     if (k === 'sources' || typeof v !== 'string') continue;
-    assert.ok(!/(?<!Guru )\bNanak\b/.test(v) && !/(?<!ਗੁਰੂ )ਨਾਨਕ/.test(v) && !/(?<!गुरु )नानक/.test(v), `${s.id} ${k}: Nanak without Guru`);
+    assert.ok(!/(?<!Guru )\bNanak\b/.test(v) && !/(?<!ਗੁਰੂ )ਨਾਨਕ(?!ੀ)/.test(v) && !/(?<!गुरु )नानक(?!ी)/.test(v) /* Bebe Nanaki Ji is another person */, `${s.id} ${k}: Nanak without Guru`);
     assert.ok(!/\bGuru (Nanak|Angad|Amar Das|Ram Das|Arjan|Hargobind|Har Rai|Har Krishan|Tegh Bahadur|Gobind Singh)(?! (Dev |Sahib )?Ji)/.test(v), `${s.id} ${k}: a Guru without Ji`);
     assert.ok(!/ਗੁਰੂ (ਨਾਨਕ|ਅੰਗਦ|ਅਰਜਨ)(?! ਦੇਵ ਜੀ)|ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ(?! ਜੀ)|गुरु (नानक|अंगद|अर्जन)(?! देव जी)|गुरु गोबिंद सिंह(?! जी)/.test(v), `${s.id} ${k}`);
   }

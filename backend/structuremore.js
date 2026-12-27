@@ -19,8 +19,21 @@ const n = (en, pa = '', hi = '') => ({ en, pa, hi });
 // src/sources/logic.ts DASAM_STARTS (the page numbers are Dasam Bani pages BaniDB serves).
 const DASAM_STARTS = [
   { key: 'jaap', en: 'Jaap Sahib', pa: 'ਜਾਪੁ ਸਾਹਿਬ', hi: 'जापु साहिब', page: 1 },
+  { key: 'akal-ustat', en: 'Akal Ustat', pa: 'ਅਕਾਲ ਉਸਤਤ', hi: 'अकाल उस्तत', page: 11 },
   { key: 'bachittar', en: 'Bachittar Natak', pa: 'ਬਚਿਤ੍ਰ ਨਾਟਕ', hi: 'बचित्र नाटक', page: 39 },
+  { key: 'chandi-1', en: 'Chandi Charitar (Ukti Bilas)', pa: 'ਚੰਡੀ ਚਰਿਤ੍ਰ (ਉਕਤਿ ਬਿਲਾਸ)', hi: 'चंडी चरित्र (उक्ति बिलास)', page: 74 },
+  { key: 'chandi-2', en: 'Chandi Charitar (second)', pa: 'ਚੰਡੀ ਚਰਿਤ੍ਰ (ਦੂਜਾ)', hi: 'चंडी चरित्र (दूसरा)', page: 100 },
+  { key: 'chandi-di-vaar', en: 'Chandi di Vaar', pa: 'ਚੰਡੀ ਦੀ ਵਾਰ', hi: 'चंडी दी वार', page: 119 },
+  { key: 'gian-prabodh', en: 'Gian Prabodh', pa: 'ਗਿਆਨ ਪ੍ਰਬੋਧ', hi: 'ज्ञान प्रबोध', page: 127 },
+  { key: 'chaubis', en: 'Chaubis Avtar', pa: 'ਚੌਬੀਸ ਅਵਤਾਰ', hi: 'चौबीस अवतार', page: 155 },
+  { key: 'brahma', en: 'Brahma Avtar', pa: 'ਬ੍ਰਹਮਾ ਅਵਤਾਰ', hi: 'ब्रह्मा अवतार', page: 611 },
+  { key: 'rudra', en: 'Rudra Avtar', pa: 'ਰੁਦ੍ਰ ਅਵਤਾਰ', hi: 'रुद्र अवतार', page: 635 },
+  { key: 'shabad', en: 'Shabad Patshahi 10', pa: 'ਸ਼ਬਦ ਪਾਤਿਸ਼ਾਹੀ ੧੦', hi: 'शबद पातशाही 10', page: 709 },
+  { key: 'savaiye-33', en: '33 Savaiye', pa: '੩੩ ਸਵੈਯੇ', hi: '33 सवैये', page: 712 },
+  { key: 'shastar', en: 'Shastar Naam Mala', pa: 'ਸ਼ਸਤ੍ਰ ਨਾਮ ਮਾਲਾ', hi: 'शस्त्र नाम माला', page: 717 },
+  { key: 'charitropakhyan', en: 'Charitropakhyan', pa: 'ਚਰਿਤ੍ਰੋਪਾਖ੍ਯਾਨ', hi: 'चरित्रोपाख्यान', page: 809 },
   { key: 'zafarnama', en: 'Zafarnama', pa: 'ਜ਼ਫ਼ਰਨਾਮਹ', hi: 'ज़फ़रनामह', page: 1389 },
+  { key: 'hikayatan', en: 'Hikayatan', pa: 'ਹਿਕਾਇਤਾਂ', hi: 'हिकायतां', page: 1394 },
 ];
 // src/sources/logic.ts PAGES for B and S: one entry per Vaar (B page 0 is the opening lines).
 const VAARAN = { B: { first: 0, last: 40 }, S: { first: 1, last: 28 } };

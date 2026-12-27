@@ -9,6 +9,7 @@ import { Divider } from '@/art';
 import { useApp } from '@/store';
 import { Sakhi as Story, TEXT_SIZES, favKey, neighbours, paragraphs, shareText, stepTextSize } from '@/sakhis/logic';
 import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
+import { Recording } from '@/sakhis/Recording';
 import { ReviewNote, Sources, useSection } from '@/review/components';
 import { LANG_OWN, WordLangChooser } from '@/reading/LanguageChooser';
 import { useWordLangs } from '@/reading/letters';
@@ -122,6 +123,7 @@ function Sakhi() {
           {stories.length > 1 ? <Text style={[typo('small', LANG_OWN[x.lang]), { color: t.sub, marginBottom: 6 }]}>{LANG_OWN[x.lang]}</Text> : null}
           {n ? <Text accessibilityRole="header" style={[typo('title', x.title), { color: t.ink, marginBottom: 12 }]}>{x.title}</Text> : null}
           {x.summary ? <Text style={[typo('title', x.summary, 19, 34), { color: t.sub, marginBottom: 16 }, latinText(x.summary) && { fontFamily: fonts.serifItalic }]}>{x.summary}</Text> : null}
+          <Recording story={s} lang={x.lang} title={x.title} />
           {paragraphs(x.body).map((p, i) => (
             <P key={i} style={{ fontSize: size, lineHeight: hasGurmukhi(p) ? GURMUKHI_LINE(size) : Math.round(size * (latinText(p) ? 1.65 : 1.9)), marginBottom: Math.round(size * 0.9) }}>{p}</P>
           ))}

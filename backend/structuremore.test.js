@@ -100,7 +100,7 @@ const kids = (t, f) => S.childrenOf(t, f).map((x) => x.id);
     assert.ok(!M.arrange(r, 's:sakhis', sakhis, (x) => M.ID.sakhi(x.id)).some((x) => x.id === 's2'));
     const shownGurus = M.arrange(r, 's:gurus', gurus, (x) => M.ID.guru(x.id));
     assert.equal(shownGurus.length, 9); assert.equal(gurus.indexOf(shownGurus[2]), 3, 'Guru 4 keeps his number');
-    assert.deepEqual(M.arrange(r, 's:dasam', src.DASAM_STARTS, (s) => M.ID.dasam(s.key)).map((s) => s.key), ['jaap', 'zafarnama', 'bachittar']);
+    assert.deepEqual(M.arrange(r, 's:dasam', src.DASAM_STARTS, (s) => M.ID.dasam(s.key)).map((s) => s.key), [...src.DASAM_STARTS.map((s) => s.key).filter((k) => !['charitropakhyan', 'zafarnama', 'hikayatan'].includes(k)), 'zafarnama', 'charitropakhyan', 'hikayatan'], 'moved up by one, the rest as they were');
     assert.equal(M.renamedAs(r, 'p:r-31040'), 'Daya Singh Ji');
     // The phone builds the same tree from its content and gets the same answer.
     const phone = S.resolve(M.moreTree(inputs), o);

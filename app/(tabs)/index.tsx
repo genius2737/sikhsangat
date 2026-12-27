@@ -212,7 +212,7 @@ function FullHome() {
       <>
         <SectionTitle title={ct('Explore')} {...(polish ? { action: ct('View all'), onAction: () => router.push('/more') } : {})} />
         <ArchGrid>
-          {on('news') && API_URL && lower('/news') ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
+          <ArchTile icon="heart" label={ct('Saved')} href="/favorites" />
           {on('sggs') && lower('/sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
           {/* Dasam Granth (feat_home_dasam, needs Granths and Banis): our Dasam Bani source screen. */}
           {dasamTileOn(on) ? <ArchTile icon="book" label={ct('Dasam Granth')} onPress={() => router.push({ pathname: DASAM_TILE.pathname, params: DASAM_TILE.params })} /> : null}
@@ -222,10 +222,10 @@ function FullHome() {
           {on('calendar') && lower('/calendar') ? <ArchTile icon="calendar" label={ct('Calendar')} href="/calendar" /> : null}
           {on('gurdwaras') && lower('/gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}
           {learnOn(on) ? <ArchTile icon="text" label={ct(LEARN_TITLE)} href="/learn" /> : null}
-          <ArchTile icon="heart" label={ct('Saved')} href="/favorites" />
-          {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} href="/names" /> : null}
+          {on('news') && API_URL && lower('/news') ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
           {on('kirtan_library') && API_URL ? <ArchTile icon="recording" label={ct(SING_TITLE)} href="/kirtan-karaoke" /> : null}
           {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} href="/harmonium" /> : null}
+          {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} href="/names" /> : null}
           {on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} href="/familytree" /> : null}
         </ArchGrid>
       </>

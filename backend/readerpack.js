@@ -31,6 +31,10 @@ const LISTS = [
   ['about_sikhism', 'About Sikhism', { pa: [['headingPa', 'heading'], ['pa', 'en']], hi: [['headingHi', 'heading'], ['hi', 'en']] }],
   ['personalities', 'Sikh personalities', { pa: [['gurmukhi', 'name'], ['summaryPa', 'summary'], ['bodyPa', 'body']], hi: [['summaryHi', 'summary'], ['bodyHi', 'body']] }],
   ['historic_gurdwaras', 'Historical Gurdwaras', { pa: [['gurmukhi', 'name'], ['historyPa', 'history']], hi: [['historyHi', 'history']] }],
+  ['guru_facts', 'Facts about the Gurus', both(['father', 'mother', 'wife', 'children', 'towns', 'jotiJot', 'bani'].map((k) => [k, k]))],
+  ['questions', 'Common questions', both([['question', 'question'], ['answer', 'answer']])],
+  ['journeys', 'Journeys of Guru Nanak Dev Ji', both([['place', 'place'], ['story', 'story']])],
+  ['pictures', 'Pictures: what each shows', both([['title', 'title']])],
   ['names', 'Baby names', { pa: [['gurmukhi', 'name']], hi: [] }],
 ];
 const FIRST = 3; // the parts that come before the welcome tour

@@ -6,15 +6,18 @@
 // Every tile keeps its own feat_ switch; a section whose tiles are all off is not shown (shownSections).
 // '/gutkas' stands for Gutkas and Pothi Sahib, or Kirtan Pothi when only feat_pothi is on (one tile, never both).
 
+// Order (27 December 2026, streamlined: what is opened every day first, then one kind of thing in each section): nothing was
+// removed and no switch changed, tiles only moved. The old and the new order are side by side in docs/SIKH-WORLD-GAPS.md.
 export const MORE_SECTIONS = [
-  { id: 'gurbani', title: 'Gurbani and reading', routes: ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-quote', '/status-cards', '/gutkas'] },
-  { id: 'listen', title: 'Listen', routes: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/sikhnet-play', '/radio'] },
-  { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/dhadi', '/speeches', '/videos', '/amritvela'] },
+  { id: 'gurbani', title: 'Gurbani and reading', routes: ['/hukamnama', '/daily-hukamnama', '/gutkas', '/sggs', '/granths', '/daily-quote', '/status-cards'] },
+  { id: 'listen', title: 'Listen', routes: ['/radio', '/amritvela', '/paath', '/kirtan-library', '/library', '/sikhnet-play', '/kirtan-karaoke'] },
+  { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/videos', '/dhadi', '/speeches'] },
   { id: 'learn', title: 'Learn', routes: ['/learn', '/harmonium', '/voice', '/ask'] },
-  { id: 'life', title: 'Sikh history and life', routes: ['/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/names', '/kirat'] },
-  // Punjabi and Sikh Professionals sits here too, for the same reason: the life section is full. The Family tree is kept on this phone only, so it sits with Your things (Sikh history and life holds eight tiles at most).
-  { id: 'yours', title: 'Your things', routes: ['/professionals', '/favorites', '/familytree', '/seva', '/affirmations', '/account', '/settings'] },
-  { id: 'about', title: 'Help and about', routes: ['/feedback', '/credits'] },
+  { id: 'places', title: 'Days and places', routes: ['/calendar', '/gurdwaras', '/news'] },
+  { id: 'history', title: 'History and stories', routes: ['/sakhis', '/gurus', '/history'] },
+  { id: 'sangat', title: 'Sangat', routes: ['/kirat', '/professionals', '/names'] },
+  { id: 'yours', title: 'Your things', routes: ['/favorites', '/seva', '/affirmations', '/familytree', '/account'] },
+  { id: 'about', title: 'Settings and help', routes: ['/settings', '/feedback', '/credits'] },
 ] as const;
 
 export type MoreSection = (typeof MORE_SECTIONS)[number];

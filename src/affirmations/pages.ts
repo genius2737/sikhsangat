@@ -25,7 +25,7 @@ export const CLOSED_PAGES = [
   '/listen', '/radio', '/player', '/kirtan-library', '/kirtan-karaoke', '/sing/[id]', '/library', '/library/album', '/library/artist', '/library/artists',
   '/library/karaoke', '/library/saved', '/my-library', '/sikhnet-play', '/dhadi', '/katha', '/speeches', '/videos',
   // the Gurus, sakhis and Sikh history: they may quote Gurbani
-  '/gurus', '/guru/[id]', '/sakhis', '/sakhi/[id]', '/personalities', '/about-sikhism', '/history', '/terms', '/news-item',
+  '/gurus', '/guru/[id]', '/sakhis', '/sakhi/[id]', '/personalities', '/questions', '/journeys', '/pictures', '/about-sikhism', '/history', '/terms', '/news-item',
   // lessons with Gurbani words and shabads, and with sound
   '/gurmukhi', '/learn', '/learn/barakhadi', '/learn/course', '/learn/letters', '/learn/level', '/learn/missed', '/learn/placement', '/learn/play',
   '/learn/progress', '/learn/record', '/learn/speak', '/learn/step', '/learn/talk', '/voice',

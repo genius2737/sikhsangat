@@ -11,7 +11,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log(`ok  : ${name}`); };
-const L = (gurmukhi, roman, devanagari) => ({ gurmukhi, roman, devanagari });
+const L = (gurmukhi, roman, devanagari, shahmukhi = false) => ({ gurmukhi, roman, devanagari, shahmukhi });
 const line = { translit: 'roman', hindiTranslit: 'देव', punjabi: 'ਪੰ', hindi: 'हिं', english: 'en' };
 const have = (o) => ({ ...C.haveOf([line]), ...o });
 const chosen = (pa, hi, en) => ({ prefs: { pa, hi, en }, chosen: true });
@@ -26,6 +26,17 @@ test('letters: Gurmukhi first; any one, two or all three; never none', () => {
   assert.deepEqual(C.cleanLetters('{nope'), C.DEFAULT_LETTERS);
   assert.deepEqual(C.cleanLetters({ gurmukhi: false }), C.DEFAULT_LETTERS, 'none on: Gurmukhi comes back');
   assert.deepEqual(C.cleanLetters(JSON.stringify({ gurmukhi: false, roman: true, devanagari: 'yes' })), L(false, true, false));
+});
+
+test('Shahmukhi: a fourth choice, BaniDB\'s own letters only, and never a broken line', () => {
+  assert.equal(C.shahmukhiOf(' ਨਾਮੁ '), ''); assert.equal(C.shahmukhiOf('naam'), ''); assert.equal(C.shahmukhiOf(undefined), '');
+  assert.equal(C.shahmukhiOf(' ست نام '), 'ست نام'); assert.equal(C.shahmukhiOf('م۵ Ú گھر'), '', 'a Latin letter left in it');
+  const only = L(false, false, false, true), l = { shahmukhi: 'ست نام' };
+  assert.equal(C.shownLetters(only, C.haveOf([l])).shahmukhi, true); assert.equal(C.shownLetters(only, C.haveOf([line])).gurmukhi, true, 'not there: Gurmukhi shows');
+  assert.deepEqual(C.missingFrom(chosen(false, false, false), only, C.haveOf([line])).letters, ['shahmukhi']);
+  assert.deepEqual(C.aidRows(l, only, { pa: false, hi: false, en: false }), [{ key: 'shahmukhi', text: 'ست نام' }]);
+  const kept = JSON.parse(read('scripts/samples/banis-2.json')).verses.map((v) => v.verse.transliteration.ur);
+  assert.ok(kept.length && kept.every((v) => C.shahmukhiOf(v) === v.trim()), 'as BaniDB gave it');
 });
 
 test('letters chosen before, screen by screen, are carried over; nothing that was on goes', () => {

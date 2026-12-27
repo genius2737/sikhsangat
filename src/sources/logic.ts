@@ -11,6 +11,7 @@
 // where line = { verseId, shabadId, verse: { unicode }, larivaar: { unicode }, translation: { en: { bdb, ms, ssk }, pu: { ss|ft|bdb: { unicode } },
 //   hi: { ss, sts } }, transliteration: { en, hi }, pageNo, lineNo, source: { sourceId } }
 
+import { shahmukhiOf } from '../reading/choice.ts';
 import { DASAM_IDS, DASAM_REVIEW_IDS, NITNEM_IDS, folderGroups } from '../../backend/structure.js';
 import { liveBani } from '../words/own.ts';
 
@@ -72,11 +73,25 @@ export const API_BANI_COUNT = 104;
 
 // Where some well-known Dasam Bani texts start, as Dasam Bani page numbers. Each one was checked against the live API:
 // the page's own heading line names it (Bachittar Natak: "ਅਥ ਬਚਿਤ੍ਰ ਨਾਟਕ ਗ੍ਰੰਥ ਲਿਖ੍ਯਤੇ" on page 39; Zafarnama: "ਜ਼ਫ਼ਰਨਾਮਹ" on page 1389).
+// 27 December 2026: thirteen more, in the order of the Granth, each page opened on BaniDB and its heading read.
 // BaniDB serves these as pages of source D only; they are not in its /banis list.
 export const DASAM_STARTS: { key: string; en: string; pa: string; hi: string; page: number }[] = [
   { key: 'jaap', en: 'Jaap Sahib', pa: 'ਜਾਪੁ ਸਾਹਿਬ', hi: 'जापु साहिब', page: 1 },
+  { key: 'akal-ustat', en: 'Akal Ustat', pa: 'ਅਕਾਲ ਉਸਤਤ', hi: 'अकाल उस्तत', page: 11 },
   { key: 'bachittar', en: 'Bachittar Natak', pa: 'ਬਚਿਤ੍ਰ ਨਾਟਕ', hi: 'बचित्र नाटक', page: 39 },
+  { key: 'chandi-1', en: 'Chandi Charitar (Ukti Bilas)', pa: 'ਚੰਡੀ ਚਰਿਤ੍ਰ (ਉਕਤਿ ਬਿਲਾਸ)', hi: 'चंडी चरित्र (उक्ति बिलास)', page: 74 },
+  { key: 'chandi-2', en: 'Chandi Charitar (second)', pa: 'ਚੰਡੀ ਚਰਿਤ੍ਰ (ਦੂਜਾ)', hi: 'चंडी चरित्र (दूसरा)', page: 100 },
+  { key: 'chandi-di-vaar', en: 'Chandi di Vaar', pa: 'ਚੰਡੀ ਦੀ ਵਾਰ', hi: 'चंडी दी वार', page: 119 },
+  { key: 'gian-prabodh', en: 'Gian Prabodh', pa: 'ਗਿਆਨ ਪ੍ਰਬੋਧ', hi: 'ज्ञान प्रबोध', page: 127 },
+  { key: 'chaubis', en: 'Chaubis Avtar', pa: 'ਚੌਬੀਸ ਅਵਤਾਰ', hi: 'चौबीस अवतार', page: 155 },
+  { key: 'brahma', en: 'Brahma Avtar', pa: 'ਬ੍ਰਹਮਾ ਅਵਤਾਰ', hi: 'ब्रह्मा अवतार', page: 611 },
+  { key: 'rudra', en: 'Rudra Avtar', pa: 'ਰੁਦ੍ਰ ਅਵਤਾਰ', hi: 'रुद्र अवतार', page: 635 },
+  { key: 'shabad', en: 'Shabad Patshahi 10', pa: 'ਸ਼ਬਦ ਪਾਤਿਸ਼ਾਹੀ ੧੦', hi: 'शबद पातशाही 10', page: 709 },
+  { key: 'savaiye-33', en: '33 Savaiye', pa: '੩੩ ਸਵੈਯੇ', hi: '33 सवैये', page: 712 },
+  { key: 'shastar', en: 'Shastar Naam Mala', pa: 'ਸ਼ਸਤ੍ਰ ਨਾਮ ਮਾਲਾ', hi: 'शस्त्र नाम माला', page: 717 },
+  { key: 'charitropakhyan', en: 'Charitropakhyan', pa: 'ਚਰਿਤ੍ਰੋਪਾਖ੍ਯਾਨ', hi: 'चरित्रोपाख्यान', page: 809 },
   { key: 'zafarnama', en: 'Zafarnama', pa: 'ਜ਼ਫ਼ਰਨਾਮਹ', hi: 'ज़फ़रनामह', page: 1389 },
+  { key: 'hikayatan', en: 'Hikayatan', pa: 'ਹਿਕਾਇਤਾਂ', hi: 'हिकायतां', page: 1394 },
 ];
 
 // Chandi di Vaar and the Dasam Bani banis named beside it, as BaniDB bani ids (GET /v2/banis).
@@ -87,7 +102,7 @@ export const DASAM_FEATURED = [13, 12, 25, 26, 4, 8, 29, 3, 5];
 
 export type SourceVerse = {
   id: string; gurmukhi: string; english: string; translit: string;
-  punjabi?: string; hindi?: string; hindiTranslit?: string;
+  punjabi?: string; hindi?: string; hindiTranslit?: string; shahmukhi?: string;
   ang?: number; line?: number; source?: SourceId; shabadId?: number; header?: number; paragraph?: number;
 };
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -115,6 +130,8 @@ export function parseLine(raw: any, i = 0): SourceVerse | null {
   if (punjabi) v.punjabi = punjabi;
   if (hindi) v.hindi = hindi;
   if (hindiTranslit && /[ऀ-ॿ]/.test(hindiTranslit)) v.hindiTranslit = hindiTranslit;
+  const shahmukhi = shahmukhiOf(tl.ur);
+  if (shahmukhi) v.shahmukhi = shahmukhi;
   if (Number.isInteger(line?.pageNo)) v.ang = line.pageNo;
   if (Number.isInteger(line?.lineNo)) v.line = line.lineNo;
   if (Number.isInteger(line?.shabadId)) v.shabadId = line.shabadId;

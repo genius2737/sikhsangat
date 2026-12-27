@@ -15,6 +15,11 @@ const FLAGS = [
   { key: 'feat_personalities', label: 'Sikh personalities and martyrs (our own short pages, in Sikh History)', collection: 'personalities' },
   { key: 'feat_sikh_terms', label: 'Sikh terms and meanings (English, Punjabi, Hindi; searchable)', collection: 'sikh_terms' },
   { key: 'feat_about_sikhism', label: 'About Sikhism (a short introduction in English, Punjabi and Hindi)', collection: 'about_sikhism' },
+  // The gaps against other Sikh apps (27 December 2026): our own words, and pictures whose licence was read on their own page.
+  { key: 'feat_guru_facts', label: 'Facts about each Guru (parents, family, towns, joti jot; on the Guru pages)', collection: 'guru_facts' },
+  { key: 'feat_pictures', label: 'Pictures of the Gurus and the Gurdwaras (old paintings and photos with a free licence)', collection: 'pictures' },
+  { key: 'feat_questions', label: 'Common questions about Sikhi, with short answers', collection: 'questions' },
+  { key: 'feat_journeys', label: 'Journeys of Guru Nanak Dev Ji (each stop, with its map)', collection: 'journeys' },
   { key: 'feat_sangrand', label: 'Sangrand Hukamnama (the month\'s pauri of Barah Maha Majh from BaniDB, on the Hukamnama screen)' },
   { key: 'feat_gatka_turban', label: 'Gatka and turban tying videos (official embeds with credit, in Videos)' },
 ];
@@ -22,6 +27,8 @@ const KEYS = FLAGS.map((f) => f.key);
 
 // The sakhi fields that are new and waiting for review: Punjabi and Hindi text, and where the facts were checked.
 const SAKHI_LANG_FIELDS = ['titlePa', 'summaryPa', 'bodyPa', 'lessonPa', 'titleHi', 'summaryHi', 'bodyHi', 'lessonHi'];
+// A recording without the name of its reader is not sent (nobody would know whose voice it is, or that it may be used).
+const withReader = (r) => { if (!r || String(r.audioBy || '').trim() || !(r.audio || r.audioPa || r.audioHi)) return r; const o = { ...r }; for (const k of ['audio', 'audioPa', 'audioHi']) delete o[k]; return o; };
 
 const reviewServer = (env = process.env) => env.REVIEW_BUILD === '1';
 
@@ -89,15 +96,22 @@ function gateRows(collection, rows, config, env = process.env) {
     return list.filter((r) => r && r.review !== 'needs review' && r.review !== 'hidden').map((r) => {
       const o = { ...r };
       for (const k of SAKHI_LANG_FIELDS) delete o[k];
-      return o;
+      delete o.audioPa; delete o.audioHi;
+      return withReader(o);
     });
   }
-  if (collection === 'sakhis') return list.filter((r) => itemVisible(r, env));
+  if (collection === 'sakhis') return list.filter((r) => itemVisible(r, env)).map(withReader);
   return list;
 }
 
 // ---------- the Review queue (dashboard; owner request v5, part 2.1) ----------
-const titleOf = (r) => String((r && (r.title || r.name || r.term || r.heading)) || '').trim();
+// The part of a sheet that is shown: left, top, width and height as parts of it, and the part's own shape.
+function cropOf(r) {
+  const n = String(r.crop || '').split(',').map(Number), s = /^(\d+)x(\d+)$/.exec(String(r.size || ''));
+  if (n.length !== 4 || !s || !n.every((v) => v >= 0 && v <= 1) || !n[2] || !n[3]) return null;
+  return { x: n[0], y: n[1], w: n[2], h: n[3], ratio: (n[2] * s[1]) / (n[3] * s[2]) };
+}
+const titleOf = (r) => String((r && (r.title || r.name || r.term || r.heading || r.question || r.place)) || '').trim();
 // A video row may be published only with a recorded permission or licence (owner v5, part 2.2): its licence field
 // says who allows it, not the starter list's "owner to ask".
 const NO_PERMISSION = /^\s*(owner to ask|unknown|none|tbc|todo)?\s*$/i;
@@ -122,7 +136,9 @@ function queue(load, config, videoRows = [], env = process.env) {
         // An older approved English sakhi (no Punjabi or Hindi yet) is not a new item.
         if (col === 'sakhis' && v === 'checked' && !r.titlePa && !r.titleHi) continue;
         count(out, v);
-        out.items.push({ id: String(r.id), title: titleOf(r), review: v, sources: !!String(r.sources || '').trim() });
+        // A picture is approved by eye: its own page (the picture large, who made it, the licence) opens from the queue.
+        if (col === 'pictures') out.items.push({ id: String(r.id), title: titleOf(r), review: v, sources: !!r.licence, page: /^https:\/\//.test(r.page || '') ? r.page : '', licence: String(r.licence || ''), maker: String(r.maker || ''), date: String(r.date || ''), note: String(r.note || ''), crop: cropOf(r) });
+        else out.items.push({ id: String(r.id), title: titleOf(r), review: v, sources: !!String(r.sources || '').trim() });
       }
     }
     return out;

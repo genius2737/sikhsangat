@@ -17,6 +17,9 @@ import type { IconName } from '@/ui';
 // they show here only once the server sends their switch as on (or review, in the preview build).
 const OWN_PAGES: { flag: string; list: string; href: string; icon: IconName; label: string; detail: string }[] = [
   { flag: FLAG.about, list: 'about_sikhism', href: '/about-sikhism', icon: 'information-circle-outline', label: 'About Sikhism', detail: 'A short introduction in English, ਪੰਜਾਬੀ and हिंदी' },
+  { flag: FLAG.questions, list: 'questions', href: '/questions', icon: 'help-circle-outline', label: 'Common questions', detail: 'Short answers about Sikhi' },
+  { flag: FLAG.journeys, list: 'journeys', href: '/journeys', icon: 'map-outline', label: 'Journeys of Guru Nanak Dev Ji', detail: 'Every stop, with its map' },
+  { flag: FLAG.pictures, list: 'pictures', href: '/pictures', icon: 'image-outline', label: 'Pictures', detail: 'Old paintings of the Gurus and photos of Gurdwaras' },
   { flag: FLAG.personalities, list: 'personalities', href: '/personalities', icon: 'person-outline', label: 'Sikh personalities and martyrs', detail: 'Who they were, in a few lines each' },
   { flag: FLAG.historic, list: 'historic_gurdwaras', href: '/historic-gurdwaras', icon: 'business-outline', label: 'Historical Gurdwaras', detail: 'In India and Pakistan, with their history' },
   { flag: FLAG.terms, list: 'sikh_terms', href: '/terms', icon: 'book-outline', label: 'Sikh terms and meanings', detail: 'Words you hear at the gurdwara, explained' },

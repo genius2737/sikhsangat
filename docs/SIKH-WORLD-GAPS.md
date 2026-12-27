@@ -69,3 +69,38 @@ only.
 5. Gatka: if you know an official channel (for example a Gatka federation) that allows embedding, add its videos in
    the dashboard under Videos, section Gatka.
 6. Sangrand audio: add it only if an official source gives written permission.
+
+## 27 December 2026: page by page against the Sikh World web app
+
+Every page of the web app was opened and compared (feature ideas only; no text, sound, picture, code or design was taken). What was missing and is now here:
+
+| Part | Switch | Rows | Files |
+|---|---|---|---|
+| 18 more sakhis (s19 to s36) | `feat_sakhis_more` | `src/data/seed/sakhis.json` | `app/sakhi/[id].tsx`; a recording by a person can be added: `src/sakhis/Recording.tsx` |
+| Facts about each Guru | `feat_guru_facts` | `guru_facts.json` (10) | `app/guru/[id].tsx`, `src/discover/logic.ts` |
+| Pictures | `feat_pictures` | `pictures.json` (17) | `app/pictures.tsx`, `src/discover/Picture.tsx`, `backend/pictures.js` |
+| Common questions | `feat_questions` | `questions.json` (23) | `app/questions.tsx` |
+| Journeys of Guru Nanak Dev Ji | `feat_journeys` | `journeys.json` (18) | `app/journeys.tsx` |
+| Shahmukhi letters | none, a reading choice | BaniDB `transliteration.ur` | `src/reading/choice.ts`, `src/Reader.tsx` |
+| Dasam Bani list, 3 to 16 | `feat_sources` | page numbers read on BaniDB | `src/sources/logic.ts`, `backend/structuremore.js` |
+| Simran to listen to | `feat_radio` | the station `sikhnet-simran` | `src/simran/Sound.tsx` |
+
+A source line that starts with "To be checked in:" names the book to open before approving; nobody has checked the row against it yet, and the app does not show that line.
+Left out on purpose: a public chat, recording of radio, and a computer voice for stories (they name the Gurus).
+
+### The order of More, before and after
+
+| Section before | Tiles before | Section now | Tiles now |
+|---|---|---|---|
+| Gurbani and reading | Guru Granth Sahib, Granths, Hukamnama, Pangti of the day, Gutkas | Gurbani and reading | Hukamnama, Gutkas, Guru Granth Sahib, Granths, Pangti of the day |
+| Listen | Kirtan library, Sing Kirtan, Paath audio, Library, SikhNet Play, Radio | Listen | Radio, Amritvela Trust, Paath audio, Kirtan library, Library, SikhNet Play, Sing Kirtan |
+| Katha and videos | Katha, Dhadi, Speeches, Videos, Amritvela Trust | Katha and videos | Katha, Videos, Dhadi, Speeches |
+| Learn | Learn, Harmonium, Voice Tutor, Ask | Learn | the same |
+| Sikh history and life | Sakhis, Sikh History, Calendar, Gurdwaras, News, Baby names, Kirat | Days and places | Calendar, Gurdwaras, News |
+| | | History and stories | Sakhis, Sikh History (with the Gurus) |
+| | | Sangat | Kirat, Professionals, Baby names |
+| Your things | Professionals, Saved, Family tree, Seva, Affirmations, Account, Settings | Your things | Saved, Seva, Affirmations, Family tree, Account |
+| Help and about | Feedback, Credits | Settings and help | Settings, Feedback, Credits |
+
+Explore on Home: Saved, Guru Granth Sahib, Dasam Granth, Sakhis, Gurus, Sikh History, Calendar, Gurdwaras, Learn, News, Sing, Harmonium, Baby names, Family tree. More to listen: Paath audio, Amritvela
+Trust, Katha, Library, SikhNet Play, Dhadi, Videos, Speeches, Sing Kirtan. The bottom tabs, every switch and an order a person set on Home are as they were.

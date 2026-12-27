@@ -807,7 +807,7 @@ const FEATURE_INFO = {
   feat_names_layout: 'Baby names new layout: needs Baby names on. Search, gender, first letter and the Hukamnama letter button in one card; the count and a chip for each filter in force above the list (tap a chip to remove it); each first letter in its own card; a clearer name sheet with the meaning in its own card. Same names and shortlist. Off keeps the earlier look.',
   feat_credits_page: 'Credits page: a Credits screen reached from More and Settings listing every picture, font, text source and audio source with its licence. Off hides the screen and both links.',
   feat_gurus_layout: 'Gurus layout: the timeline in a card with a key, the Gurus in one card with their numbers in round seats, and each Guru\'s page opening with a card of facts at a glance. Uses only the Guru rows you keep here; no pictures. Off keeps the earlier layout.',
-  feat_guru_images: 'Guru pictures: shows a Guru picture only when it is on the approved list with a licence record (Credits page). Off, or no approved picture: nothing extra shows, and the page starts with the Guru\'s name. Needs your OK for each picture.',
+  feat_guru_images: 'The old switch for Guru pictures. It does nothing any more: pictures now wait in the Review queue, each with its maker and licence, and show only when you approve them.',
   feat_reduced_motion: 'Reduced motion: when the phone or browser asks for reduced motion, screen transitions, animated scrolling (reader auto-scroll, follow-along) and CSS pulsing are turned off. Gurbani text is never changed. Does nothing while off or when the device has not asked for it.',
   feat_web_offline: 'Website works offline: the website keeps its app shell so it opens with no network, shows an offline banner, and answers in 5 seconds with Retry when the network is blocked. Websites only; the phone app is unchanged. Off removes the saved copy.',
   feat_keypads: 'Three keypads: a Punjabi, English and Hindi switcher on the Pothi letter keypad and on every in-app keyboard (app and this dashboard). Punjabi comes first, the last choice is remembered on the device, and Hindi typing finds Gurbani. The full typing keyboards also need In-app keyboard on.',
@@ -1166,7 +1166,7 @@ async function boot() {
 const MENU_GROUPS = [
   ['Start', ['navOverview', 'navChanges']],
   ['App structure', ['navTree', 'navParity']],
-  ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'city_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
+  ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'city_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'guru_facts', 'pictures', 'questions', 'journeys', 'gurus', 'names', 'events', 'announcements']],
   ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'speak_lines', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'navGSound', 'navHShabads']],
   ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'navLocalLib', 'radio', 'bani_audio', 'granth_audio', 'navBaniGaps', 'tv_lists', 'navTvCodes']],
   ['Daily and news', ['navHukam', 'pangti_lines', 'navNews']],
@@ -4436,7 +4436,7 @@ async function showReviewQueue() {
   const LBL = { 'needs review': aw('Waiting'), checked: aw('Approved'), hidden: aw('Hidden') };
   const nameOf = (x) => { const t = aw(x.key); return t === x.key ? x.label : t; };
   const row = (s, i) => `<tr><td><input type="checkbox" data-pick="${esc(s.collection)}" value="${esc(i.id)}" aria-label="${w('Pick {name}', { name: i.title })}"></td>
-    <td>${esc(i.title || i.id)}${s.collection === 'videos_links' ? `<br><span class="hint">${esc(i.section)} · ${i.permission ? w('permission: {note}', { note: i.licence }) : `<b style="color:var(--danger)">${w('no permission or licence note yet: cannot be approved')}</b>`}</span>` : (i.sources === false ? `<br><span class="hint" style="color:var(--danger)">${w('no sources recorded')}</span>` : '')}</td>
+    <td>${esc(i.title || i.id)}${s.collection === 'videos_links' ? `<br><span class="hint">${esc(i.section)} · ${i.permission ? w('permission: {note}', { note: i.licence }) : `<b style="color:var(--danger)">${w('no permission or licence note yet: cannot be approved')}</b>`}</span>` : (i.sources === false ? `<br><span class="hint" style="color:var(--danger)">${w('no sources recorded')}</span>` : '')}${i.page ? `<br><button type="button" data-rqpic="${esc(i.id)}">${w('See the picture')}</button> <a href="${esc(i.page)}" data-inapp>${w('Its page: maker and licence')}</a> <span class="hint">${esc(i.licence)}</span>` : ''}</td>
     <td><b>${esc(LBL[i.review] || i.review)}</b></td>
     <td class="rq-acts"><button type="button" data-one="approve" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'checked' || i.permission === false ? 'disabled' : ''}>${w('Approve')}</button>
       <button type="button" data-one="hide" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'hidden' ? 'disabled' : ''}>${w('Hide')}</button>
@@ -4459,6 +4459,18 @@ async function showReviewQueue() {
       showReviewQueue();
     } catch (e) { toastErr(e); }
   };
+  // A picture is approved by eye: the part the app shows, as the app shows it (fetched with the sign-in, shown as data).
+  $$('[data-rqpic]').forEach((b) => { b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const r = await fetch('/api/admin/picture/' + encodeURIComponent(b.dataset.rqpic), { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || aw('The picture could not be read just now.'));
+      const blob = await r.blob(), src = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
+      const item = q.sections.find((x) => x.collection === 'pictures').items.find((x) => x.id === b.dataset.rqpic), c = item.crop;
+      const box = c ? `<div style="position:relative;overflow:hidden;width:260px;aspect-ratio:${c.ratio};margin:0 auto"><img src="${src}" alt="" style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"></div>` : `<img src="${src}" alt="" style="display:block;max-width:100%;max-height:60vh;margin:0 auto">`;
+      await ask(item.title, `${box}<p class="hint">${esc([item.maker, item.date, item.licence].filter(Boolean).join(' · '))}</p>${item.note ? `<p class="hint">${esc(item.note)}</p>` : ''}`, 'OK');
+    } catch (e) { toastErr(e); } finally { b.disabled = false; }
+  }; });
   $$('[data-one]').forEach((b) => { b.onclick = () => act(b.dataset.col, [b.dataset.id], b.dataset.one); });
   $$('[data-all]').forEach((b) => { b.onclick = async () => {
     if (!(await ask(aw('Approve all waiting items?'), `<p>${w('Every waiting item in this section becomes approved. The public sees them once the section is switched on for everyone. Items without a permission note are left waiting.')}</p>`, aw('Approve all')))) return;

@@ -17,9 +17,10 @@ import { GuruPortrait } from '@/gurus/GuruPortrait';
 import { useEvents } from '@/calendar/hooks';
 import { countdown, dateInYear, daysUntil, formatDate, nextOccurrence, type CalEvent } from '@/calendar/logic';
 import { ReviewNote, VerifyNote } from '@/calendar/notes';
-import { toHistoric } from '@/review/logic';
+import { FLAG, toHistoric } from '@/review/logic';
 import { placeIn } from '@/review/names';
-import { useSection } from '@/review/components';
+import { Sources, useSection } from '@/review/components';
+import { factsOf, said } from '@/discover/logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useLines } from '@/display/lines';
 import { FeatureGate } from '@/page/WayOn';
@@ -89,6 +90,7 @@ function Guru() {
   const lang = useChromeLang();
   const events = useEvents();
   const historic = useSection('historic_gurdwaras');
+  const factsOn = useSection(FLAG.guruFacts).shown;
   const places = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
   // Drawn again each time the page comes back into view, so a Gurpurab that has passed meanwhile moves to its next date.
   const [, setSeen] = useState(0);
@@ -113,6 +115,7 @@ function Guru() {
   const now = new Date();
   const days = on('calendar') ? guruDays<CalEvent>(g, events, now, nextOccurrence, (e) => (e.year === null ? null : dateInYear(e, e.year))) : [];
   const gurdwaras = historic.shown ? gurdwarasOf(g, places) : [];
+  const family = factsOn ? factsOf(content.guru_facts, g.id) : { facts: [], sources: [] };
   const cards = on(GURUS_LAYOUT_FLAG);
   const order = ORDINALS[index] ? ct(`The ${ORDINALS[index].toLowerCase()} Guru`) : '';
   return (
@@ -151,6 +154,14 @@ function Guru() {
               <Text style={[typo('reading', line), { color: t.ink, flex: 1 }]}>{line}</Text>
             </View>
           ))}</InLangs>
+        </View>
+      ) : null}
+      {/* Family and places (feat_guru_facts, waiting for the owner until approved). */}
+      {family.facts.length ? (
+        <View style={{ marginTop: 28 }}>
+          <Text accessibilityRole="header" style={[typo('title', ct('Family and places')), { color: t.ink, marginBottom: 4 }]}>{ct('Family and places')}</Text>
+          {family.facts.map((f) => <Fact key={f.key} icon={f.icon} label={ct(f.label)} value={said(f.text, lang)} />)}
+          <Sources list={family.sources} />
         </View>
       ) : null}
       {/* Banis (src/gurus/banis.ts): only those whose heading in BaniDB, or this page's own text, names the Guru. */}

@@ -12,7 +12,7 @@ const seed = (c) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src',
 const PUBLIC = {}, PREVIEW = { REVIEW_BUILD: '1' };
 
 ok(() => {
-  assert.deepEqual(R.KEYS, ['feat_sakhis_more', 'feat_historic_gurdwaras', 'feat_personalities', 'feat_sikh_terms', 'feat_about_sikhism', 'feat_sangrand', 'feat_gatka_turban']);
+  assert.deepEqual(R.KEYS, ['feat_sakhis_more', 'feat_historic_gurdwaras', 'feat_personalities', 'feat_sikh_terms', 'feat_about_sikhism', 'feat_guru_facts', 'feat_pictures', 'feat_questions', 'feat_journeys', 'feat_sangrand', 'feat_gatka_turban']);
   assert.deepEqual(R.VALUES, ['review', 'on', 'off']);
 }, 'seven switches, one per new section; review, on or off');
 
@@ -32,14 +32,14 @@ ok(() => {
 }, 'the public app gets a review switch as off');
 
 ok(() => {
-  for (const c of ['historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism']) {
+  for (const c of ['historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'guru_facts', 'pictures', 'questions', 'journeys']) {
     const flag = R.FLAGS.find((f) => f.collection === c).key;
     const rows = seed(c);
     assert.deepEqual(R.gateRows(c, rows, { [flag]: 'review' }, PUBLIC), [], `${c}: public, in review: nothing sent`);
     assert.equal(R.gateRows(c, rows, { [flag]: 'review' }, PREVIEW).length, rows.length, `${c}: preview`);
     assert.equal(R.gateRows(c, rows, { [flag]: 'on' }, PUBLIC).length, 0, `${c}: switched on, but no item approved yet: nothing for the public (owner v5, rule 7)`);
     assert.equal(R.gateRows(c, rows.map((r) => ({ ...r, review: 'checked' })), { [flag]: 'on' }, PUBLIC).length, rows.length, `${c}: approved items, switch on`);
-    assert.ok(rows.length && rows.every((r) => r.review === 'needs review' && r.sources), `${c}: every starter row needs review and records its sources`);
+    assert.ok(rows.length && rows.every((r) => r.review === 'needs review' && (r.sources || (c === 'pictures' && r.page && r.licence))), `${c}: every starter row needs review and records its sources`);
   }
 }, 'the new lists reach the app only when their switch shows them');
 
@@ -48,7 +48,7 @@ ok(() => {
   const pub = R.gateRows('sakhis', rows, { feat_sakhis_more: 'review' }, PUBLIC);
   assert.equal(pub.length, 10, 'the ten approved English stories');
   assert.ok(pub.every((r) => !('bodyPa' in r) && !('bodyHi' in r) && !('titlePa' in r)), 'no Punjabi or Hindi yet');
-  assert.equal(R.gateRows('sakhis', rows, { feat_sakhis_more: 'review' }, PREVIEW).length, 18);
+  assert.equal(R.gateRows('sakhis', rows, { feat_sakhis_more: 'review' }, PREVIEW).length, 36);
   assert.ok(R.gateRows('sakhis', rows, { feat_sakhis_more: 'on' }, PUBLIC).every((r) => r.bodyPa && r.bodyHi));
   assert.equal(R.gateRows('gurus', [{ id: 'g' }], {}, PUBLIC).length, 1, 'other lists unchanged');
 }, 'sakhis: new stories and the Punjabi and Hindi text wait for feat_sakhis_more');
@@ -58,8 +58,12 @@ ok(() => {
   assert.match(src, /review\.FLAGS\.map\(\(f\) => \(\{ key: f\.key[^]*options: review\.VALUES, default: 'review'/);
   assert.match(src, /return review\.gateRows\(c, load\(c\), loadConfig\(\)\);/);
   assert.match(src, /config: review\.publicConfig\(/);
-  for (const c of ['historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism']) assert.match(src, new RegExp(`\\n  ${c}: \\{ label: `), `${c} is editable in the dashboard`);
+  for (const c of ['historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'guru_facts', 'pictures', 'questions', 'journeys']) assert.match(src, new RegExp(`\\n  ${c}: \\{ label: `), `${c} is editable in the dashboard`);
   for (const k of ['titlePa', 'bodyPa', 'titleHi', 'bodyHi', 'sources']) assert.match(src, new RegExp(`key: '${k}'`), `sakhi field ${k}`);
+  const story = { id: 's', title: 'T', audio: 'https://a.b/1.mp3', audioPa: 'https://a.b/2.mp3' };
+  assert.ok(!('audio' in R.gateRows('sakhis', [story], { feat_sakhis_more: 'on' }, PUBLIC)[0]), 'no reader named: the recording is not sent');
+  assert.equal(R.gateRows('sakhis', [{ ...story, audioBy: 'A' }], { feat_sakhis_more: 'on' }, PUBLIC)[0].audioPa, story.audioPa);
+  assert.deepEqual(Object.keys(R.gateRows('sakhis', [{ ...story, audioBy: 'A' }], { feat_sakhis_more: 'off' }, PUBLIC)[0]), ['id', 'title', 'audio', 'audioBy']);
 }, 'the dashboard: a switch per section (default review), each list editable, sakhis in three languages');
 
 ok(() => {
@@ -69,7 +73,7 @@ ok(() => {
   assert.deepEqual([r.added, r.filled], [1, 1]);
   const again = mergeReview([{ id: 's1', title: 'Mine' }], [{ id: 's11', title: 'New' }], r.applied);
   assert.equal(again.rows.length, 1, 'a row the owner deleted is not added back');
-  assert.deepEqual(LISTS, ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism']);
+  assert.deepEqual(LISTS, ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'guru_facts', 'pictures', 'questions', 'journeys']);
 }, 'seed:review adds new rows, fills only empty translations, never brings back a deleted row');
 
 // Review queue (owner v5, part 2.1)

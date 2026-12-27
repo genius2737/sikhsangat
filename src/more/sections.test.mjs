@@ -18,12 +18,12 @@ const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-qu
   '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
   '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback',
   '/kirat', '/professionals']; // Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections
-const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'Sikh history and life', 'Your things', 'Help and about'];
+const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'Days and places', 'History and stories', 'Sangat', 'Your things', 'Settings and help'];
 
 // The tiles as written in the screen: "'/route': <switch> ? <ArchTile ... href=...> : null," one per line.
 const tileLines = [...more.matchAll(/^\s*'(\/[a-z-]+)': (.*)$/gm)].map((m) => ({ route: m[1], code: m[2] }));
 
-test('seven sections, in order, each with a Punjabi and Hindi draft', () => {
+test('nine sections, in order, each with a Punjabi and Hindi draft', () => {
   assert.deepEqual(MORE_SECTIONS.map((s) => s.title), TITLES);
   for (const s of TITLES) assert.ok(CHROME_TEXT[s] && CHROME_TEXT[s].pa && CHROME_TEXT[s].hi, `no draft for ${s}`);
   assert.equal(new Set(MORE_SECTIONS.map((s) => s.id)).size, MORE_SECTIONS.length, 'section ids are unique');
@@ -62,8 +62,8 @@ test('shownSections: only tiles that are on, and a section with none is hidden',
   assert.equal(shownSections(() => true).length, MORE_SECTIONS.length);
   const few = new Set(['/favorites', '/settings', '/sggs']);
   const shown = shownSections((r) => few.has(r));
-  assert.deepEqual(shown.map((s) => s.id), ['gurbani', 'yours'], 'empty sections are not shown');
-  assert.deepEqual(shown.map((s) => s.routes), [['/sggs'], ['/favorites', '/settings']], 'order kept within a section');
+  assert.deepEqual(shown.map((s) => s.id), ['gurbani', 'yours', 'about'], 'empty sections are not shown');
+  assert.deepEqual(shown.map((s) => s.routes), [['/sggs'], ['/favorites'], ['/settings']], 'order kept within a section');
   assert.deepEqual(shownSections(() => false), []);
   assert.match(read('../page/parts.tsx'), /export function TileGroup[^\n]*\n\s*if \(!React\.Children\.toArray\(children\)\.length\) return null;/, 'TileGroup draws nothing for an empty section too');
 });
@@ -89,12 +89,14 @@ test('near copies are one tile; with the tile that took it in off, a joined one 
 test('the sections hold what their names say', () => {
   const expect = {
     gurbani: ['/sggs', '/hukamnama', '/daily-hukamnama', '/gutkas'],
-    listen: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/radio'],
+    listen: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/radio', '/amritvela'],
     katha: ['/katha', '/vyakhya', '/dhadi', '/videos'],
     learn: ['/learn', '/harmonium'],
-    life: ['/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras'],
-    yours: ['/favorites', '/settings', '/account', '/affirmations'],
-    about: ['/feedback', '/credits'],
+    places: ['/calendar', '/gurdwaras', '/news'],
+    history: ['/sakhis', '/gurus', '/history'],
+    sangat: ['/kirat', '/professionals', '/names'],
+    yours: ['/favorites', '/account', '/affirmations'],
+    about: ['/settings', '/feedback', '/credits'],
   };
   for (const [s, routes] of Object.entries(expect)) for (const r of routes) assert.equal(sectionOf(r), s, `${r} belongs in ${s}`);
 });

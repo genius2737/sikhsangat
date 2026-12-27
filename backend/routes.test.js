@@ -124,7 +124,7 @@ async function start(env = {}) {
     const pers = sec(r.j, 'personalities');
     ok(pers && pers.value === 'review' && pers.total === 14 && pers.waiting === 14 && pers.approved === 0, 'personalities: 14 starter pages, all waiting, switch at review');
     const sak = sec(r.j, 'sakhis');
-    ok(sak && sak.total === 18 && sak.waiting === 8 && sak.approved === 10, 'sakhis: the 10 approved ones with Punjabi and Hindi, and 8 new ones waiting');
+    ok(sak && sak.total === 36 && sak.waiting === 26 && sak.approved === 10, 'sakhis: the 10 approved ones with Punjabi and Hindi, and 26 new ones waiting');
     const vid = sec(r.j, 'videos_links');
     ok(vid && vid.total === 6 && vid.items.every((i) => i.section === 'Turban tying' && i.permission === false), 'videos: the 6 turban tying videos, none with a permission note yet');
     ok(r.j.total === r.j.sections.reduce((n, x) => n + x.total, 0) && r.j.waiting === r.j.sections.reduce((n, x) => n + x.waiting, 0), 'the totals add up the sections');
@@ -195,7 +195,7 @@ async function start(env = {}) {
     const R = await start({ REVIEW_BUILD: '1' });
     const c = await R.j('GET', '/api/content');
     ok(c.j.config.feat_personalities === 'review' && c.j.personalities.length === 14, 'review server: a section waiting for review is sent as review, with its waiting pages');
-    ok(c.j.sakhis.length === 18 && c.j.sakhis.some((s) => s.titlePa), 'review server: the waiting sakhis and their new texts too');
+    ok(c.j.sakhis.length === 36 && c.j.sakhis.some((s) => s.titlePa), 'review server: the waiting sakhis and their new texts too');
     const q = await R.j('GET', '/api/admin/review-queue', null, R.t);
     ok(q.j.reviewServer === true, 'its queue says it is a review server');
     await R.j('POST', '/api/admin/review-queue', { collection: 'personalities', ids: 'all', action: 'hide' }, R.t);

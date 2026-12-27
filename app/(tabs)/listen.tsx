@@ -256,14 +256,14 @@ function Listen() {
           <SectionTitle title={ct('More to listen')} />
           <ListGroup>
             {on('paath_audio') ? <ListItem icon="paath-audio" label={ct('Paath audio')} detail={ct('Japji Sahib, Sukhmani Sahib and other banis, read aloud')} href="/paath" /> : null}
-            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Thousands of kirtan recordings, by ragi and by kind')} href={'/sikhnet-play' as never} /> : null}
-            {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Gurbani explained, by many speakers')} href={'/katha' as never} /> : null}
-            {on('kirtan_library') && API_URL ? <ListItem icon="recording" label={ct(SING_TITLE)} detail={ct('Sing along: the words fill as the ragi sings')} href="/kirtan-karaoke" /> : null}
-            {on('library') && API_URL ? <ListItem icon="disc" label={ct('Library')} detail={ct('Recordings by singer and album')} href="/library" /> : null}
-            {on('dhadi') ? <ListItem icon="musical-note-outline" label={ct('Dhadi Vaar and SikhSong')} detail={ct('Every dhadi jatha, Sikh songs')} href="/dhadi" /> : null}
-            {on('speeches') ? <ListItem icon="megaphone-outline" label={ct('Speeches')} detail={ct('Audio and video speeches')} href="/speeches" /> : null}
             {on('amritvela') ? <ListItem icon="sunrise" label={ct('Amritvela Trust')} detail={ct('Watch their live kirtan')} href="/amritvela" /> : null}
+            {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Gurbani explained, by many speakers')} href={'/katha' as never} /> : null}
+            {on('library') && API_URL ? <ListItem icon="disc" label={ct('Library')} detail={ct('Recordings by singer and album')} href="/library" /> : null}
+            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Thousands of kirtan recordings, by ragi and by kind')} href={'/sikhnet-play' as never} /> : null}
+            {on('dhadi') ? <ListItem icon="musical-note-outline" label={ct('Dhadi Vaar and SikhSong')} detail={ct('Every dhadi jatha, Sikh songs')} href="/dhadi" /> : null}
             {on('videos') ? <ListItem icon="videocam-outline" label={ct('Videos')} detail={ct('Golden Temple, katha and Sikh song videos')} href={'/videos' as never} /> : null}
+            {on('speeches') ? <ListItem icon="megaphone-outline" label={ct('Speeches')} detail={ct('Audio and video speeches')} href="/speeches" /> : null}
+            {on('kirtan_library') && API_URL ? <ListItem icon="recording" label={ct(SING_TITLE)} detail={ct('Sing along: the words fill as the ragi sings')} href="/kirtan-karaoke" /> : null}
           </ListGroup>
         </>
       ) : null}
