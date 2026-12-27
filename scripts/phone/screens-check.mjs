@@ -129,6 +129,7 @@ async function visit(f, path, need, chosen) {
   // A harmonium on the page: two keys are held one after the other, and the phone must hear the app play. On a lesson page the
   // keys may wait for the lesson to begin, so there it is only told; the page has to stay open.
   let keys = '';
+  const noTrack = () => Number(sh("logcat -d | grep -c 'Cannot create AudioTrack'").trim()) || 0, had = /^harmonium/.test(path) ? noTrack() : 0;
   const must = path === 'harmonium/instrument', board = /^harmonium\//.test(path) ? bounds(/^Harmonium keyboard/) : null;
   if (board) {
     const after = holdKeys(board);
@@ -143,6 +144,8 @@ async function visit(f, path, need, chosen) {
       console.log(`::warning title=Every page, keys::${path}: after ${after.join(' and ')} s (-1: not heard, -2: did not stop), keyboard ${board.join(' ')}; in a new app after ${anew ? holdKeys(anew).join(' and ') : 'no keyboard'} s, keyboard ${anew?.join(' ')}; load ${load}; log: ${own.slice(0, 1500)}`);
     }
   } else if (must) keys = 'NO KEYBOARD, ';
+  // Android gives an app 40 sound tracks. One more, and a key or a recording stays silent: a fault on every harmonium page.
+  if (/^harmonium/.test(path) && noTrack() > had) keys = `NO SOUND TRACK LEFT, ${keys}`;
   try { writeFileSync(join(out, `${path.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
   const fell = crashes().length > before || !alive();
   const not = ownStuck > stuckBefore || (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text) || (chosen && NOTHING.test(text)) || /^(KEYS NOT|NO)/.test(keys);

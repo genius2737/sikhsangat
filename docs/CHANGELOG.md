@@ -1,10 +1,13 @@
 # Changelog
 
-## Android app 1.0.6 (27 December 2026, `duet/apk`)
+## Android app 1.0.7 (27 December 2026, `duet/apk`)
 
 - **Previous pressed twice** on the lock screen, a headset or in the app always goes to the recording before. On a slow or locked phone the second press could
   start the same recording once more: two presses that reached the app late and together were taken for one press sent twice (seen on the Android 16 emulator,
   once in nine tries), or the player's new place had not arrived yet. The phone now says when each press was made.
+- **Learn Harmonium:** some keys could stay silent after a few harmonium pages, or right away with the drone on. Android gives an app 40 sound tracks, and the 37
+  waiting keys of every page opened before still held theirs. Now 24 keys wait, the others get their sound when pressed, and leaving a page frees all at once.
+  The same freeing for the drone page and the recorded letters.
 - The phone check presses Previous on the lock screen, and Off for the background voice, three times instead of once.
 - **TV app:** the limit of three words in a second is counted from the moment a word is really on the screen, so it also holds on a slow TV when a speed is
   forced far too fast. The three speeds a person can choose (a word every 4.5, 7 or 10 seconds) were never near it.

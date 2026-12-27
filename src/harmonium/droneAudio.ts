@@ -3,6 +3,7 @@
 // other harmonium screens. A tanpura-style pluck is a loop that rises fast and then fades over about three plucks.
 // With the reed sound on (feat_harm_reed_sound) the strings use the reed loops, like the keys (noteFile in audio.ts).
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { freePlayer } from '@/listen/freePlayer';
 import { NOTE_FILES, NOTE_HIGH, NOTE_LOW } from './sounds';
 import { noteFile, reedSoundOn } from './audio';
 import { heldShare, nextPluck, pluckLevel, stringKeys, type DroneStyle } from './drone';
@@ -26,7 +27,7 @@ let startAt = 0;
 const inRange = (midi: number) => midi >= NOTE_LOW && midi <= NOTE_HIGH && !!NOTE_FILES[midi];
 let reedSet = reedSoundOn(); // the sound set the open string players were made from
 function freeStrings() {
-  for (const s of strings.values()) { try { s.player.pause(); s.player.remove(); } catch {} }
+  for (const s of strings.values()) freePlayer(s.player);
   strings.clear();
 }
 function stringFor(midi: number): Str | null {

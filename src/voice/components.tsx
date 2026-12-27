@@ -6,6 +6,7 @@ import { Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useContent } from '@/content';
+import { freePlayer } from '@/listen/freePlayer';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
 import { Button, Card, Pill, typo, useTheme, radius } from '@/ui';
@@ -123,12 +124,12 @@ export function HearClip({ clip }: { clip: Clip }) {
   const player = useRef<AudioPlayer | null>(null);
   // The app's Volume and Mute (src/listen/volume.ts) apply to these recordings too.
   const { appVolume, muted, volumeSupport } = useListen();
-  useEffect(() => () => { player.current?.remove(); player.current = null; }, []);
+  useEffect(() => () => { if (player.current) freePlayer(player.current); player.current = null; }, []);
   if (!hasRecording(clip.file)) return null;
   const play = () => {
     try {
       claim('recording'); // the tutor's voice pauses while the recording plays
-      player.current?.remove();
+      if (player.current) freePlayer(player.current);
       player.current = createAudioPlayer(RECORDINGS[clip.file]);
       player.current.volume = effectiveGain({ level: volumeSupport === 'full' ? appVolume : 1, muted });
       player.current.muted = muted;

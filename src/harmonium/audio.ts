@@ -6,20 +6,26 @@
 // A player repeats its file only while its key sounds. Android's player loads 50 seconds ahead; for these short loops that
 // was about 4 MB in each of the forty waiting players, and the app closed for want of memory (seen on an emulator, 27 Dec 2026).
 //
+// Android gives one app 40 sound tracks and a waiting player already holds one, so there only MAX_KEYS keys wait, those around
+// the middle of the keyboard. Any other key gets its player when it is pressed, and the idle one farthest from it makes room.
+//
 // Reed sound (feat_harm_reed_sound, off by default; set by useInstrument in hooks.ts): the keys and the drone use the
 // richer reed loops in assets/harmonium/reed/ instead, a key swells in and trails off along the curves of
 // envelope.ts instead of straight fades, and the bellows one-shots (the pallet opening and closing) play over them.
 // Both sets are synthesised by scripts/make-harmonium-sounds.js; neither is a recording.
+import { Platform } from 'react-native';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { freePlayer } from '@/listen/freePlayer';
 import { BELLOWS_IN, BELLOWS_OUT, NOTE_FILES, NOTE_HIGH, NOTE_LOW, REED_FILES, TICK, TOCK } from './sounds';
 import { BELLOWS_IN_SHARE, BELLOWS_OUT_SHARE, REED_ATTACK_MS, REED_RELEASE_MS, shapedLevel, shouldPuff } from './envelope';
 
 const ATTACK_MS = 30;
 const RELEASE_MS = 160;
 const STEP_MS = 15;
+const MAX_KEYS = Platform.OS === 'android' ? 24 : Infinity;
 const VOICE_GAIN = 0.6; // headroom so a three-key chord over the drone does not clip
 
-type Voice = { player: AudioPlayer; level: number; target: number; timer: ReturnType<typeof setInterval> | null; on: boolean };
+type Voice = { midi: number; player: AudioPlayer; level: number; target: number; timer: ReturnType<typeof setInterval> | null; on: boolean };
 const voices = new Map<string, Voice>(); // "k:<midi>" for keys, "d:<midi>" for the drone
 const inRange = (midi: number) => midi >= NOTE_LOW && midi <= NOTE_HIGH && !!NOTE_FILES[midi];
 
@@ -28,14 +34,30 @@ export const reedSoundOn = () => reed;
 // The file of one pitch in the sound set now in use (the reed set has the same range as the first set).
 export const noteFile = (midi: number) => (reed && REED_FILES[midi] ? REED_FILES[midi] : NOTE_FILES[midi]);
 
+function drop(id: string, v: Voice) {
+  if (v.timer) clearInterval(v.timer);
+  freePlayer(v.player);
+  voices.delete(id);
+}
+// Frees the idle keys farthest from this one until no more than `most` have a player. A key that sounds always stays; one that
+// is still fading stays too, unless a very fast run has filled the few places above MAX_KEYS as well.
+function makeRoom(midi: number, most: number) {
+  if (most === Infinity) return;
+  const far = (id: string) => Math.abs(Number(id.slice(2)) - midi);
+  const keys = [...voices].filter(([id]) => id.startsWith('k:'));
+  const free = keys.filter(([, v]) => !v.on && (!v.timer || keys.length >= MAX_KEYS + 6)).sort((a, b) => Number(!!a[1].timer) - Number(!!b[1].timer) || far(b[0]) - far(a[0]));
+  for (let n = keys.length; n > most && free.length; n--) { const [id, v] = free.shift()!; drop(id, v); }
+}
+
 function voice(id: string, midi: number): Voice | null {
   if (!inRange(midi)) return null;
   let v = voices.get(id);
   if (!v) {
+    if (id.startsWith('k:')) makeRoom(midi, MAX_KEYS - 1);
     try {
       const player = createAudioPlayer(noteFile(midi));
       player.volume = 0;
-      v = { player, level: 0, target: 0, timer: null, on: false };
+      v = { midi, player, level: 0, target: 0, timer: null, on: false };
       voices.set(id, v);
     } catch {
       return null;
@@ -59,7 +81,7 @@ function ramp(v: Voice, ms: number, shaped = false) {
     if (n >= steps) {
       if (v.timer) clearInterval(v.timer);
       v.timer = null;
-      if (v.target === 0 && !v.on) { try { v.player.pause(); v.player.loop = false; } catch {} }
+      if (v.target === 0 && !v.on) { try { v.player.pause(); v.player.loop = false; } catch {} makeRoom(v.midi, MAX_KEYS); }
     }
   }, STEP_MS);
 }
@@ -135,32 +157,22 @@ export function allOff() {
   droneOn = new Set();
 }
 
-// Creates the players for these pitches now (the keys on screen and the drone), and releases players for pitches
-// no longer needed after a Sa change, so only about forty are open at a time.
+// Creates the players for these pitches now (the keys on screen), and frees players for pitches no longer needed after a
+// Sa change. On Android only the MAX_KEYS around the middle.
 export function prepare(midis: number[]) {
-  const want = new Set(midis.filter(inRange));
+  const keys = midis.filter(inRange), middle = midis[Math.floor(midis.length / 2)] ?? 0;
+  const want = new Set([...keys].sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle)).slice(0, MAX_KEYS));
+  for (const [id, v] of voices) if (id.startsWith('k:') && !want.has(Number(id.slice(2))) && !v.on) drop(id, v);
   for (const m of want) voice('k:' + m, m);
-  for (const [id, v] of voices) {
-    const m = Number(id.slice(2));
-    if (id.startsWith('k:') && !want.has(m) && !v.on) {
-      if (v.timer) clearInterval(v.timer);
-      try { v.player.remove(); } catch {}
-      voices.delete(id);
-    }
-  }
 }
 
 // Leaving the harmonium: silence everything and free the players.
 export function release() {
-  for (const v of voices.values()) {
-    if (v.timer) clearInterval(v.timer);
-    try { v.player.pause(); v.player.remove(); } catch {}
-  }
-  voices.clear();
+  for (const [id, v] of voices) drop(id, v);
   droneOn = new Set();
-  for (const c of clicks.values()) { try { c.remove(); } catch {} }
+  for (const c of clicks.values()) freePlayer(c);
   clicks.clear();
-  for (const p of puffs.values()) { try { p.pause(); p.remove(); } catch {} }
+  for (const p of puffs.values()) freePlayer(p);
   puffs.clear();
 }
 
