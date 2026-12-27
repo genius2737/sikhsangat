@@ -475,10 +475,14 @@ async function main() {
       await fits('names');
     });
 
-    await check('Learn Gurmukhi / Punjabi: choosing who is learning opens the levels; Level 1 starts a round', async () => {
+    await check('Learn Gurmukhi / Punjabi: choosing who is learning opens the next step; the levels and the search are one tap away; Level 1 starts a round', async () => {
       await go('/learn');
       await page.getByRole('radio', { name: /^Adults/ }).click();
       await page.waitForTimeout(500);
+      // One next step first; the levels, games, search and settings wait behind one row (27 Dec 2026).
+      await page.getByRole('button', { name: /^Start step 1/ }).waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: /^More practice and settings/ }).click();
+      await page.getByRole('textbox', { name: 'Search in Learn' }).waitFor({ timeout: 5000 });
       const lvl = page.getByRole('button', { name: /Level 1/ }).first();
       await lvl.waitFor({ timeout: 5000 });
       await lvl.click();
