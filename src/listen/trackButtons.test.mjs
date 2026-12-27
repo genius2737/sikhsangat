@@ -124,6 +124,23 @@ test('one press is one jump', () => {
   assert.equal(g.allow('next'), false, 'the track had just moved on by itself, or by the button in the app');
   t += T.SAME_PRESS_MS; assert.equal(g.allow('next'), true);
 });
+test('two presses that reach the app late and together are still two; one press sent twice is still one (27 Dec 2026)', () => {
+  let t = 10000;
+  const g = T.pressGate(() => t);
+  // Pressed at 8000 and 9000, both heard at 10000, as on a phone that was just woken.
+  assert.equal(g.allow('previous', 8000), true); g.done();
+  assert.equal(g.allow('previous', 9000), true, 'the second press counts'); g.done();
+  assert.equal(g.allow('previous', 9050), false, 'the same press by a second way');
+  // Next twice, late: the track the first one starts does not swallow the second.
+  t = 20000;
+  assert.equal(g.allow('next', 18000), true); g.started(); g.done();
+  assert.equal(g.allow('next', 19000), true); g.started(); g.done();
+  // A press made just before a track moved on by itself still does not skip the new one.
+  t = 30000; g.started();
+  assert.equal(g.allow('next', 29900), false);
+  assert.equal(g.allow('next', 30400), true);
+  assert.match(read('modules/sangat-track-buttons/android/src/main/java/expo/modules/sangattrackbuttons/TrackButtonsModule.kt'), /"at" to System\.currentTimeMillis\(\)/, 'the phone says when');
+});
 test('the player uses it: same functions as its own buttons, no timer, the web untouched', () => {
   const src = read('src/listen/PlayerProvider.tsx');
   assert.match(src, /lockScreen\(player, nativeButtons\(player\), metaOf\)/);
@@ -131,7 +148,7 @@ test('the player uses it: same functions as its own buttons, no timer, the web u
   assert.match(src, /lock\.update\(buttonsFor\(\{ kind: item\.kind, hasNext, hasPrev \}\)\)/);
   const press = src.slice(src.indexOf('Phone lock screen, notification and headsets'), src.indexOf('Web lock screen / notification controls'));
   assert.match(press, /if \(Platform\.OS === 'web'\) return;/);
-  assert.match(press, /gate\.allow\(a\)\) \{ if \(a === 'next'\) ctl\.current\.next\(\); else ctl\.current\.prev\(\); \}/);
+  assert.match(press, /gate\.allow\(a, at\)\) \{ try \{ if \(a === 'next'\) ctl\.current\.next\(\); else ctl\.current\.prev\(\); \} finally \{ gate\.done\(\); \} \}/);
   assert.doesNotMatch(press, /setTimeout|setInterval/);
   assert.match(src, /ctl\.current = \{[^\n]*next, prev,/);
   assert.match(read('src/listen/trackButtonsNative.ts'), /Platform\.OS === 'web' \? null : requireOptionalNativeModule/);

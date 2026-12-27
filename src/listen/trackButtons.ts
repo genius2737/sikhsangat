@@ -31,19 +31,24 @@ export function lockOptions(kind: ListenItem['kind'], b: TrackButtons, tracks: b
 
 // One press can arrive twice (a headset that sends its key by two ways), and a press can meet a track that has just
 // started by itself or from a button in the app. Inside SAME_PRESS_MS of either it is not a second jump.
+// `at`: when the phone got the press. A slow or just woken phone can hand two presses to the app together, a second or more
+// after the first (seen on Android 16, 27 December 2026): by the time they arrive they look like one press sent twice.
 export const SAME_PRESS_MS = 300;
 export function pressGate(now: () => number = Date.now) {
   let last: { action: TrackAction; at: number } | null = null;
   let started = -Infinity;
+  let pressed: number | null = null; // while an allowed press is carried out: the track it starts began with that press
   return {
-    started() { started = now(); },
-    allow(action: TrackAction): boolean {
-      const t = now();
-      if (t - started < SAME_PRESS_MS) return false;
-      if (last && last.action === action && t - last.at < SAME_PRESS_MS) return false;
-      last = { action, at: t };
+    started() { started = pressed ?? now(); },
+    allow(action: TrackAction, given?: number): boolean {
+      const at = given ?? now();
+      if (at - started < SAME_PRESS_MS) return false;
+      if (last && last.action === action && at - last.at < SAME_PRESS_MS) return false;
+      last = { action, at };
+      pressed = given ?? null;
       return true;
     },
+    done() { pressed = null; },
   };
 }
 

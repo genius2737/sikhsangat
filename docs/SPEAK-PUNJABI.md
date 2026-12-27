@@ -38,5 +38,5 @@ Checked: the rules, every line, the dashboard list, and both pages pressed throu
 
 ## Next
 1. The phone's own speech recognition for Punjabi, tried on real phones (`expo-speech-recognition`, free); `score()` in `src/voicepaath/match.ts` already compares words.
-2. A clear Punjabi voice recording the lines, after the owner's approval; or a paid voice.
+2. A clear Punjabi voice recording the lines, after the owner's approval. (The owner chose the free version only on 27 December 2026: no paid voice, no paid listening, no AI tutor, and no screen may promise one.)
 3. The AI partner behind the server, like `backend/ask.js`: key on the server, a daily limit for each person, a cap for the month. The service and the amount are the owner's choice.

@@ -81,6 +81,7 @@
     "test:course": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/course.test.mjs",
     "test:learn-path": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/path.test.mjs",
     "test:speak": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/speak.test.mjs",
+    "test:speak-web": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/speak-web.test.mjs",
     "test:learn-easy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/easy.test.mjs",
     "test:learn-roomy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/roomy.test.mjs",
     "test:coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/coach.test.mjs",

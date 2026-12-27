@@ -1,5 +1,6 @@
 package expo.modules.sangattrackbuttons
 
+import android.util.Log
 import expo.modules.audio.AudioPlayer
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -10,7 +11,9 @@ import expo.modules.kotlin.modules.ModuleDefinition
 // was pressed there; the app calls play too, which asks the phone for the sound (audio focus).
 class TrackButtonsModule : Module() {
   private val link = TrackButtonsLink { action ->
-    try { sendEvent("onTrackButton", mapOf("action" to action)) } catch (e: Exception) { /* the app is closing */ }
+    // The app may hear of it later than it was pressed (src/listen/trackButtons.ts, pressGate).
+    Log.i("SangatTrackButtons", action)
+    try { sendEvent("onTrackButton", mapOf("action" to action, "at" to System.currentTimeMillis().toDouble())) } catch (e: Exception) { /* the app is closing */ }
   }
 
   override fun definition() = ModuleDefinition {
