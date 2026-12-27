@@ -39,6 +39,15 @@ test('the flash guard refuses a 4th word within one second', () => {
   assert.equal(L.maxPerSecond([0, 400, 800, 1200, 1600]), 3);
 });
 
+test('on a slow TV the second is counted from the moment the word is really put up', () => {
+  const g = L.flashLimiter(), up = [];
+  // A word is asked for every 330 ms; the first takes 60 ms to find its place, the others none.
+  for (let t = 0; t <= 2000; t += 10) if (t % 330 === 0 || t === 1000 || t === 1050) { if (g.allow(t)) { const at = t === 0 ? 60 : t; g.putUp(at); up.push(at); } }
+  assert.ok(up.length >= 5);
+  assert.ok(L.maxPerSecond(up) <= 3, up.join());
+  g.putUp(5); assert.equal(g.allow(2010), false, 'an earlier time changes nothing');
+});
+
 test('words fade in and out softly: no hard cuts, never full brightness jumps', () => {
   for (const ms of Object.values(L.SPEEDS)) {
     const plan = L.flashPlan(ms);

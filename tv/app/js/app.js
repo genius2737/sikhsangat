@@ -574,7 +574,9 @@
         var w = $('word');
         w.style.opacity = '0';
         var at = placeWord(w, text, p.flash);
-        window.__tv.flashes.push({ t: Date.now(), text: text, x: at.x, y: at.y, cell: at.cell });
+        var up = Date.now();
+        sess.limiter.putUp(up);
+        window.__tv.flashes.push({ t: up, text: text, x: at.x, y: at.y, cell: at.cell });
         if (window.__tv.flashes.length > 500) window.__tv.flashes.shift();
         speak(text);
       }

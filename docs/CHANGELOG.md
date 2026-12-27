@@ -5,6 +5,8 @@
 - **Previous pressed twice** on the lock screen, a headset or in the app always goes to the recording before. On a slow or locked phone the second press could
   start the same recording once more, because the player's new place had not arrived yet.
 - The phone check presses Previous on the lock screen, and Off for the background voice, three times instead of once.
+- **TV app:** the limit of three words in a second is counted from the moment a word is really on the screen, so it also holds on a slow TV when a speed is
+  forced far too fast. The three speeds a person can choose (a word every 4.5, 7 or 10 seconds) were never near it.
 
 ## Android app 1.0.4 (27 December 2026, `duet/apk`): after the checking round
 

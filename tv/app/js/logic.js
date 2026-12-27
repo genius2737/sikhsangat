@@ -323,6 +323,8 @@
         starts.push(now);
         return true;
       },
+      // The moment the word was really put up: on a slow TV finding its place takes time, and the second is counted from here.
+      putUp: function (now) { if (starts.length && now > starts[starts.length - 1]) starts[starts.length - 1] = now; },
       reset: function () { starts = []; }
     };
   }
