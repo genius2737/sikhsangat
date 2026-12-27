@@ -459,8 +459,8 @@ await part('Speak Punjabi', async () => {
     if (allow) { press(allow); await wait(2000); }
     const stop = (await seen(/^Stop recording$/, 5000)) || ((await tap(/^Record myself$/)) && (await seen(/^Stop recording$/, 5000)));
     if (say(!!stop, 'recording starts', words().join(' | ').slice(0, 280))) {
-      await wait(2500); await tap(/^Stop recording$/);
-      say(!!(await seen(/^(Play my recording|No voice was heard)/, 10000)), 'and ends with Play, or a word that no voice was heard', words().join(' | ').slice(0, 280)); shot('speak-recorded');
+      await wait(1500); press(stop); // it also ends by itself after 8 seconds, which a slow emulator can take to read the screen
+      say(!!(await seen(/^(Play my recording|No voice was heard)/, 10000)), 'and Stop ends it with Play, or a word that no voice was heard', words().join(' | ').slice(0, 280)); shot('speak-recorded');
     }
   }
   const first = punjabi()?.text;
