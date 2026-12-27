@@ -1,5 +1,10 @@
 # Ask Sangat Saathi
 
+There are two ways, behind one entrance (More, **Ask Sangat Saathi**).
+
+- **Free, on by default (`feat_ask_pages`).** The question, typed or spoken, is matched on the phone with what the app already holds: common questions, Gurus and their facts, Sikh terms, historical Gurdwaras, personalities, sakhis, journeys, About Sikhism and the calendar. The answer is the page's own words with its sources and a button to the page. Only sections that are switched on, and in them only approved rows, are read, so the answers grow with every row you approve. Nothing is written by a computer, nothing is sent, and there is no cost. Where nothing fits it says so and shows the closest pages. Code: `src/ask/find.ts`; 80 test questions in three languages: `src/ask/find.test.mjs`. Speak opens the phone's own voice typing (`expo-intent-launcher`), so the app needs no microphone permission for it.
+- **With a paid key (`feat_ask_ai`, off).** The rest of this page. When it is on (with `feat_ask_pages`, which holds the page) and a key is set, it takes the place of the free way.
+
 An original question-and-answer feature about Sikhi. It is behind `feat_ask_ai` (a string, `on` or `off`; **off** by default), and it also stays hidden while the server has no key. It is in More → **Ask Sangat Saathi** in the app, and on **Ask Sangat Saathi** in the dashboard menu.
 
 A question in English, Punjabi or Hindi gets a short answer in the same language. The answer uses only the sources the server finds first, and it names each one.

@@ -782,6 +782,8 @@ const CONFIG_FIELDS = [
   // (scripts/audio-clean), and this server never receives, serves or stores the audio.
   { key: 'feat_audio_clean', label: 'Feature: Audio clean (this dashboard: listen before and after, Approve or Reject cleaned copies)', type: 'select', options: ['on', 'off'] },
   // Ask Sangat Saathi (backend/ask.js): also hidden in the app while ASK_AI_KEY is not set on the server.
+  // The free way needs no key and no server: the app finds the answer in its own approved lists (src/ask/find.ts). With feat_ask_ai on and a key set, that one is used.
+  { key: 'feat_ask_pages', label: 'Feature: Ask Sangat Saathi, free (answers with the words of the approved pages of the app, found on the phone; no key, no cost)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_ask_ai', label: 'Feature: Ask Sangat Saathi (answers from Gurbani and app sources, with citations; needs ASK_AI_KEY)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_per_person', label: 'Ask Sangat Saathi: questions per person per day', type: 'text', default: String(ask.DEFAULT_PER_PERSON), check: ask.checkLimit },
   // News (backend/news.js): headlines with links to each paper. Alerts also need ASK_AI_KEY and a push key on the server.
@@ -880,6 +882,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // details (137). feat_guru_images stays off: no Guru picture has a clear licence.
   'feat_path_side_pane', 'feat_sources', 'feat_gutkas_pothi', 'feat_granths_regroup', 'feat_design_polish', 'feat_credits_page',
   'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details',
+  // On since 2026-12-27 (owner: anyone can ask their own question, free): answers from the approved pages, found on the phone.
+  'feat_ask_pages',
   // On since 2026-12-22: Follow and Mark visited on Gurdwaras, with My Gurdwaras (phone only, no account).
   'feat_gurdwara_follow',
   // On since 2026-12-26 (owner, 25 Dec 2026: "you have to activate with Google links so that all options should work").

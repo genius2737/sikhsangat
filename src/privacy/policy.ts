@@ -178,6 +178,12 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
     paras: ['Your message, its subject, a name or contact if you add one, the screen you came from, the app version and the language are sent to our server and read there. They are kept until they are deleted.'],
   });
 
+  // Checked in: src/ask/find.ts (no network), src/ask/speech.ts (the phone's own speech screen; only the words come back).
+  add(on('ask_pages') && !online('ask_ai'), {
+    id: 'ask-pages', title: 'Ask Sangat Saathi',
+    paras: ['The answer to your question is found on your device, in the pages of this app. The question is not sent to us and not kept. If you press Speak, the voice typing of your phone or browser (often Google’s) hears you and gives the app only your words; its maker’s own privacy policy covers that.'],
+  });
+
   // Checked in: app/ask.tsx, src/ask/logic.ts (thumbsDownBody), backend/ask.js (ANTHROPIC_URL; counts in memory only).
   add(online('ask_ai'), {
     id: 'ask', title: 'Ask Sangat Saathi',
