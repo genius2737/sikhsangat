@@ -808,12 +808,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   }, [lock, item, hasNext, hasPrev]);
   useEffect(() => {
     if (Platform.OS === 'web') return;
-    const offPress = onTrackButton((a) => {
+    const offPress = onTrackButton((a, at) => {
       if (a === 'unavailable') lock.unavailable();
       // The sound has started already. expo-audio asks the phone for it (audio focus) only in its own play, so that a call or
       // another player stops it.
       else if (a === 'play') { if (itemRef.current) playSafely(player); }
-      else if (itemRef.current && gate.allow(a)) { if (a === 'next') ctl.current.next(); else ctl.current.prev(); }
+      else if (itemRef.current && gate.allow(a, at)) { try { if (a === 'next') ctl.current.next(); else ctl.current.prev(); } finally { gate.done(); } }
     });
     const offTaken = onLockScreenTaken(lock.lost);
     return () => { offPress(); offTaken(); };

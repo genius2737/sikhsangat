@@ -238,7 +238,7 @@ await part('The lock screen, and a track that ends by itself', async () => {
     await wait(4000); presses.push(`${kirtan()?.title} at ${kirtan()?.at}`); key('previous'); await wait(1000); presses.push(`${kirtan()?.title} at ${kirtan()?.at}`); key('previous'); await wait(3000);
     presses.push(`${kirtan()?.title} at ${kirtan()?.at}`); went.push(kirtan()?.title === 'Test tone 2' && !!kirtan()?.playing);
   }
-  if (!say(went.every(Boolean), 'Previous works while the phone is locked, three times', `${went.join()} ${show(kirtan())}`)) note('before, between and after the presses', presses.join(', '));
+  if (!say(went.every(Boolean), 'Previous works while the phone is locked, three times', `${went.join()} ${show(kirtan())}`)) note('before, between and after the presses', `${presses.join(', ')}; the app got: ${adb('logcat', '-d', '-s', 'SangatTrackButtons:I').split('\n').filter((l) => /previous|next/.test(l)).slice(-10).map((l) => `${l.slice(6, 18)} ${l.split(': ').pop()}`).join(', ')}`);
   key('pause'); await wait(1500);
   const l = nodes();
   save('lock-ui.txt', l.map((n) => `${n.pkg} ${n.text} | ${n.desc} | ${n.b}`).join('\n'));

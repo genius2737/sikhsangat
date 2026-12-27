@@ -8,7 +8,7 @@ import type { NativeButtons, TrackAction } from './trackButtons';
 
 // 'play' (Android): Play was pressed on the lock screen, in the notification or on a headset.
 export type PhoneAction = TrackAction | 'play' | 'unavailable';
-type Listener = { addListener(event: 'onTrackButton', f: (e: { action: PhoneAction }) => void): { remove(): void } };
+type Listener = { addListener(event: 'onTrackButton', f: (e: { action: PhoneAction; at?: number }) => void): { remove(): void } };
 type Ios = Listener & { beforeLockScreen(): void; setTrackButtons(next: boolean, previous: boolean): void };
 type Android = Listener & { setTrackButtons(player: AudioPlayer, next: boolean, previous: boolean): void };
 
@@ -24,8 +24,9 @@ export function nativeButtons(player: AudioPlayer): NativeButtons | null {
   return { before: () => {}, set: (b) => m.setTrackButtons(player, b.next, b.previous) };
 }
 
-export function onTrackButton(f: (action: PhoneAction) => void): () => void {
-  const sub = module?.addListener('onTrackButton', (e) => f(e.action));
+// `at` (Android): when the phone got the press, on the same clock as Date.now().
+export function onTrackButton(f: (action: PhoneAction, at?: number) => void): () => void {
+  const sub = module?.addListener('onTrackButton', (e) => f(e.action, e.at));
   return () => sub?.remove();
 }
 
