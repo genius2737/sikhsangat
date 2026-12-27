@@ -247,7 +247,7 @@ function KirtanShabads() {
             </View>
           ) : null}
           {list.slice(0, shown).map((r) => (
-            <ShabadRow key={r.id} r={r} onPress={() => open(r)} right={<Text style={[typo('small', S.byAng), { color: t.sub, paddingLeft: 8 }]}>{[sourceIn(lang, r.source, r.sourceLabel), S.tracksCount(r.tracks)].filter(Boolean).join('\n')}</Text>} />
+            <ShabadRow key={r.id} r={r} onPress={() => open(r)} detail={[sourceIn(lang, r.source, r.sourceLabel), S.tracksCount(r.tracks)].filter(Boolean).join(' · ')} />
           ))}
           {!list.length ? <Message text={S.noKirtanList} /> : null}
           {list.length > shown ? <Button title={S.showMoreKirtan} tone="ghost" onPress={() => setShown((n) => n + KIRTAN_SHOWN * 2)} style={{ marginTop: 10 }} /> : null}

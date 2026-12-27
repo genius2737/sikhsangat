@@ -557,14 +557,15 @@ async function main() {
       await openPlayer(p);
       const reads = (re) => p.waitForFunction((x) => new RegExp(x).test(document.body.innerText.replace(/\s+/g, ' ')), re.source, { timeout: 8000 })
         .catch(async () => { throw new Error(`the player page does not read ${re}: ${(await p.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)}`); });
-      await reads(/Queue \(\d of 2\)/);
+      await reads(/See the list \(\d of 2\)/);
       await p.getByRole('button', { name: /^Next ragi: / }).click();
-      await reads(/Other One/); await reads(/this was started on its own, with no list/); // their one recording is the whole list
+      await reads(/Other One/);
+      assert(!(await p.getByText(/^See the list/).filter({ visible: true }).count()), 'a list is offered though their one recording is the whole list');
       assert(!(await p.getByText('Track Two', { exact: true }).filter({ visible: true }).count()), "the first ragi's track is still named on the player");
       // The picker, back to the first ragi: all of theirs is the queue.
       await p.getByRole('button', { name: /^Ragi: / }).filter({ visible: true }).first().click({ timeout: 8000 });
       await p.getByRole('option', { name: /^Test Ragi, 2/ }).click();
-      await reads(/Queue \(\d of 2\)/);
+      await reads(/See the list \(\d of 2\)/);
       await p.goBack();
       await at(p, /artist=test-ragi.*album=A/);
       await p.getByRole('button', { name: /^(Play|Pause) Track Two$/ }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
@@ -576,7 +577,7 @@ async function main() {
       const p = await context.newPage();
       await p.goto(origin + '/library/album?artist=other-ragi&name=Other%20Ragi&album=A&heading=Kirtan%20and%20Shabads', { waitUntil: 'load', timeout: 30000 });
       await at(p, /\/library\/artist\?/);
-      await p.getByRole('button', { name: 'B, 1 track' }).waitFor({ timeout: 8000 });
+      await p.getByRole('button', { name: 'B, 1 recording' }).waitFor({ timeout: 8000 });
       await p.close();
     });
 
@@ -729,6 +730,7 @@ async function main() {
       v = await p9.evaluate(() => [window.__vol, window.__muted]);
       assert(v[0] === 0 && v[1] === true, `muted: audio volume ${v[0]}, muted ${v[1]}`);
       assert(await p9.getByText('Muted', { exact: true }).count(), 'no "Muted" shown');
+      await p9.getByRole('button', { name: 'More sound settings' }).click(); // Even volume and Louder boost are folded there
       assert(await p9.getByRole('switch', { name: /^Even volume\./ }).count(), 'no Even volume switch');
       // Saved: a reload keeps the level and Mute; Unmute goes back to the level.
       await p9.reload({ waitUntil: 'load' });
@@ -788,6 +790,7 @@ async function main() {
       await pe.reload({ waitUntil: 'load' });
       await pe.getByRole('button', { name: /^Play Track Two/ }).first().click();
       await pe.getByRole('button', { name: /^Volume, 80%/ }).click({ timeout: 8000 });
+      await pe.getByRole('button', { name: 'More sound settings' }).click();
       const state = pe.getByTestId('even-volume-state');
       await pe.getByText(/Measured at -10\.0 LUFS: turned down to 32%/).waitFor({ timeout: 5000 });
       await pe.waitForTimeout(300);

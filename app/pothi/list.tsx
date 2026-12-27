@@ -33,7 +33,7 @@ export default function ListScreen() {
   const undo = useUndo(S.undo);
   const find = useScoped(`pothi:${id}`, list?.items ?? NO_ITEMS, TEXT_OF.shabad);
   if (!on('pothi')) return <PothiOff />;
-  if (!list) return <><Stack.Screen options={{ title: S.myGutka }} /><View style={[COLUMN, { padding: 20 }]}><Message art="empty" text={S.listGone} /></View></>; // audit L7
+  if (!list) return <><Stack.Screen options={{ title: S.myGutka }} /><View style={[COLUMN, { padding: 20 }]}><Message art="empty" text={S.listGone} /><View style={{ alignItems: 'center' }}><Button title={S.myGutka} tone="ghost" onPress={() => router.replace('/pothi/gutka' as never)} /></View></View></>; // audit L7
   const isFav = list.id === FAV_ID;
   const rename = () => { update((s) => renameList(s, list.id, name)); setEditing(false); };
   // Remove happens at one tap, so it can be undone.

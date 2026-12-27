@@ -187,7 +187,6 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Next track': { pa: 'ਅਗਲਾ ਟਰੈਕ', hi: 'अगला ट्रैक' },
   'Shabad': { pa: 'ਸ਼ਬਦ', hi: 'शबद' }, // the top bar's words (docs/NATIVE-CHECK-HEADER-TITLES.csv)
   'track': { pa: 'ਟਰੈਕ', hi: 'ट्रैक' },
-  'Previous and Next {what}: this was started on its own, with no list.': { pa: 'ਪਿਛਲਾ ਅਤੇ ਅਗਲਾ ({what}): ਇਹ ਇਕੱਲਾ ਸ਼ੁਰੂ ਕੀਤਾ ਗਿਆ ਸੀ, ਕਿਸੇ ਸੂਚੀ ਤੋਂ ਬਿਨਾਂ।', hi: 'पिछला और अगला ({what}): यह अकेला शुरू किया गया था, किसी सूची के बिना।' },
   'Shuffle': { pa: 'ਮਿਲਾ ਕੇ ਚਲਾਓ', hi: 'मिलाकर चलाएँ' },
   'Shuffle on': { pa: 'ਮਿਲਾ ਕੇ ਚਲਾਓ ਚਾਲੂ', hi: 'मिलाकर चलाएँ चालू' },
   'Repeat': { pa: 'ਦੁਹਰਾਓ', hi: 'दोहराएँ' },
