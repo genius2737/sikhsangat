@@ -1,9 +1,10 @@
-// Kirat (feat_kirat): jobs, businesses, services and requests posted by the sangat. Pure helpers with no imports, so
+// Kirat (feat_kirat): jobs, businesses, services and requests posted by the sangat. Pure helpers with no React Native in them, so
 // `npm run test:kirat` can run them directly. The backend (backend/kirat.js) checks everything again with the same
 // types, categories and limits, and keeps every post hidden until an admin approves it.
 //
 // Name: Kirat, in Gurmukhi the four letters U+0A15 U+0A3F U+0A30 U+0A24. Subtitle: "Jobs, Businesses, Services".
 import { dateIn } from '../chrome/dates.ts';
+import { asciiDigits } from '../../backend/keyboard.js';
 
 export const NAME = 'Kirat';
 export { NAME_GURMUKHI, SUBTITLE } from './name.ts';
@@ -222,16 +223,28 @@ export function pickMatches<T extends { label: string }>(options: readonly T[], 
 }
 export type FieldError = { field: FieldName; msg: string };
 
-// A day and a time as people write them, in the form the server keeps: 15-01-2027 and 15/1/2027 are 2027-01-15; 6:30 pm is
-// 18:30, 6pm is 18:00. Anything else stays as typed, for draftError to answer.
+// A day and a time as people write them, in the form the server keeps: 15-01-2027 and 15/1/2027 are 2027-01-15; 6:30 pm,
+// ਸ਼ਾਮ 6:30 and शाम 6:30 बजे are 18:30, 6pm is 18:00. Gurmukhi and Hindi digits count as digits. Anything else stays as typed,
+// for draftError to answer.
 export function dayTyped(v: string): string {
-  const m = /^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/.exec(v.trim());
-  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : v.trim();
+  const s = asciiDigits(v).trim(), m = /^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/.exec(s);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : s;
 }
+// The part of the day said in words, before or after the time, and the hour on a 24-hour clock it makes of 1 to 12 (-1: not an hour of it).
+const TIME_WORDS: [RegExp, (h: number) => number][] = [
+  [/a\.?\s?m\.?|ਸਵੇਰੇ|ਸਵੇਰ|सुबह|सवेरे/i, (h) => h % 12],
+  [/p\.?\s?m\.?/i, (h) => (h % 12) + 12],
+  [/ਦੁਪਹਿਰੇ|ਦੁਪਹਿਰ|दोपहर/, (h) => (h >= 11 ? h : h <= 4 ? h + 12 : -1)],
+  [/ਸ਼ਾਮ|ਸ਼ਾਮ|शाम/, (h) => (h >= 3 && h <= 9 ? h + 12 : -1)],
+  [/ਰਾਤ|रात/, (h) => (h === 12 ? 0 : h >= 7 ? h + 12 : h <= 4 ? h : -1)],
+];
 export function timeTyped(v: string): string {
-  const m = /^(\d{1,2})(?:[:.]([0-5]\d))? ?([ap])\.? ?m\.?$/i.exec(v.trim()), h = Number(m?.[1]);
-  if (!m || h < 1 || h > 12) return v.trim();
-  return `${String((h % 12) + (/p/i.test(m[3]) ? 12 : 0)).padStart(2, '0')}:${m[2] ?? '00'}`;
+  const s = asciiDigits(v).trim();
+  for (const [word, hour] of TIME_WORDS) {
+    const m = /^\s*(\d{1,2})(?:[:.]([0-5]\d))?\s*(?:ਵਜੇ|बजे)?\s*$/.exec(s.replace(word, ' ')), h = Number(m?.[1]);
+    if (word.test(s) && m && h >= 1 && h <= 12 && hour(h) >= 0) return `${String(hour(h)).padStart(2, '0')}:${m[2] ?? '00'}`;
+  }
+  return s;
 }
 export const asTyped = (d: Draft): Draft => ({ ...d, startsOn: dayTyped(d.startsOn), startTime: timeTyped(d.startTime) });
 // A kept day as the form shows it: 2027-01-15 is 15-01-2027.
@@ -506,6 +519,11 @@ export function satsangWhen(p: { startsOn: string; startTime: string }, w: Words
   const d = new Date(t);
   if (w.lang !== 'en') return `${dateIn({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }, `${w.lang}-IN`, { year: true })}${p.startTime ? `, ${p.startTime}` : ''}`;
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}${p.startTime ? `, ${p.startTime}` : ''}`;
+}
+// The day and the time being typed, read back in words before the post is sent ('' while there is no whole day).
+export function whenTyped(d: Draft, w: Words = PLAIN): string {
+  const t = asTyped(d);
+  return satsangWhen({ startsOn: t.startsOn, startTime: TIME_RE.test(t.startTime) ? t.startTime : '' }, w);
 }
 // The line under a post: when a satsang is (and "Today"), else when it was posted and when it ends.
 export function whenText(p: Pick<Post, 'type' | 'startsOn' | 'startTime' | 'postedAt' | 'expiresAt'>, now = Date.now(), w: Words = PLAIN): string {

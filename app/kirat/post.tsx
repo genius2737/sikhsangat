@@ -8,7 +8,7 @@ import { Icon } from '@/art/Icon';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { LIMITS, NO_SAVED, OTHER_CATEGORY, OTHER_KIND, TEXT as EN, TYPES, asTyped, buildPayload, categoriesOf, dayShown, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, namesFor, ownerFailText, parseMineReply, parseSaved, parseSent, photoUrl, satsangWhen, scopeOf, shapeOf, type Draft, type FieldName, type MineEntry, type OwnName, type SavedNames } from '@/kirat/logic';
+import { LIMITS, NO_SAVED, OTHER_CATEGORY, OTHER_KIND, TEXT as EN, TYPES, asTyped, buildPayload, categoriesOf, dayShown, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, namesFor, ownerFailText, parseMineReply, parseSaved, parseSent, photoUrl, scopeOf, shapeOf, whenTyped, type Draft, type FieldName, type MineEntry, type OwnName, type SavedNames } from '@/kirat/logic';
 import { addMine, addOwnNameKept, loadMine, loadOwnNames, retitleMine } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
 import { Fold } from '@/reader/Fold';
@@ -94,7 +94,7 @@ export default function KiratPost() {
   }
 
   const shape = shapeOf(draft.type);
-  const day = satsangWhen({ startsOn: asTyped(draft).startsOn, startTime: '' }, w);
+  const day = whenTyped(draft, w);
   const set = <K extends keyof Draft>(k: K) => (v: Draft[K]) => {
     // A new kind may have other categories: keep the chosen one only if the new kind has it.
     setDraft((d) => ({ ...d, [k]: v, ...(k === 'type' && !categoriesOf(String(v)).some((c) => c.id === d.category) ? { category: '', customCategory: '' } : {}) }));
@@ -226,10 +226,10 @@ export default function KiratPost() {
           {label(TEXT.startsOn)}
           <TextBox value={draft.startsOn} onChangeText={set('startsOn')} accessibilityLabel={TEXT.startsOn} accessibilityHint={TEXT.startsOnHint} placeholder={TEXT.startsOnHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={10} style={input(bad('startsOn'))} />
           {fieldError('startsOn')}
-          {/* The day read back in words, so a day and a month put the wrong way round are seen before sending. */}
+          {/* The day (and the time below) read back in words, so a day and a month put the wrong way round are seen before sending. */}
           {day ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', day), { color: t.ink, marginTop: 6 }]}>{day}</Text> : null}
           {label(TEXT.startTime)}
-          <TextBox value={draft.startTime} onChangeText={set('startTime')} accessibilityLabel={TEXT.startTime} accessibilityHint={TEXT.startTimeHint} placeholder={TEXT.startTimeHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={10} style={input(bad('startTime'))} />
+          <TextBox value={draft.startTime} onChangeText={set('startTime')} accessibilityLabel={TEXT.startTime} accessibilityHint={TEXT.startTimeHint} placeholder={TEXT.startTimeHint} placeholderTextColor={t.sub} autoCorrect={false} maxLength={20} style={input(bad('startTime'))} />
           {fieldError('startTime')}
         </>
       ) : null}

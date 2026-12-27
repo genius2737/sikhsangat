@@ -154,7 +154,9 @@ assert.deepEqual(roundabout, [], 'text made with ct in a fixed type style (use t
 const read = (p) => readFileSync(root + p, 'utf8');
 for (const [p, wants] of [
   ['src/home/PolishHero.tsx', ["typo('title', greeting)", 'latinText(greeting) && { fontFamily: fonts.serifItalic }', "typo('small', date)", "typo('small', resume.label)", "typo('heading', resume.title)", "typo('label', q.label)"]],
-  ['src/gurdwaras/PlaceCard.tsx', ["typo('label', label)"]],
+  ['src/gurdwaras/Action.tsx', ["typo('label', label)"]],
+  // The pages with those buttons take them from there, none draws its own.
+  ...['src/gurdwaras/PlaceCard.tsx', 'app/gurdwaras.tsx', 'app/my-gurdwaras.tsx', 'app/historic-gurdwaras.tsx'].map((p) => [p, ['/Action\'']]),
   ['src/nitnem/PolishRows.tsx', ["typo('title', title)", "typo('body', title)"]],
   ['app/(tabs)/index.tsx', ["typo('heading', baniName)", 'latinText(greeting(today.getHours(), ct)) && { fontFamily: fonts.serifItalic }']],
 ]) for (const w of wants) assert.ok(read(p).includes(w), p + ': ' + w);

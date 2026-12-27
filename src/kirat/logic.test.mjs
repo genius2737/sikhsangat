@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as L from './logic.ts';
+import { CHROME_TEXT } from '../chrome/strings.ts';
 
 const require = createRequire(import.meta.url);
 const B = require('../../backend/kirat.js');
@@ -156,6 +157,17 @@ test('a satsang\'s day and time may be typed as people write them, and go to the
   assert.equal(L.dayShown('2027-01-15'), '15-01-2027'); assert.equal(L.dayShown(''), '');
   for (const [v, t] of [['6:30 pm', '18:30'], ['6.30PM', '18:30'], ['6pm', '18:00'], ['6 a.m.', '06:00'], ['12 am', '00:00'], ['12:15 pm', '12:15'], ['18:30', '18:30'], ['', '']]) assert.equal(L.timeTyped(v), t);
   for (const v of ['6:30', '13 pm', 'evening', '6:75 pm']) { assert.equal(L.timeTyped(v), v); assert.equal(L.draftError(L.asTyped(satsangDraft({ startTime: v }))).field, 'startTime'); }
+  // In Punjabi and Hindi, with the word for the part of the day before or after, and in their own digits.
+  for (const [v, t] of [['ਸ਼ਾਮ 6:30', '18:30'], ['ਸ਼ਾਮ 6:30', '18:30'], ['6:30 ਵਜੇ ਸ਼ਾਮ', '18:30'], ['ਸਵੇਰੇ ੫:੧੫', '05:15'], ['ਸਵੇਰੇ 10 ਵਜੇ', '10:00'], ['ਦੁਪਹਿਰ 12:30', '12:30'], ['ਰਾਤ 9', '21:00'],
+    ['शाम 6:30', '18:30'], ['शाम ६:३० बजे', '18:30'], ['सुबह 5 बजे', '05:00'], ['दोपहर 1:15', '13:15'], ['रात 12', '00:00'], ['रात 2:30', '02:30']]) assert.equal(L.timeTyped(v), t, v);
+  for (const v of ['ਸ਼ਾਮ', 'ਸ਼ਾਮ 11', 'दोपहर 8', 'शाम 18:30', 'ਸਵੇਰੇ ਸ਼ਾਮ 6']) assert.ok(L.draftError(L.asTyped(satsangDraft({ startTime: v })))?.field === 'startTime', v);
+  assert.equal(L.dayTyped('੧੫-੦੧-੨੦੨੭'), '2027-01-15'); assert.equal(L.dayTyped('१५/१/२०२७'), '2027-01-15');
+  // What the hint and the message give as an example is taken as it stands, in every language.
+  for (const en of ['For example 6:30 pm.', 'Write the time with am or pm, for example 6:30 pm, or leave it empty.']) for (const s of [en, CHROME_TEXT[en].pa, CHROME_TEXT[en].hi]) {
+    const eg = /(?:ਜਿਵੇਂ|जैसे|or example) ([^,।]*?)[.,।]/.exec(s)?.[1];
+    assert.equal(L.timeTyped(eg), '18:30', s);
+  }
+  for (const [v, want] of [['6:30 pm', '15 January 2027, 18:30'], ['later', '15 January 2027'], ['', '15 January 2027']]) assert.equal(L.whenTyped(satsangDraft({ startsOn: '15-01-2027', startTime: v })), want);
   const iso = inDays(10), typed = satsangDraft({ startsOn: L.dayShown(iso), startTime: '6:30 pm' });
   assert.equal(L.draftError(L.asTyped(typed)), null);
   assert.deepEqual([L.buildPayload(L.asTyped(typed)).startsOn, L.buildPayload(L.asTyped(typed)).startTime], [iso, '18:30']);
