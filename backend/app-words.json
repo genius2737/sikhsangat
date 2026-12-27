@@ -4954,7 +4954,7 @@
 {"en":"Text and meanings: BaniDB","pa":"ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB","hi":"पाठ और अर्थ: BaniDB","in":["Kirtan, Library and Radio"]},
 {"en":"Text and meanings: BaniDB ({keys})","pa":"ਪਾਠ ਅਤੇ ਅਰਥ: BaniDB ({keys})","hi":"पाठ और अर्थ: BaniDB ({keys})","in":["Kirtan, Library and Radio"]},
 {"en":"Text courtesy of BaniDB (banidb.com).","pa":"ਪਾਠ BaniDB (banidb.com) ਦੇ ਸਹਿਯੋਗ ਨਾਲ।","hi":"पाठ BaniDB (banidb.com) के सौजन्य से।","in":["Nitnem, Granths and reading"],"also":{"pa":["ਲਿਖਤ BaniDB (banidb.com) ਦੇ ਸਹਿਯੋਗ ਨਾਲ।"],"hi":[]}},
-{"en":"Text size","pa":"ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ","hi":"अक्षरों का आकार","in":["Nitnem, Granths and reading","Simran, Alarm and Affirmations","Kirtan, Library and Radio"],"also":{"pa":["ਲਿਖਤ ਦਾ ਆਕਾਰ"],"hi":["पाठ का आकार"]}},
+{"en":"Text size","pa":"ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ","hi":"अक्षरों का आकार","in":["Nitnem, Granths and reading","Simran, Alarm and Affirmations","Kirtan, Library and Radio"],"also":{"pa":["ਲਿਖਤ ਦਾ ਆਕਾਰ","ਆਕਾਰ"],"hi":["पाठ का आकार","आकार"]}},
 {"en":"Text size and appearance","pa":"ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ","hi":"अक्षरों का आकार और रूप-रंग","in":["Search","Settings, account and feedback"]},
 {"en":"Text size and language","pa":"ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਭਾਸ਼ਾ","hi":"अक्षरों का आकार और भाषा","in":["Settings, account and feedback"]},
 {"en":"Text size, language, reminders","pa":"ਲਿਖਤ ਦਾ ਆਕਾਰ, ਭਾਸ਼ਾ, ਯਾਦ-ਦਹਾਨੀਆਂ","hi":"लिखावट का आकार, भाषा, रिमाइंडर","in":["Home, tabs and menu"]},

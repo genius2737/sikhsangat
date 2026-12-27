@@ -1,5 +1,17 @@
 # Changelog
 
+## Android app 1.0.4 (27 December 2026, `duet/apk`): after the checking round
+
+Every button on 226 pages of the joined app was pressed in a browser (23,303 presses), and two reviewers who had not written it read the changes. Fixed:
+
+- **Directions** to a Gurdwara read the location only after a press, never from an address or a reload.
+- **Kirtan library:** every source on screen is credited at the end of the page, and the player names it for every kind of recording.
+- **Guided play** in Learn Harmonium led to a missing page; it opens the exercises.
+- **Sidh Gosht:** "Go to" opens the right pauri in the Granths reader.
+- **The reader's bar** keeps its words in Punjabi and Hindi on a phone. The largest text size no longer cuts words on eight pages.
+- **Family tree:** a wrong date is shown instead of Save doing nothing. **Kirat:** the time can be written in Punjabi and Hindi words.
+- Reminders name the day in the reader's language; a search in Saved no longer hides things after its box is gone; pages with nothing published are not offered.
+
 ## Android app 1.0.3 (27 December 2026, `duet/apk`): the four jobs joined
 
 The easier app, the easier learning pages and the recordings for the Vaaran and the Granths (three parts below) are joined with the Android work. Found on the

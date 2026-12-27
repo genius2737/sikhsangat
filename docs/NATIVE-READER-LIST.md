@@ -5326,7 +5326,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 
 | Where | Problem | English | Punjabi now | Hindi now |
 |---|---|---|---|---|
-| src/keyboard/logic.ts:52 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
+| src/keyboard/logic.ts:65 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 | src/reading/text.ts:40 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
 
 ### Voice Tutor (3)
@@ -5343,7 +5343,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (165)
+## B. English written straight into a screen, with no Punjabi or Hindi (166)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5374,7 +5374,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sggs.tsx:47 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:98 | text | Promise |
-| src/Reader.tsx:723 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:727 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
@@ -5436,7 +5436,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:149 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (98)
+### Other screens (99)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5451,7 +5451,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/simran.tsx:28 | title | Simran |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
-| app/affirmations/index.tsx:74 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
+| app/affirmations/index.tsx:77 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
 | app/affirmations/list.tsx:230 | label | ${L(EDIT.lineOn)}: ${l.text} |
 | app/affirmations/list.tsx:232 | label | ${L(EDIT.restoreLine)}: ${l.text} |
 | app/affirmations/list.tsx:233 | label | ${S.moveUp}: ${l.text} |
@@ -5494,10 +5494,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sakhi/[id].tsx:71 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
-| app/search.tsx:143 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
-| app/search.tsx:192 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
-| app/search.tsx:246 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
-| app/search.tsx:268 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
+| app/search.tsx:145 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
+| app/search.tsx:194 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
+| app/search.tsx:249 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
+| app/search.tsx:272 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
 | app/settings.tsx:337 | text | Promise |
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:40 | label | ${x.term}: ${termMeaning(x, langs[0])} |
@@ -5514,6 +5514,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:37 | text | Choice |
 | src/favourites/FavFolders.tsx:104 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:156 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
 | src/favourites/FavFolders.tsx:161 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/gurdwaras/PlaceCard.tsx:187 | text | OpenStreetMap contributors |
