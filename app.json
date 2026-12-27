@@ -25,7 +25,7 @@
         "backgroundColor": "#F5EFE4"
       },
       "package": "com.sangatsaathi.app",
-      "versionCode": 11,
+      "versionCode": 12,
       "scheme": "com.sangatsaathi.app",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
