@@ -444,9 +444,10 @@ await part('The Gurbani alarm', async () => {
 // microphone of its own, so "no voice was heard" is as good an answer to a recording as Play.
 await part('Speak Punjabi', async () => {
   sh(`pm revoke ${PKG} android.permission.RECORD_AUDIO`);
+  const ok = find(/^OK$/); if (ok) { press(ok); await wait(1000); } // the answer to "Test the alarm" still stands
   await open('learn/speak');
   const words = () => nodes().filter((n) => n.pkg === PKG).map((n) => n.text || n.desc).filter(Boolean);
-  if (!say(!!(await seen(/^(Tea at someone's home|Meet someone)/, 30000)), 'the list of lessons opens', words().join(' | ').slice(0, 280))) return;
+  if (!say(!!(await seen(/^Learn to talk in short daily lessons/, 30000)), 'its first page opens', words().join(' | ').slice(0, 280))) return;
   await open('learn/talk?l=tea');
   const punjabi = () => nodes().find((n) => n.pkg === PKG && /[\u0A00-\u0A7F]{2}/.test(n.text));
   if (!say(!!(await seen(/^Hear it and say it$/, 30000)) && !!punjabi(), 'a lesson opens with its first line in Gurmukhi', words().join(' | ').slice(0, 280))) return;
