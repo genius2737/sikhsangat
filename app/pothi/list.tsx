@@ -58,7 +58,7 @@ export default function ListScreen() {
           </View>
         ) : null}
         {undo.bar}
-        {!list.items.length ? <Message art="empty" text={S.emptyList} /> : null}
+        {!list.items.length ? <><Message art="empty" text={S.emptyList} /><View style={{ alignItems: 'center' }}><Button title={S.title} tone="ghost" onPress={() => router.push('/pothi' as never)} /></View></> : null}
         {find.on && list.items.length ? <ScopedBox name={{ en: 'Pothi', pa: 'ਪੋਥੀ', hi: 'पोथी' }} query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
         {find.shown.map((r) => { const i = list.items.indexOf(r); return (
           <ShabadRow
