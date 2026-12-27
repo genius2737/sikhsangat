@@ -33,8 +33,9 @@ test('More > Kirtan library uses the same view and data', () => {
 
 test('the view: tracks first in Listen with Play, Portals as their own short section, Karaoke filter and search', () => {
   assert.match(view, /e\.from === 'library'\)\.slice\(0, 10\)/, 'the first ten recorded tracks straight away');
-  assert.match(view, /\{embedded \? null : portalSection\}/);
-  assert.match(view, /\{embedded \? portalSection : null\}/, 'Portals at the bottom in Listen');
+  // Portals once, below the recordings, in Listen and on the Kirtan library's own page alike (ease-of-use pass, 27 Dec 2026).
+  assert.equal(view.split('{portalSection}').length, 2, 'Portals once');
+  assert.ok(view.indexOf('{portalSection}') > view.indexOf('<ListGroup>{first.map(entry)}</ListGroup>'), 'Portals below the first recordings');
   assert.match(view, /L\.karaokeOnly/); assert.match(view, /<TextBox /); assert.match(view, /L\.play/);
   assert.ok(!/TextInput/.test(view), 'TextBox, never TextInput');
 });
