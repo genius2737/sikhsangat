@@ -23,6 +23,7 @@ import {
 import { ResultRow } from '@/search/ResultRow';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { ScrollRow } from '@/ScrollRow';
+import { baniIn } from '@/nitnem/baniIn';
 import { Fold } from '@/reader/Fold';
 import { useScopesOn } from '@/search/Scoped';
 import { NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
@@ -237,7 +238,8 @@ export default function SearchScreen() {
   );
 }
 
-const openedTitle = (o: Opened, lang: Lang) => (o.label ? tr(o.label, lang) : o.title);
+// A bani goes by its name in the app language, as in the results.
+const openedTitle = (o: Opened, lang: Lang) => { const bani = /^bani:(\d+)$/.exec(o.key); return o.label ? tr(o.label, lang) : bani ? baniIn(lang, bani[1], o.title) : o.title; };
 
 function GroupBlock({ g, lang, jumpId, expanded, onToggle, onOpen }: { g: Group; lang: Lang; jumpId: string | null; expanded: boolean; onToggle: () => void; onOpen: (it: Item) => void }) {
   const shown = g.hits.slice(0, expanded ? MAX_SHOWN : FIRST);
