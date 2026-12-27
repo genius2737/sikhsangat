@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import { Image, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
@@ -41,9 +41,11 @@ export function Block({ children, style }: { children: React.ReactNode; style?: 
 }
 
 // One row that opens the parts a beginner does not need yet. `startOpen` for a part that already holds something.
-export function More({ label, startOpen = false, children }: { label: string; startOpen?: boolean; children: React.ReactNode }) {
+// `wrong`: what a Save found wrong in it; it opens then, each time, so that the message is seen.
+export function More({ label, startOpen = false, wrong, children }: { label: string; startOpen?: boolean; wrong?: object; children: React.ReactNode }) {
   const look = useLook();
   const [open, setOpen] = useState(startOpen);
+  useEffect(() => { if (wrong) setOpen(true); }, [wrong]);
   return (
     <View style={{ borderTopWidth: look.border, borderBottomWidth: look.border, borderColor: look.line, marginVertical: 10 }}>
       <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open}
