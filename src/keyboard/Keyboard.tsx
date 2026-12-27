@@ -28,7 +28,7 @@ import { LangSwitcher, fontFor, lineFor } from './LangSwitcher';
 // A box the panel types into. Every method reads the box's latest props, so the object itself never changes.
 type Target = {
   id: number;
-  info: () => { kind: BoxKind; secure: boolean; multiline: boolean; maxLength?: number; label: string };
+  info: () => { kind: BoxKind; digits: boolean; secure: boolean; multiline: boolean; maxLength?: number; label: string };
   get: () => EditState;
   apply: (st: EditState) => void;
   submit: () => void;
@@ -130,7 +130,9 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
   const appLang = useChromeLang();
   const nameOf = (l: Lang) => (appLang === 'en' ? LANG_NAME[l] : ct(LANG_WORD[l]));
   const typing = ct(kb.phonetic && kb.lang !== 'en' ? 'Typing in {language} (Phonetic)' : 'Typing in {language}', { language: nameOf(kb.lang) });
-  const rows = keysFor(kb.lang, kb.page, kb.phonetic);
+  // A box that takes whole numbers only (a goal, an Ang, a year count): the digits and Delete, no key the box would ignore.
+  const digits = info.digits && kb.page === 'symbols';
+  const rows = keysFor(kb.lang, kb.page, kb.phonetic).filter((r) => !digits || /^[0-9]$/.test(r[0]));
   const keyFont = kb.page === 'symbols' || (kb.phonetic && kb.lang !== 'en') ? fonts.medium : fontFor(kb.lang);
   const st = target.get();
   const preview = previewOf(st.text, info.secure);
@@ -150,7 +152,7 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
             <Ionicons name="chevron-down" size={24} color={t.icon} />
           </Pressable>
         </View>
-        {three ? <View style={{ marginBottom: 4 }}><LangSwitcher value={kb.lang} onChange={switchLang} /></View> : null}
+        {three && !digits ? <View style={{ marginBottom: 4 }}><LangSwitcher value={kb.lang} onChange={switchLang} /></View> : null}
         {rows.map((r, i) => {
           const last = i === rows.length - 1;
           return (
@@ -170,10 +172,10 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
           );
         })}
         <View style={s.row}>
-          <KeyButton t={t} baseFont={keyFont} label={kb.page === 'symbols' ? (kb.lang === 'pa' ? 'ਕਖ' : kb.lang === 'hi' ? 'कख' : 'abc') : '?123'} font={kb.page === 'symbols' ? fontFor(kb.lang) : fonts.medium}
+          {digits ? null : <KeyButton t={t} baseFont={keyFont} label={kb.page === 'symbols' ? (kb.lang === 'pa' ? 'ਕਖ' : kb.lang === 'hi' ? 'कख' : 'abc') : '?123'} font={kb.page === 'symbols' ? fontFor(kb.lang) : fonts.medium}
             a11y={ct(kb.page === 'symbols' ? KB_TEXT.letters : KB_TEXT.symbols)} tone="fn" flex={1.5} testID="kb-symbols"
-            onPress={() => setKb({ ...kb, page: kb.page === 'symbols' ? 'base' : 'symbols' })} />
-          {three ? null : (
+            onPress={() => setKb({ ...kb, page: kb.page === 'symbols' ? 'base' : 'symbols' })} />}
+          {three || digits ? null : (
             <KeyButton t={t} baseFont={keyFont} label={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{icon('globe-outline')}<Text style={{ color: t.ink, fontFamily: fontFor(nextL), fontSize: 15, lineHeight: lineFor(fontFor(nextL), 15, 24) }}>{LANG_LABEL[nextL]}</Text></View>}
               a11y={ct('Language, now changes to {language}', { language: nameOf(nextL) })} tone="fn" flex={1.6} testID="kb-lang" onPress={() => switchLang(nextL)} />
           )}
@@ -181,7 +183,7 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
             <KeyButton t={t} baseFont={keyFont} label={kb.lang === 'pa' ? 'a→ਅ' : 'a→अ'} font={fontFor(kb.lang)} a11y={ct(kb.phonetic ? KB_TEXT.phoneticOn : KB_TEXT.phoneticOff)} tone="fn" flex={1.5}
               active={kb.phonetic} testID="kb-phonetic" onPress={togglePhonetic} />
           ) : null}
-          <KeyButton t={t} baseFont={keyFont} label=" " a11y={ct(KB_TEXT.space)} flex={3.5} testID="kb-space" onPress={() => press(' ')} />
+          {digits ? null : <KeyButton t={t} baseFont={keyFont} label=" " a11y={ct(KB_TEXT.space)} flex={3.5} testID="kb-space" onPress={() => press(' ')} />}
           <KeyButton t={t} baseFont={keyFont} label={icon(info.multiline ? 'return-down-back' : 'arrow-forward-circle-outline')} a11y={ct(info.multiline ? KB_TEXT.newline : KB_TEXT.enter)} tone="fn" flex={1.5}
             testID="kb-enter" onPress={enter} />
         </View>
@@ -264,7 +266,7 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
       id: id.current,
       info: () => {
         const p = latest.current.props;
-        return { kind: boxKind(p), secure: !!p.secureTextEntry, multiline: !!p.multiline, maxLength: p.maxLength, label: p.accessibilityLabel || p.placeholder || '' };
+        return { kind: boxKind(p), digits: p.keyboardType === 'number-pad', secure: !!p.secureTextEntry, multiline: !!p.multiline, maxLength: p.maxLength, label: p.accessibilityLabel || p.placeholder || '' };
       },
       get: () => state(latest.current.value, sel.current.start, sel.current.end, roman.current),
       apply: (st) => {

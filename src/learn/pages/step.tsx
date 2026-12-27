@@ -14,6 +14,7 @@ import { GamesGate } from '@/learn/screens';
 import { MissedCard, useMissedCount } from '@/learn/CoachCard';
 import { Fold, LessonBar, ReadMore } from '@/learn/home';
 import { TryIt } from '@/learn/TryIt';
+import { CapText } from '@/display/Text';
 import { SpeakRow } from '@/gurmukhi/SoundParts';
 import { useSound } from '@/gurmukhi/useSound';
 import { LearnPageVoice } from '@/voice/components';
@@ -223,7 +224,9 @@ function Step() {
           <View style={{ gap: 10 }}>
             <Text accessibilityRole="header" style={[latinText(pgTitle) ? { fontFamily: fonts.serifBold, fontSize: 24 * s, lineHeight: 32 * s } : typo('title', pgTitle, 24 * s), { color: look.ink }]}>{pgTitle}</Text>
             {pg.big ? (
-              <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, textAlign: 'center', fontSize: bigSize, lineHeight: GURMUKHI_LINE(bigSize) }}>{pg.big}</Text>
+              <CapText max={size > 4 ? 1.3 : 99}>{/* a whole word stays whole at the largest words */}
+                <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, textAlign: 'center', fontSize: bigSize, lineHeight: GURMUKHI_LINE(bigSize) }}>{pg.big}</Text>
+              </CapText>
             ) : null}
             {pgRoman && pgRoman !== pg.big ? <Text style={[typo('bodyStrong', pgRoman, 18 * s, 26 * s), { color: look.ink, textAlign: 'center' }]}>{pgRoman}</Text> : null}
             {pg.say ? <View style={{ alignItems: 'center' }}>{recorded ? <SpeakRow sound={sound} text={pg.say} name={pgTitle} center rate={x.speechRate} scale={s} /> : <HearIt text={pg.say} speech={speech} x={x} />}</View> : null}

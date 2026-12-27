@@ -10,6 +10,7 @@ import { useApp } from '@/store';
 import { useContinueBani } from '@/nitnem/useContinue';
 import { baniIn } from '@/nitnem/baniIn';
 import { useAppLang } from '@/onboarding/store';
+import { CapText } from '@/display/Text';
 import { HomeRow } from '@/home/HomeRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { EASY_CHOICE, easyItems, easyText, greetingFor } from './logic';
@@ -59,7 +60,8 @@ export default function EasyHome() {
               : router.push(it.href as never))}
             accessibilityLabel={detail ? `${w.title}. ${detail}` : w.title}
           >
-            <Text style={[typo('title', w.title), { color: t.ink }]}>{w.title}</Text>
+            {/* At the largest words a title this size would break inside "Hukamnama". */}
+            <CapText max={1.5}><Text style={[typo('title', w.title), { color: t.ink }]}>{w.title}</Text></CapText>
             {detail ? <Text style={[typo('body', detail), { color: t.sub }]}>{detail}</Text> : null}
           </HomeRow>
         );

@@ -408,7 +408,7 @@ export default function Sing() {
           {tm.sequence.map((l, i) => (i > 0 && tm.sequence[i - 1].lineId === l.lineId ? null : (
             <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={ct('Sing from {time}: {line}', { time: clock(l.start), line: lineText(tm, i) })}
               style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }, pressed && { opacity: 0.7 }]}>
-              <Text style={[type.small, { color: t.onNavySub, width: 44 }]}>{clock(l.start)}</Text>
+              <Text style={[type.small, { color: t.onNavySub, minWidth: 44 }]}>{clock(l.start)}</Text>
               <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
             </Pressable>
           )))}

@@ -5,6 +5,8 @@ import { router, Stack } from 'expo-router';
 import { Button, IconChip, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, raised, space, type, typo, useTheme, type IconName } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
+import { useTextScale } from '@/display/lines';
+import { LARGE_TEXT } from '@/display/logic';
 import { THEMES, countByTheme, type Source, type ThemeId } from '@/affirmations/logic';
 import { WORDS } from '@/affirmations/words';
 import { update, useAffirmations } from '@/affirmations/storage';
@@ -31,6 +33,7 @@ export default function Affirmations() {
   const { on } = useContent();
   const st = useAffirmations();
   const layout = useAffLayout();
+  const under = useTextScale() >= LARGE_TEXT; // no room side by side: the theme, and "See and change" under it
   if (!on('affirmations')) return <AffOff />;
   const ready = st.prefs.noteSeen;
   const own = st.lists.filter((l) => !l.base).map((l) => (
@@ -53,14 +56,14 @@ export default function Affirmations() {
         {/* Affirmations layout (feat_affirm_layout): the themes on one paper card, a round icon seat by each. */}
         <View style={layout ? [raised(t), { paddingHorizontal: space.lg }] : undefined}>
           {THEMES.map((th, i) => (
-            <View key={th} style={{ flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: layout && i === THEMES.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
+            <View key={th} style={{ flexDirection: under ? 'column' : 'row', alignItems: 'stretch', borderBottomWidth: layout && i === THEMES.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
               <Pressable
                 onPress={() => startPlaying({ kind: 'theme', theme: th })}
                 disabled={!ready}
                 accessibilityRole="button"
                 accessibilityLabel={`${S.start}: ${THEME_TEXT[th].label}. ${THEME_TEXT[th].detail}`}
                 accessibilityState={{ disabled: !ready }}
-                style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingVertical: 12, opacity: !ready ? 0.5 : pressed ? 0.85 : 1 })}
+                style={({ pressed }) => ({ ...(under ? null : { flex: 1 }), flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingVertical: 12, opacity: !ready ? 0.5 : pressed ? 0.85 : 1 })}
               >
                 {layout ? <IconChip icon={ICONS[th]} size={44} /> : <Icon name={ICONS[th]} size={24} color={t.icon} />}
                 <View style={{ flex: 1 }}>
@@ -72,8 +75,8 @@ export default function Affirmations() {
                 onPress={() => router.push({ pathname: '/affirmations/list', params: { theme: th } })}
                 accessibilityRole="button"
                 accessibilityLabel={`${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label}`}
-                style={({ pressed }) => ({ minWidth: 96, minHeight: MIN_TOUCH, paddingLeft: 12, alignItems: 'flex-end', justifyContent: 'center', opacity: pressed ? 0.6 : 1,
-                  ...(layout ? { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.line, marginVertical: space.md } : null) })}
+                style={({ pressed }) => ({ minWidth: 96, minHeight: MIN_TOUCH, paddingLeft: under ? 58 : 12, alignItems: under ? 'flex-start' : 'flex-end', justifyContent: 'center', opacity: pressed ? 0.6 : 1,
+                  ...(layout && !under ? { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.line, marginVertical: space.md } : null) })}
               >
                 <Text style={[typo('label', on('affirm_edit') ? S.openEdit : S.open), { color: t.ink }]}>{on('affirm_edit') ? S.openEdit : S.open}</Text>
                 <Text style={[typo('small', S.lines(on("affirm_edit") && st.lists.find((l) => l.base === th) ? st.lists.find((l) => l.base === th)!.items.filter((i) => !i.off).length : COUNTS[th])), { color: t.sub }]}>{S.lines(on("affirm_edit") && st.lists.find((l) => l.base === th) ? st.lists.find((l) => l.base === th)!.items.filter((i) => !i.off).length : COUNTS[th])}</Text>
