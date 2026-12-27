@@ -15,7 +15,7 @@ import GoogleMap from '@/gurdwaras/GoogleMap';
 import { OsmCredit } from '@/gurdwaras/PlaceCard';
 import { directionsUrl, noLocationNote, type Origin } from '@/gurdwaras/logic';
 import { locate, locationPermission, useGoogleNote } from '@/gurdwaras/hooks';
-import { googleFor, googleWay, mapKinds, osmFor, targetOf, type By, type MapKind, type Target } from '@/gurdwaras/maps';
+import { googleFor, googleWay, mapKinds, osmFor, takeWayPress, targetOf, type By, type MapKind, type Target } from '@/gurdwaras/maps';
 
 // The map of a Gurdwara, or of the Gurdwaras of an area (owner, 25 Dec 2026): Google's own map and OpenStreetMap's, one tap
 // apart, and directions, all inside the app. Google's map is Google's own keyless frame (backend/mediaresolve.js): nothing
@@ -87,10 +87,13 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
     if (r.ok) draw(r.origin, by); else setNote(ct(r.reason === 'denied' ? 'No problem. Type where you start instead.' : noLocationNote(r.reason)));
   };
 
-  // Location allowed earlier: the way from there shows by itself, once. Otherwise the person says where they start.
+  // Location allowed earlier: the way from there shows by itself, once, after a press on Directions (here, or on the page before).
+  // Opened from an address or after a reload nobody has asked, so nothing is read: the person says where they start.
+  const [pressed] = useState(takeWayPress);
+  const asked = useRef(way && pressed);
   const began = useRef(false);
   useEffect(() => {
-    if (began.current || !doWay || !read || !kinds.includes('google')) return;
+    if (!asked.current || began.current || !doWay || !read || !kinds.includes('google')) return;
     began.current = true;
     locationPermission().then((p) => { if (p === 'granted' && start.current === null) here(); });
   }, [doWay, read]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -100,7 +103,7 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
   const [loading, setLoading] = useState(true);
   // A press on the map that is already open changes nothing: it would not load again, and the "loading" sign would stay on it.
   const pick = (k: MapKind) => { if (k === kind && !failed) return; setPicked(k); setFailed(false); setLoading(true); };
-  const turn = (w: boolean) => { if (w === doWay) return; setDoWay(w); if (w) setPicked(null); setFailed(false); setLoading(true); };
+  const turn = (w: boolean) => { if (w === doWay) return; setDoWay(w); if (w) { asked.current = true; setPicked(null); } setFailed(false); setLoading(true); };
   const mapHeight = Math.round(Math.max(300, Math.min(640, height - (doWay ? 360 : 300))));
 
   const place = target.kind === 'place' ? (target.name && ct(target.name)) || ct('Gurdwara map') : target.kind === 'near' ? ct('Gurdwaras near {place}', { place: target.label }) : ct('Gurdwaras near you');

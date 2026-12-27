@@ -112,7 +112,7 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
         <Choice label={S.otherParent} value={other} onChange={setOther}
           options={[...of.spouses.map((s) => ({ value: s, label: displayName(tree.people[s]) || S.unknownName })), { value: '', label: S.otherParentNone }]} />
       ) : null}
-      <More label={S.moreDetails} startOpen={detailed}>
+      <More label={S.moreDetails} startOpen={detailed} wrong={err.born || err.died ? err : undefined}>
       <GurmukhiName value={f.gurmukhi} onChange={set('gurmukhi')} />
       <Field label={S.nickname} value={f.nickname} onChange={set('nickname')} maxLength={60} />
       <Field label={S.born} value={f.born} onChange={set('born')} hint={S.dateHint} keyboard="numbers-and-punctuation" error={err.born} maxLength={10} />

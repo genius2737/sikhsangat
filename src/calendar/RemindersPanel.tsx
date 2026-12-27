@@ -13,7 +13,7 @@ import { pressedState } from '@/a11y';
 import { useAppLang } from '@/onboarding/store';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { type CalEvent, dateCaution, eventTitle, formatDate } from './logic';
-import { type DateParts, type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, dateOf, daysIn, draftForEvent, draftOf, hhmm, nextFires, partsOf, reminderChoices, webNoteFor, yearly } from './remind';
+import { type DateParts, type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, dateOf, daysIn, draftForEvent, draftOf, hhmm, nextFires, partsOf, reminderChoices, titleIn, webNoteFor, yearly } from './remind';
 import { askPermission, currentPermission, currentWebPush, lookForWebPush, sendTestIn1Minute, setReminderLang, useReminderList, webPermission } from './remindStore';
 import { reminderWords } from './remindStrings';
 
@@ -40,7 +40,7 @@ export function ReminderNote() {
   return <Text style={[typo('small', text), { color: t.sub, marginBottom: 8 }]}>{text}</Text>;
 }
 
-function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => void; onToggle: () => void; onDelete: () => void }) {
+function Row({ r, title, onEdit, onToggle, onDelete }: { r: Reminder; title: string; onEdit: () => void; onToggle: () => void; onDelete: () => void }) {
   const w = useWords();
   const lang = useChromeLang();
   const t = useTheme();
@@ -50,17 +50,17 @@ function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => voi
   const btn = { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center' as const, justifyContent: 'center' as const };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 4 }}>
-      <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={`${w.edit}: ${r.title}. ${rule}. ${nextText}`}
+      <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={`${w.edit}: ${title}. ${rule}. ${nextText}`}
         style={({ pressed }) => [{ flex: 1, paddingVertical: 12, paddingLeft: 4, minHeight: 60, borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
-        <Text style={[typo('label', r.title, 16), { color: t.ink }]}>{r.title}</Text>
+        <Text style={[typo('label', title, 16), { color: t.ink }]}>{title}</Text>
         <Text style={[typo('small', rule), { color: t.sub }]}>{rule}</Text>
         <Text style={[typo('small', nextText), { color: t.sub }]}>{nextText}</Text>
       </Pressable>
-      <Pressable onPress={onToggle} accessibilityRole="switch" accessibilityState={{ checked: r.on }} aria-checked={r.on} accessibilityLabel={`${r.title}, ${w.when}`}
+      <Pressable onPress={onToggle} accessibilityRole="switch" accessibilityState={{ checked: r.on }} aria-checked={r.on} accessibilityLabel={`${title}, ${w.when}`}
         style={{ minWidth: 56, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}>
         <SwitchKnob value={r.on} />
       </Pressable>
-      <Pressable onPress={onDelete} accessibilityRole="button" accessibilityLabel={`${w.remove}: ${r.title}`} style={btn}>
+      <Pressable onPress={onDelete} accessibilityRole="button" accessibilityLabel={`${w.remove}: ${title}`} style={btn}>
         <Icon name="trash-outline" size={22} color={t.icon} />
       </Pressable>
     </View>
@@ -110,6 +110,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
   }, [start]);
   // Only days still ahead, the next one first (H12).
   const matches = useMemo(() => reminderChoices(events, new Date(), q), [events, q, start]);
+  const title = titleIn(d, events, lang);
   const put = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   const submit = async () => {
     setBusy(true); setError('');
@@ -136,7 +137,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
             {chip(w.fromCalendar, mode === 'event', () => { setMode('event'); put({ eventId: null }); })}
             {chip(w.custom, mode === 'custom', () => { setMode('custom'); setParts(partsOf(d.date)); put({ eventId: null }); })}
           </View>}
-          {only ? <Text style={[typo('heading', d.title), { color: t.ink }]}>{d.title}</Text> : mode === 'event' ? (
+          {only ? <Text style={[typo('heading', title), { color: t.ink }]}>{title}</Text> : mode === 'event' ? (
             <View style={{ gap: 8 }}>
               <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               {matches.length === 0 ? <P muted>{w.noMatch}</P> : (
@@ -166,7 +167,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
               <DateChoice parts={parts} yearly={d.yearly} onChange={(p) => { setParts(p); put({ date: dateOf(p) }); setError(''); }} />
             </View>
           )}
-          {!only && mode === 'event' && d.eventId ? <Text style={[typo('label', d.title), { color: t.ink }]}>{d.title}</Text> : null}
+          {!only && mode === 'event' && d.eventId ? <Text style={[typo('label', title), { color: t.ink }]}>{title}</Text> : null}
           <Text style={[typo('label', w.time), { color: t.ink }]}>{w.time}</Text>
           <TimePicker label={w.time} hour={d.hour} minute={d.minute} onChange={(hour, minute) => put({ hour, minute })} />
           <Text style={[typo('label', w.when), { color: t.ink }]}>{w.when}</Text>
@@ -191,6 +192,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
 // The whole panel. `events` are the calendar's events (for the picker).
 export function RemindersPanel({ events }: { events: CalEvent[] }) {
   const w = useWords();
+  const lang = useChromeLang();
   const t = useTheme();
   const { list, alerts, ready, setOn, remove, dismissAlert } = useReminderList();
   const [editing, setEditing] = useState<{ draft: Draft; id?: string } | null>(null);
@@ -214,8 +216,8 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
       {!ready ? <P muted>{w.loading}</P> : list.length === 0 ? <P muted>{w.empty}</P> : (
         <ListGroup>
           {list.map((r) => (
-            <Row key={r.id} r={r} onEdit={() => setEditing({ draft: draftOf(r), id: r.id })} onToggle={() => setOn(r.id, !r.on)}
-              onDelete={() => confirmAction(w.remove, w.confirmDelete(r.title), w.remove, () => { remove(r.id); setMessage(w.deleted); }, { destructive: true, cancelText: w.cancel })} />
+            <Row key={r.id} r={r} title={titleIn(r, events, lang)} onEdit={() => setEditing({ draft: draftOf(r), id: r.id })} onToggle={() => setOn(r.id, !r.on)}
+              onDelete={() => confirmAction(w.remove, w.confirmDelete(titleIn(r, events, lang)), w.remove, () => { remove(r.id); setMessage(w.deleted); }, { destructive: true, cancelText: w.cancel })} />
           ))}
         </ListGroup>
       )}

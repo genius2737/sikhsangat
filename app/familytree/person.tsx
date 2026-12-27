@@ -35,7 +35,7 @@ function Person() {
   const [confirm, setConfirm] = useState(false);
   const links = useUndo(S.undo), notes = useUndo(S.undo); // Undo stands under the list it belongs to
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
-  useFocusEffect(useCallback(() => { const text = takeNews(); if (text) setMsg({ text }); }, []));
+  useFocusEffect(useCallback(() => { setMsg({ text: takeNews() }); }, [])); // what was said before the page was left is old news
   if (!ready) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!tree || !p || !idx || !rels) return <NotFound />;
 

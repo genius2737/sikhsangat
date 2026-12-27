@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { LOCATE_TIMEOUT_MS, Origin, Place, Saved, type Tr, coarse, shareText, shownName, toSaved } from './logic';
 import { router } from 'expo-router';
-import { placeParams, townParams, aroundParams, setAround } from './maps';
+import { placeParams, pressWay, townParams, aroundParams, setAround } from './maps';
 
 // The last results, for offline viewing. Holds Gurdwara names, distances and coordinates only, never the search origin.
 const SAVED_KEY = 'sangat-saathi:gurdwaras:last:v1';
@@ -62,6 +62,7 @@ export async function locate(onAllowed?: () => void): Promise<LocateResult> {
 // The place on Google's or OpenStreetMap's own map, inside the app (owner, 30 Nov 2026: nothing opens the maps app or
 // any other app): our Gurdwara map screen (app/gurdwara-map.tsx). `way`: it opens on Directions.
 export function openMap(p: Origin & { name: string }, way = false) {
+  pressWay(way);
   router.push({ pathname: '/gurdwara-map', params: placeParams({ ...p, name: shownName(p.name) }, way) } as never);
 }
 // The Gurdwaras of a searched area on the map: a town by its name; the person's own area is handed over in memory only.

@@ -39,6 +39,12 @@ test('own date from the lists: the next time the day comes, until a year is pick
   assert.deepEqual(R.partsOf('2027-03-14'), { day: 14, month: 3, year: 2027 }); assert.deepEqual(R.partsOf('03-14'), { day: 14, month: 3, year: null });
   assert.deepEqual(R.partsOf(''), { day: null, month: null, year: null });
 });
+await (await import('../words/words.ts')).loadWords('hi');
+test('a reminder of a calendar day is named in the reader\'s language, the person\'s own one as they typed it', () => {
+  const ev = [{ id: 'e1', title: 'Prakash Purab: Guru Gobind Singh Ji', gurmukhi: 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ' }], r = { eventId: 'e1', title: ev[0].title };
+  assert.equal(R.titleIn(r, ev, 'pa'), ev[0].gurmukhi); assert.equal(R.titleIn(r, ev, 'en'), ev[0].title); assert.match(R.titleIn(r, ev, 'hi'), /[\u0900-\u097F]/);
+  assert.equal(R.titleIn(r, [], 'pa'), ev[0].title, 'the day is not in the calendar any more'); assert.equal(R.titleIn({ eventId: null, title: 'Birthday' }, ev, 'pa'), 'Birthday');
+});
 test('yearly 29 Feb skips non-leap years', () => {
   const { reminder } = R.build({ ...base, date: '02-29', leadDays: 0 }, now, 'a4');
   const f = R.nextFires(reminder, now, 2);

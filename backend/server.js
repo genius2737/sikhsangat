@@ -346,7 +346,7 @@ const SCHEMA = {
   // row from /api/admin/names and can filter by review and gender. A blank review counts as "needs review".
   names: { label: 'Baby names', adminList: true, fill: babyNames.fill, columns: ['name', 'gurmukhi', 'gender', 'review'],
     filters: [{ key: 'review', label: 'Review', options: REVIEW_OPTIONS, blank: 'needs review' },
-      { key: 'gender', label: 'Gender', options: ['M', 'F', 'U'], names: { M: 'Boys', F: 'Girls', U: 'Unisex' } }],
+      { key: 'gender', label: 'Gender', options: ['M', 'F', 'U'], names: { M: 'Boys', F: 'Girls', U: 'Boy or girl' } }],
     fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'meaning', label: 'Meaning', type: 'text' },

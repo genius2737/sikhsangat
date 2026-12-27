@@ -39,6 +39,10 @@ type Props<V extends string | number> = {
   bar?: React.ReactNode; // a row kept in reach at the top of the open list (the player's Play / Pause over its ragi list)
 };
 
+// The list closes when Escape goes down; a form in a Modal closes when it comes up (react-native-web). On a quick press the form under the
+// list could close with it, and all that was typed in it was gone (seen in scripts/reminders-web.test.mjs).
+const keepEscapeHere = () => window.addEventListener('keyup', (e) => { if (e.key === 'Escape') e.stopPropagation(); }, { capture: true, once: true });
+
 export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, filter, testID, bar }: Props<V>) {
   const t = useTheme();
   const lines = useLines();
@@ -83,7 +87,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   }, [open]);
 
   const press = (key: string) => {
-    if (key === 'Escape') { close(); return true; }
+    if (key === 'Escape') { close(); if (isWeb) keepEscapeHere(); return true; }
     if (key === 'Enter') { if (withSearch && lit >= 0 && shown[lit]) { choose(shown[lit]); return true; } return false; }
     if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'].includes(key)) {
       const next = moveLit(lit, key, shown.length);

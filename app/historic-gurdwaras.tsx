@@ -7,7 +7,7 @@ import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
-import { placeParams } from '@/gurdwaras/params';
+import { placeParams, pressWay } from '@/gurdwaras/params';
 import { Action } from '@/gurdwaras/Action';
 import { ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
@@ -90,7 +90,7 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
   const t = useTheme();
   const ct = useChrome();
   const google = useContent().on('gurdwara_google_map'); // directions are drawn by Google's map
-  const toMap = (way: boolean) => router.push({ pathname: '/gurdwara-map', params: placeParams({ lat: g.lat as number, lon: g.lon as number, name }, way) } as never);
+  const toMap = (way: boolean) => { pressWay(way); router.push({ pathname: '/gurdwara-map', params: placeParams({ lat: g.lat as number, lon: g.lon as number, name }, way) } as never); };
   const name = ct(g.name), town = placeIn(ct, g.place);
   const where = [`${town} · ${ct(g.country)}`, g.guru && peopleIn(ct, g.guru)].filter(Boolean).join(' · ');
   return (

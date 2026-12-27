@@ -9,6 +9,8 @@ export type Paper = { id: string; name: string; lang: string };
 // What the server offers (GET /api/alerts).
 export type Offer = { news: boolean; hukamnama: boolean; important: boolean; papers: Paper[]; perDay: number; vapidKey: string };
 export const NONE: Alerts = { news: null, hukamnama: false, quiet: true };
+// The Hukamnama alert: nothing of it while the server has not said that it sends these, unless it is on already: that can always be switched off.
+export const showsHukam = (a: { alerts: Alerts; offer?: Offer | null; server: boolean }, switchOn: boolean): boolean => a.server && switchOn && (a.alerts.hukamnama || !!a.offer?.hukamnama);
 export const anyOn = (a: Alerts): boolean => !!a.news || a.hukamnama;
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');

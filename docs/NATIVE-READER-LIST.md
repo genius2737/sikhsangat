@@ -3401,9 +3401,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/kirat/logic.ts (NEW DRAFT) | Show all posts | ਸਾਰੀਆਂ ਪੋਸਟਾਂ ਦਿਖਾਓ | सभी पोस्ट दिखाएँ |
 | src/kirat/logic.ts (NEW DRAFT) | The posts could not be loaded. Check the internet and try again. | ਪੋਸਟਾਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀਆਂ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | पोस्ट नहीं खुल सकीं। इंटरनेट देखें और फिर कोशिश करें। |
 | src/kirat/logic.ts (NEW DRAFT) | Day, month and year, for example 15-01-2027. | ਦਿਨ, ਮਹੀਨਾ ਤੇ ਸਾਲ, ਜਿਵੇਂ 15-01-2027। | दिन, महीना और साल, जैसे 15-01-2027। |
-| src/kirat/logic.ts (NEW DRAFT) | For example 6:30 pm. | ਜਿਵੇਂ 6:30 pm। | जैसे 6:30 pm। |
+| src/kirat/logic.ts (NEW DRAFT) | For example 6:30 pm. | ਜਿਵੇਂ ਸ਼ਾਮ 6:30। | जैसे शाम 6:30। |
 | src/kirat/logic.ts (NEW DRAFT) | Write the day, month and year, for example 15-01-2027. | ਦਿਨ, ਮਹੀਨਾ ਤੇ ਸਾਲ ਲਿਖੋ, ਜਿਵੇਂ 15-01-2027। | दिन, महीना और साल लिखें, जैसे 15-01-2027। |
-| src/kirat/logic.ts (NEW DRAFT) | Write the time with am or pm, for example 6:30 pm, or leave it empty. | ਸਮਾਂ am ਜਾਂ pm ਨਾਲ ਲਿਖੋ, ਜਿਵੇਂ 6:30 pm, ਜਾਂ ਖ਼ਾਲੀ ਛੱਡੋ। | समय am या pm के साथ लिखें, जैसे 6:30 pm, या खाली छोड़ें। |
+| src/kirat/logic.ts (NEW DRAFT) | Write the time with am or pm, for example 6:30 pm, or leave it empty. | ਸਮੇਂ ਨਾਲ ਸਵੇਰੇ ਜਾਂ ਸ਼ਾਮ ਲਿਖੋ, ਜਿਵੇਂ ਸ਼ਾਮ 6:30, ਜਾਂ ਖ਼ਾਲੀ ਛੱਡੋ। | समय के साथ सुबह या शाम लिखें, जैसे शाम 6:30, या खाली छोड़ें। |
 | src/kirat/logic.ts (NEW DRAFT) | Add photos or a video (optional) | ਤਸਵੀਰਾਂ ਜਾਂ ਵੀਡੀਓ ਪਾਓ (ਜੇ ਚਾਹੋ) | तस्वीरें या वीडियो डालें (अगर चाहें) |
 | src/kirat/logic.ts (NEW DRAFT) | Up to 4 photos, at most 3 MB each. They are shown once your post is approved. The place where a photo was taken is removed from it. | 4 ਤਸਵੀਰਾਂ ਤੱਕ, ਹਰ ਇੱਕ ਵੱਧ ਤੋਂ ਵੱਧ 3 MB। ਪੋਸਟ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਇਹ ਦਿਸਦੀਆਂ ਹਨ। ਤਸਵੀਰ ਕਿੱਥੇ ਖਿੱਚੀ ਗਈ ਸੀ, ਇਹ ਉਸ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। | 4 तस्वीरों तक, हर एक ज़्यादा से ज़्यादा 3 MB। पोस्ट मंज़ूर होने के बाद ये दिखती हैं। तस्वीर कहाँ खींची गई थी, यह उसमें से हटा दिया जाता है। |
 | src/kirat/logic.ts (NEW DRAFT) | One of these is enough: phone, WhatsApp or email. Anyone who opens your post can see it. | ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਕਾਫ਼ੀ ਹੈ: ਫ਼ੋਨ, WhatsApp ਜਾਂ ਈਮੇਲ। ਜੋ ਵੀ ਤੁਹਾਡੀ ਪੋਸਟ ਖੋਲ੍ਹੇਗਾ, ਇਹ ਵੇਖ ਸਕੇਗਾ। | इनमें से एक काफ़ी है: फ़ोन, WhatsApp या ईमेल। जो भी आपकी पोस्ट खोलेगा, इसे देख सकेगा। |
@@ -5498,7 +5498,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/search.tsx:192 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:246 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:268 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:338 | text | Promise |
+| app/settings.tsx:337 | text | Promise |
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:40 | label | ${x.term}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
@@ -5507,7 +5507,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/affirmations/components.tsx:97 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
-| src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
+| src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
 | src/content.tsx:178 | text | Promise |
 | src/dailyquote/CardPages.tsx:14 | label | Pangti of the day |
 | src/dailyquote/CardPages.tsx:14 | label | Status cards |

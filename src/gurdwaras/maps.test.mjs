@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isGoogleMapEmbed, isMapEmbed } from '../links/embed.ts';
-import { aroundParams, googleFor, googleWay, mapKinds, osmFor, placeParams, setAround, targetOf, townParams } from './maps.ts';
+import { aroundParams, googleFor, googleWay, mapKinds, osmFor, placeParams, pressWay, takeWayPress, setAround, targetOf, townParams } from './maps.ts';
 import { GOOGLE_REACH, googlePage } from './googleFrame.ts';
 
 let n = 0;
@@ -53,5 +53,16 @@ test('the note comes before the first Google map, and a map that fails leaves Op
   assert.match(src, /if \(k === kind && !failed\) return;/, 'a second press on the open map does not put a "loading" sign over it that never goes');
   assert.match(src, /failed \? \([\s\S]{0,700}\{osm\}/);
   assert.doesNotMatch(src + read('src/gurdwaras/hooks.ts'), /Linking|maps\.app|geo:/);
+});
+test('the way from where the person is starts by itself only after a press on Directions, never from an address or a reload', () => {
+  const src = read('app/gurdwara-map.tsx');
+  assert.equal(takeWayPress(), false, 'nobody pressed'); pressWay(true); assert.equal(takeWayPress(), true); assert.equal(takeWayPress(), false, 'one press, one time');
+  pressWay(true); pressWay(false); assert.equal(takeWayPress(), false, 'Map pressed after it');
+  assert.match(src, /const \[pressed\] = useState\(takeWayPress\);\n  const asked = useRef\(way && pressed\);/); assert.match(read('src/gurdwaras/hooks.ts'), /way = false\) \{\n  pressWay\(way\);/); assert.match(read('app/historic-gurdwaras.tsx'), /pressWay\(way\); router\.push/);
+  assert.match(src, /if \(!asked\.current \|\| began\.current/);
+  assert.match(src, /if \(w\) \{ asked\.current = true;/);
+});
+test('after a search that failed the distances stand there, as its message says to choose a smaller one', () => {
+  assert.match(read('app/gurdwaras.tsx'), /\{!busy && search\.current \? \([\s\S]{0,900}RADII\.map/);
 });
 console.log(`\n${n} passed`);

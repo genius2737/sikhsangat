@@ -1,5 +1,6 @@
 // Tests for src/familytree/logic.ts. Run: npm run test:familytree (Node 22.18+)
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   photoName,  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem, dateText, putBack,
   createTree, displayName, exportTree, formOf, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
@@ -538,6 +539,11 @@ test('Punjabi and Hindi word sets have every line English has', () => {
 test('a photo is found by its file name: an iPhone changes the folder on every update', () => {
   assert.equal(photoName('file:///var/mobile/Containers/Data/Application/OLD-ID/Documents/familytree-photos/p1-1766000000000.jpg'), 'p1-1766000000000.jpg');
   for (const other of ['', 'data:image/jpeg;base64,AA/familytree-photos/x.jpg', 'file:///cache/x.jpg', 'file:///familytree-photos/../x.jpg']) assert.equal(photoName(other), '', other);
+});
+test('a date that is wrong opens the folded details it stands in, so Save never does nothing in silence', () => {
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  assert.match(read('../../app/familytree/edit.tsx'), /<More label=\{S\.moreDetails\} startOpen=\{detailed\} wrong=\{err\.born \|\| err\.died \? err : undefined\}>/);
+  assert.match(read('./components.tsx'), /useEffect\(\(\) => \{ if \(wrong\) setOpen\(true\); \}, \[wrong\]\);/);
 });
 
 console.log(`\n${n} family tree tests passed`);
