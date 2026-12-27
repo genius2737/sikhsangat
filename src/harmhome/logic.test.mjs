@@ -27,7 +27,7 @@ test('an entry appears only when its own switch is on; a missing switch counts a
 });
 test('each entry has its own switch and a screen route inside Learn Harmonium', () => {
   assert.equal(new Set(ENTRIES.map((e) => e.flag)).size, ENTRIES.length);
-  for (const e of ENTRIES) { assert.match(e.flag, /^harm_[a-z]+$/); assert.match(e.route, /^\/harmonium\/[a-z]+$/); }
+  for (const e of ENTRIES) { assert.match(e.flag, /^harm_[a-z]+$/); assert.match(e.route, /^\/harmonium\/[a-z]+$/); assert.ok(existsSync(join(root, `routes${e.route}.tsx`)), `${e.route} has a page`); }
 });
 
 // ---------- saved progress ----------

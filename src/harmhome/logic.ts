@@ -11,7 +11,7 @@ export type EntryId = 'course' | 'guided' | 'drone' | 'game';
 export type Entry = { id: EntryId; flag: string; route: string; icon: 'calendar' | 'musical-notes' | 'tanpura' | 'game-controller'; title: string; detail: string };
 export const ENTRIES: Entry[] = [
   { id: 'course', flag: 'harm_course', route: '/harmonium/days', icon: 'calendar', title: '30-day course', detail: 'One short lesson a day, one after the other' },
-  { id: 'guided', flag: 'harm_guided', route: '/harmonium/guided', icon: 'musical-notes', title: 'Guided play', detail: 'The keys light up and you follow, at a speed you choose' },
+  { id: 'guided', flag: 'harm_guided', route: '/harmonium/practice', icon: 'musical-notes', title: 'Guided play', detail: 'The keys light up and you follow, at a speed you choose' },
   { id: 'drone', flag: 'harm_drone', route: '/harmonium/drone', icon: 'tanpura', title: 'Drone and patterns', detail: 'Practise patterns over a steady Sa drone' },
   { id: 'game', flag: 'harm_game', route: '/harmonium/game', icon: 'game-controller', title: 'Timing game', detail: 'Press each note on the beat and beat your best score' },
 ];
