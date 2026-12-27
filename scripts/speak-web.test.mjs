@@ -90,7 +90,8 @@ async function main() {
   const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
   let here = null; // the page in hand, for a picture when a check fails
 
-  // One person's phone. voice: it has a Punjabi voice. mic: false refuses the microphone.
+  // One person's phone. (A page that was left stays in the document, hidden: only what is visible counts.)
+  // voice: it has a Punjabi voice. mic: false refuses the microphone.
   async function phone({ lang = 'en', width = 360, height = 740, dark = false, voice = true, mic = true, age = null, speak = null } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });
     await context.addInitScript(({ lang, dark, voice, mic, age, speak }) => {
@@ -128,7 +129,7 @@ async function main() {
       go: (path) => page.goto(origin + path, { waitUntil: 'load', timeout: 45000 }),
       btn: (name) => page.getByRole('button', { name, exact: true }).first(),
       press: async (name) => { await p.btn(name).click({ timeout: 10000 }); presses++; },
-      see: (words, ms = 15000) => page.getByText(words, { exact: true }).first().waitFor({ state: 'visible', timeout: ms }),
+      see: (words, ms = 15000) => page.getByText(words, { exact: true }).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: ms }),
       text: async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' '),
       said: () => page.evaluate(() => window.__said),
       kept: () => page.evaluate(() => JSON.parse(localStorage.getItem('sangat-saathi:learn:speak:v1') || 'null')),
@@ -253,6 +254,7 @@ async function main() {
     await check('From Learn Gurmukhi / Punjabi the row opens Speak Punjabi, and the first open asks two things', async () => {
       const p = await phone();
       await p.go('/learn');
+      await p.page.getByRole('button', { name: /^Adults/ }).first().click({ timeout: 20000 }); // Learn asks this once
       const row = p.page.getByRole('button', { name: /^Speak Punjabi/ }).first();
       await row.waitFor({ timeout: 20000 });
       await row.scrollIntoViewIfNeeded(); await p.shot('01-learn-home'); await row.click();
