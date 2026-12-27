@@ -101,6 +101,19 @@ if (!words().length) {
   console.log(`::warning title=Every page, reading::with movement on the home page has ${n} words`);
 }
 
+// Holds two keys, one after the other, up to 25 seconds each, and says after how many seconds the phone heard the app (-1: never;
+// -2: it was sounding already, or did not fall silent when the finger was lifted). A busy emulator can take many seconds to
+// hand a touch on; what counts is that a held key sounds and a lifted one stops.
+function holdKeys([x1, y1, x2, y2]) {
+  const sounds = `dumpsys audio | grep 'state:started' | grep -q '/${alive()} '`;
+  const silent = () => /SILENT/.test(sh(`i=0; while [ $i -lt 24 ]; do ${sounds} || { echo SILENT; break; }; sleep 0.5; i=$((i+1)); done`));
+  return [0.3, 0.6].map((at) => {
+    const x = Math.round(x1 + (x2 - x1) * at), y = Math.round(y1 + (y2 - y1) * 0.85);
+    if (!silent()) return -2;
+    const t = sh(`s=$(date +%s); input motionevent DOWN ${x} ${y}; while [ $(($(date +%s) - s)) -lt 25 ]; do ${sounds} && { echo HEARD $(($(date +%s) - s)); break; }; sleep 0.5; done; input motionevent UP ${x} ${y}`).match(/HEARD (\d+)/);
+    return !t ? -1 : silent() ? Number(t[1]) : -2;
+  });
+}
 let opened = 0;
 const twoLetters = (w) => w.some((x) => /[\u0A00-\u0A7F]{2}/.test(x)), manyLetters = (w) => new Set(w.filter((x) => /^[\u0A00-\u0A7F]$/.test(x))).size >= 20;
 // Opens one page. need: what must be on it besides words. Returns true when the check should go on with the next one.
@@ -118,15 +131,17 @@ async function visit(f, path, need, chosen) {
   let keys = '';
   const must = path === 'harmonium/instrument', board = /^harmonium\//.test(path) ? bounds(/^Harmonium keyboard/) : null;
   if (board) {
-    const [x1, y1, x2, y2] = board, heard = [];
-    for (const at of [0.3, 0.6]) {
-      const x = Math.round(x1 + (x2 - x1) * at), y = Math.round(y1 + (y2 - y1) * 0.85);
-      // The key is held 7 seconds and the phone asked all that time: on a slow emulator the finger comes down late.
-      const mine = alive();
-      heard.push(/HEARD/.test(sh(`input swipe ${x} ${y} ${x} ${y} 7000 & for i in 1 2 3 4 5 6 7 8 9; do dumpsys audio | grep 'state:started' | grep -q '/${mine} ' && { echo HEARD; break; }; sleep 0.6; done; wait`)));
+    const after = holdKeys(board);
+    keys = after.every((n) => n >= 0) ? `two keys heard after ${after.join(' and ')} s, ` : must ? 'KEYS NOT HEARD, ' : 'keys pressed, not heard, ';
+    if (after.some((n) => n < 0)) {
+      // Was it the page, or what stood behind it? The same page once more in an app started anew. It is only told: the page above has failed or not.
+      const own = sh(`logcat -d --pid=${alive()} -t 400`).split('\n').filter((l) => /ReactNativeJS|Exo|AudioTrack|AudioFlinger|Exception|Skipped|Davey|expo/i.test(l)).slice(-8).map((l) => l.slice(19)).join(' // ');
+      const load = sh('cat /proc/loadavg').trim();
+      sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(9000);
+      sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`); await wait(6000); words();
+      const anew = bounds(/^Harmonium keyboard/);
+      console.log(`::warning title=Every page, keys::${path}: after ${after.join(' and ')} s (-1: not heard, -2: did not stop), keyboard ${board.join(' ')}; in a new app after ${anew ? holdKeys(anew).join(' and ') : 'no keyboard'} s, keyboard ${anew?.join(' ')}; load ${load}; log: ${own.slice(0, 1500)}`);
     }
-    if (must && !heard.every(Boolean)) console.log(`::warning title=Every page, keys::${board.join(' ')} pid ${alive()}: ${sh("dumpsys audio | grep 'AudioPlaybackConfiguration' | tail -6").replace(/\s+/g, ' ').slice(0, 1500)}`);
-    keys = heard.every(Boolean) ? 'two keys heard, ' : must ? 'KEYS NOT HEARD, ' : 'keys pressed, ';
   } else if (must) keys = 'NO KEYBOARD, ';
   try { writeFileSync(join(out, `${path.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
   const fell = crashes().length > before || !alive();
@@ -138,11 +153,13 @@ async function visit(f, path, need, chosen) {
   return true;
 }
 let go = true;
+const open = async (paths) => { for (const path of paths) go = go && await visit(path.split('?')[0], path, CHOSEN_GURBANI.test(path) ? twoLetters : null, true); };
+await open(CHOSEN.filter((p) => p.startsWith('harmonium/')));
 for (const f of files) {
   if (LEFT_OUT[f]) { console.log(`--    ${f}  (${LEFT_OUT[f]})`); continue; }
   go = go && await visit(f, (WITH[f] || f).replace(/^\(tabs\)\//, '').replace(/(^|\/)index$/, ''), SINGLE.has(f) ? manyLetters : GURBANI.has(f) ? twoLetters : null, false);
 }
-for (const path of CHOSEN) go = go && await visit(path.split('?')[0], path, CHOSEN_GURBANI.test(path) ? twoLetters : null, true);
+await open(CHOSEN.filter((p) => !p.startsWith('harmonium/')));
 console.log(`--    memory at the end: ${(sh(`dumpsys meminfo ${PKG}`).match(/TOTAL PSS:\s*(\d+)/) || [])[1]} KB`);
 writeFileSync(join(out, 'crash.txt'), adb('logcat', '-d', '-b', 'crash'));
 writeFileSync(join(out, 'logcat.txt'), adb('logcat', '-d'));
