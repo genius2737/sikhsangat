@@ -112,7 +112,7 @@ export const TEXT = {
   wordSync: { pa: 'ਹੇਠਾਂ ਦਿੱਤੀ ਰਿਕਾਰਡਿੰਗ ਸ਼ਬਦ-ਸ਼ਬਦ ਨਾਲ ਚਲਦੀ ਹੈ।', en: 'The recording below lights the text word by word.', hi: 'नीचे दी गई रिकॉर्डिंग शब्द-दर-शब्द साथ चलती है।' },
   barAuto: { pa: 'ਸਕ੍ਰੋਲ', en: 'Auto-scroll', hi: 'स्क्रोल' },
   barStop: { pa: 'ਸਕ੍ਰੋਲ ਰੋਕੋ', en: 'Stop scroll', hi: 'स्क्रोल रोकें' },
-  barText: { pa: 'ਲਿਖਤ', en: 'Text', hi: 'पाठ' },
+  barSize: { pa: 'ਆਕਾਰ', en: 'Text size', hi: 'आकार' }, // one short word under the T: the full words are the button's spoken name
   barSave: { pa: 'ਸੰਭਾਲੋ', en: 'Save', hi: 'सहेजें' },
   barSaved: { pa: 'ਸੰਭਾਲਿਆ', en: 'Saved', hi: 'सहेजा' },
   paathAudio: { pa: 'ਪਾਠ ਆਡੀਓ', en: 'Paath audio', hi: 'पाठ ऑडियो' },

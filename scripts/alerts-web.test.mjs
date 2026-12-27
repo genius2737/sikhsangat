@@ -159,7 +159,7 @@ try {
       const n = await me.deliver(sent(me.name)[1]); assert(n.title === 'Sikh Press Association: 2 new stories', n.title); assert(n.target === origin + '/news', n.target);
     });
     await check(`${label}: taken off again: the last paper off means off, and the server has forgotten this browser`, async () => {
-      await go('/news?alerts=1'); await see('Sikh Press Association'); assert(/On: Sikh Press/.test(await row.getAttribute('aria-label')), 'the choice is kept after a reload'); await page.getByRole('button', { name: 'Stop alerts from Sikh Press Association' }).click();
+      await go('/news?alerts=1'); await see('Sikh Press Association'); await wait(async () => /On: Sikh Press/.test(await row.getAttribute('aria-label')), 'the choice is kept after a reload'); /* the paper's name comes with the server's list of papers */ await page.getByRole('button', { name: 'Stop alerts from Sikh Press Association' }).click();
       await wait(async () => /Off$/.test(await row.getAttribute('aria-label')), 'off'); assert((await people()).news.people === 0, 'still at the server');
     });
     await check(`${label}: Hukamnama alert on its page and in Settings; the fixed-time reminder goes off; it comes once and opens the Hukamnama`, async () => {
