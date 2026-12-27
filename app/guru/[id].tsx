@@ -1,13 +1,14 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams, Stack } from 'expo-router';
+import { Linked } from '@/topics/Linked';
 import { Button, GText, IconName, MIN_TOUCH, P, Screen, fonts, latinText, radius, readingTime, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider } from '@/art';
 import { EntryRow } from '@/page/parts';
 import { useContent } from '@/content';
 import { useGurus } from '@/gurus/hooks';
-import { bornText, Guru as GuruRow, guruDays, guruNumber, gurdwarasOf, gurushipLabel, isoDay, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
+import { bornText, Guru as GuruRow, guruDays, guruNumber, gurdwarasOf, gurushipLabel, isoDay, neighbours, relatedTo, teachingsList } from '@/gurus/logic';
 import { banisOf, type BaniRow } from '@/gurus/banis';
 import banisFile from '@/search/banis.json';
 import { BANI_NAMES, baniTitleOf } from '@/search/logic';
@@ -141,7 +142,7 @@ function Guru() {
       {g.summary ? (
         <View style={{ marginTop: 28 }}>
           <Text accessibilityRole="header" style={[typo('title', ct('Life')), { color: t.ink, marginBottom: 10 }]}>{ct('Life')}</Text>
-          <InLangs texts={g.texts.summary}>{(text, l) => paragraphs(text).map((p, i) => <P key={i} style={{ fontSize: 18, lineHeight: l === 'en' ? 30 : 35, marginBottom: 14 }}>{p}</P>)}</InLangs>
+          <InLangs texts={g.texts.summary}>{(text, l) => <View style={{ marginBottom: 14 }}><Linked text={text} lang={l} self={`guru:${g.id}`} gap={14} style={{ fontSize: 18, lineHeight: l === 'en' ? 30 : 35 }} /></View>}</InLangs>
         </View>
       ) : null}
       {cards ? <TeachingsCard texts={g.texts.teachings} /> : teachings.length ? (

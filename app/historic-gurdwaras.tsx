@@ -12,7 +12,7 @@ import { Action } from '@/gurdwaras/Action';
 import { ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
-import { COUNTRIES, FLAG, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
+import { COUNTRIES, FLAG, toHistoric, type HistoricGurdwara } from '@/review/logic';
 import { PANJ_TAKHT, historicGroups, historicIn } from '@/review/panjTakht';
 import { peopleIn, placeIn } from '@/review/names';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -21,6 +21,7 @@ import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { pictureOfPlace, toPictures } from '@/discover/logic';
 import { Picture } from '@/discover/Picture';
+import { Linked } from '@/topics/Linked';
 import { gurusOf, toGurus } from '@/gurus/logic';
 
 // Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js).
@@ -112,7 +113,7 @@ function Place({ g, open, onToggle, onPlaced }: { g: HistoricGurdwara; open: boo
         <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }} onLayout={(e) => setWide(Math.floor(e.nativeEvent.layout.width) - 8)}>
           {picture && wide > 0 ? <View style={{ marginBottom: 16 }}><Picture row={picture} width={Math.min(wide, 560)} title={false} /></View> : null}
           <WordLangChooser style={{ marginBottom: 12 }} />
-          <InLangs texts={{ en: g.history, pa: g.historyPa, hi: g.historyHi }}>{(text) => paragraphs(text).map((p, i) => <P key={i} style={{ marginBottom: 10 }}>{p}</P>)}</InLangs>
+          <InLangs texts={{ en: g.history, pa: g.historyPa, hi: g.historyHi }}>{(text, l) => <View style={{ marginBottom: 10 }}><Linked text={text} lang={l} self={`place:${g.id}`} gap={10} /></View>}</InLangs>
           {g.lat !== null && g.lon !== null ? (
             <Row gap={8} style={{ marginTop: 6, marginBottom: 12 }}>
               {google ? <Action main icon="navigate-outline" label={ct('Directions')} a11y={ct('Directions to {name}, inside the app', { name })} onPress={() => toMap(true)} /> : null}

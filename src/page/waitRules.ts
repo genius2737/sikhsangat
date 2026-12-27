@@ -47,6 +47,8 @@ const PAGE: Record<string, Rule> = {
   'paath/mynitnem': { needs: ['my_nitnem'] },
   personalities: { needs: ['personalities'] },
   pictures: { needs: ['pictures'] },
+  topics: { needs: ['topics'] },
+  'topic/[id]': { needs: ['topics'] },
   questions: { needs: ['questions'] },
   'sakhi/[id]': { lists: true, row: 'sakhis', title: 'Sakhis' },
   sakhis: { lists: true, title: 'Sakhis' },

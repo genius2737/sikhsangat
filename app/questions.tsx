@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
+import { Linked } from '@/topics/Linked';
 import { P, column, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { EntryRow, SearchField, StateNote } from '@/page/parts';
@@ -9,7 +10,7 @@ import { useContent } from '@/content';
 import { NothingYet, ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
-import { FLAG, paragraphs } from '@/review/logic';
+import { FLAG } from '@/review/logic';
 import { byTopic, filterQuestions, said, toQuestions } from '@/discover/logic';
 
 // Common questions (feat_questions, waiting for the owner: backend/review.js): short answers in our own words, one open at
@@ -42,7 +43,7 @@ export default function Questions() {
                     </EntryRow>
                     {isOpen ? (
                       <View style={{ paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
-                        <InLangs texts={x.answer}>{(text) => paragraphs(text).map((p, i) => <P key={i} style={{ marginBottom: 6 }}>{p}</P>)}</InLangs>
+                        <InLangs texts={x.answer}>{(text, l) => <View style={{ marginBottom: 6 }}><Linked text={text} lang={l} gap={6} /></View>}</InLangs>
                         <Sources list={x.sources} />
                       </View>
                     ) : null}

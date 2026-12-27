@@ -6,6 +6,26 @@ import type { DraftGroup } from '../shellStrings.ts';
 
 export const DISCOVER_GROUPS: DraftGroup[] = [
   {
+    where: 'app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026)', text: {
+      'Know Sikhi': { pa: 'ਸਿੱਖੀ ਨੂੰ ਜਾਣੋ', hi: 'सिखी को जानें' },
+      'People, places and ideas, each with a picture': { pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ, ਅਸਥਾਨ ਅਤੇ ਵਿਚਾਰ, ਹਰ ਇੱਕ ਤਸਵੀਰ ਨਾਲ', hi: 'लोग, स्थान और विचार, हर एक तस्वीर के साथ' },
+      'Short pages about people, places and ideas. Press an underlined word to learn what it is.': { pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ, ਅਸਥਾਨਾਂ ਅਤੇ ਵਿਚਾਰਾਂ ਬਾਰੇ ਛੋਟੇ ਪੰਨੇ। ਜਿਸ ਸ਼ਬਦ ਹੇਠ ਲਕੀਰ ਹੈ, ਉਸ ਨੂੰ ਦਬਾਓ ਅਤੇ ਜਾਣੋ ਕਿ ਉਹ ਕੀ ਹੈ।', hi: 'लोगों, स्थानों और विचारों पर छोटे पन्ने। जिस शब्द के नीचे रेखा है, उसे दबाएँ और जानें कि वह क्या है।' },
+      'Bhagats': { pa: 'ਭਗਤ ਸਾਹਿਬਾਨ', hi: 'भगत साहिबान' },
+      'Takhts': { pa: 'ਤਖ਼ਤ ਸਾਹਿਬਾਨ', hi: 'तख़्त साहिबान' },
+      'Practices': { pa: 'ਮਰਯਾਦਾ', hi: 'मर्यादा' },
+      'Days': { pa: 'ਦਿਹਾੜੇ', hi: 'दिहाड़े' },
+      'Books': { pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ' },
+      'At a glance': { pa: 'ਇੱਕ ਨਜ਼ਰ ਵਿੱਚ', hi: 'एक नज़र में' },
+      'Through the years': { pa: 'ਸਾਲਾਂ ਦੇ ਨਾਲ', hi: 'सालों के साथ' },
+      'Goes with this': { pa: 'ਇਸ ਨਾਲ ਜੁੜਿਆ', hi: 'इससे जुड़ा' },
+      'Its history, map and way there': { pa: 'ਇਸ ਦਾ ਇਤਿਹਾਸ, ਨਕਸ਼ਾ ਅਤੇ ਰਸਤਾ', hi: 'इसका इतिहास, नक्शा और रास्ता' },
+      'Read less': { pa: 'ਘੱਟ ਕਰੋ', hi: 'कम करें' },
+      'Open the full page': { pa: 'ਪੂਰਾ ਪੰਨਾ ਖੋਲ੍ਹੋ', hi: 'पूरा पन्ना खोलें' },
+      'Opens a short note': { pa: 'ਛੋਟਾ ਨੋਟ ਖੁੱਲ੍ਹਦਾ ਹੈ', hi: 'छोटा नोट खुलता है' },
+      'This page is not here any more.': { pa: 'ਇਹ ਪੰਨਾ ਹੁਣ ਇੱਥੇ ਨਹੀਂ ਹੈ।', hi: 'यह पन्ना अब यहाँ नहीं है।' },
+    },
+  },
+  {
     where: 'app/(tabs)/more.tsx', text: {
       'Days and places': { pa: 'ਦਿਨ ਅਤੇ ਅਸਥਾਨ', hi: 'दिन और स्थान' },
       'History and stories': { pa: 'ਇਤਿਹਾਸ ਅਤੇ ਸਾਖੀਆਂ', hi: 'इतिहास और साखियाँ' },

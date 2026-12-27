@@ -34,6 +34,7 @@ const LISTS = [
   ['guru_facts', 'Facts about the Gurus', both(['father', 'mother', 'wife', 'children', 'towns', 'jotiJot', 'bani'].map((k) => [k, k]))],
   ['questions', 'Common questions', both([['question', 'question'], ['answer', 'answer']])],
   ['journeys', 'Journeys of Guru Nanak Dev Ji', both([['place', 'place'], ['story', 'story']])],
+  ['topics', 'Know Sikhi', both([['name', 'name'], ['one', 'one'], ['glance', 'glance'], ['timeline', 'timeline'], ['parts', 'parts']])],
   ['pictures', 'Pictures: what each shows', both([['title', 'title']])],
   ['names', 'Baby names', { pa: [['gurmukhi', 'name']], hi: [] }],
 ];

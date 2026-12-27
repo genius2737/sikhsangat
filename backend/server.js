@@ -227,7 +227,8 @@ const OWN_WORDS_HINT = 'Optional. Leave it empty to show the app\'s own draft wh
 const ownWords = (keys) => [['Pa', 'Punjabi (Gurmukhi)'], ['Hi', 'Hindi']].flatMap(([l, name]) => keys.map(([key, label, type]) => ({ key: key + l, label: `${label} in ${name}`, type, hint: OWN_WORDS_HINT })));
 const GURU_IDS = Array.from({ length: 10 }, (_, i) => `g${i + 1}`);
 const FACT_FIELDS = [['father', 'Father'], ['mother', 'Mother'], ['wife', 'Married to'], ['children', 'Children'], ['towns', 'Towns and places'], ['jotiJot', 'Joti jot (or shaheedi), date and place'], ['bani', 'Bani']];
-const PICTURE_KINDS = ['Guru painting', 'Heritage'];
+const PICTURE_KINDS = ['Guru painting', 'Heritage', 'Topic'];
+const TOPIC_KINDS = ['Bhagats', 'Takhts', 'Beliefs', 'Practices', 'Days', 'History', 'Books'];
 const QUESTION_TOPICS = ['Beliefs', 'Guru Granth Sahib Ji', 'Daily life', 'At the Gurdwara', 'Family and days'];
 const JOURNEY_PARTS = ['Start', 'East', 'South', 'North', 'West', 'Home'];
 // Field definitions drive both validation and the admin form.
@@ -337,6 +338,29 @@ const SCHEMA = {
     { key: 'answer', label: 'Answer (your own words)', type: 'textarea', required: true },
     { key: 'answerPa', label: 'Answer in Punjabi', type: 'textarea' },
     { key: 'answerHi', label: 'Answer in Hindi', type: 'textarea' },
+    { key: 'sources', label: 'Sources (one per line)', type: 'textarea', required: true, hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
+  topics: { label: 'Know Sikhi', adminList: true, columns: ['name', 'kind', 'one', 'review'],
+    filters: [{ key: 'kind', label: 'Kind', options: TOPIC_KINDS }, { key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
+    { key: 'kind', label: 'Kind', type: 'select', options: TOPIC_KINDS, required: true },
+    { key: 'name', label: 'Name', type: 'text', required: true },
+    { key: 'namePa', label: 'Name, in Punjabi', type: 'text' },
+    { key: 'nameHi', label: 'Name, in Hindi', type: 'text' },
+    { key: 'also', label: 'Other names it is known by, in any of the three languages, with | between them', type: 'text' },
+    { key: 'picture', label: 'Its picture (the id of a row of Pictures; blank = none)', type: 'text', check: (v) => (!v || /^[\w-]{1,60}$/.test(v) ? '' : 'an id of a picture') },
+    { key: 'one', label: 'One or two lines that say it all', type: 'text', required: true },
+    { key: 'onePa', label: 'One or two lines that say it all, in Punjabi', type: 'text' },
+    { key: 'oneHi', label: 'One or two lines that say it all, in Hindi', type: 'text' },
+    { key: 'glance', label: 'At a glance: up to five lines, each: what | answer', type: 'textarea' },
+    { key: 'glancePa', label: 'At a glance: up to five lines, each: what | answer, in Punjabi', type: 'textarea' },
+    { key: 'glanceHi', label: 'At a glance: up to five lines, each: what | answer, in Hindi', type: 'textarea' },
+    { key: 'timeline', label: 'The years: one to a line, each: year | what happened', type: 'textarea' },
+    { key: 'timelinePa', label: 'The years: one to a line, each: year | what happened, in Punjabi', type: 'textarea' },
+    { key: 'timelineHi', label: 'The years: one to a line, each: year | what happened, in Hindi', type: 'textarea' },
+    { key: 'parts', label: 'The text: short parts of up to 50 words, each with a line ## and its heading above it', type: 'textarea', required: true },
+    { key: 'partsPa', label: 'The text: short parts of up to 50 words, each with a line ## and its heading above it, in Punjabi', type: 'textarea' },
+    { key: 'partsHi', label: 'The text: short parts of up to 50 words, each with a line ## and its heading above it, in Hindi', type: 'textarea' },
+    { key: 'related', label: 'What it leads to, with | between them (like "guru:g6 | place:hg-patna | term:Langar | topic:seva")', type: 'text' },
     { key: 'sources', label: 'Sources (one per line)', type: 'textarea', required: true, hint: SOURCES_HINT },
     { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
   journeys: { label: 'Journeys of Guru Nanak Dev Ji', adminList: true, columns: ['place', 'part', 'review'],
@@ -550,7 +574,7 @@ const ORDERABLE = ['speak_lines', 'gurus', 'radio', 'kirtan', 'harmonium_exercis
 // their official stream and embed player addresses, come from /api/radio, so /api/content stays under 150 KB).
 const NOT_IN_CONTENT = ['speak_lines', 'tv_lists', 'names', 'events', 'kirtan', 'radio', 'granth_audio', ...officialLinks.NAMES]; // official links: /api/links/:list
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
-const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', guru_facts: 'feat_guru_facts', pictures: 'feat_pictures', questions: 'feat_questions', journeys: 'feat_journeys', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
+const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', guru_facts: 'feat_guru_facts', pictures: 'feat_pictures', questions: 'feat_questions', journeys: 'feat_journeys', topics: 'feat_topics', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games', speak_lines: 'feat_speak',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
   vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio', granth_audio: 'feat_paath_audio', pangti_lines: 'feat_daily_quote', city_gurdwaras: 'feat_gurdwaras',

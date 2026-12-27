@@ -171,6 +171,8 @@ function Shell() {
         <Stack.Screen name="sangrand" options={{ title: tr('Sangrand') }} />
         <Stack.Screen name="historic-gurdwaras" options={{ title: tr('Historical Gurdwaras') }} />
         <Stack.Screen name="personalities" options={{ title: tr('Personalities and martyrs') }} />
+        <Stack.Screen name="topics" options={{ title: tr('Know Sikhi') }} />
+        <Stack.Screen name="topic/[id]" options={{ title: tr('Know Sikhi') }} />
         <Stack.Screen name="questions" options={{ title: tr('Common questions') }} />
         <Stack.Screen name="journeys" options={{ title: tr('Journeys of Guru Nanak Dev Ji') }} />
         <Stack.Screen name="pictures" options={{ title: tr('Pictures') }} />

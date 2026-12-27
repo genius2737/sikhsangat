@@ -32,7 +32,7 @@ export type Content = {
   // Sections waiting for review (owner request v4, part 2; backend/review.js), cleaned in src/review/logic.ts. They come
   // only from the server, which sends them once their switch shows them: the app carries none of them itself.
   historic_gurdwaras: any[]; personalities: any[]; sikh_terms: any[]; about_sikhism: any[];
-  guru_facts: any[]; pictures: any[]; questions: any[]; journeys: any[]; // the same, cleaned in src/discover/logic.ts
+  guru_facts: any[]; pictures: any[]; questions: any[]; journeys: any[]; topics: any[]; // the same, cleaned in src/discover/logic.ts
   words?: unknown; // the owner's own words (dashboard, App words), only the changed ones; read in by src/words/own.ts
 };
 
@@ -147,7 +147,7 @@ const DEFAULT_CONFIG: Config = {
   feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders
   // Waiting for review (backend/review.js): the server sends 'review' only from the preview build, 'on' once approved.
   feat_sakhis_more: 'off', feat_historic_gurdwaras: 'off', feat_personalities: 'off', feat_sikh_terms: 'off',
-  feat_guru_facts: 'off', feat_pictures: 'off', feat_questions: 'off', feat_journeys: 'off',
+  feat_guru_facts: 'off', feat_pictures: 'off', feat_questions: 'off', feat_journeys: 'off', feat_topics: 'off',
   feat_onboarding: 'off', onboarding_welcome: 'once', // welcome tour and Welcome screen (src/onboarding); onboarding_welcome 'signedout' shows Welcome on every start while signed out
   feat_bg_voice: 'on', // a calm voice reads the active lines quietly in the background; Run all day on Android (src/affirmations/BackgroundVoice.tsx)
   feat_affirm_everywhere: 'off', // faint background affirmations on every screen, from the owner's own list (src/affirmations/BackgroundLayer.tsx)
@@ -166,7 +166,7 @@ const SENT = ['gurus', 'sakhis', 'announcements', 'learn_words', 'learn_sentence
   'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'bani_audio'] as const;
 const BUNDLED: Content = {
   version: 0, config: DEFAULT_CONFIG, events, radio, kirtan, names: [],
-  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [], guru_facts: [], pictures: [], questions: [], journeys: [], affirm_lines: [], pangti_lines: [], city_gurdwaras: [],
+  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [], guru_facts: [], pictures: [], questions: [], journeys: [], topics: [], affirm_lines: [], pangti_lines: [], city_gurdwaras: [],
   gurus: [], sakhis: [], announcements: [], learn_words: [], learn_sentences: [], learn_passages: [],
   harmonium_lessons: [], harmonium_exercises: [], harmonium_melodies: [], vyakhya: [], sources: [], bani_audio: [],
 };

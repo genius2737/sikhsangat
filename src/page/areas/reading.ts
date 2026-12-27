@@ -17,6 +17,8 @@ export { default as personalities } from '../../../app/personalities';
 export { default as pictures } from '../../../app/pictures';
 export { default as questions } from '../../../app/questions';
 export { default as journeys } from '../../../app/journeys';
+export { default as topics } from '../../../app/topics';
+export { default as topic } from '../../../app/topic/[id]';
 export { default as terms } from '../../../app/terms';
 export { default as aboutSikhism } from '../../../app/about-sikhism';
 export { default as historicGurdwaras } from '../../../app/historic-gurdwaras';

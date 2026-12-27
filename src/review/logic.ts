@@ -15,7 +15,7 @@ export const isLang = (v: unknown): v is Lang => v === 'en' || v === 'pa' || v =
 export const FLAG = {
   sakhisMore: 'sakhis_more', historic: 'historic_gurdwaras', personalities: 'personalities', terms: 'sikh_terms',
   about: 'about_sikhism', sangrand: 'sangrand', gatkaTurban: 'gatka_turban',
-  guruFacts: 'guru_facts', pictures: 'pictures', questions: 'questions', journeys: 'journeys',
+  guruFacts: 'guru_facts', pictures: 'pictures', questions: 'questions', journeys: 'journeys', topics: 'topics',
 } as const;
 
 // A developer note (src/debug.ts: only with ?debug=1), shown on a section while its switch says "review". Only a

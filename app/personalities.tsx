@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { Linked } from '@/topics/Linked';
 import { GText, P, Pill, column, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { EmptySearch } from '@/art';
@@ -10,7 +11,7 @@ import { useContent } from '@/content';
 import { NothingYet, ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
-import { FLAG, filterPersonalities, paragraphs, toPersonalities } from '@/review/logic';
+import { FLAG, filterPersonalities, toPersonalities } from '@/review/logic';
 import { yearsIn } from '@/review/names';
 import { useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -67,7 +68,7 @@ export default function Personalities() {
               </EntryRow>
               {isOpen ? (
                 <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
-                  <InLangs texts={{ en: p.body, pa: p.bodyPa, hi: p.bodyHi }}>{(text) => paragraphs(text).map((x, i) => <P key={i} style={{ marginBottom: 10 }}>{x}</P>)}</InLangs>
+                  <InLangs texts={{ en: p.body, pa: p.bodyPa, hi: p.bodyHi }}>{(text, l) => <View style={{ marginBottom: 10 }}><Linked text={text} lang={l} self={`person:${p.id}`} gap={10} /></View>}</InLangs>
                   <Sources list={p.sources} />
                 </View>
               ) : null}

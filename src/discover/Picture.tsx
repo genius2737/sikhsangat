@@ -30,3 +30,11 @@ export function Picture({ row, width, title = true }: { row: Row; width: number;
     </View>
   );
 }
+
+/** The same picture as a small square in a list, with no words of its own: the row beside it names it, and its page has the credit. */
+export function Thumb({ row, size }: { row: Row; size: number }) {
+  const t = useTheme();
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return <Image source={{ uri: pictureSrc(API_URL, row.id) }} onError={() => setFailed(true)} accessible={false} resizeMode="cover" style={{ width: size, height: size, borderRadius: radius.card, backgroundColor: t.sunk }} />;
+}

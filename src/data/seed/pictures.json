@@ -454,5 +454,43 @@
     "checkedOn": "2026-12-27",
     "review": "needs review",
     "gurdwara": "hg-dera-sahib"
+  },
+  {
+    "id": "pic-kabir",
+    "kind": "Topic",
+    "guru": "",
+    "title": "Bhagat Kabir Ji at the loom, an old painting",
+    "titlePa": "ਖੱਡੀ ਉੱਤੇ ਭਗਤ ਕਬੀਰ ਜੀ, ਇੱਕ ਪੁਰਾਣੀ ਤਸਵੀਰ",
+    "titleHi": "करघे पर भगत कबीर जी, एक पुरानी तस्वीर",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Painting_of_Bhagat_Kabir_weaving_with_two_attendants,_Mughal_Empire,_circa_early_18th_century.jpg?width=960",
+    "crop": "0,0.32,1,0.5",
+    "size": "832x1274",
+    "page": "https://commons.wikimedia.org/wiki/File:Painting_of_Bhagat_Kabir_weaving_with_two_attendants,_Mughal_Empire,_circa_early_18th_century.jpg",
+    "maker": "Painter not known, British Museum",
+    "date": "about 1700 to 1730",
+    "licence": "Public domain",
+    "note": "",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": ""
+  },
+  {
+    "id": "pic-seva",
+    "kind": "Topic",
+    "guru": "",
+    "title": "A family gets vegetables ready for langar, Gurdwara Sis Ganj Sahib, Delhi",
+    "titlePa": "ਇੱਕ ਪਰਿਵਾਰ ਲੰਗਰ ਲਈ ਸਬਜ਼ੀ ਕੱਟਦਾ ਹੋਇਆ, ਗੁਰਦੁਆਰਾ ਸੀਸ ਗੰਜ ਸਾਹਿਬ, ਦਿੱਲੀ",
+    "titleHi": "एक परिवार लंगर के लिए सब्ज़ी काटता हुआ, गुरुद्वारा सीस गंज साहिब, दिल्ली",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/A_family_volunteering_at_a_Gurdwara_langar,_Sikhism_in_India.jpg?width=960",
+    "crop": "",
+    "size": "",
+    "page": "https://commons.wikimedia.org/wiki/File:A_family_volunteering_at_a_Gurdwara_langar,_Sikhism_in_India.jpg",
+    "maker": "Hari Singh",
+    "date": "2011",
+    "licence": "CC BY 2.0",
+    "note": "Two children can be seen in this photo. Approve it only if you are happy with that.",
+    "checkedOn": "2026-12-27",
+    "review": "needs review",
+    "gurdwara": ""
   }
 ]

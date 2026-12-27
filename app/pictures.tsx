@@ -22,7 +22,7 @@ export default function Pictures() {
   const pair = Math.floor((room - 16) / 2);
   const groups = [
     { title: 'Paintings of the Gurus', note: 'Nobody painted the Gurus from life. These are how painters of long ago pictured them.', items: all.filter((p) => p.guru), width: room >= 600 ? Math.floor((room - 32) / 3) : pair },
-    { title: 'Gurdwaras', note: '', items: all.filter((p) => !p.guru), width: room >= 600 ? pair : room },
+    { title: 'Gurdwaras', note: '', items: all.filter((p) => !p.guru && p.kind !== 'Topic'), width: room >= 600 ? pair : room },
   ].filter((g) => g.items.length);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>

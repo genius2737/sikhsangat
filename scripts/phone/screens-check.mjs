@@ -23,7 +23,7 @@ const LEFT_OUT = {
 // On these the text itself has to be there.
 // Their switch stays off until the owner has approved their texts (backend/review.js), or has set a paid key (Ask): here they
 // must say so, and nothing else.
-const WAITS = new Set(['about-sikhism', 'historic-gurdwaras', 'personalities', 'questions', 'journeys', 'pictures', 'terms', 'sangrand', 'ask']);
+const WAITS = new Set(['about-sikhism', 'historic-gurdwaras', 'personalities', 'topics', 'topic/[id]', 'questions', 'journeys', 'pictures', 'terms', 'sangrand', 'ask']);
 const GURBANI = new Set(['bani/[id]', 'hukamnama', 'daily-hukamnama', 'daily-quote', 'sggs', '(tabs)/nitnem', 'learn/letters']);
 // One letter to a box here, each with a name of its own: no two Gurmukhi letters stand together.
 const SINGLE = new Set(['learn/letters']);
