@@ -53,7 +53,8 @@ export default function Folder() {
   // Banis and headings come from BaniDB: wait for them before saying a folder is empty or missing.
   const waiting = !banis.data || !heads.data;
   const textOf = (n: TreeNode) => `${nameOf(n, lang)} ${n.gurmukhi ?? ''} ${n.translit ?? ''} ${n.hindi ?? ''}${n.baniId ? ` ${ownBaniNames(n.baniId).join(' ')}` : ''}`;
-  const shown = !q ? all : filterRows(banisBox ? banisUnder(tree, id) : all, q, textOf);
+  // Before the list is here the Banis folder would hold one bani alone ("Dasam Bani, 1 bani"), so nothing is listed yet.
+  const shown = isBanis(id) && !banis.data ? [] : !q ? all : filterRows(banisBox ? banisUnder(tree, id) : all, q, textOf);
   const title = node ? nameOf(node, lang) : '';
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]}>
