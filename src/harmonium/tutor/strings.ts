@@ -63,6 +63,7 @@ export const TUTOR_TEXT: Record<string, { pa: string; hi: string }> = {
   'This level is not available.': { pa: 'ਇਹ ਪੱਧਰ ਮੌਜੂਦ ਨਹੀਂ ਹੈ।', hi: 'यह स्तर उपलब्ध नहीं है।' },
   'Back to the levels': { pa: 'ਪੱਧਰਾਂ ਵੱਲ ਵਾਪਸ', hi: 'स्तरों पर वापस' },
   'Level {n} is locked. Pass level {m} first.': { pa: 'ਪੱਧਰ {n} ਬੰਦ ਹੈ। ਪਹਿਲਾਂ ਪੱਧਰ {m} ਪਾਸ ਕਰੋ।', hi: 'स्तर {n} बंद है। पहले स्तर {m} पास करें।' },
+  'Why, and how to practise': { pa: 'ਕਿਉਂ, ਅਤੇ ਅਭਿਆਸ ਕਿਵੇਂ ਕਰਨਾ ਹੈ', hi: 'क्यों, और अभ्यास कैसे करें' },
   'none yet': { pa: 'ਅਜੇ ਕੋਈ ਨਹੀਂ', hi: 'अभी कोई नहीं' },
   'Practise weak notes': { pa: 'ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ', hi: 'कमज़ोर सुरों का अभ्यास' },
   'Level {n}': { pa: 'ਪੱਧਰ {n}', hi: 'स्तर {n}' },

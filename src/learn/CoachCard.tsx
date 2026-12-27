@@ -64,13 +64,17 @@ export function CoachCard({ note, x, speech, shown, onShowMe }: { note: CoachNot
   );
 }
 
-// "Practice what I missed": only shown when something is waiting. `step` keeps it to what the course has taught.
+// How many letters and signs wait in "Practice what I missed". `step` keeps it to what the course has taught.
+export function useMissedCount(step?: number): number {
+  const { state, ready } = useCoach();
+  const known = useMemo(() => (step == null ? undefined : knownUnits(COURSE, step)), [step]);
+  return useMemo(() => (ready ? missedUnits(state, known).length : 0), [ready, state, known]);
+}
+// "Practice what I missed": only shown when something is waiting.
 export function MissedCard({ step, scale = 1 }: { step?: number; scale?: number }) {
   const t = useTheme();
   const ct = useChrome();
-  const { state, ready } = useCoach();
-  const known = useMemo(() => (step == null ? undefined : knownUnits(COURSE, step)), [step]);
-  const n = useMemo(() => (ready ? missedUnits(state, known).length : 0), [ready, state, known]);
+  const n = useMissedCount(step);
   if (!n) return null;
   const heading = ct('Practice what I missed');
   const line = n === 1 ? ct('One letter or sign tripped you up. A few minutes on them now makes them stick.') : ct('{n} letters and signs tripped you up. A few minutes on them now makes them stick.', { n });

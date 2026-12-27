@@ -77,10 +77,6 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
       </Para>
       {!same ? <Button title={ct('Set my Sa to {name}', { name: ragiSa?.name ?? l.sa.name })} tone="ghost" icon="musical-note" onPress={() => settings({ shift: l.sa.shift })} style={{ marginTop: 8 }} /> : null}
 
-      {shabadPiece([l], wholePieceId(l.id)) ? <View style={{ marginTop: 16 }}>
-        <Button title={ct('Practise the whole shabad')} tone="accent" icon="musical-notes" onPress={() => { clip.stop(); router.push(`/harmonium/play?id=${encodeURIComponent(wholePieceId(l.id))}`); }} />
-      </View> : null}
-
       <LHeading x={x}>{ct('Line by line')}</LHeading>
       <Para muted size={14 * s} line={20 * s}>{ct('Hear the ragi sing a line, then practise it. The rahao is the line the ragi comes back to.')}</Para>
       {offline ? <P muted style={{ fontSize: 14 * s, marginTop: 4 }}>{ct('Offline: hearing the ragi needs the internet. Practising works offline.')}</P> : null}
@@ -121,6 +117,9 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
           );
         })}
       </View>
+      {shabadPiece([l], wholePieceId(l.id)) ? <View style={{ marginTop: 16 }}>
+        <Button title={ct('Practise the whole shabad')} tone="accent" icon="musical-notes" onPress={() => { clip.stop(); router.push(`/harmonium/play?id=${encodeURIComponent(wholePieceId(l.id))}`); }} />
+      </View> : null}
       {l.credit ? <P muted style={{ fontSize: 13 * s, marginTop: 16 }}>{ct('Recording: {credit}', { credit: l.credit })}</P> : null}
       <Pressable onPress={() => router.push('/harmonium/key')} accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center', marginTop: 8 }}>
         <Text style={[typo('label', ct('How the notes are written'), 14 * s), { color: t.ink }]}>{ct('How the notes are written')}</Text>

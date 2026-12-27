@@ -16,7 +16,7 @@ import { OnboardListen } from '@/art';
 import * as audio from './audio';
 import { useFeel, useHarmonium, useInstrument } from './hooks';
 import { Keyboard } from './Keyboard';
-import { BAR_H, GUTTER, landscapeLayout, OCTAVE_ROW_H, STRIP_H, uprightLayout } from './landscape';
+import { BAR_H, GUTTER, DOCK_H, dockFits, landscapeLayout, OCTAVE_ROW_H, STRIP_H, uprightLayout } from './landscape';
 import { DrawnHarmonium } from './tutor/DrawnHarmonium';
 import { tutorLine } from './coach';
 import { useHarmSay } from './useSay';
@@ -48,9 +48,12 @@ export function useKeySound() {
   return { down, up, setLevel, level };
 }
 
-export function PlayingScreen({ title: given, children, lit, onDown, onUp, follow, fingers }: {
+export function PlayingScreen({ title: given, sideTitle, children, dock, page, lit, onDown, onUp, follow, fingers }: {
   title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number) => void; onUp: (k: number) => void;
   fingers?: Record<number, number>; // feat_harm_guided: finger numbers on lit keys (alankar drills)
+  sideTitle?: string; // the longer name for the bar when sideways: there the page's own heading is often scrolled away
+  dock?: React.ReactNode; // buttons that stay just above the keys while the words scroll (./StepBar.tsx)
+  page?: string; // a new value puts the words back at their top (a step going from learn to try)
   follow?: boolean; // a lesson step: there is text to read, so follow the phone instead of turning it
 }) {
   useInstrument();
@@ -86,9 +89,10 @@ export function PlayingScreen({ title: given, children, lit, onDown, onUp, follo
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
         <Stack.Screen options={{ title, headerShown: true }} />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
+        <ScrollView key={page} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
           {children}
         </ScrollView>
+        {dock ? <View style={{ paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right, paddingVertical: 8, borderTopWidth: 1, borderColor: t.line }}>{dock}</View> : null}
         <View style={{ paddingHorizontal: 8 + Math.max(insets.left, insets.right), paddingTop: 8, paddingBottom: 8 + insets.bottom, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
           {drawn ? (
             <DrawnHarmonium
@@ -110,6 +114,9 @@ export function PlayingScreen({ title: given, children, lit, onDown, onUp, follo
   }
 
   const L = landscapeLayout({ width, height, insets, minWhite: f.whiteW, panel, fit });
+  // Sideways, the buttons come out of the panel's own height when it has room for them; on a phone they lead the panel instead.
+  const dockBelow = !!dock && dockFits(L.panelH);
+  const barTitle = sideTitle ?? title;
   const barBtn = (icon: IconName, label: string, a11y: string, onPress: () => void, expanded?: boolean) => (
     <Pressable
       onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
@@ -125,15 +132,17 @@ export function PlayingScreen({ title: given, children, lit, onDown, onUp, follo
       <Stack.Screen options={{ title, headerShown: false }} />
       <View style={{ height: BAR_H + insets.top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {barBtn('arrow-back', '', ct('Back'), goBack)}
-        <Text accessibilityRole="header" numberOfLines={1} style={[typo('heading', title), { flex: 1, color: t.ink, fontSize: 17 * s, lineHeight: hasGurmukhi(title) ? GURMUKHI_LINE(17 * s) : type.heading.lineHeight }]}>{title}</Text>
+        <Text accessibilityRole="header" numberOfLines={1} style={[typo('heading', barTitle), { flex: 1, color: t.ink, fontSize: 17 * s, lineHeight: hasGurmukhi(barTitle) ? GURMUKHI_LINE(17 * s) : type.heading.lineHeight }]}>{barTitle}</Text>
         {tutorAvailable ? barBtn('school-outline', ct('Tutor'), tutor ? ct('Turn tutor off') : ct('Turn tutor on'), () => { setTutor((v) => !v); setLastKey(null); }, tutor) : null}
         {barBtn('options-outline', ct('Settings'), panel ? ct('Hide settings and lesson') : ct('Show settings and lesson'), () => setPanel((p) => !p), panel)}
       </View>
       {panel ? (
-        <ScrollView style={{ height: L.panelH, flexGrow: 0 }} contentContainerStyle={[width >= WIDE_MIN_WIDTH ? column : undefined, { paddingVertical: 4, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }]}>
+        <ScrollView key={page} style={{ height: L.panelH - (dockBelow ? DOCK_H : 0), flexGrow: 0 }} contentContainerStyle={[width >= WIDE_MIN_WIDTH ? column : undefined, { paddingVertical: 4, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }]}>
+          {dock && !dockBelow ? <View style={{ paddingBottom: 10 }}>{dock}</View> : null}
           {children}
         </ScrollView>
       ) : null}
+      {panel && dockBelow ? <View style={{ height: DOCK_H, justifyContent: 'center', paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>{dock}</View> : null}
       {tutorAvailable && tutor ? <TutorLine want={focus} got={lastKey} textScale={s} /> : null}
       <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: GUTTER, paddingLeft: drawn ? GUTTER + insets.left : L.padLeft, paddingRight: drawn ? GUTTER + insets.right : L.padRight, paddingBottom: GUTTER + insets.bottom, borderTopWidth: panel ? 1 : 0, borderColor: t.line }}>
         {drawn ? (

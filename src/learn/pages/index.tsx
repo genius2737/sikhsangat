@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router, Stack } from 'expo-router';
-import { ArchGrid, ArchTile, Button, fonts, GText, MIN_TOUCH, P, ProgressBar, raised, Screen, type, typo, useTheme } from '@/ui';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { ArchGrid, ArchTile, Button, fonts, GText, MIN_TOUCH, P, ProgressBar, radius, raised, Screen, typo, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
-import { clearRounds, useCoursePath, useExperience, useLearn, useLook, useToday } from '@/learn/hooks';
-import { AGE_GROUPS, GAMES, learnSpace, LEVELS, mastery, todaySummary, unitLevel, UNLOCK_AT } from '@/learn/logic';
+import { clearRounds, useCourse, useCourseData, useCoursePath, useExperience, useLearn, useLook, useToday } from '@/learn/hooks';
+import { AGE_GROUPS, GAMES, isReadAlong, learnSpace, LEVELS, mastery, stepPages, todaySummary, unitLevel, UNLOCK_AT, weakKeys } from '@/learn/logic';
 import { AgePicker, GamesGate, SwitchRow } from '@/learn/screens';
 import { LearnRow, LHeading, StepMark } from '@/learn/components';
 import { MissedCard } from '@/learn/CoachCard';
+import { Fold, NextLesson, UnitMark } from '@/learn/home';
+import { StepPath } from '@/learn/StepPath';
+import { COURSE_PART, unitAt, unitsOf } from '@/learn/units';
 import { LearnSearch } from '@/learn/LearnSearch';
 import { LEARN_TITLE } from '@/learn/section';
 import { useContent } from '@/content';
-import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
 // feat_admin_tree_more: the owner's names, hides and order for the tiles (src/structure/more.ts).
 import { ID, arrange, isHidden, renamedAs, useMoreTree } from '@/structure/more';
 import { Opener } from '@/listen/page';
@@ -34,6 +37,15 @@ function LettersRow({ x }: { x?: Experience }) {
   return <ArchTile scale={x?.textScale} icon="text" label={renamedAs(more, ID.letters, lang) ?? ct('Alphabet and sounds')} detail={ct('The 35 letters, the vowel signs and letter practice.')} onPress={() => router.push('/learn/letters')} />;
 }
 
+// Barakhadi: every letter with every vowel sign, to look at and to hear.
+function BarakhadiRow({ x }: { x?: Experience }) {
+  const { on } = useContent();
+  const ct = useChrome();
+  return on('barakhadi') ? <ArchTile scale={x?.textScale} icon="grid-outline" label={ct('Barakhadi')} detail={ct('Every letter with every vowel sign.')} onPress={() => router.push('/learn/barakhadi')} /> : null;
+}
+
+// The home is one path: the next step on top, the parts of the course under it, and one row that holds everything else
+// (levels, games, scores, settings). Nothing is left out; it only waits until it is asked for.
 function Home() {
   const t = useTheme();
   const ct = useChrome();
@@ -50,6 +62,13 @@ function Home() {
   const content = useContent();
   const more = useMoreTree();
   const lang = useChromeLang();
+  const say = useSaid('learn');
+  const { q } = useLocalSearchParams<{ q?: string }>(); // "See all in Learn" from Search: the search box and what it found come first
+  const { course } = useCourse();
+  const d = useCourseData();
+  const weak = useMemo(() => (path.ready && path.lead ? weakKeys(course, d, path.now, today) : []), [path.ready, path.lead, path.now, course, d, today]);
+  const [unit, setUnit] = useState<number | null>(null); // the open part of the path; until one is chosen, the one in hand
+  const [rest, setRest] = useState<boolean | null>(null); // everything else, once the learner has opened or closed it
   if (!ready || (path.on && !path.ready)) return <Screen grid><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
   const lead = path.lead;
 
@@ -59,14 +78,16 @@ function Home() {
     return (
       <Screen grid>
         <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
-        <LearnSearch />
-        <Opener art={LearnPhatti} width={260} />
+        {q ? <LearnSearch /> : null}
+        <Opener art={LearnPhatti} width={220} />
         {lang !== 'en' ? null : <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>}
-        <LHeading x={x}>{ct('Who is learning?')}</LHeading>
-        <P muted style={{ marginBottom: 14 }}>{ct('The levels are the same for everyone; this changes text size, pace and hints. It is kept on this phone unless you save online, needs no account, and you can change it any time.')}</P>
+        <LHeading x={x} style={{ marginTop: 16 }}>{ct('Who is learning?')}</LHeading>
+        <P style={{ marginBottom: 14 }}>{ct('Tap one to begin. It sets the size of the letters and the pace.')}</P>
         <AgePicker value={null} onPick={(age) => update({ age })} x={x} />
+        <P muted style={{ ...typo('small', ct('You can change this any time. It is kept on this phone unless you save online, and needs no account.')), marginTop: 10 }}>{ct('You can change this any time. It is kept on this phone unless you save online, and needs no account.')}</P>
         <LHeading x={x}>{ct('Or start with the letters')}</LHeading>
         <ArchGrid><LettersRow x={x} /></ArchGrid>
+        {q ? null : <LearnSearch />}
       </Screen>
     );
   }
@@ -77,18 +98,23 @@ function Home() {
   const fresh = state.placed == null && Object.keys(state.answers).length === 0 && !(path.on && path.started);
   const ageLabel = AGE_GROUPS.find((g) => g.id === state.age)?.label ?? '';
   const s = x.textScale;
-  // Roomy layout (feat_learn_roomy): more space throughout, and Today sits on one raised paper card. Off: as before.
+  // Roomy layout (feat_learn_roomy): more space throughout, and the settings behind one row. Off: as before.
   const sp = learnSpace(x);
-  const todayStyle = sp.cardPad ? [raised(t), { alignItems: 'center' as const, padding: sp.cardPad, marginTop: sp.gap }] : { alignItems: 'center' as const };
-  const firstGap = x.roomy ? sp.gap + 6 : 14; // above the main button
   const lh = sp.line; // English line height
-  // Words of the Today block, made once so typo() can pick the face and line height for the script they come out in.
-  const stepTitle = ct('Step {n} of {total}: {title}', { n: path.now + 1, total: path.total, title: ct(path.title) });
-  const stepIntro = ct('Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part.');
-  const stepCount = ct('{passed} of {total} steps passed · {due} letters and words due for review', { passed: path.passed, total: path.total, due: path.due });
+  // The next step of the course, and how far into it the learner is.
+  const steps = d.steps, step = steps[path.now];
+  const at = course.passed.includes(step.id) ? 0 : course.page[step.id] ?? 0;
+  const pages = lead && at > 0 ? stepPages(d, path.now).length : 0;
+  const units = unitsOf(steps, (st) => COURSE_PART[st.kind], (st) => course.passed.includes(st.id));
+  const openUnit = unit ?? unitAt(units, path.now);
+  const restOpen = rest ?? !lead;
   const levelTitle = ct('Level {n}: {title}', { n: state.reached, title: ct(LEVELS[state.reached - 1].title) });
   const answeredLine = ct('{answered} answered today · {due} due for review', { answered: sum.answered, due: sum.due });
   const streakLine = (sum.streak > 0 ? (sum.streak === 1 ? ct('1 day of practice in a row') : ct('{n} days of practice in a row', { n: sum.streak })) : ct('Start your streak today')) + (sum.graceUsed ? ct('. One missed day was forgiven. Two in a row end the streak.') : '');
+  const reviewWord = ct('Time to review');
+  const reviewLine = weak.length === 1 ? ct('One thing you found hard is ready to practise again. A short review helps them stay with you.') : ct('{n} things you found hard are ready to practise again. A short review helps them stay with you.', { n: weak.length });
+  // A row of letters or a long name is drawn smaller, so it stays on one line at every text size.
+  const sample = (text: string) => <GText size={(text.replace(/\p{M}/gu, '').length > 6 ? 40 : 56) * Math.min(s, 1.3)} style={{ textAlign: 'center' }}>{text}</GText>;
   const settingsLabel = ct('Learner and game settings');
   const settingsLine = ct(state.mode === 'easy' ? '{age} · Easy mode on' : '{age} · Easy mode off', { age: ct(ageLabel) });
   const learnerWord = ct('Learner');
@@ -102,64 +128,82 @@ function Home() {
     <Screen grid>
       <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
 
-      <LearnSearch />
+      {q ? <View style={{ marginBottom: sp.gap }}><LearnSearch /></View> : null}
 
-      {/* Today: where to carry on, then one quiet line of numbers. */}
+      {/* One thing to do next, large, and how far the learner has come. */}
       {lead ? (
-        <View style={todayStyle}>
-          <LearnPhatti style={{ maxWidth: 220, marginBottom: x.roomy ? sp.gap + 4 : 12 }} />
-          <Text accessibilityRole="header" style={[typo('title', stepTitle, 25 * s, 34 * s * lh), { color: t.ink, textAlign: 'center' }]}>{stepTitle}</Text>
-          <Text style={[typo('body', stepIntro, 16 * s, 25 * s * lh), { color: t.ink, textAlign: 'center', marginTop: x.roomy ? 8 : 4 }]}>{stepIntro}</Text>
-          <Text style={[typo('small', stepCount, 14 * s, 20 * s * lh), { color: look.sub, textAlign: 'center', marginTop: x.roomy ? 10 : 6 }]}>
-            {stepCount}
-          </Text>
-          <Button title={path.started ? ct('Continue: step {n}', { n: path.now + 1 }) : ct('Start step 1')} tone="accent" icon="arrow-forward" onPress={() => router.push(`/learn/step?n=${path.now}`)} style={{ marginTop: firstGap, alignSelf: 'stretch' }} />
-          <Button title={ct('See all the steps')} tone="ghost" icon="list" onPress={() => router.push('/learn/course')} style={{ marginTop: sp.gap, alignSelf: 'stretch' }} />
-          {state.reached > 1 ? <Button title={ct('Practise: Level {n}, {title}', { n: state.reached, title: ct(LEVELS[state.reached - 1].title) })} tone="ghost" icon="game-controller-outline" onPress={() => router.push(`/learn/level?n=${state.reached}`)} style={{ marginTop: sp.gap, alignSelf: 'stretch' }} /> : null}
-        </View>
+        <NextLesson
+          x={x}
+          kicker={ct('Step {n} of {total}', { n: path.now + 1, total: path.total })}
+          art={step.gurmukhi && !isReadAlong(step) ? sample(step.gurmukhi) : undefined} // the Gurbani steps have no large sample: it is never decoration
+          title={say(step.title)}
+          detail={pages ? ct('You are on page {n} of {total}.', { n: Math.min(at + 1, pages), total: pages }) : say(step.summary)}
+          value={path.passed / path.total}
+          count={ct('{passed} of {total} steps passed', { passed: path.passed, total: path.total })}
+          action={path.started || at > 0 ? ct('Continue: step {n}', { n: path.now + 1 }) : ct('Start step 1')}
+          onAction={() => router.push(`/learn/step?n=${path.now}`)}
+        />
       ) : (
-      <View style={todayStyle}>
-        <LearnPhatti style={{ maxWidth: 220, marginBottom: x.roomy ? sp.gap + 4 : 12 }} />
-        <Text accessibilityRole="header" style={[typo('title', levelTitle, 25 * s, 34 * s * lh), { color: t.ink, textAlign: 'center' }]}>{levelTitle}</Text>
-        <Text style={[typo('body', message, 16 * s, 25 * s * lh), { color: t.ink, textAlign: 'center', marginTop: x.roomy ? 8 : 4 }]}>{message}</Text>
-        <Text style={[typo('small', answeredLine, 14 * s, 20 * s * lh), { color: look.sub, textAlign: 'center', marginTop: x.roomy ? 10 : 6 }]}>
-          {answeredLine}
-        </Text>
-        <Text style={[typo('small', streakLine, 14 * s, 20 * s * lh), { color: look.sub, textAlign: 'center' }]}>
-          {streakLine}
-        </Text>
-        <Button title={ct('Continue: Level {n}', { n: state.reached })} tone="accent" icon="arrow-forward" onPress={() => router.push(`/learn/level?n=${state.reached}`)} style={{ marginTop: firstGap, alignSelf: 'stretch' }} />
-      </View>
+        <NextLesson
+          x={x}
+          kicker={streakLine}
+          art={sample(LEVELS[state.reached - 1].gurmukhi)}
+          title={levelTitle}
+          detail={message}
+          value={mastery(state, state.reached)}
+          count={answeredLine}
+          action={ct('Continue: Level {n}', { n: state.reached })}
+          onAction={() => router.push(`/learn/level?n=${state.reached}`)}
+        />
       )}
 
-      <View style={{ marginTop: x.roomy ? sp.section : 20 }}>
+      {/* One card for what is worth going over, and only when something is. */}
+      {weak.length ? (
+        <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 16 }}>
+          <Text accessibilityRole="header" style={[typo('heading', reviewWord, 18 * s), { color: t.ink }]}>{reviewWord}</Text>
+          <P style={typo('body', reviewLine, 16 * s, 24 * s)}>{reviewLine}</P>
+          <View style={{ marginTop: 10 }}><Button title={ct('Review now')} icon="refresh" onPress={() => router.push(`/learn/play?review=1&step=${path.now}`)} /></View>
+        </View>
+      ) : <MissedCard scale={s} />}
+
+      {fresh ? (
+        <View style={{ marginTop: sp.gap }}>
+          <LearnRow x={x} icon="checkmark-circle-outline" title={ct('Already read some Gurmukhi?')} detail={ct('Take a short check of about 12 questions.')} onPress={() => router.push('/learn/placement')} />
+        </View>
+      ) : null}
+
+      {lead ? (
+        <>
+          <LHeading x={x}>{ct('Your path')}</LHeading>
+          {units.map((u, i) => (
+            <Fold
+              key={u.key}
+              x={x}
+              mark={<UnitMark x={x} n={i + 1} done={u.done === u.total} current={u.steps.includes(path.now)} />}
+              title={ct(u.title)}
+              detail={ct('{done} of {total} done', { done: u.done, total: u.total })}
+              value={u.done && u.done < u.total ? u.done / u.total : undefined}
+              open={openUnit === i}
+              onToggle={() => setUnit(openUnit === i ? -1 : i)}
+            >
+              <View style={{ paddingTop: 6 }}><StepPath steps={steps} show={u.steps} passed={course.passed} now={path.now} x={x} /></View>
+            </Fold>
+          ))}
+          <Button title={ct('See all the steps')} tone="ghost" icon="list" onPress={() => router.push('/learn/course')} style={{ marginTop: sp.gap }} />
+        </>
+      ) : null}
+
+      <View style={{ marginTop: sp.section }}>
         <ArchGrid>
           <LettersRow x={x} />
+          <BarakhadiRow x={x} />
           {lead || isHidden(more, ID.course) ? null : <ArchTile scale={s} icon="school-outline" label={renamedAs(more, ID.course, lang) ?? ct('Step by step from zero')} detail={ct('Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.')} onPress={() => router.push('/learn/course')} />}
         </ArchGrid>
       </View>
 
-      <MissedCard scale={s} />
-
-      {fresh && lead ? (
-        <View>
-          <LHeading x={x}>{ct('Already read some Gurmukhi?')}</LHeading>
-          <P style={{ fontSize: 15 * s, lineHeight: 22 * s * lh }}>{ct('A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are.')}</P>
-          <View style={{ gap: sp.gap, marginTop: sp.gap }}>
-            <Button title={ct('Take the short check')} tone="ghost" onPress={() => router.push('/learn/placement')} />
-          </View>
-        </View>
-      ) : fresh ? (
-        <View>
-          <LHeading x={x}>{ct('New here?')}</LHeading>
-          <P style={{ fontSize: 15 * s, lineHeight: 22 * s * lh }}>{ct('Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open.')}</P>
-          <View style={{ gap: sp.gap, marginTop: sp.gap }}>
-            <Button title={ct('Take the short check')} onPress={() => router.push('/learn/placement')} />
-            <Button title={ct('Start at Level 1')} tone="ghost" onPress={() => router.push('/learn/level?n=1')} />
-          </View>
-        </View>
-      ) : null}
-
+      <Fold x={x} icon="options" title={ct('More practice and settings')} detail={ct('Levels, games, your scores, search and who is learning')} open={restOpen} onToggle={() => setRest(!restOpen)}>
+      {q ? null : <View style={{ paddingTop: 14 }}><LearnSearch /></View>}
+      <LearnRow x={x} icon="refresh" title={ct('Practice what I missed')} detail={ct('The letters and signs that were hard')} onPress={() => router.push('/learn/missed')} />
       <LHeading x={x}>{lead ? ct('Practice levels') : ct('Your levels')}</LHeading>
       {lead ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s * lh, marginBottom: x.roomy ? sp.gap : 6 }}>{ct('Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before.')}</P> : null}
       <View accessibilityRole="list" style={[raised(t), { overflow: 'hidden', paddingHorizontal: x.roomy ? 14 : 10 }]}>
@@ -248,6 +292,7 @@ function Home() {
         )}
       </View>
       ) : null}
+      </Fold>
     </Screen>
   );
 }

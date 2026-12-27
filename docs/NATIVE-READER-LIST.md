@@ -429,6 +429,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/key.tsx (Notation key) (NEW DRAFT) | Bar line and end line (only for reading; they take no time) | ਬਾਰ ਲਕੀਰ ਅਤੇ ਅੰਤ ਲਕੀਰ (ਸਿਰਫ਼ ਪੜ੍ਹਨ ਲਈ; ਇਹ ਕੋਈ ਸਮਾਂ ਨਹੀਂ ਲੈਂਦੀਆਂ) | बार रेखा और अंत रेखा (सिर्फ़ पढ़ने के लिए; ये कोई समय नहीं लेतीं) |
 | app/harmonium/key.tsx (Notation key) (NEW DRAFT) | apostrophe | ਅਪੌਸਟ੍ਰਫ਼ੀ | एपॉस्ट्रॉफ़ी |
 | app/harmonium/key.tsx (Notation key) (NEW DRAFT) | comma | ਕੌਮਾ | अल्पविराम |
+| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Press any key to play. Everything here is extra: use it when you want it. | ਵਜਾਉਣ ਲਈ ਕੋਈ ਵੀ ਕੁੰਜੀ ਦਬਾਓ। ਇੱਥੇ ਬਾਕੀ ਸਭ ਵਾਧੂ ਹੈ: ਜਦੋਂ ਚਾਹੋ ਵਰਤੋ। | बजाने के लिए कोई भी कुंजी दबाएँ। यहाँ बाकी सब अतिरिक्त है: जब चाहें इस्तेमाल करें। |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Harmonium | ਹਾਰਮੋਨੀਅਮ | हारमोनियम |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Record (on this phone only) | ਰਿਕਾਰਡ ਕਰੋ (ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ) | रिकॉर्ड करें (केवल इसी फ़ोन में) |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time. | ਇਹ ਤੁਹਾਡੀਆਂ ਦਬਾਈਆਂ ਕੁੰਜੀਆਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ। ਜੇ ਤੁਸੀਂ ਇਹ ਪੰਨਾ ਛੱਡੋ, ਤਾਂ ਜੋ ਵਜਾਇਆ ਹੈ ਉਹ ਸਾਂਭਿਆ ਜਾਂਦਾ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਇਨ੍ਹਾਂ ਨੂੰ ਕਦੇ ਵੀ ਮਿਟਾ ਸਕਦੇ ਹੋ। | यह आपकी दबाई कुंजियाँ और उनका समय रिकॉर्ड करता है, माइक्रोफ़ोन नहीं। अगर आप यह पन्ना छोड़ें, तो जो बजाया है वह सहेजा जाता है। रिकॉर्डिंग इसी फ़ोन में रहती हैं और कभी अपलोड नहीं होतीं। इन्हें कभी भी मिटा सकते हैं। |
@@ -471,6 +472,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Exercise | ਅਭਿਆਸ | अभ्यास |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Played through. | ਪੂਰਾ ਵਜਾਇਆ। | पूरा बजाया। |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Not played yet. | ਹਾਲੇ ਨਹੀਂ ਵਜਾਇਆ। | अभी नहीं बजाया। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Short melodies to play once your fingers know the way. | ਛੋਟੀਆਂ ਧੁਨਾਂ, ਜਦੋਂ ਤੁਹਾਡੀਆਂ ਉਂਗਲਾਂ ਰਾਹ ਪਛਾਣ ਲੈਣ। | छोटी धुनें, जब आपकी उँगलियाँ रास्ता पहचान लें। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Small patterns that climb and come down the notes, one step at a time. Start with the first one. | ਛੋਟੇ ਪੈਟਰਨ ਜੋ ਸੁਰਾਂ ਉੱਤੇ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਚੜ੍ਹਦੇ ਅਤੇ ਉਤਰਦੇ ਹਨ। ਪਹਿਲੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। | छोटे पैटर्न जो सुरों पर एक-एक करके चढ़ते और उतरते हैं। पहले से शुरू करें। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | One finger for each key, slowly, up and down. | ਹਰ ਕੁੰਜੀ ਲਈ ਇੱਕ ਉਂਗਲ, ਹੌਲੀ-ਹੌਲੀ, ਉੱਪਰ ਅਤੇ ਹੇਠਾਂ। | हर कुंजी के लिए एक उँगली, धीरे-धीरे, ऊपर और नीचे। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Reading the written notes, and keeping an even beat. | ਲਿਖੇ ਹੋਏ ਸੁਰ ਪੜ੍ਹਨਾ, ਅਤੇ ਤਾਲ ਇੱਕੋ ਜਿਹੀ ਰੱਖਣਾ। | लिखे हुए सुर पढ़ना, और ताल एक-सी रखना। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | The soft and sharp notes on the black keys. | ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ ਉੱਤੇ ਕੋਮਲ ਅਤੇ ਤੀਵਰ ਸੁਰ। | काली कुंजियों पर कोमल और तीव्र सुर। |
+| app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Playing under your own singing, and pressing notes together. | ਆਪਣੇ ਗਾਉਣ ਦੇ ਨਾਲ ਵਜਾਉਣਾ, ਅਤੇ ਇਕੱਠੇ ਸੁਰ ਦਬਾਉਣਾ। | अपने गाने के साथ बजाना, और एक साथ सुर दबाना। |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Tunes | ਧੁਨਾਂ | धुनें |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Alankars | ਅਲੰਕਾਰ | अलंकार |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Fingers and scales | ਉਂਗਲਾਂ ਅਤੇ ਸਕੇਲ | उँगलियाँ और स्केल |
@@ -484,6 +491,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app. | ਇੱਥੇ ਸਭ ਕੁਝ ਖੁੱਲ੍ਹਾ ਹੈ, ਤੁਸੀਂ ਭਾਵੇਂ ਕਿਸੇ ਵੀ ਸਬਕ ਉੱਤੇ ਹੋਵੋ। ਸਾਰੇ ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ ਇਸ ਐਪ ਲਈ ਲਿਖੀਆਂ ਗਈਆਂ ਹਨ। | यहाँ सब कुछ खुला है, आप चाहे किसी भी पाठ पर हों। सभी अभ्यास और धुनें इस ऐप के लिए लिखी गई हैं। |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | {title}, lesson {lesson}. {state} | {title}, ਸਬਕ {lesson}। {state} | {title}, पाठ {lesson}। {state} |
 | app/harmonium/practice.tsx (Exercises and tunes) (NEW DRAFT) | Nothing in this group yet. | ਇਸ ਹਿੱਸੇ ਵਿੱਚ ਹਾਲੇ ਕੁਝ ਨਹੀਂ। | इस समूह में अभी कुछ नहीं। |
+| app/harmonium/play.tsx (one piece) (NEW DRAFT) | Next: {title} | ਅੱਗੇ: {title} | आगे: {title} |
+| app/harmonium/play.tsx (one piece) (NEW DRAFT) | Play the next one | ਅਗਲਾ ਵਜਾਓ | अगला बजाएँ |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Practice | ਅਭਿਆਸ | अभ्यास |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Waiting | ਉਡੀਕ | प्रतीक्षा |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Slow | ਹੌਲੀ | धीमा |
@@ -565,6 +574,10 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Checked by {name} | {name} ਨੇ ਜਾਂਚਿਆ | {name} ने जाँचा |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | a teacher | ਉਸਤਾਦ | उस्ताद |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Worked out from a recording, to be checked by a teacher | ਇੱਕ ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਕੱਢਿਆ, ਉਸਤਾਦ ਵੱਲੋਂ ਜਾਂਚ ਬਾਕੀ | एक रिकॉर्डिंग से निकाला, उस्ताद द्वारा जाँच बाकी |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Read more | ਹੋਰ ਪੜ੍ਹੋ | और पढ़ें |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | New words: {list} | ਨਵੇਂ ਸ਼ਬਦ: {list} | नए शब्द: {list} |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Previous step | ਪਿਛਲਾ ਕਦਮ | पिछला कदम |
+| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | There is no hurry. Would you like to hear it again, slowly? | ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। ਕੀ ਤੁਸੀਂ ਇਸ ਨੂੰ ਦੁਬਾਰਾ, ਹੌਲੀ-ਹੌਲੀ ਸੁਣਨਾ ਚਾਹੋਗੇ? | कोई जल्दी नहीं। क्या आप इसे फिर से, धीरे-धीरे सुनना चाहेंगे? |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Start here | ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ | यहाँ से शुरू करें |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | This step is not available. | ਇਹ ਕਦਮ ਮੌਜੂਦ ਨਹੀਂ ਹੈ। | यह कदम उपलब्ध नहीं है। |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Step {n} | ਕਦਮ {n} | कदम {n} |
@@ -584,7 +597,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Well done! | ਸ਼ਾਬਾਸ਼! | शाबाश! |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Well done, you got there. | ਸ਼ਾਬਾਸ਼, ਤੁਸੀਂ ਪਹੁੰਚ ਗਏ। | शाबाश, आप पहुँच गए। |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Next: step {n}, {title} | ਅਗਲਾ: ਕਦਮ {n}, {title} | अगला: कदम {n}, {title} |
-| app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | All steps done: back to Start here | ਸਾਰੇ ਕਦਮ ਪੂਰੇ: ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਤੇ ਵਾਪਸ | सभी कदम पूरे: यहाँ से शुरू करें पर वापस |
 | app/harmonium/step.tsx (a step of Start here) (NEW DRAFT) | Repeat this step | ਇਹ ਕਦਮ ਦੁਹਰਾਓ | यह कदम दोहराएँ |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Learn Harmonium is not switched on yet. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | हारमोनियम सीखें अभी चालू नहीं है। |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Sargam | ਸਰਗਮ | सरगम |
@@ -690,7 +702,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/screens.tsx, Keyboard.tsx and GameBoard.tsx (the playing screen and its keys) (NEW DRAFT) | Harmonium keys for the falling notes game. Touch a key as its note reaches the keys. | ਡਿੱਗਦੇ ਸੁਰਾਂ ਦੀ ਖੇਡ ਲਈ ਹਾਰਮੋਨੀਅਮ ਦੀਆਂ ਕੁੰਜੀਆਂ। ਸੁਰ ਦੇ ਕੁੰਜੀਆਂ ਤੱਕ ਪਹੁੰਚਦਿਆਂ ਹੀ ਉਸ ਦੀ ਕੁੰਜੀ ਛੂਹੋ। | गिरते सुरों के खेल के लिए हारमोनियम की कुंजियाँ। सुर के कुंजियों तक पहुँचते ही उसकी कुंजी छुएँ। |
 | app/harmonium/index.tsx (Learn Harmonium home: the shabads card and the row to the tutor) (NEW DRAFT) | Try again | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर से कोशिश करें |
 | app/harmonium/index.tsx (Learn Harmonium home: the shabads card and the row to the tutor) (NEW DRAFT) | Harmonium tutor | ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ | हारमोनियम ट्यूटर |
-| app/harmonium/index.tsx (Learn Harmonium home: the shabads card and the row to the tutor) (NEW DRAFT) | 15 levels: the next key glows, with your accuracy and speed | 15 ਪੱਧਰ: ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ, ਨਾਲ ਤੁਹਾਡੀ ਸ਼ੁੱਧਤਾ ਅਤੇ ਰਫ਼ਤਾਰ | 15 स्तर: अगली कुंजी चमकती है, साथ में आपकी सटीकता और रफ़्तार |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Sing | ਗਾਓ | गाएँ |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | This recording could not be found. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਲੱਭ ਸਕੀ। | यह रिकॉर्डिंग नहीं मिल सकी। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The Kirtan library is not switched on in this version of the app. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਐਪ ਦੇ ਇਸ ਵਰਜ਼ਨ ਵਿੱਚ ਚਾਲੂ ਨਹੀਂ ਹੈ। | कीर्तन लाइब्रेरी ऐप के इस संस्करण में चालू नहीं है। |
@@ -836,6 +847,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | Press the glowing key and keep your finger on it. Lift your finger and the sound ends. | ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ ਅਤੇ ਉਂਗਲ ਉੱਤੇ ਹੀ ਰੱਖੋ। ਉਂਗਲ ਚੁੱਕੋਗੇ ਤਾਂ ਆਵਾਜ਼ ਬੰਦ ਹੋ ਜਾਵੇਗੀ। | चमकती कुंजी दबाएँ और उँगली उसी पर रखे रहें। उँगली उठाएँगे तो आवाज़ बंद हो जाएगी। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | The glowing key is the yellow one. Press it with one finger. | ਚਮਕਦੀ ਕੁੰਜੀ ਪੀਲੀ ਵਾਲੀ ਹੈ। ਇਸ ਨੂੰ ਇੱਕ ਉਂਗਲ ਨਾਲ ਦਬਾਓ। | चमकती कुंजी पीली वाली है। उसे एक उँगली से दबाएँ। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | The sound lasts as long as you hold the key down. | ਜਿੰਨੀ ਦੇਰ ਕੁੰਜੀ ਦੱਬੀ ਰਹੇਗੀ, ਆਵਾਜ਼ ਓਨੀ ਦੇਰ ਰਹੇਗੀ। | जितनी देर कुंजी दबी रहेगी, आवाज़ उतनी देर रहेगी। |
+| src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | Press a key and the harmonium sings one note. | ਇੱਕ ਕੁੰਜੀ ਦਬਾਓ ਤਾਂ ਹਾਰਮੋਨੀਅਮ ਇੱਕ ਸੁਰ ਕੱਢਦਾ ਹੈ। | एक कुंजी दबाएँ तो हारमोनियम एक सुर निकालता है। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | A harmonium is a box of reeds: air from the bellows makes them sing when you press a key. | ਹਾਰਮੋਨੀਅਮ ਰੀਡਾਂ ਦਾ ਡੱਬਾ ਹੈ: ਕੁੰਜੀ ਦਬਾਉਣ ਤੇ ਧੌਂਕਣੀ ਦੀ ਹਵਾ ਨਾਲ ਰੀਡ ਵੱਜਦੀ ਹੈ। | हारमोनियम रीडों का डिब्बा है: कुंजी दबाने पर धौंकनी की हवा से रीड बजती है। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | Bellows give air. Keys choose the note. Hold a key to keep the sound. | ਧੌਂਕਣੀ ਹਵਾ ਦਿੰਦੀ ਹੈ। ਕੁੰਜੀ ਸੁਰ ਚੁਣਦੀ ਹੈ। ਆਵਾਜ਼ ਰੱਖਣ ਲਈ ਕੁੰਜੀ ਦੱਬੀ ਰੱਖੋ। | धौंकनी हवा देती है। कुंजी सुर चुनती है। आवाज़ बनाए रखने के लिए कुंजी दबाए रखें। |
 | src/harmonium/course.ts, H1 Meet the harmonium (NEW DRAFT) | The four parts | ਚਾਰ ਹਿੱਸੇ | चार हिस्से |
@@ -886,6 +898,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Play low Sa, then middle Sa, then high Sa. Follow the glow. | ਨੀਵਾਂ ਸਾ ਵਜਾਓ, ਫਿਰ ਵਿਚਕਾਰਲਾ ਸਾ, ਫਿਰ ਉੱਚਾ ਸਾ। ਚਮਕ ਦੇ ਪਿੱਛੇ ਚੱਲੋ। | नीचा सा बजाएँ, फिर बीच का सा, फिर ऊँचा सा। चमक के पीछे चलें। |
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Use the Low, Middle and High buttons under the keys to move along the keyboard. | ਕੀ-ਬੋਰਡ ਉੱਤੇ ਅੱਗੇ-ਪਿੱਛੇ ਜਾਣ ਲਈ ਕੁੰਜੀਆਂ ਹੇਠਲੇ "ਨੀਵਾਂ", "ਵਿਚਕਾਰਲਾ" ਅਤੇ "ਉੱਚਾ" ਬਟਨ ਵਰਤੋ। | कीबोर्ड पर आगे-पीछे जाने के लिए कुंजियों के नीचे के "नीचा", "बीच का" और "ऊँचा" बटन इस्तेमाल करें। |
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | The glow moves for you. Press it, then look for the next one. | ਚਮਕ ਆਪਣੇ ਆਪ ਅੱਗੇ ਜਾਂਦੀ ਹੈ। ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ, ਫਿਰ ਅਗਲੀ ਵੇਖੋ। | चमक अपने आप आगे बढ़ती है। चमकती कुंजी दबाएँ, फिर अगली देखें। |
+| src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Sa comes again and again along the keys: low, middle and high. | ਕੁੰਜੀਆਂ ਉੱਤੇ ਸਾ ਵਾਰ-ਵਾਰ ਆਉਂਦਾ ਹੈ: ਨੀਵਾਂ, ਵਿਚਕਾਰਲਾ ਅਤੇ ਉੱਚਾ। | कुंजियों पर सा बार-बार आता है: नीचा, बीच का और ऊँचा। |
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Every Sa sounds like home; the octave tells you how high or low. | ਹਰ ਸਾ ਘਰ ਵਰਗਾ ਲੱਗਦਾ ਹੈ; ਸਪਤਕ ਦੱਸਦਾ ਹੈ ਕਿ ਉਹ ਕਿੰਨਾ ਉੱਚਾ ਜਾਂ ਨੀਵਾਂ ਹੈ। | हर सा घर जैसा लगता है; सप्तक बताता है कि वह कितना ऊँचा या नीचा है। |
 | src/harmonium/course.ts, H3 Finding middle Sa (NEW DRAFT) | Twelve keys up from Sa is Sa again: one octave higher. | ਸਾ ਤੋਂ ਬਾਰਾਂ ਕੁੰਜੀਆਂ ਉੱਪਰ ਫਿਰ ਸਾ ਹੈ: ਇੱਕ ਸਪਤਕ ਉੱਚਾ। | सा से बारह कुंजियाँ ऊपर फिर सा है: एक सप्तक ऊँचा। |
 | src/harmonium/course.ts, H4 The seven notes (NEW DRAFT) | Sa, Re, Ga | ਸਾ, ਰੇ, ਗਾ | सा, रे, ग |
@@ -922,6 +935,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Komal is one key to the left: the black key just before the white one. | ਕੋਮਲ ਇੱਕ ਕੁੰਜੀ ਖੱਬੇ ਹੈ: ਚਿੱਟੀ ਕੁੰਜੀ ਤੋਂ ਬਿਲਕੁਲ ਪਹਿਲਾਂ ਵਾਲੀ ਕਾਲੀ ਕੁੰਜੀ। | कोमल एक कुंजी बाईं ओर है: सफ़ेद कुंजी से ठीक पहले की काली कुंजी। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | The underlined name is the komal note. | ਜਿਸ ਨਾਮ ਹੇਠਾਂ ਲਕੀਰ ਹੈ, ਉਹ ਕੋਮਲ ਸੁਰ ਹੈ। | जिस नाम के नीचे रेखा है, वह कोमल सुर है। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Shuddh notes are the white keys; komal Re, Ga, Dha and Ni are one key to the left. | ਸ਼ੁੱਧ ਸੁਰ ਚਿੱਟੀਆਂ ਕੁੰਜੀਆਂ ਹਨ; ਕੋਮਲ ਰੇ, ਗਾ, ਧਾ ਅਤੇ ਨੀ ਇੱਕ ਕੁੰਜੀ ਖੱਬੇ ਹਨ। | शुद्ध सुर सफ़ेद कुंजियाँ हैं; कोमल रे, ग, ध और नि एक कुंजी बाईं ओर हैं। |
+| src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Komal means soft: the key just to the left, a little lower. | ਕੋਮਲ ਦਾ ਮਤਲਬ ਹੈ ਨਰਮ: ਬਿਲਕੁਲ ਖੱਬੇ ਵਾਲੀ ਕੁੰਜੀ, ਆਵਾਜ਼ ਥੋੜ੍ਹੀ ਨੀਵੀਂ। | कोमल का मतलब है नरम: ठीक बाईं ओर की कुंजी, आवाज़ थोड़ी नीची। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Komal = soft = one key left. Only Re, Ga, Dha and Ni can be komal. | ਕੋਮਲ = ਨਰਮ = ਇੱਕ ਕੁੰਜੀ ਖੱਬੇ। ਸਿਰਫ਼ ਰੇ, ਗਾ, ਧਾ ਅਤੇ ਨੀ ਕੋਮਲ ਹੋ ਸਕਦੇ ਹਨ। | कोमल = नरम = एक कुंजी बाईं ओर। सिर्फ़ रे, ग, ध और नि कोमल हो सकते हैं। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra Ma | ਤੀਵਰ ਮਾ | तीव्र म |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Ma is different. Its other form is one key to the right, on a black key, and sounds a little higher. It is called tivra Ma, which means sharp Ma. | ਮਾ ਵੱਖਰਾ ਹੈ। ਇਸ ਦਾ ਦੂਜਾ ਰੂਪ ਇੱਕ ਕੁੰਜੀ ਸੱਜੇ, ਕਾਲੀ ਕੁੰਜੀ ਉੱਤੇ ਹੈ ਅਤੇ ਥੋੜ੍ਹਾ ਉੱਚਾ ਵੱਜਦਾ ਹੈ। ਇਸ ਨੂੰ ਤੀਵਰ ਮਾ ਕਹਿੰਦੇ ਹਨ, ਯਾਨੀ ਤਿੱਖਾ ਮਾ। | म अलग है। इसका दूसरा रूप एक कुंजी दाईं ओर, काली कुंजी पर है और थोड़ा ऊँचा बजता है। इसे तीव्र म कहते हैं, यानी तीखा म। |
@@ -930,6 +944,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Play Ma, then tivra Ma, then Ma again. | ਮਾ ਵਜਾਓ, ਫਿਰ ਤੀਵਰ ਮਾ, ਫਿਰ ਮੁੜ ਮਾ। | म बजाएँ, फिर तीव्र म, फिर दोबारा म। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra Ma is the black key just to the right of Ma. | ਤੀਵਰ ਮਾ, ਮਾ ਦੇ ਬਿਲਕੁਲ ਸੱਜੇ ਪਾਸੇ ਵਾਲੀ ਕਾਲੀ ਕੁੰਜੀ ਹੈ। | तीव्र म, म के ठीक दाईं ओर की काली कुंजी है। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Back to Ma: the white key just to the left. | ਮਾ ਉੱਤੇ ਵਾਪਸ: ਬਿਲਕੁਲ ਖੱਬੇ ਪਾਸੇ ਵਾਲੀ ਚਿੱਟੀ ਕੁੰਜੀ। | म पर वापस: ठीक बाईं ओर की सफ़ेद कुंजी। |
+| src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra means sharp: tivra Ma is the key just to the right of Ma, a little higher. | ਤੀਵਰ ਦਾ ਮਤਲਬ ਹੈ ਤਿੱਖਾ: ਤੀਵਰ ਮਾ, ਮਾ ਦੇ ਬਿਲਕੁਲ ਸੱਜੇ ਵਾਲੀ ਕੁੰਜੀ ਹੈ, ਆਵਾਜ਼ ਥੋੜ੍ਹੀ ਉੱਚੀ। | तीव्र का मतलब है तीखा: तीव्र म, म के ठीक दाईं ओर की कुंजी है, आवाज़ थोड़ी ऊँची। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra Ma is one key to the right of Ma; Sa and Pa never change. | ਤੀਵਰ ਮਾ, ਮਾ ਤੋਂ ਇੱਕ ਕੁੰਜੀ ਸੱਜੇ ਹੈ; ਸਾ ਅਤੇ ਪਾ ਕਦੇ ਨਹੀਂ ਬਦਲਦੇ। | तीव्र म, म से एक कुंजी दाईं ओर है; सा और प कभी नहीं बदलते। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Tivra = sharp = one key right. Only Ma can be tivra. | ਤੀਵਰ = ਤਿੱਖਾ = ਇੱਕ ਕੁੰਜੀ ਸੱਜੇ। ਸਿਰਫ਼ ਮਾ ਤੀਵਰ ਹੋ ਸਕਦਾ ਹੈ। | तीव्र = तीखा = एक कुंजी दाईं ओर। सिर्फ़ म तीव्र हो सकता है। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | All twelve keys | ਸਾਰੀਆਂ ਬਾਰਾਂ ਕੁੰਜੀਆਂ | सारी बारह कुंजियाँ |
@@ -938,6 +953,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Play every key from middle Sa to high Sa, white and black, moving right. | ਵਿਚਕਾਰਲੇ ਸਾ ਤੋਂ ਉੱਚੇ ਸਾ ਤੱਕ ਹਰ ਕੁੰਜੀ ਵਜਾਓ, ਚਿੱਟੀ ਅਤੇ ਕਾਲੀ, ਸੱਜੇ ਪਾਸੇ ਜਾਂਦੇ ਹੋਏ। | बीच के सा से ऊँचे सा तक हर कुंजी बजाएँ, सफ़ेद और काली, दाईं ओर जाते हुए। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Every next key is the very next one to the right, black or white. | ਹਰ ਵਾਰ ਬਿਲਕੁਲ ਨਾਲ ਵਾਲੀ ਸੱਜੀ ਕੁੰਜੀ ਆਉਂਦੀ ਹੈ, ਭਾਵੇਂ ਕਾਲੀ ਹੋਵੇ ਜਾਂ ਚਿੱਟੀ। | हर बार ठीक साथ वाली दाईं कुंजी आती है, चाहे काली हो या सफ़ेद। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Missed one? Just press the glowing key; nothing is lost. | ਕੋਈ ਖੁੰਝ ਗਈ? ਬੱਸ ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ; ਕੁਝ ਨਹੀਂ ਵਿਗੜਿਆ। | कोई छूट गई? बस चमकती कुंजी दबाएँ; कुछ नहीं बिगड़ा। |
+| src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | From Sa up to the next Sa there are twelve keys, white and black. | ਸਾ ਤੋਂ ਅਗਲੇ ਸਾ ਤੱਕ ਬਾਰਾਂ ਕੁੰਜੀਆਂ ਹਨ, ਚਿੱਟੀਆਂ ਅਤੇ ਕਾਲੀਆਂ। | सा से अगले सा तक बारह कुंजियाँ हैं, सफ़ेद और काली। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | Twelve keys make an octave: seven shuddh, four komal and one tivra. | ਬਾਰਾਂ ਕੁੰਜੀਆਂ ਨਾਲ ਇੱਕ ਸਪਤਕ ਬਣਦਾ ਹੈ: ਸੱਤ ਸ਼ੁੱਧ, ਚਾਰ ਕੋਮਲ ਅਤੇ ਇੱਕ ਤੀਵਰ। | बारह कुंजियों से एक सप्तक बनता है: सात शुद्ध, चार कोमल और एक तीव्र। |
 | src/harmonium/course.ts, H5 White and black keys (NEW DRAFT) | White and black, every key in turn: S r R g G M M# P d D n N S'. | ਚਿੱਟੀ ਅਤੇ ਕਾਲੀ, ਹਰ ਕੁੰਜੀ ਵਾਰੀ ਸਿਰ: S r R g G M M# P d D n N S'। | सफ़ेद और काली, हर कुंजी बारी-बारी से: S r R g G M M# P d D n N S'। |
 | src/harmonium/course.ts, H6 Up and down the scale (NEW DRAFT) | Going up: aroh | ਉੱਪਰ ਜਾਣਾ: ਆਰੋਹ | ऊपर जाना: आरोह |
@@ -4350,22 +4366,27 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Theme (of a kirtan: its subject) | ਵਿਸ਼ਾ | विषय | draft, needs a native reader |
 | Harmonium (of a kirtan: its subject) | ਹਾਰਮੋਨੀਅਮ | हारमोनियम | draft, needs a native reader |
 
-### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (516)
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (528)
 
 Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
 
 | Screen | English | Punjabi draft | Hindi draft |
 |---|---|---|---|
+| app/learn/index.tsx | Tap one to begin. It sets the size of the letters and the pace. | ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਇੱਕ ਨੂੰ ਦਬਾਓ। ਇਸ ਨਾਲ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਰਫ਼ਤਾਰ ਤੈਅ ਹੁੰਦੀ ਹੈ। | शुरू करने के लिए एक को दबाएँ। इससे अक्षरों का आकार और गति तय होती है। |
+| app/learn/index.tsx | You can change this any time. It is kept on this phone unless you save online, and needs no account. | ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ। ਜਦ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਇਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਕੋਈ ਖਾਤਾ ਨਹੀਂ ਚਾਹੀਦਾ। | आप इसे कभी भी बदल सकते हैं। जब तक आप ऑनलाइन नहीं सहेजते, यह इसी फ़ोन में रहता है, और किसी खाते की ज़रूरत नहीं। |
+| app/learn/index.tsx | You are on page {n} of {total}. | ਤੁਸੀਂ {total} ਵਿੱਚੋਂ ਪੰਨੇ {n} ਤੇ ਹੋ। | आप {total} में से पन्ने {n} पर हैं। |
+| app/learn/index.tsx | Take a short check of about 12 questions. | ਲਗਭਗ 12 ਸਵਾਲਾਂ ਦੀ ਇੱਕ ਛੋਟੀ ਜਾਂਚ ਕਰੋ। | लगभग 12 सवालों की एक छोटी जाँच करें। |
+| app/learn/index.tsx | Your path | ਤੁਹਾਡਾ ਰਾਹ | आपकी राह |
+| app/learn/index.tsx | {done} of {total} done | {total} ਵਿੱਚੋਂ {done} ਪੂਰੇ | {total} में से {done} पूरे |
+| app/learn/index.tsx | More practice and settings | ਹੋਰ ਅਭਿਆਸ ਅਤੇ ਸੈਟਿੰਗਾਂ | और अभ्यास और सेटिंग |
+| app/learn/index.tsx | Levels, games, your scores, search and who is learning | ਪੱਧਰ, ਖੇਡਾਂ, ਤੁਹਾਡੇ ਅੰਕ, ਖੋਜ ਅਤੇ ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ | स्तर, खेल, आपके अंक, खोज और कौन सीख रहा है |
+| app/learn/index.tsx | The letters and signs that were hard | ਉਹ ਅੱਖਰ ਅਤੇ ਲਗਾਂ ਜੋ ਔਖੇ ਲੱਗੇ | वे अक्षर और मात्राएँ जो कठिन लगे |
 | app/learn/index.tsx | Who is learning? | ਕੌਣ ਸਿੱਖ ਰਿਹਾ ਹੈ? | कौन सीख रहा है? |
-| app/learn/index.tsx | The levels are the same for everyone; this changes text size, pace and hints. It is kept on this phone unless you save online, needs no account, and you can change it any time. | ਪੱਧਰ ਸਾਰਿਆਂ ਲਈ ਇੱਕੋ ਜਿਹੇ ਹਨ; ਇਸ ਨਾਲ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਰਫ਼ਤਾਰ ਅਤੇ ਸੰਕੇਤ ਬਦਲਦੇ ਹਨ। ਇਹ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ, ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ, ਅਤੇ ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ। | स्तर सबके लिए एक जैसे हैं; इससे अक्षरों का आकार, गति और संकेत बदलते हैं। यह इसी फ़ोन में रहता है, जब तक आप ऑनलाइन न सहेजें, खाते की ज़रूरत नहीं, और आप इसे कभी भी बदल सकते हैं। |
 | app/learn/index.tsx | Or start with the letters | ਜਾਂ ਅੱਖਰਾਂ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | या अक्षरों से शुरू करें |
 | app/learn/index.tsx | Step {n} of {total}: {title} | {total} ਵਿੱਚੋਂ ਕਦਮ {n}: {title} | {total} में से कदम {n}: {title} |
-| app/learn/index.tsx | Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part. | ਪਹਿਲੇ ਅੱਖਰ ਤੋਂ ਮੂਲ ਮੰਤਰ ਤੱਕ, ਇੱਕ-ਇੱਕ ਛੋਟਾ ਕਦਮ ਕਰਕੇ ਗੁਰਮੁਖੀ ਪੜ੍ਹਨੀ ਸਿੱਖੋ। ਹੇਠਾਂ ਅਭਿਆਸ ਦੇ ਪੱਧਰ ਹਰ ਹਿੱਸਾ ਪਾਸ ਕਰਨ ਨਾਲ ਖੁੱਲ੍ਹਦੇ ਜਾਂਦੇ ਹਨ। | पहले अक्षर से मूल मंत्र तक, एक-एक छोटा कदम करके गुरमुखी पढ़ना सीखें। नीचे अभ्यास के स्तर हर हिस्सा पास करने पर खुलते जाते हैं। |
-| app/learn/index.tsx | {passed} of {total} steps passed · {due} letters and words due for review | {total} ਵਿੱਚੋਂ {passed} ਕਦਮ ਪਾਸ · {due} ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ ਦੁਹਰਾਉਣ ਲਈ | {total} में से {passed} कदम पास · {due} अक्षर और शब्द दोहराने के लिए |
 | app/learn/index.tsx | Continue: step {n} | ਜਾਰੀ ਰੱਖੋ: ਕਦਮ {n} | जारी रखें: कदम {n} |
 | app/learn/index.tsx | Start step 1 | ਕਦਮ 1 ਸ਼ੁਰੂ ਕਰੋ | कदम 1 शुरू करें |
 | app/learn/index.tsx | See all the steps | ਸਾਰੇ ਕਦਮ ਵੇਖੋ | सारे कदम देखें |
-| app/learn/index.tsx | Practise: Level {n}, {title} | ਅਭਿਆਸ: ਪੱਧਰ {n}, {title} | अभ्यास: स्तर {n}, {title} |
 | app/learn/index.tsx | Level {n}: {title} | ਪੱਧਰ {n}: {title} | स्तर {n}: {title} |
 | app/learn/index.tsx | Whenever you are ready, a short round is waiting. | ਜਦੋਂ ਵੀ ਤੁਸੀਂ ਤਿਆਰ ਹੋਵੋ, ਇੱਕ ਛੋਟਾ ਗੇੜ ਉਡੀਕ ਰਿਹਾ ਹੈ। | जब भी आप तैयार हों, एक छोटा दौर इंतज़ार कर रहा है। |
 | app/learn/index.tsx | Ready to play? | ਖੇਡਣ ਲਈ ਤਿਆਰ ਹੋ? | खेलने के लिए तैयार हो? |
@@ -4379,10 +4400,6 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/index.tsx | . One missed day was forgiven. Two in a row end the streak. | । ਇੱਕ ਖੁੰਝਿਆ ਦਿਨ ਮਾਫ਼ ਕੀਤਾ ਗਿਆ। ਲਗਾਤਾਰ ਦੋ ਦਿਨ ਖੁੰਝਣ ਨਾਲ ਲੜੀ ਟੁੱਟ ਜਾਂਦੀ ਹੈ। | । एक छूटा दिन माफ़ किया गया। लगातार दो दिन छूटने पर सिलसिला टूट जाता है। |
 | app/learn/index.tsx | Continue: Level {n} | ਜਾਰੀ ਰੱਖੋ: ਪੱਧਰ {n} | जारी रखें: स्तर {n} |
 | app/learn/index.tsx | Already read some Gurmukhi? | ਕੀ ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਕੁਝ ਗੁਰਮੁਖੀ ਪੜ੍ਹ ਲੈਂਦੇ ਹੋ? | क्या आप पहले से कुछ गुरमुखी पढ़ लेते हैं? |
-| app/learn/index.tsx | A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are. | ਇੱਕ ਛੋਟੀ ਜਾਂਚ (ਲਗਭਗ 12 ਸਵਾਲ) ਉਹ ਅਭਿਆਸ ਪੱਧਰ ਖੋਲ੍ਹਦੀ ਹੈ ਜਿਨ੍ਹਾਂ ਲਈ ਤੁਸੀਂ ਤਿਆਰ ਹੋ। ਉੱਪਰਲੇ ਕਦਮ ਫਿਰ ਵੀ ਉੱਥੋਂ ਹੀ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ। | एक छोटी जाँच (लगभग 12 सवाल) वे अभ्यास स्तर खोलती है जिनके लिए आप तैयार हैं। ऊपर के कदम फिर भी वहीं से शुरू होते हैं जहाँ आप हैं। |
-| app/learn/index.tsx | Take the short check | ਛੋਟੀ ਜਾਂਚ ਕਰੋ | छोटी जाँच करें |
-| app/learn/index.tsx | New here? | ਇੱਥੇ ਨਵੇਂ ਹੋ? | यहाँ नए हैं? |
-| app/learn/index.tsx | Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open. | ਆਪਣਾ ਪੱਧਰ ਲੱਭਣ ਲਈ ਇੱਕ ਛੋਟੀ ਜਾਂਚ (ਲਗਭਗ 12 ਸਵਾਲ) ਕਰੋ, ਜਾਂ ਸਿੱਧਾ ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਪਹਿਲੇ ਪੱਧਰ ਹਮੇਸ਼ਾ ਖੁੱਲ੍ਹੇ ਰਹਿੰਦੇ ਹਨ। | अपना स्तर जानने के लिए एक छोटी जाँच (लगभग 12 सवाल) करें, या सीधे स्तर 1 से शुरू करें। पहले के स्तर हमेशा खुले रहते हैं। |
 | app/learn/index.tsx | Start at Level 1 | ਪੱਧਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | स्तर 1 से शुरू करें |
 | app/learn/index.tsx | Practice levels | ਅਭਿਆਸ ਦੇ ਪੱਧਰ | अभ्यास के स्तर |
 | app/learn/index.tsx | Your levels | ਤੁਹਾਡੇ ਪੱਧਰ | आपके स्तर |
@@ -4456,6 +4473,9 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/index.tsx | Trace letters and words with your finger. | ਉਂਗਲ ਨਾਲ ਅੱਖਰਾਂ ਅਤੇ ਸ਼ਬਦਾਂ ਉੱਤੇ ਲਿਖੋ। | उँगली से अक्षरों और शब्दों के ऊपर लिखें। |
 | app/learn/index.tsx | Sign Mixer | ਲਗਾਂ ਜੋੜੋ | मात्रा जोड़ो |
 | app/learn/index.tsx | Add the vowel sign that makes the sound. | ਉਹ ਲਗ ਜੋੜੋ ਜੋ ਇਹ ਧੁਨੀ ਬਣਾਉਂਦੀ ਹੈ। | वह मात्रा जोड़ें जो यह ध्वनि बनाती है। |
+| app/learn/letters.tsx | Tap a letter to hear it and see it large. | ਅੱਖਰ ਨੂੰ ਦਬਾਓ, ਸੁਣੋ ਅਤੇ ਵੱਡਾ ਵੇਖੋ। | अक्षर को दबाएँ, सुनें और बड़ा देखें। |
+| app/learn/letters.tsx | Your practice | ਤੁਹਾਡਾ ਅਭਿਆਸ | आपका अभ्यास |
+| app/learn/letters.tsx | Listen, say it, then compare | ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਮਿਲਾ ਕੇ ਵੇਖੋ | सुनें, बोलें, फिर मिलाकर देखें |
 | app/learn/letters.tsx | {n} of {total} learned | {total} ਵਿੱਚੋਂ {n} ਸਿੱਖੇ | {total} में से {n} सीखे |
 | app/learn/letters.tsx | Best practice score: {best} / {total} | ਅਭਿਆਸ ਦਾ ਸਭ ਤੋਂ ਵਧੀਆ ਸਕੋਰ: {best} / {total} | अभ्यास का सबसे अच्छा स्कोर: {best} / {total} |
 | app/learn/letters.tsx | No practice rounds yet. | ਅਜੇ ਕੋਈ ਅਭਿਆਸ ਗੇੜ ਨਹੀਂ। | अभी कोई अभ्यास दौर नहीं। |
@@ -4536,6 +4556,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/letters.tsx | tried already | ਪਹਿਲਾਂ ਅਜ਼ਮਾਇਆ | पहले आज़माया |
 | app/learn/letters.tsx | selected | ਚੁਣਿਆ ਹੋਇਆ | चुना हुआ |
 | app/learn/letters.tsx | hidden by a hint | ਸੰਕੇਤ ਨਾਲ ਲੁਕਾਇਆ | संकेत से छिपाया |
+| app/learn/course.tsx | How far you have come in each game. | ਹਰ ਖੇਡ ਵਿੱਚ ਤੁਸੀਂ ਕਿੱਥੇ ਤੱਕ ਪਹੁੰਚੇ ਹੋ। | हर खेल में आप कहाँ तक पहुँचे हैं। |
 | app/learn/course.tsx | You have finished every step | ਤੁਸੀਂ ਹਰ ਕਦਮ ਪੂਰਾ ਕਰ ਲਿਆ ਹੈ | आपने हर कदम पूरा कर लिया है |
 | app/learn/course.tsx | You can read the Mool Mantar. Go back to any step to read it again, or play the games. | ਤੁਸੀਂ ਮੂਲ ਮੰਤਰ ਪੜ੍ਹ ਸਕਦੇ ਹੋ। ਇਸ ਨੂੰ ਫਿਰ ਪੜ੍ਹਨ ਲਈ ਕਿਸੇ ਵੀ ਕਦਮ ਤੇ ਵਾਪਸ ਜਾਓ, ਜਾਂ ਖੇਡਾਂ ਖੇਡੋ। | आप मूल मंत्र पढ़ सकते हैं। इसे फिर पढ़ने के लिए किसी भी कदम पर वापस जाएँ, या खेल खेलें। |
 | app/learn/course.tsx | Short steps. Follow them in order, or open any step you like, the Mool Mantar too. Most end with a quick check and a game. Your progress is saved on this phone. | ਛੋਟੇ ਕਦਮ। ਵਾਰੀ-ਵਾਰੀ ਕਰੋ, ਜਾਂ ਜਿਹੜਾ ਕਦਮ ਚਾਹੋ ਖੋਲ੍ਹੋ, ਮੂਲ ਮੰਤਰ ਵੀ। ਬਹੁਤੇ ਕਦਮ ਇੱਕ ਛੋਟੀ ਜਾਂਚ ਅਤੇ ਇੱਕ ਖੇਡ ਨਾਲ ਮੁੱਕਦੇ ਹਨ। ਤੁਹਾਡੀ ਤਰੱਕੀ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੀ ਜਾਂਦੀ ਹੈ। | छोटे कदम। बारी-बारी से करें, या जो कदम चाहें खोलें, मूल मंत्र भी। ज़्यादातर कदम एक छोटी जाँच और एक खेल के साथ ख़त्म होते हैं। आपकी प्रगति इस फ़ोन में सहेजी जाती है। |
@@ -4568,6 +4589,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/course.tsx | One letter or sign tripped you up. A few minutes on them now makes them stick. | ਇੱਕ ਅੱਖਰ ਜਾਂ ਚਿੰਨ੍ਹ ਨੇ ਤੁਹਾਨੂੰ ਉਲਝਾਇਆ। ਹੁਣ ਇਸ ਉੱਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਇਹ ਪੱਕਾ ਹੋ ਜਾਂਦਾ ਹੈ। | एक अक्षर या चिह्न ने आपको उलझाया। अभी इस पर कुछ मिनट लगाने से यह पक्का हो जाता है। |
 | app/learn/course.tsx | {n} letters and signs tripped you up. A few minutes on them now makes them stick. | {n} ਅੱਖਰਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਨੇ ਤੁਹਾਨੂੰ ਉਲਝਾਇਆ। ਹੁਣ ਇਹਨਾਂ ਉੱਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਇਹ ਪੱਕੇ ਹੋ ਜਾਂਦੇ ਹਨ। | {n} अक्षरों और चिह्नों ने आपको उलझाया। अभी इन पर कुछ मिनट लगाने से ये पक्के हो जाते हैं। |
 | app/learn/course.tsx | Practise them | ਇਹਨਾਂ ਦਾ ਅਭਿਆਸ ਕਰੋ | इनका अभ्यास करें |
+| app/learn/placement.tsx | Too hard now: show me where to start | ਹੁਣ ਔਖਾ ਹੈ: ਦੱਸੋ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਕਰਾਂ | अब कठिन है: बताइए कहाँ से शुरू करूँ |
 | app/learn/placement.tsx | Find your level | ਆਪਣਾ ਪੱਧਰ ਲੱਭੋ | अपना स्तर जानें |
 | app/learn/placement.tsx | A short check | ਇੱਕ ਛੋਟੀ ਜਾਂਚ | एक छोटी जाँच |
 | app/learn/placement.tsx | About 12 questions, from sounds up to sentences. There is no timer and nothing is lost: it only opens levels, and every earlier level stays open. | ਲਗਭਗ 12 ਸਵਾਲ, ਧੁਨੀਆਂ ਤੋਂ ਵਾਕਾਂ ਤੱਕ। ਕੋਈ ਟਾਈਮਰ ਨਹੀਂ ਅਤੇ ਕੁਝ ਨਹੀਂ ਗੁਆਚਦਾ: ਇਹ ਸਿਰਫ਼ ਪੱਧਰ ਖੋਲ੍ਹਦੀ ਹੈ, ਅਤੇ ਹਰ ਪਹਿਲਾ ਪੱਧਰ ਖੁੱਲ੍ਹਾ ਰਹਿੰਦਾ ਹੈ। | लगभग 12 सवाल, ध्वनियों से वाक्यों तक। कोई टाइमर नहीं और कुछ नहीं खोता: यह केवल स्तर खोलती है, और हर पहले का स्तर खुला रहता है। |
@@ -4597,6 +4619,10 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/missed.tsx | Clear my list | ਮੇਰੀ ਸੂਚੀ ਮਿਟਾਓ | मेरी सूची मिटाएँ |
 | app/learn/missed.tsx | Your list was cleared. | ਤੁਹਾਡੀ ਸੂਚੀ ਮਿਟਾਈ ਗਈ। | आपकी सूची मिटा दी गई। |
 | app/learn/missed.tsx | Undo | ਵਾਪਸ ਲਿਆਓ | वापस लाएँ |
+| app/learn/barakhadi.tsx | Pick a letter, then tap a box to hear it with that vowel sign. | ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਖ਼ਾਨਾ ਦਬਾ ਕੇ ਉਸ ਨੂੰ ਉਸ ਲਗ ਨਾਲ ਸੁਣੋ। | एक अक्षर चुनें, फिर खाना दबाकर उसे उस मात्रा के साथ सुनें। |
+| app/learn/barakhadi.tsx | Pick a letter, then tap a box to see it large with its sound in English letters. There is no recording for these sounds yet. | ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਖ਼ਾਨਾ ਦਬਾ ਕੇ ਉਸ ਨੂੰ ਵੱਡਾ ਵੇਖੋ, ਨਾਲ ਉਸ ਦੀ ਧੁਨੀ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ। ਇਨ੍ਹਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਹੈ। | एक अक्षर चुनें, फिर खाना दबाकर उसे बड़ा देखें, साथ में उसकी ध्वनि अंग्रेज़ी अक्षरों में। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है। |
+| app/learn/barakhadi.tsx | The whole chart | ਪੂਰਾ ਚਾਰਟ | पूरा चार्ट |
+| app/learn/barakhadi.tsx | Every letter with every vowel sign. | ਹਰ ਅੱਖਰ, ਹਰ ਲਗ ਨਾਲ। | हर अक्षर, हर मात्रा के साथ। |
 | app/learn/barakhadi.tsx | Barakhadi | ਬਾਰਾਖੜੀ | बारहखड़ी |
 | app/learn/barakhadi.tsx | The Barakhadi chart is not switched on yet. | ਬਾਰਾਖੜੀ ਦਾ ਚਾਰਟ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | बारहखड़ी का चार्ट अभी चालू नहीं है। |
 | app/learn/barakhadi.tsx | Loading your progress… | ਤੁਹਾਡੀ ਤਰੱਕੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ… | आपकी प्रगति लोड हो रही है… |
@@ -4609,8 +4635,6 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/barakhadi.tsx | Question {n} of {total}. How does this sound? | {total} ਵਿੱਚੋਂ ਸਵਾਲ {n}। ਇਹ ਕਿਵੇਂ ਬੋਲਿਆ ਜਾਂਦਾ ਹੈ? | {total} में से सवाल {n}। यह कैसे बोला जाता है? |
 | app/learn/barakhadi.tsx | Syllable {text} | ਅੱਖਰ-ਧੁਨੀ {text} | अक्षर-ध्वनि {text} |
 | app/learn/barakhadi.tsx | Stop and go back | ਰੁਕੋ ਅਤੇ ਵਾਪਸ ਜਾਓ | रुकें और वापस जाएँ |
-| app/learn/barakhadi.tsx | {section}: each letter with every vowel sign. Tap a sound to see it large and hear it, or practise one row. | {section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਅਤੇ ਸੁਣਨ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ। | {section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने और सुनने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें। |
-| app/learn/barakhadi.tsx | {section}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters. | {section}: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ। ਕਿਸੇ ਧੁਨੀ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਲਈ ਦਬਾਓ, ਜਾਂ ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ। ਇਹਨਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ, ਇਸ ਲਈ ਇਹ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ। | {section}: हर अक्षर हर मात्रा के साथ। किसी ध्वनि को बड़ा देखने के लिए दबाएँ, या एक पंक्ति का अभ्यास करें। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है, इसलिए ये अंग्रेज़ी अक्षरों में दिखाई गई हैं। |
 | app/learn/barakhadi.tsx | no sign | ਕੋਈ ਲਗ ਨਹੀਂ | कोई मात्रा नहीं |
 | app/learn/barakhadi.tsx | {n} of {total} mastered | {total} ਵਿੱਚੋਂ {n} ਪੱਕੇ | {total} में से {n} पक्के |
 | app/learn/level.tsx | Level {n} of {total} | {total} ਵਿੱਚੋਂ ਪੱਧਰ {n} | {total} में से स्तर {n} |
@@ -4673,12 +4697,18 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/play.tsx | Yes | ਹਾਂ | हाँ |
 | app/learn/play.tsx | Keep practising here | ਇੱਥੇ ਹੀ ਅਭਿਆਸ ਜਾਰੀ ਰੱਖੋ | यहीं अभ्यास जारी रखें |
 | app/learn/play.tsx | See my progress | ਮੇਰੀ ਤਰੱਕੀ ਵੇਖੋ | मेरी प्रगति देखें |
+| app/learn/step.tsx | Try it (not marked) | ਅਜ਼ਮਾਓ (ਇਸ ਦੇ ਕੋਈ ਅੰਕ ਨਹੀਂ) | आज़माएँ (इसके कोई अंक नहीं) |
+| app/learn/step.tsx | Read more | ਹੋਰ ਪੜ੍ਹੋ | और पढ़ें |
+| app/learn/step.tsx | Show less | ਘੱਟ ਵਿਖਾਓ | कम दिखाएँ |
+| app/learn/step.tsx | You stopped here last time. | ਪਿਛਲੀ ਵਾਰ ਤੁਸੀਂ ਇੱਥੇ ਰੁਕੇ ਸੀ। | पिछली बार आप यहाँ रुके थे। |
+| app/learn/step.tsx | Start from the first page | ਪਹਿਲੇ ਪੰਨੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | पहले पन्ने से शुरू करें |
+| app/learn/step.tsx | I know this already: take the quick check | ਮੈਨੂੰ ਇਹ ਆਉਂਦਾ ਹੈ: ਛੋਟੀ ਜਾਂਚ ਕਰੋ | मुझे यह आता है: छोटी जाँच करें |
+| app/learn/step.tsx | Well done. Step {n} is finished. | ਸ਼ਾਬਾਸ਼। ਕਦਮ {n} ਪੂਰਾ ਹੋਇਆ। | शाबाश। कदम {n} पूरा हुआ। |
+| app/learn/step.tsx | Nearly there. There is no hurry and no limit. | ਲਗਭਗ ਪਹੁੰਚ ਗਏ। ਨਾ ਕੋਈ ਕਾਹਲੀ ਹੈ ਅਤੇ ਨਾ ਕੋਈ ਹੱਦ। | लगभग पहुँच गए। न कोई जल्दी है और न कोई सीमा। |
 | app/learn/step.tsx | Step {n}: {title} | ਕਦਮ {n}: {title} | कदम {n}: {title} |
 | app/learn/step.tsx | Games start after the first letters, in the next step. | ਖੇਡਾਂ ਪਹਿਲੇ ਅੱਖਰਾਂ ਤੋਂ ਬਾਅਦ, ਅਗਲੇ ਕਦਮ ਵਿੱਚ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ। | खेल पहले अक्षरों के बाद, अगले कदम में शुरू होते हैं। |
 | app/learn/step.tsx | Quick check | ਛੋਟੀ ਜਾਂਚ | छोटी जाँच |
 | app/learn/step.tsx | Well done. You have finished the course. | ਸ਼ਾਬਾਸ਼। ਤੁਸੀਂ ਕੋਰਸ ਪੂਰਾ ਕਰ ਲਿਆ ਹੈ। | शाबाश। आपने कोर्स पूरा कर लिया है। |
-| app/learn/step.tsx | Step {n} passed. Next is step {next}. | ਕਦਮ {n} ਪਾਸ। ਅਗਲਾ ਕਦਮ {next} ਹੈ। | कदम {n} पास। अगला कदम {next} है। |
-| app/learn/step.tsx | Not yet. Read the step again, then try the check once more. There is no limit. | ਅਜੇ ਨਹੀਂ। ਕਦਮ ਨੂੰ ਫਿਰ ਪੜ੍ਹੋ, ਫਿਰ ਜਾਂਚ ਇੱਕ ਵਾਰ ਹੋਰ ਕਰੋ। ਕੋਈ ਹੱਦ ਨਹੀਂ ਹੈ। | अभी नहीं। कदम को फिर पढ़ें, फिर जाँच एक बार और करें। कोई सीमा नहीं है। |
 | app/learn/step.tsx | To pass, get {need} of {total} right at the first try. | ਪਾਸ ਹੋਣ ਲਈ, ਪਹਿਲੀ ਕੋਸ਼ਿਸ਼ ਵਿੱਚ {total} ਵਿੱਚੋਂ {need} ਸਹੀ ਕਰੋ। | पास होने के लिए, पहली कोशिश में {total} में से {need} सही करें। |
 | app/learn/step.tsx | Play a game | ਇੱਕ ਖੇਡ ਖੇਡੋ | एक खेल खेलें |
 | app/learn/step.tsx | Next: step {n} | ਅਗਲਾ: ਕਦਮ {n} | अगला: कदम {n} |
@@ -4691,8 +4721,6 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/step.tsx | Page {n} of {total} | {total} ਵਿੱਚੋਂ ਪੰਨਾ {n} | {total} में से पृष्ठ {n} |
 | app/learn/step.tsx | Step {n} quick check | ਕਦਮ {n} ਦੀ ਛੋਟੀ ਜਾਂਚ | कदम {n} की छोटी जाँच |
 | app/learn/step.tsx | Back to the lesson | ਪਾਠ ਤੇ ਵਾਪਸ | पाठ पर वापस |
-| app/learn/step.tsx | Repeat goes back to the first page of this step. | "ਦੁਹਰਾਓ" ਇਸ ਕਦਮ ਦੇ ਪਹਿਲੇ ਪੰਨੇ ਤੇ ਲੈ ਜਾਂਦਾ ਹੈ। | "दोहराएँ" इस कदम के पहले पृष्ठ पर ले जाता है। |
-| app/learn/step.tsx | It says the page again. | ਇਹ ਪੰਨਾ ਫਿਰ ਬੋਲਦਾ ਹੈ। | यह पृष्ठ फिर बोलता है। |
 | app/learn/step.tsx | This phone has no Punjabi voice yet | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਅਜੇ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ | इस फ़ोन में अभी पंजाबी आवाज़ नहीं है |
 | app/learn/step.tsx | Until it has one, a Hindi computer voice reads the sounds Hindi shares with Punjabi: close, but not exact. The tonal letters (ਘ ਝ ਢ ਧ ਭ) are left for a recording. | ਜਦੋਂ ਤੱਕ ਇਹ ਨਹੀਂ ਮਿਲਦੀ, ਇੱਕ ਹਿੰਦੀ ਕੰਪਿਊਟਰ ਆਵਾਜ਼ ਉਹ ਧੁਨੀਆਂ ਪੜ੍ਹਦੀ ਹੈ ਜੋ ਹਿੰਦੀ ਪੰਜਾਬੀ ਨਾਲ ਸਾਂਝੀਆਂ ਕਰਦੀ ਹੈ: ਨੇੜੇ ਦੀਆਂ, ਪਰ ਬਿਲਕੁਲ ਨਹੀਂ। ਸੁਰ ਵਾਲੇ ਅੱਖਰ (ਘ ਝ ਢ ਧ ਭ) ਰਿਕਾਰਡਿੰਗ ਲਈ ਛੱਡੇ ਗਏ ਹਨ। | जब तक यह नहीं मिलती, एक हिंदी कंप्यूटर आवाज़ वे ध्वनियाँ पढ़ती है जो हिंदी पंजाबी के साथ साझा करती है: पास की, पर बिल्कुल नहीं। सुर वाले अक्षर (ਘ ਝ ਢ ਧ ਭ) रिकॉर्डिंग के लिए छोड़े गए हैं। |
 | app/learn/step.tsx | For the real Punjabi sound you can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. | ਅਸਲੀ ਪੰਜਾਬੀ ਧੁਨੀ ਲਈ ਤੁਸੀਂ ਇੱਕ ਜੋੜ ਸਕਦੇ ਹੋ: ਸੈਟਿੰਗਜ਼ ਖੋਲ੍ਹੋ, ਫਿਰ ਐਕਸੈਸਬਿਲਟੀ, ਫਿਰ ਟੈਕਸਟ-ਟੂ-ਸਪੀਚ ਆਉਟਪੁੱਟ, ਗੂਗਲ ਦਾ ਇੰਜਣ ਚੁਣੋ ਅਤੇ ਪੰਜਾਬੀ (ਭਾਰਤ) ਆਵਾਜ਼ ਇੰਸਟਾਲ ਕਰੋ। ਫਿਰ ਐਪ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। | असली पंजाबी ध्वनि के लिए आप एक जोड़ सकते हैं: सेटिंग्स खोलें, फिर एक्सेसिबिलिटी, फिर टेक्स्ट-टू-स्पीच आउटपुट, गूगल का इंजन चुनें और पंजाबी (भारत) आवाज़ इंस्टॉल करें। फिर ऐप बंद करके दोबारा खोलें। |
@@ -5080,23 +5108,24 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| src/learn/pages/progress.tsx:115 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
+| src/learn/pages/progress.tsx:118 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
 | src/learn/pages/record.tsx:130 | accessibilityLabel | ${i.name ? say(i.name) : i.text}. ${say(statusLabel(i))} |
 
-### Learn Harmonium (another worker's part: listed only) (10)
+### Learn Harmonium (another worker's part: listed only) (11)
 
 | Where | Kind | English |
 |---|---|---|
-| src/harmonium/pages/play.tsx:172 | label | Listen |
-| src/harmonium/pages/play.tsx:172 | label | Waiting |
-| src/harmonium/pages/play.tsx:172 | label | Slow |
-| src/harmonium/pages/practice.tsx:17 | title | Tunes |
-| src/harmonium/pages/practice.tsx:18 | title | Alankars |
-| src/harmonium/pages/practice.tsx:19 | title | Fingers and scales |
-| src/harmonium/pages/practice.tsx:20 | title | Reading and rhythm |
-| src/harmonium/pages/practice.tsx:21 | title | Komal and tivra |
-| src/harmonium/pages/practice.tsx:22 | title | Singing and chords |
-| src/harmonium/pages/practice.tsx:39 | title | Practice melodies |
+| src/harmonium/pages/index.tsx:131 | detail | ${L.line(c.goal)} ${done ? h('Chapter done') : h('{n} of {total} steps done', { n: pr.done, total: pr.total })} |
+| src/harmonium/pages/play.tsx:174 | label | Listen |
+| src/harmonium/pages/play.tsx:174 | label | Waiting |
+| src/harmonium/pages/play.tsx:174 | label | Slow |
+| src/harmonium/pages/practice.tsx:18 | title | Tunes |
+| src/harmonium/pages/practice.tsx:19 | title | Alankars |
+| src/harmonium/pages/practice.tsx:20 | title | Fingers and scales |
+| src/harmonium/pages/practice.tsx:21 | title | Reading and rhythm |
+| src/harmonium/pages/practice.tsx:22 | title | Komal and tivra |
+| src/harmonium/pages/practice.tsx:23 | title | Singing and chords |
+| src/harmonium/pages/practice.tsx:40 | title | Practice melodies |
 
 ### Listen, Library and Sing (27)
 

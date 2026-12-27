@@ -32,7 +32,7 @@ export function LearnSearch() {
       {lessons.length ? (
         <>
           <SectionTitle title={SS.lessons[lang]} />
-          <ListGroup>{lessons.map((r) => <ListItem key={r.id} label={r.label} detail={r.detail} onPress={() => router.push('/learn/course')} />)}</ListGroup>
+          <ListGroup>{lessons.map((r) => <ListItem key={r.id} label={r.label} detail={r.detail} onPress={() => router.push(`/learn/step?n=${r.step}`)} />)}</ListGroup>
         </>
       ) : null}
       {list.length ? (

@@ -6,13 +6,14 @@ import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { useLesson } from '@/harmonium/useLesson';
-import { useHarmSay } from '@/harmonium/useSay';
+import { useHarmSay, useSur } from '@/harmonium/useSay';
 import { drillTargets, finishWords, harmoniumScore, missedList, missLabel, noteName } from '@/harmonium/coach';
 import { CoachLine, ListenToMe, Shabaash, useCoach, useMisses, usePulse } from '@/harmonium/coachUi';
 import { HarmoniumGate } from '@/harmonium/components';
 import { useCourse, useFeel, useHarmonium } from '@/harmonium/hooks';
 import { MIDDLE_SA, offsetText, stepOpen } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
+import { StepBar } from '@/harmonium/StepBar';
 import { big, useDemo } from '@/harmonium/tutor';
 import { backOr } from '@/learn/wayOn';
 
@@ -28,6 +29,7 @@ const same = (a: number, b: number, anyOctave: boolean) => (anyOctave ? (((a - b
 function Missed() {
   const ct = useChrome();
   const say = useHarmSay();
+  const sur = useSur();
   const L = useLesson();
   const t = useTheme();
   const { x, f } = useFeel();
@@ -61,14 +63,22 @@ function Missed() {
   const showMe = () => { if (want == null || showing) return; setShowing(true); slowly(want); };
   useEffect(() => { if (showing && !demo.playing) { setShowing(false); coach.retry(); } }, [showing, demo.playing, coach]);
 
+  // The one thing to press: start with the list, and go again or back to it after a round. During a round it is the keys.
+  const toList = { title: ct('Back to the list'), icon: 'list' as const, onPress: () => { demo.stop(); setRound(null); } };
+  const bar = !ready ? null
+    : !round ? (list.notes.length ? <StepBar x={x} right={{ title: ct('Practise these notes'), icon: 'barbell', onPress: start }} /> : null)
+    : !done ? null
+    : list.notes.length ? <StepBar x={x} left={toList} right={{ title: ct('Practise again'), icon: 'refresh', onPress: start }} /> : <StepBar x={x} right={toList} />;
   const lit = demo.now?.length ? demo.now : want != null && !dim ? [want] : [];
   // Line height follows the script of the words shown: at least 1.9 for Gurmukhi, 1.7 for Devanagari, 1.4 for English.
   const scoreLine = say(harmoniumScore(round?.length ?? 0, coach.slips).words);
   const size = (n: number, text?: string) => ({ fontSize: big(x, n), lineHeight: big(x, Math.round(n * (hasGurmukhi(text) ? 1.9 : text && /[\u0900-\u097F]/.test(text) ? 1.7 : 1.4))) });
   return (
-    <PlayingScreen title={ct('Practice what I missed')} lit={lit} onDown={onDown} onUp={sound.up}>
+    <PlayingScreen title={ct('Practice what I missed')} lit={lit} onDown={onDown} onUp={sound.up} dock={bar} page={!round ? 'list' : done ? 'done' : 'round'}>
+      {round ? null : <>
       <Text accessibilityRole="header" style={[typo('display', ct('Practice what I missed'), big(x, 28)), { color: t.ink }]}>{ct('Practice what I missed')}</Text>
       <P style={{ ...size(16, ct('Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list.')), marginTop: 6 }}>{ct('Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list.')}</P>
+      </>}
 
       {!ready ? null : !round ? (
         list.notes.length || list.steps.length ? (
@@ -77,7 +87,6 @@ function Missed() {
               <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
                 <Text accessibilityRole="header" style={[typo('heading', ct('Notes'), big(x, 19)), { color: t.ink }]}>{ct('Notes')}</Text>
                 {list.notes.map((n) => <Text key={n.key} style={[typo('bodyStrong', say(missLabel(n.key, n.count)), big(x, 17)), { color: t.ink, marginTop: 6 }]}>{say(missLabel(n.key, n.count))}</Text>)}
-                <View style={{ marginTop: 12 }}><Button title={ct('Practise these notes')} icon="barbell" tone="accent" onPress={start} /></View>
               </View>
             ) : null}
             {list.steps.length ? (
@@ -124,16 +133,12 @@ function Missed() {
           <Text style={[typo('heading', say(finishWords(coach.slips)), big(x, 21)), { color: t.ink }]}>{say(finishWords(coach.slips))}</Text>
           <Shabaash x={x} />
           <P style={{ ...size(16, scoreLine), marginTop: 6 }}>{scoreLine}</P>
-          <View style={{ gap: 10, marginTop: 12 }}>
-            {list.notes.length ? <Button title={ct('Practise again')} icon="refresh" onPress={start} /> : null}
-            <Button title={ct('Back to the list')} icon="list" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} />
-          </View>
         </View>
       ) : (
         <>
-          <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
+          <View>
             <Text style={[typo('small', ct('Note {n} of {total}', { n: '', total: '' }), big(x, 14)), { color: t.sub }]}>{ct('Note {n} of {total}', { n: i + 1, total: round.length })}</Text>
-            <Text style={[typo('title', ct('Play {name}: the glowing key', { name: '' }), big(x, 26)), { color: t.ink, marginTop: 4 }]}>{want != null ? ct('Play {name}: the glowing key', { name: noteName(want) }) : ''}</Text>
+            <Text style={[typo('title', ct('Play {name}: the glowing key', { name: '' }), big(x, 26)), { color: t.ink, marginTop: 4 }]}>{want != null ? ct('Play {name}: the glowing key', { name: sur(noteName(want)) }) : ''}</Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
               <Button title={demo.playing ? ct('Playing...') : ct('Hear it')} icon="volume-high" tone="ghost" onPress={() => want != null && slowly(want)} style={{ flex: 1 }} />
               <Button title={ct('Stop')} icon="close" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} style={{ flex: 1 }} />

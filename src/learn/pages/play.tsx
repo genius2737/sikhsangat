@@ -159,16 +159,6 @@ function Play() {
         </StateNote>
       ) : (
         <>
-          <View
-            accessible
-            accessibilityLabel={tierLabel}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}
-          >
-            <View style={{ flexDirection: 'row', gap: 4 }}>
-              {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: k <= tier ? t.accent : t.track }} />)}
-            </View>
-            <Text style={[typo('small', tierLine, 13 * ax.textScale), { color: t.sub }]}>{tierLine}</Text>
-          </View>
           {game ? <GameIntroVoice game={game} /> : null}
           <ScrollTop.Provider value={toTop}>
           <Round
@@ -197,6 +187,17 @@ function Play() {
             onTouching={onTouching}
           />
           </ScrollTop.Provider>
+          {/* How hard the game is now: under the question, so the question comes first. */}
+          <View
+            accessible
+            accessibilityLabel={tierLabel}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20, justifyContent: 'center', flexWrap: 'wrap' }}
+          >
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: k <= tier ? t.accent : t.track }} />)}
+            </View>
+            <Text style={[typo('small', tierLine, 13 * ax.textScale), { color: t.sub }]}>{tierLine}</Text>
+          </View>
         </>
       )}
     </ScrollView>

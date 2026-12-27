@@ -324,7 +324,7 @@ export function WordsBox({ title, terms, x, link }: { title: string; terms: Term
       {link ? (
         <Pressable onPress={() => router.push('/harmonium/glossary')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
           <Icon name="book" size={20} color={t.ink} />
-          <Text style={[typo('bodyStrong', ct('All the words, in plain English'), big(x, 16)), { color: t.ink }]}>{ct('All the words, in plain English')}</Text>
+          <Text style={[typo('bodyStrong', ct('All the words, in plain English'), big(x, 16)), { color: t.ink, flexShrink: 1 }]}>{ct('All the words, in plain English')}</Text>
         </Pressable>
       ) : null}
       {(DEBUG && !hideDev) && terms.some((g) => g.pa) ? <Text style={[type.small, { color: t.sub, marginTop: 6, fontSize: big(x, 12) }]}>{`Punjabi words: ${PA_REVIEW}.`}</Text> : null}

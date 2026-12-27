@@ -178,6 +178,18 @@ test('any octave counts in easy mode (and for little learners and seniors), not 
   assert.equal(press(steps, START_MATCH, 0, 0, { anyOctave: true }).i, 1);
   assert.equal(press(steps, START_MATCH, 13, 0, { anyOctave: true }).i, 0);
 });
+test('one note in two octaves (Sa with high Sa) can be finished when any octave counts, and still needs both keys', () => {
+  const both = [{ keys: [12, 24], start: 0, beats: 4 }, { keys: [7], start: 4, beats: 4 }];
+  for (const o of [{}, { anyOctave: true }]) {
+    let m = press(both, START_MATCH, 12, 0, o);
+    assert.equal(m.i, 0); assert.deepEqual(m.got, [12]);
+    m = press(both, m, 24, 0, o);
+    assert.equal(m.i, 1, JSON.stringify(o)); assert.equal(m.slips, 0);
+  }
+  // Without it, the same key again is neither a slip nor the other octave.
+  const one = press(both, START_MATCH, 12, 0);
+  assert.deepEqual(press(both, one, 12, 0), one);
+});
 test('slow mode: forgiving timing, half a beat (at least 400 ms) either side; 60% near the beat passes', () => {
   assert.equal(timingWindow(60), 500);
   assert.equal(timingWindow(120), 400);

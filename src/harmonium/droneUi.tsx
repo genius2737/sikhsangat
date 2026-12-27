@@ -44,7 +44,8 @@ function Round({ icon, label, onPress, disabled }: { icon: 'remove' | 'add'; lab
 }
 
 // ---------- the drone ----------
-export function DronePanel({ x, onSounding }: { x: Experience; onSounding: (on: boolean) => void }) {
+// `children` (the choice of Sa) stands right under the Start button, before the finer choices.
+export function DronePanel({ x, onSounding, children }: { x: Experience; onSounding: (on: boolean) => void; children?: React.ReactNode }) {
   const ct = useChrome();
   const sur = useSur();
   const t = useTheme();
@@ -82,6 +83,8 @@ export function DronePanel({ x, onSounding }: { x: Experience; onSounding: (on: 
       <Button title={on ? ct('Stop the drone') : ct('Start the drone')} icon={on ? 'stop' : 'play'} tone={on ? 'ghost' : 'accent'} onPress={() => setOn(!on)}
         accessibilityLabel={on ? ct('Stop the drone') : ct('Start the drone')} />
       <Hint x={x}>{on ? ct('The drone keeps playing under the pattern trainer below. It stops when you leave this screen or the app.') : ct('A steady Sa to sing and play against. Start it, then practise under it.')}</Hint>
+
+      {children}
 
       <Heading x={x}>{ct('Sound')}</Heading>
       <Row>{STYLES.map((s) => <Pill key={s.id} label={ct(s.name)} active={style === s.id} onPress={() => setStyle(s.id)} accessibilityLabel={ct('Drone sound: {name}', { name: ct(s.name) })} />)}</Row>

@@ -84,6 +84,11 @@ export function uprightLayout(o: { height: number; want: number; bottomInset?: n
   return { keyH, octaves, total: fixed + keyH + (octaves ? OCTAVE_ROW_H : 0), budget };
 }
 
+// The buttons that stay above the keys (PlayingScreen's `dock`), sideways: they take their height from the panel, and only
+// when the words above them keep at least two buttons' height. Otherwise they stand first inside the panel.
+export const DOCK_H = 68;
+export const dockFits = (panelH: number) => panelH >= DOCK_H + 2 * 52;
+
 // Web: browsers allow an orientation lock only in some cases (usually full screen on Android, never in iOS Safari).
 // When the phone is still upright, ask the person to turn it, unless they chose to play upright. A tablet held upright is
 // already as wide as a phone on its side, so it is not asked.

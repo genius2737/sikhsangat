@@ -18,6 +18,18 @@ Order: alphabet and sounds, then the step by step course, then the levels (sound
 
 Both old sections read the same letter data, and no lesson was removed. The letter grid and vowel signs also appear in levels 1 to 3; those open level by level, while Alphabet and sounds is open to everyone. Test: `npm run test:learn-section`.
 
+## The easy way in (27 December 2026)
+
+One thing to do next, small lessons, and a try at once. Nothing that was there before was removed; it waits behind one row.
+
+- **Home** (`src/learn/pages/index.tsx`): a large card with the next step and one button (`NextLesson`); a review card only when a letter or word is due; the steps in parts, only the part in hand open (`Fold`, `src/learn/units.ts`); the letters and Barakhadi; then **More practice and settings**, which holds the search, the levels, the games, My progress and the settings. Once the learner is past the course, or placed beyond it, the levels lead and that row stands open. From "See all in Learn" (`/learn?q=`) the search box and what it found come first; a lesson found there opens that lesson.
+- **A step** (`step.tsx`): the letter large, Hear it, one line about its sound, then **Try it**: one small question about that page (`tryQuestion`, `TryIt.tsx`). It is not marked, saves nothing, and Next never waits for it. The longer lines wait behind **Read more** (`splitBody`). Back and Next stand in a bar at the bottom that never moves (`LessonBar`). "I know this already" goes straight to the quick check.
+- **After the check**: praise, then one large button to the next step. After a miss: the hard letters first, then the check again. Games are one tap away.
+- **Gurbani**: the two Gurbani steps have no Try it, no check, no game and no computer voice, as before (`src/learn/sacred.ts`), and no large sample on the home card.
+- **Stopping the placement check** ("Too hard now"): the question on screen counts as a miss (`placementStop`), so one right answer never passes a level.
+- **Letters and Barakhadi**: the letter or sound that was tapped is shown in a place that is always there, so nothing moves under the finger.
+- Tests: `npm run test:learn-easy`. Every new Punjabi and Hindi line is a draft for a native reader.
+
 ## Where things are
 | What | Where |
 |---|---|
@@ -29,7 +41,7 @@ Both old sections read the same letter data, and no lesson was removed. The lett
 | Words, sentences, passages | `src/data/seed/learn_*.json`, edited in the dashboard as **Learn: words / sentences / passages** |
 
 ## Step by step from zero (`app/learn/course.tsx`, `step.tsx`)
-A course for someone who has never seen Gurmukhi, reached from the **Step by step from zero** card on the Learn Gurmukhi / Punjabi home. 27 numbered steps, each opening only when the one before it passes its quick check:
+A course for someone who has never seen Gurmukhi, reached from the **Step by step from zero** card on the Learn Gurmukhi / Punjabi home. 27 numbered steps. They lead from one to the next, and any of them can be opened at any time:
 
 1. What Gurmukhi is (left to right, the top line, letters and signs, how the course works)
 2. Ura, Aira, Eri (ੳ ਅ ੲ, the vowel carriers)

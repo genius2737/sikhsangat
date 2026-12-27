@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Cols, Button, P, radius, Screen, typo, useTheme } from '@/ui';
@@ -7,6 +7,7 @@ import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { useLook } from '@/learn/hooks';
 import { LearnRow, LHeading } from '@/learn/components';
+import { Fold } from '@/learn/home';
 import { StateNote } from '@/page/parts';
 import { DroneControls, HarmoniumGate, Metronome } from '@/harmonium/components';
 import { useCourse, useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
@@ -28,6 +29,7 @@ function Lesson() {
   const { x } = useFeel();
   const look = useLook(x);
   const { course: COURSE, more } = useCourse();
+  const [reading, setReading] = useState(false); // Read more
   const lesson = data.lessons.find((l) => l.code === String(code).toUpperCase());
   if (!lesson) return <Screen grid><Stack.Screen options={{ title: ct('Lesson') }} /><StateNote art={LearnPhatti} body={ct('This lesson is not available.')}><HarmoniumButton /></StateNote></Screen>;
   const cn = L.chapterName(lesson.code), title = L.title(lesson), goal = L.goal(lesson);
@@ -50,7 +52,24 @@ function Lesson() {
       <Text accessibilityRole="header" style={[typo('display', title, 28 * Math.min(s, 1.3), 36 * Math.min(s, 1.3)), { color: t.ink }]}>{title}</Text>
       <Text style={[typo('small', practiceLine, 14 * s), { color: look.sub }]}>{practiceLine}</Text>
       <Text style={[typo('bodyStrong', goal, 15 * s, 22 * s), { color: t.ink, marginTop: 6 }]}>{goal}</Text>
-      {L.body(lesson).map((para, i) => <P key={i} style={{ ...typo('body', para, 15 * s, 23 * s), marginTop: 10 }}>{para}</P>)}
+
+      {needed.length ? (
+        <>
+          {/* The steps in Start here open the next chapter; these pieces open nothing, so with the switch on they are named as practice. */}
+          <LHeading x={x}>{more ? ct('Practice pieces ({done} of {total} played through)', { done: pr.done, total: pr.total }) : ct('To finish this lesson ({done} of {total})', { done: pr.done, total: pr.total })}</LHeading>
+          <Cols gap={24}>{needed.map((p) => <PieceRow key={p.id} p={p} />)}</Cols>
+        </>
+      ) : null}
+      {extra.length ? (
+        <>
+          <LHeading x={x}>{ct('Extra practice')}</LHeading>
+          <Cols gap={24}>{extra.map((p) => <PieceRow key={p.id} p={p} />)}</Cols>
+        </>
+      ) : null}
+
+      <Fold x={x} icon="book" title={ct('Read more')} open={reading} onToggle={() => setReading(!reading)}>
+        {L.body(lesson).map((para, i) => <P key={i} style={{ ...typo('body', para, 15 * s, 23 * s), marginTop: 10 }}>{para}</P>)}
+      </Fold>
 
       {has('drone') || has('metronome') || has('taal') ? <ToolCard>{has('drone') ? <DroneControls x={x} /> : null}{has('metronome') || has('taal') ? <Metronome x={x} showTaal={has('taal') || has('metronome')} /> : null}</ToolCard> : null}
       {has('chords') ? (
@@ -66,24 +85,6 @@ function Lesson() {
         </Pressable>
       ) : null}
       {has('record') ? <View style={{ marginTop: 12 }}><Button title={ct('Play freely and record')} icon="radio-button-on" onPress={() => router.push('/harmonium/instrument')} /></View> : null}
-
-      {needed.length ? (
-        <>
-          {/* The steps in Start here open the next chapter; these pieces open nothing, so with the switch on they are named as practice. */}
-          <LHeading x={x}>{more ? ct('Practice pieces ({done} of {total} played through)', { done: pr.done, total: pr.total }) : ct('To finish this lesson ({done} of {total})', { done: pr.done, total: pr.total })}</LHeading>
-          <Cols gap={24}>
-          {needed.map((p) => <PieceRow key={p.id} p={p} />)}
-          </Cols>
-        </>
-      ) : null}
-      {extra.length ? (
-        <>
-          <LHeading x={x}>{ct('Extra practice')}</LHeading>
-          <Cols gap={24}>
-          {extra.map((p) => <PieceRow key={p.id} p={p} />)}
-          </Cols>
-        </>
-      ) : null}
 
       <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 10 }}>
         <P style={{ fontSize: 15 * s }}>{left ? ct('The steps for {chapter} are in Start here. Practice pieces are extra: play them whenever you like.', { chapter: cn }) : ct('Practice pieces are extra: play them whenever you like, as often as you like.')}</P>

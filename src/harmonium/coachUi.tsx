@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Text, View } from 'react-native';
 import { Button, fonts, GURMUKHI_LINE, P, radius, type, typo, hasGurmukhi, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useHarmSay, useSur } from './useSay';
 import type { Experience } from '@/learn/logic';
 import {
@@ -153,7 +153,7 @@ export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
       {phase === 'off' ? (
         <>
           <P style={{ ...size(16, offText), marginTop: 4 }}>{offText}</P>
-          <View style={{ marginTop: 8 }}><Button title={ct('Listen to me')} icon="mic" onPress={() => (reasonSeen ? start() : setPhase('why'))} /></View>
+          <View style={{ marginTop: 8 }}><Button title={ct('Listen to me')} tone="ghost" icon="mic" onPress={() => (reasonSeen ? start() : setPhase('why'))} /></View>
         </>
       ) : null}
       {phase === 'why' ? (
@@ -222,12 +222,13 @@ export function CoachLine({ say, showMe, onShowMe, showing, x }: { say: string |
 
 // The finish line, with one Punjabi word of praise (marked for review).
 export function Shabaash({ x }: { x: Experience }) {
+  const lang = useChromeLang(); // how it is said and what it means is for a reader of English only
   const hideDev = useHideDevNotes();
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
       <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: GURMUKHI_LINE(big(x, 20)) }}>{CHEER_PA.pa}</Text>
-      <Text style={[type.small, { color: t.ink, fontSize: big(x, 14) }]}>{`(${CHEER_PA.say}: ${CHEER_PA.means})`}</Text>
+      {lang === 'en' ? <Text style={[type.small, { color: t.ink, fontSize: big(x, 14) }]}>{`(${CHEER_PA.say}: ${CHEER_PA.means})`}</Text> : null}
       {(DEBUG && !hideDev) ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${CHEER_PA.review}`}</Text> : null}
     </View>
   );

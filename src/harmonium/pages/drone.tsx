@@ -53,8 +53,7 @@ function Drone() {
       <Stack.Screen options={{ title: ct('Drone and practice') }} />
       <Para muted size={15 * s} line={22 * s}>{ct('Start the drone, choose the Sa that suits your voice, then sing or play the patterns under it.')}</Para>
 
-      <SaPicker x={x} />
-      <DronePanel x={x} onSounding={setDroneOn} />
+      <DronePanel x={x} onSounding={setDroneOn}><SaPicker x={x} /></DronePanel>
 
       <LHeading x={x}>{ct('Sargam patterns')}</LHeading>
       <Para muted size={15 * s} line={22 * s}>{ct('Alankars are the patterns every singer and player practises, going up and down the scale. Sing along as the harmonium plays each one.')}</Para>

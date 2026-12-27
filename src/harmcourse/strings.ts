@@ -49,6 +49,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Yes, start again': { pa: 'ਹਾਂ, ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰੋ', hi: 'हाँ, दोबारा शुरू करें' },
   'Keep my days': { pa: 'ਮੇਰੇ ਦਿਨ ਰੱਖੋ', hi: 'मेरे दिन रखें' },
   'Loading': { pa: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ', hi: 'खुल रहा है' },
+  '{a} of {b} days done': { pa: '{b} ਵਿੱਚੋਂ {a} ਦਿਨ ਪੂਰੇ', hi: '{b} में से {a} दिन पूरे' },
   'Day {n} today': { pa: 'ਅੱਜ ਦਿਨ {n}', hi: 'आज दिन {n}' },
   'Course finished': { pa: 'ਕੋਰਸ ਪੂਰਾ', hi: 'कोर्स पूरा' },
 };

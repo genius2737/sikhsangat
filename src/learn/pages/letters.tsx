@@ -31,6 +31,12 @@ export default function Letters() {
   const sound = useSound(); // Gurmukhi sound: sound.enabled is false while feat_gurmukhi_sound is off
   const [mode, setMode] = useState<'letters' | 'practice' | 'sound'>('letters');
   const [open, setOpen] = useState<number | null>(null);
+  const canHear = sound.enabled && LETTERS.some((l) => sound.source(l.glyph).kind !== 'none'); // no promise of a sound that is not there
+  const openLetter = (i: number) => {
+    const g = LETTERS[i].glyph;
+    if (sound.enabled && sound.source(g).kind !== 'none') sound.play(g, 'normal');
+    setOpen(i);
+  };
   const learnedCount = LETTERS.filter((l) => progress.learned.includes(l.glyph)).length;
   const learnedLine = ct('{n} of {total} learned', { n: learnedCount, total: LETTERS.length });
 
@@ -38,15 +44,7 @@ export default function Letters() {
     <Screen>
       <Stack.Screen options={{ title: ct('Alphabet and sounds') }} />
 
-      <Text style={[typo('heading', learnedLine), { color: t.ink }]}>{learnedLine}</Text>
-      <View style={{ marginVertical: 10 }}>
-        <ProgressBar value={learnedCount / LETTERS.length} />
-      </View>
-      <P muted>{progress.rounds ? ct('Best practice score: {best} / {total}', { best: progress.best, total: ROUND_LENGTH }) : ct('No practice rounds yet.')}</P>
-      {/* The shared picture keeps its English words: it is drawn in a Latin face (src/sharecard). */}
-      {on('share_card') ? <Button title={ct('Share picture')} tone="ghost" onPress={() => { shareCard(progressCardSvg({ title: 'Alphabet and sounds', done: learnedCount, total: LETTERS.length, line: progress.rounds ? `Best practice score: ${progress.best} / ${ROUND_LENGTH}` : undefined }), cardFileName('progress')).catch(() => {}); }} style={{ marginTop: 10, alignSelf: 'flex-start' }} /> : null}
-
-      <Tabs role="button" fill items={[{ key: 'letters', label: ct('Letters') }, { key: 'practice', label: ct('Practice') }, ...(sound.enabled ? [{ key: 'sound', label: ct('Sound quiz') }] : [])]} value={mode} onChange={(k) => setMode(k as typeof mode)} style={{ marginTop: 14, marginBottom: 16 }} />
+      <Tabs role="button" fill items={[{ key: 'letters', label: ct('Letters') }, { key: 'practice', label: ct('Practice') }, ...(sound.enabled ? [{ key: 'sound', label: ct('Sound quiz') }] : [])]} value={mode} onChange={(k) => setMode(k as typeof mode)} style={{ marginBottom: 14 }} />
 
       {mode === 'sound' ? (
         soundPool(sound).length >= 4 ? <Practice best={progress.best} onFinish={() => {}} onExit={() => setMode('letters')} sound={sound} /> : (
@@ -56,13 +54,13 @@ export default function Letters() {
         <Practice best={progress.best} beginner={!progress.rounds} onFinish={(n) => { recordScore(n); saveRound(ct('Letter practice'), n, ROUND_LENGTH); }} onExit={() => setMode('letters')} />
       ) : (
         <>
-          <P muted style={{ marginBottom: 10 }}>
-            {sound.enabled ? ct('Tap a letter to see it large, hear how it sounds in English letters, and try some words.') : ct('Tap a letter to see it large, hear how it sounds in English letters, and try some words. Audio may come in a later update.')}
-          </P>
-          <LetterGrid learned={progress.learned} onOpen={setOpen} />
-          <Button title={ct('Practice: {n} questions', { n: ROUND_LENGTH })} onPress={() => setMode('practice')} />
+          {/* The letters first: one short line, then the grid. A tap plays the letter where there is a sound and opens it large. */}
+          <P style={{ marginBottom: 10 }}>{canHear ? ct('Tap a letter to hear it and see it large.') : ct('Tap a letter to see it large, hear how it sounds in English letters, and try some words. Audio may come in a later update.')}</P>
+          <LetterGrid learned={progress.learned} onOpen={openLetter} />
+          <Text style={[typo('small', learnedLine), { color: t.sub, marginBottom: 6 }]}>{learnedLine}</Text>
+          <View style={{ marginBottom: 14 }}><ProgressBar value={learnedCount / LETTERS.length} /></View>
+          <Button title={ct('Practice: {n} questions', { n: ROUND_LENGTH })} icon="play" tone="accent" onPress={() => setMode('practice')} />
 
-          {on('barakhadi') ? <Button title={ct('Barakhadi: every letter with every vowel sign')} tone="ghost" onPress={() => router.push('/learn/barakhadi')} style={{ marginTop: 10 }} /> : null}
           <LHeading>{ct('Vowel signs')}</LHeading>
           <P muted style={{ marginBottom: 10 }}>{ct('Each sign is shown on ਕ. With no sign (mukta), ਕ reads "ka".')}</P>
           <View style={{ borderTopWidth: 1, borderTopColor: t.line }}>
@@ -76,6 +74,12 @@ export default function Letters() {
             ))}
           </View>
           <Barakhadi sound={sound} />
+          {on('barakhadi') ? <Button title={ct('Barakhadi: every letter with every vowel sign')} tone="ghost" onPress={() => router.push('/learn/barakhadi')} style={{ marginTop: 14 }} /> : null}
+
+          <LHeading>{ct('Your practice')}</LHeading>
+          <P muted>{progress.rounds ? ct('Best practice score: {best} / {total}', { best: progress.best, total: ROUND_LENGTH }) : ct('No practice rounds yet.')}</P>
+          {/* The shared picture keeps its English words: it is drawn in a Latin face (src/sharecard). */}
+          {on('share_card') ? <Button title={ct('Share picture')} tone="ghost" onPress={() => { shareCard(progressCardSvg({ title: 'Alphabet and sounds', done: learnedCount, total: LETTERS.length, line: progress.rounds ? `Best practice score: ${progress.best} / ${ROUND_LENGTH}` : undefined }), cardFileName('progress')).catch(() => {}); }} style={{ marginTop: 10, alignSelf: 'flex-start' }} /> : null}
         </>
       )}
 

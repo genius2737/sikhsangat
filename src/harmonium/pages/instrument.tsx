@@ -111,13 +111,14 @@ function Instrument() {
 
   return (
     <PlayingScreen title={ct('Harmonium')} lit={lit} onDown={onDown} onUp={onUp}>
+      <Para size={16 * s} line={23 * s}>{ct('Press any key to play. Everything here is extra: use it when you want it.')}</Para>
+      <LabelPicker x={x} />
       <SaPicker x={x} />
-      <ListenToMe target={lastKey} shift={state.settings.shift} paused={held > 0 || !!playing} x={x} free />
-      <Bellows x={x} allowPump={f.pump} onLevel={sound.setLevel} />
       <DroneControls x={x} />
       <Metronome x={x} />
-      <LabelPicker x={x} />
+      <Bellows x={x} allowPump={f.pump} onLevel={sound.setLevel} />
       <GuidedKeyOptions />
+      <ListenToMe target={lastKey} shift={state.settings.shift} paused={held > 0 || !!playing} x={x} free />
 
       <Text accessibilityRole="header" style={[typo('heading', ct('Record (on this phone only)')), { color: t.ink, marginTop: 24, marginBottom: 6 }]}>{ct('Record (on this phone only)')}</Text>
       <View>

@@ -233,16 +233,16 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
             const words = a ? (a.from === a.to ? ct('On Ang {n}', { n: a.from }) : ct('On Ang {from} to {to}', a)) : '';
             return a ? <Text style={[typo('small', words, 14 * s), { color: t.sub }]}>{words}</Text> : null;
           })()}
-          {about ? <Para muted size={14 * s} line={20 * s}>{about}</Para> : null}
           <Para size={15 * s} line={22 * s}>{ct(scored ? 'Tap the key under each note at the moment the note touches the keys. A wrong key or a tap with no note is not a hit.' : 'Press the key under each note as the note touches the keys. This is Gurbani, so it is played along: there is no score.')}</Para>
-          {plan.folded ? <Para muted size={14 * s} line={20 * s}>{ct('This piece spans more keys than fit on the screen, so each note is shown in the nearest octave on screen. Tap the same swara there.')}</Para> : null}
           <Text style={[typo('bodyStrong', ct('Speed'), 16 * s), { color: t.ink }]}>{ct('Speed')}</Text>
           {pills}
+          <Button title={ct('Start')} icon="play" tone="accent" disabled={!best.ready} onPress={() => start(speed)} />
           {scored ? (() => {
             const words = bestNow ? ct('Best at {speed}: {score} points, {accuracy}% of notes', { speed: speedLabel(speed), score: bestNow.score, accuracy: percent(bestNow.accuracy) }) : ct('Not played yet at {speed}', { speed: speedLabel(speed) });
             return <Text style={[typo('small', words, 14 * s), { color: t.sub }]}>{words}</Text>;
           })() : null}
-          <Button title={ct('Start')} icon="play" tone="accent" disabled={!best.ready} onPress={() => start(speed)} />
+          {plan.folded ? <Para muted size={14 * s} line={20 * s}>{ct('This piece spans more keys than fit on the screen, so each note is shown in the nearest octave on screen. Tap the same swara there.')}</Para> : null}
+          {about ? <Para muted size={14 * s} line={20 * s}>{about}</Para> : null}
         </ScrollView>
       ) : null}
 

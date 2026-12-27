@@ -7,6 +7,7 @@ went on through a phone call once they had been paused and played again from the
 for the sound); the background voice came back by itself when kirtan was paused; and **Turn off** was missing in its notification
 on Android 13 and newer. A push to `duet/apk` builds the APK on GitHub and opens every page of the app once
 (`scripts/phone/screens-check.mjs`). Tried on emulators, not on a real phone.
+
 ## Recordings for the Vaaran and the Granths, waiting for approval (27 Dec, `duet/vaar-audio`)
 
 No switch was changed, and nothing new is shown in the app until the owner approves it.
@@ -17,6 +18,18 @@ No switch was changed, and nothing new is shown in the app until the owner appro
 - **Paath audio rows:** the player now names the recording and its reciter; a direct audio address has the Play mark and no longer says there is no player.
 - New starter recordings reach a server that already has data by themselves, always pending. A dashboard list with long filters no longer runs off the page.
 - docs/PAATH-AUDIO.md, docs/bani-audio-missing.md, docs/BANI-RECORDINGS.md; `npm run test:granth-audio`. New Punjabi and Hindi are drafts for a native reader.
+
+## Learn Gurmukhi / Punjabi and Learn Harmonium made easier (27 Dec, `duet/easier-learning`)
+
+No lesson, game, switch or saved progress was removed or changed. All new Punjabi and Hindi are drafts for a native reader.
+
+- **One next step** on both homes: a large card with one button. The steps stand in parts that open, and everything else is in one row, More practice.
+- **Gurmukhi lessons:** the letter large, Hear it, and a small question to try at once under every letter, vowel sign, sign and word page (not marked). Back and Next never move; long text waits behind Read more. Never on the Gurbani steps.
+- **Harmonium lessons:** hear it, see the keys, then play, with the buttons just above the keyboard. The app offers to play it again slowly after four slips.
+- **Letters page:** the 35 letters come first and a tap plays the letter; scores and sharing are lower down.
+- **Other pages** (30-day course, tutor, exercises, playing, missed notes, barakhadi, levels, placement, progress): the button to begin comes first, long notes later.
+- **Fixed:** the exercise "Octaves" could not be finished by little learners, seniors or in Easy mode, because the second key never counted.
+- **After the separate review, fixed:** "See all in Learn" from Search shows the words it found at the top again, and a lesson found there opens that lesson. Tapping a letter or a Barakhadi box no longer pushes the boxes away from the finger. Stopping the placement check halfway no longer opens a level that was only half answered. The two Gurbani steps have no large heading in Gurmukhi on the home card. On Learn Harmonium the chapters stand above the scores and the reminder. A finished harmonium step keeps Previous step and Quick reminder, and with the phone sideways the bar names the step.
 
 ## The list of 25 December finished as far as a computer can (27 Dec, `fix/finish-27dec`)
 
