@@ -38,7 +38,7 @@ const PAGE: Record<string, Rule> = {
   'historic-gurdwaras': { needs: ['historic_gurdwaras'] },
   // With only the letters on, Learn is a page with one tile; with the lessons on it is another page.
   'learn/index': { ...LEARN, without: true },
-  'learn/course': LEARN, 'learn/level': LEARN, 'learn/missed': LEARN, 'learn/placement': LEARN, 'learn/play': LEARN, 'learn/progress': LEARN, 'learn/step': LEARN,
+  'learn/course': LEARN, 'learn/level': LEARN, 'learn/missed': LEARN, 'learn/placement': LEARN, 'learn/play': LEARN, 'learn/progress': LEARN, 'learn/step': LEARN, 'learn/speak': LEARN, 'learn/talk': LEARN,
   news: { needs: ['news'] }, 'news-gallery': { needs: ['news'] }, 'news-item': { needs: ['news'] },
   // The tour's own addresses go on to Home while the tour is off, which would lose the address.
   onboarding: { needs: ['onboarding'], without: true }, welcome: { needs: ['onboarding'], without: true },

@@ -157,6 +157,12 @@ function Home() {
         />
       )}
 
+      {content.on('speak') ? (
+        <View style={{ marginTop: sp.gap }}>
+          <LearnRow x={x} icon="mic" title={ct('Speak Punjabi')} detail={ct('Learn to talk in short daily lessons. Hear a line, say it, then have a small talk.')} onPress={() => router.push('/learn/speak')} />
+        </View>
+      ) : null}
+
       {/* One card for what is worth going over, and only when something is. */}
       {weak.length ? (
         <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 16 }}>

@@ -193,6 +193,9 @@ const SOURCES_HINT = 'Only facts that can be checked in a reliable source. Name 
 const REVIEW_TEXT_HINT = 'needs review until the owner (and a Punjabi and Hindi reader for the translations) has checked the text and the sources.';
 // Calendar event types (the app's filter and dot colours, src/calendar/logic.ts CATEGORIES). Keep the two in sync.
 const EVENT_CATEGORIES = ['Gurpurab', 'Historical', 'Shaheedi', 'Bhagat', 'Sangrand', 'Puranmashi', 'Masya', 'Panchami', 'Other'];
+// The lessons of Speak Punjabi, the same ids as SPEAK_LESSONS in src/learn/speak.ts (src/learn/speak.test.mjs compares them).
+const SPEAK_LESSON_IDS = ['meet', 'live', 'again', 'family', 'tea', 'shop', 'way', 'phone', 'day', 'invite'];
+const SPEAK_PARTS = ['line', 'change', 'they say', 'you say'];
 const REVIEW_HINT = 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.';
 const END_MARK = /\s*[।?!.]+$/;
 const lines = (v) => String(v || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -379,6 +382,18 @@ const SCHEMA = {
     { key: 'english', label: 'English meaning (same lines as the Gurmukhi)', type: 'textarea', required: true, check: (v, row) => sameLines(v, row.gurmukhi, 'English meaning') },
     { key: 'glossary', label: 'Word meanings shown on tap (one per line: ਸ਼ਬਦ = meaning)', type: 'textarea', check: checkGlossary },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
+  // Speak Punjabi (feat_speak): every line of the talking lessons (src/learn/speak.ts). The app asks for it on its own
+  // (/api/speak_lines), never in /api/content. The order of the rows is the order in the lesson.
+  speak_lines: { label: 'Learn: speaking lines', fields: [
+    { key: 'lesson', label: 'Lesson', type: 'select', options: SPEAK_LESSON_IDS, required: true },
+    { key: 'part', label: 'Part of the lesson', type: 'select', options: SPEAK_PARTS, required: true, hint: 'The first kind is heard, said, then said from memory. The second has one word changed. The last two are the talk at the end, in the order of the rows.' },
+    { key: 'gurmukhi', label: 'Line in Gurmukhi (no Gurbani: it is never used for practice)', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The line') },
+    { key: 'gurmukhiWoman', label: 'The line as a woman says it (only when it differs)', type: 'text', check: (v) => gurmukhiOnly(v, 'The line') },
+    { key: 'roman', label: 'Roman spelling', type: 'text', required: true },
+    { key: 'romanWoman', label: 'Roman spelling as a woman says it (only when it differs)', type: 'text' },
+    { key: 'english', label: 'English meaning (when the learner answers in the talk: what to say)', type: 'text', required: true },
+    { key: 'hindi', label: 'Hindi meaning (when the learner answers in the talk: what to say)', type: 'text' },
+    { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
   // Learn Harmonium (feat_harmonium).
   // The Pa and Hi boxes are optional: the owner's own words, shown before the app's draft (src/harmonium/lessonText.ts).
   harmonium_lessons: { label: 'Harmonium: lessons', unique: 'code', fields: [
@@ -468,15 +483,15 @@ const SCHEMA = {
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
 };
 // Collections whose order the admin can change (the app shows them in stored order).
-const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists', 'bani_audio', 'granth_audio'];
+const ORDERABLE = ['speak_lines', 'gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists', 'bani_audio', 'granth_audio'];
 // Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own; names come paged from
 // /api/names; the calendar, a few hundred dated rows, comes from /api/events; the Kirtan library list, which grows with
 // the recorded collection, comes from /api/kirtan, and by raga and ragi from /api/kirtan-library; Radio stations, with
 // their official stream and embed player addresses, come from /api/radio, so /api/content stays under 150 KB).
-const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio', 'granth_audio', ...officialLinks.NAMES]; // official links: /api/links/:list
+const NOT_IN_CONTENT = ['speak_lines', 'tv_lists', 'names', 'events', 'kirtan', 'radio', 'granth_audio', ...officialLinks.NAMES]; // official links: /api/links/:list
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
-  learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
+  learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games', speak_lines: 'feat_speak',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
   vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio', granth_audio: 'feat_paath_audio', pangti_lines: 'feat_daily_quote', city_gurdwaras: 'feat_gurdwaras',
   ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, officialLinks.LISTS[n].flag])) };
@@ -541,6 +556,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meanings_punjabi', label: 'Feature: Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_speak', label: 'Feature: Speak Punjabi (short talking lessons: hear a line, say it, say it from memory, then a small talk; free, on the phone; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_learn_roomy', label: 'Feature: Roomy Learn layout (more space between sections, taller rows and buttons, a little more line height, today\'s step on one card and the settings folded behind one row on the Learn home; most room for little learners and seniors; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_learn_gurmukhi_v2', label: 'Feature: Learn Gurmukhi / Punjabi as one path (the step-by-step course leads on the Learn home; passing letters, vowel signs, special signs and words opens game levels 2 to 5; help to add the phone\'s Punjabi voice; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
@@ -728,7 +744,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: Sing Kirtan sample, music only without the ragi's voice).
   'feat_sing_backing', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound',
   // On since 2026-12-20 (owner: new features on): shabad notes in Learn Harmonium and recording the letters in the app.
-  'feat_harmonium_shabads', 'feat_gurmukhi_record', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
+  // feat_speak, 27 Dec 2026 (owner: people should learn to speak Punjabi): needs Learn Gurmukhi / Punjabi.
+  'feat_speak', 'feat_harmonium_shabads', 'feat_gurmukhi_record', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
   // On since 2026-12-22 (finished): the falling notes timing game in Learn Harmonium. Does nothing while Learn Harmonium is off.
   'feat_harm_game',
   // On since 2026-12-22 (the guided keyboard is finished): Demo, Learn and Play along at 0.25x to 1x in Learn Harmonium.

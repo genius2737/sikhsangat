@@ -28,7 +28,7 @@ export const CLOSED_PAGES = [
   '/gurus', '/guru/[id]', '/sakhis', '/sakhi/[id]', '/personalities', '/about-sikhism', '/history', '/terms', '/news-item',
   // lessons with Gurbani words and shabads, and with sound
   '/gurmukhi', '/learn', '/learn/barakhadi', '/learn/course', '/learn/letters', '/learn/level', '/learn/missed', '/learn/placement', '/learn/play',
-  '/learn/progress', '/learn/record', '/learn/step', '/voice',
+  '/learn/progress', '/learn/record', '/learn/speak', '/learn/step', '/learn/talk', '/voice',
   '/harmonium', '/harmonium/day', '/harmonium/days', '/harmonium/drone', '/harmonium/game', '/harmonium/game-play', '/harmonium/glossary',
   '/harmonium/instrument', '/harmonium/key', '/harmonium/lesson', '/harmonium/missed', '/harmonium/play', '/harmonium/practice', '/harmonium/shabad',
   '/harmonium/shabads', '/harmonium/step', '/harmonium/tutor', '/harmonium/tutor-play',

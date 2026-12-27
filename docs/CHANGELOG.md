@@ -1,5 +1,12 @@
 # Changelog
 
+## Speak Punjabi (27 December 2026, `duet/easier-learning`, in no build yet)
+
+- **New in Learn Gurmukhi / Punjabi:** ten short lessons to learn to talk: meeting someone, home, not understanding, family, tea, shop, the way, phone, my day,
+  inviting. Hear a line, say it, hear yourself, say it from its meaning, change one word, then a small talk. Hard lines come back the same day.
+- Free and on the phone: its own Punjabi voice and the recorder the app already had. Nothing a person says is sent or marked by a computer.
+- Dashboard: **Learn: speaking lines** holds all 144 lines, each waiting for a Punjabi speaker. Switch: `feat_speak`. See docs/SPEAK-PUNJABI.md.
+
 ## Android app 1.0.5 (27 December 2026, `duet/apk`)
 
 - **Previous pressed twice** on the lock screen, a headset or in the app always goes to the recording before. On a slow or locked phone the second press could

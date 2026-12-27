@@ -181,7 +181,7 @@ const titleCase = (s) => s.replace(/\(n\)/g, 'n').replace(/\b\w/g, (c) => c.toUp
 // a lower weight (a sakhi's story, a name's meaning, a link's address), and the result says which field matched.
 const NAMES = {
   sakhis: ['title', 'guru'], gurus: ['name'], radio: ['name'], kirtan: ['title', 'artist'], events: ['title', 'gurmukhi'], names: ['name', 'gurmukhi'],
-  learn_words: ['gurmukhi', 'roman', 'english'], learn_sentences: ['gurmukhi', 'roman', 'english'], learn_passages: ['title', 'titleEnglish'],
+  learn_words: ['gurmukhi', 'roman', 'english'], learn_sentences: ['gurmukhi', 'roman', 'english'], learn_passages: ['title', 'titleEnglish'], speak_lines: ['gurmukhi', 'roman', 'english'],
   harmonium_lessons: ['title', 'code'], harmonium_exercises: ['title'], harmonium_melodies: ['title'],
   vyakhya: ['title', 'speaker'], sources: ['name'], tv_lists: ['title'], bani_audio: ['title', 'artist'], granth_audio: ['title', 'artist'], announcements: ['title'],
 };
@@ -191,7 +191,7 @@ const MAX_FIELD = 4000; // long stories are searched up to this many characters
 const MAX_Q = 100;
 const DEFAULT_LIMIT = 5, MAX_LIMIT = 25;
 // The order of the groups (the order of the dashboard's lists). Collections not listed here go after, in schema order.
-const ORDER = ['sakhis', 'gurus', 'radio', 'kirtan', 'events', 'names', 'learn_words', 'learn_sentences', 'learn_passages',
+const ORDER = ['sakhis', 'gurus', 'radio', 'kirtan', 'events', 'names', 'learn_words', 'learn_sentences', 'learn_passages', 'speak_lines',
   'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'library', 'pothi', 'feedback', 'accounts',
   'announcements', 'tree', 'banis', 'granths', 'sources', 'bani_audio', 'granth_audio', 'tv_lists'];
 

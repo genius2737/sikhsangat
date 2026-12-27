@@ -404,6 +404,9 @@
       case 'learn_words':
         return `<div class="pv-body pv-center"><div class="pv-gur xl">${esc(r.gurmukhi)}</div>
           <p class="pv-meta">${esc(r.roman)}</p><p class="pv-lede ink">${esc(r.english)}</p><p class="pv-mute">Theme: ${esc(r.theme)}</p>${review(r)}</div>`;
+      case 'speak_lines':
+        return `<div class="pv-body pv-center"><p class="pv-mute">${esc(r.lesson)} · ${esc(r.part)}</p><div class="pv-gur">${esc(r.gurmukhi)}</div><p class="pv-meta">${esc(r.roman)}</p>
+          ${r.gurmukhiWoman ? `<div class="pv-gur sm">${esc(r.gurmukhiWoman)}</div><p class="pv-meta">${esc(r.romanWoman)} (a woman says)</p>` : ''}<p class="pv-lede ink">${esc(r.english)}</p><p class="pv-mute">${esc(r.hindi)}</p>${review(r)}</div>`;
       case 'learn_sentences': {
         const words = s(r.split) ? s(r.split).split('|').map((w) => w.trim()).filter(Boolean) : s(r.gurmukhi).replace(/\s*[।?!.]+$/, '').split(/\s+/).filter(Boolean);
         return `<div class="pv-body pv-center"><div class="pv-bubbles">${words.map((w) => `<span class="pv-bubble">${esc(w)}</span>`).join('')}</div>
@@ -534,6 +537,8 @@
       works: ['Headings, artists and albums from SikhLive.com', 'Tracks stream from their own links', 'Read-along where word timings exist', 'Dashboard: Play and Preview on every track in Library (SikhLive)'] },
     { flag: 'feat_games', open: 'learn', counts: ['learn_words', 'learn_sentences', 'learn_passages'], api: { url: '/api/learn_words', count: arr },
       works: ['Ten levels for every age group', 'Five bubble games from the Learn: words, sentences and passages lists'] },
+    { flag: 'feat_speak', open: 'learn/speak', counts: ['speak_lines'], api: { url: '/api/speak_lines', count: arr }, note: 'Needs Learn Gurmukhi / Punjabi on. Sound and the microphone need a phone to check.',
+      works: ['Ten lessons: hear a line, say it, say it from its meaning, change one word, then a small talk', 'Record yourself and hear it back; the recording is deleted at the next line and never sent', 'Lines marked hard come back the same day, the others after 1 to 30 days', 'The right form for a man or a woman, chosen once'] },
     { flag: 'feat_harmonium', open: 'harmonium', counts: ['harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies'], api: { url: '/api/harmonium_lessons', count: arr },
       works: ['Playable keyboard with drone and metronome', 'Lessons H1 to H10', 'Exercises and melodies play from their notation'] },
     { flag: 'feat_harm_drone', open: 'harmonium/drone', note: 'No API: a screen in Learn Harmonium. Needs Learn Harmonium on. Sound and the microphone need a phone to check.', works: ['Practice list: a Drone and practice row opens the screen', 'Start and stop a tanpura-style or held drone in the Sa you choose, with the first string Pa, Ma or Ni and a volume control', 'Sargam patterns (two to five notes, every other note, step and back) played up, down or both at a tempo from 30 to 200, with the sounding note shown', 'Check my note: sing Sa or another note and the phone says if it matches (microphone only while it is on, nothing recorded)', 'Off: the row is hidden and the screen shows a short notice'] },

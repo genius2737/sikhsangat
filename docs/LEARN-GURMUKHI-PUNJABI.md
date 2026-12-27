@@ -30,6 +30,8 @@ One thing to do next, small lessons, and a try at once. Nothing that was there b
 - **Letters and Barakhadi**: the letter or sound that was tapped is shown in a place that is always there, so nothing moves under the finger.
 - Tests: `npm run test:learn-easy`. Every new Punjabi and Hindi line is a draft for a native reader.
 
+**Speak Punjabi** (`/learn/speak`, `feat_speak`): talking lessons, see docs/SPEAK-PUNJABI.md.
+
 ## Where things are
 | What | Where |
 |---|---|

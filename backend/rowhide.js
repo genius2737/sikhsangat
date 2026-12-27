@@ -3,7 +3,7 @@
 // The dashboard keeps every row; the app gets the rows that are not listed. Lists with their own status or review
 // field (Radio, Kirtan Portals, official links, Sakhis, announcements, Paath audio, TV lists) use that instead.
 // Zero dependencies; used by server.js, tested by backend/adminparity.test.js.
-const HIDEABLE = ['gurus', 'events', 'names', 'learn_words', 'learn_sentences', 'learn_passages', 'harmonium_exercises', 'harmonium_melodies'];
+const HIDEABLE = ['gurus', 'events', 'names', 'learn_words', 'learn_sentences', 'learn_passages', 'speak_lines', 'harmonium_exercises', 'harmonium_melodies'];
 
 function clean(input) {
   const out = {};
