@@ -33,10 +33,13 @@ All 144 lines: the Gurmukhi, the roman letters, the woman's form, the Hindi and 
 ਮੇਰੇ ਮਾਤਾ ਜੀ ਖਾਣਾ ਬਣਾ ਰਹੇ ਹਨ (respect form), ਕੁੱਲ ਕਿੰਨੇ ਪੈਸੇ ਹੋਏ, ਬੱਸ ਅੱਡਾ, and ਤੁਸੀਂ as "tusi" in roman letters.
 
 ## Checked, and not
-Checked: the rules, every line, the dashboard list, and both pages pressed through in a stand-in for React (English, Punjabi, Hindi; with and without a Punjabi voice).
-**Not checked: a real browser, a build, a phone, real sound.** `npm run typecheck`, the browser tests and `npm run words:list` (App words) need the project's packages, which were not installed.
+Checked on 27 December 2026, joined with `duet/apk` 1.0.6: the type check, the whole list of tests, the web build, and all ten lessons in a real browser (`npm run test:speak-web`,
+run by `.github/workflows/speak-check.yml` on this branch): every card and button in English, Punjabi and Hindi; man's and woman's words; with and without a Punjabi voice; recording,
+playing and a refused microphone (a test microphone); left in the middle and picked up again; hard lines coming back; no connection; dark; large text; 320 to 1280 wide; a phone on its side.
+The voice in that test is a stand-in that writes down what it was asked to say.
+**Not checked: a phone, real sound, and the words themselves** (a Punjabi speaker). The pictures of the run are on its page on GitHub (Artifacts, speak-pictures); nobody has looked through them yet.
 
 ## Next
 1. The phone's own speech recognition for Punjabi, tried on real phones (`expo-speech-recognition`, free); `score()` in `src/voicepaath/match.ts` already compares words.
 2. A clear Punjabi voice recording the lines, after the owner's approval. (The owner chose the free version only on 27 December 2026: no paid voice, no paid listening, no AI tutor, and no screen may promise one.)
-3. The AI partner behind the server, like `backend/ask.js`: key on the server, a daily limit for each person, a cap for the month. The service and the amount are the owner's choice.
+3. Left out: an AI partner that hears and answers. The owner chose the free version only.

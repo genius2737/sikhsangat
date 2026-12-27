@@ -254,7 +254,7 @@ async function main() {
     await check('From Learn Gurmukhi / Punjabi the row opens Speak Punjabi, and the first open asks two things', async () => {
       const p = await phone();
       await p.go('/learn');
-      await p.page.getByRole('button', { name: /^Adults/ }).first().click({ timeout: 20000 }); // Learn asks this once
+      await p.page.getByRole('radio', { name: /^Adults/ }).first().click({ timeout: 20000 }); // Learn asks this once
       const row = p.page.getByRole('button', { name: /^Speak Punjabi/ }).first();
       await row.waitFor({ timeout: 20000 });
       await row.scrollIntoViewIfNeeded(); await p.shot('01-learn-home'); await row.click();
@@ -299,10 +299,12 @@ async function main() {
       await p.go('/learn/speak'); await p.press('Continue the lesson');
       const c = lessonCards(rows, 'meet', false)[5];
       await p.see(c.row.english);
-      await p.press('Back'); // one card back
+      // The lesson's own Back at the foot; the arrow in the top bar has the same name and leaves the lesson.
+      const stepBack = async () => { await p.page.getByRole('button', { name: 'Back', exact: true }).last().click({ timeout: 10000 }); presses++; };
+      await stepBack(); // one card back
       await p.see(lessonCards(rows, 'meet', false)[4].row.english);
-      for (let i = 0; i < 4; i++) await p.press('Back');
-      await p.press('Back'); // from the first card to the list
+      for (let i = 3; i >= 0; i--) { await stepBack(); await p.see(lessonCards(rows, 'meet', false)[i].row.english); }
+      await stepBack(); // from the first card to the list
       await p.see('How you speak');
       await p.close();
     });

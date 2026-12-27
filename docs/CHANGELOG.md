@@ -6,6 +6,7 @@
   inviting. Hear a line, say it, hear yourself, say it from its meaning, change one word, then a small talk. Hard lines come back the same day.
 - Free and on the phone: its own Punjabi voice and the recorder the app already had. Nothing a person says is sent or marked by a computer.
 - Dashboard: **Learn: speaking lines** holds all 144 lines, each waiting for a Punjabi speaker. Switch: `feat_speak`. See docs/SPEAK-PUNJABI.md.
+- All ten lessons were pressed through in a real browser, in three languages (`npm run test:speak-web`). Free version only, by the owner's choice: no paid voice and no AI tutor.
 
 ## Android app 1.0.6 (27 December 2026, `duet/apk`)
 
