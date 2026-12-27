@@ -121,8 +121,11 @@ async function visit(f, path, need, chosen) {
     const [x1, y1, x2, y2] = board, heard = [];
     for (const at of [0.3, 0.6]) {
       const x = Math.round(x1 + (x2 - x1) * at), y = Math.round(y1 + (y2 - y1) * 0.85);
-      heard.push(sh(`input swipe ${x} ${y} ${x} ${y} 2500 & sleep 1.5; dumpsys audio | grep 'state:started'; wait`).includes(`/${alive()} `));
+      // The key is held 7 seconds and the phone asked all that time: on a slow emulator the finger comes down late.
+      const mine = alive();
+      heard.push(/HEARD/.test(sh(`input swipe ${x} ${y} ${x} ${y} 7000 & for i in 1 2 3 4 5 6 7 8 9; do dumpsys audio | grep 'state:started' | grep -q '/${mine} ' && { echo HEARD; break; }; sleep 0.6; done; wait`)));
     }
+    if (must && !heard.every(Boolean)) console.log(`::warning title=Every page, keys::${board.join(' ')} pid ${alive()}: ${sh("dumpsys audio | grep 'AudioPlaybackConfiguration' | tail -6").replace(/\s+/g, ' ').slice(0, 1500)}`);
     keys = heard.every(Boolean) ? 'two keys heard, ' : must ? 'KEYS NOT HEARD, ' : 'keys pressed, ';
   } else if (must) keys = 'NO KEYBOARD, ';
   try { writeFileSync(join(out, `${path.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
