@@ -61,7 +61,30 @@ See [nitnem-ragis.md](nitnem-ragis.md), which also covers the owner's own Nitnem
 
 Added 26 Dec 2026, all pending: 14 more SikhNet Play track pages (Nitnem by Bhai Manpreet Singh Kanpuri, Bhai Surinder Singh Jodhpuri, Bhai Harbans Singh
 and Bhai Ram Singh Dhupia; Akal Ustat Chaupai, Kuchaji, Suchaji and Gunvanti) and the Laavan on the Damdami Taksaal's own site. See the third pass in
-[bani-audio-missing.md](bani-audio-missing.md). A server that already ran does not get new starter rows of this list: add them in the dashboard.
+[bani-audio-missing.md](bani-audio-missing.md). Since 27 Dec 2026 a server that already ran gets new starter rows of this list by itself at its next start, always pending (backend/startersync.js).
+
+## Vaaran and Granth audio: the `granth_audio` list (27 Dec 2026)
+
+Bhai Gurdas Ji's Vaaran, the Vaar of Bhai Gurdas Singh Ji, Dasam Bani by page, Bhai Nand Lal Ji and the Rehatname are not BaniDB banis, so
+`bani_audio` cannot hold them. They have a list of their own, behind the same switch, with the same promises: links only, approved rows only.
+
+- **Dashboard list** Vaaran and Granth audio (`backend/granthaudio.js`, collection `granth_audio`, starter rows in
+  `src/data/seed/granth_audio.json`): 223 rows, every one **pending**, and nobody has listened yet. Play, Preview, Approve, Check link, a filter for
+  Permission, How much and Set (one voice). With a filter or a search on, **Approve these N** (and Set these N back to pending) does all the
+  rows shown in one save, with one Undo (`PUT /api/admin/granth_audio/permission`). It is never offered for the whole list.
+- **What a row is a recording of** is its `place`, never its title: `B:5` Vaar 5, `B:2-3` two Vaaran, `S:1-28` the Vaar of Bhai Gurdas Singh Ji,
+  `D:115-126` pages of Dasam Bani, `N:30000` and `R:31080-31090` BaniDB's shabad numbers, `bani:13` a bani, several with a comma. The form refuses
+  any other. Angs of Sri Guru Granth Sahib have the Sehaj Paath and are not in it.
+- `kind` (paath, sung, santhya) and `covers` (whole, part, not checked): the app says so on the row when it is sung, a lesson, only a part, or not checked.
+  "Why it is this text" (`matchNote`) says what to listen for; it, `set` and the permission note never leave the dashboard.
+- **In the app**: `GET /api/granth_audio`, a request of its own (not in `/api/content`), kept on the phone. On the reading page the recordings stand in
+  "Listen to the paath", above the text (`src/readaudio/Recordings.tsx`, rule in `src/readaudio/granth.ts`), and Paath audio has them
+  in one folded list for each granth (`GranthList.tsx`). A YouTube video plays in YouTube's own player on the page, a direct audio address in the app's
+  player, a SikhNet page on the Recordings screen. "There is no recording" is said only after the server has answered.
+- **New starter rows** of this list and of `bani_audio` reach a server that already has data at its next start, always pending; approvals, edits and
+  deletions stay (`PERMISSION_LISTS` in backend/startersync.js).
+- **Words do not light up** with these: that needs a timing run on the owner's PC, for direct audio files with permission only.
+- Tests: `npm run test:granth-audio` (backend/granthaudio.test.js and src/readaudio/granth.test.mjs), and backend/startersync.test.js.
 
 ## By ragi or reciter (24 Dec 2026)
 

@@ -183,7 +183,7 @@ const NAMES = {
   sakhis: ['title', 'guru'], gurus: ['name'], radio: ['name'], kirtan: ['title', 'artist'], events: ['title', 'gurmukhi'], names: ['name', 'gurmukhi'],
   learn_words: ['gurmukhi', 'roman', 'english'], learn_sentences: ['gurmukhi', 'roman', 'english'], learn_passages: ['title', 'titleEnglish'],
   harmonium_lessons: ['title', 'code'], harmonium_exercises: ['title'], harmonium_melodies: ['title'],
-  vyakhya: ['title', 'speaker'], sources: ['name'], tv_lists: ['title'], bani_audio: ['title', 'artist'], announcements: ['title'],
+  vyakhya: ['title', 'speaker'], sources: ['name'], tv_lists: ['title'], bani_audio: ['title', 'artist'], granth_audio: ['title', 'artist'], announcements: ['title'],
 };
 // Sargam notation is letters like S R G M: it would match almost any short word, so it is not searched.
 const SKIP_FIELDS = new Set(['notation']);
@@ -193,7 +193,7 @@ const DEFAULT_LIMIT = 5, MAX_LIMIT = 25;
 // The order of the groups (the order of the dashboard's lists). Collections not listed here go after, in schema order.
 const ORDER = ['sakhis', 'gurus', 'radio', 'kirtan', 'events', 'names', 'learn_words', 'learn_sentences', 'learn_passages',
   'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'library', 'pothi', 'feedback', 'accounts',
-  'announcements', 'tree', 'banis', 'granths', 'sources', 'bani_audio', 'tv_lists'];
+  'announcements', 'tree', 'banis', 'granths', 'sources', 'bani_audio', 'granth_audio', 'tv_lists'];
 
 const str = (v) => (v == null ? '' : typeof v === 'string' ? v.trim() : typeof v === 'number' || typeof v === 'boolean' ? String(v) : '');
 const cut = (s) => (s.length > MAX_FIELD ? s.slice(0, MAX_FIELD) : s);

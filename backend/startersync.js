@@ -11,6 +11,8 @@
 //   - a row the owner deleted does not come back: what was added once is in the record. On a server with no record yet, the
 //     first sakhis (shipped already approved, so without a review value) count as deleted when they are missing. Any other
 //     missing starter row arrives as waiting for review; deleted once more, it stays away.
+// The two lists of recordings waiting for the owner's permission (PERMISSION_LISTS, 27 December 2026) come the same way: a
+// new starter row is added with permission "pending", so nothing reaches the app until the owner presses Approve.
 // Runs before the server answers anything (server.js). Zero dependencies; tested by backend/startersync.test.js.
 const fs = require('fs');
 const path = require('path');
@@ -60,6 +62,8 @@ const MOVED = {
     'hg-sacha-sauda': [31.7494, 73.8001, 'Map point: the place named Sacha Sauda on OpenStreetMap; owner to check'],
   },
 };
+// Links to recordings (backend/paathaudio.js, backend/granthaudio.js): not in the Review queue, their Approve is on the list itself.
+const PERMISSION_LISTS = ['bani_audio', 'granth_audio'];
 const pointLine = (v) => String(v == null ? '' : v).split(/\r?\n/).find((l) => l.startsWith('Map point:')) || '';
 const num = (v) => (String(v == null ? '' : v).trim() ? Number(v) : NaN);
 // Changes the row in place; true when the point moved.
@@ -72,7 +76,7 @@ function movePoint(row, s, was) {
 }
 
 // Pure. stored: the server's rows; seed: the starter rows; applied: { id: true } from earlier runs, or null for none.
-function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], addNew = true, moved = {}) {
+function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], addNew = true, moved = {}, waiting = { review: 'needs review' }) {
   const rows = (Array.isArray(stored) ? stored : []).map((r) => (r && typeof r === 'object' ? { ...r } : r));
   const done = { ...(applied || {}) };
   const at = new Map(rows.map((r, i) => [r && String(r.id), i]));
@@ -87,8 +91,8 @@ function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], add
         if (s[k] && rows[i][k] !== s[k] && textHash(rows[i][k]) === h) { rows[i][k] = s[k]; fixed++; }
       }
       if (moved[s.id] && rows[i] && movePoint(rows[i], s, moved[s.id])) fixed++;
-    } else if (addNew && !done[s.id] && (applied || s.review)) {
-      rows.push({ ...s, review: 'needs review' });
+    } else if (addNew && !done[s.id] && (applied || s.review || waiting.permission)) {
+      rows.push({ ...s, ...waiting });
       added++;
     }
     done[s.id] = true;
@@ -101,7 +105,8 @@ function readJson(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); }
 // Returns { list: { added, fixed } } for the lists that changed. A list with a damaged file is left alone.
 function syncStarters(dataDir, seedDir) {
   const report = {};
-  for (const list of [...ITEM_COLLECTIONS, ...Object.keys(FILL_ONCE).filter((l) => !ITEM_COLLECTIONS.includes(l))]) {
+  for (const list of [...ITEM_COLLECTIONS, ...Object.keys(FILL_ONCE).filter((l) => !ITEM_COLLECTIONS.includes(l)), ...PERMISSION_LISTS]) {
+    const permission = PERMISSION_LISTS.includes(list);
     try {
       const seed = readJson(path.join(seedDir, `${list}.json`), null);
       if (!Array.isArray(seed)) continue;
@@ -111,7 +116,7 @@ function syncStarters(dataDir, seedDir) {
       const stored = readJson(file, null);
       // Not stored yet: the server copies the whole starter file when the list is first read, so every row is on record now.
       const r = stored === null ? { added: 0, fixed: 0, applied: { ...(before || {}), ...Object.fromEntries(seed.filter((s) => s && s.id).map((s) => [s.id, true])) } }
-        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list], FILL_ONCE[list] || [], ITEM_COLLECTIONS.includes(list), MOVED[list]) : null;
+        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list], FILL_ONCE[list] || [], permission || ITEM_COLLECTIONS.includes(list), MOVED[list], permission ? { permission: 'pending' } : undefined) : null;
       if (!r) continue;
       if (r.added || r.fixed) { writeAtomic(file, JSON.stringify(r.rows, null, 2)); writeVersion(dataDir); report[list] = { added: r.added, fixed: r.fixed }; }
       if (!before || Object.keys(r.applied).some((id) => !before[id])) writeAtomic(recFile, JSON.stringify({ applied: r.applied, updatedAt: new Date().toISOString() }));
@@ -120,4 +125,4 @@ function syncStarters(dataDir, seedDir) {
   return report;
 }
 
-module.exports = { syncStarters, mergeStarters, textHash, CORRECTED, FILL_ONCE, MOVED };
+module.exports = { syncStarters, mergeStarters, textHash, CORRECTED, FILL_ONCE, MOVED, PERMISSION_LISTS };

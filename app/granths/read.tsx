@@ -120,7 +120,7 @@ export default function Read() {
         id={key}
         load={load}
         baniId={target.kind === 'bani' ? target.n : undefined}
-        place={target.kind === 'page' ? { granth: target.src, ang: target.n } : target.kind === 'shabad' ? { granth: target.src } : target.kind === 'keertan' && info.source ? { granth: info.source } : undefined}
+        place={target.kind === 'page' ? { granth: target.src, ang: target.n } : target.kind === 'shabad' ? { granth: target.src, shabad: target.n } : target.kind === 'keertan' && info.source ? { granth: info.source } : undefined}
         gutka={gutka}
         follow={extras.follow}
         sections={info.sections}

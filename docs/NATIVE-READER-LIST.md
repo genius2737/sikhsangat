@@ -49,6 +49,17 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | This recording reads {angs}, and this page is inside it. It starts at this page and the words light up as they are read. | ਇਹ ਰਿਕਾਰਡਿੰਗ {angs} ਦਾ ਪਾਠ ਹੈ ਅਤੇ ਇਹ ਪੰਨਾ ਇਸ ਦੇ ਅੰਦਰ ਹੈ। ਇਹ ਇਸ ਪੰਨੇ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ ਅਤੇ ਪੜ੍ਹੇ ਜਾ ਰਹੇ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ। | यह रिकॉर्डिंग {angs} का पाठ है और यह पेज इसके अंदर है। यह इस पेज से शुरू होती है और पढ़े जा रहे शब्द रोशन होते हैं। |
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | This recording reads {angs}, and this page is inside it. The time of this page is not known, so it starts at the beginning: move the slider to find your place. | ਇਹ ਰਿਕਾਰਡਿੰਗ {angs} ਦਾ ਪਾਠ ਹੈ ਅਤੇ ਇਹ ਪੰਨਾ ਇਸ ਦੇ ਅੰਦਰ ਹੈ। ਇਸ ਪੰਨੇ ਦਾ ਸਮਾਂ ਪਤਾ ਨਹੀਂ, ਇਸ ਲਈ ਇਹ ਸ਼ੁਰੂ ਤੋਂ ਚੱਲਦੀ ਹੈ: ਆਪਣੀ ਥਾਂ ਲੱਭਣ ਲਈ ਸਲਾਈਡਰ ਹਿਲਾਓ। | यह रिकॉर्डिंग {angs} का पाठ है और यह पेज इसके अंदर है। इस पेज का समय पता नहीं है, इसलिए यह शुरू से चलती है: अपनी जगह ढूँढने के लिए स्लाइडर हिलाएँ। |
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | This recording is of the whole bani. This page shows a part of it: move the slider to find it. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਪੂਰੀ ਬਾਣੀ ਦੀ ਹੈ। ਇਸ ਪੰਨੇ ਉੱਤੇ ਉਸ ਦਾ ਇੱਕ ਹਿੱਸਾ ਹੈ: ਉਸ ਨੂੰ ਲੱਭਣ ਲਈ ਸਲਾਈਡਰ ਹਿਲਾਓ। | यह रिकॉर्डिंग पूरी बाणी की है। इस पेज पर उसका एक हिस्सा है: उसे ढूँढने के लिए स्लाइडर हिलाएँ। |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Vaar {a} | ਵਾਰ {a} | वार {a} |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Vaar {a} and {b} | ਵਾਰ {a} ਅਤੇ {b} | वार {a} और {b} |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Dasam Bani, pages {a} to {b} | ਦਸਮ ਬਾਣੀ, ਪੰਨੇ {a} ਤੋਂ {b} | दसम बाणी, पेज {a} से {b} |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Sung, not read | ਕੀਰਤਨ, ਪਾਠ ਨਹੀਂ | कीर्तन, पाठ नहीं |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Santhya: a lesson, with repetition | ਸੰਥਿਆ: ਦੁਹਰਾ ਕੇ ਸਿਖਾਇਆ ਪਾਠ | संथिया: दोहराकर सिखाया पाठ |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Only a part of the text | ਪਾਠ ਦਾ ਸਿਰਫ਼ ਇੱਕ ਹਿੱਸਾ | पाठ का केवल एक हिस्सा |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | May not hold all of the text | ਹੋ ਸਕਦਾ ਹੈ ਪੂਰਾ ਪਾਠ ਨਾ ਹੋਵੇ | हो सकता है पूरा पाठ न हो |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | A recording can read more than this page. Its name says what it reads. | ਰਿਕਾਰਡਿੰਗ ਇਸ ਪੰਨੇ ਤੋਂ ਵੱਧ ਪੜ੍ਹ ਸਕਦੀ ਹੈ। ਉਸ ਦਾ ਨਾਂ ਦੱਸਦਾ ਹੈ ਕਿ ਉਹ ਕੀ ਪੜ੍ਹਦੀ ਹੈ। | रिकॉर्डिंग इस पेज से ज़्यादा पढ़ सकती है। उसका नाम बताता है कि वह क्या पढ़ती है। |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Reciter not named | ਪਾਠੀ ਦਾ ਨਾਂ ਨਹੀਂ ਲਿਖਿਆ | पाठी का नाम नहीं लिखा |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Vaaran and Granths | ਵਾਰਾਂ ਅਤੇ ਗ੍ਰੰਥ | वारां और ग्रंथ |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | More banis | ਹੋਰ ਬਾਣੀਆਂ | और बाणियां |
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Play from this page | ਇਸ ਪੰਨੇ ਤੋਂ ਚਲਾਓ | इस पेज से चलाएँ |
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Next in this gutka: {name} | ਇਸ ਗੁਟਕੇ ਵਿੱਚ ਅਗਲੀ: {name} | इस गुटके में अगली: {name} |
 | src/affirmations/computerText.ts (Positive affirmations on a computer) (NEW DRAFT) | On this computer | ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ | इस कंप्यूटर पर |
@@ -5027,7 +5038,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (155)
+## B. English written straight into a screen, with no Punjabi or Hindi (156)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5097,7 +5108,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/listen.tsx:136 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
 | app/library/artist.tsx:48 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'track')} |
 | app/paath/bani.tsx:52 | title | ${r.name} · ${versionsText(r.versions.length, lang)} |
-| app/paath/index.tsx:70 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
+| app/paath/index.tsx:73 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
 | app/sikhnet-play.tsx:70 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
 | app/sikhnet-play.tsx:121 | detail | ${L.tracks}: ${n.toLocaleString()} |
 | app/sing/[id].tsx:60 | label | Soft |
@@ -5117,9 +5128,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
-| src/paath/components.tsx:50 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
+| src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (89)
+### Other screens (90)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5209,6 +5220,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:127 | title | ${words('videos', lang)} · ${videos.length} |
 | src/pageaudio/Recordings.tsx:159 | title | ${words('more', lang)} · ${a.folders.length} |
 | src/pageaudio/Recordings.tsx:163 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
+| src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
 | src/search/SectionResults.tsx:75 | text | Promise |
 | src/store.tsx:33 | text | Partial |
 | src/ui.tsx:197 | label | Loading |

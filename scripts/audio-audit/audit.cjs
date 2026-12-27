@@ -86,11 +86,12 @@ if (want('hukamnama')) {
   }
 }
 if (want('pages')) {
-  for (const list of ['kirtan', 'bani_audio', 'kirtan_links', 'katha_links', 'dhadi_links', 'paath_links', 'speeches_links', 'videos_links', 'history_links']) {
+  for (const list of ['kirtan', 'bani_audio', 'granth_audio', 'kirtan_links', 'katha_links', 'dhadi_links', 'paath_links', 'speeches_links', 'videos_links', 'history_links']) {
     for (const r of rows(`${list}.json`)) {
       if (r.status === 'hidden' || r.status === 'needs review') continue;
-      // Paath audio rows reach the app only with permission approved (backend/paathaudio.js publicView; C-2 review).
-      if (list === 'bani_audio' && r.permission !== 'approved') continue;
+      // Paath audio and Granth audio rows reach the app only with permission approved (publicView in backend/paathaudio.js and
+      // backend/granthaudio.js; C-2 review).
+      if ((list === 'bani_audio' || list === 'granth_audio') && r.permission !== 'approved') continue;
       add(`page:${list}`, r.id, r.title || r.name || r.id, r.url, 'page');
     }
   }

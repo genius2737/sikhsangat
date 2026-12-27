@@ -2,8 +2,9 @@
 // a page of a Granth, every recording the server already lists and may show, and nothing else.
 //   1. the Library's recordings of the bani (the server's list: approved, licensed, not hidden), with words where timed;
 //   2. the Sehaj Paath recordings that read the page's own Angs (only those our server has);
-//   3. official pages that open inside the app: Paath audio rows the owner approved, and our Paath list (./links.ts).
-// 1 and 2 play in the reader's own player; 3 are links. Nothing is attached by a guess: a text with none says so.
+//   3. official pages that open inside the app: Paath audio rows the owner approved, and our Paath list (./links.ts);
+//   4. Vaaran and Granth audio: recordings of a Vaar, a page of Dasam Bani or a work of Bhai Nand Lal Ji, approved too (./granth.ts).
+// 1 and 2 play in the reader's own player; 3 and 4 are links. Nothing is attached by a guess: a text with none says so.
 // Pure functions, no React: run by src/readaudio/logic.test.mjs.
 import type { ListenItem } from '../listen/logic.ts';
 import type { LibraryTrack } from '../library/logic.ts';
@@ -13,10 +14,11 @@ export { gutkaIds, gutkaParam } from './gutka.ts';
 import { ANG_AUDIO, BANI_LINKS, DASAM_AUDIO } from './links.ts';
 
 // What is being read. `granth` is BaniDB's source letter (G Sri Guru Granth Sahib, D Dasam, B and S Bhai Gurdas Ji, N Bhai
-// Nand Lal Ji, R Rehatname); null: mixed or not known, so nothing is said by page. `ang` is one page of it.
+// Nand Lal Ji, R Rehatname); null: mixed or not known, so nothing is said by page. `ang` is one page of it;
+// `shabad` BaniDB's number of the text on the page, for N and R, which have no pages.
 // `quiet`: only the player; the screen has audio of its own to speak of. `part`: the page shows only a part of the bani (the
 // month's pauri on Sangrand), so how far a recording of the whole bani has played says nothing about the place in the text.
-export type Place = { baniId?: number | null; granth?: string | null; ang?: number | null; quiet?: boolean; part?: boolean };
+export type Place = { baniId?: number | null; granth?: string | null; ang?: number | null; shabad?: number | null; quiet?: boolean; part?: boolean };
 // The text keeps up with a recording without word timings by its length: only when both are the whole bani.
 export const followsByLength = (t: Pick<LibraryTrack, 'timed' | 'follow'> | null, place: Place) => !!t && t.timed === false && t.follow !== false && !place.part;
 export type Span = [number, number];

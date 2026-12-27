@@ -103,6 +103,8 @@ const COMMANDS = [
   "node radio24h.test.js",
   "node officiallinks.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/readaudio/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/readaudio/granth.test.mjs",
+  "node granthaudio.test.js",
   "node review.test.js",
   "node routes.test.js",
   "node listenkirtan.test.js",

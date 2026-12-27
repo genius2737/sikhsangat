@@ -3,7 +3,7 @@
 // gets a Play button; the player loads on the same page only after the press. A SikhNet Play or SikhLive.com row opens
 // our Recordings screen, where its recordings play in the app's own player (src/pageaudio). Any other page opens in
 // the in-app viewer, with words that say so. Plain TypeScript so `npm run test:inpage-play` runs it under Node.
-import { embedFor, type Embed } from '../links/embed.ts';
+import { embedFor, resolveMedia, type Embed } from '../links/embed.ts';
 import { siteName } from '../links/logic.ts';
 import { opensAsRecordings } from '../pageaudio/logic.ts';
 
@@ -32,11 +32,13 @@ export const playsHereText = (lang: string) => pick(TEXT.playShort, lang);
 export const closeLabel = (lang: string) => pick(TEXT.close, lang);
 export const notAffiliated = (provider: string, lang: string) => pick(TEXT.notOurs, lang).replace('{s}', provider);
 
+// A direct audio or video address: a tap plays it in the app's own player (openLink, src/links/plan.ts).
+export const playsDirect = (url: string) => resolveMedia(String(url || '')).kind.startsWith('native-');
 // What a tap on a row without an official player really does, in words: a SikhNet Play or SikhLive.com row plays in
-// the app's own player (the Recordings screen); another page opens in the phone's in-app viewer, and on the website
+// the app's own player (the Recordings screen), and so does a direct audio address; another page opens in the phone's in-app viewer, and on the website
 // it cannot be shown (such rows are left out there by webDeadEnd).
 export function noPlayerNote(url: string, o: { platform: string }, lang: string): string {
-  const x = opensAsRecordings(url) ? TEXT.recordings : o.platform !== 'web' ? TEXT.inside : TEXT.cannot;
+  const x = opensAsRecordings(url) || playsDirect(url) ? TEXT.recordings : o.platform !== 'web' ? TEXT.inside : TEXT.cannot;
   return pick(x, lang).replace('{s}', siteName(url));
 }
 
