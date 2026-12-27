@@ -124,6 +124,9 @@ export const DISCOVER_GROUPS: DraftGroup[] = [
       'To the north': { pa: 'ਉੱਤਰ ਵੱਲ', hi: 'उत्तर की ओर' },
       'To the west': { pa: 'ਪੱਛਮ ਵੱਲ', hi: 'पश्चिम की ओर' },
       'Home again': { pa: 'ਘਰ ਵਾਪਸੀ', hi: 'घर वापसी' },
+      // The raags on the Guru Granth Sahib screen (28 Dec 2026, new drafts)
+      'Raags and their Angs': { pa: 'ਰਾਗ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਅੰਗ', hi: 'राग और उनके अंग' },
+      'Ang {from} to {to}': { pa: 'ਅੰਗ {from} ਤੋਂ {to}', hi: 'अंग {from} से {to}' },
     },
   },
 ];

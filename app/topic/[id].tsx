@@ -11,9 +11,10 @@ import { InLangs } from '@/reading/Written';
 import { FLAG, type Lang } from '@/review/logic';
 import { said, toPictures } from '@/discover/logic';
 import { Picture } from '@/discover/Picture';
-import { nameIn, pairs, partsOf, relatedOf, type Topic } from '@/topics/logic';
+import { nameIn, pairs, partsOf, relatedOf, shareTopic, type Topic } from '@/topics/logic';
 import { useGlossary, useTopics } from '@/topics/hooks';
 import { Linked } from '@/topics/Linked';
+import { shareWords } from '@/share';
 
 // One topic of Know Sikhi, to be taken in at a look: the picture, one line, At a glance, the years, then short parts (the first three, the rest
 // under Read more), what it leads to, its sources and the next topic. A name in the text opens a card over the page.
@@ -61,7 +62,8 @@ export default function TopicPage() {
               </View>
             ) : null}
             <Sources list={x.sources} />
-            {next ? <Button title={ct('Next: {name}', { name: said(next.name, lang) })} tone="ghost" icon="arrow-forward" style={{ marginTop: 24 }} onPress={() => router.replace({ pathname: '/topic/[id]', params: { id: next.id } } as never)} /> : null}
+            <Button title={ct('Share')} tone="ghost" icon="share-outline" style={{ marginTop: 24 }} onPress={() => { shareWords({ title: name, message: shareTopic(x, lang, ct('Shared from Sangat Saathi')) }); }} />
+            {next ? <Button title={ct('Next: {name}', { name: said(next.name, lang) })} tone="ghost" icon="arrow-forward" style={{ marginTop: 12 }} onPress={() => router.replace({ pathname: '/topic/[id]', params: { id: next.id } } as never)} /> : null}
           </>}
         </ReviewGate>
       </View>

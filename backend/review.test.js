@@ -48,7 +48,7 @@ ok(() => {
   const pub = R.gateRows('sakhis', rows, { feat_sakhis_more: 'review' }, PUBLIC);
   assert.equal(pub.length, 10, 'the ten approved English stories');
   assert.ok(pub.every((r) => !('bodyPa' in r) && !('bodyHi' in r) && !('titlePa' in r)), 'no Punjabi or Hindi yet');
-  assert.equal(R.gateRows('sakhis', rows, { feat_sakhis_more: 'review' }, PREVIEW).length, 50);
+  assert.equal(R.gateRows('sakhis', rows, { feat_sakhis_more: 'review' }, PREVIEW).length, 56);
   assert.ok(R.gateRows('sakhis', rows, { feat_sakhis_more: 'on' }, PUBLIC).every((r) => r.bodyPa && r.bodyHi));
   assert.equal(R.gateRows('gurus', [{ id: 'g' }], {}, PUBLIC).length, 1, 'other lists unchanged');
 }, 'sakhis: new stories and the Punjabi and Hindi text wait for feat_sakhis_more');

@@ -3505,6 +3505,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/journeys.tsx (NEW DRAFT) | To the north | ਉੱਤਰ ਵੱਲ | उत्तर की ओर |
 | app/journeys.tsx (NEW DRAFT) | To the west | ਪੱਛਮ ਵੱਲ | पश्चिम की ओर |
 | app/journeys.tsx (NEW DRAFT) | Home again | ਘਰ ਵਾਪਸੀ | घर वापसी |
+| app/journeys.tsx (NEW DRAFT) | Raags and their Angs | ਰਾਗ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਅੰਗ | राग और उनके अंग |
+| app/journeys.tsx (NEW DRAFT) | Ang {from} to {to} | ਅੰਗ {from} ਤੋਂ {to} | अंग {from} से {to} |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -5538,7 +5540,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:240 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/pothi/index.tsx:245 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/index.tsx:246 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
-| app/sggs.tsx:47 | title | Guru Granth Sahib |
+| app/sggs.tsx:49 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:98 | text | Promise |
 | src/Reader.tsx:728 | label | ${along.paceLabel}: ${along.paceName(p)} |
@@ -5664,9 +5666,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:26 | detail | Words you hear at the gurdwara, explained |
 | app/names.tsx:33 | title | Baby names |
 | app/news.tsx:157 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
-| app/pictures.tsx:24 | title | Paintings of the Gurus |
-| app/pictures.tsx:24 | note | Nobody painted the Gurus from life. These are how painters of long ago pictured them. |
-| app/pictures.tsx:25 | title | Gurdwaras |
+| app/pictures.tsx:25 | title | Paintings of the Gurus |
+| app/pictures.tsx:25 | note | Nobody painted the Gurus from life. These are how painters of long ago pictured them. |
+| app/pictures.tsx:26 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
 | app/sakhi/[id].tsx:73 | title | Sakhi |

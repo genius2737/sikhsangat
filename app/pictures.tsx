@@ -1,19 +1,20 @@
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
-import { P, column, typo, useTheme } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
+import { Button, P, column, typo, useTheme } from '@/ui';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { NothingYet, ReviewGate } from '@/review/components';
 import { FLAG } from '@/review/logic';
-import { toPictures } from '@/discover/logic';
+import { pictureCredit, said, toPictures } from '@/discover/logic';
 import { Picture } from '@/discover/Picture';
+import { shareWords } from '@/share';
 
 // Pictures (feat_pictures, waiting for the owner: backend/review.js): old paintings of the Gurus, then photos of Gurdwaras,
 // each with who made it and its licence. Part of Sikh History.
 export default function Pictures() {
   const t = useTheme();
-  const ct = useChrome();
+  const ct = useChrome(), lang = useChromeLang();
   const { content } = useContent();
   const all = useMemo(() => toPictures(content.pictures), [content.pictures]);
   const [wide, setWide] = React.useState(0);
@@ -34,7 +35,13 @@ export default function Pictures() {
               <Text accessibilityRole="header" style={[typo('title', ct(g.title)), { color: t.ink, marginBottom: 6 }]}>{ct(g.title)}</Text>
               {g.note ? <P muted style={{ marginBottom: 14 }}>{ct(g.note)}</P> : null}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 24 }}>
-                {g.items.map((p) => <Picture key={p.id} row={p} width={g.width} />)}
+                {g.items.map((p) => (
+                  <View key={p.id} style={{ width: g.width, maxWidth: '100%' }}>
+                    <Picture row={p} width={g.width} />
+                    {/* The picture's own page is what is shared, so its maker and licence always go with it, and it can be saved from there. */}
+                    {p.page ? <Button title={ct('Share')} accessibilityLabel={`${ct('Share')}: ${said(p.title, lang)}`} tone="ghost" icon="share-outline" style={{ marginTop: 8 }} onPress={() => { shareWords({ title: said(p.title, lang), message: `${said(p.title, lang)}\n${pictureCredit(p)}\n${p.page}` }); }} /> : null}
+                  </View>
+                ))}
               </View>
             </View>
           )) : <NothingYet />}

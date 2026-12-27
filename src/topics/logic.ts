@@ -92,3 +92,8 @@ export function linked(text: string, lang: Lang, list: Entry[], used: Set<string
 export const nameIn = (e: { name: Three }, lang: string) => inLang(e.name, lang);
 /** The things a topic leads to, those that are there: "guru:g6", "place:hg-akal-takht", "topic:seva", "term:Langar". */
 export const relatedOf = (t: Topic, list: Entry[]): Entry[] => t.related.map((k) => list.find((e) => e.key === k)).filter((e): e is Entry => !!e);
+
+// A page as words to send: its name, its one line, its parts and where it came from. The Lang's own text, or the English.
+export function shareTopic(x: Topic, lang: string, from: string): string {
+  return [inLang(x.name, lang), inLang(x.one, lang), ...partsOf(inLang(x.parts, lang)).map((p) => `${p.title}\n${p.text}`), from].filter(Boolean).join('\n\n');
+}

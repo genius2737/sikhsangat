@@ -85,4 +85,13 @@ test('the pages stay behind their switch, Gurbani is never linked, and their wor
   for (const f of ['../Reader.tsx', '../reading/AidLines.tsx']) assert.doesNotMatch(read(f), /topics\/Linked/, f);
   for (const k of [...T.KINDS, 'At a glance', 'Through the years', 'Goes with this', 'Open the full page']) assert.ok(PLAIN_TEXT[k] || read('../chrome/pageStrings.ts').includes(`'${k}': {`), k);
 });
+
+test('a page is shared whole: its name, its line, every part, and where it came from, in the language on show', () => {
+  for (const x of topics) for (const l of ['en', 'pa', 'hi']) {
+    const words = T.shareTopic(x, l, 'FROM');
+    assert.ok(words.startsWith(x.name[l]) && words.endsWith('FROM'), x.id);
+    for (const p of T.partsOf(x.parts[l])) assert.ok(words.includes(`${p.title}\n${p.text}`), `${x.id} ${l}`);
+    assert.doesNotMatch(words, /undefined|\n\n\n/, x.id);
+  }
+});
 console.log(`${n} topic tests passed`);

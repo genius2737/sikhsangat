@@ -22,6 +22,8 @@ import { ShabadSearch } from '@/sggs/ShabadSearch';
 import { RespectNote } from '@/sggs/RespectNote';
 import { Button, GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, typo, useTheme, column } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
+import { RAAGS } from '@/pothi/logic';
+import { raagIn } from '@/pothi/translations';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
@@ -223,6 +225,15 @@ function Sggs() {
           <FirstLetterSearch onOpen={openHit} />
         </>
       )}
+
+      {/* The 31 raags in the order of Guru Granth Sahib Ji, each with its Angs (BaniDB's own list): one tap opens the first of them. */}
+      <Fold label={ct('Raags and their Angs')} style={{ marginTop: 24 }}>
+        <ListGroup>
+          {RAAGS.map((r) => (
+            <ListItem key={r.id} label={raagIn(lang, r)} detail={ct('Ang {from} to {to}', { from: r.from, to: r.to })} onPress={() => setAng(r.from)} />
+          ))}
+        </ListGroup>
+      </Fold>
 
       <SectionTitle title={ct('Saved Angs')} />
       {bookmarks.length ? (
