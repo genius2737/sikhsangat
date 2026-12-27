@@ -1,5 +1,11 @@
 # Changelog
 
+## Android app 1.0.5 (27 December 2026, `duet/apk`)
+
+- **Previous pressed twice** on the lock screen, a headset or in the app always goes to the recording before. On a slow or locked phone the second press could
+  start the same recording once more, because the player's new place had not arrived yet.
+- The phone check presses Previous on the lock screen, and Off for the background voice, three times instead of once.
+
 ## Android app 1.0.4 (27 December 2026, `duet/apk`): after the checking round
 
 Every button on 226 pages of the joined app was pressed in a browser (23,303 presses), and two reviewers who had not written it read the changes. Fixed:

@@ -86,6 +86,17 @@ test('next and previous buttons: always move; shuffle goes back through what was
   assert.equal(Q.prevOf('shuffle', { queue: list, current: list[3], history: ['library:a', 'library:e', 'library:d'], failed: new Set(['library:e']) }).id, 'a');
 });
 
+test('Previous twice goes to the one before, also when the phone still says the old place (27 Dec 2026)', () => {
+  assert.equal(Q.previousRestarts(40, null), true, 'played a while: back to its start');
+  assert.equal(Q.previousRestarts(2, null), false, 'just begun: the one before');
+  assert.equal(Q.previousRestarts(0, 1000), false, 'pressed again');
+  assert.equal(Q.previousRestarts(40, 1000), false, 'pressed again before the new place has arrived');
+  assert.equal(Q.previousRestarts(40, 40000), true, 'much later it is a first press again');
+  assert.equal(Q.previousRestarts(40, -5000), true, 'the clock of the phone was set back');
+  const src = readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8');
+  assert.match(src, /previousRestarts\(status\?\.currentTime \?\? 0, ago\)/, 'the player asks it');
+});
+
 test('shuffle Previous goes back through the whole history, not back and forth (review finding)', () => {
   // Played a, c, e (now e). Previous four times, as the player does it (backTo, then start pushes the key).
   let h = ['library:a', 'library:c', 'library:e'], cur = list[4];

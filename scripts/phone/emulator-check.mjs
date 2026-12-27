@@ -110,6 +110,7 @@ function sessions() {
     return {
       raw: s, name: s.trim().split('\n')[0], voice: s.includes('SangatBgVoice'), active: /active=true/.test(s),
       playing: state === 'PLAYING' || state === '3', state: { 0: 'NONE', 1: 'STOPPED', 2: 'PAUSED', 3: 'PLAYING', 6: 'BUFFERING' }[state] || state,
+      at: Number((s.match(/state=PlaybackState \{[^}]*?position=(\d+)/) || [0, -1])[1]) / 1000, // where it was when it last told the phone
       title: (s.match(/description=([^,\n]*)/) || [0, ''])[1], next: !!(actions & NEXT), previous: !!(actions & PREV), seconds: !!(actions & (FORWARD | BACK)) || /SEEK_(FORWARD|BACKWARD)/i.test(s),
     };
   });
@@ -230,8 +231,14 @@ await part('The lock screen, and a track that ends by itself', async () => {
   const s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone 3' ? k : null; }, 70000, 2000);
   say(!!s, 'with the screen off the next one starts when a track ends', show(kirtan()));
   sh('input keyevent KEYCODE_WAKEUP'); await wait(2500); shot('lock-screen');
-  await back(); await wait(3000);
-  say(kirtan()?.title === 'Test tone 2' && kirtan()?.playing, 'Previous works while the phone is locked', show(kirtan()));
+  // Three times over: it failed once in three runs, so one try says little. In between, the same second track is skipped again.
+  const presses = [], went = [];
+  for (let i = 0; i < 3; i++) {
+    if (i) { key('next'); await until(() => { const k = kirtan(); return !!k && k.playing && k.title === 'Test tone 3'; }); }
+    await wait(4000); presses.push(`${kirtan()?.title} at ${kirtan()?.at}`); key('previous'); await wait(1000); presses.push(`${kirtan()?.title} at ${kirtan()?.at}`); key('previous'); await wait(3000);
+    presses.push(`${kirtan()?.title} at ${kirtan()?.at}`); went.push(kirtan()?.title === 'Test tone 2' && !!kirtan()?.playing);
+  }
+  if (!say(went.every(Boolean), 'Previous works while the phone is locked, three times', `${went.join()} ${show(kirtan())}`)) note('before, between and after the presses', presses.join(', '));
   key('pause'); await wait(1500);
   const l = nodes();
   save('lock-ui.txt', l.map((n) => `${n.pkg} ${n.text} | ${n.desc} | ${n.b}`).join('\n'));
@@ -365,9 +372,23 @@ await part('Words over other apps, and after the app is closed', async () => {
   say(inFront('BgVoiceService'), 'the service carries on after the app is swiped away', `still listed: ${task}`);
   say(!!(await until(mine, 40000, 400)), 'and still shows its lines');
   await open('affirmations/voice'); await wait(2500);
-  const row = await look(SWITCH); shot('voice-picked-up');
-  say(!!row, 'the app opens again');
-  if (row) { press(row); say(!!(await until(() => !service('BgVoiceService'), 8000)), 'Off in the app ends the service', service('BgVoiceService').slice(0, 150)); }
+  // The switch itself, which must say On: the page's title has the same words and can be there first.
+  const theSwitch = () => nodes().find((n) => hits(n, SWITCH) && n.clickable && n.h > 0);
+  await look(SWITCH);
+  let row = await until(theSwitch, 15000); shot('voice-picked-up');
+  if (!say(!!row, 'the app opens again')) return;
+  row = (await until(() => { const n = theSwitch(); return n?.on ? n : null; }, 8000)) || row;
+  say(row.on, 'and its switch says On');
+  // Off, and twice more after On.
+  const ended = [];
+  for (let i = 0; i < 3; i++) {
+    if (i) { const off = await until(() => { const n = theSwitch(); return n && !n.on ? n : null; }, 8000); if (off) press(off); await until(() => inFront('BgVoiceService') && voice()?.playing, 10000); row = (await until(() => { const n = theSwitch(); return n?.on ? n : null; }, 8000)) || row; }
+    const on = !!service('BgVoiceService'); press(row);
+    const gone = await until(() => !service('BgVoiceService'), 8000), now = theSwitch();
+    ended.push(on && !!gone);
+    if (!on || !gone) note(`Off, time ${i + 1}`, `running before: ${on}; pressed at ${row.b}, it said ${row.on ? 'On' : 'Off'}; now at ${now?.b} it says ${now?.on ? 'On' : 'Off'}; ${show(voice())}; ${service('BgVoiceService').slice(0, 600)}; screen: ${nodes().map((n) => n.text || n.desc).filter(Boolean).join(' | ').slice(0, 700)}`);
+  }
+  say(ended.every(Boolean), 'Off in the app ends the service, three times', ended.join());
 });
 
 await part('The Gurbani alarm', async () => {

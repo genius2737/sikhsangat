@@ -21,7 +21,7 @@ import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
 import { API_URL, useContent } from '@/content';
 import {
-  DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, pushHistory, seekTarget, skipNote,
+  DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
 
@@ -590,9 +590,16 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   // Previous restarts the track when it has played a few seconds, like most players; otherwise it goes back one
   // (in shuffle, to the one played before).
+  const restarted = useRef({ key: '', at: 0 }); // when Previous last sent this recording to its start
   const prev = useCallback(() => {
     const it = prevOf(modeNow(), pickArgs());
-    if ((status?.currentTime ?? 0) > 3 || !it) { if (status?.isLoaded) player.seekTo(0).catch(() => {}); return; }
+    const key = itemRef.current?.key ?? '';
+    const ago = restarted.current.key === key ? Date.now() - restarted.current.at : null;
+    if (!it || previousRestarts(status?.currentTime ?? 0, ago)) {
+      if (status?.isLoaded) { restarted.current = { key, at: Date.now() }; player.seekTo(0).catch(() => {}); }
+      return;
+    }
+    restarted.current = { key: '', at: 0 };
     // Going back steps back through the history: what came after the one we return to is dropped, so pressing
     // Previous again goes further back instead of to the track just left.
     historyRef.current = backTo(historyRef.current, it.key);

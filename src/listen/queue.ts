@@ -134,6 +134,16 @@ export function backTo(h: string[], key: string): string[] {
   return at >= 0 ? h.slice(0, at + 1) : h;
 }
 
+// Previous: back to the start of a recording that has played a few seconds, and pressed again, the one before it. `at`: how
+// far it has played; `restartedAgo`: ms since Previous last sent this same recording to its start, or null. The place comes
+// from the player a moment later, on a slow or locked phone more than a moment: without restartedAgo a second press can still
+// see the old place and start the same recording once more (it fits a check that failed once on Android 14, 27 December 2026).
+export const RESTART_AFTER_S = 3;
+export function previousRestarts(at: number, restartedAgo: number | null): boolean {
+  if (restartedAgo !== null && restartedAgo >= 0 && restartedAgo < RESTART_AFTER_S * 1000) return false;
+  return at > RESTART_AFTER_S;
+}
+
 // Saved choices per collection, checked on read (bad data falls back to the defaults).
 export type EndModes = Record<Collection, EndMode>;
 export function parseModes(raw: string | null | undefined, allowAll = false): EndModes {
