@@ -10,7 +10,7 @@
 // SHOT_DIR=<folder> keeps pictures. PLAYER_SKIP_BUILD=1 reuses the web build of the other browser tests.
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
@@ -83,14 +83,15 @@ async function main() {
   build();
   const { chromium } = await playwright();
   const data = mkdtempSync(join(tmpdir(), 'ss-speak-'));
+  writeFileSync(join(data, 'config.json'), JSON.stringify({ feat_games: 'on' })); // Learn Gurmukhi / Punjabi waits behind this switch on a fresh server
   const backend = await startBackend(data);
   const web = await serveWeb();
   const origin = `http://127.0.0.1:${web.address().port}`;
   const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
   let here = null; // the page in hand, for a picture when a check fails
 
-  // One person's phone. voice: it has a Punjabi voice. mic: false refuses the microphone. net: false is no server.
-  async function phone({ lang = 'en', width = 360, height = 740, dark = false, voice = true, mic = true, net = true, age = null, speak = null } = {}) {
+  // One person's phone. voice: it has a Punjabi voice. mic: false refuses the microphone.
+  async function phone({ lang = 'en', width = 360, height = 740, dark = false, voice = true, mic = true, age = null, speak = null } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });
     await context.addInitScript(({ lang, dark, voice, mic, age, speak }) => {
       const put = (k, v) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); };
@@ -110,7 +111,7 @@ async function main() {
       if (u.startsWith(origin) || u.startsWith('data:') || u.startsWith('blob:')) return r.fallback();
       if (!u.startsWith(API)) return r.abort(); // nothing outside is needed for these pages
       asked.push(`${q.method()} ${u.slice(API.length)}`);
-      if (!net) return r.abort();
+      if (!p.net) return r.abort();
       try {
         const get = q.method() === 'GET' || q.method() === 'HEAD';
         const res = await fetch(backend.url + u.slice(API.length), { method: q.method(), headers: { 'content-type': 'application/json' }, body: get ? undefined : q.postDataBuffer() });
@@ -123,7 +124,7 @@ async function main() {
     here = page;
     const t = words(lang);
     const p = {
-      page, t, lang, width, height, asked, errors, voice, mic, context,
+      net: true, page, t, lang, width, height, asked, errors, voice, mic, context,
       go: (path) => page.goto(origin + path, { waitUntil: 'load', timeout: 45000 }),
       btn: (name) => page.getByRole('button', { name, exact: true }).first(),
       press: async (name) => { await p.btn(name).click({ timeout: 10000 }); presses++; },
@@ -242,7 +243,7 @@ async function main() {
 
   const begin = async (p, who = 'As a man') => {
     await p.go('/learn/speak');
-    await p.see(p.t('Before you begin'), 30000);
+    await p.see(p.t('Before you begin'), 20000);
     await p.fits('first open');
     await p.press(p.t(who));
     await p.btn(p.t('Start the lesson')).waitFor({ timeout: 10000 });
@@ -253,7 +254,7 @@ async function main() {
       const p = await phone();
       await p.go('/learn');
       const row = p.page.getByRole('button', { name: /^Speak Punjabi/ }).first();
-      await row.waitFor({ timeout: 30000 });
+      await row.waitFor({ timeout: 20000 });
       await row.scrollIntoViewIfNeeded(); await p.shot('01-learn-home'); await row.click();
       await p.page.waitForURL(/\/learn\/speak$/, { timeout: 10000 });
       await p.see('Before you begin'); await p.shot('02-first-open'); await p.fits('first open');
@@ -322,7 +323,7 @@ async function main() {
     await check('A person who understands Punjabi is asked at once', async () => {
       const p = await phone({ speak: { who: 'man', understands: true } });
       await p.go('/learn/talk?l=shop');
-      await p.see('Say it in Punjabi', 30000);
+      await p.see('Say it in Punjabi', 20000);
       await lesson(p, 'shop', { understands: true });
       await p.close();
     });
@@ -330,7 +331,7 @@ async function main() {
     await check('No Punjabi voice: the page says so and how to add one, and the lesson still works', async () => {
       const p = await phone({ voice: false, speak: { who: 'man' } });
       await p.go('/learn/talk?l=way');
-      await p.see('This phone has no Punjabi voice yet', 30000);
+      await p.see('This phone has no Punjabi voice yet', 20000);
       await p.press('Read more'); await p.fits('no voice'); await p.shot('no-voice'); await p.press('Show less');
       await lesson(p, 'way');
       assert((await p.said()).length === 0, 'something was spoken');
@@ -339,13 +340,16 @@ async function main() {
 
     await check('The microphone refused: said in words, and the lesson goes on', async () => {
       const p = await phone({ mic: false, speak: { who: 'man' } });
-      await p.go('/learn/talk?l=family'); await p.see('Hear it and say it', 30000);
+      await p.go('/learn/talk?l=family'); await p.see('Hear it and say it', 20000);
       await lesson(p, 'family', { rec: 1 });
       await p.close();
     });
 
     await check('No server: the lines that are in the app are used', async () => {
-      const p = await phone({ net: false, speak: { who: 'woman' } });
+      const p = await phone({ speak: { who: 'woman' } });
+      await p.go('/learn/speak'); await p.btn('Start the lesson').waitFor({ timeout: 20000 }); // the app has been opened once, as on any phone
+      p.net = false;
+      await p.page.evaluate(() => localStorage.removeItem('sangat-saathi:learn:speak-lines:v1'));
       await p.go('/learn/talk?l=day'); await p.see('Hear it and say it', 45000);
       await lesson(p, 'day', { who: 'woman' });
       await p.close();
@@ -353,14 +357,14 @@ async function main() {
 
     await check('An address that is no lesson opens the first one', async () => {
       const p = await phone({ speak: { who: 'man' } });
-      await p.go('/learn/talk?l=nothing'); await p.see('You meet a person for the first time.', 30000);
+      await p.go('/learn/talk?l=nothing'); await p.see('You meet a person for the first time.', 20000);
       await p.close();
     });
 
     for (const [name, o] of Object.entries({ 'dark': { dark: true }, 'large text for seniors': { age: 'seniors' }, 'large text for seniors, Punjabi': { age: 'seniors', lang: 'pa' }, 'a very small phone': { width: 320, height: 568 }, 'a computer screen': { width: 1280, height: 800 }, 'a computer screen, dark, Hindi': { width: 1280, height: 800, dark: true, lang: 'hi' }, 'a phone on its side': { width: 740, height: 360 } })) {
       await check(`A whole lesson: ${name}`, async () => {
         const p = await phone({ ...o, speak: { who: 'man' } }), file = name.replace(/\W+/g, '-');
-        await p.go('/learn/speak'); await p.btn(p.t('Start the lesson')).waitFor({ timeout: 30000 });
+        await p.go('/learn/speak'); await p.btn(p.t('Start the lesson')).waitFor({ timeout: 20000 });
         await p.fits('list'); await p.shot(`look-${file}-list`);
         await p.go('/learn/talk?l=tea');
         await lesson(p, 'tea', { rec: 1, shots: `look-${file}` });
