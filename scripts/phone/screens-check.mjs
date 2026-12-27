@@ -177,8 +177,22 @@ if (process.env.LOOKING === '1') {
     console.log(told.at(-1));
   };
   const go2 = async (path, name) => { sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`); await wait(6000); words(); const b = bounds(/^Harmonium keyboard/); if (!b) { told.push(`${name}: no keyboard`); return; } for (const at of [0.3, 0.6, 0.3, 0.6, 0.45, 0.8, 0.1]) hold(b, at, name); };
-  await go2('harmonium/instrument', 'fresh');
-  await go2('harmonium/step?id=what', 'then a step'); await go2('harmonium/play?id=al-01', 'then a piece'); await go2('harmonium/instrument', 'again');
+  told.length = 0;
+  const colours = (x, y) => pix(x, y);
+  const quick = async (path, name) => {
+    sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`); await wait(6000); words(); const b = bounds(/^Harmonium keyboard/); if (!b) { told.push(`${name}: no keyboard`); return; }
+    for (let i = 0; i < 6; i++) told.push(`${name} holdKeys ${i + 1}: ${holdKeys(b).join(' and ')}`);
+    const X = (at) => Math.round(b[0] + (b[2] - b[0]) * at), y = Math.round(b[1] + (b[3] - b[1]) * 0.85), pid = alive();
+    const on = `dumpsys audio | grep '/${pid} ' | grep 'state:started' | sed 's/.*piid:\\([0-9]*\\).*/\\1/' | tr '\\n' ','`;
+    for (const gap of [0, 0, 0.1, 0.3, 0.6]) {
+      adb('logcat', '-c');
+      const said = sh(`input motionevent DOWN ${X(0.3)} ${y}; sleep 1; input motionevent UP ${X(0.3)} ${y}; sleep ${gap}; input motionevent DOWN ${X(0.6)} ${y}; for i in 1 2 3 4 5 6; do echo "[$(${on})]"; sleep 0.4; done`).replace(/\n/g, ' ');
+      const c = colours(X(0.6), y); sh(`input motionevent UP ${X(0.6)} ${y}`);
+      const log = adb('logcat', '-d', `--pid=${pid}`).split('\n').filter((l) => /AudioTrack|Exo|Media|Focus|ReactNativeJS/.test(l) && l.length > 34).map((l) => `${l.slice(9, 18)} ${l.slice(31, 130)}`);
+      told.push(`${name} gap ${gap}: ${said}; key colour ${c}; ${log.slice(0, 6).join(' // ')}`); await wait(1500);
+    }
+  };
+  await quick('harmonium/instrument', 'quick'); await quick('harmonium/step?id=what', 'quick step'); await quick('harmonium/instrument', 'quick again');
   const all = told.join('\n'); for (let i = 0; i < 9 && i * 3700 < all.length; i++) console.log(`::notice title=Looking ${i + 1}::${all.slice(i * 3700, (i + 1) * 3700).replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
   process.exit(1);
 }
