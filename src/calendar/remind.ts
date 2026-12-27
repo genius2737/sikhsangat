@@ -1,7 +1,7 @@
 // Calendar reminders (feat_reminders_fix): the pure part. No React Native imports, so `npm run test:reminders` can load it in Node.
 // A reminder follows one calendar event (or is a custom date), fires at a chosen time on the day or 1 day before,
 // and may repeat every year. Dates are plain month/day numbers, so nothing here depends on a time zone.
-import { type CalEvent, nextOccurrence, parseDate } from './logic.ts';
+import { type CalEvent, eventTitle, nextOccurrence, parseDate } from './logic.ts';
 
 // What the web page says about reminders while it is closed (RemindersPanel.tsx ReminderNote). push: the last sync with our
 // server (remindStore.ts); offer: whether the server sends reminders; allowed: the browser's word on notifications.
@@ -124,6 +124,12 @@ export function draftForEvent(e: CalEvent, _now?: Date): Draft {
   const mmdd = `${String(e.month).padStart(2, '0')}-${String(e.day).padStart(2, '0')}`;
   return { eventId: e.id, title: e.title, date: e.year === null ? mmdd : `${e.year}-${mmdd}`, yearly: e.year === null, hour: DEFAULT_TIME.hour, minute: DEFAULT_TIME.minute, leadDays: 1 };
 }
+
+// The name of a reminder as the page shows it: a day of the calendar in the reader's own language, the person's own words as typed.
+export const titleIn = (r: { eventId: string | null; title: string }, events: CalEvent[], lang: string): string => {
+  const e = r.eventId ? events.find((x) => x.id === r.eventId) : undefined;
+  return e ? eventTitle(e, lang) : r.title;
+};
 
 // The own date of a reminder, chosen from a day, a month and a year list. Until a year is picked, the next time that day comes
 // round is meant; a day the month does not have becomes the month's last one. '' until the day and the month are chosen.
