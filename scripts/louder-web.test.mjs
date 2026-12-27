@@ -146,6 +146,8 @@ async function main() {
 
     await check('off by default, and the player is left alone', async () => {
       await page.getByRole('button', { name: /^Volume, 100%\. Show volume controls/ }).first().click();
+      assert((await louder.count()) === 0, 'the switch stands open before More sound settings');
+      await page.getByRole('button', { name: 'More sound settings' }).click();
       await louder.waitFor({ timeout: 5000 });
       assert((await louder.getAttribute('aria-checked')) === 'false', 'the switch is not off');
       const s = await playingOn();
@@ -188,7 +190,11 @@ async function main() {
       await page.waitForTimeout(2500);
       const s = await playingOn();
       assert(s.routed === routed && s.cross === null, `it was routed: ${JSON.stringify(s)}`);
-      if (!(await page.getByTestId('boost-blocked').count())) await page.getByRole('button', { name: /^Volume, 100%\. Show volume controls/ }).first().click();
+      if (!(await page.getByTestId('boost-blocked').count())) {
+        const volume = page.getByRole('button', { name: /^Volume, 100%\. Show volume controls/ }).first();
+        if (await volume.count()) await volume.click();
+        if (!(await louder.count())) await page.getByRole('button', { name: 'More sound settings' }).click();
+      }
       await page.getByTestId('boost-blocked').first().waitFor({ timeout: 4000 });
     });
 

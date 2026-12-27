@@ -376,7 +376,7 @@ async function afterOk(p, action) {
     await shot('07-quiet-voice');
     await focusTo('closeLook'); await page.keyboard.press('Enter');
     await focusTo('start'); await page.keyboard.press('Enter');
-    await page.waitForFunction(() => window.__tv.sound);
+    await page.waitForFunction(() => window.__tv.sound && !window.__tv.sound.silent); // this session's answer, not the silent one's before it: without a voice the TV needs 1.5 seconds to say so
     const sound = await tv(() => window.__tv.sound);
     const note = await page.textContent('#soundNote');
     ok((sound.speech && sound.voice === 0.05 && sound.bed === 0) || /cannot read the words aloud/.test(note), `Quiet voice: low, no tone, or the TV says plainly it cannot read aloud ("${note || 'voice at ' + sound.voice}")`);
