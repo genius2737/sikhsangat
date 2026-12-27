@@ -226,8 +226,8 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       {phase !== 'error' && stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title={ct('Play the next recording')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {!station && item.kind !== 'kirtan' && item.kind !== 'radio' && item.credit ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
-      {station ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
+      {/* Who it comes from: always said here, for every kind, because the rows of a list do not repeat it. */}
+      {credit ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
       {words ? texts : null}
 
       {/* Everything else sits under More options, so the card shows nine controls: Close, Back, Previous, Play, Next, Forward,

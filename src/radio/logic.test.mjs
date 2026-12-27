@@ -338,12 +338,12 @@ test('no control on the Radio screen sets a minimum size under 48', () => {
   assert.deepEqual(small, []);
 });
 
-for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
-console.log(`\n${n} radio tests passed`);
-
 test('the sound quality of a station in plain words, best first; the line under a name leaves out what the play mark says', () => {
   assert.deepEqual([0, 1, 2].map((i) => qualityWords(i, 3)), ['Best sound', 'Uses less internet', 'Uses the least internet']);
   assert.deepEqual([0, 1].map((i) => qualityWords(i, 2)), ['Best sound', 'Uses the least internet']);
   assert.equal(aboutStation('Surrey, BC, Canada · Plays here'), 'Surrey, BC, Canada');
   assert.equal(aboutStation('Plays here'), '');
 });
+
+for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
+console.log(`\n${n} radio tests passed`);

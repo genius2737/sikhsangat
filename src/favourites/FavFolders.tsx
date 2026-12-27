@@ -153,7 +153,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         </View>
       ) : null}
       {isNitnem ? <NitnemPlayAll /> : null}
-      {items.length > FEW ? (
+      {items.length > FEW || q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it
         <>
           <TextBox value={q} onChangeText={setQ} placeholder={S.search} placeholderTextColor={t.sub} accessibilityLabel={S.search} maxLength={80}
             style={{ minHeight: MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />

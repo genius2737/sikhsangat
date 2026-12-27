@@ -220,6 +220,15 @@ test('a line opened from Search counts only what was then on screen as read', ()
   assert.equal(seenBefore({ verse: 300, ratio: 0, y: 0, at: 1, of: 400, seen: '' }, 400).size, 0);
   for (const f of ['../app/sggs.tsx', '../app/granths/read.tsx']) assert.match(readFileSync(new URL(f, import.meta.url), 'utf8'), /savePosition\([^\n]*seen: '' \}\)/, f);
 });
+test('auto-scroll always has its speeds: over the bar, and under Text size where a phone on its side has no room there', () => {
+  const lay = (open) => readerLayout({ window: 320, area: 256, width: 667, inset: 0, labels: ['Text size', 'Sections', 'Stop scroll', 'Save', 'More'], scale: 1, player: true, playLabel: 'Listen', strip: true, open });
+  assert.ok(lay('none').stripMax < 48, 'the shortest screen has no row for them');
+  assert.ok(lay('panel').panelMax >= 48);
+  const r = readFileSync(new URL('../src/Reader.tsx', import.meta.url), 'utf8');
+  assert.match(r, /const strip = [^;]*\|\| auto;/);
+  assert.equal(r.match(/\{speeds\}|\{auto \? speeds : null\}/g).length, 2);
+  assert.match(r.slice(r.indexOf('{options ? (')), /\{auto \? speeds : null\}/);
+});
 test('no pattern in the app looks behind: Safari before 16.4 cannot read one, and then the whole website stays blank', () => {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(e.name + '/', dir)) : /\.(ts|tsx)$/.test(e.name) ? [new URL(e.name, dir)] : []));
   const bad = ['../src/', '../app/'].flatMap((d) => walk(new URL(d, import.meta.url))).filter((f) => /\(\?<[=!]/.test(readFileSync(f, 'utf8')));

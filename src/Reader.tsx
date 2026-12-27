@@ -591,6 +591,12 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     floating,
     open: panelOpen ? 'panel' : playerOpen ? 'player' : 'none',
   });
+  // How fast auto-scroll goes: over the bar while it runs. The shortest screens have no room there, so it is under Text size too.
+  const speeds = (
+    <ScrollRow contentContainerStyle={{ gap: 8 }} accessibilityLabel={ct('Scrolling speed')}>
+      {SPEEDS.map((v, k) => <Pill key={v} label={ct(SPEED_LABELS[k])} accessibilityLabel={ct('Scrolling speed: {value}', { value: ct(SPEED_LABELS[k]) })} active={k === speedIdx} icon={k === speedIdx ? 'checkmark' : undefined} onPress={() => setSpeed(v)} />)}
+    </ScrollRow>
+  );
   // The panels: Text and Find. On a short screen a panel takes the bar's place, so it has its own Close.
   const closePanel = lay.bar.show ? null : (
     <Pressable onPress={() => pickPanel(null)} accessibilityRole="button" accessibilityLabel={ct('Close')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
@@ -709,9 +715,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
       <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: lay.stripMax }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
       {auto ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
-          <ScrollRow contentContainerStyle={{ gap: 8 }} accessibilityLabel={ct('Scrolling speed')}>
-            {SPEEDS.map((v, k) => <Pill key={v} label={ct(SPEED_LABELS[k])} accessibilityLabel={ct('Scrolling speed: {value}', { value: ct(SPEED_LABELS[k]) })} active={k === speedIdx} icon={k === speedIdx ? 'checkmark' : undefined} onPress={() => setSpeed(v)} />)}
-          </ScrollRow>
+          {speeds}
         </View>
       ) : null}
       {followAsked && !wordNote ? <FollowBar fa={fa} /> : null}
@@ -735,6 +739,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
             <Button title="A−" tone="ghost" style={{ flex: 1 }} accessibilityLabel={ct('Smaller text, now {n}', { n: s.fontSize })} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
             <Button title="A+" tone="ghost" style={{ flex: 1 }} accessibilityLabel={ct('Larger text, now {n}', { n: s.fontSize })} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
           </View>
+          {auto ? speeds : null}
           <LanguageChips own={ownMeanings} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
