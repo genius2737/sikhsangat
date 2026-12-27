@@ -123,7 +123,9 @@ for (const [width, height] of [[390, 800], [1280, 800]]) {
     // A day that is not there cannot be chosen: February has no 30.
     await pick('Month', 'February'); await box('Day').click(); await tick();
     assert(await page.getByRole('option', { name: /^28(,|$)/ }).count() === 1 && await page.getByRole('option', { name: /^30(,|$)/ }).count() === 0, 'February offers a 30th day');
-    await page.keyboard.press('Escape'); await tick();
+    // Escape closes the list, not the form under it.
+    await page.keyboard.press('Escape'); await tick(); await page.waitForTimeout(400); await tick();
+    assert(await page.getByRole('option').count() === 0 && await page.getByLabel('Name', { exact: true }).first().inputValue({ timeout: 3000 }) === 'Old', 'Escape in the list closed the form too');
     await page.getByRole('button', { name: 'Cancel' }).first().click(); await tick();
   });
   await check(`${tag} kept after a reload; switch off; delete`, async () => {

@@ -33,6 +33,7 @@ assert.equal(shownLabel(cs, 'v2', 'Choose'), 'Name 2'); assert.equal(shownLabel(
 // The component is wired for taps outside, keys, screen readers and 44 px rows.
 const src = readFileSync(new URL('./Dropdown.tsx', import.meta.url), 'utf8');
 assert.match(src, /ROW_HEIGHT/); assert.match(src, /expanded/); assert.match(src, /Escape/);
+assert.match(src, /if \(key === 'Escape'\) \{ close\(\); if \(isWeb\) keepEscapeHere\(\); return true; \}/, 'Escape closes the list alone, not the form under it');
 assert.match(src, /<TextBox/); assert.match(src, /KeyboardArea/); assert.match(src, /onRequestClose/);
 assert.doesNotMatch(src, /import \{[^}]*\bTextInput\b[^}]*\} from 'react-native'/);
 console.log('ok  : Dropdown has 44 px rows, a search TextBox, Escape, outside tap and expanded state');
