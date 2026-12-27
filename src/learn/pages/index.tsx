@@ -114,7 +114,7 @@ function Home() {
   const reviewWord = ct('Time to review');
   const reviewLine = weak.length === 1 ? ct('One thing you found hard is ready to practise again. A short review helps them stay with you.') : ct('{n} things you found hard are ready to practise again. A short review helps them stay with you.', { n: weak.length });
   // A row of letters or a long name is drawn smaller, so it stays on one line at every text size.
-  const sample = (text: string) => <GText size={(text.replace(/\p{M}/gu, '').length > 6 ? 42 : 56) * Math.min(s, 1.3)} style={{ textAlign: 'center' }}>{text}</GText>;
+  const sample = (text: string) => <GText size={(text.replace(/\p{M}/gu, '').length > 6 ? 40 : 56) * Math.min(s, 1.3)} style={{ textAlign: 'center' }}>{text}</GText>;
   const settingsLabel = ct('Learner and game settings');
   const settingsLine = ct(state.mode === 'easy' ? '{age} · Easy mode on' : '{age} · Easy mode off', { age: ct(ageLabel) });
   const learnerWord = ct('Learner');

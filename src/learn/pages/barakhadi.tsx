@@ -144,7 +144,7 @@ export default function Barakhadi() {
       </View>
       <Card style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
         <GText size={72} style={{ minWidth: 96, textAlign: 'center' }}>{shown.text}</GText>
-        <View accessibilityLiveRegion="polite" style={{ flex: 1, minWidth: 170, gap: 4 }}>
+        <View accessibilityLiveRegion="polite" style={{ flex: 1, minWidth: 130, gap: 4 }}>
           <Text style={[type.title, { color: t.ink }]}>{shown.roman}</Text>
           <P muted>{signLine(shown.vowel)}</P>
           {sound.enabled ? <SpeakRow sound={sound} text={shown.text} name={shown.roman} /> : null}
