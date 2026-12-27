@@ -23,7 +23,7 @@ test('every topic is short, in three languages, waits for the owner and names it
   assert.equal(topics.length, lists.topics.length);
   for (const r of lists.topics) { assert.equal(r.review, 'needs review', r.id); assert.ok(r.sources, r.id); assert.doesNotMatch(JSON.stringify(r), /[\u2013\u2014]/, `${r.id}: no long dash`); }
   for (const t of topics) {
-    assert.ok(T.KINDS.includes(t.kind) && t.picture && lists.pictures.some((p) => p.id === t.picture), `${t.id}: kind and picture`);
+    assert.ok(T.KINDS.includes(t.kind) && (!t.picture || lists.pictures.some((p) => p.id === t.picture)), `${t.id}: its kind, and a picture that is there (or none yet)`);
     for (const l of LANGS) {
       const parts = T.partsOf(t.parts[l]);
       assert.ok(t.name[l] && t.one[l] && t.one[l].length <= 130, `${t.id} ${l}: one line`);
