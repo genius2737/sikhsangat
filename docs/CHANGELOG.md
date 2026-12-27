@@ -1,6 +1,6 @@
 # Changelog
 
-## Not in an APK yet (from 27 December 2026, `duet/easy-to-use`): Know Sikhi
+## Android 1.0.9, build 11 (28 December 2026, `duet/apk`): Know Sikhi, 63 pages
 
 - **Know Sikhi** (Sikh History): short pages about people, places, beliefs, practices, days, history and books, each with a line that says it all, facts at a glance, the
   years and short parts. In English, Punjabi and Hindi, in our own words, with sources. All wait for the owner in the Review queue. Switch: `feat_topics`.
