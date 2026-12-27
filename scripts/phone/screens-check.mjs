@@ -112,8 +112,8 @@ function holdKeys([x1, y1, x2, y2]) {
   return [0.3, 0.6].map((at) => {
     const x = Math.round(x1 + (x2 - x1) * at), y = Math.round(y1 + (y2 - y1) * 0.85);
     if (!silent()) return -2;
-    const t = sh(`s=$(date +%s); input motionevent DOWN ${x} ${y}; while [ $(($(date +%s) - s)) -lt 25 ]; do ${sounds} && { echo HEARD $(($(date +%s) - s)); break; }; sleep 0.5; done; grep -c '/${alive()} ' /data/local/tmp/audio.txt; ls -l /data/local/tmp/audio.txt; echo TOOK $(($(date +%s) - s)); input motionevent UP ${x} ${y}`);
-    const heard = t.match(/HEARD (\d+)/); if (!heard) keysSaid.push(t.replace(/\s+/g, ' ').slice(0, 160));
+    const t = sh(`s=$(date +%s); input motionevent DOWN ${x} ${y}; while [ $(($(date +%s) - s)) -lt 25 ]; do ${sounds} && { echo HEARD $(($(date +%s) - s)); break; }; sleep 0.5; done; grep -c '/${alive()} ' /data/local/tmp/audio.txt; grep '/${alive()} ' /data/local/tmp/audio.txt | sed 's/.*state:\\([a-z]*\\).*/\\1/' | sort | uniq -c; wc -c < /data/local/tmp/audio.txt; echo TOOK $(($(date +%s) - s)); input motionevent UP ${x} ${y}`);
+    const heard = t.match(/HEARD (\d+)/); if (!heard) keysSaid.push(t.replace(/\s+/g, ' ').slice(0, 220));
     return !heard ? -1 : silent() ? Number(heard[1]) : -2;
   });
 }
