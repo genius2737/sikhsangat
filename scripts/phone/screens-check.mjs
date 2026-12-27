@@ -25,6 +25,21 @@ const LEFT_OUT = {
 // must say so, and nothing else.
 const WAITS = new Set(['about-sikhism', 'historic-gurdwaras', 'personalities', 'sangrand', 'ask']);
 const GURBANI = new Set(['bani/[id]', 'hukamnama', 'daily-hukamnama', 'daily-quote', 'sggs', '(tabs)/nitnem', 'learn/letters']);
+// One letter to a box here, each with a name of its own: no two Gurmukhi letters stand together.
+const SINGLE = new Set(['learn/letters']);
+// The pages that show only a way back when nothing is chosen are opened once more with something real: a lesson, a game, a
+// part of a Granth (BaniDB, over the emulator's own internet), the test tones, each page of Settings.
+const CHOSEN = [
+  ...['what', 'parts', 'all-seven', 'drone-sa', 'keherva-sargam', 'sing-sa', 'riyaz-plan'].map((id) => `harmonium/step?id=${id}`),
+  'harmonium/lesson?code=H7', 'harmonium/play?id=al-01', 'harmonium/game-play?id=al-01&speed=1', 'harmonium/tutor-play?level=T1', 'harmonium/tutor-play?level=T15', 'harmonium/day?n=1', 'harmonium/instrument',
+  'learn/step?n=2', 'learn/level?n=5', ...['letter-pop', 'word-builder', 'sentence-bubbles', 'match-pairs', 'trace-it', 'sign-mixer'].map((g) => `learn/play?game=${g}`),
+  'granths/source?src=D', 'granths/source?src=B', 'granths/source?src=S', 'granths/source?src=N', 'granths/source?src=R', 'granths/read?kind=page&src=D&n=39', 'granths/read?kind=page&src=B&n=1', 'granths/read?kind=bani&n=13&len=s',
+  'granths/folder?id=f:banis', 'granths/folder?id=f:keertan', 'granths/rehat?id=1', 'sggs?ang=5', 'pothi/shabad?id=1', 'paath/bani?id=2', 'vyakhya/topic?key=bani:2',
+  'library/artist?artist=test-tone&name=Test%20Tone', 'library/album?artist=test-tone&name=Test%20Tone&album=Test%20album', 'affirmations/list?theme=calm', 'gurdwara-map?lat=31.62&lon=74.8765&name=Test%20place',
+  ...['display', 'reading', 'language', 'reminders', 'about'].map((p) => `settings?page=${p}`),
+];
+const CHOSEN_GURBANI = /^(granths\/read|sggs|pothi\/shabad)/;
+const NOTHING = /(is not available( any more)?\.|There is no (text|Shabad) at this link|Nothing here right now|No place was given|Choose a bani (from|or)|no longer on this phone|\b0 recordings)/;
 const files = readdirSync(new URL('routes', ROOT), { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f.endsWith('.tsx')).map((f) => f.slice(0, -4)).sort();
 
 const plain = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
@@ -35,6 +50,7 @@ function words() {
   if (!xml.includes(`package="${PKG}"`)) said += ` | on the screen: ${[...new Set([...xml.matchAll(/ package="([^"]*)"/g)].map((m) => m[1]))].join(' ')} ${plain([...xml.matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).join(' / ')).slice(0, 200)}`;
   return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].filter((m) => m[1].includes(`package="${PKG}"`)).map((m) => plain((m[1].match(/ text="([^"]*)"/) || [0, ''])[1] || (m[1].match(/content-desc="([^"]*)"/) || [0, ''])[1])).filter(Boolean);
 }
+const bounds = (what) => { const xml = sh('cat /sdcard/ui.xml'); const n = [...xml.matchAll(/<node ([^>]*?)\/?>/g)].find((m) => what.test(plain((m[1].match(/content-desc="([^"]*)"/) || [0, ''])[1]))); return n ? n[1].match(/bounds="([^"]*)"/)[1].match(/\d+/g).map(Number) : null; };
 const alive = () => sh(`pidof ${PKG}`).trim();
 const crashes = () => adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => /FATAL|Exception|Fatal signal|Error:/.test(l));
 
@@ -76,24 +92,43 @@ if (!words().length) {
 }
 
 let opened = 0;
-for (const f of files) {
-  if (LEFT_OUT[f]) { console.log(`--    ${f}  (${LEFT_OUT[f]})`); continue; }
-  const path = (WITH[f] || f).replace(/^\(tabs\)\//, '').replace(/(^|\/)index$/, '');
+const twoLetters = (w) => w.some((x) => /[\u0A00-\u0A7F]{2}/.test(x)), manyLetters = (w) => new Set(w.filter((x) => /^[\u0A00-\u0A7F]$/.test(x))).size >= 20;
+// Opens one page. need: what must be on it besides words. Returns true when the check should go on with the next one.
+async function visit(f, path, need, chosen) {
   // Nobody has a hundred pages open behind each other: the app starts again after every ten.
   if (++opened % 10 === 0) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
   const before = crashes().length;
   sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`);
   let w = [], text = '', off = false;
-  const need = GURBANI.has(f), has = () => w.some((x) => /[\u0A00-\u0A7F]{2}/.test(x));
-  for (let i = 0; i < (need ? 9 : 5); i++) { await wait(1500); w = words(); text = w.join(' | '); off = /is not switched on in this version/.test(text); if (w.length >= (off ? 1 : 3) && (!need || has()) && i > 0) break; }
-  try { writeFileSync(join(out, `${f.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
+  const has = () => !need || need(w);
+  for (let i = 0; i < (need ? 9 : 5); i++) { await wait(1500); w = words(); text = w.join(' | '); off = /is not switched on in this version/.test(text); if (w.length >= (off ? 1 : 3) && has() && !(chosen && NOTHING.test(text)) && i > 0) break; }
+  // A keyboard on the page: two keys are held one after the other, and the phone must hear the app play.
+  let keys = '';
+  const board = path === 'harmonium/instrument' ? bounds(/^Harmonium keyboard/) : null;
+  if (board) {
+    const [x1, y1, x2, y2] = board, heard = [];
+    for (const at of [0.3, 0.6]) {
+      const x = Math.round(x1 + (x2 - x1) * at), y = Math.round(y1 + (y2 - y1) * 0.85);
+      heard.push(sh(`input swipe ${x} ${y} ${x} ${y} 2500 & sleep 1.5; dumpsys audio | grep 'state:started'; wait`).includes(`/${alive()} `));
+    }
+    keys = heard.every(Boolean) ? 'two keys heard, ' : 'KEYS NOT HEARD, ';
+  } else if (path === 'harmonium/instrument') keys = 'NO KEYBOARD, ';
+  try { writeFileSync(join(out, `${path.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
   const fell = crashes().length > before || !alive();
-  const not = (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text);
+  const not = (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text) || (chosen && NOTHING.test(text)) || /NO/.test(keys);
   if (!w.length && looked++ < 3) see(`${f}: ${said} | ${sh('dumpsys window').match(/mCurrentFocus=.*/)?.[0]} | events: ${events()}`);
-  say(!fell && !not && w.length >= (off ? 1 : 3) && (!need || has()), `/${path}`, fell ? `the app closed: ${crashes().slice(before, before + 4).join(' ')}` : `${off ? 'waits for approval, ' : ''}${w.length} words${need ? (has() ? ', Gurmukhi shown' : ', NO Gurmukhi') : ''}: ${text}`);
-  if (looked >= 4 && !rows.some((x) => x[0])) { console.log('FAIL  none of the first pages could be read: the rest is not opened'); bad++; break; }
+  say(!fell && !not && w.length >= (off ? 1 : 3) && has(), `/${path}`, fell ? `the app closed: ${crashes().slice(before, before + 4).join(' ')}` : `${keys}${off ? 'waits for approval, ' : ''}${w.length} words${need ? (has() ? ', Gurmukhi shown' : ', NO Gurmukhi') : ''}: ${text}`);
+  if (looked >= 4 && !rows.some((x) => x[0])) { console.log('FAIL  none of the first pages could be read: the rest is not opened'); bad++; return false; }
   if (fell) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
+  return true;
 }
+let go = true;
+for (const f of files) {
+  if (LEFT_OUT[f]) { console.log(`--    ${f}  (${LEFT_OUT[f]})`); continue; }
+  go = go && await visit(f, (WITH[f] || f).replace(/^\(tabs\)\//, '').replace(/(^|\/)index$/, ''), SINGLE.has(f) ? manyLetters : GURBANI.has(f) ? twoLetters : null, false);
+}
+for (const path of CHOSEN) go = go && await visit(path.split('?')[0], path, CHOSEN_GURBANI.test(path) ? twoLetters : null, true);
+console.log(`--    memory at the end: ${(sh(`dumpsys meminfo ${PKG}`).match(/TOTAL PSS:\s*(\d+)/) || [])[1]} KB`);
 writeFileSync(join(out, 'crash.txt'), adb('logcat', '-d', '-b', 'crash'));
 writeFileSync(join(out, 'logcat.txt'), adb('logcat', '-d'));
 const js = adb('logcat', '-d').split('\n').filter((l) => /ReactNativeJS/.test(l) && / E /.test(l)).map((l) => l.replace(/^.*ReactNativeJS\s*:?\s*/, ''));
