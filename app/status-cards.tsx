@@ -151,6 +151,10 @@ export default function StatusCards() {
         <Pill label={tr('meaning', lang)} active={prefs.meaning} onPress={() => setPrefs({ ...prefs, meaning: !prefs.meaning })} />
       </View>
 
+      <SectionTitle title={tr('language', lang)} />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
+      </View>
       <SectionTitle title={tr('yourName', lang)} />
       <TextBox
         value={prefs.name}

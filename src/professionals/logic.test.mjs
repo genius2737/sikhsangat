@@ -25,6 +25,11 @@ test('the form says which thing is wrong', () => {
   assert.equal(L.draftProblem(full), '');
   for (const [k, v, want] of [['name', 'H', 'needAll'], ['profession', '', 'needAll'], ['registration', '', 'needAll'], ['languages', [], 'needAll'], ['experience', '99', 'needExperience'], ['experience', '', 'needExperience'], ['phone', '12', 'needPhone'], ['consent', false, 'needConsent']]) assert.equal(L.draftProblem({ ...full, [k]: v }), want, k);
 });
+test('every empty box is named, not only that something is missing', () => {
+  assert.deepEqual(L.missing(L.emptyDraft()), ['name', 'profession', 'city', 'experience', 'phone', 'registration']); assert.deepEqual(L.missing(full), []);
+  assert.deepEqual(L.missing({ ...full, city: ' ', languages: [] }), ['city', 'languages']);
+  for (const k of L.missing(L.emptyDraft())) assert.ok(read('app/professionals/register.tsx').includes(`{fill('${k}')}`), k);
+});
 test('and so does a refusal of the server', () => {
   for (const [s, f, want] of [[429, '', 'later'], [409, 'name', 'already'], [503, '', 'busy'], [400, 'phone', 'needPhone'], [400, 'name', 'needAll'], [500, '', 'sendFailed']]) { assert.equal(L.failKey(s, f), want); assert.ok(want in L.WORDS); }
 });

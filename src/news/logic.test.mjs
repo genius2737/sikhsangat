@@ -105,8 +105,8 @@ test('calmList: the calm view leaves out political headlines, never the owner\'s
   const list = [it('a', 'Nagar kirtan marks Gurpurab'), it('b', 'Akali Dal slams AAP over polls'), it('c', 'Weather warning'), it('d', 'Election note from the team', true)];
   assert.deepEqual(L.calmList(list, true), { items: [list[0], list[2], list[3]], hidden: 1 });
   assert.deepEqual(L.calmList(list, false), { items: list, hidden: 0 });
-  assert.equal(L.TEXT.calmHidden(1), '1 headline about politics or crime is left out by the calm view.');
-  assert.equal(L.TEXT.calmHidden(3), '3 headlines about politics or crime are left out by the calm view.');
+  assert.equal(L.TEXT.calmHidden(1), '1 headline about politics or crime is left out.');
+  assert.equal(L.TEXT.calmHidden(3), '3 headlines about politics or crime are left out.');
 });
 
 test('M36: crime, violence and separatism are left out; remembrance, relief and a Sikh institution\'s own word stay', () => {
@@ -169,7 +169,7 @@ test('the screen: saved list first while the new one loads, and the calm view wi
   assert.match(screen, /fresh\.current = true;\s*setNews\(v\)/, 'a fresh list marks itself so the saved one cannot replace it');
   assert.match(screen, /T\.refreshing/, 'says the saved list is showing while new ones load');
   assert.match(screen, /calmList\(news \? visibleItems\(news\.items, prefs, topic\) : \[\], prefs\.calm, news\?\.items\)/);
-  assert.match(screen, /<SwitchRow label=\{T\.calmLabel\}[^\n]*value=\{prefs\.calm\}/, 'the calm view is a switch in Choose what you see');
+  assert.match(screen, /<SwitchRow label=\{T\.calmLabel\}[^\n]*value=\{prefs\.calm\}/, 'the calm view is a switch in Alerts and choices');
   assert.match(screen, /onPress=\{\(\) => save\(\{ \.\.\.prefs, calm: false \}\)\}/, 'Show all turns it off');
   assert.match(screen, /onPress=\{\(\) => save\(\{ \.\.\.prefs, calm: true \}\)\}/, 'and there is a way back');
 });

@@ -10,8 +10,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useLines } from '@/display/lines';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, SwitchRow, fonts, latinText, type, typo, useTheme } from '@/ui';
-import { Icon } from '@/art/Icon';
+import { Button, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, Row, Screen, SwitchRow, fonts, latinText, type, typo, useTheme } from '@/ui';
 import { EmptyOffline, EmptySearch } from '@/art';
 import { Credit, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
@@ -45,7 +44,6 @@ export default function NewsScreen() {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [chosen, setTopic] = useState<string | null>(null);
-  const [showChoices, setShowChoices] = useState(false);
   const [linkError, setLinkError] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null); // set while the list shown is the saved one (offline)
   const fresh = useRef(false); // a fresh list has arrived, so the saved one must not replace it
@@ -54,6 +52,7 @@ export default function NewsScreen() {
   const find = useScopeQuery('news');
   const enabled = on('news') && !!API_URL;
   const { alerts: showAlerts } = useLocalSearchParams<{ alerts?: string }>(); // from Settings, Reminders: the alerts open
+  const [showChoices, setShowChoices] = useState(showAlerts === '1');
 
   const refresh = useCallback(async (force = false) => {
     setState('loading');
@@ -100,28 +99,22 @@ export default function NewsScreen() {
   return (
     <Screen grid>
       {title}
-      <P muted>{T.intro}</P>
-      <NewsAlerts open={showAlerts === '1'} />
-
-      {/* M40: the Photo Gallery row shows once the owner has added a photo in the dashboard. */}
-      {news && news.gallery > 0 ? (
-        <View style={{ marginTop: 12 }}>
-          <ListGroup><ListItem icon="images-outline" label={T.gallery} detail={T.galleryDetail(news.gallery)} onPress={() => router.push('/news-gallery')} /></ListGroup>
-        </View>
-      ) : null}
-
       {news ? (
         <Tabs role="button" items={[{ key: '', label: T.all }, ...topics.map((x) => ({ key: x.id, label: ct(x.label) }))]} value={topic ?? ''} onChange={(k) => setTopic(!k || topic === k ? null : k)} />
       ) : null}
 
-      <Pressable onPress={() => setShowChoices(!showChoices)} accessibilityRole="button" accessibilityState={{ expanded: showChoices }} aria-expanded={showChoices}
-        style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, opacity: pressed ? 0.85 : 1 })}>
-        <Text style={[typo('bodyStrong', T.choose), { color: t.ink }]}>{T.choose}</Text>
-        <Icon name={showChoices ? 'chevron-up' : 'chevron-down'} size={18} color={t.icon} />
-      </Pressable>
-
-      {showChoices && news ? (
-        <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingBottom: 12 }}>
+      {/* The headlines are what people come for: the alerts, the topics and papers to leave out, and the photos wait in one line. */}
+      <Row style={{ marginTop: 12 }}>
+        <Pill label={T.choices} icon="options-outline" active={showChoices} onPress={() => setShowChoices(!showChoices)} accessibilityLabel={T.choices} />
+        {/* M40: the Photo Gallery shows once the owner has added a photo in the dashboard. */}
+        {news && news.gallery > 0 ? (
+          <Pill icon="images-outline" label={T.gallery} onPress={() => router.push('/news-gallery')} />
+        ) : null}
+      </Row>
+      {showChoices ? (
+        <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingBottom: 12, marginBottom: 8 }}>
+          <NewsAlerts open={showAlerts === '1'} />
+          {news ? <>
           <SwitchRow label={T.calmLabel} detail={T.calmDetail} value={prefs.calm} onChange={(v) => save({ ...prefs, calm: v })} />
           <Text accessibilityRole="header" style={[typo('bodyStrong', T.topics), { color: t.ink, marginTop: 12 }]}>{T.topics}</Text>
           {news.topics.map((x) => (
@@ -133,6 +126,8 @@ export default function NewsScreen() {
             <SwitchRow key={x.id} label={ct(x.name)} detail={ct(x.lang)} value={!prefs.hiddenSources.includes(x.id)}
               onChange={() => save({ ...prefs, hiddenSources: toggle(prefs.hiddenSources, x.id) })} />
           ))}
+          <View style={{ marginTop: 12, alignSelf: 'flex-start' }}><Button title={T.done} onPress={() => setShowChoices(false)} /></View>
+          </> : null}
         </View>
       ) : null}
 
@@ -148,11 +143,11 @@ export default function NewsScreen() {
 
       {news ? (
         <>
-          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={() => refresh(true)} />
+          {state === 'loading' ? null : <Aside text={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={T.refresh} onPress={() => refresh(true)} />}
           {scopes ? <ScopedBox scope="other" name={NAME} query={find.query} setQuery={find.setQuery} placeholder={ct('Search headlines')} count={q ? items.length : null} />
             : search ? <SearchBox value={typed} onChange={setQ} placeholder={ct('Search headlines')} /> : null}
-          {calm.hidden ? <CalmNote text={T.calmHidden(calm.hidden)} action={T.showAll} onPress={() => save({ ...prefs, calm: false })} /> : null}
-          {!prefs.calm ? <CalmNote action={T.calmBack} onPress={() => save({ ...prefs, calm: true })} /> : null}
+          {calm.hidden ? <Aside text={T.calmHidden(calm.hidden)} action={T.showAll} onPress={() => save({ ...prefs, calm: false })} /> : null}
+          {!prefs.calm ? <Aside action={T.calmBack} onPress={() => save({ ...prefs, calm: true })} /> : null}
           {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? ct('Nothing matches.') : news.sikh ? T.sikhEmpty : T.empty} /> : (
             <ListGroup top>
               {items.map((i) => {
@@ -170,22 +165,22 @@ export default function NewsScreen() {
               })}
             </ListGroup>
           )}
-          <Credit>{T.credit}</Credit>
+          <Credit>{`${T.intro} ${T.credit}`}</Credit>
         </>
       ) : null}
     </Screen>
   );
 }
 
-// One quiet line under the list's heading: how many political headlines the calm view left out, with Show all; or, with
-// all shown, the way back to the calm view.
-function CalmNote({ text, action, onPress }: { text?: string; action: string; onPress: () => void }) {
+// One quiet line over the list with its step: when it was updated, with Refresh; how many political headlines the calm view
+// left out, with Show all; or, with all shown, the way back to the calm view.
+function Aside({ text, action, onPress }: { text?: string; action: string; onPress: () => void }) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
       {text ? <Text style={[typo('small', text), { color: t.sub, flexShrink: 1 }]}>{text}</Text> : null}
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text ? `${action}. ${text}` : action} hitSlop={8}
-        style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
         <Text style={[typo('bodyStrong', action, type.small.fontSize, type.small.lineHeight), { color: t.ink, textDecorationLine: 'underline' }]}>{action}</Text>
       </Pressable>
     </View>

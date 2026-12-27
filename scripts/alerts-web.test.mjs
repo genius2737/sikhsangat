@@ -139,7 +139,7 @@ try {
     const me = await person('p' + label, size), { page, see, go, shot } = me;
     const row = page.getByTestId('news-alerts');
     await check(`${label}: News says alerts are off; one switch asks the browser once and turns on all papers`, async () => {
-      await go('/news'); await see('Test: a story from before'); assert(/Off$/.test(await row.getAttribute('aria-label')), 'not off'); await row.click(); await see('Tell me when new stories come'); await shot('news-off');
+      await go('/news'); await see('Test: a story from before'); await page.getByRole('button', { name: 'Alerts and choices', exact: true }).click(); assert(/Off$/.test(await row.getAttribute('aria-label')), 'not off'); await row.click(); await see('Tell me when new stories come'); await shot('news-off');
       await page.getByRole('switch', { name: 'Tell me when new stories come' }).click(); await wait(async () => /all papers/.test(await row.getAttribute('aria-label')), 'on for all papers');
       assert((await page.evaluate(() => window.__asked)) === 1, 'asked once'); const a = await people(); assert(a.news.all === 1 && a.news.web === 1, JSON.stringify(a.news)); await shot('news-on');
     });

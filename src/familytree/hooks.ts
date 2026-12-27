@@ -58,6 +58,11 @@ export function takeBack() { const r = removed; say(null); r?.back(); }
 export const useRemoved = () => useSyncExternalStore((l) => { removedSubs.add(l); return () => { removedSubs.delete(l); }; }, () => removed, () => removed);
 if (Platform.OS !== 'web') AppState.addEventListener('change', (st) => { if (st === 'background') letGo(); });
 
+// What the form just saved, said once on the person's page that comes back.
+let news = '';
+export const tellNext = (text: string) => { news = text; };
+export const takeNews = () => { const n = news; news = ''; return n; };
+
 // What went wrong with the saved trees (null: nothing), the copies kept, and the ways on. Shown by ./SavedCopies.tsx.
 export function useSavedCopies() {
   const trouble = useSyncExternalStore(store.subscribe, store.trouble, store.trouble);

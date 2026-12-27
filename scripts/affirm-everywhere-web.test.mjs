@@ -108,6 +108,7 @@ await check('settings: turn on needs the notice, then shows pause and per-screen
   await page.getByRole('button', { name: 'I understand, start' }).click();
   assert.equal(await page.getByRole('switch', { name: /Show positive affirmations/ }).getAttribute('aria-checked'), 'true');
   await page.getByText('Pause affirmations').waitFor();
+  await page.getByRole('button', { name: 'Where the words show' }).click();
   await page.getByText('Do not show on these screens').waitFor();
   const sw = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(sw <= 0, 'no sideways scroll');

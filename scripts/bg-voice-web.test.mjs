@@ -75,16 +75,16 @@ async function check(name, { width = 390, flag = 'on', edit = 'off', prefs = nul
   await context.close();
 }
 
-const SECTIONS = ['Start', 'Affirmations', 'Position', 'Font and colour', 'Interval', 'Voice', 'Mixer', 'Help', 'Run all day'];
+const SECTIONS = ['Start', 'Affirmations', 'Position', 'Font and colour', 'How often', 'Voice', 'How loud', 'Help', 'Run all day'];
 await check('feature switch off: the screen says it is switched off', { width: 390, flag: 'off' }, async ({ page }) => {
   await page.goto(origin + '/affirmations/voice');
   await page.getByText('Background voice is switched off.').waitFor({ timeout: 20000 });
 });
 await check('390px: list of sections, Start asks for the notice, status card, Stop ends it', { width: 390 }, async ({ page }) => {
   await page.goto(origin + '/affirmations/voice');
-  await page.getByRole('button', { name: 'Interval' }).waitFor({ timeout: 20000 });
+  await page.getByRole('button', { name: 'How often' }).waitFor({ timeout: 20000 });
   for (const n of SECTIONS) await page.getByRole('button', { name: n, exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Interval', exact: true }).click();
+  await page.getByRole('button', { name: 'How often', exact: true }).click();
   await page.getByText('360 per hour').waitFor();
   await page.getByRole('button', { name: 'Back to sections' }).click();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
@@ -113,7 +113,8 @@ await check("390px: job 117's ready lists can be chosen, and the lines and count
   await page.goto(origin + '/affirmations/voice');
   await page.getByRole('button', { name: 'Affirmations', exact: true }).click();
   await page.getByText('Selected: 3').waitFor({ timeout: 20000 });
-  await page.getByText(/: Calm$/).click();
+  await page.getByRole('button', { name: /^Which words: / }).click();
+  await page.getByRole('option', { name: /: Calm$/ }).click();
   await page.getByText(LINES[0]).waitFor({ state: 'detached' });
   assert.equal(await page.getByText('Selected: 3').count(), 0);
 });
@@ -122,10 +123,10 @@ await check('390px: Run all day says honestly that a browser cannot run with the
   await page.getByRole('button', { name: 'Run all day', exact: true }).click();
   await page.getByText(/cannot run in the background once the tab/).waitFor({ timeout: 20000 });
 });
-await check('1280px: side menu with every section; Mixer volumes never reach silence', { width: 1280 }, async ({ page }) => {
+await check('1280px: side menu with every section; How loud: volumes never reach silence', { width: 1280 }, async ({ page }) => {
   await page.goto(origin + '/affirmations/voice');
   for (const n of SECTIONS) await page.getByRole('tab', { name: n, exact: true }).waitFor({ timeout: 20000 });
-  await page.getByRole('tab', { name: 'Mixer', exact: true }).click();
+  await page.getByRole('tab', { name: 'How loud', exact: true }).click();
   await page.getByText('25%').first().waitFor();
   for (let i = 0; i < 8; i++) await page.getByRole('button', { name: /^Quieter: Voice volume/ }).click({ trial: false }).catch(() => {});
   await page.getByText('5%').first().waitFor();

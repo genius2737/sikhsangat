@@ -86,7 +86,9 @@ const D: Record<string, { pa: string; hi: string }> = {
   'This alarm may ring late': { pa: 'ਇਹ ਅਲਾਰਮ ਦੇਰ ਨਾਲ ਵੱਜ ਸਕਦਾ ਹੈ', hi: 'यह अलार्म देर से बज सकता है' },
   "Your phone does not let Sangat Saathi ring at an exact minute. To allow it, open your phone's Settings, then Apps, then Special app access, then Alarms & reminders, choose Sangat Saathi and turn it on. The names can differ a little between phones. Until then, set your phone's own alarm too.": { pa: 'ਤੁਹਾਡਾ ਫ਼ੋਨ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਠੀਕ ਮਿੰਟ ਤੇ ਵੱਜਣ ਨਹੀਂ ਦਿੰਦਾ। ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ, ਫਿਰ Apps, ਫਿਰ Special app access, ਫਿਰ Alarms & reminders, ਸੰਗਤ ਸਾਥੀ ਚੁਣੋ ਅਤੇ ਚਾਲੂ ਕਰੋ। ਹਰ ਫ਼ੋਨ ਤੇ ਨਾਮ ਥੋੜ੍ਹੇ ਵੱਖਰੇ ਹੋ ਸਕਦੇ ਹਨ। ਉਦੋਂ ਤੱਕ ਫ਼ੋਨ ਦਾ ਆਪਣਾ ਅਲਾਰਮ ਵੀ ਲਗਾਓ।', hi: 'आपका फ़ोन संगत साथी को ठीक मिनट पर बजने नहीं देता। अनुमति देने के लिए फ़ोन की सेटिंग्स खोलें, फिर Apps, फिर Special app access, फिर Alarms & reminders, संगत साथी चुनें और चालू करें। हर फ़ोन पर नाम थोड़े अलग हो सकते हैं। तब तक फ़ोन का अपना अलार्म भी लगाएँ।' },
   'No alarm set': { pa: 'ਕੋਈ ਅਲਾਰਮ ਨਹੀਂ ਲੱਗਿਆ', hi: 'कोई अलार्म नहीं लगा है' },
-  'Choose the time, the days and a kirtan in Settings.': { pa: 'ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਮਾਂ, ਦਿਨ ਅਤੇ ਕੀਰਤਨ ਚੁਣੋ।', hi: 'सेटिंग्स में समय, दिन और कीर्तन चुनें।' },
+  'Choose a time, the days and a kirtan to wake to.': { pa: 'ਜਾਗਣ ਲਈ ਸਮਾਂ, ਦਿਨ ਅਤੇ ਕੀਰਤਨ ਚੁਣੋ।', hi: 'जागने के लिए समय, दिन और कीर्तन चुनें।' },
+  'Set the alarm': { pa: 'ਅਲਾਰਮ ਲਾਓ', hi: 'अलार्म लगाएँ' },
+  'Change the alarm': { pa: 'ਅਲਾਰਮ ਬਦਲੋ', hi: 'अलार्म बदलें' },
   'Your alarm is set': { pa: 'ਤੁਹਾਡਾ ਅਲਾਰਮ ਲੱਗਿਆ ਹੋਇਆ ਹੈ', hi: 'आपका अलार्म लगा हुआ है' },
   'Open Settings': { pa: 'ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ', hi: 'सेटिंग्स खोलें' },
 };

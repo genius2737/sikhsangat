@@ -1,7 +1,7 @@
 // Tests for the phone's points queue (src/points/queue.ts). Run: npm run test:points (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { reading, MAX_EVENTS, afterSend, guestPoints, makeEvent, nextBatch, offerCount, parse, record, empty, unsent, since, spend, timeKey, finish, countMalas, resetMalas, needsOffer, moveTo, keepHere } from './queue.ts';
+import { reading, MAX_EVENTS, afterSend, guestPoints, makeEvent, nextBatch, offerCount, parse, record, empty, unsent, since, spend, timeKey, finish, countMalas, resetMalas, backMalas, needsOffer, moveTo, keepHere } from './queue.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -76,6 +76,20 @@ test('a mala counts once at 108, and not again after undo', () => {
   assert.equal(l.events.length, 1);
   l = countMalas(resetMalas(l, 'd'), 'd', 108, undefined, now + 20 * 60000);
   assert.equal(l.malas.d, 1);
+});
+test('"Start over" taken back: malas counted before and since are each credited once', () => {
+  const day = (l, n, at) => countMalas(read(l, 'mala', 3, at), 'd', n, undefined, at + 3 * 60000);
+  let l = day(empty(), 108, now);
+  l = resetMalas(l, 'd');
+  assert.equal(backMalas(l, 'd', 108).malas.d, 1, 'nothing counted since: as it was');
+  assert.equal(day(backMalas(l, 'd', 150), 151, now + 20 * 60000).events.length, 1, 'the mala of before is not credited again');
+  l = day(l, 108, now + 20 * 60000);
+  l = backMalas(l, 'd', 108); // the count is 216 now: one mala before, one since
+  assert.equal(l.events.length, 2);
+  l = day(l, 217, now + 40 * 60000);
+  assert.equal(l.events.length, 2, 'both are credited already');
+  l = day(l, 324, now + 60 * 60000);
+  assert.equal(l.events.length, 3);
 });
 test('a mala counted too fast does not count', () => {
   const l = countMalas(spend(empty(), 'mala', 30, now), 'd', 108, undefined, now);

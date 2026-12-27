@@ -173,6 +173,19 @@ test('Unlink can be undone: the link comes back at its place, and nothing done s
   assert.deepEqual([s.people[ids.dada].spouses, s.people[ids.dadi].spouses], [t.people[ids.dada].spouses, t.people[ids.dadi].spouses]);
   assert.equal(relinkSpouse(t, ids.dada, ids.dadi, 0, 0), t, 'already linked');
 });
+test('a person removed by mistake comes back with every link at its old place; what was done since stays', () => {
+  let t = createTree('T', { name: 'Dada', gender: 'm' }); const dada = t.rootId;
+  const add = (of, rel, name) => { const r = addRelative(t, of, rel, { name }); assert.ok(r.ok); t = r.tree; return r.id; };
+  add(dada, 'wife', 'Dadi'); const son = add(dada, 'son', 'Pita'), wife = add(son, 'wife', 'Mata'), child = add(son, 'son', 'Beta');
+  const before = { ...toggleCollapsed(t, son), meId: son }, gone = removePerson(before, son);
+  assert.ok(gone.ok && !gone.tree.people[son]);
+  const links = (x) => Object.fromEntries(Object.entries(x.people).map(([id, p]) => [id, [p.name, p.parents, p.spouses]]));
+  const back = putBack(gone.tree, before, son);
+  assert.deepEqual(links(back), links(before)); assert.equal(back.meId, son); assert.ok(back.collapsed.includes(son));
+  assert.equal(putBack(before, before, son), before, 'still there: nothing changes');
+  const renamed = updatePerson(gone.tree, wife, { name: 'Mata Ji' }), later = putBack(renamed, before, son);
+  assert.equal(later.people[wife].name, 'Mata Ji'); assert.ok(later.people[child].parents.includes(son) && later.people[son].parents.includes(dada));
+});
 test('person details and the notes timeline', () => {
   let { t, ids } = family();
   t = updatePerson(t, ids.me, { phone: '+91 98765-43210 ext<script>', place: '  Kartarpur ', born: '1985-02-30', died: 'soon', nickname: 'Pinku' });

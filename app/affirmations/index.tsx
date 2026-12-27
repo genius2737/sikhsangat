@@ -82,7 +82,7 @@ export default function Affirmations() {
           ))}
         </View>
 
-        <SectionTitle title={S.myLists} action={S.edit} onAction={() => router.push('/affirmations/lists')} />
+        <SectionTitle title={S.myLists} action={own.length ? S.edit : undefined} onAction={() => router.push('/affirmations/lists')} />
         {layout ? (
           // One card: your lists, then New list as its last row (always there, not only before the first list is made).
           <ListGroup>
@@ -93,7 +93,7 @@ export default function Affirmations() {
         {/* A new list is always one tap away, not only before the first one is made. */}
         {!layout ? <Button title={S.newList} icon="add" tone="ghost" onPress={() => router.push('/affirmations/lists')} style={{ marginTop: 8, alignSelf: 'flex-start' }} /> : null}
 
-        <SectionTitle title={S.soundAndLook} />
+        <View style={{ height: 24 }} />
         <ListGroup>
           <ListItem icon="options" label={S.soundAndLook} detail={ct('{voice}, background sound, colours, daily reminder', { voice: S.voice })} href="/affirmations/settings" />
         </ListGroup>

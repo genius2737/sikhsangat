@@ -8,12 +8,13 @@ import { Icon } from '@/art/Icon';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { LIMITS, NO_SAVED, OTHER_CATEGORY, OTHER_KIND, TEXT as EN, TYPES, buildPayload, categoriesOf, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, namesFor, ownerFailText, parseMineReply, parseSaved, parseSent, photoUrl, scopeOf, shapeOf, type Draft, type FieldName, type MineEntry, type OwnName, type SavedNames } from '@/kirat/logic';
+import { LIMITS, NO_SAVED, OTHER_CATEGORY, OTHER_KIND, TEXT as EN, TYPES, asTyped, buildPayload, categoriesOf, dayShown, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, namesFor, ownerFailText, parseMineReply, parseSaved, parseSent, photoUrl, satsangWhen, scopeOf, shapeOf, type Draft, type FieldName, type MineEntry, type OwnName, type SavedNames } from '@/kirat/logic';
 import { addMine, addOwnNameKept, loadMine, loadOwnNames, retitleMine } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
+import { Fold } from '@/reader/Fold';
 import { choosePhotos, uploadPhoto } from '@/kirat/photos';
 import { HomeButton } from '@/page/WayOn';
-import { useHeaderTitle, useSaid, useWords } from '@/chrome/useChrome';
+import { useChromeLang, useHeaderTitle, useSaid, useWords } from '@/chrome/useChrome';
 
 // The Kirat post form (feat_kirat). Sends exactly the payload built in src/kirat/logic.ts. The server keeps the post
 // hidden until an admin approves it, and checks everything again; its messages are shown next to the field they name.
@@ -24,6 +25,7 @@ export default function KiratPost() {
   const { on } = useContent();
   const TEXT = useWords(EN);
   const say = useSaid();
+  const w = { lang: useChromeLang(), say };
   const tr = useHeaderTitle();
   const { type: startType, edit } = useLocalSearchParams<{ type?: string; edit?: string }>();
   const editId = typeof edit === 'string' && edit ? edit : '';
@@ -63,7 +65,7 @@ export default function KiratPost() {
       if (!r.ok) { setEditFailText(ownerFailText(r.status, EN.editFailed)); setEditState('failed'); return; }
       const item = parseMineReply(await r.json(), [entry.id])[0];
       if (!item || !item.post) { setEditState('gone'); return; }
-      setMine(entry); setDraft(draftFromPost(item.post)); setEditState('ready');
+      const kept = draftFromPost(item.post); setMine(entry); setDraft({ ...kept, startsOn: dayShown(kept.startsOn) }); setEditState('ready');
     } catch { setEditFailText(EN.editFailed); setEditState('failed'); } finally { clearTimeout(timer); }
   };
   useEffect(() => { if (enabled && editId) loadEdit(); }, [enabled, editId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,6 +94,7 @@ export default function KiratPost() {
   }
 
   const shape = shapeOf(draft.type);
+  const day = satsangWhen({ startsOn: asTyped(draft).startsOn, startTime: '' }, w);
   const set = <K extends keyof Draft>(k: K) => (v: Draft[K]) => {
     // A new kind may have other categories: keep the chosen one only if the new kind has it.
     setDraft((d) => ({ ...d, [k]: v, ...(k === 'type' && !categoriesOf(String(v)).some((c) => c.id === d.category) ? { category: '', customCategory: '' } : {}) }));
@@ -136,13 +139,13 @@ export default function KiratPost() {
   };
   const removePhoto = (id: string) => { setDraft((d) => ({ ...d, photos: d.photos.filter((x) => x !== id) })); setPhotoError(''); };
   const send = async () => {
-    const e = draftError(draft);
+    const ready = asTyped(draft), e = draftError(ready); // the day and time may be typed as people write them
     if (e) { setError(e); return; }
     setError(null); setState('sending');
     try {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 15000);
-      const payload = buildPayload(draft);
+      const payload = buildPayload(ready);
       const r = editId && mine
         ? await fetch(`${API_URL}/api/kirat/posts/${encodeURIComponent(mine.id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ ...payload, key: mine.key }) })
         : await fetch(`${API_URL}/api/kirat/posts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify(payload) });
@@ -223,8 +226,10 @@ export default function KiratPost() {
           {label(TEXT.startsOn)}
           <TextBox value={draft.startsOn} onChangeText={set('startsOn')} accessibilityLabel={TEXT.startsOn} accessibilityHint={TEXT.startsOnHint} placeholder={TEXT.startsOnHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={10} style={input(bad('startsOn'))} />
           {fieldError('startsOn')}
+          {/* The day read back in words, so a day and a month put the wrong way round are seen before sending. */}
+          {day ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', day), { color: t.ink, marginTop: 6 }]}>{day}</Text> : null}
           {label(TEXT.startTime)}
-          <TextBox value={draft.startTime} onChangeText={set('startTime')} accessibilityLabel={TEXT.startTime} accessibilityHint={TEXT.startTimeHint} placeholder={TEXT.startTimeHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={5} style={input(bad('startTime'))} />
+          <TextBox value={draft.startTime} onChangeText={set('startTime')} accessibilityLabel={TEXT.startTime} accessibilityHint={TEXT.startTimeHint} placeholder={TEXT.startTimeHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={10} style={input(bad('startTime'))} />
           {fieldError('startTime')}
         </>
       ) : null}
@@ -268,8 +273,8 @@ export default function KiratPost() {
 
       {shape !== 'ardas' ? (
         <>
-          <Text accessibilityRole="header" style={[typo('heading', TEXT.photosHeading), { color: t.ink, marginTop: 28 }]}>{TEXT.photosHeading}</Text>
-          <P muted style={{ marginTop: 4 }}>{TEXT.photosNote}</P>
+          <View style={{ marginTop: 28 }}><Fold label={TEXT.photosFold} startOpen={!!(draft.photos.length || draft.videoUrl || bad('photos') || bad('videoUrl'))}>
+          <P muted>{TEXT.photosNote}</P>
           {draft.photos.map((id, i) => (
             <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
               <Image
@@ -296,8 +301,9 @@ export default function KiratPost() {
           {fieldError('photos')}
           {label(TEXT.videoLabel)}
           <TextBox value={draft.videoUrl} onChangeText={set('videoUrl')} accessibilityLabel={TEXT.videoLabel} accessibilityHint={TEXT.videoHint} placeholder="https://www.youtube.com/watch?v=" placeholderTextColor={t.sub} keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={LIMITS.video} style={input(bad('videoUrl'))} />
-          <Text style={[typo('small', TEXT.videoHint), { color: t.sub, marginTop: 4 }]}>{TEXT.videoHint}</Text>
+          <Text style={[typo('small', TEXT.videoHint), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{TEXT.videoHint}</Text>
           {fieldError('videoUrl')}
+          </Fold></View>
         </>
       ) : null}
 
@@ -311,6 +317,7 @@ export default function KiratPost() {
       <TextBox value={draft.phone} onChangeText={set('phone')} accessibilityLabel={TEXT.phone} keyboardType="phone-pad" autoCorrect={false} maxLength={LIMITS.phone} style={input(bad('phone'))} />
       {fieldError('phone')}
       {label(TEXT.whatsapp)}
+      {draft.phone.trim() && !draft.whatsapp ? <View style={{ alignSelf: 'flex-start', marginBottom: 8 }}><Button title={TEXT.samePhone} tone="ghost" onPress={() => set('whatsapp')(draft.phone)} /></View> : null}
       <TextBox value={draft.whatsapp} onChangeText={set('whatsapp')} accessibilityLabel={TEXT.whatsapp} keyboardType="phone-pad" autoCorrect={false} maxLength={LIMITS.phone} style={input(bad('whatsapp'))} />
       {fieldError('whatsapp')}
       {label(TEXT.email)}
@@ -334,7 +341,8 @@ export default function KiratPost() {
       </Pressable>
       {fieldError('consent')}
 
-      {fieldError('form')}
+      {/* What is missing is said here too: the box it belongs to may be far up the page. */}
+      {error && error.field !== 'consent' ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', say(error.msg)), { color: t.danger, marginTop: 12 }]}>{say(error.msg)}</Text> : null}
       <View style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Button title={state === 'sending' ? TEXT.sending : editId ? TEXT.editSend : TEXT.send} icon="send" onPress={send} disabled={state === 'sending' || adding > 0} style={{ flex: 1 }} />
         {state === 'sending' ? <ActivityIndicator color={t.icon} /> : null}

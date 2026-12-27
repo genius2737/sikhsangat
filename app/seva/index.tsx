@@ -8,7 +8,7 @@ import { Diya, EmptySaved } from '@/art/objects';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { usePaathPrefs } from '@/paath/hooks';
-import { LangPicker } from '@/paath/components';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { keepGuestEvents, moveGuestEvents, sync, usePoints } from '@/points/store';
 import { Calendar } from '@/points/Calendar';
 import { WORDS } from '@/points/strings';
@@ -50,9 +50,7 @@ export default function Seva() {
   return (
     <Screen style={column}>
       {title}
-      <LangPicker lang={lang} setLang={setLang} />
-
-      <View style={{ alignItems: 'center', marginTop: 12 }}>
+      <View style={{ alignItems: 'center' }}>
         <Diya lit={lit} style={{ width: 128 }} />
         <Text accessibilityRole="header" style={[typo('title', head), { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{head}</Text>
         {!lit && !n ? say(w.freshDetail, 'body') : null}
@@ -116,6 +114,7 @@ export default function Seva() {
           {on('accounts') && API_URL ? <Button title={w.makeAccount} tone="ghost" icon="cloud-upload" onPress={() => router.push('/account')} /> : null}
         </View>
       ) : null}
+      <PageLanguage lang={lang} setLang={setLang} />
     </Screen>
   );
 }

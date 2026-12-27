@@ -222,6 +222,21 @@ export function pickMatches<T extends { label: string }>(options: readonly T[], 
 }
 export type FieldError = { field: FieldName; msg: string };
 
+// A day and a time as people write them, in the form the server keeps: 15-01-2027 and 15/1/2027 are 2027-01-15; 6:30 pm is
+// 18:30, 6pm is 18:00. Anything else stays as typed, for draftError to answer.
+export function dayTyped(v: string): string {
+  const m = /^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/.exec(v.trim());
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : v.trim();
+}
+export function timeTyped(v: string): string {
+  const m = /^(\d{1,2})(?:[:.]([0-5]\d))? ?([ap])\.? ?m\.?$/i.exec(v.trim()), h = Number(m?.[1]);
+  if (!m || h < 1 || h > 12) return v.trim();
+  return `${String((h % 12) + (/p/i.test(m[3]) ? 12 : 0)).padStart(2, '0')}:${m[2] ?? '00'}`;
+}
+export const asTyped = (d: Draft): Draft => ({ ...d, startsOn: dayTyped(d.startsOn), startTime: timeTyped(d.startTime) });
+// A kept day as the form shows it: 2027-01-15 is 15-01-2027.
+export const dayShown = (iso: string) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3-$2-$1');
+
 const PHONE_CHARS = /^\+?[0-9 ()\-.]+$/;
 export function phoneError(v: string, label: string): string | null {
   const s = v.trim();
@@ -300,9 +315,9 @@ export function draftError(d: Draft, now = Date.now()): FieldError | null {
     if (venue.length < 3) return { field: 'venue', msg: venue ? 'The venue needs at least 3 characters.' : 'Write the venue.' };
     if (d.venue.length > LIMITS.venue) return { field: 'venue', msg: `The venue can be at most ${LIMITS.venue} characters.` };
     const day = dayOf(d.startsOn);
-    if (Number.isNaN(day)) return { field: 'startsOn', msg: 'Write the date as year-month-day, for example 2027-01-15.' };
+    if (Number.isNaN(day)) return { field: 'startsOn', msg: 'Write the day, month and year, for example 15-01-2027.' };
     if (day < Math.floor(now / DAY_MS) * DAY_MS - DAY_MS || day > now + SATSANG_AHEAD_DAYS * DAY_MS) return { field: 'startsOn', msg: day < now ? 'That date has already passed.' : `The date can be at most ${SATSANG_AHEAD_DAYS} days ahead.` };
-    if (d.startTime && !TIME_RE.test(d.startTime)) return { field: 'startTime', msg: 'Write the time as hours:minutes on a 24-hour clock, for example 18:30, or leave it empty.' };
+    if (d.startTime && !TIME_RE.test(d.startTime)) return { field: 'startTime', msg: 'Write the time with am or pm, for example 6:30 pm, or leave it empty.' };
   }
   const city = plainText(d.city, LIMITS.city + 1);
   if (city.length < 2) return { field: 'city', msg: 'Write the city.' };
@@ -535,7 +550,8 @@ export function shareMessage(p: Post, w: Words = PLAIN): string {
 
 export const TEXT = {
   title: NAME,
-  intro: 'Find work, hire, list a business or a service, or ask for one. Offer or ask for seva, announce a satsang, or ask the sangat to join in an ardas. Every post is read before it is shown. There is no money in Kirat: no donations, payments or bookings.',
+  intro: 'Find work or workers, a service, seva or a satsang.',
+  about: 'Every post is read before it is shown. There is no money in Kirat: no donations, payments or bookings.',
   off: 'Kirat is not available yet.',
   noServer: 'Kirat needs the app to be connected to its server, which this build is not.',
   searchPlaceholder: 'Search posts',
@@ -544,9 +560,12 @@ export const TEXT = {
   allKinds: 'All',
   city: 'City',
   category: 'Category',
+  narrow: 'Choose the city or kind',
+  narrowCity: 'Choose the city',
+  kindShown: 'Show',
   post: 'Post to Kirat',
   loading: 'Loading posts…',
-  failed: 'The posts could not be loaded. Please check your connection and try again.',
+  failed: 'The posts could not be loaded. Check the internet and try again.',
   retry: 'Try again',
   more: 'Show more',
   emptyTitle: 'No posts yet',
@@ -571,9 +590,9 @@ export const TEXT = {
   venue: 'Venue',
   venueHint: 'The gurdwara, hall or address where the satsang is held.',
   startsOn: 'Date',
-  startsOnHint: 'Year-month-day, for example 2027-01-15.',
+  startsOnHint: 'Day, month and year, for example 15-01-2027.',
   startTime: 'Time (optional)',
-  startTimeHint: 'On a 24-hour clock, for example 18:30.',
+  startTimeHint: 'For example 6:30 pm.',
   endsWithDate: 'This post is shown until the day of the satsang has passed.',
   endsIn45: 'This post is shown for 45 days from its approval.',
   staysUntilDeleted: 'This post stays until you delete it in My posts, or until it is taken down.',
@@ -584,7 +603,7 @@ export const TEXT = {
   mineLoading: 'Loading your posts…',
   mineFailed: 'Your posts could not be loaded. Please check your connection and try again.',
   mineLimited: 'You have opened or changed your posts many times in a short time. Please try again a little later.',
-  mineKeyNote: 'This phone keeps a private key for each post you send. If you remove the app or clear its data, you can no longer change or delete those posts here; use Report on the post to ask for it to be taken down.',
+  mineKeyNote: 'You can change or delete a post only from the phone that sent it. If you remove the app or clear its data, open the post and use Report to ask for it to be taken down.',
   mineStates: { waiting: 'Waiting for approval', public: 'Public', ended: 'Ended', 'not-approved': 'Not approved', gone: 'No longer on Kirat' },
   mineStateNote: { waiting: 'It is read by a person before it is shown.', public: 'Anyone using Kirat can see it.', ended: 'It is no longer shown. Change it to send it again for approval.', 'not-approved': 'It was not approved, so it is not shown. You can change it and send it again.', gone: 'It has been deleted or has ended long ago.' },
   open: 'Open',
@@ -607,8 +626,8 @@ export const TEXT = {
   editedBody: 'Your changes have been received. The post is hidden until it has been read and approved again.',
   viewsLimited: 'You have opened a lot of posts in a short time. Please try again a little later.',
   moreFailed: 'More posts could not be loaded. Please check your connection and try again.',
-  emptyFiltered: 'Try other words, or clear the city and category.',
-  clear: 'Clear filters',
+  emptyFiltered: 'Try other words, or show all posts.',
+  clear: 'Show all posts',
   count: (n: number, shown: number) => (n === shown ? (n === 1 ? '1 post' : `${n} posts`) : `Showing ${shown} of ${n} posts`),
   // The post form
   formTitle: 'Post to Kirat',
@@ -621,7 +640,8 @@ export const TEXT = {
   cityLabel: 'City',
   countryLabel: 'Country',
   contactHeading: 'How can people reach you?',
-  contactIntro: 'Give at least one. Anyone who opens your post can see these details.',
+  contactIntro: 'One of these is enough: phone, WhatsApp or email. Anyone who opens your post can see it.',
+  samePhone: 'Same as my phone number',
   contactName: 'Your name (optional)',
   phone: 'Phone number',
   whatsapp: 'WhatsApp number',
@@ -639,7 +659,7 @@ export const TEXT = {
   // The post screen
   gone: 'This post is not there any more. It may have ended or been taken down.',
   contactTitle: 'Contact',
-  contactNote: 'Sangat Saathi does not open your phone, WhatsApp or email app. Copy the detail and use it there.',
+  contactNote: 'Copy the number here, then paste it in your phone or WhatsApp.',
   share: 'Share',
   report: 'Report this post',
   reportTitle: 'Why are you reporting this post?',
@@ -670,8 +690,8 @@ export const TEXT = {
   cityLine: 'City',
   yourOwn: (s: string) => `${s} (your own)`,
   // Photos and a video link
-  photosHeading: 'Photos (optional)',
-  photosNote: 'Up to 4 pictures (JPEG, PNG or WebP, at most 3 MB each). They are shown only once your post is approved. Where a picture was taken is removed.',
+  photosFold: 'Add photos or a video (optional)',
+  photosNote: 'Up to 4 photos, at most 3 MB each. They are shown once your post is approved. The place where a photo was taken is removed from it.',
   photoAdd: 'Add a photo',
   photoAddMore: 'Add another photo',
   photoRemove: 'Remove photo',

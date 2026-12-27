@@ -18,6 +18,8 @@ import OverOtherApps from '@/affirmations/OverOtherApps';
 import OnOffSwitch from '@/affirmations/OnOffSwitch';
 import { native } from '@/affirmations/bgvoiceNative';
 import { StateNote } from '@/page/parts';
+import { Fold } from '@/reader/Fold';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { HomeButton } from '@/page/WayOn';
 import { EmptySaved } from '@/art';
 
@@ -63,7 +65,8 @@ export default function BackgroundAffirmations() {
                 </View>
               </Card>
             ) : null}
-            <Toggle label={L(TEXT.pause)} detail={L(TEXT.pauseHelp)} value={p.paused} onChange={(v) => setEverywhere({ paused: v })} />
+            {/* Nothing to pause while the words are off. */}
+            {p.on || allDaySwitch ? <Toggle label={L(TEXT.pause)} detail={L(TEXT.pauseHelp)} value={p.paused} onChange={(v) => setEverywhere({ paused: v })} /> : null}
             {p.on && !p.paused && pool.length ? (
               <Card tone="sand">
                 <Text accessibilityRole="header" style={[typo('bodyStrong', L(EDIT.active)), { color: t.ink }]}>
@@ -77,7 +80,7 @@ export default function BackgroundAffirmations() {
             {editOn ? (
               <>
                 <SectionTitle title={L(EDIT.source)} />
-                <Choice label={L(EDIT.source)} value={p.list} options={listChoices(lists, lang)} onChange={(v) => setEverywhere({ list: v })} />
+                <Dropdown label={L(EDIT.source)} value={p.list} choices={listChoices(lists, lang).map(([value, label]) => ({ value, label }))} onChange={(v) => setEverywhere({ list: v })} />
               </>
             ) : null}
 
@@ -93,8 +96,6 @@ export default function BackgroundAffirmations() {
                 <SectionTitle title={L(EDIT.strength)} />
                 <Choice label={L(EDIT.strength)} value={p.opacity} options={STRENGTHS.map((x) => [STRENGTH[x], L(EDIT.strengths[x])] as [number, string])} onChange={(v) => setEverywhere({ opacity: v })} />
                 <Help>{L(EDIT.strengthHelp)}</Help>
-                <SectionTitle title={L(EDIT.permTitle)} />
-                <Help>{L(EDIT.perm)}</Help>
               </>
             ) : null}
             <OverOtherApps showStartLink={on('bg_voice')} />
@@ -108,12 +109,15 @@ export default function BackgroundAffirmations() {
               </>
             ) : null}
 
-            <SectionTitle title={L(TEXT.where)} />
+            <View style={{ height: 24 }} />
+            <Fold label={L(TEXT.where)}>
             <Help>{L(TEXT.whereHelp)}</Help>
+            {editOn ? <><SectionTitle title={L(EDIT.permTitle)} /><Help>{L(EDIT.perm)}</Help></> : null}
             <SectionTitle title={L(TEXT.exclude)} />
             {SCREEN_GROUPS.map((g) => (
               <Toggle key={g} label={L(TEXT.groups[g])} value={p.excluded.includes(g)} onChange={() => toggleGroup(g)} />
             ))}
+            </Fold>
           </>
         )}
       </Screen>

@@ -5,7 +5,7 @@ import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
 import { Screen, SectionTitle } from '@/ui';
 import { Avatar, BigButton, Block, Choice, FamilyGate, Field, GurmukhiName, More, Notice, NotFound, T } from '@/familytree/components';
-import { useFamily, useLook, useWords } from '@/familytree/hooks';
+import { tellNext, useFamily, useLook, useWords } from '@/familytree/hooks';
 import {
   addRelative, changedFields, cleanDate, dateProblem, displayName, formOf, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel, type Tree,
 } from '@/familytree/logic';
@@ -72,11 +72,13 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
     if (editing) {
       if (editing.photo && editing.photo !== f.photo) deletePhoto(editing.photo);
       saveTree(updatePerson(tree, editing.id, changedFields(filled, f)));
+      tellNext(S.saved);
       return done(editing.id);
     }
     const r = addRelative(tree, (of as Person).id, rel as Rel, f, isChild ? other || null : null, personId);
     if (!r.ok) return setErr({ top: S.linkError[r.error] });
     saveTree(r.tree);
+    tellNext(S.added(displayName(r.tree.people[personId]) || S.unknownName));
     done((of as Person).id);
   };
   const choose = (target: string) => {
@@ -84,6 +86,7 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
     if (!r.ok) return setErr({ top: S.linkError[r.error] });
     if (f.photo && f.photo !== editing?.photo) deletePhoto(f.photo);
     saveTree(r.tree);
+    tellNext(S.added(displayName(tree.people[target]) || S.unknownName));
     done((of as Person).id);
   };
   const photo = async () => {
