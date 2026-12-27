@@ -7,7 +7,7 @@ import { Button } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 
 // Back one page; when this page was opened on its own (a link, a reminder) there is none, so open `to` instead.
-export const backOr = (to: '/learn' | '/learn/course' | '/harmonium' | '/harmonium/shabads') =>
+export const backOr = (to: '/learn' | '/learn/course' | '/learn/speak' | '/harmonium' | '/harmonium/shabads') =>
   (router.canGoBack() ? router.back() : router.replace(to as never));
 
 export function LearnButton() {

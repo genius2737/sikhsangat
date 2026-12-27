@@ -23,6 +23,7 @@ const LISTS = [
   ['events', 'Names of the Calendar days', { pa: [['gurmukhi', 'title']], hi: [] }],
   ['learn_words', 'Learn Gurmukhi: words', { pa: [['gurmukhi', 'english']], hi: [] }],
   ['learn_sentences', 'Learn Gurmukhi: sentences', { pa: [['gurmukhi', 'english']], hi: [] }],
+  ['speak_lines', 'Speak Punjabi: lines', { pa: [['gurmukhi', 'english'], ['gurmukhiWoman', 'english']], hi: [['hindi', 'english']] }],
   ['learn_passages', 'Learn Gurmukhi: passages', { pa: [['title', 'titleEnglish'], ['gurmukhi', 'english']], hi: [] }],
   ['sakhis', 'Sakhis', both([['title', 'title'], ['summary', 'summary'], ['body', 'body'], ['lesson', 'lesson']])],
   ['gurus', 'The ten Gurus', both([['essence', 'essence'], ['summary', 'summary'], ['teachings', 'teachings']])],

@@ -1,0 +1,4 @@
+// The page is src/learn/pages/talk.tsx, loaded when it is opened (H1, src/page/LazyPage.tsx).
+import { lazyPage } from '@/page/LazyPage';
+
+export default lazyPage(() => import('@/learn/allPages').then((m) => m.talk));

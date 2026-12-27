@@ -4282,4 +4282,21 @@ module.exports = {
   '"{x1}" cannot be shown yet: check its place and its link': '"{x1}" ਅਜੇ ਦਿਖਾਈ ਨਹੀਂ ਜਾ ਸਕਦੀ: ਇਸ ਦੀ ਥਾਂ ਅਤੇ ਲਿੰਕ ਦੇਖੋ',
   'The link has a space in it. Copy it again from the address bar.': 'ਲਿੰਕ ਵਿੱਚ ਖਾਲੀ ਥਾਂ ਹੈ। ਇਸ ਨੂੰ ਪਤੇ ਵਾਲੀ ਪੱਟੀ ਤੋਂ ਮੁੜ ਕਾਪੀ ਕਰੋ।',
   'Write it as 7:35 or 1:02:03': 'ਇਉਂ ਲਿਖੋ: 7:35 ਜਾਂ 1:02:03',
+  // Speak Punjabi (feat_speak)
+  'Speak Punjabi, in Learn Gurmukhi / Punjabi: ten short lessons to learn to talk. Hear a line, say it, hear yourself, say it from memory, change one word, then a small talk. Free: it uses the phone\'s own Punjabi voice and recorder, and nothing the person says is sent anywhere. No voice is marked: the learner says how it went. Every line is in Learn: speaking lines and waits for a Punjabi speaker. No Gurbani is used for practice.': 'ਪੰਜਾਬੀ ਬੋਲੋ, ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਵਿੱਚ: ਬੋਲਣਾ ਸਿੱਖਣ ਲਈ ਦਸ ਛੋਟੇ ਪਾਠ। ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਆਪਣੀ ਆਵਾਜ਼ ਸੁਣੋ, ਯਾਦ ਤੋਂ ਬੋਲੋ, ਇੱਕ ਸ਼ਬਦ ਬਦਲੋ, ਫਿਰ ਛੋਟੀ ਗੱਲਬਾਤ। ਮੁਫ਼ਤ: ਇਹ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਅਤੇ ਰਿਕਾਰਡਰ ਵਰਤਦਾ ਹੈ, ਅਤੇ ਬੋਲਿਆ ਹੋਇਆ ਕਿਤੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। ਕਿਸੇ ਦੀ ਆਵਾਜ਼ ਨੂੰ ਅੰਕ ਨਹੀਂ ਮਿਲਦੇ: ਸਿੱਖਣ ਵਾਲਾ ਆਪ ਦੱਸਦਾ ਹੈ ਕਿ ਕਿਵੇਂ ਰਿਹਾ। ਹਰ ਵਾਕ ਸੂਚੀ ਸਿੱਖੋ: ਬੋਲਣ ਵਾਲੇ ਵਾਕ ਵਿੱਚ ਹੈ ਅਤੇ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਦੀ ਜਾਂਚ ਉਡੀਕਦਾ ਹੈ। ਅਭਿਆਸ ਲਈ ਗੁਰਬਾਣੀ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ।',
+  'Needs Learn Gurmukhi / Punjabi on. Sound and the microphone need a phone to check.': 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। ਆਵਾਜ਼ ਅਤੇ ਮਾਈਕ ਦੀ ਜਾਂਚ ਲਈ ਫ਼ੋਨ ਚਾਹੀਦਾ ਹੈ।',
+  'Ten lessons: hear a line, say it, say it from its meaning, change one word, then a small talk': 'ਦਸ ਪਾਠ: ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਅਰਥ ਵੇਖ ਕੇ ਬੋਲੋ, ਇੱਕ ਸ਼ਬਦ ਬਦਲੋ, ਫਿਰ ਛੋਟੀ ਗੱਲਬਾਤ',
+  'Record yourself and hear it back; the recording is deleted at the next line and never sent': 'ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ ਅਤੇ ਸੁਣੋ; ਅਗਲੇ ਵਾਕ ਤੇ ਰਿਕਾਰਡਿੰਗ ਮਿਟ ਜਾਂਦੀ ਹੈ ਅਤੇ ਕਦੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ',
+  'Lines marked hard come back the same day, the others after 1 to 30 days': 'ਔਖੇ ਵਾਕ ਉਸੇ ਦਿਨ ਵਾਪਸ ਆਉਂਦੇ ਹਨ, ਬਾਕੀ 1 ਤੋਂ 30 ਦਿਨਾਂ ਬਾਅਦ',
+  'The right form for a man or a woman, chosen once': 'ਮਰਦ ਜਾਂ ਔਰਤ ਲਈ ਸਹੀ ਰੂਪ, ਇੱਕ ਵਾਰ ਚੁਣਿਆ ਜਾਂਦਾ ਹੈ',
+  // Speak Punjabi (feat_speak)
+  'Learn: speaking lines': 'ਸਿੱਖੋ: ਬੋਲਣ ਵਾਲੇ ਵਾਕ',
+  'Part of the lesson': 'ਪਾਠ ਦਾ ਹਿੱਸਾ',
+  'The first kind is heard, said, then said from memory. The second has one word changed. The last two are the talk at the end, in the order of the rows.': 'ਪਹਿਲੀ ਕਿਸਮ ਸੁਣੀ, ਬੋਲੀ, ਫਿਰ ਯਾਦ ਤੋਂ ਬੋਲੀ ਜਾਂਦੀ ਹੈ। ਦੂਜੀ ਵਿੱਚ ਇੱਕ ਸ਼ਬਦ ਬਦਲਿਆ ਹੈ। ਆਖ਼ਰੀ ਦੋ ਅੰਤ ਦੀ ਗੱਲਬਾਤ ਹਨ, ਕਤਾਰਾਂ ਦੀ ਤਰਤੀਬ ਵਿੱਚ।',
+  'Line in Gurmukhi (no Gurbani: it is never used for practice)': 'ਵਾਕ ਗੁਰਮੁਖੀ ਵਿੱਚ (ਗੁਰਬਾਣੀ ਨਹੀਂ: ਉਹ ਕਦੇ ਅਭਿਆਸ ਲਈ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ)',
+  'The line as a woman says it (only when it differs)': 'ਔਰਤ ਇਹ ਵਾਕ ਕਿਵੇਂ ਕਹਿੰਦੀ ਹੈ (ਸਿਰਫ਼ ਜਦੋਂ ਵੱਖਰਾ ਹੋਵੇ)',
+  'Roman spelling as a woman says it (only when it differs)': 'ਔਰਤ ਵਾਲੇ ਵਾਕ ਦੇ ਰੋਮਨ ਅੱਖਰ (ਸਿਰਫ਼ ਜਦੋਂ ਵੱਖਰੇ ਹੋਣ)',
+  'English meaning (when the learner answers in the talk: what to say)': 'ਅੰਗਰੇਜ਼ੀ ਅਰਥ (ਜਦੋਂ ਗੱਲਬਾਤ ਵਿੱਚ ਸਿੱਖਣ ਵਾਲਾ ਜਵਾਬ ਦਿੰਦਾ ਹੈ: ਕੀ ਕਹਿਣਾ ਹੈ)',
+  'Hindi meaning (when the learner answers in the talk: what to say)': 'ਹਿੰਦੀ ਅਰਥ (ਜਦੋਂ ਗੱਲਬਾਤ ਵਿੱਚ ਸਿੱਖਣ ਵਾਲਾ ਜਵਾਬ ਦਿੰਦਾ ਹੈ: ਕੀ ਕਹਿਣਾ ਹੈ)',
+  'Speak Punjabi (short talking lessons: hear a line, say it, say it from memory, then a small talk; free, on the phone; needs Learn Gurmukhi / Punjabi)': 'ਪੰਜਾਬੀ ਬੋਲੋ (ਬੋਲਣ ਦੇ ਛੋਟੇ ਪਾਠ: ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਯਾਦ ਤੋਂ ਬੋਲੋ, ਫਿਰ ਛੋਟੀ ਗੱਲਬਾਤ; ਮੁਫ਼ਤ, ਫ਼ੋਨ ਤੇ; ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ)',
 };

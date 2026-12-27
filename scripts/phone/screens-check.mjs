@@ -32,7 +32,7 @@ const SINGLE = new Set(['learn/letters']);
 const CHOSEN = [
   'harmonium/step?id=what', 'harmonium/step?id=parts', // the second is still closed for a new learner, and says so
    'harmonium/lesson?code=H7', 'harmonium/play?id=al-01', 'harmonium/game-play?id=al-01&speed=1', 'harmonium/tutor-play?level=T1', 'harmonium/tutor-play?level=T15', 'harmonium/day?n=1', 'harmonium/instrument',
-  'learn/step?n=2', 'learn/level?n=5', ...['letter-pop', 'word-builder', 'sentence-bubbles', 'match-pairs', 'trace-it', 'sign-mixer'].map((g) => `learn/play?game=${g}`),
+  'learn/talk?l=tea', 'learn/talk?l=phone', 'learn/step?n=2', 'learn/level?n=5', ...['letter-pop', 'word-builder', 'sentence-bubbles', 'match-pairs', 'trace-it', 'sign-mixer'].map((g) => `learn/play?game=${g}`),
   'granths/source?src=D', 'granths/source?src=B', 'granths/source?src=S', 'granths/source?src=N', 'granths/source?src=R', 'granths/read?kind=page&src=D&n=39', 'granths/read?kind=page&src=B&n=1', 'granths/read?kind=bani&n=13&len=s',
   'granths/folder?id=f:banis', 'granths/folder?id=f:keertan', 'granths/rehat?id=1', 'sggs?ang=5', 'pothi/shabad?id=1', 'paath/bani?id=2', 'vyakhya/topic?key=bani:2',
   'library/artist?artist=test-tone&name=Test%20Tone', 'library/album?artist=test-tone&name=Test%20Tone&album=Test%20album', 'affirmations/list?theme=calm', 'gurdwara-map?lat=31.62&lon=74.8765&name=Test%20place',

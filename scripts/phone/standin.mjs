@@ -30,7 +30,7 @@ writeFileSync(join(data, 'library.json'), JSON.stringify(L.makeLibrary(TONES.map
 // ALL_ON=1 (scripts/phone/screens-check.mjs opens every page): every feature on, but the welcome tour, which would stand before
 // each page, and Ask, which needs a paid key.
 const ALL = process.env.ALL_ON === '1' ? Object.fromEntries([...readFileSync(new URL('server.js', backend), 'utf8').matchAll(/key: '(feat_\w+)'/g)].map((m) => [m[1], 'on'])) : {};
-writeFileSync(join(data, 'config.json'), JSON.stringify({ ...ALL, feat_affirm_everywhere: 'on', ...(process.env.ALL_ON === '1' ? { feat_onboarding: 'off', feat_ask_ai: 'off', feat_easy_mode: 'off' } : {}) }));
+writeFileSync(join(data, 'config.json'), JSON.stringify({ ...ALL, feat_affirm_everywhere: 'on', feat_games: 'on', ...(process.env.ALL_ON === '1' ? { feat_onboarding: 'off', feat_ask_ai: 'off', feat_easy_mode: 'off' } : {}) }));
 
 function wav({ seconds, hz }) {
   const rate = 16000, n = rate * seconds, b = Buffer.alloc(44 + n * 2);
@@ -60,12 +60,16 @@ createServer({ key: readFileSync(join(certs, 'server.key')), cert: readFileSync(
     res.end(q.method === 'HEAD' ? undefined : sound.subarray(from, to + 1));
     return;
   }
+  // The live server is older than the app until it is updated: it has no speaking lines and does not know the switch. So it is
+  // in the check that uses the app; the one that opens every page has the whole server of today.
+  const older = process.env.ALL_ON !== '1';
+  if (older && q.url.startsWith('/api/speak_lines')) { res.writeHead(404, { 'Content-Type': 'application/json' }); res.end('{"error":"Not found"}'); return; }
   const r = request({ host: '127.0.0.1', port: BACK, method: q.method, path: q.url, headers: { ...q.headers, 'accept-encoding': 'identity' } }, (a) => {
     const parts = [];
     a.on('data', (d) => parts.push(d)).on('end', () => {
       let body = Buffer.concat(parts);
       const headers = { ...a.headers };
-      if (/json/.test(headers['content-type'] || '')) body = Buffer.from(body.toString('utf8').replaceAll(AS, OURS));
+      if (/json/.test(headers['content-type'] || '')) body = Buffer.from(body.toString('utf8').replaceAll(AS, OURS).replace(older ? /"feat_speak":\s*"\w+",?/g : /$^/, ''));
       delete headers['transfer-encoding'];
       if (q.method !== 'HEAD' && a.statusCode !== 304) headers['content-length'] = body.length;
       res.writeHead(a.statusCode, headers); res.end(body);

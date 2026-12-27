@@ -1,0 +1,39 @@
+name: Speak Punjabi check
+# The ten speaking lessons in a real browser (scripts/speak-web.test.mjs), with pictures. No build of the phone app, no
+# release, nothing published. Runs only when these files change on the easier-learning branch, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['duet/easier-learning']
+    paths: ['src/learn/speak*', 'src/learn/pages/speak.tsx', 'src/learn/pages/talk.tsx', 'src/data/seed/speak_lines.json', 'scripts/speak-web.test.mjs', '.github/workflows/speak-check.yml']
+concurrency:
+  group: speak-check-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  CI: '1'
+  EXPO_NO_TELEMETRY: '1'
+  SMOKE_DIR: ${{ github.workspace }}/../smoke
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/../smoke/browsers
+  PLAYWRIGHT_VERSION: '1.65.0' # keep equal to PLAYWRIGHT_VERSION in scripts/smoke-web.mjs
+jobs:
+  lessons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: The browser
+        run: |
+          mkdir -p "$SMOKE_DIR/tools" && echo '{ "private": true }' > "$SMOKE_DIR/tools/package.json"
+          npm install --no-audit --no-fund --prefix "$SMOKE_DIR/tools" "playwright@$PLAYWRIGHT_VERSION"
+          node "$SMOKE_DIR/tools/node_modules/playwright/cli.js" install --with-deps --only-shell chromium
+      - name: The lessons
+        run: npm run -s test:speak-web
+        env: { SHOT_DIR: ci-out }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: speak-pictures, path: ci-out, retention-days: 7, if-no-files-found: ignore }

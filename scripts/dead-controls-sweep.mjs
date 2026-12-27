@@ -38,7 +38,7 @@ const ROUTES = [
   '/harmonium/instrument', '/harmonium/instrument#upright', '/harmonium/missed#upright', '/harmonium/key', '/harmonium/lesson', '/harmonium/missed', '/harmonium/play',
   '/harmonium/practice', '/harmonium/step', '/historic-gurdwaras', '/history', '/hukamnama', '/katha', '/kirtan-karaoke',
   '/kirtan-library', '/learn', '/learn/course', '/learn/letters', '/learn/level', '/learn/missed', '/learn/placement',
-  '/learn/play', '/learn/progress', '/learn/step', '/library', '/library/album', '/library/artist', '/library/artists',
+  '/learn/play', '/learn/progress', '/learn/speak', '/learn/step', '/learn/talk', '/library', '/library/album', '/library/artist', '/library/artists',
   '/library/karaoke', '/library/saved', '/names', '/news', '/news-gallery', '/news-item', '/paath', '/paath/bani',
   '/paath/mynitnem', '/personalities', '/pothi', '/privacy', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/radio',
   `/sakhi/${first('sakhis')}`, '/sakhis', '/sangrand', '/sehaj-paath', '/seva', '/seva/board', '/sggs?ang=1',

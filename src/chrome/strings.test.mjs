@@ -54,7 +54,7 @@ const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/mor
   // The Learn / Gurus / History words (src/chrome/learnArea.ts)
   'app/gurus.tsx', 'app/history.tsx', 'app/sakhis.tsx', 'app/sakhi/[id].tsx', 'app/personalities.tsx', 'app/historic-gurdwaras.tsx', 'src/names/NameDetail.tsx', 'src/names/NameRow.tsx', 'src/names/Layout.tsx',
   'src/gurmukhi/LetterDetail.tsx', 'src/gurmukhi/Practice.tsx', 'src/gurmukhi/SoundParts.tsx', 'src/learn/components.tsx', 'src/learn/CoachCard.tsx',
-  'src/learn/pages/placement.tsx', 'src/learn/pages/missed.tsx', 'src/learn/pages/barakhadi.tsx', 'src/learn/pages/level.tsx', 'src/learn/pages/play.tsx', 'src/learn/pages/step.tsx', 'src/learn/pages/record.tsx',
+  'src/learn/pages/placement.tsx', 'src/learn/pages/missed.tsx', 'src/learn/pages/barakhadi.tsx', 'src/learn/pages/level.tsx', 'src/learn/pages/play.tsx', 'src/learn/pages/step.tsx', 'src/learn/pages/speak.tsx', 'src/learn/pages/talk.tsx', 'src/learn/pages/record.tsx',
   // Round 3: Gurdwara cards and Baby names
   'src/gurdwaras/PlaceCard.tsx', 'app/names.tsx',
   // My Gurdwaras (feat_gurdwara_follow)

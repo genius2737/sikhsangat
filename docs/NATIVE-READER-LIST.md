@@ -4643,7 +4643,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Theme (of a kirtan: its subject) | ਵਿਸ਼ਾ | विषय | draft, needs a native reader |
 | Harmonium (of a kirtan: its subject) | ਹਾਰਮੋਨੀਅਮ | हारमोनियम | draft, needs a native reader |
 
-### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (528)
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (588)
 
 Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
 
@@ -5177,6 +5177,66 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/history.tsx | India and Pakistan: history, search and map | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ: ਇਤਿਹਾਸ, ਖੋਜ ਅਤੇ ਨਕਸ਼ਾ | भारत और पाकिस्तान: इतिहास, खोज और नक्शा |
 | app/history.tsx | Sikh terms and meanings | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ | सिख शब्दावली और अर्थ |
 | app/history.tsx | Searchable, in three languages | ਖੋਜਣਯੋਗ, ਤਿੰਨ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ | खोजने योग्य, तीन भाषाओं में |
+| src/learn/pages/speak.tsx | Speak Punjabi | ਪੰਜਾਬੀ ਬੋਲੋ | पंजाबी बोलिए |
+| src/learn/pages/speak.tsx | Speak Punjabi is not switched on. | ਪੰਜਾਬੀ ਬੋਲਣ ਦਾ ਹਿੱਸਾ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | पंजाबी बोलने का हिस्सा अभी चालू नहीं है। |
+| src/learn/pages/speak.tsx | The speaking lines could not be read. Please try again later. | ਬੋਲਣ ਵਾਲੇ ਵਾਕ ਨਹੀਂ ਖੁੱਲ੍ਹੇ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਵੇਖੋ। | बोलने वाले वाक्य नहीं खुले। कृपया बाद में देखें। |
+| src/learn/pages/speak.tsx | Learn to talk in short daily lessons. Hear a line, say it, then have a small talk. | ਰੋਜ਼ ਦੇ ਛੋਟੇ ਪਾਠਾਂ ਨਾਲ ਬੋਲਣਾ ਸਿੱਖੋ। ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਛੋਟੀ ਗੱਲਬਾਤ ਕਰੋ। | रोज़ के छोटे पाठों से बोलना सीखें। वाक्य सुनें, बोलें, फिर छोटी बातचीत करें। |
+| src/learn/pages/speak.tsx | Before you begin | ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ | शुरू करने से पहले |
+| src/learn/pages/speak.tsx | I understand Punjabi but do not speak it yet | ਮੈਨੂੰ ਪੰਜਾਬੀ ਸਮਝ ਆਉਂਦੀ ਹੈ ਪਰ ਅਜੇ ਬੋਲਣੀ ਨਹੀਂ ਆਉਂਦੀ | मुझे पंजाबी समझ आती है पर अभी बोलनी नहीं आती |
+| src/learn/pages/speak.tsx | The lessons then ask you to answer at once. | ਫਿਰ ਪਾਠ ਤੁਹਾਨੂੰ ਸਿੱਧਾ ਜਵਾਬ ਦੇਣ ਨੂੰ ਕਹਿੰਦੇ ਹਨ। | फिर पाठ आपसे सीधे जवाब देने को कहते हैं। |
+| src/learn/pages/speak.tsx | Some Punjabi words change for a man or a woman. How do you speak of yourself? | ਪੰਜਾਬੀ ਦੇ ਕੁਝ ਸ਼ਬਦ ਮਰਦ ਅਤੇ ਔਰਤ ਲਈ ਬਦਲਦੇ ਹਨ। ਤੁਸੀਂ ਆਪਣੇ ਬਾਰੇ ਕਿਵੇਂ ਬੋਲਦੇ ਹੋ? | पंजाबी के कुछ शब्द पुरुष और महिला के लिए बदलते हैं। आप अपने बारे में कैसे बोलते हैं? |
+| src/learn/pages/speak.tsx | As a man | ਮਰਦ ਵਾਂਗ | पुरुष की तरह |
+| src/learn/pages/speak.tsx | As a woman | ਔਰਤ ਵਾਂਗ | महिला की तरह |
+| src/learn/pages/speak.tsx | Every line here is a draft. A Punjabi speaker still has to check it. | ਇੱਥੇ ਹਰ ਵਾਕ ਖਰੜਾ ਹੈ। ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਨੇ ਅਜੇ ਇਸ ਦੀ ਜਾਂਚ ਕਰਨੀ ਹੈ। | यहाँ हर वाक्य मसौदा है। किसी पंजाबी बोलने वाले को अभी इसे जाँचना है। |
+| src/learn/pages/speak.tsx | Lesson {n} of {total} | {total} ਵਿੱਚੋਂ ਪਾਠ {n} | {total} में से पाठ {n} |
+| src/learn/pages/speak.tsx | {done} of {total} lessons done | {total} ਵਿੱਚੋਂ {done} ਪਾਠ ਪੂਰੇ | {total} में से {done} पाठ पूरे |
+| src/learn/pages/speak.tsx | Start the lesson | ਪਾਠ ਸ਼ੁਰੂ ਕਰੋ | पाठ शुरू करें |
+| src/learn/pages/speak.tsx | Continue the lesson | ਪਾਠ ਜਾਰੀ ਰੱਖੋ | पाठ जारी रखें |
+| src/learn/pages/speak.tsx | Do it again | ਫਿਰ ਤੋਂ ਕਰੋ | फिर से करें |
+| src/learn/pages/speak.tsx | Say again: {n} | ਫਿਰ ਬੋਲੋ: {n} | फिर बोलें: {n} |
+| src/learn/pages/speak.tsx | Lines from earlier lessons. The hard ones come first. | ਪਹਿਲੇ ਪਾਠਾਂ ਦੇ ਵਾਕ। ਔਖੇ ਪਹਿਲਾਂ ਆਉਂਦੇ ਹਨ। | पिछले पाठों के वाक्य। कठिन पहले आते हैं। |
+| src/learn/pages/speak.tsx | All the lessons | ਸਾਰੇ ਪਾਠ | सारे पाठ |
+| src/learn/pages/speak.tsx | How you speak | ਤੁਸੀਂ ਕਿਵੇਂ ਬੋਲਦੇ ਹੋ | आप कैसे बोलते हैं |
+| src/learn/pages/speak.tsx | Greet people first with the words ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ. The app does not read them aloud or use them for practice: learn their sound from a person. | ਪਹਿਲਾਂ ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਕਹਿ ਕੇ ਮਿਲੋ। ਐਪ ਇਹ ਸ਼ਬਦ ਆਪ ਨਹੀਂ ਬੋਲਦੀ ਅਤੇ ਅਭਿਆਸ ਲਈ ਨਹੀਂ ਵਰਤਦੀ: ਇਨ੍ਹਾਂ ਦੀ ਆਵਾਜ਼ ਕਿਸੇ ਬੰਦੇ ਤੋਂ ਸਿੱਖੋ। | पहले सति श्री अकाल कहकर मिलें। ऐप ये शब्द ख़ुद नहीं बोलता और अभ्यास में नहीं लाता: इनकी ध्वनि किसी व्यक्ति से सीखें। |
+| src/learn/pages/speak.tsx | Meet someone | ਕਿਸੇ ਨੂੰ ਮਿਲਣਾ | किसी से मिलना |
+| src/learn/pages/speak.tsx | You meet a person for the first time. | ਤੁਸੀਂ ਕਿਸੇ ਨੂੰ ਪਹਿਲੀ ਵਾਰ ਮਿਲਦੇ ਹੋ। | आप किसी से पहली बार मिलते हैं। |
+| src/learn/pages/speak.tsx | Where I live | ਮੈਂ ਕਿੱਥੇ ਰਹਿੰਦਾ ਹਾਂ | मैं कहाँ रहता हूँ |
+| src/learn/pages/speak.tsx | Someone asks about your home and your city. | ਕੋਈ ਤੁਹਾਡੇ ਘਰ ਅਤੇ ਸ਼ਹਿਰ ਬਾਰੇ ਪੁੱਛਦਾ ਹੈ। | कोई आपके घर और शहर के बारे में पूछता है। |
+| src/learn/pages/speak.tsx | When I do not understand | ਜਦੋਂ ਸਮਝ ਨਾ ਆਵੇ | जब समझ न आए |
+| src/learn/pages/speak.tsx | Someone speaks too fast. Ask them to help you. | ਕੋਈ ਬਹੁਤ ਤੇਜ਼ ਬੋਲਦਾ ਹੈ। ਉਸ ਤੋਂ ਮਦਦ ਮੰਗੋ। | कोई बहुत तेज़ बोलता है। उससे मदद माँगें। |
+| src/learn/pages/speak.tsx | My family | ਮੇਰਾ ਪਰਿਵਾਰ | मेरा परिवार |
+| src/learn/pages/speak.tsx | A relative asks how everyone is. | ਇੱਕ ਰਿਸ਼ਤੇਦਾਰ ਸਭ ਦਾ ਹਾਲ ਪੁੱਛਦਾ ਹੈ। | एक रिश्तेदार सबका हाल पूछता है। |
+| src/learn/pages/speak.tsx | Tea at someone's home | ਕਿਸੇ ਦੇ ਘਰ ਚਾਹ | किसी के घर चाय |
+| src/learn/pages/speak.tsx | You visit a home and are offered tea. | ਤੁਸੀਂ ਕਿਸੇ ਦੇ ਘਰ ਜਾਂਦੇ ਹੋ ਅਤੇ ਉਹ ਚਾਹ ਪੁੱਛਦੇ ਹਨ। | आप किसी के घर जाते हैं और वे चाय पूछते हैं। |
+| src/learn/pages/speak.tsx | At the shop | ਦੁਕਾਨ ਤੇ | दुकान पर |
+| src/learn/pages/speak.tsx | You buy vegetables and ask the price. | ਤੁਸੀਂ ਸਬਜ਼ੀ ਲੈਂਦੇ ਹੋ ਅਤੇ ਕੀਮਤ ਪੁੱਛਦੇ ਹੋ। | आप सब्ज़ी लेते हैं और दाम पूछते हैं। |
+| src/learn/pages/speak.tsx | Finding the way | ਰਾਹ ਪੁੱਛਣਾ | रास्ता पूछना |
+| src/learn/pages/speak.tsx | You ask a person on the road for the way. | ਤੁਸੀਂ ਰਾਹ ਵਿੱਚ ਕਿਸੇ ਤੋਂ ਰਾਹ ਪੁੱਛਦੇ ਹੋ। | आप राह में किसी से रास्ता पूछते हैं। |
+| src/learn/pages/speak.tsx | On the phone | ਫ਼ੋਨ ਤੇ | फ़ोन पर |
+| src/learn/pages/speak.tsx | You call a friend before you visit. | ਤੁਸੀਂ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਦੋਸਤ ਨੂੰ ਫ਼ੋਨ ਕਰਦੇ ਹੋ। | आप जाने से पहले दोस्त को फ़ोन करते हैं। |
+| src/learn/pages/speak.tsx | About my day | ਮੇਰਾ ਦਿਨ | मेरा दिन |
+| src/learn/pages/speak.tsx | You tell someone about your day. | ਤੁਸੀਂ ਕਿਸੇ ਨੂੰ ਆਪਣੇ ਦਿਨ ਬਾਰੇ ਦੱਸਦੇ ਹੋ। | आप किसी को अपने दिन के बारे में बताते हैं। |
+| src/learn/pages/speak.tsx | Inviting someone | ਘਰ ਬੁਲਾਉਣਾ | घर बुलाना |
+| src/learn/pages/speak.tsx | You are invited home for the evening. | ਤੁਹਾਨੂੰ ਸ਼ਾਮ ਨੂੰ ਘਰ ਬੁਲਾਇਆ ਜਾਂਦਾ ਹੈ। | आपको शाम को घर बुलाया जाता है। |
+| src/learn/pages/talk.tsx | Say it again | ਫਿਰ ਬੋਲੋ | फिर बोलें |
+| src/learn/pages/talk.tsx | Hear it and say it | ਸੁਣੋ ਅਤੇ ਬੋਲੋ | सुनें और बोलें |
+| src/learn/pages/talk.tsx | Say it in Punjabi | ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲੋ | पंजाबी में बोलें |
+| src/learn/pages/talk.tsx | Change one word | ਇੱਕ ਸ਼ਬਦ ਬਦਲੋ | एक शब्द बदलें |
+| src/learn/pages/talk.tsx | Now you talk | ਹੁਣ ਤੁਸੀਂ ਗੱਲ ਕਰੋ | अब आप बात करें |
+| src/learn/pages/talk.tsx | The other person | ਦੂਜਾ ਵਿਅਕਤੀ | दूसरा व्यक्ति |
+| src/learn/pages/talk.tsx | You | ਤੁਸੀਂ | आप |
+| src/learn/pages/talk.tsx | Show the line | ਵਾਕ ਵਿਖਾਓ | वाक्य दिखाएँ |
+| src/learn/pages/talk.tsx | It was easy | ਸੌਖਾ ਸੀ | आसान था |
+| src/learn/pages/talk.tsx | How did it go? | ਕਿਵੇਂ ਰਿਹਾ? | कैसा रहा? |
+| src/learn/pages/talk.tsx | Nearly: ask me tomorrow | ਲਗਭਗ ਠੀਕ: ਕੱਲ੍ਹ ਪੁੱਛੋ | लगभग सही: कल पूछें |
+| src/learn/pages/talk.tsx | Hard: ask me again today | ਔਖਾ ਸੀ: ਅੱਜ ਫਿਰ ਪੁੱਛੋ | कठिन था: आज फिर पूछें |
+| src/learn/pages/talk.tsx | Finish | ਪੂਰਾ ਕਰੋ | पूरा करें |
+| src/learn/pages/talk.tsx | Well done | ਸ਼ਾਬਾਸ਼ | शाबाश |
+| src/learn/pages/talk.tsx | You spoke {n} times. | ਤੁਸੀਂ {n} ਵਾਰ ਬੋਲੇ। | आप {n} बार बोले। |
+| src/learn/pages/talk.tsx | These come back first: | ਇਹ ਪਹਿਲਾਂ ਵਾਪਸ ਆਉਣਗੇ: | ये पहले वापस आएँगे: |
+| src/learn/pages/talk.tsx | Nothing to say again today. Come back tomorrow. | ਅੱਜ ਦੁਬਾਰਾ ਬੋਲਣ ਲਈ ਕੁਝ ਨਹੀਂ। ਕੱਲ੍ਹ ਫਿਰ ਆਓ। | आज दोबारा बोलने के लिए कुछ नहीं। कल फिर आइए। |
+| src/learn/pages/talk.tsx | Next lesson: {title} | ਅਗਲਾ ਪਾਠ: {title} | अगला पाठ: {title} |
+| src/learn/pages/talk.tsx | Say it out loud, or record yourself to compare. Your voice stays on this device until the next line, and is never sent anywhere. | ਉੱਚੀ ਬੋਲੋ, ਜਾਂ ਮਿਲਾਉਣ ਲਈ ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਅਗਲੇ ਵਾਕ ਤੱਕ ਇਸੇ ਡਿਵਾਈਸ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਕਿਤੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ। | ज़ोर से बोलें, या मिलाने के लिए अपनी आवाज़ रिकॉर्ड करें। आपकी आवाज़ अगले वाक्य तक इसी डिवाइस में रहती है और कहीं नहीं भेजी जाती। |
 
 ## Privacy policy page: drafts for a native reader (101)
 
@@ -5508,7 +5568,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
-| src/content.tsx:178 | text | Promise |
+| src/content.tsx:179 | text | Promise |
 | src/dailyquote/CardPages.tsx:14 | label | Pangti of the day |
 | src/dailyquote/CardPages.tsx:14 | label | Status cards |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |

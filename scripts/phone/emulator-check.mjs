@@ -440,6 +440,33 @@ await part('The Gurbani alarm', async () => {
   key('pause');
 });
 
+// Speak Punjabi, with the server as it is live now, which does not have its lines: the app's own copy stands in. This phone has no
+// microphone of its own, so "no voice was heard" is as good an answer to a recording as Play.
+await part('Speak Punjabi', async () => {
+  sh(`pm revoke ${PKG} android.permission.RECORD_AUDIO`);
+  await open('learn/speak');
+  const words = () => nodes().filter((n) => n.pkg === PKG).map((n) => n.text || n.desc).filter(Boolean);
+  if (!say(!!(await seen(/^(Tea at someone's home|Meet someone)/, 30000)), 'the list of lessons opens', words().join(' | ').slice(0, 280))) return;
+  await open('learn/talk?l=tea');
+  const punjabi = () => nodes().find((n) => n.pkg === PKG && /[\u0A00-\u0A7F]{2}/.test(n.text));
+  if (!say(!!(await seen(/^Hear it and say it$/, 30000)) && !!punjabi(), 'a lesson opens with its first line in Gurmukhi', words().join(' | ').slice(0, 280))) return;
+  shot('speak-line');
+  say(!!(await seen(/^(Hear it|This phone has no Punjabi voice yet)$/, 15000)), 'it can be heard, or the page says that the phone has no Punjabi voice', words().join(' | ').slice(0, 280));
+  if (await tap(/^Record myself$/)) {
+    const allow = await seen(/^(While using the app|Only this time)$/i, 8000);
+    say(!!allow, 'the phone asks for the microphone only now');
+    if (allow) { press(allow); await wait(2000); }
+    const stop = (await seen(/^Stop recording$/, 5000)) || ((await tap(/^Record myself$/)) && (await seen(/^Stop recording$/, 5000)));
+    if (say(!!stop, 'recording starts', words().join(' | ').slice(0, 280))) {
+      await wait(2500); await tap(/^Stop recording$/);
+      say(!!(await seen(/^(Play my recording|No voice was heard)/, 10000)), 'and ends with Play, or a word that no voice was heard', words().join(' | ').slice(0, 280)); shot('speak-recorded');
+    }
+  }
+  const first = punjabi()?.text;
+  await tap(/^Next line$/);
+  say(!!(await until(() => { const p = punjabi(); return !!p && p.text !== first; }, 8000)), 'Next line brings the next one', `${first} -> ${punjabi()?.text}`);
+});
+
 await part('Nothing crashed', async () => {
   const log = adb('logcat', '-d');
   save('logcat.txt', log);

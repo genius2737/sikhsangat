@@ -11,4 +11,6 @@ export { default as placement } from './pages/placement';
 export { default as play } from './pages/play';
 export { default as progress } from './pages/progress';
 export { default as record } from './pages/record';
+export { default as speak } from './pages/speak';
 export { default as step } from './pages/step';
+export { default as talk } from './pages/talk';
