@@ -134,7 +134,7 @@ export async function getShabad(id: number, src?: SourceId): Promise<Unit> {
 export async function getBani(id: number) {
   const r = await kept(`bani:${id}`, `/banis/${id}`, (j) => ({
     items: (Array.isArray(j?.verses) ? j.verses : []).map((x: any) => ({
-      header: x?.header, existsSGPC: x?.existsSGPC, existsMedium: x?.existsMedium, existsTaksal: x?.existsTaksal, existsBuddhaDal: x?.existsBuddhaDal, verse: x?.verse,
+      header: x?.header, paragraph: x?.paragraph, existsSGPC: x?.existsSGPC, existsMedium: x?.existsMedium, existsTaksal: x?.existsTaksal, existsBuddhaDal: x?.existsBuddhaDal, verse: x?.verse,
     })),
     source: isSourceId(j?.baniInfo?.source?.sourceId) ? (j.baniInfo.source.sourceId as SourceId) : null,
     name: typeof j?.baniInfo?.unicode === 'string' ? j.baniInfo.unicode : '',

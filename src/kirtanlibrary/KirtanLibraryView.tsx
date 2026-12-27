@@ -16,7 +16,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLang, useKirtanLibrary } from './hooks';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
-import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
+import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, creditNames, entryDetail, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
 import { groupPeople, personName } from '@/raginame/logic';
 import { PeopleList } from '@/raginame/PeopleList';
 import { Dropdown } from '@/dropdown/Dropdown';
@@ -249,8 +249,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     </View>
   ) : null;
 
-  const names = page?.sources.map((x) => x.name) ?? [];
-  const sourcesLine = names.length ? `${L.source}: ${names.join(', ')}.` : '';
+  const names = creditNames(picked ? shownItems : [...first, ...portals]); // the rows on screen: they do not repeat it themselves
+  const sourcesLine = names.length ? `${L.source}: ${names.join(' · ')}.` : '';
 
   return (
     <>

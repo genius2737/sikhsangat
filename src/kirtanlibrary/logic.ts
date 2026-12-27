@@ -318,6 +318,10 @@ export function entryDetail(e: KirtanEntry, lang: Lang, clean = false) {
   const who = ragiName(e, lang, clean);
   return [who === UNKNOWN_RAGI[lang] ? '' : who, sung, raga].filter(Boolean).join(' · ');
 }
+// Every credit of the rows on screen, each once and as the source asks to be named ("SikhNet Play (play.sikhnet.com)"), for the
+// line at the end of the page. A row with no credit of its own is named by its source.
+export const creditNames = (entries: Pick<KirtanEntry, 'credit' | 'source'>[]): string[] =>
+  [...new Set(entries.map((e) => (e.credit || e.source || '').replace(/^Source:\s*/, '').replace(/\.\s*$/, '').trim()).filter(Boolean))];
 // What a tap does: a direct link the phone may stream (a Library track, or a stream the owner has written permission
 // for) plays in the app's player; everything else opens the source's own page in the browser.
 export const tapAction = (e: KirtanEntry): 'play' | 'open' => (e.play === 'bar' && e.audio ? 'play' : 'open');

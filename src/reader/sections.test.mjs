@@ -117,6 +117,16 @@ assert.equal(closingNumber('ਅ ॥੧॥ ਰਹਾਉ ॥'), 0);
 const one = { gurmukhi: 'ਅ', translit: 'a', hindiTranslit: '', english: 'A' };
 assert.equal(lineIn(one, 'roman'), 'a'); assert.equal(lineIn(one, 'devanagari'), 'ਅ'); assert.equal(lineIn(one, 'english'), 'A');
 
+// Sidh Gosht opens in the Granths and Banis reader (src/sources/api.ts), which keeps its own copy of a bani: BaniDB's paragraph
+// numbers must come through it, or the pane has nothing of the bani's own to go to and "Go to" 28 opens another part.
+await import('../../scripts/test-mocks/register.mjs');
+globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ baniInfo: { source: { sourceId: 'G' }, unicode: fx[34].name },
+  verses: fx[34].rows.map(([header, paragraph, ang, gurmukhi], i) => ({ header, paragraph, existsSGPC: 1, existsMedium: 1, existsTaksal: 1, existsBuddhaDal: 1, verse: { verseId: i + 1, pageNo: ang, verse: { unicode: gurmukhi } } })) }) });
+const { getBani, baniText } = await import('../sources/api.ts');
+const opened = baniText((await getBani(34)).items, 's'), pane = buildSections(opened, 34);
+assert.equal(opened.length, fx[34].rows.length); assert.equal(pane.last, 73);
+assert.equal(closingNumber(opened[sectionByNumber(pane, '28').end - 1].gurmukhi), 28, 'Go to 28 opens 28 in the Granths reader too');
+
 // 5. Wiring: on by default (20 Dec 2026), in the admin list, and the reader reads it.
 assert.match(read('../content.tsx'), /feat_path_side_pane: 'on'/);
 assert.match(read('../../backend/server.js'), /key: 'feat_path_side_pane'/);

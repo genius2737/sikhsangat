@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { ORDERS, orderLabel, recordingCount, KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
+import { ORDERS, orderLabel, recordingCount, KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, creditNames, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -42,10 +42,28 @@ test('names and lines in Punjabi, English and Hindi', () => {
   assert.equal(ragaName(UNKNOWN, 'en'), LABELS.en.unknownRaga);
   assert.equal(angRange(RAGAS[3], 'en'), 'Angs 347–488'); assert.equal(angRange(RAGAS[30], 'pa'), 'ਅੰਗ 1352–1353');
   const p = cleanPage(raw);
-  assert.equal(entryDetail(p.items[0], 'en'), 'Ragi A · Asa · Ang 360 · Source: SikhLive.com');
-  assert.equal(entryDetail(p.items[0], 'pa'), 'ਰਾਗੀ ਏ · ਰਾਗੁ ਆਸਾ · ਅੰਗ 360 · Source: SikhLive.com');
-  assert.equal(entryDetail(p.items[1], 'hi'), 'Hazoori ragis · SGPC', 'the credit is always shown');
+  assert.equal(entryDetail(p.items[0], 'en'), 'Ragi A · Asa · Ang 360');
+  assert.equal(entryDetail(p.items[0], 'pa'), 'ਰਾਗੀ ਏ · ਰਾਗੁ ਆਸਾ · ਅੰਗ 360');
+  assert.equal(entryDetail(p.items[1], 'hi'), 'Hazoori ragis');
   assert.equal(ragiName({ ragi: 'A' }, 'pa'), 'A', 'roman when there is no Gurmukhi spelling');
+});
+test('the credit is always shown: at the end of the page for every row on screen, and in the player for what plays', () => {
+  const p = cleanPage(raw);
+  assert.deepEqual(creditNames(p.items.slice(0, 2)), ['SikhLive.com', 'SGPC']);
+  // The credit as the source asks for it, not the short name; a copy of ours still names where it came from; none: its source.
+  assert.deepEqual(creditNames([{ source: 'SikhNet', credit: 'SikhNet Play (play.sikhnet.com)' }, { source: 'Our library', credit: 'Source: SikhLive.com' },
+    { source: 'SikhLive.com', credit: 'Source: SikhLive.com' }, { source: 'Our library', credit: 'Our own copy of this recording.' }, { source: 'example.org', credit: '' }, { source: '', credit: '' }]),
+  ['SikhNet Play (play.sikhnet.com)', 'SikhLive.com', 'Our own copy of this recording', 'example.org']);
+  // Every starter row, whichever of them are on screen.
+  const seed = JSON.parse(readFileSync(new URL('../data/seed/kirtan.json', import.meta.url), 'utf8'));
+  for (const r of seed) assert.ok(r.credit && creditNames([r])[0] === r.credit.replace(/\.$/, ''), r.id);
+  const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
+  assert.match(view, /creditNames\(picked \? shownItems : \[\.\.\.first, \.\.\.portals\]\)/, 'every list of rows the page can show');
+  assert.equal(view.match(/\.map\(entry\)/g).length, 3, 'and there is no fourth list');
+  assert.match(view, /<Credit>\{\[sourcesLine, L\.creditNote\]/);
+  const player = readFileSync(new URL('../listen/NowPlaying.tsx', import.meta.url), 'utf8');
+  assert.match(player, /\{credit \? <Text [^\n]*\{credit\}<\/Text> : null\}/, 'the player says it for every kind of recording');
+  for (const x of p.items) assert.equal(toPlayerItem(x).credit, x.credit);
 });
 test('a tap plays a Library track or a licensed stream from its own link, and opens every other source\'s own page', () => {
   const p = cleanPage(raw);
