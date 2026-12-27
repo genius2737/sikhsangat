@@ -155,6 +155,33 @@ async function visit(f, path, need, chosen) {
   if (fell) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
   return true;
 }
+// LOOKING (temporary, 27 Dec 2026): the second harmonium key is not heard on a slow emulator. Holds keys on one page and tells
+// what the phone and the player did.
+if (process.env.LOOKING === '1') {
+  const told = [];
+  const pix = (x, y) => { const o = adb('shell', `screencap /sdcard/s.raw; W=$(od -An -tu4 -N4 /sdcard/s.raw | tr -d ' '); od -An -tu1 -j $((16 + (${y} * W + ${x}) * 4)) -N4 /sdcard/s.raw`).trim().replace(/\s+/g, ','); return o; };
+  const hold = (b, at, name) => {
+    const x = Math.round(b[0] + (b[2] - b[0]) * at), y = Math.round(b[1] + (b[3] - b[1]) * 0.85), pid = alive();
+    const players = () => sh(`dumpsys audio | grep '/${pid} ' | grep -o 'piid:[0-9]*\\|state:[a-z]*' | paste -sd' '`).trim();
+    const count = () => { const p = players(); return ['started', 'paused', 'stopped', 'idle'].map((w) => `${w} ${(p.match(new RegExp(`state:${w}`, 'g')) || []).length}`).join(' '); };
+    adb('logcat', '-c'); const before = pix(x, y), had = count();
+    sh(`input motionevent DOWN ${x} ${y}`);
+    let heard = -1; const t = Date.now();
+    while (Date.now() - t < 9000) { if (/state:started/.test(players())) { heard = Date.now() - t; break; } }
+    const during = pix(x, y), now = count();
+    sh(`input motionevent UP ${x} ${y}`);
+    let quiet = -1; const u = Date.now();
+    while (Date.now() - u < 6000) { if (!/state:started/.test(players())) { quiet = Date.now() - u; break; } }
+    const log = adb('logcat', '-d', `--pid=${pid}`).split('\n').filter((l) => !/OpenGLRenderer|Choreographer|MediaSession|HWUI|Gralloc|EGL/.test(l) && l.length > 34).map((l) => `${l.slice(9, 18)} ${l.slice(31)}`);
+    told.push(`${name} key ${at}: heard ${heard} ms, quiet ${quiet} ms, key colour ${before} -> ${during}, sounds before: ${had}, while held: ${now}${heard < 0 ? `; log: ${log.slice(0, 14).join(' // ').slice(0, 1500)}` : ''}`);
+    console.log(told.at(-1));
+  };
+  const go2 = async (path, name) => { sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`); await wait(6000); words(); const b = bounds(/^Harmonium keyboard/); if (!b) { told.push(`${name}: no keyboard`); return; } for (const at of [0.3, 0.6, 0.3, 0.6, 0.45, 0.8, 0.1]) hold(b, at, name); };
+  await go2('harmonium/instrument', 'fresh');
+  await go2('harmonium/step?id=what', 'then a step'); await go2('harmonium/play?id=al-01', 'then a piece'); await go2('harmonium/instrument', 'again');
+  const all = told.join('\n'); for (let i = 0; i < 9 && i * 3700 < all.length; i++) console.log(`::notice title=Looking ${i + 1}::${all.slice(i * 3700, (i + 1) * 3700).replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
+  process.exit(1);
+}
 let go = true;
 const open = async (paths) => { for (const path of paths) go = go && await visit(path.split('?')[0], path, CHOSEN_GURBANI.test(path) ? twoLetters : null, true); };
 await open(CHOSEN.filter((p) => p.startsWith('harmonium/')));
