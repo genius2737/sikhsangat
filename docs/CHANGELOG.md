@@ -31,6 +31,16 @@ for the sound); the background voice came back by itself when kirtan was paused;
 on Android 13 and newer. A push to `duet/apk` builds the APK on GitHub and opens every page of the app once
 (`scripts/phone/screens-check.mjs`). Tried on emulators, not on a real phone.
 
+## The whole app made easier to use (27 Dec, `duet/easy-to-use`)
+
+What people came for stands first on every page; the seldom used choices are behind one row. No feature, switch or saved data was removed. New Punjabi and Hindi are drafts.
+
+- **Gurdwaras:** one press for those near me, a city box that stays, one Directions button on each card. The location is read only after a press.
+- **Home, Settings, search, the tour:** fewer choices at once, plain words, Next always visible, a question before a reset. Easy mode's Home says how to get back.
+- **Reading:** Text size first in the bar, the rest under More; the next bani or Ang at the end of one; Go to pauri; empty lists and bad links offer a next step.
+- **Listening:** one large live kirtan card, five daily controls in the player, Sing along for karaoke, plain titles, Continue listening plays with one press.
+- **Calendar, Simran, names, family tree, affirmations, News, Kirat, Professionals:** passed days fold away, Undo after a delete or a new start, the list before the notes, forms that say what is missing.
+
 ## Recordings for the Vaaran and the Granths, waiting for approval (27 Dec, `duet/vaar-audio`)
 
 No switch was changed, and nothing new is shown in the app until the owner approves it.
