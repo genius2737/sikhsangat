@@ -574,7 +574,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // The bar's buttons in order: text size first, because it is what most people look for. Drawn below; the layout needs
   // their words first, to keep them on one row.
   const buttons: BarItem[] = [
-    { icon: 'text', label: ct('Text size'), name: `${ct('Text size')}. ${text?.optionsLabel ?? tr('barOptions', lang)}`, active: options, expanded: options, onPress: () => pickPanel(options ? null : 'text') },
+    { icon: 'text', label: tr('barSize', lang), name: `${ct('Text size')}. ${text?.optionsLabel ?? tr('barOptions', lang)}`, active: options, expanded: options, onPress: () => pickPanel(options ? null : 'text') },
     ...(hasPane ? [{ icon: 'list', label: SECTION_TEXT[lang].button, name: SECTION_TEXT[lang].title, active: pane, expanded: pane, onPress: () => setPane(!pane) } as BarItem] : []),
     { icon: auto ? 'pause' : 'arrow-down', label: auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang)), active: auto, onPress: () => { if (!auto) setFollowing(false); pickPanel(null); setAuto(!auto); } },
     ...guides.filter((g) => g.on).map((g) => g.now),

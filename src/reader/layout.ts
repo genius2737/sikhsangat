@@ -46,8 +46,11 @@ const lineHeight = (labels: string[], size: number) => Math.ceil(size * (labels.
 const words = (s: string) => s.match(/[^\s-]+-*|-+/g) ?? [];
 const fits = (label: string, size: number, room: number, lines: 1 | 2) => {
   if (widthOf(label, size) <= room) return true;
+  // As many words as fit on the first line, as the screen breaks them; the rest on the second.
   const w = words(label);
-  return lines === 2 && w.length === 2 && w.every((x) => widthOf(x, size) <= room);
+  let k = w.length - 1;
+  while (k > 1 && widthOf(w.slice(0, k).join(' '), size) > room) k--;
+  return lines === 2 && k > 0 && widthOf(w.slice(0, k).join(' '), size) <= room && widthOf(w.slice(k).join(' '), size) <= room;
 };
 
 const barHeight = (inside: number, inset: number) => 7 + inside + Math.max(inset, 6); // the top line and padding, a row, the bottom edge

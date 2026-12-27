@@ -840,6 +840,13 @@ async function main() {
             ['/granths/banis?folder=other', 'Search in Banis'],
             regroupOff ? ['/granths/keertan', 'Search in Granths'] : ['/granths/folder?id=f:keertan', 'Search this list']]) {
             await go(path);
+            // Learn shows the next step first; its search waits behind one row (27 Dec 2026). Run alone, it first asks who is learning.
+            if (path === '/learn') {
+              const more = page.getByRole('button', { name: /^More practice and settings/ }), adults = page.getByRole('radio', { name: /^Adults/ });
+              await more.or(adults).first().waitFor({ timeout: 10000 });
+              if (await adults.count()) await adults.click();
+              await more.click({ timeout: 10000 });
+            }
             await box(name).waitFor({ timeout: 10000 });
             await box(name).fill('a');
             await page.waitForTimeout(500);

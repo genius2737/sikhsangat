@@ -124,7 +124,7 @@ await check('a News story that fails to load says so and loads on Try again, not
 
 await check('a link with no text in it says the link is wrong, not that BaniDB lacks it', {}, async ({ page, asked, text, see }) => {
   await page.goto(`${origin}/granths/read`);
-  await see('This link does not open a text.');
+  await see('There is no text at this link. Pick one from the list.');
   assert.ok(!(await text()).includes(MISSING));
   assert.equal(asked.length, 0);
 });

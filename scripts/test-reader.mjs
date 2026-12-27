@@ -120,6 +120,19 @@ test('C2: every size of screen and text, and another recording in the mini playe
   assert.ok(488 - 72 - under(floating) >= 0.6 * 568);
 });
 
+test('the bar keeps its words on every phone in the three languages, also with Read aloud on; three words break as the screen breaks them', () => {
+  // The words of a bani's bar as app/bani/[id].tsx shows them (src/paath/logic.ts, src/reader/sectionStrings.ts, src/voicepaath/strings.ts).
+  const bars = { en: ['Text size', 'Sections', 'Auto-scroll', 'Save', 'More'], pa: ['ਆਕਾਰ', 'ਭਾਗ', 'ਸਕ੍ਰੋਲ', 'ਸੰਭਾਲੋ', 'ਹੋਰ'], hi: ['आकार', 'भाग', 'स्क्रोल', 'सहेजें', 'और'] };
+  const paath = readFileSync(new URL('../src/paath/logic.ts', import.meta.url), 'utf8');
+  for (const [lang, bar] of Object.entries(bars)) for (const [key, k] of [['barSize', 0], ['barAuto', 2], ['barSave', 3]]) assert.ok(new RegExp(`${key}: \\{[^}]*${lang}: '${bar[k]}'`).test(paath), `${key} in ${lang}`);
+  for (const [lang, bar] of Object.entries(bars)) for (const width of [320, 360, 390, 412]) {
+    const l = readerLayout(roomFor({ window: 740, area: 676, scale: 1, width, labels: bar }));
+    assert.ok(l.bar.lines > 0, `${lang} at ${width}: icons only`);
+    if (lang !== 'en') assert.equal(l.bar.size, BAR_TEXT, `${lang} at ${width}: ${l.bar.size}`);
+  }
+  assert.ok(readerLayout(roomFor({ window: 740, area: 676, scale: 1, width: 390, labels: [...bars.pa, 'ਬੋਲ ਕੇ ਪਾਠ'] })).bar.lines > 0, 'with Read aloud');
+});
+
 test('the bar is one row: more buttons than fit at 48 px move sideways', () => {
   assert.equal(readerLayout(roomFor({ width: 390 })).bar.scroll, false);
   assert.equal(readerLayout(roomFor({ width: 320, labels: LONG })).bar.scroll, true);
