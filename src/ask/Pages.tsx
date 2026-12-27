@@ -16,7 +16,7 @@ import { canListen, listen } from './speech';
 
 // Ask Sangat Saathi without a paid service (feat_ask_pages): the question is answered on the phone with the words of the app's own approved
 // pages (src/ask/find.ts), each with its page and its sources. Nothing is written by a computer and nothing is sent.
-const FROM: Record<Kind, string> = { question: 'Common questions', about: 'About Sikhism', term: 'Sikh terms', guru: 'Gurus', gurdwara: 'Historical Gurdwaras', person: 'Sikh personalities', sakhi: 'Sakhis', journey: 'Journeys of Guru Nanak Dev Ji', day: 'Calendar' };
+const FROM: Record<Kind, string> = { topic: 'Know Sikhi', question: 'Common questions', about: 'About Sikhism', term: 'Sikh terms', guru: 'Gurus', gurdwara: 'Historical Gurdwaras', person: 'Sikh personalities', sakhi: 'Sakhis', journey: 'Journeys of Guru Nanak Dev Ji', day: 'Calendar' };
 const TRY = ['Who was Guru Nanak Dev Ji?', 'What is langar?', 'What are the five Ks?', 'When is Vaisakhi?', 'Who are the ten Gurus?', 'What should I do when I visit a Gurdwara?'];
 type Asked = { question: string; result: ReturnType<ReturnType<typeof useAsk>> };
 

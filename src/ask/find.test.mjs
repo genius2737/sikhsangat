@@ -7,7 +7,7 @@ import { NAME_GROUPS } from '../chrome/ownPageNames.ts';
 import { PLAIN_TEXT } from '../chrome/plain/index.ts';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const NAMES = ['questions', 'about_sikhism', 'sikh_terms', 'gurus', 'guru_facts', 'historic_gurdwaras', 'personalities', 'sakhis', 'journeys', 'events'];
+const NAMES = ['topics', 'questions', 'about_sikhism', 'sikh_terms', 'gurus', 'guru_facts', 'historic_gurdwaras', 'personalities', 'sakhis', 'journeys', 'events'];
 const lists = Object.fromEntries(NAMES.map((n) => [n, JSON.parse(read(`../data/seed/${n}.json`))]));
 const words = Object.assign({}, ...NAME_GROUPS.map((g) => g.text), PLAIN_TEXT), tr = (l, en) => words[en]?.[l] ?? en;
 const tools = { tr, date: (d) => d, born: (t) => t, now: new Date(2026, 11, 28, 6) };
@@ -30,7 +30,7 @@ const QUESTIONS = [
   ["names of the ten gurus", "gurus"],
   ["What is langar?", "term:t8"],
   ["langar ki hai", "term:t8"],
-  ["what is seva", "term:t9"],
+  ["what is seva", "topic:seva"],
   ["What are the 5 Ks?", "question:q12"],
   ["panj kakar kihde ne", "question:q12"],
   ["why do sikhs wear turbans", "question:q13"],
@@ -41,7 +41,7 @@ const QUESTIONS = [
   ["what is the golden temple", "gurdwara:hg-harmandir"],
   ["who built the golden temple", "gurdwara:hg-harmandir"],
   ["Where is Hemkund Sahib", "gurdwara:hg-hemkund"],
-  ["what is akal takht", "gurdwara:hg-akal-takht"],
+  ["what is akal takht", "topic:akal-takht"],
   ["Who was Banda Singh Bahadur?", "person:p-banda-singh-bahadur"],
   ["who gave water to wounded soldiers of both sides", "person:p-bhai-kanhaiya|sakhi:s5"],
   ["who was mai bhago", "person:p-mai-bhago"],
@@ -84,13 +84,16 @@ const QUESTIONS = [
   ["स्वर्ण मंदिर किसने बनाया", "gurdwara:hg-harmandir"],
   ["सिख पगड़ी क्यों पहनते हैं", "question:q13"],
   ["दसवें गुरु कौन थे", "guru:g10"],
-  ["सेवा का मतलब", "term:t9"],
+  ["सेवा का मतलब", "topic:seva"],
   ["मौसम कैसा है", "-"],
   ["what is amrit sanchar", "question:q14"],
   ["what are the names of char sahibzade", "person:p-sahibzade"],
   ["how did guru arjan dev ji die", "guru:g5"],
   ["what is sarbat da bhala", "question:q4"],
   ["who was bhai kanhaiya", "person:p-bhai-kanhaiya"],
+  ["what is anand karaj", "topic:anand-karaj|question:q20"],
+  ["who was bhagat kabir", "topic:kabir"],
+  ["where is hazur sahib", "topic:hazur|gurdwara:hg-hazur-sahib"],
   ["what is japji sahib", "-"],
 ];
 test(`${QUESTIONS.length} questions find their page, and those outside the app find none`, () => {

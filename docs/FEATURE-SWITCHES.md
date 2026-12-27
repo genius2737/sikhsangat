@@ -100,6 +100,7 @@ Each still does nothing while its parent section is off or its data is missing (
 | `feat_admin_parity` | off | `backend/admin.html`, `backend/rowhide.js`, `backend/server.js` | Dashboard: Kirtan library search, grade and sort; table search; Hide / Show for tracks and rows. |
 | `feat_admin_tree_more` | off | `backend/structuremore.js`, `backend/admintreemore.js`, `src/structure/more.ts` | App structure editor: More sections (Dasam Bani page, Vaaran, Rehitnamas, Sakhis, Gurus, Learn) to rename, hide and reorder; Amrit Keertan shabads read-only. Needs `feat_granths_regroup`. See docs/ADMIN-TREE.md. |
 | `feat_audio_clean` | off | `backend/audiocleanpage.js`, `backend/server.js` | Dashboard: A and B review page for cleaned audio. |
+| `feat_topics` | off (waits in the Review queue) | `app/topics.tsx`, `app/topic/[id].tsx`, `src/topics/` | Know Sikhi: short pages about people, places and ideas, and the names in the app's own texts that open a card about them. |
 | `feat_ask_pages` | on | `src/ask/find.ts`, `src/ask/Pages.tsx` | Ask Sangat Saathi, free: a typed or spoken question is answered on the phone with the words of the approved pages. |
 | `feat_ask_ai` | off | `backend/ask.js`, `app/ask.tsx` | Ask Sangat Saathi (answers with citations; needs `ASK_AI_KEY`). |
 | `feat_preview_stamp` | off | `backend/server.js`, `src/PreviewStamp.tsx`, `backend/admin.html` | Preview only: "Built ..., commit ..." at the foot of the app and dashboard (needs `PREVIEW_BUILD_INFO` on the server). |

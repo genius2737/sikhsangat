@@ -1,5 +1,12 @@
 # Changelog
 
+## Not in an APK yet (from 27 December 2026, `duet/easy-to-use`): Know Sikhi
+
+- **Know Sikhi** (Sikh History): short pages about people, places, beliefs, practices, days, history and books, each with a line that says it all, facts at a glance, the
+  years and short parts. In English, Punjabi and Hindi, in our own words, with sources. All wait for the owner in the Review queue. Switch: `feat_topics`.
+- **Names in our own texts open a card** over the page (a picture, a line, "Open the full page"), on Gurdwaras, Gurus, personalities, questions, About Sikhism and sakhis.
+  Never in Gurbani, and only to a page of this app that is approved.
+
 ## Android app 1.0.9 (27 December 2026, `duet/apk`): what other Sikh apps had and we did not
 
 - **Ask Sangat Saathi, free.** Type or speak any question about Sikhi in English, Punjabi or Hindi (also Punjabi in English letters). The answer is found on the phone, in the words of the app's own approved pages, with the page and its sources. No key, no cost, nothing sent. It says so when it has no answer. Switch: `feat_ask_pages` (on).

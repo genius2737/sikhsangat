@@ -50,7 +50,7 @@ export function glossary(lists: Lists, word: (lang: Lang, en: string) => string 
   for (const t of toTopics(lists.topics)) add(`topic:${t.id}`, t.name, t.one, [[...withShort(t.name.en), ...alsoIn(t, /^[A-Za-z]/)], [...withShort(t.name.pa), ...alsoIn(t, /^[\u0A00-\u0A7F]/)], [...withShort(t.name.hi), ...alsoIn(t, /^[\u0900-\u097F]/)]], t.picture, '/topic/[id]', { id: t.id });
   for (const g of lists.gurus ?? []) { const n = inThree(g.name); add(`guru:${g.id}`, n, { en: g.years, pa: g.years, hi: g.years }, [[n.en], [n.pa], [n.hi]], lists.pictures?.find((p) => p.guru === g.id)?.id ?? '', '/guru/[id]', { id: g.id }); }
   for (const p of toHistoric(lists.historic_gurdwaras)) {
-    const n = inThree(p.name, p.gurmukhi), first = (t: string) => t.split(/(?<=[.।]) /)[0].split('\n')[0];
+    const n = inThree(p.name, p.gurmukhi), first = (t: string) => { const line = t.split('\n')[0]; return line.match(/^.*?[.।](?=\s|$)/)?.[0] ?? line; };
     add(`place:${p.id}`, n, { en: first(p.history), pa: first(p.historyPa), hi: first(p.historyHi) }, [withShort(n.en), withShort(n.pa), withShort(n.hi)], lists.pictures?.find((x) => x.gurdwara === p.id)?.id ?? '', '/historic-gurdwaras', { open: p.id });
   }
   for (const p of toPersonalities(lists.personalities)) { const n = inThree(p.name, p.gurmukhi); add(`person:${p.id}`, n, { en: p.summary, pa: p.summaryPa, hi: p.summaryHi }, [[n.en], [n.pa], [n.hi]], '', '/personalities', { q: p.name }); }

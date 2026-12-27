@@ -3420,6 +3420,21 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/kirat/logic.ts (NEW DRAFT) | You can change or delete a post only from the phone that sent it. If you remove the app or clear its data, open the post and use Report to ask for it to be taken down. | ਪੋਸਟ ਸਿਰਫ਼ ਉਸੇ ਫ਼ੋਨ ਤੋਂ ਬਦਲੀ ਜਾਂ ਮਿਟਾਈ ਜਾ ਸਕਦੀ ਹੈ ਜਿਸ ਤੋਂ ਭੇਜੀ ਸੀ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਪੋਸਟ ਖੋਲ੍ਹੋ ਅਤੇ "ਰਿਪੋਰਟ" ਰਾਹੀਂ ਇਸ ਨੂੰ ਹਟਾਉਣ ਲਈ ਕਹੋ। | पोस्ट केवल उसी फ़ोन से बदली या मिटाई जा सकती है जिससे भेजी थी। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो पोस्ट खोलें और "रिपोर्ट" से इसे हटाने के लिए कहें। |
 | app/affirmations/list.tsx (NEW DRAFT) | The line was removed. | ਸਤਰ ਹਟਾ ਦਿੱਤੀ ਗਈ। | पंक्ति हटा दी गई। |
 | app/affirmations/list.tsx (NEW DRAFT) | Your recording of this line goes too. Press the bin again to remove both. | ਇਸ ਸਤਰ ਦੀ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਵੀ ਹਟ ਜਾਵੇਗੀ। ਦੋਵੇਂ ਹਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਮੁੜ ਦਬਾਓ। | इस पंक्ति की आपकी रिकॉर्डिंग भी हट जाएगी। दोनों हटाने के लिए कूड़ेदान फिर दबाएँ। |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Know Sikhi | ਸਿੱਖੀ ਨੂੰ ਜਾਣੋ | सिखी को जानें |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | People, places and ideas, each with a picture | ਸ਼ਖ਼ਸੀਅਤਾਂ, ਅਸਥਾਨ ਅਤੇ ਵਿਚਾਰ, ਹਰ ਇੱਕ ਤਸਵੀਰ ਨਾਲ | लोग, स्थान और विचार, हर एक तस्वीर के साथ |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Short pages about people, places and ideas. Press an underlined word to learn what it is. | ਸ਼ਖ਼ਸੀਅਤਾਂ, ਅਸਥਾਨਾਂ ਅਤੇ ਵਿਚਾਰਾਂ ਬਾਰੇ ਛੋਟੇ ਪੰਨੇ। ਜਿਸ ਸ਼ਬਦ ਹੇਠ ਲਕੀਰ ਹੈ, ਉਸ ਨੂੰ ਦਬਾਓ ਅਤੇ ਜਾਣੋ ਕਿ ਉਹ ਕੀ ਹੈ। | लोगों, स्थानों और विचारों पर छोटे पन्ने। जिस शब्द के नीचे रेखा है, उसे दबाएँ और जानें कि वह क्या है। |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Bhagats | ਭਗਤ ਸਾਹਿਬਾਨ | भगत साहिबान |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Takhts | ਤਖ਼ਤ ਸਾਹਿਬਾਨ | तख़्त साहिबान |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Practices | ਮਰਯਾਦਾ | मर्यादा |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Days | ਦਿਹਾੜੇ | दिहाड़े |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Books | ਗ੍ਰੰਥ | ग्रंथ |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | At a glance | ਇੱਕ ਨਜ਼ਰ ਵਿੱਚ | एक नज़र में |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Through the years | ਸਾਲਾਂ ਦੇ ਨਾਲ | सालों के साथ |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Goes with this | ਇਸ ਨਾਲ ਜੁੜਿਆ | इससे जुड़ा |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Its history, map and way there | ਇਸ ਦਾ ਇਤਿਹਾਸ, ਨਕਸ਼ਾ ਅਤੇ ਰਸਤਾ | इसका इतिहास, नक्शा और रास्ता |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Read less | ਘੱਟ ਕਰੋ | कम करें |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | Opens a short note | ਛੋਟਾ ਨੋਟ ਖੁੱਲ੍ਹਦਾ ਹੈ | छोटा नोट खुलता है |
+| app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026) (NEW DRAFT) | This page is not here any more. | ਇਹ ਪੰਨਾ ਹੁਣ ਇੱਥੇ ਨਹੀਂ ਹੈ। | यह पन्ना अब यहाँ नहीं है। |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Answers from the pages of this app | ਇਸ ਐਪ ਦੇ ਪੰਨਿਆਂ ਤੋਂ ਜਵਾਬ | इस ऐप के पन्नों से उत्तर |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Ask anything about Sikhi, in English, Punjabi or Hindi. The answer comes from the pages of this app, and you see which page. | ਸਿੱਖੀ ਬਾਰੇ ਕੁਝ ਵੀ ਪੁੱਛੋ, ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ। ਜਵਾਬ ਇਸ ਐਪ ਦੇ ਪੰਨਿਆਂ ਤੋਂ ਆਉਂਦਾ ਹੈ, ਅਤੇ ਪੰਨਾ ਵੀ ਦਿਸਦਾ ਹੈ। | सिखी के बारे में कुछ भी पूछें, हिंदी, पंजाबी या अंग्रेज़ी में। उत्तर इस ऐप के पन्नों से आता है, और पन्ना भी दिखता है। |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Your question | ਤੁਹਾਡਾ ਸਵਾਲ | आपका प्रश्न |
@@ -5495,7 +5510,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (175)
+## B. English written straight into a screen, with no Punjabi or Hindi (177)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5588,7 +5603,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:149 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (108)
+### Other screens (110)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5629,22 +5644,24 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/gurdwara-map.tsx:25 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:305 | text | SEARCH_FROM \|\| find.query) ? |
-| app/guru/[id].tsx:78 | title | The Gurus |
-| app/guru/[id].tsx:184 | label | ${s.title}, ${readingTime(s.body, ct)} |
+| app/guru/[id].tsx:79 | title | The Gurus |
+| app/guru/[id].tsx:185 | label | ${s.title}, ${readingTime(s.body, ct)} |
 | app/gurus.tsx:23 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
-| app/history.tsx:20 | label | Common questions |
-| app/history.tsx:20 | detail | Short answers about Sikhi |
-| app/history.tsx:21 | label | Journeys of Guru Nanak Dev Ji |
-| app/history.tsx:21 | detail | Every stop, with its map |
-| app/history.tsx:22 | label | Pictures |
-| app/history.tsx:22 | detail | Old paintings of the Gurus and photos of Gurdwaras |
-| app/history.tsx:23 | label | Sikh personalities and martyrs |
-| app/history.tsx:23 | detail | Who they were, in a few lines each |
-| app/history.tsx:24 | label | Historical Gurdwaras |
-| app/history.tsx:24 | detail | In India and Pakistan, with their history |
-| app/history.tsx:25 | label | Sikh terms and meanings |
-| app/history.tsx:25 | detail | Words you hear at the gurdwara, explained |
+| app/history.tsx:20 | label | Know Sikhi |
+| app/history.tsx:20 | detail | People, places and ideas, each with a picture |
+| app/history.tsx:21 | label | Common questions |
+| app/history.tsx:21 | detail | Short answers about Sikhi |
+| app/history.tsx:22 | label | Journeys of Guru Nanak Dev Ji |
+| app/history.tsx:22 | detail | Every stop, with its map |
+| app/history.tsx:23 | label | Pictures |
+| app/history.tsx:23 | detail | Old paintings of the Gurus and photos of Gurdwaras |
+| app/history.tsx:24 | label | Sikh personalities and martyrs |
+| app/history.tsx:24 | detail | Who they were, in a few lines each |
+| app/history.tsx:25 | label | Historical Gurdwaras |
+| app/history.tsx:25 | detail | In India and Pakistan, with their history |
+| app/history.tsx:26 | label | Sikh terms and meanings |
+| app/history.tsx:26 | detail | Words you hear at the gurdwara, explained |
 | app/names.tsx:33 | title | Baby names |
 | app/news.tsx:157 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/pictures.tsx:24 | title | Paintings of the Gurus |
@@ -5652,7 +5669,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:25 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/sakhi/[id].tsx:72 | title | Sakhi |
+| app/sakhi/[id].tsx:73 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
 | app/search.tsx:145 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |

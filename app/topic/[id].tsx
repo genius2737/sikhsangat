@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Button, Card, GText, P, column, typo, useTheme } from '@/ui';
+import { Button, Card, GText, P, column, radius, typo, useTheme } from '@/ui';
 import { EntryRow } from '@/page/parts';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useContent } from '@/content';
@@ -96,7 +96,7 @@ function Years({ x }: { x: Topic }) {
       <InLangs texts={x.timeline} quiet>{(text, l) => pairs(text).map(([year, what], i, all) => (
         <View key={i} style={{ flexDirection: 'row', gap: 14 }}>
           <View style={{ alignItems: 'center', width: 12 }}>
-            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: t.icon, marginTop: 8 }} />
+            <View style={{ width: 12, height: 12, borderRadius: radius.round, backgroundColor: t.icon, marginTop: 8 }} />
             {i < all.length - 1 ? <View style={{ flex: 1, width: 2, backgroundColor: t.line, marginTop: 4 }} /> : null}
           </View>
           <View style={{ flex: 1, paddingBottom: 18 }}>

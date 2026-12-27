@@ -21,7 +21,7 @@ const FLAGS = [
   { key: 'feat_questions', label: 'Common questions about Sikhi, with short answers', collection: 'questions' },
   { key: 'feat_journeys', label: 'Journeys of Guru Nanak Dev Ji (each stop, with its map)', collection: 'journeys' },
   // Short pages with a picture, and the names in our own texts that open them (27 December 2026).
-  { key: 'feat_topics', label: 'Know Sikhi (short pages about people, places and ideas; names in our own texts open them)', collection: 'topics' },
+  { key: 'feat_topics', label: 'Know Sikhi (short pages about people, places and ideas, which names in our own texts open)', collection: 'topics' },
   { key: 'feat_sangrand', label: 'Sangrand Hukamnama (the month\'s pauri of Barah Maha Majh from BaniDB, on the Hukamnama screen)' },
   { key: 'feat_gatka_turban', label: 'Gatka and turban tying videos (official embeds with credit, in Videos)' },
 ];

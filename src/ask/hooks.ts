@@ -10,7 +10,7 @@ import { searchIndex, type Item } from '@/search/logic';
 import { buildBook, reply, type Book, type Lists, type Reply } from './find';
 
 // Only lists whose section is on, and in them only what the owner approved (the server sends nothing else). A list that waits is not an answer.
-const LISTS: [keyof Lists, string][] = [['questions', 'questions'], ['about_sikhism', 'about_sikhism'], ['sikh_terms', 'sikh_terms'], ['gurus', 'gurus'], ['guru_facts', 'guru_facts'],
+const LISTS: [keyof Lists, string][] = [['topics', 'topics'], ['questions', 'questions'], ['about_sikhism', 'about_sikhism'], ['sikh_terms', 'sikh_terms'], ['gurus', 'gurus'], ['guru_facts', 'guru_facts'],
   ['historic_gurdwaras', 'historic_gurdwaras'], ['personalities', 'personalities'], ['sakhis', 'sakhis'], ['journeys', 'journeys']];
 const inTheLang = (l: string, en: string) => chromeText(l as 'en', en, undefined, true);
 

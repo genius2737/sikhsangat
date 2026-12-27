@@ -56,7 +56,7 @@ test('pictures: none without its maker and licence; the part of a sheet has its 
   const list = D.toPictures(seed('pictures'));
   for (let i = 1; i <= 10; i++) assert.equal(D.pictureOfGuru(list, `g${i}`)?.guru, `g${i}`);
   assert.equal(D.toPictures([{ id: 'x', title: 'T', maker: 'M' }]).length, 0);
-  for (const p of list) if (p.crop) assert.ok(p.crop.ratio > 0.4 && p.crop.ratio < 1.1, `${p.id} ${p.crop.ratio}`);
+  for (const p of list) if (p.crop) assert.ok(p.crop.ratio > 0.4 && p.crop.ratio < (p.kind === 'Topic' ? 1.8 : 1.1), `${p.id} ${p.crop.ratio}`);
   assert.equal(D.cropOf('', '10x10'), null); assert.equal(D.cropOf('0,0,2,1', '10x10'), null); assert.equal(D.cropOf('0,0,1,1', ''), null);
   assert.deepEqual(D.cropOf('0.5,0,0.5,1', '200x100'), { x: 0.5, y: 0, w: 0.5, h: 1, ratio: 1 });
   assert.equal(D.pictureSrc('https://a.b', 'x y'), 'https://a.b/api/pictures/x%20y');

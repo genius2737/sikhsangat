@@ -5,11 +5,12 @@
 import { hasDevanagari, hasGurmukhiText, keyOf, skeleton } from '../../backend/searchkey.js';
 import { aboutParts, paragraphs, sourcesList, toHistoric, toPersonalities, toTerms, type Lang } from '../review/logic.ts';
 import { eventDay } from '../search/logic.ts';
+import { pairs, partsOf, toTopics } from '../topics/logic.ts';
 
 export type { Lang };
 type Three = Record<Lang, string>;
 type Row = Record<string, unknown>;
-export type Kind = 'question' | 'about' | 'term' | 'guru' | 'gurdwara' | 'person' | 'sakhi' | 'journey' | 'day';
+export type Kind = 'topic' | 'question' | 'about' | 'term' | 'guru' | 'gurdwara' | 'person' | 'sakhi' | 'journey' | 'day';
 export type Href = { pathname: string; params?: Record<string, string> };
 /** One page of the app: what it is called, what it says, and where it opens. `head`: words that name it, in any language. */
 export type Page = { id: string; kind: Kind; title: Three; text: Three; head: string[]; href: Href; sources: string[]; day?: string };
@@ -107,7 +108,7 @@ function meets(q: Word, set: Set<string>, sounds: Set<string>): number {
 }
 
 // ---------- the pages ----------
-export type Lists = { questions?: unknown; about_sikhism?: unknown; sikh_terms?: unknown; gurus?: unknown; guru_facts?: unknown; historic_gurdwaras?: unknown; personalities?: unknown; sakhis?: unknown; journeys?: unknown; events?: unknown };
+export type Lists = { topics?: unknown; questions?: unknown; about_sikhism?: unknown; sikh_terms?: unknown; gurus?: unknown; guru_facts?: unknown; historic_gurdwaras?: unknown; personalities?: unknown; sakhis?: unknown; journeys?: unknown; events?: unknown };
 type Tr = (lang: Lang, en: string, values?: Record<string, string>) => string;
 type Prepared = { page: Page; head: Set<string>; headSounds: Set<string>; own: number; parts: { set: Set<string>; sounds: Set<string> }[]; all: Set<string>; allSounds: Set<string> };
 export type Book = { pages: Prepared[]; weight: Map<string, number>; most: number; gurus: Row[]; facts: Map<string, Row>; events: Row[] };
@@ -119,6 +120,10 @@ export function pagesOf(lists: Lists, name: Tr = (_l, en) => en): Page[] {
   const named = (en: string, pa = '', hi = ''): Three => ({ en, pa: pa || name('pa', en), hi: hi || name('hi', en) });
   const out: Page[] = [];
   const add = (id: string, kind: Kind, title: Three, text: Three, href: Href, sources: unknown, more: string[] = []) => { if (title.en && text.en) out.push({ id: `${kind}:${id}`, kind, title, text, head: [title.en, title.pa, title.hi, ...more], href, sources: Array.isArray(sources) ? sources : sourcesList(sources) }); };
+  for (const t of toTopics(lists.topics)) {
+    const text = (l: Lang) => (t.one[l] ? [t.one[l], ...partsOf(t.parts[l]).map((p) => p.text), ...pairs(t.timeline[l]).map(([y, w]) => `${y}: ${w}`)].join('\n\n') : '');
+    add(t.id, 'topic', t.name, { en: text('en'), pa: text('pa'), hi: text('hi') }, { pathname: '/topic/[id]', params: { id: t.id } }, t.sources, t.also);
+  }
   for (const q of rows(lists.questions)) add(str(q.id), 'question', three(q, 'question'), three(q, 'answer'), { pathname: '/questions' }, q.sources);
   for (const a of aboutParts(lists.about_sikhism)) add(a.id, 'about', a.heading, a.text, { pathname: '/about-sikhism' }, a.sources);
   for (const t of toTerms(lists.sikh_terms)) add(t.id, 'term', { en: t.term, pa: t.gurmukhi, hi: t.hindi }, { en: t.en, pa: t.pa, hi: t.hi }, { pathname: '/terms', params: { q: t.term } }, t.sources);
@@ -202,7 +207,7 @@ function partFor(text: string, q: Word[], weight: (w: string) => number, first: 
 
 const WHY = / (why|kyon|kyun|kiun|kyu|ਕਿਉਂ|क्यों) /, WHO = / (who|kaun|kon|kaon|ਕੌਣ|कौन) /, STORY = / (story|stories|sakhi|saakhi|kahani|ਸਾਖੀ|ਕਹਾਣੀ|साखी|कहानी) /;
 const ENOUGH = 0.7; // of the question's words, by how much each tells, a page must hold to be its answer
-const BONUS: Partial<Record<Kind, number>> = { question: 0.1, term: 0.05, sakhi: -0.05, journey: -0.05 };
+const BONUS: Partial<Record<Kind, number>> = { question: 0.1, topic: 0.08, term: 0.05, sakhi: -0.05, journey: -0.05 };
 export const langOfQuestion = (q: string, app: Lang): Lang => (hasGurmukhiText(q) ? 'pa' : hasDevanagari(q) ? 'hi' : app);
 
 export function reply(question: string, book: Book, app: Lang, tools: Tools): Reply {
