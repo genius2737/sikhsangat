@@ -104,14 +104,17 @@ if (!words().length) {
 // Holds two keys, one after the other, up to 25 seconds each, and says after how many seconds the phone heard the app (-1: never;
 // -2: it was sounding already, or did not fall silent when the finger was lifted). A busy emulator can take many seconds to
 // hand a touch on; what counts is that a held key sounds and a lifted one stops.
+const keysSaid = [];
 function holdKeys([x1, y1, x2, y2]) {
-  const sounds = `dumpsys audio | grep 'state:started' | grep -q '/${alive()} '`;
+  // Read to the end first: a dumpsys cut off by grep -q can hold up the next one, and then a key that sounds is not seen.
+  const sounds = `{ dumpsys audio > /data/local/tmp/audio.txt; grep 'state:started' /data/local/tmp/audio.txt | grep -q '/${alive()} '; }`;
   const silent = () => /SILENT/.test(sh(`i=0; while [ $i -lt 24 ]; do ${sounds} || { echo SILENT; break; }; sleep 0.5; i=$((i+1)); done`));
   return [0.3, 0.6].map((at) => {
     const x = Math.round(x1 + (x2 - x1) * at), y = Math.round(y1 + (y2 - y1) * 0.85);
     if (!silent()) return -2;
-    const t = sh(`s=$(date +%s); input motionevent DOWN ${x} ${y}; while [ $(($(date +%s) - s)) -lt 25 ]; do ${sounds} && { echo HEARD $(($(date +%s) - s)); break; }; sleep 0.5; done; input motionevent UP ${x} ${y}`).match(/HEARD (\d+)/);
-    return !t ? -1 : silent() ? Number(t[1]) : -2;
+    const t = sh(`s=$(date +%s); input motionevent DOWN ${x} ${y}; while [ $(($(date +%s) - s)) -lt 25 ]; do ${sounds} && { echo HEARD $(($(date +%s) - s)); break; }; sleep 0.5; done; grep -c '/${alive()} ' /data/local/tmp/audio.txt; ls -l /data/local/tmp/audio.txt; echo TOOK $(($(date +%s) - s)); input motionevent UP ${x} ${y}`);
+    const heard = t.match(/HEARD (\d+)/); if (!heard) keysSaid.push(t.replace(/\s+/g, ' ').slice(0, 160));
+    return !heard ? -1 : silent() ? Number(heard[1]) : -2;
   });
 }
 let opened = 0;
@@ -141,7 +144,7 @@ async function visit(f, path, need, chosen) {
       sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(9000);
       sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`); await wait(6000); words();
       const anew = bounds(/^Harmonium keyboard/);
-      console.log(`::warning title=Every page, keys::${path}: after ${after.join(' and ')} s (-1: not heard, -2: did not stop), keyboard ${board.join(' ')}; in a new app after ${anew ? holdKeys(anew).join(' and ') : 'no keyboard'} s, keyboard ${anew?.join(' ')}; load ${load}; log: ${own.slice(0, 1500)}`);
+      console.log(`::warning title=Every page, keys::${path}: after ${after.join(' and ')} s (-1: not heard, -2: did not stop), keyboard ${board.join(' ')}; in a new app after ${anew ? holdKeys(anew).join(' and ') : 'no keyboard'} s, keyboard ${anew?.join(' ')}; load ${load}; the phone said: ${keysSaid.splice(0).join(' / ')}; log: ${own.slice(0, 1500)}`);
     }
   } else if (must) keys = 'NO KEYBOARD, ';
   // Android gives an app 40 sound tracks. One more, and a key or a recording stays silent: a fault on every harmonium page.
@@ -154,47 +157,6 @@ async function visit(f, path, need, chosen) {
   if (looked >= 4 && !rows.some((x) => x[0])) { console.log('FAIL  none of the first pages could be read: the rest is not opened'); bad++; return false; }
   if (fell) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
   return true;
-}
-// LOOKING (temporary, 27 Dec 2026): the second harmonium key is not heard on a slow emulator. Holds keys on one page and tells
-// what the phone and the player did.
-if (process.env.LOOKING === '1') {
-  const told = [];
-  const pix = (x, y) => { const o = adb('shell', `screencap /sdcard/s.raw; W=$(od -An -tu4 -N4 /sdcard/s.raw | tr -d ' '); od -An -tu1 -j $((16 + (${y} * W + ${x}) * 4)) -N4 /sdcard/s.raw`).trim().replace(/\s+/g, ','); return o; };
-  const hold = (b, at, name) => {
-    const x = Math.round(b[0] + (b[2] - b[0]) * at), y = Math.round(b[1] + (b[3] - b[1]) * 0.85), pid = alive();
-    const players = () => sh(`dumpsys audio | grep '/${pid} '`).split('\n').map((l) => `${(l.match(/piid:(\d+)/) || [])[1]}:${(l.match(/state:(\w+)/) || [])[1]}`).filter((l) => !/undefined/.test(l)).join(' ');
-    const count = () => { const p = players(); return `${p.split(' ').length} (${['started', 'paused', 'stopped', 'idle'].map((w) => `${w} ${(p.match(new RegExp(`:${w}`, 'g')) || []).length}`).join(' ')}) playing: ${p.split(' ').filter((x) => /started/.test(x)).join(' ')}`; };
-    adb('logcat', '-c'); const before = pix(x, y), had = count();
-    sh(`input motionevent DOWN ${x} ${y}`);
-    let heard = -1; const t = Date.now();
-    while (Date.now() - t < 9000) { if (/:started/.test(players())) { heard = Date.now() - t; break; } }
-    const during = pix(x, y), now = `${count()}`; adb('shell', 'sleep 1.5'); const later = count();
-    sh(`input motionevent UP ${x} ${y}`);
-    let quiet = -1; const u = Date.now();
-    while (Date.now() - u < 6000) { if (!/:started/.test(players())) { quiet = Date.now() - u; break; } }
-    const log = adb('logcat', '-d', `--pid=${pid}`).split('\n').filter((l) => !/OpenGLRenderer|Choreographer|MediaSession|HWUI|Gralloc|EGL/.test(l) && l.length > 34).map((l) => `${l.slice(9, 18)} ${l.slice(31)}`);
-    told.push(`${name} key ${at}: heard ${heard} ms, quiet ${quiet} ms, key colour ${before} -> ${during}, sounds before: ${had}, while held: ${now}, 2 s later: ${later}${heard < 0 || !/started/.test(later) ? `; log: ${log.slice(0, 14).join(' // ').slice(0, 1500)}` : ''}`);
-    console.log(told.at(-1));
-  };
-  const go2 = async (path, name) => { sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`); await wait(6000); words(); const b = bounds(/^Harmonium keyboard/); if (!b) { told.push(`${name}: no keyboard`); return; } for (const at of [0.3, 0.6, 0.3, 0.6, 0.45, 0.8, 0.1]) hold(b, at, name); };
-  told.length = 0;
-  const colours = (x, y) => pix(x, y);
-  const quick = async (path, name) => {
-    sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`); await wait(6000); words(); const b = bounds(/^Harmonium keyboard/); if (!b) { told.push(`${name}: no keyboard`); return; }
-    for (let i = 0; i < 6; i++) told.push(`${name} holdKeys ${i + 1}: ${holdKeys(b).join(' and ')}`);
-    const X = (at) => Math.round(b[0] + (b[2] - b[0]) * at), y = Math.round(b[1] + (b[3] - b[1]) * 0.85), pid = alive();
-    const on = `dumpsys audio | grep '/${pid} ' | grep 'state:started' | sed 's/.*piid:\\([0-9]*\\).*/\\1/' | tr '\\n' ','`;
-    for (const gap of [0, 0, 0.1, 0.3, 0.6]) {
-      adb('logcat', '-c');
-      const said = sh(`input motionevent DOWN ${X(0.3)} ${y}; sleep 1; input motionevent UP ${X(0.3)} ${y}; sleep ${gap}; input motionevent DOWN ${X(0.6)} ${y}; for i in 1 2 3 4 5 6; do echo "[$(${on})]"; sleep 0.4; done`).replace(/\n/g, ' ');
-      const c = colours(X(0.6), y); sh(`input motionevent UP ${X(0.6)} ${y}`);
-      const log = adb('logcat', '-d', `--pid=${pid}`).split('\n').filter((l) => /AudioTrack|Exo|Media|Focus|ReactNativeJS/.test(l) && l.length > 34).map((l) => `${l.slice(9, 18)} ${l.slice(31, 130)}`);
-      told.push(`${name} gap ${gap}: ${said}; key colour ${c}; ${log.slice(0, 6).join(' // ')}`); await wait(1500);
-    }
-  };
-  await quick('harmonium/instrument', 'quick'); await quick('harmonium/step?id=what', 'quick step'); await quick('harmonium/instrument', 'quick again');
-  const all = told.join('\n'); for (let i = 0; i < 9 && i * 3700 < all.length; i++) console.log(`::notice title=Looking ${i + 1}::${all.slice(i * 3700, (i + 1) * 3700).replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
-  process.exit(1);
 }
 let go = true;
 const open = async (paths) => { for (const path of paths) go = go && await visit(path.split('?')[0], path, CHOSEN_GURBANI.test(path) ? twoLetters : null, true); };
