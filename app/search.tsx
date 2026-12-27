@@ -11,6 +11,7 @@ import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { ListGroup, Pill, Screen, SectionTitle, fonts, radius, type, typo, useTheme, MIN_TOUCH, column } from '@/ui';
+import { useLines } from '@/display/lines';
 import { StateNote } from '@/page/parts';
 import { useUndo } from '@/page/Undo';
 import { useContent } from '@/content';
@@ -256,12 +257,13 @@ function CreditLine({ lang }: { lang: Lang }) {
 }
 
 function HistoryRow({ label, detail, lang, onPress, onRemove }: { label: string; detail?: string; lang: Lang; onPress: () => void; onRemove: () => void }) {
+  const lines = useLines();
   const th = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={detail ? `${label}, ${detail}` : label} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingVertical: 10, minHeight: 56, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ flex: 1 }}>
-          <Text style={[typo('label', label, 16), { color: th.ink }]} numberOfLines={1}>{label}</Text>
+          <Text style={[typo('label', label, 16), { color: th.ink }]} numberOfLines={lines(1)}>{label}</Text>
           {detail ? <Text style={[typo('small', detail), { color: th.sub }]}>{detail}</Text> : null}
         </View>
       </Pressable>

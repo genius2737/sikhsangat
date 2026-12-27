@@ -30,7 +30,8 @@ import { COLUMN, PothiOff, useReadingTheme } from '@/pothi/components';
 import { raagTextIn } from '@/pothi/translations';
 import { listName, usePothiWords } from '@/pothi/usePothiWords';
 import { pressedState } from '@/a11y';
-import { joinClosingMarks } from '@/reader/closing';
+import { joinClosingMarks, keepMark } from '@/reader/closing';
+import { useLines } from '@/display/lines';
 import { LanguageChips, LanguageChooser } from '@/reading/LanguageChooser';
 import { useReading } from '@/reading/useReading';
 import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/listen/placement';
@@ -301,7 +302,7 @@ const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, gurmukhi, 
       accessibilityState={{ selected: lit }} {...pressedState(lit)}
       style={{ marginBottom: 18, paddingVertical: 5, paddingHorizontal: 11, marginHorizontal: -12, borderRadius: radius.chip, borderWidth: 1, borderColor: lit ? t.gold : 'transparent', backgroundColor: lit ? t.sand : 'transparent' }}
     >
-      {gurmukhi || !((roman && l.roman) || (letters && l.hindiLetters)) ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{larivaar ? l.larivaar : joinClosingMarks(l.gurmukhi)}</Text> : null}
+      {gurmukhi || !((roman && l.roman) || (letters && l.hindiLetters)) ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{larivaar ? l.larivaar : keepMark(joinClosingMarks(l.gurmukhi))}</Text> : null}
       {roman && l.roman ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 4 }}>{l.roman}</Text> : null}
       {(letters || (hindi && !l.hindi)) && l.hindiLetters ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.devanagari, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{l.hindiLetters}</Text> : null}
       {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{joinClosingMarks(l.punjabi)}</Text> : null}
@@ -327,6 +328,7 @@ function Chip({ t, label, a11y, active, icon, onPress }: { t: Palette; label: st
 }
 
 function BarButton({ t, icon, label, a11y, active, expanded, disabled, onPress }: { t: Palette; icon: IconName; label: string; a11y?: string; active?: boolean; expanded?: boolean; disabled?: boolean; onPress: () => void }) {
+  const lines = useLines();
   return (
     <Pressable
       onPress={onPress}
@@ -337,7 +339,7 @@ function BarButton({ t, icon, label, a11y, active, expanded, disabled, onPress }
       style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.sand : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}
     >
       <Icon name={icon} size={20} color={active ? t.ink : t.icon} />
-      <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
+      <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={lines(1)}>{label}</Text>
     </Pressable>
   );
 }

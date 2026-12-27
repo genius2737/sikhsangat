@@ -337,6 +337,12 @@ test('a search typed in Hindi falls back to Gurmukhi, only when the switch is on
 test('date boxes (numbers and punctuation) open on the digits, in English', () => {
   assert.equal(K.boxKind({ keyboardType: 'numbers-and-punctuation' }), 'number');
 });
+test('a box for whole numbers shows the digits and Delete only: no symbol, letter or space key that it would ignore', () => {
+  const kb = read('src/keyboard/Keyboard.tsx');
+  assert.match(kb, /digits: p\.keyboardType === 'number-pad'/);
+  assert.match(kb, /filter\(\(r\) => !digits \|\| \/\^\[0-9\]\$\/\.test\(r\[0\]\)\)/);
+  assert.equal(K.keysFor('en', 'symbols', false).filter((r) => /^[0-9]$/.test(r[0])).flat().join(''), '1234567890');
+});
 test('the search boxes that take any script say so, and codes open in English', () => {
   for (const f of ['src/library/components.tsx', 'src/familytree/components.tsx', 'app/names.tsx', 'app/ask.tsx', 'app/feedback.tsx', 'app/search.tsx']) assert.match(read(f), /<LangHint\b/, f);
   assert.match(read('app/account.tsx'), /keyboardType=\{latin \? 'ascii-capable'/);
