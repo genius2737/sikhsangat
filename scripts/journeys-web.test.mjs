@@ -871,7 +871,7 @@ async function main() {
           await until(async () => (await others()).length > 0, 'gobind finds nothing but Gurbani');
           // The chips wait behind one row, so the results stand right under the box.
           assert((await chip(nand).count()) === 0, 'the source chips stand open over the results');
-          await btn('More search options').click();
+          await btn(/^More search options/).click();
           await chip(nand).click();
           assert(await pressed(nand), 'the chip shows pressed');
           await until(async () => (await others()).length === 0, 'results that are not from Bhai Nand Lal Ji stay');

@@ -137,7 +137,7 @@ export default function SearchScreen() {
 
         {/* Seldom changed, so it waits folded and the results stand right under the box. Each chip row says what it is for: the
             words on this screen, where the Gurbani comes from, then the letters and meanings under the lines found. */}
-        <Fold label={tr(S.options, lang)} startOpen={source !== 'all'} style={{ marginTop: 12 }}>
+        <Fold label={source === 'all' ? tr(S.options, lang) : `${tr(S.options, lang)}: ${tr(SOURCE_LABEL[source], lang)}`} startOpen={source !== 'all'} style={{ marginTop: 12 }}>
         <Text style={[typo('label', tr(S.language, lang)), { color: th.sub }]}>{tr(S.language, lang)}</Text>
         <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 6 }} accessibilityLabel={tr(S.language, lang)}>
           {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={lang === l} onPress={() => h.setLang(l)} accessibilityLabel={`${tr(S.language, l)}: ${LANG_NAME[l]}`} />)}

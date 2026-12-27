@@ -148,7 +148,7 @@ function CalendarScreen() {
 
   const byDay = useMemo(() => eventsInMonth(events, view.year, view.month), [events, view]);
   const cells = useMemo(() => monthGrid(view.year, view.month), [view]);
-  const list = useMemo(() => nextEvents(events, now), [events, now]);
+  const next = useMemo(() => nextEvents(events, now), [events, now]);
   const hero = useMemo(() => (lay ? nextDay(events, now) : undefined), [lay, events, now]);
   const shownCats = useMemo(() => CATEGORIES.filter((c) => [...byDay.values()].some((evs) => evs.some((e) => e.category === c))), [byDay]);
   const isThisMonth = view.year === now.getFullYear() && view.month === now.getMonth() + 1;
@@ -163,6 +163,8 @@ function CalendarScreen() {
   // The days of this month that have passed wait behind one row, so the list begins with what is still to come.
   const past = isThisMonth ? monthList.filter((o) => o.date.getDate() < now.getDate()).length : 0;
   const monthShown = earlier ? monthList : monthList.slice(past);
+  // A day of this month stands in the month's own list, so it is not told a second time under Coming up.
+  const list = nsOn && isThisMonth ? next.filter((o) => !monthList.some((m) => m.event.id === o.event.id && m.date.getTime() === o.date.getTime())) : next;
   const noYear = all.length > 0 && !yearAdded(all, view.year); // L9: said in words, not an empty grid
   const weeks = Array.from({ length: cells.slice(35).some(Boolean) ? 6 : 5 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
 
@@ -288,12 +290,12 @@ function CalendarScreen() {
         </>
       ) : null}
 
-      <SectionTitle title={ct('Coming up')} />
-      {list.length === 0 ? <P muted>{filter === 'all' ? ct('No upcoming events.') : ct('No upcoming events of this type.')}</P> : (
+      {list.length || !next.length ? <SectionTitle title={ct('Coming up')} /> : null}
+      {next.length === 0 ? <P muted>{filter === 'all' ? ct('No upcoming events.') : ct('No upcoming events of this type.')}</P> : list.length ? (
         <ListGroup>
           {(more ? list : list.slice(0, FIRST_NEXT)).map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} tile={lay} />)}
         </ListGroup>
-      )}
+      ) : null}
       {!more && list.length > FIRST_NEXT ? <Fold open={false} onPress={() => setMore(true)} label={ct('Show more')} /> : null}
       </>)}
       </View>
