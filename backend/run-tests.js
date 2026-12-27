@@ -149,6 +149,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/landscape.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/drone.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/reed.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/players.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/tutor/frame.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/tutor/engine.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/tutor/lessons.test.mjs",

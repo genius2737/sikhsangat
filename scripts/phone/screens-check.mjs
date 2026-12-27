@@ -28,15 +28,27 @@ const GURBANI = new Set(['bani/[id]', 'hukamnama', 'daily-hukamnama', 'daily-quo
 const files = readdirSync(new URL('routes', ROOT), { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f.endsWith('.tsx')).map((f) => f.slice(0, -4)).sort();
 
 const plain = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
+let said = ''; // what the phone answered when it was asked to read the screen
 function words() {
-  sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml');
+  said = sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml').trim();
   const xml = sh('cat /sdcard/ui.xml');
+  if (!xml.includes(`package="${PKG}"`)) said += ` | on the screen: ${[...new Set([...xml.matchAll(/ package="([^"]*)"/g)].map((m) => m[1]))].join(' ')} ${plain([...xml.matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).join(' / ')).slice(0, 200)}`;
   return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].filter((m) => m[1].includes(`package="${PKG}"`)).map((m) => plain((m[1].match(/ text="([^"]*)"/) || [0, ''])[1] || (m[1].match(/content-desc="([^"]*)"/) || [0, ''])[1])).filter(Boolean);
 }
 const alive = () => sh(`pidof ${PKG}`).trim();
 const crashes = () => adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => /FATAL|Exception|Fatal signal|Error:/.test(l));
 
-let bad = 0;
+let bad = 0, looked = 0;
+// The first pages with nothing to read are shown small on the run's page (test data only), so the reason can be seen.
+function see(why) {
+  console.log(`cannot read ${why}`);
+  console.log(`::warning title=Every page, cannot read::${why.replace(/\s+/g, ' ').slice(0, 900)}`);
+  try {
+    writeFileSync('/tmp/see.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 }));
+    execFileSync('convert', ['/tmp/see.png', '-resize', '270x', '-quality', '45', '/tmp/see.jpg']);
+    console.log(`::notice title=Picture::${readFileSync('/tmp/see.jpg').toString('base64')}`);
+  } catch (e) { console.log(`no picture: ${String(e.message).slice(0, 200)}`); }
+}
 const rows = [];
 const say = (good, page, more) => {
   if (!good) bad++;
@@ -52,9 +64,12 @@ adb('logcat', '-c');
 sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
 for (let i = 0; i < 20 && words().length < 8; i++) await wait(2000);
 
+let opened = 0;
 for (const f of files) {
   if (LEFT_OUT[f]) { console.log(`--    ${f}  (${LEFT_OUT[f]})`); continue; }
   const path = (WITH[f] || f).replace(/^\(tabs\)\//, '').replace(/(^|\/)index$/, '');
+  // Nobody has a hundred pages open behind each other: the app starts again after every ten.
+  if (++opened % 10 === 0) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
   const before = crashes().length;
   sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${path}' ${PKG}`);
   let w = [], text = '', off = false;
@@ -63,6 +78,7 @@ for (const f of files) {
   try { writeFileSync(join(out, `${f.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
   const fell = crashes().length > before || !alive();
   const not = (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text);
+  if (!w.length && looked++ < 3) see(`${f}: ${said} | ${sh('dumpsys window').match(/mCurrentFocus=.*/)?.[0]}`);
   say(!fell && !not && w.length >= (off ? 1 : 3) && (!need || has()), `/${path}`, fell ? `the app closed: ${crashes().slice(before, before + 4).join(' ')}` : `${off ? 'waits for approval, ' : ''}${w.length} words${need ? (has() ? ', Gurmukhi shown' : ', NO Gurmukhi') : ''}: ${text}`);
   if (fell) { sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(6000); }
 }

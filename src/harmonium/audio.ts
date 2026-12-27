@@ -3,6 +3,9 @@
 // (soft release). Players are created ahead of time for the keys on screen, so a key press only sets a volume and
 // calls play(): no file is opened while you play. The audio mode is set by the Listen player (silent switch on).
 //
+// A player repeats its file only while its key sounds. Android's player loads 50 seconds ahead; for these short loops that
+// was about 4 MB in each of the forty waiting players, and the app closed for want of memory (seen on an emulator, 27 Dec 2026).
+//
 // Reed sound (feat_harm_reed_sound, off by default; set by useInstrument in hooks.ts): the keys and the drone use the
 // richer reed loops in assets/harmonium/reed/ instead, a key swells in and trails off along the curves of
 // envelope.ts instead of straight fades, and the bellows one-shots (the pallet opening and closing) play over them.
@@ -31,7 +34,6 @@ function voice(id: string, midi: number): Voice | null {
   if (!v) {
     try {
       const player = createAudioPlayer(noteFile(midi));
-      player.loop = true;
       player.volume = 0;
       v = { player, level: 0, target: 0, timer: null, on: false };
       voices.set(id, v);
@@ -57,7 +59,7 @@ function ramp(v: Voice, ms: number, shaped = false) {
     if (n >= steps) {
       if (v.timer) clearInterval(v.timer);
       v.timer = null;
-      if (v.target === 0 && !v.on) { try { v.player.pause(); } catch {} }
+      if (v.target === 0 && !v.on) { try { v.player.pause(); v.player.loop = false; } catch {} }
     }
   }, STEP_MS);
 }
@@ -85,7 +87,7 @@ function start(id: string, midi: number, volume: number) {
   if (!v) return;
   v.on = true;
   v.target = Math.max(0, Math.min(1, volume)) * VOICE_GAIN;
-  try { v.player.play(); } catch {}
+  try { v.player.loop = true; v.player.play(); } catch {}
   if (reed) {
     if (id.startsWith('k:')) puff('in', v.target * BELLOWS_IN_SHARE);
     ramp(v, REED_ATTACK_MS, true);

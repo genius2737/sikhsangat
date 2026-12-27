@@ -1,5 +1,13 @@
 # Changelog
 
+## Android app 1.0.3 (27 December 2026, `duet/apk`): the four jobs joined
+
+The easier app, the easier learning pages and the recordings for the Vaaran and the Granths (three parts below) are joined with the Android work. Found on the
+emulators and fixed:
+
+- **Learn Harmonium could close the app on a phone:** forty waiting keys each kept about 4 MB of sound ready. A key repeats its sound only while it is held now.
+- **The background voice** still came back when kirtan was paused within a second or two. After anything but a call or a spoken direction it now waits for Play.
+
 ## Android app 1.0.2 (27 December 2026, `duet/apk`)
 
 The first full Android builds were used on emulators (Android 12, 14, 16). Faults found there and fixed: kirtan, paath and radio

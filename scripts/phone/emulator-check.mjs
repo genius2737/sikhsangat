@@ -63,6 +63,7 @@ async function look(what, pages = 8) {
       if (n && n.y <= H * 0.14) sh(`input swipe ${W / 2} ${H * 0.4} ${W / 2} ${H * 0.6} 400`); else sh(`input swipe ${W / 2} ${H * 0.7} ${W / 2} ${H * 0.35} 500`);
       await wait(900);
       const l = nodes(); n = find(what, l);
+      if (!l.length) continue; // the screen was moving and could not be read: not the end of the page
       const now = l.map((x) => `${x.text}${x.y}`).join(); if (now === was) break; was = now; // the end of the page
     }
   }
@@ -141,6 +142,7 @@ await part('The app starts', async () => {
 
 await part('A kirtan list plays', async () => {
   await open('kirtan-library');
+  await seen(/^Play: Test tone/, 60000); // the first time the list comes from the server, slowly on a new emulator
   await tap(/^All recordings/);
   await tap(/^Play: Test tone 1$/);
   const s = await until(() => { const k = kirtan(); return k && k.playing && k.next ? k : null; }, 30000);
@@ -231,7 +233,7 @@ await part('A phone call during kirtan', async () => {
 // A recording that is in no list: expo-audio's own buttons, and a call stops it too after Play on the lock screen.
 await part('One recording on its own', async () => {
   await open(`library/album?artist=test-alone&name=${encodeURIComponent('Test Alone')}&album=${encodeURIComponent('Album of one')}`);
-  await tap(/^Play: Test tone alone$/);
+  await tap(/^Play:? Test tone alone$/);
   const s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone alone' ? k : null; }, 30000);
   if (!say(!!s && !s.next && !s.previous, 'it plays, with no Next and no Previous', show(kirtan()))) return;
   key('pause'); say(!!(await until(() => kirtan()?.state && !kirtan().playing)), 'Pause pauses it', show(kirtan()));
@@ -287,13 +289,15 @@ await part('Turn off and Turn on in the notification', async () => {
   await home(); sh('cmd statusbar expand-notifications'); await wait(2500); shot('voice-notification');
   const l = nodes(); save('voice-notification-ui.txt', l.map((n) => `${n.pkg} ${n.text} | ${n.desc} | ${n.b}`).join('\n'));
   let off = find(/^Turn off$/i, l);
-  if (!off) { const more = l.find((n) => /^Expand/i.test(n.desc)); if (more) { press(more); await wait(1500); off = find(/^Turn off$/i); } }
-  if (say(!!off, 'the notification has Turn off', l.filter((x) => x.pkg?.includes('systemui')).map((x) => x.desc || x.text).filter(Boolean).join(' | ').slice(0, 300))) {
+  // Folded away under other notifications: the app's own row is opened, then any other that can be.
+  const rows = (list) => { const own = list.find((n) => /affirmations|Sangat Saathi/i.test(n.text)); return list.filter((n) => /^Expand/i.test(n.desc)).sort((a, b) => Math.abs(a.y - (own?.y ?? 0)) - Math.abs(b.y - (own?.y ?? 0))); };
+  for (let i = 0; !off && i < 6; i++) { const more = rows(nodes())[0]; if (more) press(more); else sh(`input swipe ${W / 2} ${H * 0.6} ${W / 2} ${H * 0.3} 300`); await wait(1500); off = find(/^Turn off$/i); }
+  if (say(!!off, 'the notification has Turn off', `${(notes().find((n) => /bgvoice/.test(n)) || '').match(/actions=\{[\s\S]*?\n\s*\}/)?.[0].replace(/\s+/g, ' ').slice(0, 200)} // ${nodes().filter((x) => x.pkg?.includes('systemui')).map((x) => x.desc || x.text).filter(Boolean).join(' | ').slice(0, 400)}`)) {
     press(off);
     say(!!(await until(() => !service('BgVoiceService'), 8000)), 'it ends the service');
     await wait(1000); sh('cmd statusbar expand-notifications'); await wait(2000); shot('voice-off-notification');
     let on = find(/^Turn on$/i);
-    if (!on) { const more = nodes().find((n) => /^Expand/i.test(n.desc)); if (more) { press(more); await wait(1500); on = find(/^Turn on$/i); } }
+    for (let i = 0; !on && i < 6; i++) { const more = rows(nodes())[0]; if (more) press(more); else sh(`input swipe ${W / 2} ${H * 0.6} ${W / 2} ${H * 0.3} 300`); await wait(1500); on = find(/^Turn on$/i); }
     if (say(!!on, 'the Off notification has Turn on')) { press(on); say(!!(await until(() => inFront('BgVoiceService') && voice()?.playing, 10000)), 'and it starts again', show(voice())); }
   }
   sh('cmd statusbar collapse');
