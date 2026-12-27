@@ -11,12 +11,19 @@ import { ScrollRow } from '@/ScrollRow';
 
 type Picture = React.ComponentType<ArtProps>;
 
-// A picture, then what the page is, in plain words. Instead of an icon in a box.
+// A picture and what the page is, in plain words. Instead of an icon in a box. With words, the picture is small beside
+// them, so what the person came for (the search, the list) is on the first screen.
 export function Opener({ art: Art, width = 300, children }: { art?: Picture; width?: number; children?: React.ReactNode }) {
   const t = useTheme();
+  if (Art && children) return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 }}>
+      <Art style={{ width: Math.min(width, 96), flexShrink: 0 }} />
+      <Text style={[typo('body', children), { color: t.sub, flex: 1 }]}>{children}</Text>
+    </View>
+  );
   return (
     <View style={{ alignItems: 'center', marginBottom: 20 }}>
-      {Art ? <Art style={{ maxWidth: width, marginBottom: children ? 14 : 0 }} /> : null}
+      {Art ? <Art style={{ maxWidth: width, marginBottom: 0 }} /> : null}
       {children ? <Text style={[typo('body', children), { color: t.sub, textAlign: 'left', maxWidth: TEXT_MAX }]}>{children}</Text> : null}
     </View>
   );

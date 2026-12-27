@@ -42,7 +42,6 @@ export function LocalRecordings() {
   return (
     <View>
       <SectionTitle title={L.heading} />
-      <Text style={[type.small, { color: t.sub }]}>{L.headingPa} · {L.headingHi}</Text>
       {state === 'loading' ? note(online ? L.loading : L.offline, true) : null}
       {state === 'error' ? note(online ? L.error : L.offline, true) : null}
       {state === 'ready' ? (
@@ -72,8 +71,6 @@ export function LocalRecordings() {
           {q && !shown.length ? note(L.none, true) : null}
           {failed ? note(L.failed, true) : null}
           <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 8 }]}>{L.credit}</Text>
-          <Text style={[typo('small', L.creditPa), { color: t.sub }]}>{L.creditPa}</Text>
-          <Text style={[typo('small', L.creditHi), { color: t.sub }]}>{L.creditHi}</Text>
         </>
       ) : null}
     </View>

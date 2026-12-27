@@ -76,7 +76,7 @@ export default function Vyakhya() {
       ) : null}
       {names.length > 1 ? (
         <>
-          <SectionTitle title={ct(TEXT.speaker)} />
+          {needsDropdown(names.length + 1) ? null : <SectionTitle title={ct(TEXT.speaker)} />}
           {needsDropdown(names.length + 1) ? (
             <Dropdown label={ct(TEXT.speaker)} value={f.speaker} choices={[{ value: ALL, label: ct('All speakers') }, ...names.map((n) => ({ value: n, label: n }))]} onChange={setSpeaker} />
           ) : (

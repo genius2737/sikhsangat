@@ -155,11 +155,11 @@ function Listen() {
 
   // The quality that plays: the one playing, else the one chosen before, else the best.
   const chosenOf = (s: ListenLink, playingQ?: string) => s.qualities?.find((q) => q.key === playingQ) ?? s.qualities?.find((q) => q.id === qualities[s.title]) ?? s;
-  const qualityOf = (s: ListenLink, l: ListenLink, playing: boolean) => (s.qualities ? (
+  const qualityOf = (s: ListenLink, l: ListenLink, stationPlaying: boolean) => (s.qualities ? (
     <QualityChoice title={s.title} ids={s.qualities.map((q) => q.id)} value={l.id} onPick={(id) => {
       // Playing now: carry on in the chosen quality straight away.
       const q = s.qualities!.find((x) => x.id === id), next = q ? linkToItem(q) : null;
-      if (playing && next && next.key !== current?.key) play(next);
+      if (stationPlaying && next && next.key !== current?.key) play(next);
     }} />
   ) : null);
   // Live kirtan from Sri Harmandir Sahib: the first card while nothing plays, and then not a row as well.
@@ -212,7 +212,7 @@ function Listen() {
     <Screen grid>
       <NowPlaying ragiPage={{ follow: setPlayerRagi }} />
       {darbar ? <LiveKirtan onPlay={() => openLink(chosenOf(darbar))}>{qualityOf(darbar, chosenOf(darbar), false)}</LiveKirtan> : null}
-      <ContinueListening resumeOnly />
+      <ContinueListening resumeOnly except={darbar && (darbar.qualities ?? [darbar]).map((q) => linkToItem(q)?.key)} />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
       <Tabs items={SEGMENTS.map((sg) => ({ ...sg, label: segmentName[sg.key] ?? sg.label }))} value={tab} onChange={choose} fill style={{ marginBottom: 16 }} />

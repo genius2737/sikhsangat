@@ -27,7 +27,7 @@ export const SING: Record<Lang, Words> = {
     music: 'Music only: sing over the harmonium and tabla without the ragi\'s voice.',
     log: 'Your practice is kept on this phone.',
     ready: 'Ready to sing',
-    samplePending: 'The first recordings are being prepared with their tune guide, a few at a time. Until then, every recording with lit lines is in the Kirtan library under Karaoke only.',
+    samplePending: 'The first recordings are being made ready, a few at a time. Until then, open the Kirtan library and press “Only those to sing along”.',
     openLibrary: 'Open the Kirtan library',
   },
   pa: {
@@ -43,7 +43,7 @@ export const SING: Record<Lang, Words> = {
     music: 'ਸਿਰਫ਼ ਸੰਗੀਤ: ਰਾਗੀ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਤਬਲੇ ਨਾਲ ਗਾਓ।',
     log: 'ਤੁਹਾਡਾ ਅਭਿਆਸ ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।',
     ready: 'ਗਾਉਣ ਲਈ ਤਿਆਰ',
-    samplePending: 'ਪਹਿਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਧੁਨ ਗਾਈਡ ਨਾਲ ਤਿਆਰ ਕੀਤੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ, ਥੋੜ੍ਹੀਆਂ-ਥੋੜ੍ਹੀਆਂ। ਤਦ ਤੱਕ, ਚਮਕਦੀਆਂ ਪੰਗਤੀਆਂ ਵਾਲੀ ਹਰ ਰਿਕਾਰਡਿੰਗ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ "ਸਿਰਫ਼ ਕਰਾਓਕੇ" ਹੇਠ ਹੈ।',
+    samplePending: 'ਪਹਿਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਤਿਆਰ ਕੀਤੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ, ਥੋੜ੍ਹੀਆਂ-ਥੋੜ੍ਹੀਆਂ। ਤਦ ਤੱਕ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ “ਸਿਰਫ਼ ਨਾਲ ਗਾਉਣ ਵਾਲੇ” ਦਬਾਓ।',
     openLibrary: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ',
   },
   hi: {
@@ -59,7 +59,7 @@ export const SING: Record<Lang, Words> = {
     music: 'सिर्फ़ संगीत: रागी की आवाज़ के बिना हारमोनियम और तबले के साथ गाएँ।',
     log: 'आपका अभ्यास इस फ़ोन पर रखा जाता है।',
     ready: 'गाने के लिए तैयार',
-    samplePending: 'पहली रिकॉर्डिंग धुन गाइड के साथ तैयार की जा रही हैं, थोड़ी-थोड़ी। तब तक, चमकती पंक्तियों वाली हर रिकॉर्डिंग कीर्तन लाइब्रेरी में "सिर्फ़ कराओके" के नीचे है।',
+    samplePending: 'पहली रिकॉर्डिंग तैयार की जा रही हैं, थोड़ी-थोड़ी। तब तक कीर्तन लाइब्रेरी खोलें और “सिर्फ़ साथ गाने वाले” दबाएँ।',
     openLibrary: 'कीर्तन लाइब्रेरी खोलें',
   },
 };

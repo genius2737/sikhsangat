@@ -130,8 +130,8 @@ export function pageMayLoad(url: string, isTopFrame: boolean | undefined): boole
 type L3 = Record<Lang, string>;
 export const TEXT = {
   back: { en: 'Back', pa: 'ਪਿੱਛੇ', hi: 'वापस' } as L3,
-  previous: { en: 'Previous track', pa: 'ਪਿਛਲਾ ਟਰੈਕ', hi: 'पिछला ट्रैक' } as L3,
-  next: { en: 'Next track', pa: 'ਅਗਲਾ ਟਰੈਕ', hi: 'अगला ट्रैक' } as L3,
+  previous: { en: 'Previous recording', pa: 'ਪਿਛਲੀ ਰਿਕਾਰਡਿੰਗ', hi: 'पिछली रिकॉर्डिंग' } as L3,
+  next: { en: 'Next recording', pa: 'ਅਗਲੀ ਰਿਕਾਰਡਿੰਗ', hi: 'अगली रिकॉर्डिंग' } as L3,
   play: { en: 'Play', pa: 'ਚਲਾਓ', hi: 'चलाएँ' } as L3,
   pause: { en: 'Pause', pa: 'ਰੋਕੋ', hi: 'रोकें' } as L3,
   loading: { en: 'Loading the player…', pa: 'ਪਲੇਅਰ ਆ ਰਿਹਾ ਹੈ…', hi: 'प्लेयर आ रहा है…' } as L3,

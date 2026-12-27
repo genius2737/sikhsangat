@@ -13,6 +13,7 @@ import { DEBUG } from '@/debug';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
 import { LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
+import { BadLink } from '@/sources/BadLink';
 import { useChrome } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
 // feat_admin_tree_more: the owner's names, hides and order for these lists (src/structure/more.ts); none of it touches a text.
@@ -33,20 +34,20 @@ export default function Source() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn}><HomeButton /></StateNote>
+        {on('sources') ? <BadLink /> : <StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote>}
       </ScrollView>
     );
   }
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: name }} />
-      <LangPicker />
-      <GText size={26} bold>{SOURCES[src].pa}</GText>
+      {lang === 'pa' ? null : <GText size={26} bold>{SOURCES[src].pa}</GText>}
       {lang === 'pa' && (hideDev || !DEBUG) ? null : <Text style={[typo('small', sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG)), { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG)}</Text>}
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
       {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}
       {src === 'R' ? <Maryadas /> : null}
+      <LangPicker />
       <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 24 }]}>{L.creditNote}</Text>
       <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
     </ScrollView>

@@ -31,10 +31,10 @@ export function PothiOff() {
 }
 
 // One Shabad in a list: its first line in Gurmukhi, the roman under it, and where it is.
-export function ShabadRow({ r, onPress, line, aids, right }: { r: ShabadRef; onPress: () => void; line?: string; aids?: AidLine; right?: React.ReactNode }) {
+export function ShabadRow({ r, onPress, line, aids, detail, right }: { r: ShabadRef; onPress: () => void; line?: string; aids?: AidLine; detail?: string; right?: React.ReactNode }) {
   const t = useTheme();
   const { S, lang } = usePothiWords();
-  const where = [r.ang ? S.ang(r.ang) : '', raagTextIn(lang, r.raag)].filter(Boolean).join(' · ');
+  const where = [r.ang ? S.ang(r.ang) : '', raagTextIn(lang, r.raag), detail].filter(Boolean).join(' · ');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line }}>
       <Pressable
@@ -58,7 +58,7 @@ export function ShabadRow({ r, onPress, line, aids, right }: { r: ShabadRef; onP
 export function Tabs<K extends string>({ value, options, onChange }: { value: K; options: [K, string][]; onChange: (k: K) => void }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: t.line }} accessibilityRole="tablist">
+    <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: t.line, flexWrap: 'wrap' }} accessibilityRole="tablist">
       {options.map(([k, label]) => {
         const sel = k === value;
         return (
@@ -67,9 +67,9 @@ export function Tabs<K extends string>({ value, options, onChange }: { value: K;
             onPress={() => onChange(k)}
             accessibilityRole="tab"
             accessibilityState={{ selected: sel }} aria-selected={sel}
-            style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: MIN_TOUCH, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.6 : 1 })}
+            style={({ pressed }) => ({ flexGrow: 1, minHeight: MIN_TOUCH, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.6 : 1 })}
           >
-            <Text style={[typo(sel ? 'bodyStrong' : 'body', label), { color: sel ? t.ink : t.sub }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{label}</Text>
+            <Text style={[typo(sel ? 'bodyStrong' : 'body', label), { color: sel ? t.ink : t.sub }]}>{label}</Text>
           </Pressable>
         );
       })}

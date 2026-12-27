@@ -19,7 +19,7 @@ import { Dropdown } from '@/dropdown/Dropdown';
 export default function Artists() {
   const t = useTheme();
   const ct = useChrome();
-  const detailOf = (a: LibraryArtist) => `${trCount(ct, a.count, 'track')}${a.albums > 1 ? ` - ${trCount(ct, a.albums, 'album')}` : ''}`;
+  const detailOf = (a: LibraryArtist) => `${trCount(ct, a.count, 'recording')}${a.albums > 1 ? ` - ${trCount(ct, a.albums, 'album')}` : ''}`;
   const enabled = useLibraryOn();
   const list = useListStyle();
   const { heading = '' } = useLocalSearchParams<{ heading: string }>();
@@ -55,7 +55,7 @@ export default function Artists() {
                     }}
                     onChange={(id) => { const a = artists.data.find((x) => x.id === id); if (a) router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } }); }}
                   />
-                ) : <StateNote art={EmptyListen} body={ct('Nothing here right now.')} />}
+                ) : <StateNote art={EmptyListen} body={ct('Nothing here right now.')} action={ct('Open the Library')} onAction={() => router.replace('/library')} />}
               </>
             ) : <LoadState load={artists.load} retry={artists.reload} what="artists" />}
           </LibraryHeader>

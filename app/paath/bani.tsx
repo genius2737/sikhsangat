@@ -8,7 +8,8 @@ import { EmptyListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { baniName, folderFor, tr, versionsText } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
-import { BaniLibrary, LangPicker, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
+import { BaniLibrary, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
@@ -38,7 +39,6 @@ export default function BaniFolderScreen() {
       <Stack.Screen options={{ title: shown }} />
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Button title={tr('read', lang)} icon="book-outline" tone="accent" style={{ minWidth: 200 }} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(baniId), title: name } })} />
-        <LangPicker lang={lang} setLang={setLang} />
         {folder?.reciters.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text> : null}
       </View>
       {/* Loading, no internet or a failed answer: said plainly, with Try again. "Not added yet" only once the answer is
@@ -59,6 +59,7 @@ export default function BaniFolderScreen() {
           <BaniLibrary tracks={tracks} lang={lang} />
         </View>
       ) : null}
+      <PageLanguage lang={lang} setLang={setLang} />
     </Screen>
   );
 }

@@ -1,7 +1,7 @@
 // SikhNet Play (feat_sikhnet_links, always on): SikhNet's browse categories, artists and track titles, searchable. A row
 // opens the track as our Recordings screen (openLink, app/view.tsx, src/pageaudio), where it plays in the app's own
 // player. Nothing is downloaded or stored here, and nothing starts by itself. The category or artist chosen is in the address, so Back works.
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { ArchGrid, ArchTile, Button, ListGroup, Pill, Screen, radius, type, typo, useTheme } from '@/ui';
@@ -14,7 +14,8 @@ import { openLink } from '@/links/open';
 import { useRowPlay } from '@/inpage/hooks';
 import { searchAny } from '@/keyboard/logic';
 import { useKirtanLang } from '@/kirtanlibrary/hooks';
-import { LANGS } from '@/kirtanlibrary/logic';
+import { recordingCount } from '@/kirtanlibrary/logic';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { LABELS, PAGE, TITLE, filterTracks, groups, readableTitle, trackUrl, type Catalogue, type TrackRow } from '@/sikhnetplay/logic';
 import { HomeButton } from '@/page/WayOn';
 
@@ -26,12 +27,13 @@ export default function SikhnetPlay() {
   const { on, online } = useContent();
   const [lang, setLang] = useKirtanLang();
   const L = LABELS[lang];
-  const p = useLocalSearchParams<{ cat?: string; artist?: string; by?: string }>();
+  const p = useLocalSearchParams<{ cat?: string; artist?: string; by?: string; q?: string }>();
   const [data, setData] = useState<Catalogue | null>(null);
   const [failed, setFailed] = useState(false);
   // by=artist: opened from SikhNet Play's own artist directory link (src/links/plan.ts appScreen).
   const [by, setBy] = useState<'category' | 'artist'>(one(p.by) === 'artist' ? 'artist' : 'category');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(one(p.q) ?? ''); // q: what was typed in the Kirtan library
+  const place = `${one(p.cat)}/${one(p.artist)}/${by}`, was = useRef(place);
   const [shown, setShown] = useState(PAGE);
   const enabled = on('sikhnet_links');
   const rowPlayOf = useRowPlay(lang); // feat_inpage_play: each row says it plays in the app's player (src/pageaudio)
@@ -46,7 +48,7 @@ export default function SikhnetPlay() {
   const category = data ? index(one(p.cat), data.categories.length) : undefined;
   const artist = data ? index(one(p.artist), data.artists.length) : undefined;
   const picked = category != null || artist != null;
-  useEffect(() => { setQuery(''); setShown(PAGE); }, [category, artist, by]);
+  useEffect(() => { if (was.current === place) return; was.current = place; setQuery(''); setShown(PAGE); }, [place]);
 
   const three = on('keypads');
   const list = useMemo(
@@ -72,7 +74,6 @@ export default function SikhnetPlay() {
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', readableTitle(r[0])), { color: t.ink }]}>{readableTitle(r[0])}</Text>
           {detail ? <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text> : null}
-          <Text style={[typo('label', here ? here.words : L.open), { color: t.ink, textDecorationLine: 'underline' }]}>{here ? here.words : L.open}</Text>
         </View>
         <Icon name="chevron-forward" size={18} color={t.sub} />
       </Pressable>
@@ -85,10 +86,7 @@ export default function SikhnetPlay() {
   return (
     <Screen grid>
       {title}
-      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-        {LANGS.map((x) => <Pill key={x.id} label={x.label} active={lang === x.id} onPress={() => setLang(x.id)} accessibilityLabel={x.label} />)}
-      </View>
-      <Text style={[typo('body', L.intro), { color: t.sub, marginBottom: 12 }]}>{L.intro}</Text>
+      {picked ? null : <Text style={[typo('body', L.intro), { color: t.sub, marginBottom: 12 }]}>{L.intro}</Text>}
       {API_URL && !online ? <Text accessibilityLiveRegion="polite" style={[typo('small', L.offline), { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{L.offline}</Text> : null}
 
       {failed ? <StateNote art={EmptyOffline} kind="error" body={L.failed} action={L.retry} onAction={load} />
@@ -110,7 +108,7 @@ export default function SikhnetPlay() {
             {picked || (by === 'category' && query.trim()) ? (
               list.length ? (
                 <>
-                  <Text accessibilityLiveRegion="polite" style={[typo('label', L.tracks), { color: t.sub, marginBottom: 8 }]}>{`${L.tracks}: ${list.length.toLocaleString()}`}</Text>
+                  <Text accessibilityLiveRegion="polite" style={[typo('label', recordingCount(list.length, lang)), { color: t.sub, marginBottom: 8 }]}>{recordingCount(list.length, lang)}</Text>
                   <ListGroup>{list.slice(0, shown).map(track)}</ListGroup>
                   {more(list.length)}
                 </>
@@ -118,14 +116,14 @@ export default function SikhnetPlay() {
             ) : !found.length ? <StateNote art={EmptySearch} body={L.noResults} />
               : by === 'category' ? (
                 <ArchGrid>
-                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name} detail={`${L.tracks}: ${n.toLocaleString()}`} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
+                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name} detail={recordingCount(n, lang)} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
                 </ArchGrid>
               ) : (
                 <>
                   <ListGroup>
                     {found.slice(0, shown).map(([i, name, n]) => (
                       <Pressable key={i} onPress={() => router.push({ pathname: '/sikhnet-play', params: { artist: String(i) } } as never)} accessibilityRole="button"
-                        accessibilityLabel={`${name}. ${L.tracks}: ${n}`}
+                        accessibilityLabel={`${name}. ${recordingCount(n, lang)}`}
                         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : 'transparent' })}>
                         <Text style={[typo('bodyStrong', name), { color: t.ink, flex: 1 }]}>{name}</Text>
                         <Text style={[type.small, { color: t.sub }]}>{n.toLocaleString()}</Text>
@@ -138,6 +136,7 @@ export default function SikhnetPlay() {
               )}
           </>
         )}
+      <PageLanguage lang={lang} setLang={setLang} />
       <Credit>{L.credit}</Credit>
     </Screen>
   );

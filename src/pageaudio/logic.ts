@@ -2,7 +2,7 @@
 // link plays or opens inside Sangat Saathi; the owner reports he has the permissions). The server reads the page
 // (GET /api/page-audio, backend/pageaudio.js); this file holds the rules and words the screen uses. Plain TypeScript
 // with no React Native imports, so logic.test.mjs runs it under Node.
-import type { ListenItem } from '../listen/logic.ts';
+import { readableTitle, type ListenItem } from '../listen/logic.ts';
 import { resolveMedia } from '../links/embed.ts';
 
 export type Lang = 'en' | 'pa' | 'hi';
@@ -53,7 +53,7 @@ export function cleanAnswer(raw: unknown): Answer | null {
     if (!x || typeof x !== 'object') continue;
     const t = x as Record<string, unknown>;
     const kind = t.kind === 'video' || t.kind === 'embed' ? t.kind : 'audio';
-    const audio = kind === 'embed' ? playerAddress(t.audio) : https(t.audio), title = str(t.title);
+    const audio = kind === 'embed' ? playerAddress(t.audio) : https(t.audio), title = readableTitle(str(t.title));
     if (!audio || !title || seen.has(audio)) continue;
     seen.add(audio);
     tracks.push({ title, artist: str(t.artist), album: str(t.album), duration: str(t.duration, 12), audio, page: https(t.page) || url, kind });
@@ -63,7 +63,7 @@ export function cleanAnswer(raw: unknown): Answer | null {
   for (const x of Array.isArray(r.folders) ? r.folders : []) {
     if (!x || typeof x !== 'object') continue;
     const f = x as Record<string, unknown>;
-    const fu = recordingsPage(str(f.url, 2000)), title = str(f.title);
+    const fu = recordingsPage(str(f.url, 2000)), title = readableTitle(str(f.title));
     if (!fu || !title || fseen.has(fu)) continue;
     fseen.add(fu);
     folders.push({ title, url: fu });

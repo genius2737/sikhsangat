@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { radioVolumeMode, withJsApi, youtubeVolumeMessage } from './logic.ts';
 import { cleanRecent, favouriteRows, pushRecent, RECENT_MAX, recentRows, regionGroups, stationKind } from './logic.ts';
-import { creditText, GURDWARA_CHANNELS, IN_APP_TEXT, loadedQuality, mergeStationQualities, pickedQuality, playsHere, stationFavKey, stationIds, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
+import { aboutStation, qualityWords, creditText, GURDWARA_CHANNELS, IN_APP_TEXT, loadedQuality, mergeStationQualities, pickedQuality, playsHere, stationFavKey, stationIds, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
 import { embedFor } from '../links/embed.ts';
 import { filterRows } from '../search/logic.ts';
 import { TEXT_OF } from '../search/scopes.ts';
@@ -340,3 +340,10 @@ test('no control on the Radio screen sets a minimum size under 48', () => {
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} radio tests passed`);
+
+test('the sound quality of a station in plain words, best first; the line under a name leaves out what the play mark says', () => {
+  assert.deepEqual([0, 1, 2].map((i) => qualityWords(i, 3)), ['Best sound', 'Uses less internet', 'Uses the least internet']);
+  assert.deepEqual([0, 1].map((i) => qualityWords(i, 2)), ['Best sound', 'Uses the least internet']);
+  assert.equal(aboutStation('Surrey, BC, Canada · Plays here'), 'Surrey, BC, Canada');
+  assert.equal(aboutStation('Plays here'), '');
+});

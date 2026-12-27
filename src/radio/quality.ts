@@ -28,6 +28,3 @@ export function chooseQuality(station: string, quality: string) {
   AsyncStorage.setItem(KEY, JSON.stringify(chosen)).catch(() => {});
 }
 export const useQualities = () => useSyncExternalStore(listen, now, now);
-
-// Plain names in place of "128 kbps": the list is best first (src/listen/logic.ts mergeQualities).
-export const qualityWords = (at: number, of: number) => (at === 0 ? 'Best sound' : at === of - 1 ? 'Uses the least internet' : 'Uses less internet');

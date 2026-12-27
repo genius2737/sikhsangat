@@ -30,16 +30,16 @@ export default function LibraryKaraoke() {
   useAwakeWhileFocused('karaoke', playing && phase === 'playing');
   return (
     <ScrollView style={list.style} contentContainerStyle={list.contentContainerStyle} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: ct('Karaoke') }} />
+      <Stack.Screen options={{ title: ct('Sing along') }} />
       {!enabled ? <LibraryOff /> : playing ? (
         <>
           <NowPlaying words />
-          <Text style={[typo('small', ct('The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it.')), { color: t.sub, marginTop: 8, textAlign: 'center' }]}>
-            {ct('The lines or words light up only on recordings with timings. The player keeps this track, so going back to the Library does not stop it.')}
+          <Text style={[typo('small', ct('The words light up as they are sung. Going back does not stop the recording.')), { color: t.sub, marginTop: 8, textAlign: 'center' }]}>
+            {ct('The words light up as they are sung. Going back does not stop the recording.')}
           </Text>
         </>
       ) : (
-        <Notice title={ct('Nothing playing')} body={libraryOn ? ct(way.body) : ct('Open the Kirtan library and play a recording with karaoke lines, then tap {button} on its player card.', { button: ct(OPEN_KARAOKE) })} action={ct(way.action)} onAction={() => router.navigate(way.to)} />
+        <Notice title={ct('Nothing playing')} body={libraryOn ? ct(way.body) : ct('Open the Kirtan library and play a recording that says Sing along, then tap {button} under it.', { button: ct(OPEN_KARAOKE) })} action={ct(way.action)} onAction={() => router.navigate(way.to)} />
       )}
     </ScrollView>
   );

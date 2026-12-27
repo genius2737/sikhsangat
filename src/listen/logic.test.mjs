@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { ALL, facet, failReason, filterKirtan, formatRemaining, friendlyError, linkItems, linkPlay, linkSubtitle, linkToItem, parseSaved, phaseOf, PLAY_TEXT, resolveLast, sourceLine, subtitle, toItems, reportOf } from './logic.ts';
+import { ALL, isDarbarSahib, plainNote, readableTitle, facet, failReason, filterKirtan, formatRemaining, friendlyError, linkItems, linkPlay, linkSubtitle, linkToItem, parseSaved, phaseOf, PLAY_TEXT, resolveLast, sourceLine, subtitle, toItems, reportOf } from './logic.ts';
 import { stationGroups } from '../radio/logic.ts';
 
 const { LISTS } = createRequire(import.meta.url)('../../backend/listenfail.js');
@@ -185,4 +185,20 @@ test('a station listed once per sound quality is one row with the qualities insi
   assert.equal(out[0].title, 'Radio X');
   assert.deepEqual(out[0].qualities.map((q) => q.quality), ['128k', '64k']);
   assert.equal(out[1].qualities, undefined);
+});
+
+test('a station says its place and not its kbps; the live kirtan card is the station of Sri Harmandir Sahib with its own stream', () => {
+  assert.equal(plainNote('Sri Amritsar (128 kbps on the SGPC website)'), 'Sri Amritsar');
+  assert.equal(plainNote('Surrey, BC (Canada)'), 'Surrey, BC (Canada)');
+  assert.equal(isDarbarSahib({ stream: 'https://x.test/a.mp3' }, 'SGPC Live Kirtan, Sri Harmandir Sahib'), true);
+  assert.equal(isDarbarSahib({ stream: 'https://x.test/a.mp3' }, 'Sri Harimandir Sahib'), true);
+  assert.equal(isDarbarSahib({}, 'SGPC Live Kirtan, Sri Harmandir Sahib (YouTube)'), false, 'a player of another site is not one press');
+  assert.equal(isDarbarSahib({ stream: 'https://x.test/a.mp3' }, 'Dukh Nivaran Sahib (Surrey)'), false);
+});
+
+test('Continue listening reads as words, never as a file name, and on Listen a press on it plays', () => {
+  assert.equal(readableTitle('Asa_di_Vaar 01.mp3'), 'Asa di Vaar 01');
+  const src = readFileSync(new URL('./ContinueListening.tsx', import.meta.url), 'utf8');
+  assert.match(src, /title = readableTitle\(item\.title\)/);
+  assert.match(src, /onPress=\{resumeOnly \? start : \(\) => router\.navigate\(target\.href as never\)\}/);
 });

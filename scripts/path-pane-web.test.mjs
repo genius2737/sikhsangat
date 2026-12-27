@@ -145,9 +145,9 @@ async function main() {
       await page.waitForTimeout(1200);
       assert(await inView(page, line), 'the found line is on screen after the jump');
     });
-    await check('phone: Join at ashtpadi N lands on that ashtpadi and closes the pane', async () => {
+    await check('phone: Go to ashtpadi N lands on that ashtpadi and closes the pane', async () => {
       await page.getByRole('button', { name: 'Sections' }).first().click();
-      await page.getByRole('textbox', { name: 'Join at ashtpadi' }).fill('10');
+      await page.getByRole('textbox', { name: 'Go to ashtpadi' }).fill('10');
       await page.getByRole('button', { name: 'Go' }).click();
       await page.waitForTimeout(1500);
       const target = suk[ash[9].first].gurmukhi;
@@ -161,10 +161,10 @@ async function main() {
       assert(/(Salok 10|Ashtpadi 10|Salok 11)\./.test(label), 'marked section is near ashtpadi 10: ' + label);
       await page.keyboard.press('Escape');
     });
-    await check('phone: Continue from here is remembered', async () => {
+    await check('phone: Keep my place here is remembered', async () => {
       await page.getByRole('button', { name: 'Sections' }).first().click();
-      await page.getByRole('button', { name: 'Continue from here' }).click();
-      await page.getByText('Place saved').waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: 'Keep my place here' }).click();
+      await page.getByText('Your place is kept').waitFor({ timeout: 5000 });
       assert(await page.evaluate(() => Object.keys(localStorage).some((k) => k.includes('pathmark:bani:31'))), 'saved in the browser');
     });
     await check('phone: after a reload the kept place is offered and goes there', async () => {
@@ -192,7 +192,7 @@ async function main() {
       assert(an.last === 40, 'forty pauris');
     });
     await check('phone: a number that is not there says so, and Close shuts the pane', async () => {
-      await page.getByRole('textbox', { name: 'Join at pauri' }).fill('999');
+      await page.getByRole('textbox', { name: 'Go to pauri' }).fill('999');
       await page.getByRole('button', { name: 'Go', exact: true }).click();
       await page.getByText(/40/).last().waitFor({ timeout: 3000 });
       assert(await page.getByText('Sections · 40 pauris').isVisible(), 'the pane stays open to try again');

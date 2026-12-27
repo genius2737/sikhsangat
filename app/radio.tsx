@@ -75,11 +75,11 @@ export default function Radio() {
   const favIds = state.favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
   // The quality that plays: the one playing, else the one chosen before, else the best.
   const chosenOf = (st: RadioRow, playingQ?: string) => pickedQuality(st, playingQ ?? qualities[st.label]);
-  const qualityOf = (st: RadioRow, row: RadioRow, playing: boolean) => (st.qualities ? (
+  const qualityOf = (st: RadioRow, row: RadioRow, stationPlaying: boolean) => (st.qualities ? (
     <QualityChoice title={st.label} ids={st.qualities.map((q) => q.id)} value={row.id} onPick={(id) => {
       // Playing now: carry on in the chosen quality straight away.
       const next = stationItem(pickedQuality(st, id));
-      if (playing && next && next.key !== current?.key) play(next);
+      if (stationPlaying && next && next.key !== current?.key) play(next);
     }} />
   ) : null);
   // Live kirtan from Sri Harmandir Sahib: the first card while nothing plays.
@@ -159,7 +159,8 @@ export default function Radio() {
     <Screen grid>
       <Stack.Screen options={{ title: ct(TEXT.title) }} />
       {current?.report ? <NowPlaying /> : null}
-      {volumeOn && current?.kind === 'radio' && !embedFor ? (
+      {/* The player card above has its own Volume. */}
+      {volumeOn && current?.kind === 'radio' && !current.report && !embedFor ? (
         <Card tone="navy" style={{ marginBottom: 20 }}>
           <View testID="radio-stream-volume" style={{ gap: 8 }}>
             <Text style={[typo('small', current.title), { color: t.onNavySub }]} numberOfLines={1}>{current.title}</Text>

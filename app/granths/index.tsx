@@ -41,7 +41,6 @@ export default function Granths() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
         <Stack.Screen options={{ title: nameOf(tree.nodes.granths, lang) }} />
-        <LangPicker />
         <ArchGrid>
           {entries.map((n) => <TreeTile key={n.id} tree={tree} node={n} lang={lang} detail={detail[n.id]} />)}
         </ArchGrid>
@@ -49,6 +48,7 @@ export default function Granths() {
         {!banis.data && banis.err ? <Loading err={banis.err} retry={banis.retry} /> : null}
         <SectionTitle title={L.search} />
         <SourceSearch />
+        <LangPicker />
         <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 28 }]}>{L.creditNote}</Text>
         <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
       </ScrollView>
@@ -57,7 +57,6 @@ export default function Granths() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: L.title }} />
-      <LangPicker />
       <Text style={[typo('body', L.intro), { color: t.sub, marginBottom: 8 }]}>{L.intro}</Text>
 
       {/* Two groups, so nine rows are not one long list: the Granths themselves, then the Vaaran and other writings. */}
@@ -82,6 +81,7 @@ export default function Granths() {
       <SectionTitle title={L.search} />
       <SourceSearch />
 
+      <LangPicker />
       <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 28 }]}>{L.creditNote}</Text>
       <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
     </ScrollView>

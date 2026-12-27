@@ -132,8 +132,8 @@ test('saved choices are checked', () => {
 });
 
 test('seek words say what they do, in seconds, and differ from track skipping', () => {
-  assert.equal(Q.SEEK_TEXT.back, 'Back −10 s');
-  assert.equal(Q.SEEK_TEXT.forward, 'Forward +10 s');
+  assert.equal(Q.SEEK_TEXT.back, 'Back 10 sec');
+  assert.equal(Q.SEEK_TEXT.forward, 'Forward 10 sec');
   assert.match(Q.SEEK_TEXT.backLabel, /10 seconds/);
 });
 

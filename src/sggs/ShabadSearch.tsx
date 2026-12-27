@@ -116,9 +116,11 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
               </Pressable>
             ))}
           </ScrollRow>
-          <Pressable onPress={backspace} accessibilityRole="button" accessibilityLabel={tr(S.backspace, lang)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="backspace" size={22} color={t.icon} />
-          </Pressable>
+          {text ? (
+            <Pressable onPress={backspace} accessibilityRole="button" accessibilityLabel={tr(S.backspace, lang)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="backspace" size={22} color={t.icon} />
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
