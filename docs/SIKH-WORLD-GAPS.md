@@ -104,3 +104,5 @@ Left out on purpose: a public chat, recording of radio, and a computer voice for
 
 Explore on Home: Saved, Guru Granth Sahib, Dasam Granth, Sakhis, Gurus, Sikh History, Calendar, Gurdwaras, Learn, News, Sing, Harmonium, Baby names, Family tree. More to listen: Paath audio, Amritvela
 Trust, Katha, Library, SikhNet Play, Dhadi, Videos, Speeches, Sing Kirtan. The bottom tabs, every switch and an order a person set on Home are as they were.
+
+Added on 28 December 2026: 20 more sakhis (s37 to s56), the list of the 31 raags with their Angs (`app/sggs.tsx`), and Share on topic pages and pictures. Left out: stories with no good source or where the books disagree.

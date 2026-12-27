@@ -1,5 +1,11 @@
 # Changelog
 
+## Android 1.0.9, build 12 (28 December 2026, `duet/apk`): more sakhis, the raags, Share
+
+- **20 more sakhis of Guru Nanak Dev Ji** (s37 to s56, 56 in all), in English, Punjabi and Hindi, in our own words, each with its source. All wait for the owner in the Review queue.
+- **Raags and their Angs** on the Guru Granth Sahib screen: all 31, one tap opens the first Ang.
+- **Share** on every Know Sikhi page and on every picture (a picture is shared as its own page on Wikimedia Commons, with its maker and licence).
+
 ## Android 1.0.9, build 11 (28 December 2026, `duet/apk`): Know Sikhi, 63 pages
 
 - **Know Sikhi** (Sikh History): short pages about people, places, beliefs, practices, days, history and books, each with a line that says it all, facts at a glance, the
