@@ -504,6 +504,9 @@ export function removeItem(s: State, listId: string, id: string): State | null {
   const { [id]: _drop, ...recordings } = next.recordings;
   return { ...next, recordings };
 }
+// A removed line put back at its old place (Undo). Its recording is not: the file goes with the line.
+export const putItemBack = (s: State, listId: string, item: MyItem, at: number): State | null =>
+  withList(s, listId, (l) => (l.items.length >= MAX_ITEMS || l.items.some((i) => i.id === item.id) ? null : { ...l, items: [...l.items.slice(0, at), item, ...l.items.slice(at)] }));
 export const moveItem = (s: State, listId: string, from: number, to: number) =>
   withList(s, listId, (l) => { const items = move(l.items, from, to); return items === l.items ? null : { ...l, items }; });
 

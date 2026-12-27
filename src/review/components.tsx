@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Icon } from '@/art/Icon';
 import { Card, Pill, type, typo, useTheme } from '@/ui';
@@ -44,6 +45,12 @@ export function ReviewGate({ flag, name, children }: { flag: string; name: strin
   const ct = useChrome();
   if (!shown) return <StateNote art={EmptySaved} body={ct('{name} is not switched on in this version of the app.', { name: ct(name) })}><HomeButton /></StateNote>;
   return <>{review ? <ReviewNote /> : null}{children}</>;
+}
+
+// A section with nothing published in it yet: the sentence and a way on, in place of a search box over nothing.
+export function NothingYet() {
+  const ct = useChrome();
+  return <StateNote art={EmptySaved} body={ct('Nothing has been published here yet. Please check back soon.')} action={ct('Sikh History')} onAction={() => router.navigate('/history')} />;
 }
 
 // English / ਪੰਜਾਬੀ / हिंदी, remembered per section. Until a chip is tapped the page is in the app language (docs/DESIGN-RULES.md, Language).

@@ -9,9 +9,10 @@ import { StateNote, SearchField } from '@/page/parts';
 import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
 import { ownWord } from '@/words/own';
-import { NAME_GURMUKHI, NO_SAVED, SUBTITLE, TABS, TEXT as EN, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId, emptyKind } from '@/kirat/logic';
+import { NAME_GURMUKHI, NO_SAVED, TABS, TEXT as EN, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId, emptyKind } from '@/kirat/logic';
 import { loadOwnNames } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
+import { Fold } from '@/reader/Fold';
 import { HomeButton } from '@/page/WayOn';
 import { useChromeLang, useHeaderTitle, useSaid, useWords } from '@/chrome/useChrome';
 
@@ -123,10 +124,9 @@ export default function Kirat() {
       {title}
       <View style={{ marginBottom: 4 }}>
         {lang === 'en' ? <GText size={34} bold>{ownWord('pa', 'Kirat') ?? NAME_GURMUKHI}</GText> : null}
-        <Text accessibilityRole="header" style={[typo('label', say(SUBTITLE)), { color: t.sub }]}>{say(SUBTITLE)}</Text>
+        <Text accessibilityRole="header" style={[typo('body', TEXT.intro), { color: t.sub }]}>{TEXT.intro}</Text>
       </View>
-      <P muted>{TEXT.intro}</P>
-      <Row style={{ marginTop: 14 }}>
+      <Row style={{ marginTop: 10 }}>
         <Button title={TEXT.post} icon="add" onPress={post} />
         <Button title={TEXT.mine} tone="ghost" icon="list-outline" onPress={() => router.push('/kirat/mine' as never)} />
       </Row>
@@ -135,10 +135,12 @@ export default function Kirat() {
 
       <SearchField value={typed} onChangeText={setTyped} placeholder={TEXT.searchPlaceholder} accessibilityLabel={TEXT.searchPlaceholder} autoCapitalize="none" style={{ marginTop: 16 }} />
 
-      {/* Each filter is one line that opens a searchable list. */}
-      <View style={[{ marginTop: 12 }, across && { flexDirection: 'row', gap: 12 }]}>
+      {/* Each filter is one line that opens a searchable list. They fold away: the posts come first. */}
+      {kinds.length > 1 || categories.length || (tab !== 'ardas' && (list.cities.length || city)) ? (
+      <View style={{ marginTop: 12 }}><Fold key={tab} label={kinds.length > 1 || categories.length ? TEXT.narrow : TEXT.narrowCity} startOpen={!!(kind || category || city)}>
+      <View style={[{ marginTop: -8, paddingBottom: 12 }, across && { flexDirection: 'row', gap: 12 }]}>
         {kinds.length > 1 ? (
-          <View style={across && { flex: 1 }}><Picker label={TEXT.kindLine} empty={TEXT.allKinds} value={say(kinds.find((k) => k.id === kind)?.label ?? '')} selected={kind}
+          <View style={across && { flex: 1 }}><Picker label={TEXT.kindShown} empty={TEXT.allKinds} value={say(kinds.find((k) => k.id === kind)?.label ?? '')} selected={kind}
             options={[{ id: '', label: TEXT.allKinds }, ...kinds.map((k) => ({ id: k.id, label: say(k.label) }))]} onSelect={setKind} /></View>
         ) : null}
         {categories.length ? (
@@ -152,6 +154,8 @@ export default function Kirat() {
             onSelect={(id) => setCity(id ? (list.cities.find((c) => c.name.toLowerCase() === id)?.name ?? city) : '')} /></View>
         ) : null}
       </View>
+      </Fold></View>
+      ) : null}
       {tab === 'seva' ? <Text style={[typo('small', TEXT.sevaNote), { color: t.sub, marginTop: 4 }]}>{TEXT.sevaNote}</Text> : null}
       {tab === 'satsang' ? <Text style={[typo('small', TEXT.satsangNote), { color: t.sub, marginTop: 4 }]}>{TEXT.satsangNote}</Text> : null}
       {tab === 'ardas' ? <Text style={[typo('small', TEXT.ardasNote), { color: t.sub, marginTop: 4 }]}>{TEXT.ardasNote}</Text> : null}
@@ -173,6 +177,7 @@ export default function Kirat() {
           {list.next < list.total ? <View style={{ marginTop: 16 }}><Button title={more ? TEXT.loading : moreFailed ? TEXT.retry : TEXT.more} tone="ghost" disabled={more} onPress={() => load(list.next)} /></View> : null}
         </>
       ) : null}
+      <P muted style={{ marginTop: 24 }}>{TEXT.about}</P>
     </Screen>
   );
 }

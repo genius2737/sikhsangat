@@ -79,9 +79,19 @@ for (const [width, height] of [[390, 800], [1280, 800]]) {
   const tag = `[${width}px]`;
   const tick = () => page.clock.runFor(1000); // the fake clock also freezes the sheet's slide animation
   const body = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+  const box = (label) => page.getByRole('button', { name: new RegExp(`^${label}: `) });
+  const pick = async (label, choice) => {
+    await box(label).click(); await tick();
+    const row = page.getByRole('option', { name: new RegExp(`^${choice}(,|$)`) }).first();
+    // The list draws its rows as it is scrolled, as a finger would.
+    for (let i = 0; i < 12 && !(await row.count()); i++) { await page.getByRole('option').last().scrollIntoViewIfNeeded(); await tick(); }
+    await row.click(); await tick();
+  };
   await page.goto(origin + '/calendar', { waitUntil: 'networkidle', timeout: 60000 });
   await page.clock.runFor(500);
   await check(`${tag} My reminders panel and the honest web note show`, async () => {
+    await page.getByText('My reminders').first().waitFor({ timeout: 15000 }).catch(() => {}); // the page is read in when it is opened
+    await page.clock.runFor(500);
     const t = await body();
     assert(t.includes('My reminders'), 'no My reminders heading');
     assert(/only while it is open|even when this page is closed/.test(t), 'no honest web note');
@@ -90,10 +100,11 @@ for (const [width, height] of [[390, 800], [1280, 800]]) {
   await check(`${tag} add a custom yearly reminder; it is listed with its next time`, async () => {
     await page.getByRole('button', { name: 'Add a reminder' }).first().click(); await tick();
     const d = new Date(Date.now() + 10 * 86400000);
-    const mmdd = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     await page.getByLabel('Name', { exact: true }).first().fill('Family gurpurab');
-    await page.getByLabel('Date', { exact: true }).first().fill(mmdd);
+    await pick('Day', String(d.getDate())); await pick('Month', d.toLocaleDateString('en', { month: 'long' }));
+    assert(await box('Year').count() === 1, 'the year is not offered for a day that comes once');
     await page.getByRole('switch', { name: 'Repeat every year' }).click();
+    assert(await box('Year').count() === 0, 'a day that comes every year needs no year');
     await page.getByRole('button', { name: 'Save' }).first().click(); await tick();
     await page.getByText('Reminder saved.').first().waitFor({ timeout: 8000 });
     const t = await body();
@@ -102,12 +113,17 @@ for (const [width, height] of [[390, 800], [1280, 800]]) {
   await check(`${tag} too-late and bad dates give a clear message`, async () => {
     await page.getByRole('button', { name: 'Add a reminder' }).first().click(); await tick();
     await page.getByLabel('Name', { exact: true }).first().fill('Old');
-    await page.getByLabel('Date', { exact: true }).first().fill('2020-01-05');
+    await page.getByRole('button', { name: 'Save' }).first().click(); await tick();
+    await page.getByText('Please choose the day and the month.').first().waitFor({ timeout: 5000 });
+    // Today, one day before: that moment has gone by.
+    const now = new Date();
+    await pick('Day', String(now.getDate())); await pick('Month', now.toLocaleDateString('en', { month: 'long' }));
     await page.getByRole('button', { name: 'Save' }).first().click(); await tick();
     await page.getByText(/already passed/).first().waitFor({ timeout: 5000 });
-    await page.getByLabel('Date', { exact: true }).first().fill('2027-02-30');
-    await page.getByRole('button', { name: 'Save' }).first().click(); await tick();
-    await page.getByText(/date is not right/).first().waitFor({ timeout: 5000 });
+    // A day that is not there cannot be chosen: February has no 30.
+    await pick('Month', 'February'); await box('Day').click(); await tick();
+    assert(await page.getByRole('option', { name: /^28(,|$)/ }).count() === 1 && await page.getByRole('option', { name: /^30(,|$)/ }).count() === 0, 'February offers a 30th day');
+    await page.keyboard.press('Escape'); await tick();
     await page.getByRole('button', { name: 'Cancel' }).first().click(); await tick();
   });
   await check(`${tag} kept after a reload; switch off; delete`, async () => {

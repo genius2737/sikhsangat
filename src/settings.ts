@@ -131,8 +131,8 @@ export function settingsPage(raw: unknown, has: { language: boolean }): Settings
 export function contentRow(hasApi: boolean, online: boolean, checking: boolean, updated: boolean): { label: string; detail?: string; canRefresh: boolean } | null {
   if (!hasApi) return null;
   const label = 'Check for new content';
-  if (checking) return { label, detail: 'Checking the server…', canRefresh: false };
-  if (!online) return { label, detail: 'Server unreachable. Using saved content. Tap to retry.', canRefresh: true };
+  if (checking) return { label, detail: 'Looking for new content…', canRefresh: false };
+  if (!online) return { label, detail: 'No connection just now. You see what is saved on this phone. Tap to try again.', canRefresh: true };
   return { label, detail: updated ? 'Updated just now' : undefined, canRefresh: true };
 }
 export const UPDATED_FOR_MS = 60 * 1000; // "just now" stays true: the words go after a minute

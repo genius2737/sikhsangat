@@ -29,7 +29,7 @@ import { useChrome } from '@/chrome/useChrome';
 // lines lit in time (src/library/KirtanLines.tsx, inside NowPlaying). The audio is the same player bar as Radio; it
 // streams from the track's own link and is never downloaded or stored. Works while the Library screen is off.
 // Below it (or alone, when nothing is playing) the recordings that have karaoke lines, to pick one directly: never an
-// empty screen. They play as one list, so the next one follows when a Shabad ends.
+// empty screen. What can be done with them is told at the end. They play as one list, so the next one follows when a Shabad ends.
 const FILTER = { raga: '', ragi: '', source: '', q: '', karaoke: true };
 
 export default function KirtanKaraoke() {
@@ -62,16 +62,12 @@ export default function KirtanKaraoke() {
     <Screen grid>
       <Stack.Screen options={{ title: S.title }} />
       {item ? <NowPlaying words /> : <Opener art={EmptyListen} width={90}>{S.pick}</Opener>}
-      <SectionTitle title={S.what} />
-      <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${can.join(' ')}`}>
-        {can.map((w) => <Text key={w} style={[typo('small', `•  ${w}`), { color: t.sub }]}>{`•  ${w}`}</Text>)}
-      </View>
-      <SectionTitle title={`${guide ? S.ready : ct('Recordings with karaoke lines')}${count != null ? ` (${count.toLocaleString()})` : ''}`} />
+      <SectionTitle title={`${guide ? S.ready : ct('Recordings to sing along with')}${count != null ? ` (${count.toLocaleString()})` : ''}`} />
       {scopes ? <ScopedBox scope="kirtan" query={q} setQuery={find.setQuery} count={q.trim() && lib.fresh && lib.page ? lib.page.total : null} searching={!!q.trim() && lib.state === 'loading'} />
         : search ? <SearchBox value={q} onChange={find.setQuery} placeholder={L.search} /> : null}
       {lib.state === 'loading' && !tracks.length ? <ActivityIndicator accessibilityLabel={L.loading} style={{ marginVertical: 16 }} /> : null}
       {lib.state === 'offline' || lib.state === 'error' ? (
-        <StateNote kind={lib.state} art={EmptyOffline} body={ct('The list of karaoke recordings could not be loaded. Check the connection, then tap {button}.', { button: L.retry })} action={L.retry} onAction={lib.retry} />
+        <StateNote kind={lib.state} art={EmptyOffline} body={ct('The list could not be loaded. Check your internet, then tap {button}.', { button: L.retry })} action={L.retry} onAction={lib.retry} />
       ) : null}
       {lib.state === 'ready' && lib.fresh && !tracks.length && !(scopes && q.trim()) ? (
         search && q.trim() ? <StateNote art={EmptySearch} body={L.noResults} />
@@ -80,7 +76,7 @@ export default function KirtanKaraoke() {
               <StateNote body={S.samplePending} />
               <Button title={S.openLibrary} tone="ghost" onPress={() => router.push('/kirtan-library')} />
             </View>
-          ) : <StateNote body={ct('No recording has karaoke lines yet.')} />
+          ) : <StateNote body={ct('There is nothing to sing along with yet.')} />
       ) : null}
       {tracks.length ? (
         <ListGroup>
@@ -97,6 +93,10 @@ export default function KirtanKaraoke() {
       {lib.hasMore ? (
         <View style={{ marginTop: 12 }}><Button title={ct(lib.loadingMore ? 'Loading…' : 'Show more')} tone="ghost" onPress={lib.loadMore} disabled={lib.loadingMore} /></View>
       ) : null}
+      <SectionTitle title={S.what} />
+      <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${can.join(' ')}`}>
+        {can.map((w) => <Text key={w} style={[typo('small', `•  ${w}`), { color: t.sub }]}>{`•  ${w}`}</Text>)}
+      </View>
     </Screen>
   );
 }

@@ -5,13 +5,17 @@ import { Icon } from '@/art/Icon';
 import { useChrome } from '@/chrome/useChrome';
 import { keyStep, stepHour, stepMinute, type Time } from '@/timeStep';
 
+// "4:00 am", the way a clock is read aloud.
+export const twelveHour = (ct: (en: string, values?: Record<string, string>) => string, hour: number, minute: number) =>
+  ct(hour < 12 ? '{time} am' : '{time} pm', { time: `${hour % 12 || 12}:${String(minute).padStart(2, '0')}` });
+
 // Hour and minute, each with up/down buttons. Minutes move in 5s and take the hour with them (src/timeStep.ts).
 export function TimePicker({ label, hour, minute, onChange }: { label: string; hour: number; minute: number; onChange: (h: number, m: number) => void }) {
   const t = useTheme();
   const ct = useChrome();
   const now: Time = { hour, minute };
   const put = (n: Time) => onChange(n.hour, n.minute);
-  const twelve = ct(hour < 12 ? '{time} am' : '{time} pm', { time: `${hour % 12 || 12}:${String(minute).padStart(2, '0')}` });
+  const twelve = twelveHour(ct, hour, minute);
   const column = (dial: 'hour' | 'minute') => {
     const value = now[dial];
     const by = (d: 1 | -1) => put(dial === 'hour' ? stepHour(now, d) : stepMinute(now, d));

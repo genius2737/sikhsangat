@@ -39,8 +39,8 @@ function PersonCard({ p, lang, professions }: { p: Person; lang: Lang; professio
   const langs = p.languages.map((id) => { const l = LANGUAGES.find((x) => x.id === id); return l ? nameIn(l, lang) : id; }).join(', ');
   return (
     <Card style={{ marginTop: 12 }} accessibilityLabel={`${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city}`}>
-      <Text style={[typo('overline', prof ? nameIn(prof, lang) : ''), { color: t.icon }]}>{(prof ? nameIn(prof, lang) : p.profession).toUpperCase()}</Text>
-      <Text style={[typo('bodyStrong', p.name), { color: t.ink, marginTop: 4 }]}>{p.name}</Text>
+      <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
+      <Text style={[typo('label', prof ? nameIn(prof, lang) : p.profession), { color: t.icon, marginTop: 2 }]}>{prof ? nameIn(prof, lang) : p.profession}</Text>
       <Text style={[typo('small', p.city), { color: t.sub, marginTop: 4 }]}>{p.city} · {p.experience} {w('years', lang)}</Text>
       {langs ? <Text style={[typo('small', langs), { color: t.sub, marginTop: 2 }]}>{w('speaks', lang)}: {langs}</Text> : null}
       <View style={{ marginTop: 10 }}>
@@ -106,7 +106,7 @@ export default function Professionals() {
         <SearchField value={q} onChangeText={setQ} placeholder={w('search', lang)} accessibilityLabel={w('search', lang)} maxLength={80} style={{ marginBottom: 12 }} />
         <Choose label={w('profession', lang)} value={profession} all={w('anyProfession', lang)} choices={professions.map((p) => ({ value: p.id, label: nameIn(p, lang) }))} onChange={(v) => { setProfession(v); setCity(''); }} />
         {cities.length ? <Choose label={w('city', lang)} value={city} all={w('anyCity', lang)} choices={cities.map((c) => ({ value: c.name, label: `${c.name} (${c.count})` }))} onChange={setCity} /> : null}
-        {state === 'loading' ? <StateNote kind="loading" body="" /> : state === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={w('failed', lang)} action={w('retry', lang)} onAction={() => { loadProfessions(); load(); }} /> :
+        {state === 'loading' ? <StateNote kind="loading" /> : state === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={w('failed', lang)} action={w('retry', lang)} onAction={() => { loadProfessions(); load(); }} /> :
           items.length ? <>
             <Cols gap={12}>
             {items.map((p) => <PersonCard key={p.id} p={p} lang={lang} professions={professions} />)}
@@ -119,7 +119,8 @@ export default function Professionals() {
               {filtered ? <View style={{ marginTop: 12 }}><Button title={w('clear', lang)} tone="ghost" onPress={() => { setQ(''); setProfession(''); setCity(''); }} /></View> : null}
             </View>
           )}
-        <View style={{ marginTop: 24 }}><Button title={w('list', lang)} onPress={() => router.push('/professionals/register' as never)} /></View>
+        <Text style={[typo('small', w('check', lang)), { color: t.sub, marginTop: 20 }]}>{w('check', lang)}</Text>
+        <View style={{ marginTop: 20 }}><Button title={w('list', lang)} tone={items.length ? 'ghost' : 'primary'} onPress={() => router.push('/professionals/register' as never)} /></View>
         <View style={{ marginTop: 12 }}><Button title={w('mine', lang)} tone="ghost" icon="list-outline" onPress={() => router.push('/professionals/mine' as never)} /></View>
       </ScrollView>
     </Screen>

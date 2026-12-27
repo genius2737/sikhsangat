@@ -28,6 +28,17 @@ test('past one-off is refused; bad date, empty title refused', () => {
   assert.equal(R.build({ ...base, date: 'x' }, now).error, 'date');
   assert.equal(R.build({ ...base, title: '  ' }, now).error, 'title');
 });
+test('own date from the lists: the next time the day comes, until a year is picked; no day the month does not have', () => {
+  const at = (day, month, year = null) => R.dateOf({ day, month, year }, now);
+  assert.equal(at(5, null), ''); assert.equal(at(null, 1), ''); assert.equal(R.build({ ...base, date: at(null, null) }, now).error, 'date');
+  assert.equal(at(5, 1), '2027-01-05', 'passed this year: the next one');
+  assert.equal(at(14, 12), '2026-12-14', 'today still counts');
+  assert.equal(at(5, 1, 2026), '2026-01-05', 'a year that was picked is kept'); assert.equal(R.build({ ...base, date: at(5, 1, 2026), yearly: false }, now).error, 'past');
+  assert.equal(at(30, 2, 2027), '2027-02-28'); assert.equal(at(31, 4), '2027-04-30'); assert.equal(at(29, 2), '2028-02-29');
+  assert.deepEqual([R.daysIn({ month: 2, year: 2027 }), R.daysIn({ month: 2, year: null }), R.daysIn({ month: null, year: null })], [28, 29, 31]);
+  assert.deepEqual(R.partsOf('2027-03-14'), { day: 14, month: 3, year: 2027 }); assert.deepEqual(R.partsOf('03-14'), { day: 14, month: 3, year: null });
+  assert.deepEqual(R.partsOf(''), { day: null, month: null, year: null });
+});
 test('yearly 29 Feb skips non-leap years', () => {
   const { reminder } = R.build({ ...base, date: '02-29', leadDays: 0 }, now, 'a4');
   const f = R.nextFires(reminder, now, 2);

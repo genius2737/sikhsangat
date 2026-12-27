@@ -10,7 +10,7 @@ import { EmptyOffline, EmptySaved, EmptySearch } from '@/art/objects';
 import { SearchField, StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { usePaathPrefs } from '@/paath/hooks';
-import { LangPicker } from '@/paath/components';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { leaderboard, saveProfile, sync, usePoints } from '@/points/store';
 import { WORDS, type Words } from '@/points/strings';
 import { HomeButton } from '@/page/WayOn';
@@ -56,9 +56,7 @@ export default function SevaBoard() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       {title}
       <Screen style={column}>
-        <LangPicker lang={lang} setLang={setLang} />
-        <Text style={[typo('body', w.heart), { color: t.sub, marginVertical: 12 }]}>{w.heart}</Text>
-        <Join w={w} username={p.username} hidden={!!p.me?.hiddenByAdmin} nickname={mine} onSaved={again} />
+        <Text style={[typo('body', w.heart), { color: t.sub, marginBottom: 12 }]}>{w.heart}</Text>
         <Row style={{ marginTop: 8, marginBottom: 12 }}>
           {periods.map((k) => <Pill key={k} label={w[k]} active={period === k} onPress={() => setPeriod(k)} />)}
         </Row>
@@ -75,6 +73,9 @@ export default function SevaBoard() {
                     ))}
                   </ListGroup>
                 )}
+        <View style={{ height: 20 }} />
+        <Join w={w} username={p.username} hidden={!!p.me?.hiddenByAdmin} nickname={mine} onSaved={again} />
+        <PageLanguage lang={lang} setLang={setLang} />
       </Screen>
       {board ? (
         <View accessibilityLiveRegion="polite" style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.sand, paddingTop: 12, paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom, 12) }}>

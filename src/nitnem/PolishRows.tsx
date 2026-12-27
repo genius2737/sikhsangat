@@ -8,16 +8,20 @@ import { useChrome } from '@/chrome/useChrome';
 import { useTextScale } from '@/display/lines';
 import { LARGE_TEXT } from '@/display/logic';
 
-export function NitnemHero({ title, count, total, onStart }: { title: string; count: number; total: number; onStart: () => void }) {
+// `next`: what Start opens. `part`: how far it was read today, 0 to 1.
+export function NitnemHero({ title, count, total, next, part = 0, onStart }: { title: string; count: number; total: number; next?: string; part?: number; onStart: () => void }) {
   const t = useTheme();
   const ct = useChrome();
+  const all = count >= total;
+  const line = all ? ct('All read today') : !next ? '' : part > 0 ? ct('{name}, {n}% read', { name: next, n: Math.max(1, Math.round(part * 100)) }) : ct('Next: {name}', { name: next });
   return (
     <View style={{ backgroundColor: t.navy, borderRadius: radius.card, padding: 20, gap: 14, marginTop: 8 }}>
       <View>
         <Text accessibilityRole="header" style={[typo('title', title), { color: t.onNavy }]}>{title}</Text>
         <Text style={[typo('label', ct('Read today: {count} of {total}', { count, total })), { color: t.onNavySub, marginTop: 4 }]}>{ct('Read today: {count} of {total}', { count, total })}</Text>
+        {line ? <Text style={[typo('bodyStrong', line), { color: t.onNavy, marginTop: 6 }]}>{line}</Text> : null}
       </View>
-      <Button title={ct(count > 0 && count < total ? 'Continue' : 'Start')} tone="accent" icon="arrow-forward" onPress={onStart} />
+      <Button title={ct(all ? 'Read again' : count > 0 || part > 0 ? 'Continue' : 'Start')} tone="accent" icon="arrow-forward" onPress={onStart} />
     </View>
   );
 }

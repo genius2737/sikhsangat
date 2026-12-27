@@ -37,8 +37,8 @@ export function trLinks(line: string, tr: Tr): string {
   const list = parts.length > 1 ? tr('{a} and {b}', { a: parts.slice(0, -1).join(', '), b: parts[parts.length - 1] }) : parts[0];
   return tr('Links to {list}. Each is shown inside the app, with credit. We are not affiliated with them.', { list });
 }
-// "5 tracks" / "1 track" in the app language; the same words as plural() in src/library/logic.ts in English.
-export const trCount = (tr: Tr, n: number, unit: 'track' | 'album' | 'artist') => tr(n === 1 ? `{n} ${unit}` : `{n} ${unit}s`, { n: n.toLocaleString() });
+// "5 recordings" / "1 recording" in the app language.
+export const trCount = (tr: Tr, n: number, unit: 'recording' | 'album' | 'artist') => tr(n === 1 ? `{n} ${unit}` : `{n} ${unit}s`, { n: n.toLocaleString() });
 
 // The credit line under the karaoke lines (aidsCredit in src/library/kirtanText.ts, rowsCredit in rowsLogic.ts). The
 // translators' names stay as they are.
@@ -103,4 +103,11 @@ export function trEntry(tr: Tr, e: { at: number; kind: 'tune' | 'turns'; lines: 
   if (e.kind === 'turns') return tr('{when}, sang after the ragi: {lines}', { when, lines });
   return e.score == null ? tr('{when}, tune guide: too little heard to say over {lines}', { when, lines })
     : tr('{when}, tune guide: {score}% on the tune over {lines}', { when, score: e.score, lines });
+}
+
+// What the player says after it moved on by itself (skipNote, END_OF_LIST and STOP_AFTER_SKIPS in ./queue.ts).
+export function trNote(tr: Tr, note: string): string {
+  const m = /^Skipped (a recording|(\d+) recordings) that would not play\.( .+)?$/.exec(note);
+  if (m) return [m[2] ? tr('Skipped {n} recordings that would not play.', { n: m[2] }) : tr('Skipped a recording that would not play.'), m[3] ? tr(m[3].trim()) : ''].filter(Boolean).join(' ');
+  return tr(note);
 }

@@ -3,7 +3,7 @@
 // by ear. Everything else carries the label, so nobody reads a guess as certain.
 export const NOT_VERIFIED_LABEL = 'Timing not verified'; // developer note: shown with ?debug=1 only (src/debug.ts)
 export const NOT_VERIFIED_NOTE = 'Timing not verified: found by an automatic audio check, not listened through, so the highlight may drift.'; // developer note: shown with ?debug=1 only (src/debug.ts)
-export const OPEN_KARAOKE = 'Open karaoke';
+export const OPEN_KARAOKE = 'Sing along with the words';
 
 export type TimingKind = 'words' | 'lines' | '';
 
@@ -16,8 +16,8 @@ export function timingLabel(kind: TimingKind, verified: boolean): string {
 // on (feat_karaoke_library), and there the Library screen is switched off, so its button goes to the Kirtan library.
 export function nothingPlaying(libraryOn: boolean): { body: string; action: string; to: '/library' | '/kirtan-library' } {
   return libraryOn
-    ? { body: 'Open the Library and tap Sing karaoke on a track to sing or read along with it.', action: 'Open the Library', to: '/library' }
-    : { body: `Open the Kirtan library and play a recording with karaoke lines, then tap ${OPEN_KARAOKE} on its player card.`, action: 'Open the Kirtan library', to: '/kirtan-library' };
+    ? { body: 'Open the Library and tap Sing along under a recording to sing or read with it.', action: 'Open the Library', to: '/library' }
+    : { body: `Open the Kirtan library and play a recording that says Sing along, then tap ${OPEN_KARAOKE} under it.`, action: 'Open the Kirtan library', to: '/kirtan-library' };
 }
 
 // Whether a playing track can open karaoke: it has word or line timing loaded.

@@ -80,3 +80,14 @@ test('track titles read as words, not file names', async () => {
   assert.equal(readableTitle('Ang_1 Chakar_Chehun.mp3'), 'Ang 1 Chakar Chehun');
   assert.equal(readableTitle('Plain title'), 'Plain title');
 });
+
+test('an artist is found by a part of the name, by its words in any order and by its sound', () => {
+  const c = { readDate: '', categories: [], artists: ['Bhai Harjinder Singh Srinagar', 'Bhai Ravinder Singh', 'Nobody'], tracks: [['a', 0, '', 'a', []], ['b', 1, '', 'b', []]] };
+  const names = (q) => groups(c, 'artist', q).map((g) => g[1]);
+  assert.deepEqual(names('harjind'), ['Bhai Harjinder Singh Srinagar']);
+  assert.deepEqual(names('Srinagar Harjinder'), ['Bhai Harjinder Singh Srinagar']);
+  assert.deepEqual(names('ਰਵਿੰਦਰ'), ['Bhai Ravinder Singh']);
+  assert.deepEqual(names('nobody'), [], 'an artist with no recording is not listed');
+  assert.deepEqual(names('zzz'), []);
+  assert.deepEqual(filterTracks(c, { query: 'harjinder' }).map((t) => t[0]), ['a'], 'the recordings of an artist are found by the artist too');
+});

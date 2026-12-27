@@ -1,0 +1,11 @@
+// The plainer words of the ease-of-use pass (27 Dec 2026), one file for each part of the app; joined to the main table in
+// src/chrome/strings.ts and listed for a native reader by scripts/audit/native-list.mjs.
+import type { DraftGroup } from '../shellStrings.ts';
+import { NAV_GROUPS } from './nav.ts';
+import { PLACES_GROUPS } from './places.ts';
+import { READING_GROUPS } from './reading.ts';
+import { LISTENING_GROUPS } from './listening.ts';
+import { LIFE_GROUPS } from './life.ts';
+
+export const PLAIN_GROUPS: DraftGroup[] = [...NAV_GROUPS, ...PLACES_GROUPS, ...READING_GROUPS, ...LISTENING_GROUPS, ...LIFE_GROUPS];
+export const PLAIN_TEXT: DraftGroup['text'] = Object.assign({}, ...PLAIN_GROUPS.map((g) => g.text));

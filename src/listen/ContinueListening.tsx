@@ -15,14 +15,15 @@ import { useRecordingChanges } from '@/library/hooks';
 import { toListenItem } from '@/library/logic';
 import { useListen } from './PlayerProvider';
 import { useListenItems } from './hooks';
-import { linkToItem, subtitle, type ListenItem } from './logic';
+import { linkToItem, readableTitle, subtitle, type ListenItem } from './logic';
 import { FLAG } from '@/review/logic';
 import { resumeAt, clock, continueItem } from './resume';
 import { continueTarget } from './continueTarget';
 import { useChrome } from '@/chrome/useChrome';
 
-// `resumeOnly`: the Listen tab shows it only with feat_resume_listening on (Home always had this card).
-export default function ContinueListening({ resumeOnly = false }: { resumeOnly?: boolean }) {
+// `resumeOnly`: the Listen tab shows it only with feat_resume_listening on (Home always had this card). There a press
+// anywhere on it plays: before, the words of a station led to Listen itself, so that press did nothing.
+export default function ContinueListening({ resumeOnly = false, except }: { resumeOnly?: boolean; except?: (string | undefined)[] }) {
   const t = useTheme();
   const ct = useChrome();
   const { on } = useContent();
@@ -53,18 +54,20 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
   const from = resumeOn ? resumeAt(resume, it.key) : 0;
   const isCurrent = current?.key === it.key;
   const playingNow = isCurrent && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
+  if (except?.includes(it.key)) return null; // `except`: what a card above this one plays already
   if (resumeOnly && isCurrent) return null; // on Listen the player card right above already shows it
-  const item = it;
+  const item = it, title = readableTitle(item.title);
+  const start = () => (isCurrent ? toggle() : resumeOn ? playResume(item) : play(item));
   return (
     <HomeRow
       icon="headset-outline"
-      onPress={() => router.navigate(target.href as never)}
-      accessibilityLabel={`${ct('Continue listening: {title}', { title: item.title })}${from > 0 ? ct(', from {time}', { time: clock(from) }) : ''}${ct('. Open {name}', { name: ct(target.name) })}`}
+      onPress={resumeOnly ? start : () => router.navigate(target.href as never)}
+      accessibilityLabel={`${ct('Continue listening: {title}', { title })}${from > 0 ? ct(', from {time}', { time: clock(from) }) : ''}${resumeOnly ? '' : ct('. Open {name}', { name: ct(target.name) })}`}
       right={
         <Pressable
-          onPress={() => (isCurrent ? toggle() : resumeOn ? playResume(item) : play(item))}
+          onPress={start}
           accessibilityRole="button"
-          accessibilityLabel={playingNow ? ct('Pause {title}', { title: item.title }) : from > 0 ? ct('Resume {title} from {time}', { title: item.title, time: clock(from) }) : ct('Play {title}', { title: item.title })}
+          accessibilityLabel={playingNow ? ct('Pause {title}', { title }) : from > 0 ? ct('Resume {title} from {time}', { title, time: clock(from) }) : ct('Play {title}', { title })}
           style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12, marginRight: 16 }, pressed && { opacity: 0.85 }]}
         >
           <Icon name={playingNow ? 'pause' : 'play'} size={22} color={t.onPrimary} />
@@ -72,7 +75,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
       }
     >
       <Text style={[typo('small', ct(playingNow ? 'Now playing' : 'Continue listening')), { color: t.sub }]}>{ct(playingNow ? 'Now playing' : 'Continue listening')}</Text>
-      <Text numberOfLines={2} style={[typo('heading', item.title), { color: t.ink }]}>{item.title}</Text>
+      <Text numberOfLines={2} style={[typo('heading', title), { color: t.ink }]}>{title}</Text>
       <Text numberOfLines={1} style={[typo('small', subtitle(item, ct)), { color: t.sub }]}>{from > 0 && !playingNow ? `${resume && resume.dur > 0 ? ct('From {time} of {length}', { time: clock(from), length: clock(resume.dur) }) : ct('From {time}', { time: clock(from) })} · ` : ''}{subtitle(item, ct)}</Text>
     </HomeRow>
   );

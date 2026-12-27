@@ -22,6 +22,7 @@ import {
 import { ResultRow } from '@/search/ResultRow';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { ScrollRow } from '@/ScrollRow';
+import { Fold } from '@/reader/Fold';
 import { useScopesOn } from '@/search/Scoped';
 import { NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
 import { scopeById, searchIn, sourceAfterScope, type ScopeId } from '@/search/scopes';
@@ -134,8 +135,10 @@ export default function SearchScreen() {
         <LangHint />
         {scopes ? <ScopeChips scope={scope} lang={lang} onPick={pickScope} /> : null}
 
-        {/* Each chip row says what it is for: the words on this screen, then where the Gurbani comes from. */}
-        <Text style={[typo('label', tr(S.language, lang)), { color: th.sub, marginTop: 12 }]}>{tr(S.language, lang)}</Text>
+        {/* Seldom changed, so it waits folded and the results stand right under the box. Each chip row says what it is for: the
+            words on this screen, where the Gurbani comes from, then the letters and meanings under the lines found. */}
+        <Fold label={source === 'all' ? tr(S.options, lang) : `${tr(S.options, lang)}: ${tr(SOURCE_LABEL[source], lang)}`} startOpen={source !== 'all'} style={{ marginTop: 12 }}>
+        <Text style={[typo('label', tr(S.language, lang)), { color: th.sub }]}>{tr(S.language, lang)}</Text>
         <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 6 }} accessibilityLabel={tr(S.language, lang)}>
           {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={lang === l} onPress={() => h.setLang(l)} accessibilityLabel={`${tr(S.language, l)}: ${LANG_NAME[l]}`} />)}
         </ScrollRow>
@@ -151,6 +154,8 @@ export default function SearchScreen() {
             </ScrollRow>
           </View>
         ) : null}
+        <LanguageChooser style={{ marginTop: 12, marginBottom: 12 }} />
+        </Fold>
 
         <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
           {status ? (
@@ -163,8 +168,6 @@ export default function SearchScreen() {
           {keertan ? <View style={{ alignItems: 'flex-start', marginTop: 8 }}><Pill label={tr(SOURCE_LABEL.A, lang)} icon="arrow-forward" onPress={() => router.push('/granths/keertan' as Href)} /></View> : null}
         </View>
 
-        {/* Gurbani lines found: the letters and meanings under them, chosen here as on every Gurbani page. */}
-        {query && lines.length ? <LanguageChooser style={{ marginTop: 12, marginBottom: 0 }} /> : null}
         {query && scopes ? (
           <SectionResults query={query} lang={lang} scope={scope} source={source} local={shownLocal} lines={lines} jump={jumpOf(shownLocal, query)} onOpen={go} onRecent={h.addRecent} busy={online.status === 'loading'} onClear={clearFilter} />
         ) : null}

@@ -87,7 +87,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
       <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {status.kind === 'idle' ? (
-          <Text style={[typo('small', ct('Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp).')), { color: t.sub }]}>{ct('Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp).')}</Text>
+          <Text style={[typo('small', ct('Type the first letter of each word of a line: ਸਨਕਪ, or snkp.')), { color: t.sub }]}>{ct('Type the first letter of each word of a line: ਸਨਕਪ, or snkp.')}</Text>
         ) : null}
         {status.kind === 'short' ? <Text style={[typo('small', ct('Type at least {n} letters.', { n: MIN_QUERY })), { color: t.sub }]}>{ct('Type at least {n} letters.', { n: MIN_QUERY })}</Text> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} /> : null}

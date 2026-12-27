@@ -2,7 +2,8 @@
 // the day and one for Nitnem, kept with the other settings (src/settings.ts quoteMeaning, nitnemMeanings). The
 // defaults, 'same' and null, are today's behaviour. Pure rules in src/dailyquote/meaning.ts.
 import React from 'react';
-import { P, Pill, Row, SectionTitle } from '@/ui';
+import { P, Pill, Row } from '@/ui';
+import { Fold } from '@/reader/Fold';
 import { useApp } from '@/store';
 import { useChromeLang } from '@/chrome/useChrome';
 import { useMeaningChoice } from '@/library/kirtanPrefs';
@@ -31,8 +32,7 @@ export function MeaningSettings() {
   const q = state.settings.quoteMeaning;
   const own = state.settings.nitnemMeanings;
   return (
-    <>
-      <SectionTitle title={w('title')} />
+    <Fold label={w('title')} startOpen={q !== 'same' || !!own}>
       <P>{w('quote')}</P>
       <Row style={{ marginBottom: 8 }}>
         {QUOTE_MEANINGS.map((m) => (
@@ -55,7 +55,7 @@ export function MeaningSettings() {
           ))}
         </Row>
       ) : null}
-      <P muted>{own ? w('ownNote') : w('sharedNote')}</P>
-    </>
+      <P muted style={{ marginBottom: 12 }}>{own ? w('ownNote') : w('sharedNote')}</P>
+    </Fold>
   );
 }

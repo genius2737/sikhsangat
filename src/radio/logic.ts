@@ -316,6 +316,12 @@ export const recentRows = (groups: RadioGroup[], ids: string[]): RadioRow[] => {
   return [...new Set(ids.map((id) => by.get(id)).filter((r): r is RadioRow => !!r))];
 };
 
+// Plain names in place of "128 kbps": the list is best first (src/listen/logic.ts mergeQualities).
+export const qualityWords = (at: number, of: number) => (at === 0 ? 'Best sound' : at === of - 1 ? 'Uses the least internet' : 'Uses less internet');
+
+// The line under a station's name without what the play mark beside it already says ("Surrey, BC, Canada").
+export const aboutStation = (detail: string): string => detail.split(' · ').filter((x) => x !== PLAY_TEXT.playsHere && x !== PLAY_TEXT.embedHere).join(' · ');
+
 // Where a tap goes. The Amritvela row goes straight to the in-app Amritvela screen (no note: the person stays in this
 // app). A row with an official stream plays it in the app's player bar; one with an official embed player shows it.
 // Other rows first show their note, then open the station's own site.

@@ -115,13 +115,12 @@ export default function Feedback() {
       <Text style={[typo('small', TEXT.contactHint), { color: t.sub, marginTop: 4 }]}>{TEXT.contactHint}</Text>
       {fieldError('contact')}
 
-      <Text style={[typo('small', TEXT.privacy(TEXT.screens[screen], version, language)), { color: t.sub, marginTop: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}>{TEXT.privacy(TEXT.screens[screen], version, language)}</Text>
-
       {fieldError('form')}
       <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Button title={state === 'sending' ? TEXT.sending : TEXT.send} icon="send" onPress={send} disabled={state === 'sending'} style={{ flex: 1 }} />
         {state === 'sending' ? <ActivityIndicator color={t.icon} /> : null}
       </View>
+      <Text style={[typo('small', TEXT.privacy(TEXT.screens[screen], version, language)), { color: t.sub, marginTop: 16 }]}>{TEXT.privacy(TEXT.screens[screen], version, language)}</Text>
     </Screen>
   );
 }

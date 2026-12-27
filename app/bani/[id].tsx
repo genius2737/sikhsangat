@@ -1,5 +1,4 @@
 import React from 'react';
-import { Text } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
 import { getBani, type Verse } from '@/api/banidb';
@@ -15,9 +14,9 @@ import { useVyakhyaSaved } from '@/vyakhya/store';
 import { useContent } from '@/content';
 import { useApp } from '@/store';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { typo, useTheme } from '@/ui';
 import { nitnemOverride } from '@/dailyquote/meaning';
 import type { MeaningPrefs } from '@/library/rowsLogic';
+import { NextBani } from '@/nitnem/NextBani';
 import { baniIn } from '@/nitnem/baniIn';
 
 // One Nitnem bani in the reader, with its recordings and its Vyakhya panel. Used by the bani screen (below) and by
@@ -29,7 +28,6 @@ export function BaniView({ id, top, after, readerId, load }: { id: string; top?:
   const bani = NITNEM.find((b) => b.id === Number(id));
   const { on } = useContent();
   const lang = useAppLang();
-  const t = useTheme();
   const ct = useChrome();
   const { saved } = useVyakhyaSaved();
   // Its recordings (the player at the foot, the official ones folded above the text, or the line that says there are none)
@@ -41,17 +39,16 @@ export function BaniView({ id, top, after, readerId, load }: { id: string; top?:
       <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader />
     </Fold>
   ) : null;
-  // Which version this is, as the source marks it: getBani asks BaniDB for its SGPC version (M6).
-  const version = load ? null : <Text style={[typo('small', ct('SGPC length')), { color: t.sub, textAlign: 'center', marginBottom: 12 }]}>{ct('SGPC length')}</Text>;
-  const header = <>{top}{version}{folded}</>;
+  const header = <>{top}{folded}</>;
   const gutka = useGutka(Number(id) || null); // opened from a list of banis: the recordings play on through it
   // Meaning language by section (feat_meaning_by_section, off by default): a Nitnem bani (one of the Nitnem list, or the
   // routine's Ardas) uses Nitnem's own meanings from Settings when the person made that choice; otherwise the shared one.
   const { state, setSetting } = useApp();
   const own = nitnemOverride(state.settings.nitnemMeanings, on('meaning_by_section'), !!bani || !!readerId);
   const meanings = own ? { choice: own, set: (p: MeaningPrefs) => setSetting('nitnemMeanings', p) } : undefined;
+  // `version`: which version this is, as the source marks it: getBani asks BaniDB for its SGPC version (M6).
   // Send feedback (feat_feedback, off by default): the link renders nothing while it is off.
-  return <Reader id={readerId ?? 'bani:' + id} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} gutka={gutka} header={header} footer={<>{after}<FeedbackLink screen="bani" /></>} meanings={meanings} />;
+  return <Reader id={readerId ?? 'bani:' + id} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} gutka={gutka} version={load ? undefined : ct('SGPC length')} header={header} footer={<>{after ?? <NextBani gutka={gutka} />}<FeedbackLink screen="bani" /></>} meanings={meanings} />;
 }
 
 export default function BaniScreen() {

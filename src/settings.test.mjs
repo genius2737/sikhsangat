@@ -186,13 +186,13 @@ test('content row: connected and quiet, it says nothing about the connection', (
 });
 test('content row: after a tap it says "Updated just now", and never when the server was not reached', () => {
   assert.equal(contentRow(true, true, false, true).detail, 'Updated just now');
-  assert.equal(contentRow(true, false, false, true).detail, 'Server unreachable. Using saved content. Tap to retry.');
+  assert.equal(contentRow(true, false, false, true).detail, 'No connection just now. You see what is saved on this phone. Tap to try again.');
   assert.equal(contentRow(true, false, false, false).canRefresh, true);
 });
 test('content row: while it is asking it says so, and a second tap does not ask again', () => {
   for (const online of [true, false]) for (const updated of [true, false]) {
     const r = contentRow(true, online, true, updated);
-    assert.equal(r.detail, 'Checking the server…');
+    assert.equal(r.detail, 'Looking for new content…');
     assert.equal(r.canRefresh, false);
   }
 });

@@ -66,9 +66,9 @@ test('queue constants and messages', () => {
   assert.deepEqual([...END_MODES], ['next', 'shuffle', 'repeat', 'stop']);
   assert.ok(RESTART_AT > 0 && RESTART_AT < 1);
   assert.equal(SEEK_STEP, 10);
-  assert.equal(skipNote(1), 'Skipped a track that would not play.');
-  assert.equal(skipNote(3), 'Skipped 3 tracks that would not play.');
-  assert.ok(STOP_AFTER_SKIPS.startsWith(`${MAX_SKIPS} tracks`));
+  assert.equal(skipNote(1), 'Skipped a recording that would not play.');
+  assert.equal(skipNote(3), 'Skipped 3 recordings that would not play.');
+  assert.ok(STOP_AFTER_SKIPS.startsWith(`${MAX_SKIPS} recordings`));
   assert.equal(END_OF_LIST, 'End of the list.');
 });
 

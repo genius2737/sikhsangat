@@ -11,7 +11,7 @@ import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
-import { GENDER_FILTERS, NAME_AKHAR, activeFilters, hukamLetter, type GenderFilter, type BabyName, type Rank, rankGroups, rowLetters, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
+import { GENDER_FILTERS, NAME_AKHAR, activeFilters, favKey, hukamLetter, type GenderFilter, type BabyName, type Rank, rankGroups, rowLetters, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
 import { CardRule, FilterChips, FilterLabel, LetterHead, NameCard } from '@/names/Layout';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useNameSearch, useNamesById } from '@/names/hooks';
@@ -21,7 +21,10 @@ import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { isStale } from '@/dailyhukamnama/logic';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { dateLocale, useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
+import { localDate } from '@/chrome/dates';
+import { parseDayKey } from '@/simran/logic';
+import { useUndo } from '@/page/Undo';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { FeatureGate } from '@/page/WayOn';
 
@@ -32,7 +35,7 @@ export default function NamesGated() {
 
 function Names() {
   const t = useTheme();
-  const { state } = useApp();
+  const { state, toggleFav } = useApp();
   const { refresh, on } = useContent();
   const [refreshing, setRefreshing] = useState(false);
   // From Search (M55): ?q= is the name tapped and ?open= its id, so that very name opens over the list.
@@ -77,6 +80,11 @@ function Names() {
   // gender are shown quieter. A chosen letter outside that list (from a Hukamnama) is added at the end.
   const letters = NAME_AKHAR.includes(letter) || !letter ? NAME_AKHAR : [...NAME_AKHAR, letter];
   const ct = useChrome();
+  const lang = useChromeLang();
+  const longDate = (day: string) => localDate(parseDayKey(day) ?? new Date(), dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric' });
+  // Taking a name out of Saved names is one press on the heart, so it can be brought back.
+  const { offer, bar: undoBar } = useUndo(ct('Undo'));
+  const savedRow = (n: BabyName) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} onRemoved={() => offer(ct('{name} was taken out.', { name: n.name }), () => toggleFav(favKey(n.id)))} />;
   const playerSpace = useMiniPlayerSpace(); // room under the list for the mini player (new layout)
 
   const all = view === 'all';
@@ -85,7 +93,7 @@ function Names() {
   const subtitle = allTotal.current ? ct('{n} names with meanings, to choose with love.', { n: allTotal.current }) : ct('Names with meanings, to choose with love.');
   const searchHint = ct('Search names or meanings');
   const allNamesWord = ct('All names');
-  const shortlistWord = mine.length ? ct('My shortlist · {n}', { n: mine.length }) : ct('My shortlist');
+  const shortlistWord = mine.length ? ct('Saved names · {n}', { n: mine.length }) : ct('Saved names');
   const offlineLine = ct('Offline: showing the names saved in the app.');
   const loadingNames = ct('Loading names…');
   const firstLetterHelp = ct('At Naam Karan the Hukamnama gives the first letter of the name.');
@@ -109,7 +117,7 @@ function Names() {
       if (!hit) { setHukam({ note: ct("No letter found in today's Hukamnama.") }); return; }
       setLetter(hit.letter); setView('all');
       const note = isStale(c.day.date)
-        ? ct('The Hukamnama of {date} begins with the letter {letter}:', { date: c.day.date, letter: hit.letter })
+        ? ct('The Hukamnama of {date} begins with the letter {letter}:', { date: longDate(c.day.date), letter: hit.letter })
         : ct("Today's Hukamnama begins with the letter {letter}:", { letter: hit.letter });
       setHukam({ note, line: hit.line, ang: c.day.ang ? ct('Ang {n}', { n: c.day.ang }) : '' });
     } catch { setHukam({ note: ct("Today's Hukamnama could not be loaded. Check the internet and try again.") }); }
@@ -129,7 +137,7 @@ function Names() {
   const hukamButton = <Button title={ct("Use today's Hukamnama letter")} tone="ghost" icon="book-outline" onPress={pickHukamLetter} disabled={hukamBusy} />;
   const genderPills = GENDER_FILTERS.map((g) => (
     <Pill key={g.value} label={ct(g.label)} active={gender === g.value} onPress={() => setGender(g.value)}
-      accessibilityLabel={g.value === 'all' ? ct('All names') : g.value === 'U' ? ct('Unisex names only') : ct('{label} names, including unisex', { label: ct(g.label) })} />
+      accessibilityLabel={g.value === 'all' ? ct('All names') : g.value === 'U' ? ct('Names for a boy or a girl') : ct('{label} names, and names for both', { label: ct(g.label) })} />
   ));
   const letterChips = (
     <>
@@ -179,7 +187,7 @@ function Names() {
     </View>
   ) : null;
   const emptyShortlist = (
-    <StateNote art={EmptySaved} body={ct('Your shortlist is empty. Tap the heart next to any name to keep it here.')}>
+    <StateNote art={EmptySaved} body={ct('No saved names yet. Press the heart next to a name to keep it here.')}>
       <Button title={ct('Browse names')} tone="ghost" onPress={() => setView('all')} />
     </StateNote>
   );
@@ -212,10 +220,9 @@ function Names() {
                   </>
                 )}
                 <CardRule />
-                <FilterLabel>{ct('Gender')}</FilterLabel>
+                <FilterLabel>{ct('Boy or girl')}</FilterLabel>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{genderPills}</View>
                 <CardRule />
-                <FilterLabel>{ct('First letter')}</FilterLabel>
                 <Text style={[typo('small', firstLetterHelp), { color: t.sub, marginBottom: 8 }]}>{firstLetterHelp}</Text>
                 {letterRow(0)}
                 {hukamOn ? <View style={{ gap: 8, marginTop: 12 }}>{hukamButton}{hukamNote}</View> : null}
@@ -235,13 +242,13 @@ function Names() {
               {moreButton}
               {emptyNote}
             </>
-          ) : mine.length ? (
+          ) : <>{undoBar}{mine.length ? (
             <View style={{ gap: 16 }}>
               <Text accessibilityRole="header" style={[typo('heading', keptWord), { color: t.ink }]}>{keptWord}</Text>
-              <NameCard>{mine.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameCard>
-              <Button title={ct('Share shortlist')} icon="share-outline" tone="ghost" onPress={shareList} />
+              <NameCard>{mine.map(savedRow)}</NameCard>
+              <Button title={ct('Share these names')} icon="share-outline" tone="ghost" onPress={shareList} />
             </View>
-          ) : emptyShortlist}
+          ) : emptyShortlist}</>}
         </ScrollView>
         <NameDetail name={open} onClose={() => setOpenId(null)} />
       </>
@@ -306,12 +313,12 @@ function Names() {
               {moreButton}
               {emptyNote}
             </>
-          ) : mine.length ? (
+          ) : <>{undoBar}{mine.length ? (
             <View style={{ gap: 16 }}>
-              <NameGroup>{mine.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameGroup>
-              <Button title={ct('Share shortlist')} icon="share-outline" tone="ghost" onPress={shareList} />
+              <NameGroup>{mine.map(savedRow)}</NameGroup>
+              <Button title={ct('Share these names')} icon="share-outline" tone="ghost" onPress={shareList} />
             </View>
-          ) : emptyShortlist}
+          ) : emptyShortlist}</>}
         </View>
       </ScrollView>
       <NameDetail name={open} onClose={() => setOpenId(null)} />

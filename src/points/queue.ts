@@ -90,8 +90,11 @@ export function countMalas(local: Local, day: string, count: number, cfg: Points
   const { mala: _used, ...time } = done.time;
   return { ...done, time, malas: { ...done.malas, [day]: full } };
 }
-// "Reset today" in Simran starts today's malas from 0 again.
+// "Start over" in Simran starts today's malas from 0 again.
 export const resetMalas = (local: Local, day: string): Local => ({ ...local, malas: { ...local.malas, [day]: 0 } });
+// "Start over" taken back: the count that was there comes back on top of what was counted since, so its malas are added to
+// those already credited and none is credited twice.
+export const backMalas = (local: Local, day: string, count: number): Local => ({ ...local, malas: { ...local.malas, [day]: (local.malas[day] ?? 0) + Math.floor(count / 108) } });
 
 // The sign-in offer: events made before this account, which the person has neither moved nor kept on the phone.
 export const needsOffer = (local: Local, username: string) => local.owner !== username && unsent(local).length > 0;

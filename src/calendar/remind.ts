@@ -125,6 +125,22 @@ export function draftForEvent(e: CalEvent, _now?: Date): Draft {
   return { eventId: e.id, title: e.title, date: e.year === null ? mmdd : `${e.year}-${mmdd}`, yearly: e.year === null, hour: DEFAULT_TIME.hour, minute: DEFAULT_TIME.minute, leadDays: 1 };
 }
 
+// The own date of a reminder, chosen from a day, a month and a year list. Until a year is picked, the next time that day comes
+// round is meant; a day the month does not have becomes the month's last one. '' until the day and the month are chosen.
+export type DateParts = { day: number | null; month: number | null; year: number | null };
+export function partsOf(date: string): DateParts {
+  const p = parseDate(date);
+  return { day: p?.day ?? null, month: p?.month ?? null, year: p?.year ?? null };
+}
+export const daysIn = (p: DateParts) => (p.month ? new Date(p.year ?? 2000, p.month, 0).getDate() : 31);
+export function dateOf(p: DateParts, now = new Date()): string {
+  if (!p.day || !p.month) return '';
+  const day = Math.min(p.day, daysIn(p)), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  let year = p.year ?? now.getFullYear();
+  while (!p.year && (new Date(year, p.month - 1, day).getMonth() !== p.month - 1 || new Date(year, p.month - 1, day).getTime() < today)) year++;
+  return `${year}-${String(p.month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 // ---- When it fires ----
 
 export type Fire = { at: Date; date: Date }; // `date` is the day itself; `at` is when the reminder shows

@@ -5,7 +5,8 @@ import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Button, Card, fonts, GURMUKHI_LINE, ListBlock, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { TimePicker } from '@/TimePicker';
+import { TimePicker, twelveHour } from '@/TimePicker';
+import { Fold } from '@/reader/Fold';
 import { DisplaySection } from '@/display/DisplaySection';
 import { EasySwitch } from '@/easy/EasySwitch';
 import { useDisplay } from '@/display/context';
@@ -38,7 +39,24 @@ import { MeaningSettings } from '@/dailyquote/MeaningSettings';
 import { SettingsAlerts } from '@/alerts/SettingsAlerts';
 
 // The whole row is the switch, so the words can be tapped too (audit M10).
-const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
+const Toggle = ({ label, detail, value, onChange }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} detail={detail} value={value} onChange={onChange} />;
+
+// One daily reminder: the switch with its time, and the dials to change the time, folded until the reminder is on or they are asked for.
+function DailyReminder({ name, label, time, enabled, onToggle, onTime, children }: { name: string; label: string; time: { hour: number; minute: number }; enabled: boolean; onToggle: (v: boolean) => void; onTime: (hour: number, minute: number) => void; children?: React.ReactNode }) {
+  const ct = useChrome();
+  return (
+    <>
+      <SectionTitle title={name} />
+      <ListGroup>
+        <Toggle label={ct('Remind me at {time}', { time: formatTime(time.hour, time.minute) })} detail={twelveHour(ct, time.hour, time.minute)} value={enabled} onChange={onToggle} />
+        <Fold label={ct('Change the time')} startOpen={enabled} style={{ borderTopWidth: 0, borderBottomWidth: 0, marginBottom: 0 }}>
+          <TimePicker label={label} hour={time.hour} minute={time.minute} onChange={onTime} />
+          {children}
+        </Fold>
+      </ListGroup>
+    </>
+  );
+}
 
 // The row to the background affirmations, saying what they are doing now, or why nothing shows.
 AffirmRow.padsItself = true; // it is a ListItem (src/ui.tsx ListGroup)
@@ -108,21 +126,10 @@ function ReminderSettings() {
           </Row>
         </Card>
       ) : null}
-      <SectionTitle title={ct('Daily Hukamnama reminder')} />
-      <SettingsAlerts onHukam={() => { update({ ...r, hukam: { ...r.hukam, enabled: false } }); }} />
-      {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginBottom: 8 }}>{words.webDaily}</P> : null}
-      <ListGroup>
-        <Toggle label={ct('Remind me at {time}', { time: formatTime(r.hukam.hour, r.hukam.minute) })} value={r.hukam.enabled} onChange={(v) => toggle('hukam', v)} />
-        <View style={{ paddingVertical: 8 }}>
-          <TimePicker label={ct('Hukamnama reminder')} hour={r.hukam.hour} minute={r.hukam.minute} onChange={(hour, minute) => update({ ...r, hukam: { ...r.hukam, hour, minute } }, { debounce: true })} />
-          <Button title={ct('Send test notification')} tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
-        </View>
-      </ListGroup>
-      <SectionTitle title={ct('Amrit Vela reminder')} />
-      <ListGroup>
-        <Toggle label={ct('Remind me at {time}', { time: formatTime(r.amrit.hour, r.amrit.minute) })} value={r.amrit.enabled} onChange={(v) => toggle('amrit', v)} />
-        <View style={{ paddingVertical: 8 }}>
-          <TimePicker label={ct('Amrit Vela reminder')} hour={r.amrit.hour} minute={r.amrit.minute} onChange={(hour, minute) => update({ ...r, amrit: { ...r.amrit, hour, minute } }, { debounce: true })} />
+      <DailyReminder name={ct('Daily Hukamnama reminder')} label={ct('Hukamnama reminder')} time={r.hukam} enabled={r.hukam.enabled} onToggle={(v) => toggle('hukam', v)}
+        onTime={(hour, minute) => update({ ...r, hukam: { ...r.hukam, hour, minute } }, { debounce: true })} />
+      <DailyReminder name={ct('Amrit Vela reminder')} label={ct('Amrit Vela reminder')} time={r.amrit} enabled={r.amrit.enabled} onToggle={(v) => toggle('amrit', v)}
+        onTime={(hour, minute) => update({ ...r, amrit: { ...r.amrit, hour, minute } }, { debounce: true })}>
           <Text style={[typo('label', ct('Message')), { color: t.ink, marginTop: 8 }]}>{ct('Message')}</Text>
           <TextBox
             value={draft ?? r.amrit.message}
@@ -137,19 +144,16 @@ function ReminderSettings() {
             style={[type.body, { color: t.ink, backgroundColor: t.card, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 }]}
           />
           <P muted style={{ fontSize: 13, marginTop: 6 }}>{ct('Leave empty to use the message shown.')}</P>
-        </View>
-      </ListGroup>
+      </DailyReminder>
       {remindersFix || r.nitnem.enabled ? (
-        <>
-          <SectionTitle title={ct('Daily Nitnem reminder')} />
-          <ListGroup>
-            <Toggle label={ct('Remind me at {time}', { time: formatTime(r.nitnem.hour, r.nitnem.minute) })} value={r.nitnem.enabled} onChange={(v) => toggle('nitnem', v)} />
-            <View style={{ paddingVertical: 8 }}>
-              <TimePicker label={ct('Nitnem reminder')} hour={r.nitnem.hour} minute={r.nitnem.minute} onChange={(hour, minute) => update({ ...r, nitnem: { ...r.nitnem, hour, minute } }, { debounce: true })} />
-            </View>
-          </ListGroup>
-        </>
+        <DailyReminder name={ct('Daily Nitnem reminder')} label={ct('Nitnem reminder')} time={r.nitnem} enabled={r.nitnem.enabled} onToggle={(v) => toggle('nitnem', v)}
+          onTime={(hour, minute) => update({ ...r, nitnem: { ...r.nitnem, hour, minute } }, { debounce: true })} />
       ) : null}
+      {/* Does a reminder reach this phone at all: one try for all of them. */}
+      <Button title={ct('Send test notification')} tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 16, alignSelf: 'flex-start' }} />
+      {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginTop: 8 }}>{words.webDaily}</P> : null}
+      <SectionTitle title={ct('When something new comes')} />
+      <SettingsAlerts onHukam={() => { update({ ...r, hukam: { ...r.hukam, enabled: false } }); }} />
     </>
   );
 }
@@ -317,7 +321,7 @@ function TextSize() {
       <Row style={{ justifyContent: 'center' }}>
         <Pill label="A−" accessibilityLabel={ct('Smaller text, now {size}', { size })} disabled={size <= MIN_FONT} onPress={() => by(-FONT_STEP)} />
         <Pill label="A+" accessibilityLabel={ct('Larger text, now {size}', { size })} disabled={size >= MAX_FONT} onPress={() => by(FONT_STEP)} />
-        {size !== DEFAULT_SETTINGS.fontSize ? <Pill label={ct('Reset')} onPress={() => setSetting('fontSize', DEFAULT_SETTINGS.fontSize)} /> : null}
+        {size !== DEFAULT_SETTINGS.fontSize ? <Pill label={ct('Normal size')} onPress={() => setSetting('fontSize', DEFAULT_SETTINGS.fontSize)} /> : null}
       </Row>
     </View>
   );
@@ -367,7 +371,7 @@ export default function Settings() {
     <Screen>
       <Stack.Screen options={{ title }} />
       {page === 'display' ? <DisplayPage /> : page === 'reading' ? <ReadingPage /> : page === 'language' ? <LanguagePage />
-        : page === 'reminders' ? <>{on('kirtan_alarm') ? <AlarmSettings /> : null}<ReminderSettings /></> : <AboutPage />}
+        : page === 'reminders' ? <ReminderPage /> : <AboutPage />}
     </Screen>
   );
 }
@@ -412,6 +416,12 @@ function SettingsList({ has }: { has: { language: boolean } }) {
   );
 }
 
+// The alarm first on the phone. The website cannot ring one, so its note stands last there.
+function ReminderPage() {
+  const alarm = useContent().on('kirtan_alarm') ? <AlarmSettings /> : null;
+  return Platform.OS === 'web' ? <><ReminderSettings />{alarm}</> : <>{alarm}<ReminderSettings /></>;
+}
+
 function DisplayPage() {
   const ct = useChrome();
   const { state, setSetting } = useApp();
@@ -442,7 +452,7 @@ function ReadingPage() {
       {/* The letters and meanings of the Gurbani: the same chips as on every Gurbani page (src/reading), one choice. */}
       <View style={{ marginBottom: 12 }}><LanguageChips /></View>
       <ListGroup>
-        <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
+        <Toggle label={ct('Larivaar')} detail={ct('The words of a line written together, with no space between them.')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
         {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
         <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress, ct)} />
       </ListGroup>
@@ -477,7 +487,7 @@ function LanguagePage() {
           <SectionTitle title={ct('Typing')} />
           <ListGroup>
             <SwitchRow label={ct('Use the in-app keyboard on every text box')} value={state.settings.keyboard === 'app'} onChange={(v) => setSetting('keyboard', v ? 'app' : 'device')}
-              detail={ct("English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.")} />
+              detail={ct('Punjabi, Hindi and English keys. When this is off, press the globe in any text box to use them.')} />
           </ListGroup>
         </>
       ) : null}

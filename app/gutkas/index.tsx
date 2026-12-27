@@ -62,9 +62,8 @@ export default function Gutkas() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]}>
       <Stack.Screen options={{ title: regroup ? nameOf(tree.nodes.pothi, lang) : L.title }} />
-      <Text style={[typo('body', L.howTo), { color: t.sub, marginBottom: 12 }]}>{L.howTo}</Text>
-      {lang === 'en' ? <TermLink term="Pothi" /> : null}
       {sources ? <SearchBox value={q} onChange={setQ} placeholder={L.search} label={L.searchLabel} clearLabel={L.clear} /> : null}
+      {searching ? null : <Text style={[typo('small', L.howTo), { color: t.sub }]}>{L.howTo}</Text>}
 
       {searching ? (
         <View accessibilityLiveRegion="polite">
@@ -129,6 +128,7 @@ export default function Gutkas() {
           </>)}
         </>
       )}
+      {lang === 'en' ? <TermLink term="Pothi" /> : null}
       <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
     </ScrollView>
   );

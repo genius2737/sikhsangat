@@ -246,7 +246,7 @@ async function main() {
       assert(/Hukamnama|Ang \d+|ANG \d+/.test(fav), `Saved does not list it: ${fav.slice(0, 200)}`);
     });
 
-    await check('Simran: taps count, Undo takes one off, Add 10, the count is kept after a reload, Reset today asks and clears', async () => {
+    await check('Simran: taps count, Undo takes one off, Add 10, the count is kept after a reload, Start over asks and clears', async () => {
       await go('/simran');
       const count = page.getByRole('button', { name: /^Count, \d+ of \d+/ }).first();
       const n0 = Number(/Count, (\d+)/.exec(await count.getAttribute('aria-label'))[1]);
@@ -260,9 +260,8 @@ async function main() {
       await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of`) }).waitFor({ timeout: 5000 });
       await btn('Goal 11').click();
       await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of 11`) }).waitFor({ timeout: 3000 });
-      await btn('Reset today').click();
-      const yes = page.getByRole('button', { name: /^(Reset|Yes|Clear)/ }).filter({ hasNotText: 'today' });
-      if (await yes.count()) await yes.last().click();
+      await btn('Start over').click();
+      await btn('Yes, start over').click();
       await page.getByRole('button', { name: /^Count, 0 of/ }).waitFor({ timeout: 3000 });
       await fits('simran');
     });
@@ -422,15 +421,15 @@ async function main() {
       await fits('calendar');
     });
 
-    await check('Gurdwaras: Search by city opens a text box; no map search is sent until the person searches', async () => {
+    await check('Gurdwaras: the city box is on the page; no map search is sent until the person searches', async () => {
       const asked = [];
       const watch = (r) => { if (/openstreetmap|overpass|nominatim/i.test(r.url())) asked.push(r.url()); };
       page.on('request', watch);
       await go('/gurdwaras');
-      await btn(/^Search by city/).click();
-      const box = page.getByRole('textbox').first();
+      const box = page.getByRole('textbox', { name: 'City or town' }).first();
       await box.waitFor({ timeout: 5000 });
-      assert(await btn(/Find nearby/).count(), 'no Find nearby');
+      assert(await btn(/^Gurdwaras near me/).count(), 'no Gurdwaras near me');
+      await page.waitForTimeout(1500); // the page starts no search of its own, wherever the phone is
       page.off('request', watch);
       assert(!asked.length, `a map search was sent before the person searched: ${asked[0]}`);
       await fits('gurdwaras');
@@ -458,20 +457,20 @@ async function main() {
       await fits('gurmukhi practice');
     });
 
-    await check('Baby names: search narrows the list; a name goes on the shortlist and is still there after a reload', async () => {
+    await check('Baby names: search narrows the list; a name is saved and is still there after a reload', async () => {
       await go('/names');
       const s = page.getByPlaceholder(/Search names/).or(page.getByRole('textbox', { name: /Search names/ })).first();
-      const allNames = await page.getByRole('button', { name: /^Add .* to shortlist$/ }).count();
+      const allNames = await page.getByRole('button', { name: /^Save (?!story)[A-Z]/ }).count();
       await s.click();
       await s.fill('Amandeep');
       await page.waitForTimeout(500);
-      const found = await page.getByRole('button', { name: /^Add .* to shortlist$/ }).count();
+      const found = await page.getByRole('button', { name: /^Save (?!story)[A-Z]/ }).count();
       assert(found >= 1 && found < allNames, `search shows ${found} of ${allNames} names`);
-      await btn('Add Amandeep to shortlist').click();
+      await btn('Save Amandeep').click();
       await page.reload({ waitUntil: 'networkidle' });
-      await btn(/My shortlist/).click();
+      await btn(/^Saved names/).click();
       await page.waitForTimeout(400);
-      assert(/Amandeep/.test(await body()), 'Amandeep is not on the shortlist after a reload');
+      assert(/Amandeep/.test(await body()), 'Amandeep is not in Saved names after a reload');
       await fits('names');
     });
 
@@ -521,8 +520,8 @@ async function main() {
       await go('/familytree');
       await btn('Start a new tree').click();
       await page.waitForTimeout(500);
-      await page.getByLabel('Name of the tree').fill('Journey Test Family');
-      await page.getByLabel('Name in English').first().fill('Journey Grandfather');
+      await page.getByLabel(/^Name of the tree/).fill('Journey Test Family');
+      await page.getByLabel('Name', { exact: true }).first().fill('Journey Grandfather');
       await page.getByRole('radio', { name: 'Man', exact: true }).first().click();
       await btn('Create tree').click();
       await page.waitForTimeout(800);
@@ -585,8 +584,8 @@ async function main() {
       // The screen's own background (the largest element's colour), before and after.
       const bg = () => page.evaluate(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const c = getComputedStyle(e).backgroundColor; return c && c !== 'rgba(0, 0, 0, 0)'; }); const big = all.sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]; return big ? getComputedStyle(big).backgroundColor : ''; });
       const bg0 = await bg();
-      // "Theme: Dark" / "Theme: Light" are the choices in Settings > Display (feat_display_settings).
-      const dark = page.getByRole('button', { name: /^(Theme: )?Dark/ }).or(page.getByRole('radio', { name: /^Dark/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
+      // "Light or dark: Dark" / "Light or dark: Light" are the choices in Settings > Display (feat_display_settings).
+      const dark = page.getByRole('button', { name: /^(Light or dark: )?Dark/ }).or(page.getByRole('radio', { name: /^Dark/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
       await dark.click();
       await page.waitForTimeout(500);
       const bg1 = await bg();
@@ -597,7 +596,7 @@ async function main() {
       assert(bg1 === bg2, `theme changed after a reload: ${bg1} -> ${bg2}`);
       await fits('settings');
       // Back to how it was, for the checks after this one.
-      const back = page.getByRole('radio', { name: /^(Light|System|Automatic|Match)/ }).or(page.getByRole('button', { name: /^(Theme: )?(Light|System|Automatic|Match)/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
+      const back = page.getByRole('radio', { name: /^(Light$|System|Automatic|Match)/ }).or(page.getByRole('button', { name: /^(Light or dark: )?(Light$|System|Automatic|Match)/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
       await back.click();
       await page.waitForTimeout(300);
       assert(await bg() === bg0, 'could not switch Dark off again');
@@ -833,7 +832,7 @@ async function main() {
           // any other long folder (Amrit Keertan, its headings) keeps its own "Search this list" box. With the switch off the
           // old Banis list has the same Banis box, and the Amrit Keertan list has the Granths box.
           const regroupOff = (process.env.JOURNEY_OFF || '').includes('feat_granths_regroup');
-          for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/historic-gurdwaras', 'Search in Gurdwaras'], ['/katha', 'Search in Katha'],
+          for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/katha', 'Search in Katha'],
             ['/granths/banis?folder=other', 'Search in Banis'],
             regroupOff ? ['/granths/keertan', 'Search in Granths'] : ['/granths/folder?id=f:keertan', 'Search this list']]) {
             await go(path);
@@ -843,6 +842,13 @@ async function main() {
             const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
             assert(wide <= 1, `${path} scrolls sideways by ${wide}`);
           }
+          // Historical Gurdwaras has nothing published on a fresh server: it says so with a way on, and no search box over nothing.
+          // Its box over real rows: scripts/gurdwaras-web.test.mjs.
+          await go('/historic-gurdwaras');
+          await text(/^Nothing has been published here yet/).waitFor({ timeout: 10000 });
+          assert((await box('Search in Gurdwaras').count()) === 0, 'a search box over an empty list');
+          await btn('Find a Gurdwara').click();
+          await page.waitForURL(/\/gurdwaras/, { timeout: 10000 });
           assert(!consoleErrors.length, 'console errors: ' + consoleErrors.slice(0, 3).join(' | '));
         } finally {
           page.off('console', note);
@@ -870,6 +876,9 @@ async function main() {
           await box.fill('gobind');
           await text(/^Granths \(\d+\)$/).waitFor({ timeout: 20000 });
           await until(async () => (await others()).length > 0, 'gobind finds nothing but Gurbani');
+          // The chips wait behind one row, so the results stand right under the box.
+          assert((await chip(nand).count()) === 0, 'the source chips stand open over the results');
+          await btn(/^More search options/).click();
           await chip(nand).click();
           assert(await pressed(nand), 'the chip shows pressed');
           await until(async () => (await others()).length === 0, 'results that are not from Bhai Nand Lal Ji stay');

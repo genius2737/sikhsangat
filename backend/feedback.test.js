@@ -22,7 +22,7 @@ const throws = (fn) => { try { fn(); return null; } catch (e) { return e; } };
   ok(throws(() => F.cleanFeedback({ category: 'bug', text: 'x'.repeat(1001) })).field === 'text', 'cleanFeedback: more than 1000 characters is refused, not cut');
   ok(F.cleanFeedback({ category: 'bug', text: 'ਸ'.repeat(1000) }).text.length === 1000, 'cleanFeedback: 1000 Gurmukhi letters fit');
   ok(throws(() => F.cleanFeedback({ category: 'bug', text: 'x', contact: 'y'.repeat(121) })).field === 'contact', 'cleanFeedback: a contact over 120 characters is refused');
-  ok(F.CATEGORIES.map((c) => c.label).join('|') === 'Gurbani or text mistake|Kirtan or audio problem|Translation or meaning|Bug|Idea', 'the five categories, in order');
+  ok(F.CATEGORIES.map((c) => c.label).join('|') === 'Gurbani or text mistake|Kirtan or audio problem|Translation or meaning|App problem|Idea', 'the five categories, in order');
   const items = [{ id: 'a', createdAt: 1, category: 'bug', status: 'new' }, { id: 'b', createdAt: 3, category: 'idea', status: 'done' }, { id: 'c', createdAt: 2, category: 'bug', status: 'seen' }];
   ok(F.filterItems(items).map((x) => x.id).join() === 'b,c,a', 'filterItems: newest first');
   ok(F.filterItems(items, { category: 'bug' }).map((x) => x.id).join() === 'c,a' && F.filterItems(items, { status: 'done' }).map((x) => x.id).join() === 'b', 'filterItems: by category and by status');

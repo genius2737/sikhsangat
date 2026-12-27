@@ -236,7 +236,7 @@ await test('activeFilters: one removable chip per filter in force, in the order 
     { key: 'gender', label: 'Girls', gurmukhi: false, a11y: 'Remove filter Girls' },
     { key: 'letter', label: 'ਸ', gurmukhi: true, a11y: 'Remove first letter ਸ' },
   ]);
-  assert.deepEqual(activeFilters({ query: '', gender: 'U', letter: '' }).map((f) => f.label), ['Unisex']);
+  assert.deepEqual(activeFilters({ query: '', gender: 'U', letter: '' }).map((f) => f.label), ['Both']);
 });
 await test('the new layout is behind feat_names_layout, off by default, with its dashboard switch and Feature check row', () => {
   const screen = readFileSync(new URL('../../app/names.tsx', import.meta.url), 'utf8');

@@ -9,8 +9,9 @@ import { Button, Card, P, Pill, radius, Screen, SectionTitle, type, typo, useThe
 import { API_URL, useContent } from '@/content';
 import { useEvents } from '@/calendar/hooks';
 import { TextBox } from '@/keyboard/Keyboard';
-import { LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
+import { type Lang } from '@/dailyhukamnama/logic';
 import { fullShabad } from '@/dailyquote/alone';
+import { PageLanguage } from '@/listen/PageLanguage';
 import { CardPages } from '@/dailyquote/CardPages';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { loadCard, type Loaded } from '@/statuscards/source';
@@ -105,11 +106,6 @@ export default function StatusCards() {
       <CardPages here="status-cards" lang={lang} />
       <P>{tr('intro', lang)}</P>
 
-      <SectionTitle title={tr('language', lang)} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
-      </View>
-
       <SectionTitle title={tr('occasion', lang)} />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {list.map((o) => (
@@ -155,6 +151,10 @@ export default function StatusCards() {
         <Pill label={tr('meaning', lang)} active={prefs.meaning} onPress={() => setPrefs({ ...prefs, meaning: !prefs.meaning })} />
       </View>
 
+      <SectionTitle title={tr('language', lang)} />
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
+      </View>
       <SectionTitle title={tr('yourName', lang)} />
       <TextBox
         value={prefs.name}
@@ -177,6 +177,7 @@ export default function StatusCards() {
         </View>
         <Text style={[typo('small', tr('photoNote', lang)), { color: t.ink, marginTop: 10 }]}>{tr('photoNote', lang)}</Text>
       </Card>
+      <PageLanguage lang={lang} setLang={(l) => setPrefs({ ...prefs, lang: l })} />
     </Screen>
   );
 }

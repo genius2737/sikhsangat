@@ -13,7 +13,7 @@ import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useDayAudio } from '@/dailyhukamnama/useDayAudio';
 import { useAppLang } from '@/onboarding/store';
 import { useApp } from '@/store';
-import { column, ListGroup, ListItem, Screen, typo, usePolish, useTheme } from '@/ui';
+import { column, ListGroup, ListItem, Pill, Screen, typo, usePolish, useTheme } from '@/ui';
 import { EmptyOffline } from '@/art/objects';
 import { loadMessage } from '@/offline/logic';
 import { ArchCrown } from '@/art/ornament';
@@ -30,6 +30,7 @@ import { StateNote } from '@/page/parts';
 import { usePaathPrefs } from '@/paath/hooks';
 import { lineMs, WPM_STEP, MAX_WPM, MIN_WPM } from '@/paath/logic';
 import { setHukamReminder } from '@/notifications';
+import { shareWords } from '@/share';
 
 // Hukamnama: the one page for the Hukamnama of Sachkhand Sri Harmandir Sahib, today's or an earlier day's (?date=YYYY-MM-DD).
 // Top to bottom: the date and where it was taken; Play and Katha; the letters and meanings; the shabad in the shared reader
@@ -101,7 +102,8 @@ function Hukamnama() {
 
   const [archive, setArchive] = useState<{ items: ArchiveItem[]; asOf: string }>({ items: [], asOf: '' });
   useEffect(() => { if (withServer) loadArchive().then(setArchive).catch(() => {}); else setArchive({ items: [], asOf: '' }); }, [withServer, want]);
-  const openDay = (d: string) => router.setParams({ date: d });
+  // From today's, an earlier day opens over it, so Back comes to today's again; from day to day it stays one page.
+  const openDay = (d: string) => (want || !d ? router.setParams({ date: d }) : router.push({ pathname: '/hukamnama', params: { date: d } }));
 
   // ---------- Save (the reader's bar) keeps the shabad itself, under the date of the Hukamnama ----------
   const saveKey = hukamKey(onDate);
@@ -172,12 +174,16 @@ function Hukamnama() {
     <View style={{ marginBottom: 24, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320 }} />
       <Text accessibilityRole="header" style={[typo('title', dayLabel(day.date, locale)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date, locale)}</Text>
-      {note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang))}
       {note(tr('place', lang))}
       <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
       {want && isSaved ? note(ct(shown?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama')) : null}
       {!want && isStale(day.date) ? note(tr(shown?.fromCache ? 'offline' : 'older', lang), true) : null}
       {withServer ? <DayAudioRow day={day} audio={audio} lang={lang} /> : null}
+      {/* The day before, and the day after an earlier one: the whole list is under the shabad. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 }}>
+        <Pill label={dayLabel(previousDate(day.date), locale, {})} icon="chevron-back" accessibilityLabel={ct('Hukamnama of {date}', { date: dayLabel(previousDate(day.date), locale) })} onPress={() => openDay(previousDate(day.date))} />
+        {want ? <Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => openDay('')} /> : null}
+      </View>
       {month?.isToday ? sangrand : null}
     </View>
   ) : null;
@@ -187,7 +193,8 @@ function Hukamnama() {
       <Reader noSections fromTop place={HUKAM_PLACE} key={`${want ?? 'today'}:${serverOn}:${again}`} id={saveKey} saveKey={saveKey} load={load}
         lead={audio.lead} follow={follow} heading={(v) => heads.has(v.id)} header={header}
         loading={polish ? <View style={[column, { paddingHorizontal: 24 }]}><HukamLoading lang={lang} /></View> : undefined}
-        footer={<>{alert}{month && !month.isToday ? sangrand : null}{earlier}<FeedbackLink screen="hukamnama" /></>} />
+        onShare={(words) => { shareWords({ title, message: [title, day?.ang ? tr('angLabel', lang, { n: day.ang }) : '', words, tr('place', lang), 'BaniDB (banidb.com)'].filter(Boolean).join('\n\n') }); }}
+        footer={<>{day ? note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang)) : null}{alert}{month && !month.isToday ? sangrand : null}{earlier}<FeedbackLink screen="hukamnama" /></>} />
     </View>
   );
 }

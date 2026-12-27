@@ -3,7 +3,7 @@
 // was typed by the owner, who also writes there who checked it. docs/CITY-GURDWARAS.md.
 // Pure: no React Native imports, so Node can test it.
 import { cityOf } from '../../backend/gurdwaracities.js';
-import { core, distanceKm, twins, type Origin, type Place } from './logic.ts';
+import { core, distanceKm, shownName, twins, type Origin, type Place } from './logic.ts';
 
 export type CheckedRow = { id: string; city: string; name: string; gurmukhi: string; address: string; lat: number; lon: number };
 
@@ -26,6 +26,12 @@ const inTown = (towns: string | string[], city: string) => (Array.isArray(towns)
 export function townOf(rows: CheckedRow[], typed: string): Origin | null {
   const own = rows.filter((r) => sameTown(typed, r.city));
   return own.length ? { lat: own.reduce((n, r) => n + r.lat, 0) / own.length, lon: own.reduce((n, r) => n + r.lon, 0) / own.length } : null;
+}
+
+// The two names on a card: the one the person can read first, then the other when it says more. In Punjabi a Gurmukhi name leads.
+export function cardNames(p: Pick<Place, 'id' | 'name' | 'altName'>, lang: string, tr: (en: string) => string): [string, string] {
+  const own = p.id.startsWith(HISTORIC_ID) ? tr(p.name) : shownName(p.name), alt = shownName(p.altName);
+  return lang === 'pa' && /[\u0A00-\u0A7F]/.test(alt) ? [alt, ''] : [own, alt === own ? '' : alt];
 }
 
 // The checked Gurdwaras for a search: those inside the chosen distance, and, when a city was typed, all of that city's

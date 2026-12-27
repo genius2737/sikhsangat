@@ -6,13 +6,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmAction } from '@/ask';
 import { TextBox, KeyboardArea } from '@/keyboard/Keyboard';
 import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, SwitchKnob, column, radius, type, typo, useTheme } from '@/ui';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { TimePicker } from '@/TimePicker';
 import { Icon } from '@/art/Icon';
 import { pressedState } from '@/a11y';
 import { useAppLang } from '@/onboarding/store';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { type CalEvent, dateCaution, eventTitle, formatDate } from './logic';
-import { type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, draftForEvent, draftOf, hhmm, nextFires, reminderChoices, webNoteFor, yearly } from './remind';
+import { type DateParts, type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, dateOf, daysIn, draftForEvent, draftOf, hhmm, nextFires, partsOf, reminderChoices, webNoteFor, yearly } from './remind';
 import { askPermission, currentPermission, currentWebPush, lookForWebPush, sendTestIn1Minute, setReminderLang, useReminderList, webPermission } from './remindStore';
 import { reminderWords } from './remindStrings';
 
@@ -66,8 +67,29 @@ function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => voi
   );
 }
 
-// Add or edit. `start` is the prefilled draft; `editId` is set when editing.
-export function ReminderEditor({ start, editId, events, onClose, onDone }: { start: Draft | null; editId?: string; events: CalEvent[]; onClose: () => void; onDone: (message: string) => void }) {
+// The day, the month and the year from three lists: nobody has to type a date. The year waits for the day and the month, and
+// is not asked for a reminder that comes every year.
+function DateChoice({ parts, yearly: everyYear, onChange }: { parts: DateParts; yearly: boolean; onChange: (p: DateParts) => void }) {
+  const w = useWords();
+  const lang = useChromeLang();
+  const date = dateOf(parts), shown = partsOf(date), thisYear = new Date().getFullYear(), from = Math.min(thisYear, shown.year ?? thisYear);
+  const box = { flexGrow: 1, flexBasis: 96 };
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Dropdown style={box} label={w.day} placeholder={parts.day ? undefined : w.day} value={shown.day ?? parts.day} searchable={false}
+        choices={Array.from({ length: daysIn(parts) }, (_, i) => ({ value: i + 1, label: String(i + 1) }))} onChange={(day) => onChange({ ...parts, day })} />
+      <Dropdown style={box} label={w.month} placeholder={parts.month ? undefined : w.month} value={parts.month} searchable={false}
+        choices={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: formatDate(new Date(2000, i, 1), { month: 'long' }, lang) }))} onChange={(month) => onChange({ ...parts, month })} />
+      {date && !everyYear ? (
+        <Dropdown style={box} label={w.year} value={shown.year} searchable={false}
+          choices={Array.from({ length: thisYear + 10 - from + 1 }, (_, i) => ({ value: from + i, label: String(from + i) }))} onChange={(year) => onChange({ ...parts, year })} />
+      ) : null}
+    </View>
+  );
+}
+
+// Add or edit. `start` is the prefilled draft; `editId` is set when editing; `only`: the day is chosen already (Remind me on it).
+export function ReminderEditor({ start, editId, events, only, onClose, onDone }: { start: Draft | null; editId?: string; events: CalEvent[]; only?: boolean; onClose: () => void; onDone: (message: string) => void }) {
   const w = useWords();
   const ct = useChrome();
   const lang = useChromeLang();
@@ -75,6 +97,7 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
   const insets = useSafeAreaInsets();
   const { save } = useReminderList();
   const [d, setD] = useState<Draft>(EMPTY);
+  const [parts, setParts] = useState<DateParts>(partsOf(''));
   const [mode, setMode] = useState<'event' | 'custom'>('custom');
   const [q, setQ] = useState('');
   const [error, setError] = useState('');
@@ -82,7 +105,7 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
   const [perm, setPerm] = useState<string>('granted');
   useEffect(() => {
     if (!start) return;
-    setD(start); setMode(start.eventId ? 'event' : 'custom'); setQ(''); setError('');
+    setD(start); setParts(partsOf(start.date)); setMode(start.eventId ? 'event' : 'custom'); setQ(''); setError('');
     currentPermission().then(setPerm);
   }, [start]);
   // Only days still ahead, the next one first (H12).
@@ -109,11 +132,11 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
           </View>
           {perm !== 'granted' && perm !== 'blocked' ? <Card tone="sand"><P>{w.why}</P></Card> : null}
           {perm === 'blocked' ? <Card tone="sand"><P>{w.blocked}</P></Card> : null}
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {only ? null : <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             {chip(w.fromCalendar, mode === 'event', () => { setMode('event'); put({ eventId: null }); })}
-            {chip(w.custom, mode === 'custom', () => { setMode('custom'); put({ eventId: null }); })}
-          </View>
-          {mode === 'event' ? (
+            {chip(w.custom, mode === 'custom', () => { setMode('custom'); setParts(partsOf(d.date)); put({ eventId: null }); })}
+          </View>}
+          {only ? <Text style={[typo('heading', d.title), { color: t.ink }]}>{d.title}</Text> : mode === 'event' ? (
             <View style={{ gap: 8 }}>
               <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               {matches.length === 0 ? <P muted>{w.noMatch}</P> : (
@@ -140,11 +163,10 @@ export function ReminderEditor({ start, editId, events, onClose, onDone }: { sta
               <TextBox value={d.title} onChangeText={(v) => put({ title: v.slice(0, TITLE_MAX) })} placeholder={w.namePlaceholder} accessibilityLabel={w.name} maxLength={TITLE_MAX}
                 style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               <Text style={[typo('label', w.date), { color: t.ink }]}>{w.date}</Text>
-              <TextBox value={d.date} onChangeText={(v) => put({ date: v.slice(0, 10) })} placeholder={w.datePlaceholder} accessibilityLabel={w.date} keyboardType="numbers-and-punctuation" maxLength={10}
-                style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
+              <DateChoice parts={parts} yearly={d.yearly} onChange={(p) => { setParts(p); put({ date: dateOf(p) }); setError(''); }} />
             </View>
           )}
-          {mode === 'event' && d.eventId ? <Text style={[typo('label', d.title), { color: t.ink }]}>{d.title}</Text> : null}
+          {!only && mode === 'event' && d.eventId ? <Text style={[typo('label', d.title), { color: t.ink }]}>{d.title}</Text> : null}
           <Text style={[typo('label', w.time), { color: t.ink }]}>{w.time}</Text>
           <TimePicker label={w.time} hour={d.hour} minute={d.minute} onChange={(hour, minute) => put({ hour, minute })} />
           <Text style={[typo('label', w.when), { color: t.ink }]}>{w.when}</Text>
@@ -180,8 +202,6 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
   return (
     <View accessibilityLabel={w.heading}>
       <SectionTitle title={w.heading} />
-      <P muted>{w.intro}</P>
-      <ReminderNote />
       {alerts.map((a) => (
         <Card key={a.key} tone="sand" style={{ marginBottom: 8 }}>
           <Text accessibilityLiveRegion="polite" style={[typo('label', `${w.missed}${a.title}`), { color: t.ink }]}>{a.missed ? `${w.missed}: ` : ''}{a.title}</Text>
@@ -203,7 +223,8 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
         <Button title={w.add} icon="add" onPress={() => setEditing({ draft: { ...EMPTY } })} />
         <Button title={w.test} tone="ghost" icon="notifications-outline" onPress={test} />
       </View>
-      {message ? <Text accessibilityLiveRegion="polite" style={[typo('small', message), { color: t.sub, marginBottom: 8 }]}>{message}</Text> : null}
+      {message ? <Text accessibilityLiveRegion="polite" style={[typo('body', message), { color: t.ink, marginBottom: 8 }]}>{message}</Text> : null}
+      <ReminderNote />
       <ReminderEditor start={editing?.draft ?? null} editId={editing?.id} events={events} onClose={() => setEditing(null)} onDone={(m) => { setEditing(null); setMessage(m); }} />
     </View>
   );
@@ -212,13 +233,14 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
 // Used by the event sheet: opens the editor already filled for that event.
 export function RemindMeButton({ event }: { event: CalEvent }) {
   const w = useWords();
+  const t = useTheme();
   const [open, setOpen] = useState<Draft | null>(null);
   const [message, setMessage] = useState('');
   return (
     <View>
-      <Button title={w.addForEvent} icon="notifications-outline" tone="ghost" onPress={() => setOpen(draftForEvent(event, new Date()))} style={{ alignSelf: 'flex-start' }} />
-      {message ? <Text accessibilityLiveRegion="polite" style={{ marginTop: 6 }}>{message}</Text> : null}
-      <ReminderEditor start={open} events={[event]} onClose={() => setOpen(null)} onDone={(m) => { setOpen(null); setMessage(m); }} />
+      <Button title={w.addForEvent} icon="notifications-outline" onPress={() => setOpen(draftForEvent(event, new Date()))} />
+      {message ? <Text accessibilityLiveRegion="polite" style={[typo('body', message), { color: t.ink, marginTop: 6 }]}>{message}</Text> : null}
+      <ReminderEditor only start={open} events={[event]} onClose={() => setOpen(null)} onDone={(m) => { setOpen(null); setMessage(m); }} />
     </View>
   );
 }

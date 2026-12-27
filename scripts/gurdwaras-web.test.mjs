@@ -114,17 +114,17 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
   const shot = async (n) => { if (SHOTS) await page.screenshot({ path: join(SHOTS, `${label.split(' ')[1]}-${n}.png`), fullPage: true }); };
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'the page is wider than the screen');
   const box = () => page.getByRole('textbox', { name: 'City or town' }).filter({ visible: true });
-  const search = async (town) => { if (!(await box().count())) await btn(/^Search by city/).click(); await box().fill(town); await btn(/^Search$/).click(); };
+  const search = async (town) => { await box().fill(town); await btn(/^Search$/).click(); };
   const frame = (sel) => page.locator(`${sel} iframe`).filter({ visible: true });
   const asks = (re) => net.out.filter((u) => re.test(u));
 
   await page.goto(origin + '/gurdwaras', { waitUntil: 'load' });
   await check(`${label}: a misspelt city: our own list and the history at once, then the map's, and nobody outside is asked by the phone`, async () => {
     world.delay = 3500; net.out.length = 0;
-    await btn(/^Search by city/).click(); await box().fill('Hydr'); await btn(/Search in Hyderabad, India/).waitFor({ timeout: 3000 }); await shot('1-suggestions');
+    await see('Or type a city or town'); await box().fill('Hydr'); await btn(/Search in Hyderabad, India/).waitFor({ timeout: 3000 }); await shot('1-suggestions');
     await box().fill('hydrabad'); const from = Date.now(); await btn(/^Search$/).click();
     await see('Gurdwara Made-up Checked', 1500); assert(Date.now() - from < 2500, 'our own list waited for the map');
-    await see('What we already know is shown below meanwhile'); await see('the map is being asked now', 4000); await shot('2-searching');
+    await see('What we already know is shown below meanwhile'); await see('The first search of a place takes a little longer', 4000); await shot('2-searching');
     await see('Gurdwara Stand-in One', 8000); await see('within 15 km of Hyderabad, India'); assert(await gone('so far.'), 'still says it is searching');
     assert(!asks(/overpass|nominatim|google/).length, asks(/overpass|nominatim|google/)[0]); await fits(); await shot('3-results');
   });
@@ -133,9 +133,10 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
     await search('Hyderabad'); await see('Gurdwara Stand-in One', 2000); assert(world.asked.length === before, 'the map was asked again');
   });
   await check(`${label}: a card's own buttons: address, timings, langar, copy the number, follow, visited, share`, async () => {
-    await see('Made-up Road'); await see('04:30 to 21:00'); await see('Langar served'); await see('Name on the map: Gurudwara Stand-in One');
-    await btn(/Show phone and website of Gurdwara Stand-in One/).click(); await see('+00 1234 567890'); await btn(/^Copy number/).click(); await see('Number copied');
+    await see('Made-up Road'); await see('04:30 to 21:00'); await see('Langar served');
+    await see('+00 1234 567890'); await btn(/^Copy number/).click(); await see('Number copied');
     assert(await page.evaluate(() => navigator.clipboard.readText()) === '+00 1234 567890', 'the number was not copied');
+    await btn(/^Show more about Gurdwara Stand-in One/).click(); await see('Name on the map: Gurudwara Stand-in One');
     await btn(/^Follow Gurdwara Stand-in One/).click(); await btn(/^Unfollow Gurdwara Stand-in One/).waitFor();
     await btn(/^Mark Gurdwara Stand-in One as visited/).click(); await see('Visited on'); await shot('4-card');
     await page.evaluate(() => { try { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); } catch { /* none here */ } });
@@ -159,13 +160,17 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
     await btn(/^Show OpenStreetMap/).click(); await frame('[data-testid="osm-map"]').waitFor(); await shot('7-osm');
   });
   await check(`${label}: directions: a typed start, by car, on foot, by bus or train, and from where I am, rounded`, async () => {
-    await btn(/^Directions$/).click(); await see('Where do you start?'); await btn(/^Show the way/).click(); await see('Type where you start, or choose');
+    // Location not allowed yet: the start is asked for, and nothing goes to Google before it is given.
+    await ctx.clearPermissions(); net.out.length = 0;
+    await btn(/^Directions$/).click(); await see('Where do you start?'); assert(!(await btn(/^Show the way/).count()), 'Show the way stands there with no start typed'); assert(!asks(/google.*saddr/).length, 'a way was asked for with no start');
     await page.getByRole('textbox', { name: 'Where do you start?' }).filter({ visible: true }).fill('Test Station'); await btn(/^Show the way/).click(); await see('From: Test Station');
     const q = async () => Object.fromEntries(new URL(await frame('[data-testid="google-map"]').getAttribute('src')).searchParams);
     assert(JSON.stringify(await q()) === JSON.stringify({ saddr: 'Test Station', daddr: '17.4,78.49', dirflg: 'd', output: 'embed' }), JSON.stringify(await q())); await shot('8-directions');
     await btn(/^On foot/).click(); await page.waitForTimeout(200); assert((await q()).dirflg === 'w', 'on foot');
-    await btn(/^From where I am/).click(); await see('From: your location'); assert((await q()).saddr === '17.41,78.48' && (await q()).dirflg === 'w', JSON.stringify(await q()));
+    await ctx.grantPermissions(['geolocation', 'clipboard-read', 'clipboard-write']); await btn(/^Change the start/).click(); await btn(/^From where I am/).click(); await see('From: your location'); assert((await q()).saddr === '17.41,78.48' && (await q()).dirflg === 'w', JSON.stringify(await q()));
     assert(!page.url().includes('17.41'), 'where the person is stands in the address bar'); await fits();
+    // Location allowed: Directions shows the way at once, rounded in the same way, with the start to change.
+    await page.goBack(); await btn(/^Directions to Gurdwara Stand-in One/).click(); await see('From: your location'); assert((await q()).saddr === '17.41,78.48' && (await q()).dirflg === 'd', JSON.stringify(await q())); assert(!page.url().includes('17.41'), 'the address bar');
   });
   await check(`${label}: Google cannot be reached: a plain message, OpenStreetMap's map, and Try again that works`, async () => {
     net.google = false; await page.goto(origin + '/gurdwara-map?lat=17.4&lon=78.49&name=Test', { waitUntil: 'load' });
@@ -174,15 +179,17 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
   });
   await check(`${label}: the area of a search on Google's map, for a town and for where I am`, async () => {
     await page.goto(origin + '/gurdwaras', { waitUntil: 'load' }); world.delay = 0; await search('Hyderabad'); await see('Stand-in Two');
-    await btn(/^See this area on the Google map/).click(); await see('Gurdwaras near Hyderabad, India');
+    await btn(/^See this area on the map/).click(); await see('Gurdwaras near Hyderabad, India');
     assert((await frame('[data-testid="google-map"]').getAttribute('src')).includes('q=gurdwara%20near%20Hyderabad%2C%20India&z=12'), 'the town'); await shot('10-area'); await page.goBack();
-    await btn(/^Find nearby/).click(); await see('within 15 km of your location'); await btn(/^See this area on the Google map/).click(); await see('Gurdwaras near you');
+    await btn(/^Gurdwaras near me/).click(); await see('within 15 km of your location'); await btn(/^See this area on the map/).click(); await see('Gurdwaras near you');
     assert((await frame('[data-testid="google-map"]').getAttribute('src')).includes('q=gurdwara&ll=17.41%2C78.48&z=12'), await frame('[data-testid="google-map"]').getAttribute('src'));
-    assert(/near=%40me|near=@me/.test(page.url()) && !/17\.4/.test(page.url()), page.url()); await page.reload({ waitUntil: 'load' }); await see('No place was given for the map'); await btn(/^Find a Gurdwara/).click(); await see('Gurdwaras near you');
+    assert(/near=%40me|near=@me/.test(page.url()) && !/17\.4/.test(page.url()), page.url()); await page.reload({ waitUntil: 'load' }); await see('No place was given for the map'); await btn(/^Find a Gurdwara/).click(); await btn(/^Gurdwaras near me/).waitFor(); await see('within 15 km of your location');
   });
   await check(`${label}: a historical Gurdwara shows at once in its city, and History opens it`, async () => {
     await page.goto(origin + '/gurdwaras', { waitUntil: 'load' }); world.delay = 3000; await search('ਅੰਮ੍ਰਿਤਸਰ'); await see('Sri Harmandir Sahib', 1500);
-    await see('Gurdwara Stand-in One', 8000); world.delay = 0; await btn(/^The history of Sri Harmandir Sahib/).click(); await page.waitForURL(/historic-gurdwaras\?open=/); await see('Sources');
+    await see('Gurdwara Stand-in One', 8000); world.delay = 0; await btn(/^Show more about Sri Harmandir Sahib/).click(); await btn(/^The history of Sri Harmandir Sahib/).click(); await page.waitForURL(/historic-gurdwaras\?open=/); await see('Sources');
+    const find = page.getByRole('textbox', { name: /^(Search in Gurdwaras|Search historical gurdwaras)$/ }).filter({ visible: true });
+    await find.fill('harmandir'); await see('Sri Harmandir Sahib'); await see(/^\d+ (results?|gurdwaras?)$/); await fits(); await find.fill('qqqqzzzz'); await see(/^(No results|Nothing matches)/); assert(await gone('Sri Harmandir Sahib'), 'the search narrows nothing');
   });
   await check(`${label}: our server is away: the phone asks OpenStreetMap itself; everything away: a plain end and Try again`, async () => {
     await page.goto(origin + '/gurdwaras', { waitUntil: 'load' }); net.api = false; net.out.length = 0; await search('Bidar'); await see('No Gurdwaras found within 15 km', 8000); assert(asks(/overpass/).length >= 1, 'OpenStreetMap was not asked');
@@ -217,7 +224,7 @@ await check('dashboard: a pasted map link fills in the place, the pin shows, and
   assert((await content()).city_gurdwaras.some((r) => r.name === 'Gurdwara From The Form' && r.lat === '12.3456'), 'the app does not get it');
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await c.route('**/*', async (r) => { const u = new URL(r.request().url()); if (u.origin === origin) return r.continue(); if (!u.href.startsWith(API)) return r.abort(); const x = await fetch(back.base + u.pathname + u.search); return r.fulfill({ status: x.status, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(await x.arrayBuffer()) }).catch(() => {}); });
-  const p = await c.newPage(); await p.goto(origin + '/gurdwaras', { waitUntil: 'load' }); await p.getByRole('button', { name: /^Search by city/ }).click(); await p.getByRole('textbox', { name: 'City or town' }).fill('test nagar'); await p.getByRole('button', { name: /^Search$/ }).click();
+  const p = await c.newPage(); await p.goto(origin + '/gurdwaras', { waitUntil: 'load' }); await p.getByRole('textbox', { name: 'City or town' }).fill('test nagar'); await p.getByRole('button', { name: /^Search$/ }).click();
   await p.getByText('Gurdwara From The Form').filter({ visible: true }).first().waitFor({ timeout: 8000 }); await c.close();
 });
 await check('dashboard: Google map off and OpenStreetMap first are saved and reach the app; Clear empties the kept areas', async () => {
@@ -229,7 +236,7 @@ await check('dashboard: Google map off and OpenStreetMap first are saved and rea
 await check('with the Google map off: only OpenStreetMap, and no Directions button on the website', async () => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const out = [];
   await c.route('**/*', async (r) => { const u = new URL(r.request().url()); if (u.origin === origin) return r.continue(); if (u.href.startsWith('https://www.openstreetmap.org/export')) return r.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Stand-in map</h1>' }); if (!u.href.startsWith(API)) { out.push(u.href); return r.abort(); } const x = await fetch(back.base + u.pathname + u.search); return r.fulfill({ status: x.status, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(await x.arrayBuffer()) }).catch(() => {}); });
-  const p = await c.newPage(); await p.goto(origin + '/gurdwaras', { waitUntil: 'load' }); await p.getByRole('button', { name: /^Search by city/ }).click(); await p.getByRole('textbox', { name: 'City or town' }).fill('Moga'); await p.getByRole('button', { name: /^Search$/ }).click();
+  const p = await c.newPage(); await p.goto(origin + '/gurdwaras', { waitUntil: 'load' }); await p.getByRole('textbox', { name: 'City or town' }).fill('Moga'); await p.getByRole('button', { name: /^Search$/ }).click();
   await p.getByText('Gurdwara Stand-in One').filter({ visible: true }).first().waitFor({ timeout: 10000 }); assert(!(await p.getByRole('button', { name: /^Directions to/ }).count()), 'a Directions button with nothing behind it');
   await p.getByRole('button', { name: /^Gurdwara Stand-in One on the map/ }).click(); await p.locator('[data-testid="osm-map"] iframe').waitFor(); assert(!(await p.getByRole('button', { name: /Google/ }).count()) && !out.some((u) => /google/.test(u)), 'Google is still there'); await c.close();
 });

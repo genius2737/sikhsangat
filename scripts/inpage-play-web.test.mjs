@@ -107,7 +107,9 @@ async function main() {
 
       await check(`${tag}: SikhNet rows say they play in the app's player; Show all and search still work`, async () => {
         const body = await page.locator('body').innerText();
-        assert(/Plays in the app’s player/.test(body), 'no honest note on a SikhNet row');
+        // Said in each row's own name (screen readers); it is no longer printed under every title (27 Dec 2026). 'Simran' alone is the side menu.
+        const rows = await page.getByRole('link').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || '').filter((n) => /CHALIYA|SIMRAN/i.test(n) && n !== 'Simran'));
+        assert(rows.length && rows.every((n) => /Plays in the app’s player/.test(n)), `no honest note on a SikhNet row: ${rows.find((n) => !/Plays in the app’s player/.test(n)) || 'no rows'}`);
         assert(!/website is linked|Open the website/.test(body), 'a way out is still offered');
         assert(!/Read the page here/.test(body), 'the old words remain');
         const all = page.getByRole('button', { name: /^Show all \(\d+\)/ }).first();

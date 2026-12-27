@@ -84,10 +84,10 @@ export default function AlarmScreen() {
       <Screen>
         <Card>
           <Text style={[typo('title', at(shows === 'none' ? 'No alarm set' : 'Your alarm is set')), { color: t.ink }]} accessibilityRole="header">{at(shows === 'none' ? 'No alarm set' : 'Your alarm is set')}</Text>
-          <P muted>{shows === 'none' ? at('Choose the time, the days and a kirtan in Settings.') : alarmSummary(alarm, at)}</P>
+          <P muted>{shows === 'none' ? at('Choose a time, the days and a kirtan to wake to.') : alarmSummary(alarm, at)}</P>
         </Card>
         <View style={{ gap: 10, marginTop: 12 }}>
-          <Button title={at('Open Settings')} icon="settings-outline" onPress={() => router.push('/settings?page=reminders')} />
+          <Button title={at(shows === 'none' ? 'Set the alarm' : 'Change the alarm')} icon="alarm-outline" onPress={() => router.push('/settings?page=reminders')} />
           <HomeButton />
         </View>
       </Screen>

@@ -96,10 +96,10 @@ export const EASY_TEXT: Record<EasyId | 'hello', Record<Lang, Words>> = {
 };
 
 // The choice itself: the switch in Settings and in the tour, and the way back at the foot of Easy Home. DRAFTS too.
-export const EASY_CHOICE: Record<Lang, Words & { full: string }> = {
-  en: { title: 'Easy mode', detail: 'A short Home with a few big buttons. You can change it any time in Settings.', full: 'Show the full Home' },
-  pa: { title: 'ਸੌਖਾ ਮੋਡ', detail: 'ਕੁਝ ਵੱਡੇ ਬਟਨਾਂ ਵਾਲਾ ਛੋਟਾ ਮੁੱਖ ਪੰਨਾ। ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।', full: 'ਪੂਰਾ ਮੁੱਖ ਪੰਨਾ ਵਿਖਾਓ' },
-  hi: { title: 'आसान मोड', detail: 'कुछ बड़े बटनों वाला छोटा होम पेज। इसे सेटिंग्स में कभी भी बदल सकते हैं।', full: 'पूरा होम पेज दिखाएँ' },
+export const EASY_CHOICE: Record<Lang, Words & { full: string; now: string; back: string }> = {
+  en: { title: 'Easy mode', detail: 'A short Home with a few big buttons. You can change it any time in Settings.', full: 'Show the full Home', now: 'This is the full Home', back: 'To bring the big buttons back: Settings, Text size and appearance, Easy mode.' },
+  pa: { title: 'ਸੌਖਾ ਮੋਡ', detail: 'ਕੁਝ ਵੱਡੇ ਬਟਨਾਂ ਵਾਲਾ ਛੋਟਾ ਮੁੱਖ ਪੰਨਾ। ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।', full: 'ਪੂਰਾ ਮੁੱਖ ਪੰਨਾ ਵਿਖਾਓ', now: 'ਇਹ ਪੂਰਾ ਮੁੱਖ ਪੰਨਾ ਹੈ', back: 'ਵੱਡੇ ਬਟਨ ਵਾਪਸ ਲਿਆਉਣ ਲਈ: ਸੈਟਿੰਗਾਂ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ, ਸੌਖਾ ਮੋਡ।' },
+  hi: { title: 'आसान मोड', detail: 'कुछ बड़े बटनों वाला छोटा होम पेज। इसे सेटिंग्स में कभी भी बदल सकते हैं।', full: 'पूरा होम पेज दिखाएँ', now: 'यह पूरा होम पेज है', back: 'बड़े बटन वापस लाने के लिए: सेटिंग्स, अक्षरों का आकार और रूप-रंग, आसान मोड।' },
 };
 
 export const easyText = (id: EasyId | 'hello', lang: Lang): Words => EASY_TEXT[id][lang] ?? EASY_TEXT[id].en;

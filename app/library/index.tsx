@@ -40,12 +40,12 @@ export default function Library() {
   if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
 
   const cards: { name: string; detail: string; icon: IconName; go: () => void }[] = headings.data.map((h: LibraryHeading) => ({
-    name: ct(h.name), detail: trCount(ct, h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes-outline',
+    name: ct(h.name), detail: trCount(ct, h.count, 'recording'), icon: ICONS[h.name] ?? 'musical-notes-outline',
     go: () => router.push({ pathname: '/library/artists', params: { heading: h.name } }),
   }));
   // Every artist across all headings, with track counts (Unknown artist last).
   if (headings.data.length) cards.push({ name: ct('Artists'), detail: ct('Who sings and reads'), icon: 'people-outline', go: () => router.push('/library/artists') });
-  if (off.supported && off.saved.length) cards.push({ name: ct('Saved for offline'), detail: trCount(ct, off.saved.length, 'track'), icon: 'download-outline', go: () => router.push('/library/saved') });
+  if (off.supported && off.saved.length) cards.push({ name: ct('Saved for offline'), detail: trCount(ct, off.saved.length, 'recording'), icon: 'download-outline', go: () => router.push('/library/saved') });
 
   const header = (
     <LibraryHeader>
@@ -53,12 +53,12 @@ export default function Library() {
         : <SearchBox value={typed} onChange={setTyped} placeholder={ct('Search titles, artists and albums')} />}
       {searching ? (
         search.load === 'ready' ? (
-          scopes ? null : search.total ? <Text style={[typo('label', ct('{count} found')), { color: t.sub, marginBottom: 8 }]}>{ct('{count} found', { count: trCount(ct, search.total, 'track') })}</Text>
+          scopes ? null : search.total ? <Text style={[typo('label', ct('{count} found')), { color: t.sub, marginBottom: 8 }]}>{ct('{count} found', { count: trCount(ct, search.total, 'recording') })}</Text>
             : <StateNote art={EmptySearch} body={ct('Nothing matches "{query}".', { query: query.trim() })} />
         ) : <LoadState load={search.load} retry={search.reload} what="search results" />
       ) : (
         <>
-          {headings.load === 'ready' && headings.data.length ? <Opener art={SangatKirtan} width={260} /> : null}
+          {headings.load === 'ready' && headings.data.length ? <Opener art={SangatKirtan} width={180} /> : null}
           {headings.load === 'ready' && !headings.data.length ? (
             <StateNote art={EmptyListen} body={ct('Nothing in the Library yet. Recordings will appear here as they are added.')} />
           ) : null}

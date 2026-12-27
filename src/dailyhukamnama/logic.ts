@@ -20,12 +20,12 @@ export const TEXT = {
   title: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', en: "Today's Hukamnama", hi: 'आज का हुकमनामा' },
   place: { pa: 'ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ', en: 'Sachkhand Sri Harmandir Sahib, Sri Amritsar', hi: 'सचखंड श्री हरिमंदर साहिब, श्री अमृतसर' },
   ang: { pa: 'ਅੰਗ', en: 'Ang', hi: 'अंग' },
-  play: { pa: 'ਸੁਣੋ', en: 'Play', hi: 'सुनें' },
+  play: { pa: 'ਸੁਣੋ', en: 'Listen', hi: 'सुनें' },
   pause: { pa: 'ਰੋਕੋ', en: 'Pause', hi: 'रोकें' },
   katha: { pa: 'ਕਥਾ', en: 'Katha', hi: 'कथा' },
   loadingAudio: { pa: 'ਆਡੀਓ ਆ ਰਿਹਾ ਹੈ…', en: 'Loading the audio…', hi: 'ऑडियो आ रहा है…' },
   audioFailed: { pa: 'ਆਡੀਓ ਨਹੀਂ ਚੱਲਿਆ। ਪਾਠ ਹੇਠਾਂ ਹੈ।', en: 'The audio could not play. The text is below.', hi: 'ऑडियो नहीं चला। पाठ नीचे है।' },
-  noAudio: { pa: 'ਅੱਜ ਲਈ ਅਜੇ ਆਡੀਓ ਲਿੰਕ ਨਹੀਂ।', en: 'No audio link for this day yet.', hi: 'इस दिन का अभी ऑडियो लिंक नहीं।' },
+  noAudio: { pa: 'ਇਸ ਦਿਨ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਨਹੀਂ ਹੈ।', en: 'There is no recording for this day yet.', hi: 'इस दिन की रिकॉर्डिंग अभी नहीं है।' },
   // DRAFT, native check needed (24 Dec 2026): shown in place of Katha until its file is there (src/dailyhukamnama/audioReady.ts).
   kathaLater: { pa: 'ਅੱਜ ਦੀ ਕਥਾ ਆਮ ਤੌਰ ’ਤੇ ਬਾਅਦ ਵਿੱਚ ਆਉਂਦੀ ਹੈ।', en: 'Today’s katha usually comes later.', hi: 'आज की कथा आम तौर पर बाद में आती है।' },
   kathaMissing: { pa: 'ਇਸ ਦਿਨ ਦੀ ਕਥਾ ਨਹੀਂ ਮਿਲੀ।', en: 'The katha of this day was not found.', hi: 'इस दिन की कथा नहीं मिली।' },
@@ -42,15 +42,15 @@ export const TEXT = {
   archive: { pa: 'ਪਿਛਲੇ ਹੁਕਮਨਾਮੇ', en: 'Earlier Hukamnamas', hi: 'पिछले हुकमनामे' },
   today: { pa: 'ਅੱਜ', en: 'Today', hi: 'आज' },
   // DRAFT, native check needed (24 Dec 2026): the days the archive does not have.
-  gapDay: { pa: '{from}: ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ', en: '{from}: not saved', hi: '{from}: सहेजा नहीं गया' },
-  gapDays: { pa: '{from} ਤੋਂ {to}: ਸੰਭਾਲੇ ਨਹੀਂ ਗਏ', en: '{from} to {to}: not saved', hi: '{from} से {to}: सहेजे नहीं गए' },
+  gapDay: { pa: '{from}: ਇਸ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ', en: '{from}: not in this list', hi: '{from}: इस सूची में नहीं' },
+  gapDays: { pa: '{from} ਤੋਂ {to}: ਇਸ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ', en: '{from} to {to}: not in this list', hi: '{from} से {to}: इस सूची में नहीं' },
   backToToday: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', en: "Back to today's", hi: 'आज का हुकमनामा' },
   offline: { pa: 'ਆਫ਼ਲਾਈਨ: ਆਖ਼ਰੀ ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ।', en: 'Offline: showing the last saved Hukamnama.', hi: 'ऑफ़लाइन: आख़िरी सहेजा हुकमनामा।' },
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਸਵੇਰੇ 6 ਵਜੇ (ਭਾਰਤ) ਤੋਂ ਬਾਅਦ ਦੇਖੋ।', en: "Today's Hukamnama is not here yet. Look again after 6 am India time.", hi: 'आज का हुकमनामा अभी नहीं आया। सुबह 6 बजे (भारत) के बाद देखें।' },
   retry: { pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼', en: 'Try again', hi: 'फिर कोशिश' },
   loadFailed: { pa: 'ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਆਇਆ। ਇੰਟਰਨੈੱਟ ਦੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: 'The Hukamnama could not load. Check the connection and try again.', hi: 'हुकमनामा नहीं आया। इंटरनेट देखकर फिर कोशिश करें।' },
   // DRAFT, native check needed (job 214): shown when the Hukamnama on screen is from an earlier day.
-  older: { pa: 'ਇਹ ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਹੈ। ਤਾਰੀਖ਼ ਉੱਪਰ ਦੇਖੋ।', en: 'This is not today’s Hukamnama. It is from the date shown.', hi: 'यह आज का हुकमनामा नहीं है। तारीख़ ऊपर देखें।' },
+  older: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਇੱਥੇ ਨਹੀਂ ਆਇਆ। ਇਹ ਉੱਪਰ ਲਿਖੀ ਤਾਰੀਖ਼ ਦਾ ਹੈ।', en: 'Today’s Hukamnama is not here yet. This one is from the date above.', hi: 'आज का हुकमनामा अभी यहाँ नहीं आया। यह ऊपर लिखी तारीख़ का है।' },
   // DRAFT, native check needed (job 122): the next four are new in the Duet states.
   bringing: { pa: 'ਹੁਕਮਨਾਮਾ ਲਿਆ ਰਹੇ ਹਾਂ…', en: 'Bringing the Hukamnama, one moment.', hi: 'हुकमनामा ला रहे हैं…' },
   yesterday: { pa: 'ਕੱਲ੍ਹ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', en: "Read yesterday's Hukamnama", hi: 'कल का हुकमनामा पढ़ें' },

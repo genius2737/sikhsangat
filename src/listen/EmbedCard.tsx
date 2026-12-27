@@ -9,7 +9,7 @@ import OfficialEmbed from './OfficialEmbed';
 import { PLAY_TEXT } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 
-const EMBED_VOLUME_NOTE = "Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player.";
+const EMBED_VOLUME_NOTE = "To make it louder, use your phone's own buttons.";
 const OFF_AIR = 'This station is not live right now. It is offered again in an hour.';
 import { reportFailure } from './report';
 import { useListen } from './PlayerProvider';
@@ -55,9 +55,11 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name="radio-outline" size={18} color={t.accent} />
-        <Text style={[typo('label', ct('Official player')), { color: t.onNavySub, flex: 1 }]}>{ct('Official player')}</Text>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct("Close the station's player")} hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
-          <Icon name="close" size={22} color={t.onNavySub} />
+        <Text style={[typo('label', ct('Live radio')), { color: t.onNavySub, flex: 1 }]}>{ct('Live radio')}</Text>
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct("Close the station's player")} hitSlop={8}
+          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+          <Text style={[typo('label', ct('Close')), { color: t.onNavy }]}>{ct('Close')}</Text>
+          <Icon name="close" size={22} color={t.onNavy} />
         </Pressable>
       </View>
       <Text style={[typo('title', station.title), { color: t.onNavy }]} numberOfLines={2}>{station.title}</Text>

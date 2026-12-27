@@ -61,7 +61,7 @@ type Listen = {
   repeatAll: boolean; // feat_repeat_all is on: the Repeat all choice is offered
   endMode: EndMode; // what happens when the current recording ends, for this collection
   setEndMode: (m: EndMode) => void;
-  note: string | null; // "Skipped a track that would not play", "End of the list.", the stop message after MAX_SKIPS
+  note: string | null; // "Skipped a recording that would not play", "End of the list.", the stop message after MAX_SKIPS
   playList: (items: ListenItem[], index: number, opts?: { collection?: Collection; auto?: boolean }) => void;
   playAt: (key: string) => void; // pick a track from the queue directly
   next: () => void;

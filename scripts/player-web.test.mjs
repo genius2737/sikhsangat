@@ -36,7 +36,7 @@ function build() {
 
 // The player card shows eight controls; the ragi buttons, the queue, When this ends and the lines are under More (critique M16).
 async function openMore(p) {
-  const more = p.getByRole('button', { name: 'More player controls' }), less = p.getByRole('button', { name: 'Fewer player controls' });
+  const more = p.getByRole('button', { name: 'More options' }), less = p.getByRole('button', { name: 'Fewer options' });
   await more.or(less).first().waitFor({ timeout: 10000 });
   await p.waitForTimeout(200);
   if (await more.count()) await more.first().click();
@@ -216,12 +216,12 @@ async function main() {
 
     await page.getByRole('button', { name: 'Play: Track One' }).click();
     await page.waitForTimeout(400);
-    await page.getByRole('button', { name: 'More player controls' }).click(); // the queue, Shuffle and Repeat are under More (24 Dec 2026)
-    await page.getByRole('button', { name: /tracks in this list to pick one/ }).click();
+    await page.getByRole('button', { name: 'More options' }).click(); // the queue, Shuffle and Repeat are under More (24 Dec 2026)
+    await page.getByRole('button', { name: /recordings in this list to pick one/ }).click();
 
     await check('the text seek buttons are there with accurate names', async () => {
-      assert(await page.getByText('Back −10 s').count(), 'no Back −10 s');
-      assert(await page.getByText('Forward +10 s').count(), 'no Forward +10 s');
+      assert(await page.getByText('Back 10 sec').count(), 'no Back 10 sec');
+      assert(await page.getByText('Forward 10 sec').count(), 'no Forward 10 sec');
       assert(await page.getByRole('button', { name: 'Back 10 seconds in this recording' }).count(), 'no accessible name for Back');
     });
 
@@ -249,7 +249,7 @@ async function main() {
       while (Date.now() < end) {
         const t = await nowTitle(); if (t && s[s.length - 1] !== t) s.push(t);
         // Playing, or buffering for a moment while it seeks back to the start: not paused at the end.
-        samples++; if (await page.getByText('Playing', { exact: true }).count() || await page.getByText('Buffering…', { exact: true }).count()) playingSamples++;
+        samples++; if (await page.getByText('Playing', { exact: true }).count() || await page.getByText('Loading…', { exact: true }).count()) playingSamples++;
         await page.waitForTimeout(150);
       }
       assert(s.length === 1 && s[0] === t0, `moved on while repeating: ${s.join(' > ')}`);
@@ -292,7 +292,7 @@ async function main() {
       await page.getByRole('button', { name: /^Play Track Three/ }).click();
       await page.waitForTimeout(3000);
       assert(await page.getByText("Couldn't play").count(), 'no error shown');
-      assert(await page.getByRole('button', { name: 'Play next track' }).count(), 'no Play next track button');
+      assert(await page.getByRole('button', { name: 'Play the next recording' }).count(), 'no Play the next recording button');
       const after = audioHits.filter((x) => x === 't2').length;
       assert(after - before <= 2, `dead link fetched ${after - before} times`);
     });
@@ -300,8 +300,8 @@ async function main() {
     await check('a link that never answers ends in an error with Retry, not Playing for ever', async () => {
       hang.add('t3');
       await page.getByRole('button', { name: /^Play:? Track Four/ }).first().click();
-      await page.getByText("Couldn't play").first().waitFor({ timeout: 30000 }).catch(async () => { throw new Error('still: ' + /(Playing|Paused|Buffering…|Connecting…)/.exec(await page.locator('body').innerText())?.[0]); });
-      assert(await page.getByRole('button', { name: /Retry|Try again|Play next track/ }).count(), 'no way on');
+      await page.getByText("Couldn't play").first().waitFor({ timeout: 30000 }).catch(async () => { throw new Error('still: ' + /(Playing|Paused|Loading…|Connecting…)/.exec(await page.locator('body').innerText())?.[0]); });
+      assert(await page.getByRole('button', { name: /Retry|Try again|Play the next recording/ }).count(), 'no way on');
       hang.clear();
     });
 
@@ -321,7 +321,7 @@ async function main() {
       for (const want of ['कख गघ', 'test meaning in English', 'ਪਰਖ ਅਰਥ']) await page.getByText(want).first().waitFor({ timeout: 4000 });
       assert(!(await page.getByText('परख अर्थ').count()), 'Hindi meaning shown without being chosen');
       assert((await nowTitle()) === 'Track One', `track changed to ${await nowTitle()}`);
-      assert(await page.getByText('Playing', { exact: true }).count() || await page.getByText('Buffering…').count(), 'playback stopped');
+      assert(await page.getByText('Playing', { exact: true }).count() || await page.getByText('Loading…').count(), 'playback stopped');
       assert(/Text and meanings: BaniDB \(.*Prof\. Sahib Singh/.test(await page.locator('body').innerText()), 'no credit for the meanings');
       // None turns every meaning off; the Gurmukhi line stays.
       await page.getByRole('button', { name: 'Meaning under each line: None' }).click();
@@ -346,7 +346,7 @@ async function main() {
       const phases = [];
       for (let i = 0; i < 16; i++) {
         const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
-        phases.push(/(Playing|Paused|Buffering…|Connecting…)/.exec(body)?.[0]?.slice(0, 3) || '?');
+        phases.push(/(Playing|Paused|Loading…|Connecting…)/.exec(body)?.[0]?.slice(0, 3) || '?');
         await page.waitForTimeout(250);
       }
       const s = await watch(4000);
@@ -358,7 +358,7 @@ async function main() {
       const state = async () => {
         const checked = await page.locator('[role="radio"][aria-checked="true"]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').split('.')[0]));
         const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
-        const ph = /(Playing|Paused|Buffering…|Connecting…|Couldn't play)/.exec(body)?.[0];
+        const ph = /(Playing|Paused|Loading…|Connecting…|Couldn't play)/.exec(body)?.[0];
         return `checked ${checked.join(',')}; phase ${ph}`;
       };
       assert(after.length > 1 && after[1] === 'Track Two', `did not play on after Stop repeating: ${after.join(' > ')}; ${await state()}`);
@@ -485,13 +485,13 @@ async function main() {
       await p2.close();
     });
 
-    await check('Library album: Sing karaoke only on the track with timings; it plays that track on the karaoke screen', async () => {
+    await check('Library album: Sing along only on the track with timings; it plays that track on the karaoke screen', async () => {
       libOn = true;
       const p3 = await context.newPage();
       await p3.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A', { waitUntil: 'load', timeout: 30000 });
       await p3.getByText('Track Two').first().waitFor({ timeout: 10000 });
-      const sing = p3.getByRole('button', { name: /^Sing karaoke: / });
-      assert((await sing.count()) === 1, `Sing karaoke buttons: ${await sing.count()} (want 1, on Track One only)`);
+      const sing = p3.getByRole('button', { name: /^Sing along: / });
+      assert((await sing.count()) === 1, `Sing along buttons: ${await sing.count()} (want 1, on Track One only)`);
       assert(/Track One, lines light up as they are sung/.test((await sing.getAttribute('aria-label')) || ''), 'the button does not say it is line timing');
       await sing.click();
       await p3.waitForURL(/\/library\/karaoke/, { timeout: 8000 });
@@ -505,7 +505,7 @@ async function main() {
       await p3.close();
       const pd = await context.newPage(); // the same with ?debug=1 (kept for that tab only): the owner sees the note
       await pd.goto(origin + '/library/album?artist=test-ragi&name=Test%20Ragi&album=A&debug=1', { waitUntil: 'load', timeout: 30000 });
-      await pd.getByRole('button', { name: /^Sing karaoke: / }).click({ timeout: 10000 });
+      await pd.getByRole('button', { name: /^Sing along: / }).click({ timeout: 10000 });
       await pd.getByText(/Timing is line by line/).first().waitFor({ timeout: 8000 });
       await pd.close();
       // A fresh browser (no last-played track kept): the screen says how to start, never an empty card.
@@ -557,14 +557,15 @@ async function main() {
       await openPlayer(p);
       const reads = (re) => p.waitForFunction((x) => new RegExp(x).test(document.body.innerText.replace(/\s+/g, ' ')), re.source, { timeout: 8000 })
         .catch(async () => { throw new Error(`the player page does not read ${re}: ${(await p.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)}`); });
-      await reads(/Queue \(\d of 2\)/);
+      await reads(/See the list \(\d of 2\)/);
       await p.getByRole('button', { name: /^Next ragi: / }).click();
-      await reads(/Other One/); await reads(/this was started on its own, with no list/); // their one recording is the whole list
+      await reads(/Other One/);
+      assert(!(await p.getByText(/^See the list/).filter({ visible: true }).count()), 'a list is offered though their one recording is the whole list');
       assert(!(await p.getByText('Track Two', { exact: true }).filter({ visible: true }).count()), "the first ragi's track is still named on the player");
       // The picker, back to the first ragi: all of theirs is the queue.
       await p.getByRole('button', { name: /^Ragi: / }).filter({ visible: true }).first().click({ timeout: 8000 });
       await p.getByRole('option', { name: /^Test Ragi, 2/ }).click();
-      await reads(/Queue \(\d of 2\)/);
+      await reads(/See the list \(\d of 2\)/);
       await p.goBack();
       await at(p, /artist=test-ragi.*album=A/);
       await p.getByRole('button', { name: /^(Play|Pause) Track Two$/ }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
@@ -576,7 +577,7 @@ async function main() {
       const p = await context.newPage();
       await p.goto(origin + '/library/album?artist=other-ragi&name=Other%20Ragi&album=A&heading=Kirtan%20and%20Shabads', { waitUntil: 'load', timeout: 30000 });
       await at(p, /\/library\/artist\?/);
-      await p.getByRole('button', { name: 'B, 1 track' }).waitFor({ timeout: 8000 });
+      await p.getByRole('button', { name: 'B, 1 recording' }).waitFor({ timeout: 8000 });
       await p.close();
     });
 
@@ -584,7 +585,7 @@ async function main() {
       const p = await context.newPage();
       await p.goto(origin + '/library/artist?artist=test-ragi&name=Test%20Ragi&heading=Kirtan%20and%20Shabads', { waitUntil: 'load', timeout: 30000 });
       // A fresh load has no player: start a track from the album, then come back by the app's own history.
-      await p.getByRole('button', { name: 'A, 2 tracks' }).click();
+      await p.getByRole('button', { name: 'A, 2 recordings' }).click();
       await p.getByRole('button', { name: 'Play Track Two', exact: true }).first().click();
       await p.goBack();
       await openPlayer(p);
@@ -592,7 +593,7 @@ async function main() {
       await p.getByText('Other One').filter({ visible: true }).first().waitFor({ timeout: 8000 });
       await p.goBack();
       await at(p, /\/library\/artist\?.*artist=test-ragi/);
-      await p.getByRole('button', { name: 'A, 2 tracks' }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
+      await p.getByRole('button', { name: 'A, 2 recordings' }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
       await p.close();
     });
 
@@ -666,7 +667,7 @@ async function main() {
       await openMore(p8);
       await p8.getByRole('radio', { name: /^When this ends: Play next/ }).click(); // before the 1.5 s track ends
       const notes = [];
-      const NOTE = /(Skipped[^\n]*|[0-9] tracks in a row[^\n]*|End of the list\.|Couldn't play[^\n]*|Playing|Paused|Connecting…|Buffering…)/g;
+      const NOTE = /(Skipped[^\n]*|[0-9] recordings in a row[^\n]*|End of the list\.|Couldn't play[^\n]*|Playing|Paused|Connecting…|Loading…)/g;
       for (let k = 0; k < 30; k++) {
         const m = ((await p8.locator('body').innerText()).match(NOTE) || []).join('|');
         const line = `${audioHits.slice(before).join(',')} :: ${m}`;
@@ -682,7 +683,7 @@ async function main() {
       assert(tries <= 8, `${tries} audio requests`);
       // The stop message itself (not just "Skipped a track"): the count of skips in a row must reach 3. On the web a
       // dead source still reports playing for a moment, which once reset the count on every track.
-      assert(/3 tracks in a row would not play, so playback stopped/.test(txt), `no stop message; the page reads: ${txt.replace(/\s+/g, ' ').slice(0, 300)}`);
+      assert(/3 recordings in a row would not play, so it stopped/.test(txt), `no stop message; the page reads: ${txt.replace(/\s+/g, ' ').slice(0, 300)}`);
     });
 
     // The app's Volume (owner request A, 29 Nov 2026). The page records what the app sets on its media elements
@@ -729,6 +730,7 @@ async function main() {
       v = await p9.evaluate(() => [window.__vol, window.__muted]);
       assert(v[0] === 0 && v[1] === true, `muted: audio volume ${v[0]}, muted ${v[1]}`);
       assert(await p9.getByText('Muted', { exact: true }).count(), 'no "Muted" shown');
+      await p9.getByRole('button', { name: 'More sound settings' }).click(); // Even volume and Louder boost are folded there
       assert(await p9.getByRole('switch', { name: /^Even volume\./ }).count(), 'no Even volume switch');
       // Saved: a reload keeps the level and Mute; Unmute goes back to the level.
       await p9.reload({ waitUntil: 'load' });
@@ -788,6 +790,7 @@ async function main() {
       await pe.reload({ waitUntil: 'load' });
       await pe.getByRole('button', { name: /^Play Track Two/ }).first().click();
       await pe.getByRole('button', { name: /^Volume, 80%/ }).click({ timeout: 8000 });
+      await pe.getByRole('button', { name: 'More sound settings' }).click();
       const state = pe.getByTestId('even-volume-state');
       await pe.getByText(/Measured at -10\.0 LUFS: turned down to 32%/).waitFor({ timeout: 5000 });
       await pe.waitForTimeout(300);

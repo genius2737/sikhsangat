@@ -31,10 +31,11 @@ export function Recordings({ place, plays, known }: { place: Place; plays: numbe
   const note = place.baniId ? tr('baniNoAudioYet', lang) : rat('none', lang);
   const small = (s: string) => <Text style={[typo('small', s), { color: t.sub }]}>{s}</Text>;
   return (
-    <View style={{ marginBottom: 12 }}>
+    <View>
       {none ? <View style={{ paddingVertical: 8 }}>{small(note)}</View> : null}
       {approved.length || links.length ? (
-        <Fold label={whole ? rat('wholeFold', lang) : `${tr('listenTitle', lang)} (${approved.length + links.length})`}>
+        // With a recording in the player at the foot, these are the others: called so, or the page has two "Listen".
+        <Fold label={whole ? rat('wholeFold', lang) : `${plays ? rat('more', lang) : tr('listenTitle', lang)} (${approved.length + links.length})`}>
           <View style={{ gap: 8, marginBottom: 16 }}>
             {approved.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}
             {links.length ? (

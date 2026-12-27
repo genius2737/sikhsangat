@@ -42,7 +42,7 @@ const LIVE_CHECK = /^(HTTP [23]\d\d\b|Listed on the live .+ \(HTTP [23]\d\d\b)/;
 // The lists, one per folder, in the order the dashboard shows them. sections: the tabs the app groups rows by.
 const LISTS = {
   kirtan_links: { label: 'Kirtan library: official links', flag: 'feat_sources', sections: ['Listen', 'Simran', 'Browse by artist'],
-    where: 'Kirtan library (More > Kirtan library), under Official collections' },
+    where: 'Kirtan library (More > Kirtan library), under More kirtan by name' },
   katha_links: { label: 'Katha: official links', flag: 'feat_katha', sections: ['Katha', 'Browse by orator', 'Kirtan with katha'], where: 'Katha (More > Katha)' },
   // Gatka and Turban tying (owner request v4, part 2h): official embeds with credit, behind feat_gatka_turban, which
   // waits for the owner's review (backend/review.js). Never downloaded.
@@ -51,7 +51,7 @@ const LISTS = {
   speeches_links: { label: 'Speeches: official links', flag: 'feat_speeches', sections: ['Speeches'], where: 'Speeches (More > Speeches)' },
   dhadi_links: { label: 'Dhadi Vaar and SikhSong: official links', flag: 'feat_dhadi', sections: ['Dhadi Vaar', 'SikhSong'],
     where: 'Dhadi Vaar and SikhSong (More > Dhadi Vaar and SikhSong)' },
-  paath_links: { label: 'Paath: official links', flag: 'feat_sources', sections: ['Paath'], where: 'Paath (More > Paath audio), under Official paath pages' },
+  paath_links: { label: 'Paath: official links', flag: 'feat_sources', sections: ['Paath'], where: 'Paath (More > Paath audio), under More paath recordings' },
   history_links: { label: 'Sikh History: official links', flag: 'feat_history', where: 'Sikh History (Home > Sikh History, More > Sikh History)',
     sections: HISTORY_SECTIONS },
   amritvela_links: { label: 'Amritvela Trust: links', flag: 'feat_amritvela', sections: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Other sites'],

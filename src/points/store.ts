@@ -10,7 +10,7 @@ import { call, currentSession, useAccount } from '@/accounts/sync';
 import { signedIn } from '@/accounts/logic';
 import { cleanConfig, compute, DEFAULT_CONFIG, overview, type Overview, type PointsConfig } from '../../backend/points.js';
 import {
-  afterSend, countMalas, empty, finish, keepHere, KEY, moveTo, needsOffer, nextBatch, offerCount, parse, phoneZone, resetMalas,
+  afterSend, backMalas, countMalas, empty, finish, keepHere, KEY, moveTo, needsOffer, nextBatch, offerCount, parse, phoneZone, resetMalas,
   since, reading, spend, timeKey, type Local,
 } from './queue';
 
@@ -104,6 +104,7 @@ export async function simranCounted(day: string, count: number) {
   done(state.local.events.length > before);
 }
 export const simranReset = (day: string) => change((l) => resetMalas(l, day));
+export const simranBack = (day: string, count: number) => change((l) => backMalas(l, day, count));
 
 // A paath counts when it has been read to the end, after at least its shortest believable time. Time is gathered only
 // while the bani is on screen. Call the returned function whenever the reader may be at the end.

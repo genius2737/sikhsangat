@@ -3,7 +3,7 @@ import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import { router, useFocusEffect } from 'expo-router';
 import { ArchGrid, ArchTile, Button, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius, typo, latinText } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { PolishHero, QuickTiles } from '@/home/PolishHero';
+import { PolishHero, QuickTiles, type QuickTile } from '@/home/PolishHero';
 import { calendarLine } from '@/review/sangrand';
 import { API_URL, useContent } from '@/content';
 import { HomeMorning } from '@/art/headers';
@@ -14,6 +14,7 @@ import { useContinueBani } from '@/nitnem/useContinue';
 import { useSggsState } from '@/sggsState';
 import { HomeRow, HomeRows } from '@/home/HomeRow';
 import { DASAM_TILE, dasamTileOn, liveKirtanLinks } from '@/home/liveKirtan';
+import { quickPlaces, standAbove, type QuickPlace } from '@/home/places';
 import NextUp from '@/home/NextUp';
 import NitnemNow from '@/home/NitnemNow';
 import TodayBlock from '@/home/TodayBlock';
@@ -23,6 +24,7 @@ import { isMorning } from '@/amritvela/routine';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
+import { SettingsButton } from '@/chrome/SettingsButton';
 import { SevaLink } from '@/points/SevaLink';
 import { useNewsReady } from '@/news/feed';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -32,6 +34,11 @@ import { useDisplay } from '@/display/context';
 import { listedSections, ROW_SECTIONS } from '@/display/home';
 import type { HomeSection } from '@/display/logic';
 import { baniIn } from '@/nitnem/baniIn';
+
+const TILE: Record<QuickPlace, { icon: QuickTile['icon']; label: string }> = {
+  '/nitnem': { icon: 'book', label: 'Nitnem' }, '/sggs': { icon: 'library', label: 'Guru Granth Sahib' }, '/gurdwaras': { icon: 'location', label: 'Gurdwaras' },
+  '/simran': { icon: 'mala', label: 'Simran' }, '/calendar': { icon: 'calendar', label: 'Calendar' }, '/sakhis': { icon: 'chatbubbles', label: 'Sakhis' },
+};
 
 type CT = (en: string, values?: Record<string, string | number>) => string;
 const greeting = (h: number, ct: CT) => ct(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
@@ -115,21 +122,24 @@ function FullHome() {
   // The page's sections, in the person's order (Settings > Display). Left alone, the order is the one below.
   const listed = listedSections(display.homeOrder, on, { polish, hasApi: !!API_URL }).filter((id) => !display.homeHidden.includes(id));
   const showReading = !display.homeHidden.includes('reading');
+  // A place that already stands higher on the page has no second tile in Explore.
+  const quick: QuickTile[] = quickPlaces(on).map((href) => ({ href, ...TILE[href], label: ct(TILE[href].label) }));
+  const above = standAbove(listed, polish, quick.map((q) => q.href));
+  const lower = (href: string) => !above.has(href);
+  // The Nanakshahi date in both calendars, one under the other.
+  const dates = showCalendarLine ? calendarLine(today, ct, lang).replace(' · ', '\n') : '';
+  // In the morning the card of the routine names the same banis, so the list below it waits folded.
+  const routine = on('amritvela_routine') && on('nitnem') && isMorning(today.getHours());
   const sections: Record<HomeSection, React.ReactNode> = {
     picture: polish ? (
       <>
         <PolishHero
           greeting={greeting(today.getHours(), ct)}
-          date={localDate(today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) + (showCalendarLine ? '\n' + calendarLine(today, ct, lang) : '')}
+          date={localDate(today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) + (dates ? '\n' + dates : '')}
           hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
           resume={showContinue && cont && showReading ? { label: readLabel, title: baniName, onPress: cont.open, progress: pct } : undefined}
         />
-        <QuickTiles tiles={[
-          ...(on('nitnem') ? [{ icon: 'book' as const, label: ct('Nitnem'), href: '/nitnem' }] : []),
-          ...(on('sggs') ? [{ icon: 'library' as const, label: ct('Guru Granth Sahib'), href: '/sggs' }] : []),
-          ...(on('simran') ? [{ icon: 'mala' as const, label: ct('Simran'), href: '/simran' }] : []),
-          ...(on('calendar') ? [{ icon: 'calendar' as const, label: ct('Calendar'), href: '/calendar' }] : on('sakhis') ? [{ icon: 'chatbubbles' as const, label: ct('Sakhis'), href: '/sakhis' }] : []),
-        ]} />
+        <QuickTiles tiles={quick} />
       </>
     ) : (
       <>
@@ -138,7 +148,7 @@ function FullHome() {
         <Text style={[typo('body', localDate(today, locale, { weekday: 'long', day: 'numeric', month: 'long' })), styles.centred, { color: t.sub }]}>
           {localDate(today, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
-        {showCalendarLine ? <Text style={[typo('small', calendarLine(today, ct, lang)), styles.centred, { color: t.sub }]}>{calendarLine(today, ct, lang)}</Text> : null}
+        {dates ? <Text style={[typo('small', dates), styles.centred, { color: t.sub }]}>{dates}</Text> : null}
       </>
     ),
     hukamnama: (
@@ -148,7 +158,7 @@ function FullHome() {
         <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
       </View>
     ),
-    nitnemNow: <NitnemNow />,
+    nitnemNow: <NitnemNow folded={routine} />,
     reading: (
       <>
         {angFirst ? angRow : null}
@@ -202,16 +212,17 @@ function FullHome() {
       <>
         <SectionTitle title={ct('Explore')} {...(polish ? { action: ct('View all'), onAction: () => router.push('/more') } : {})} />
         <ArchGrid>
-          {on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
-          {on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
+          {on('news') && API_URL && lower('/news') ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
+          {on('sggs') && lower('/sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
           {/* Dasam Granth (feat_home_dasam, needs Granths and Banis): our Dasam Bani source screen. */}
           {dasamTileOn(on) ? <ArchTile icon="book" label={ct('Dasam Granth')} onPress={() => router.push({ pathname: DASAM_TILE.pathname, params: DASAM_TILE.params })} /> : null}
-          {on('sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} href="/sakhis" /> : null}
+          {on('sakhis') && lower('/sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} href="/sakhis" /> : null}
           {on('gurus') ? <ArchTile icon="people" label={ct('The Gurus')} href="/gurus" /> : null}
           {on('history') ? <ArchTile icon="time-outline" label={ct('Sikh History')} href="/history" /> : null}
-          {on('calendar') ? <ArchTile icon="calendar" label={ct('Calendar')} href="/calendar" /> : null}
-          {on('gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}
+          {on('calendar') && lower('/calendar') ? <ArchTile icon="calendar" label={ct('Calendar')} href="/calendar" /> : null}
+          {on('gurdwaras') && lower('/gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}
           {learnOn(on) ? <ArchTile icon="text" label={ct(LEARN_TITLE)} href="/learn" /> : null}
+          <ArchTile icon="heart" label={ct('Saved')} href="/favorites" />
           {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} href="/names" /> : null}
           {on('kirtan_library') && API_URL ? <ArchTile icon="recording" label={ct(SING_TITLE)} href="/kirtan-karaoke" /> : null}
           {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} href="/harmonium" /> : null}
@@ -255,8 +266,8 @@ function FullHome() {
   // Today (feat_home_today): the next Gurpurab, the Hukamnama's first line and the Amritvela start, right under the picture.
   // The Amritvela routine (feat_amritvela_routine) in the morning hours (2 AM to noon): Start or Resume, one tap. It sits
   // under the Today block, or under the picture when that block is off.
-  if (on('amritvela_routine') && on('nitnem') && isMorning(today.getHours())) blocks.splice(1, 0, <RoutineCard key="routine" />);
-  if (on('home_today')) blocks.splice(1, 0, <TodayBlock key="today" />);
+  if (routine) blocks.splice(1, 0, <RoutineCard key="routine" />);
+  if (on('home_today')) blocks.splice(1, 0, <TodayBlock key="today" hukamnamaAbove={polish ? listed.includes('picture') : listed.includes('hukamnama')} />);
 
   return (
     <Screen top grid>
@@ -267,6 +278,7 @@ function FullHome() {
         </View>
         {/* Search (feat_search): renders nothing while it is off. */}
         <SearchButton />
+        <SettingsButton />
       </View>
       {blocks}
       <FeedbackLink screen="home" />

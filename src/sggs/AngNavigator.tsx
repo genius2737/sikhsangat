@@ -3,6 +3,7 @@ import { Platform, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { useChrome } from '@/chrome/useChrome';
 import { Pill, typo, useIconText, useTheme, radius, column, MIN_TOUCH } from '@/ui';
+import { useTextScale } from '@/display/lines';
 import { FIRST_ANG, LAST_ANG, parseAng } from './ang';
 
 // A jump-to-Ang field. Shows why an entry was refused instead of quietly clamping it.
@@ -16,6 +17,7 @@ export function AngField({ value, onGo, compact }: { value?: number; onGo: (ang:
   const t = useTheme();
   const it = useIconText();
   const ct = useChrome();
+  const k = useTextScale(); // four figures and the globe, at the text size in force
   const [text, setText] = useState(value ? String(value) : '');
   const [err, setErr] = useState('');
   useEffect(() => { if (value) { setText(String(value)); setErr(''); } }, [value]);
@@ -39,7 +41,7 @@ export function AngField({ value, onGo, compact }: { value?: number; onGo: (ang:
           placeholder={ct('Ang')}
           placeholderTextColor={t.sub}
           accessibilityLabel={ct(compact ? 'Ang number, {first} to {last}. Press Enter to open it' : 'Ang number, {first} to {last}', { first: FIRST_ANG, last: LAST_ANG })}
-          style={[typo('bodyStrong', ct('Ang')), { borderWidth: 1, borderColor: err ? t.icon : t.line, backgroundColor: t.card, color: t.ink, borderRadius: radius.field, paddingHorizontal: 14, minHeight: MIN_TOUCH, width: compact ? ANG_BOX_COMPACT_W : ANG_BOX_W, textAlign: 'center' }]}
+          style={[typo('bodyStrong', ct('Ang')), { borderWidth: 1, borderColor: err ? t.icon : t.line, backgroundColor: t.card, color: t.ink, borderRadius: radius.field, paddingHorizontal: 14, minHeight: MIN_TOUCH, width: Math.round((compact ? ANG_BOX_COMPACT_W : ANG_BOX_W) + 44 * (k - 1)), textAlign: 'center' }]}
         />
         {compact ? null : <Pill label={ct('Go')} accessibilityLabel={ct('Open this Ang')} onPress={go} />}
       </View>

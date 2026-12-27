@@ -9,7 +9,7 @@ import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, typo, useTheme, 
 import { API_URL, useContent } from '@/content';
 import {
   LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor, looksLikeGurbani,
-  moveItem, newId, originalText, readyId, removeItem, renameList, resetReady, restoreItem, setListLang, toggleItem,
+  moveItem, newId, originalText, putItemBack, readyId, removeItem, renameList, resetReady, restoreItem, setListLang, toggleItem,
   type Line, type Source, type State,
 } from '@/affirmations/logic';
 import { EDIT } from '@/affirmations/editText';
@@ -19,6 +19,9 @@ import { WORDS } from '@/affirmations/words';
 import { CAN_RECORD, update, useAffirmations, useSeen } from '@/affirmations/storage';
 import { AffOff, Choice, Help, RecordSheet, RoundButton } from '@/affirmations/components';
 import { Icon } from '@/art/Icon';
+import { EmptySaved } from '@/art';
+import { StateNote } from '@/page/parts';
+import { useUndo } from '@/page/Undo';
 import { S as EN, THEME_TEXT as THEME_EN } from '@/affirmations/strings';
 import { useAffText } from '@/affirmations/useText';
 import { useChrome, useChromeLang, useHeaderTitle, useSaid } from '@/chrome/useChrome';
@@ -50,12 +53,14 @@ export default function AffirmationList() {
   const [sureDelete, setSureDelete] = useState(false);
   const [recordLine, setRecordLine] = useState<{ id: string; text: string } | null>(null);
   const [note, setNote] = useState('');
+  const [sureLine, setSureLine] = useState<string | null>(null);
+  const { offer, bar: undoBar } = useUndo(ct('Undo'));
   const opened = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (saveTimer.current) clearTimeout(saveTimer.current); }, []);
   const [tv, setTv] = useState<{ code: string; busy: boolean; msg: string } | null>(null);
   if (!on('affirmations')) return <AffOff />;
-  if (!theme && !list) return <Screen><Text style={[typo('body', S.listGone), { color: t.ink }]}>{S.listGone}</Text></Screen>;
+  if (!theme && !list) return <Screen><Stack.Screen options={{ title: tr(EN.myLists) }} /><StateNote art={EmptySaved} body={S.listGone} action={S.myLists} onAction={() => router.replace('/affirmations/lists')} /></Screen>;
 
   const source: Source = theme ? { kind: 'theme', theme } : { kind: 'list', id: list!.id };
   // The list every change goes to: your own list, or your version of this ready list (made by the first change).
@@ -117,6 +122,14 @@ export default function AffirmationList() {
     if (editing) { const p = why(editing.text); if (!p) commit(editing.id, editing.text); else { setProblem(p); return; } }
     setEditing(null);
     setProblem('');
+  };
+  // One press takes a line out, and it can be put back. A line with the person's own recording asks first: that goes for good.
+  const takeOut = (id: string, at: number) => {
+    if (st.recordings[id] && sureLine !== id) { setSureLine(id); return; }
+    setSureLine(null);
+    const r = rows[at], item = { id: r.id, text: r.text, ...(r.off ? { off: true } : {}) };
+    change((s, lid) => removeItem(s, lid, id));
+    offer(ct('The line was removed.'), () => change((s, lid) => putItemBack(s, lid, item, at)));
   };
   const play = () => { update((s) => ({ ...s, source })); router.push({ pathname: '/affirmations/play', params: { start: '1' } }); };
   // Send to TV: a copy of this list's words goes to the TV code typed here. Nothing about the phone list changes.
@@ -219,14 +232,16 @@ export default function AffirmationList() {
                     {was(l.id) != null && was(l.id) !== l.text ? <RoundButton icon="refresh" label={`${L(EDIT.restoreLine)}: ${l.text}`} onPress={() => change((s, id) => restoreItem(s, id, l.id, WORDS))} /> : null}
                     <RoundButton icon="arrow-up" label={`${S.moveUp}: ${l.text}`} disabled={i === 0} onPress={() => change((s, id) => moveItem(s, id, i, i - 1))} />
                     <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.text}`} disabled={i === rows.length - 1} onPress={() => change((s, id) => moveItem(s, id, i, i + 1))} />
-                    <RoundButton icon="trash-outline" label={`${S.remove}: ${l.text}`} onPress={() => change((s, id) => removeItem(s, id, l.id))} />
+                    <RoundButton icon="trash-outline" label={`${S.remove}: ${l.text}`} onPress={() => takeOut(l.id, i)} />
                   </>
                 ) : null}
                 </View>
+                {sureLine === l.id ? <Text accessibilityLiveRegion="polite" style={[typo('small', ct('Your recording of this line goes too. Press the bin again to remove both.')), { color: t.ink, width: '100%', marginBottom: 8 }]}>{ct('Your recording of this line goes too. Press the bin again to remove both.')}</Text> : null}
               </View>
             )}
           </View>
         ))}
+        {undoBar}
         {problem ? <Text style={[typo('small', problem), { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{problem}</Text> : null}
 
         {targetId && (list ? list.items.length : rows.length) < MAX_ITEMS ? (

@@ -5,8 +5,8 @@ import React, { useMemo } from 'react';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { groupPeople, personName, type Lang } from './logic';
 
-export function PeopleList({ ragis, lang, label, onPick }: {
-  ragis: { name: string; gurmukhi: string; count: number }[]; lang: Lang; label: string;
+export function PeopleList({ ragis, lang, label, placeholder = label, onPick }: {
+  ragis: { name: string; gurmukhi: string; count: number }[]; lang: Lang; label: string; placeholder?: string;
   onPick: (names: string, shown: string) => void;
 }) {
   const people = useMemo(() => groupPeople(ragis.map((r) => ({ name: r.name, gurmukhi: r.gurmukhi, count: r.count }))), [ragis]);
@@ -19,7 +19,7 @@ export function PeopleList({ ragis, lang, label, onPick }: {
   return (
     <Dropdown
       label={label}
-      placeholder={label}
+      placeholder={placeholder}
       value={null}
       choices={choices}
       onChange={(id) => {

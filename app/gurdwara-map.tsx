@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, Card, P, Pill, Row, column, typo, useTheme } from '@/ui';
@@ -14,7 +14,7 @@ import OfficialEmbed from '@/listen/OfficialEmbed';
 import GoogleMap from '@/gurdwaras/GoogleMap';
 import { OsmCredit } from '@/gurdwaras/PlaceCard';
 import { directionsUrl, noLocationNote, type Origin } from '@/gurdwaras/logic';
-import { locate, useGoogleNote } from '@/gurdwaras/hooks';
+import { locate, locationPermission, useGoogleNote } from '@/gurdwaras/hooks';
 import { googleFor, googleWay, mapKinds, osmFor, targetOf, type By, type MapKind, type Target } from '@/gurdwaras/maps';
 
 // The map of a Gurdwara, or of the Gurdwaras of an area (owner, 25 Dec 2026): Google's own map and OpenStreetMap's, one tap
@@ -66,6 +66,7 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
   const [from, setFrom] = useState('');
   const [by, setBy] = useState<By>('d');
   const [route, setRoute] = useState<{ url: string; from: string; mine: boolean } | null>(null);
+  const [choosing, setChoosing] = useState(false); // the start is being changed while a way is shown
   const start = useRef<string | Origin | null>(null);
   const [note, setNote] = useState('');
   const [finding, setFinding] = useState(false);
@@ -76,6 +77,7 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
     if (failed || url !== route?.url) { setFailed(false); setLoading(true); } // the same map again does not say "loaded" twice
     setNote(url ? '' : ct('Type where you start, or choose From where I am.'));
     setRoute(url ? { url, from: typeof o === 'string' ? o : '', mine: typeof o !== 'string' } : null);
+    if (url) setChoosing(false);
   };
   const typed = () => { Keyboard.dismiss(); if (from.trim()) draw(from.trim(), by); else setNote(ct('Type where you start, or choose From where I am.')); };
   const here = async () => {
@@ -85,13 +87,21 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
     if (r.ok) draw(r.origin, by); else setNote(ct(r.reason === 'denied' ? 'No problem. Type where you start instead.' : noLocationNote(r.reason)));
   };
 
+  // Location allowed earlier: the way from there shows by itself, once. Otherwise the person says where they start.
+  const began = useRef(false);
+  useEffect(() => {
+    if (began.current || !doWay || !read || !kinds.includes('google')) return;
+    began.current = true;
+    locationPermission().then((p) => { if (p === 'granted' && start.current === null) here(); });
+  }, [doWay, read]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   const [loading, setLoading] = useState(true);
   // A press on the map that is already open changes nothing: it would not load again, and the "loading" sign would stay on it.
   const pick = (k: MapKind) => { if (k === kind && !failed) return; setPicked(k); setFailed(false); setLoading(true); };
   const turn = (w: boolean) => { if (w === doWay) return; setDoWay(w); if (w) setPicked(null); setFailed(false); setLoading(true); };
-  const mapHeight = Math.round(Math.max(300, Math.min(640, height - (doWay ? 420 : 300))));
+  const mapHeight = Math.round(Math.max(300, Math.min(640, height - (doWay ? 360 : 300))));
 
   const place = target.kind === 'place' ? (target.name && ct(target.name)) || ct('Gurdwara map') : target.kind === 'near' ? ct('Gurdwaras near {place}', { place: target.label }) : ct('Gurdwaras near you');
   const title = doWay ? ct('Directions to {name}', { name: place }) : place;
@@ -102,6 +112,15 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
       <OfficialEmbed key={`osm#${tries}`} url={osmFor(target)} title={title} height={mapHeight} label={ct('{site} map: {title}', { site: 'OpenStreetMap', title })} onFailed={() => { if (kind === 'openstreetmap') setFailed(true); }} />
     </View>
   );
+  // Which map, under the map itself: most people never need the other one.
+  const which = kinds.length > 1 && read !== false ? (
+    <View style={{ gap: 8 }}>
+      <Text style={[typo('label', ct('Which map')), { color: t.sub }]}>{ct('Which map')}</Text>
+      <Row>
+        {kinds.map((k) => <Pill key={k} label={k === 'google' ? ct(NAME.google) : NAME.openstreetmap} active={kind === k} onPress={() => pick(k)} accessibilityLabel={ct('Show {what}', { what: k === 'google' ? ct(NAME.google) : NAME.openstreetmap })} />)}
+      </Row>
+    </View>
+  ) : null;
   const small = (text: string) => <Text style={[typo('small', text), { color: t.sub }]}>{text}</Text>;
 
   return (
@@ -115,15 +134,9 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
           <Pill label={ct('Directions')} active={doWay} onPress={() => turn(true)} />
         </Row>
       ) : null}
-      {kinds.length > 1 ? (
-        <Row>
-          {kinds.map((k) => <Pill key={k} label={k === 'google' ? ct(NAME.google) : NAME.openstreetmap} active={kind === k} onPress={() => pick(k)} accessibilityLabel={ct('Show {what}', { what: k === 'google' ? ct(NAME.google) : NAME.openstreetmap })} />)}
-        </Row>
-      ) : null}
-
       {kind === 'google' && read === false ? (
         <Card tone="sand">
-          <P>{ct("This is Google's own map. To show it, Google receives this place, your internet (IP) address and, for directions, the start you give.")}</P>
+          <P>{ct("This is Google's own map. To show it, Google receives this place, your internet (IP) address and, for directions, where you start: near where you are if you have allowed location, or what you type.")}</P>
           <View style={{ gap: 8, marginTop: 12 }}>
             <Button title={ct('Show the Google map')} icon="map-outline" onPress={setRead} />
             {!doWay ? <Button title={ct('Use OpenStreetMap')} tone="ghost" onPress={() => pick('openstreetmap')} /> : null}
@@ -133,17 +146,27 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
 
       {kind === 'google' && read && doWay ? (
         <View style={{ gap: 10 }}>
-          <Text style={[typo('label', ct('Where do you start?')), { color: t.ink }]}>{ct('Where do you start?')}</Text>
-          <Button title={ct('From where I am')} icon="location" tone={route?.mine ? 'primary' : 'ghost'} onPress={here} disabled={finding} />
-          <SearchField value={from} onChangeText={setFrom} onSubmitEditing={typed} maxLength={100} placeholder={ct('Or type a town, street or station')} accessibilityLabel={ct('Where do you start?')} />
-          <Row>
-            {WAYS.map(([k, label]) => <Pill key={k} label={ct(label)} active={by === k} onPress={() => { setBy(k); draw(start.current, k); }} />)}
-          </Row>
-          <Button title={ct('Show the way')} icon="navigate-outline" onPress={typed} disabled={finding} />
-          {finding ? <ActivityIndicator color={t.icon} accessibilityLabel={ct('Finding your location…')} /> : null}
+          {route ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', title), { color: t.ink, flexGrow: 1, flexShrink: 1 }]}>{ct('From: {place}', { place: route.mine ? ct('your location') : route.from })}</Text>
+              {choosing ? null : <Button title={ct('Change the start')} tone="ghost" onPress={() => setChoosing(true)} />}
+            </View>
+          ) : null}
+          {(!route && !finding) || choosing ? (
+            <>
+              <Text style={[typo('label', ct('Where do you start?')), { color: t.ink }]}>{ct('Where do you start?')}</Text>
+              <Button title={ct('From where I am')} icon="location" tone={from.trim() ? 'ghost' : 'primary'} onPress={here} disabled={finding} />
+              <SearchField value={from} onChangeText={setFrom} onSubmitEditing={typed} maxLength={100} placeholder={ct('Or type a town, street or station')} accessibilityLabel={ct('Where do you start?')} />
+              {from.trim() ? <Button title={ct('Show the way')} icon="navigate-outline" onPress={typed} disabled={finding} /> : null}
+            </>
+          ) : null}
+          {finding ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><ActivityIndicator color={t.icon} /><P muted>{ct('Finding your location…')}</P></View> : null}
           {note ? <View accessibilityLiveRegion="polite"><P>{note}</P></View> : null}
-          {small(ct('From where I am starts near you, within about 1 to 2 km. For the way from your door, type your street or town. Google receives the start and the Gurdwara. We do not keep it.'))}
-          {route ? <Text accessibilityLiveRegion="polite" style={[typo('body', title), { color: t.ink }]}>{ct('From: {place}', { place: route.mine ? ct('your location') : route.from })}</Text> : null}
+          {route ? (
+            <Row>
+              {WAYS.map(([k, label]) => <Pill key={k} label={ct(label)} active={by === k} onPress={() => { setBy(k); draw(start.current, k); }} />)}
+            </Row>
+          ) : null}
         </View>
       ) : null}
 
@@ -161,7 +184,6 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
           </View>
         )
       ) : null}
-      {kind === 'google' && read && !failed ? small(ct("Google's own map, inside Sangat Saathi. If it stays empty, choose OpenStreetMap above.")) : null}
 
       {kind === 'openstreetmap' ? (
         failed ? (
@@ -174,9 +196,12 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
       {kind === 'openstreetmap' && target.kind !== 'place' ? small(ct('This map shows the area. The Gurdwaras found there are in the list on the page before.')) : null}
       {kind === 'openstreetmap' && doWay && target.kind === 'place' ? (
         osmWay ? <Button title={ct('Directions on OpenStreetMap')} icon="navigate-outline" tone="ghost" onPress={() => openLink(directionsUrl(target), { title, source: 'OpenStreetMap' })} />
-          : small(ct('Directions are on the Google map: choose it above.'))
+          : small(ct('Directions are on the Google map: choose it below.'))
       ) : null}
 
+      {which}
+      {kind === 'google' && read && googleUrl && !failed ? small(ct("Google's own map, inside Sangat Saathi. If it stays empty, choose OpenStreetMap.")) : null}
+      {kind === 'google' && read && doWay ? small(ct('From where I am starts near you, within about 1 to 2 km. For the way from your door, type your street or town. Google receives the start and the Gurdwara. We do not keep it.')) : null}
       {kind === 'openstreetmap' || failed ? <OsmCredit /> : null}
     </ScrollView>
   );

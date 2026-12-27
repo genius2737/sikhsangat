@@ -18,7 +18,8 @@ import { baniIn } from '@/nitnem/baniIn';
 // rest; src/home/NextUp.tsx), the first line of today's Hukamnama, and the morning banis. The date and the Nanakshahi
 // month are in the picture above (src/review/sangrand.ts). With the Amritvela routine on (feat_amritvela_routine), its card
 // takes the place of the plain list of morning banis here (Home shows it in the morning hours, src/amritvela/RoutineCard.tsx).
-export default function TodayBlock() {
+// `hukamnamaAbove`: Home's own Today's Hukamnama button stands above, so the row here shows only when it has a line to read.
+export default function TodayBlock({ hukamnamaAbove = false }: { hukamnamaAbove?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
   const { on } = useContent();
@@ -75,7 +76,7 @@ export default function TodayBlock() {
     <View style={{ marginTop: 24 }}>
       <HomeRows>
       <NextUp always />
-      {on('hukamnama') ? (
+      {on('hukamnama') && (line || !hukamnamaAbove) ? (
         <HomeRow icon="book" onPress={openHukamnama}
           accessibilityLabel={line ? `${hukamTitle}: ${line}` : hukamTitle}>
           <Text style={[typo('small', hukamTitle), { color: t.sub }]}>{hukamTitle}{day?.ang ? ', ' + ct('Ang {n}', { n: day.ang }) : ''}</Text>

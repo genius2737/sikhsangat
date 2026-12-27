@@ -261,6 +261,16 @@ export function calendarOf(note: string, tr: Tr = plain, lang = 'en'): string {
       : /historical date/i.test(rule) ? 'Historical date (common calendar)'
         : /tithi|sun and moon/.test(rule) ? 'Bikrami lunar calendar'
           : 'Calendar not stated';
+  const other = otherDay(note, lang);
+  return other ? tr('{main}. Bikrami (SGPC): {date}', { main: tr(main), date: other }) : tr(main);
+}
+// The day the SGPC jantri gives, where it is another one ('' where it is not): a row of the list says this alone.
+export function otherDay(note: string, lang = 'en'): string {
   const other = /Other date: (?:\w{3}, )?(\d{1,2} \w{3,4} \d{4}) in the SGPC jantri/.exec(note)?.[1];
-  return other ? tr('{main}. Bikrami (SGPC): {date}', { main: tr(main), date: writtenDate(other, lang) }) : tr(main);
+  return other ? writtenDate(other, lang) : '';
+}
+// A note in two parts: what the day is, and how its date was worked out (from "Date rule:" on; '' in the owner's own notes).
+export function noteParts(note: string): [string, string] {
+  const at = note.search(/(^|\n)Date rule: /);
+  return at < 0 ? [note, ''] : [note.slice(0, at).trim(), note.slice(at).trim()];
 }

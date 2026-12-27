@@ -83,7 +83,7 @@ test('near copies are one tile; with the tile that took it in off, a joined one 
   assert.match(read('../../app/katha.tsx'), /on\('vyakhya'\) \? \([\s\S]*href="\/vyakhya"/);
   assert.match(read('../../app/history.tsx'), /on\('gurus'\) && gurus\.length \?[^\n]*router\.push\('\/gurus'\)/);
   assert.match(read('../../app/daily-quote.tsx'), /<CardPages here="daily-quote"/); assert.match(read('../../app/status-cards.tsx'), /<CardPages here="status-cards"/);
-  for (const w of ['Card, wallpaper and status cards', 'By orator, and of each bani and Ang', 'Read and listen, from Sri Harmandir Sahib']) assert.ok(more.includes(`'${w}'`) && CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
+  for (const w of ['Card, wallpaper and status cards', 'Gurbani explained, by speaker or by bani', 'Read and listen, from Sri Harmandir Sahib']) assert.ok(more.includes(`'${w}'`) && CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
 });
 
 test('the sections hold what their names say', () => {

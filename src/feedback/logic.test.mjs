@@ -14,7 +14,7 @@ const test = (name, fn) => tests.push([name, fn]);
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 test('five categories, the same ids and labels as the backend', () => {
-  assert.deepEqual(CATEGORIES.map((c) => c.label), ['Gurbani or text mistake', 'Kirtan or audio problem', 'Translation or meaning', 'Bug', 'Idea']);
+  assert.deepEqual(CATEGORIES.map((c) => c.label), ['Gurbani or text mistake', 'Kirtan or audio problem', 'Translation or meaning', 'App problem', 'Idea']);
   assert.deepEqual(CATEGORIES.map((c) => ({ ...c })), B.CATEGORIES);
 });
 test('the same limits as the backend', () => {

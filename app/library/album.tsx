@@ -36,9 +36,9 @@ export default function Album() {
   const by = tracks.tracks[0]?.artist || String(name);
   // Titles in the chosen language (feat_titles_i18n): the album's and the ragi's name as the owner typed it.
   const { tt, flag } = useTitles();
-  const albumName = every ? ct('All tracks') : String(album) ? tt('album', String(album), albumLabel(String(album))) : ct(albumLabel(''));
+  const albumName = every ? ct('All recordings') : String(album) ? tt('album', String(album), albumLabel(String(album))) : ct(albumLabel(''));
   const albumNote = !every && String(album) ? flag('album', String(album), albumLabel(String(album))) : '';
-  const byLine = [String((by && artist ? tt('ragi', String(artist), by) : by) || '').trim(), tracks.load === 'ready' && !q ? trCount(ct, tracks.total, 'track') : ''].filter(Boolean).join(' - ');
+  const byLine = [String((by && artist ? tt('ragi', String(artist), by) : by) || '').trim(), tracks.load === 'ready' && !q ? trCount(ct, tracks.total, 'recording') : ''].filter(Boolean).join(' - ');
   if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
@@ -56,8 +56,8 @@ export default function Album() {
             {albumNote ? <Text style={[typo('small', albumNote), { color: t.sub }]}>{albumNote}</Text> : null}
             <Text style={[typo('label', byLine), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{byLine}</Text>
             {scopes ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={q && tracks.load === 'ready' ? tracks.total : null} searching={!!q && tracks.load === 'loading'} /> : null}
-            {tracks.load === 'ready' && !tracks.total && !q ? <StateNote art={EmptyListen} body={ct('Nothing here right now.')} /> : null}
-            {tracks.load !== 'ready' ? <LoadState load={tracks.load} retry={tracks.reload} what="tracks" /> : null}
+            {tracks.load === 'ready' && !tracks.total && !q ? <StateNote art={EmptyListen} body={ct('Nothing here right now.')} action={ct('Open the Library')} onAction={() => router.replace('/library')} /> : null}
+            {tracks.load !== 'ready' ? <LoadState load={tracks.load} retry={tracks.reload} what="recordings" /> : null}
           </LibraryHeader>
         }
         ListFooterComponent={<PageFooter more={tracks.more} canLoadMore={tracks.canLoadMore} loadMore={tracks.loadMore} shown={tracks.tracks.length} total={tracks.total} />}

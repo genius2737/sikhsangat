@@ -40,7 +40,7 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
         {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
         {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
         {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={lines(2)}>{detail}</Text> : null}
-        {jump ? <Text style={[typo('small', tr(S.jump, lang)), { color: th.ink, marginTop: 2 }]}>{`↵ ${tr(S.jump, lang)}`}</Text> : null}
+        {jump ? <Text style={[typo('small', tr(S.jump, lang)), { color: th.ink, marginTop: 2 }]}>{tr(S.jump, lang)}</Text> : null}
       </View>
       {it.target ? <Icon name="chevron-forward" size={18} color={th.sub} /> : null}
     </>

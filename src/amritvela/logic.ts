@@ -37,12 +37,12 @@ export const TEXT = {
   title: 'Amritvela Trust',
   subtitle: 'Bhai Sahib Gurpreet Singh Ji (Mumbai Waale)',
   about:
-    'The trust streams every day on its YouTube channel, with Sukhmani Sahib path and live kirtan. Watch it here, with nothing to install.',
+    'Sukhmani Sahib path and live kirtan from the trust, every day. Watch it here in the app.',
   watch: 'Watch',
   watchHint: 'Loads the YouTube player for the AMRITVELA TRUST LIVE channel. Nothing plays until you press play.',
-  watchNote: 'The player loads when you tap Watch. Nothing plays until you press play.',
-  loading: 'Loading the YouTube player',
-  checking: 'Checking whether the channel is live now.',
+  watchNote: 'Then press play in the picture that opens.',
+  loading: 'Opening the video',
+  checking: 'One moment, looking whether it is live now.',
   live: 'Watching live',
   liveDetail: 'This is the channel’s live stream right now.',
   recent: 'Watching a recent video',
@@ -245,12 +245,12 @@ export type SoundMode = 'idle' | 'loading' | 'ready' | 'failed';
 export const SOUNDCLOUD_STATION = `https://soundcloud.com/discover/sets/artist-stations:${SOUNDCLOUD_USER_ID}`;
 
 export const SOUND_TEXT = {
-  heading: 'Listen: kirtan on SoundCloud',
-  note: 'Recordings from the trust’s own SoundCloud account, in SoundCloud’s player. The player loads when you tap Listen. Nothing plays until you press play.',
+  heading: 'Listen to their kirtan',
+  note: 'Press Listen, then press play in the picture that opens.',
   listen: 'Listen',
   listenHint: 'Loads SoundCloud’s player for the Amritvela Trust account. Nothing plays until you press play.',
-  loading: 'Loading the SoundCloud player',
-  failed: 'The SoundCloud player could not be shown here',
+  loading: 'Opening the recordings',
+  failed: 'The recordings could not be shown here',
   failedDetail: 'Check the connection and try again.',
   credit: 'Audio plays from SoundCloud, from the Amritvela Trust account.',
 } as const;
@@ -343,10 +343,10 @@ export type OutsideLink = { id: string; label: string; detail: string; url: stri
 // SoundCloud's automatic "artist station" (SOUNDCLOUD_STATION) is no longer listed: SoundCloud offers no player for it
 // (oEmbed 404), and the owner's rule of 30 Nov 2026 is that nothing may leave the app.
 export const OUTSIDE_LINKS: OutsideLink[] = [
-  { id: 'youtube-live', label: 'YouTube: AMRITVELA TRUST LIVE', detail: 'Latest videos, or Live now', url: CHANNEL_URL },
-  { id: 'youtube-tv', label: 'YouTube: Amritvela TV (24x7)', detail: 'The trust’s round-the-clock channel', url: 'https://www.youtube.com/channel/UC2AHnxSbmtaKrk74noBMv-Q' },
-  { id: 'soundcloud', label: 'SoundCloud: Amritvela Trust', detail: 'The trust’s own account', url: SOUNDCLOUD_PROFILE },
-  { id: 'apple-music', label: 'Apple Music: Bhai Gurpreet Singh Rinku Veerji Amritvela Trust', detail: 'Albums, in Apple Music’s player (previews unless signed in to Apple Music)', url: 'https://music.apple.com/in/artist/bhai-saheb-gurpreet-singh-rinku-veerji-amritvela-trust/1731451338' },
+  { id: 'youtube-live', label: 'YouTube: AMRITVELA TRUST LIVE', detail: 'Their newest videos', url: CHANNEL_URL },
+  { id: 'youtube-tv', label: 'YouTube: Amritvela TV (24x7)', detail: 'Kirtan all day and night', url: 'https://www.youtube.com/channel/UC2AHnxSbmtaKrk74noBMv-Q' },
+  { id: 'soundcloud', label: 'SoundCloud: Amritvela Trust', detail: 'Their kirtan recordings', url: SOUNDCLOUD_PROFILE },
+  { id: 'apple-music', label: 'Apple Music: Bhai Gurpreet Singh Rinku Veerji Amritvela Trust', detail: 'Albums (a short part of each, unless you use Apple Music)', url: 'https://music.apple.com/in/artist/bhai-saheb-gurpreet-singh-rinku-veerji-amritvela-trust/1731451338' },
 ];
 
 // ---------- Radio ----------

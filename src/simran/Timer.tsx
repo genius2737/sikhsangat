@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Button, Pill, ProgressBar, Row, SectionTitle, type, useTheme, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
+import { useUndo } from '@/page/Undo';
 import { TIMER_GOALS, cleanTimer, timerClock, timerSeconds, timerWithGoal, type SimranTimer } from './logic';
 
 const KEY = 'sangat-saathi:simran-timer:v1';
@@ -35,7 +36,10 @@ export function Timer({ today }: { today: string }) {
     keep({ ...l.data, seconds: l.seconds });
     setStarted(null);
   }, []);
-  const start = () => { setNow(Date.now()); setStarted(Date.now()); };
+  const start = () => { clear(); setNow(Date.now()); setStarted(Date.now()); };
+  // A second sitting on the same day: the time starts from nothing again, and one wrong press can be taken back.
+  const { offer, clear, bar } = useUndo(ct('Undo'));
+  const again = () => { const was = data; keep({ ...data, seconds: 0 }); offer(ct('The time is 0 again.'), () => keep(was)); };
 
   useEffect(() => {
     if (started === null) return;
@@ -61,7 +65,7 @@ export function Timer({ today }: { today: string }) {
   if (!saved) return <Text style={[typo('small', ct('Loading…')), { color: t.sub, textAlign: 'center', marginTop: 24 }]}>{ct('Loading…')}</Text>;
   return (
     <View style={{ alignSelf: 'stretch' }}>
-      <SectionTitle title={ct('Timed Simran')} />
+      <SectionTitle title={ct('Sit for a set time')} />
       <Row style={{ marginBottom: 12 }}>
         {TIMER_GOALS.map((m) => <Pill key={m} label={ct('{n} min', { n: m })} active={data.goalMin === m} onPress={() => setGoal(m)} />)}
       </Row>
@@ -71,8 +75,10 @@ export function Timer({ today }: { today: string }) {
       <ProgressBar value={seconds / goal} />
       {reached ? <Text accessibilityLiveRegion="polite" style={[typo('small', ct('Goal reached')), { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{ct('Goal reached')}</Text> : null}
       <View style={{ alignItems: 'center', marginTop: 12 }}>
-        <Button title={ct(started === null ? (seconds > 0 ? 'Continue meditating' : 'Start meditating') : 'Pause')} icon={started === null ? 'play' : 'pause'} onPress={started === null ? start : pause} />
+        <Button title={ct(started === null ? (seconds > 0 ? 'Go on' : 'Start the timer') : 'Pause')} icon={started === null ? 'play' : 'pause'} onPress={started === null ? start : pause} />
+        {started === null && seconds > 0 ? <View style={{ marginTop: 8 }}><Pill label={ct('Start again from 0:00')} icon="refresh" onPress={again} /></View> : null}
       </View>
+      {bar}
     </View>
   );
 }

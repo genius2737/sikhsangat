@@ -5,6 +5,7 @@ import { ListGroup, ListItem, P, Screen, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { ArchCrown } from '@/art';
 import { useGurus } from '@/gurus/hooks';
+import { guruNumber } from '@/gurus/logic';
 import { ID, arrange, useMoreTree } from '@/structure/more';
 import { LifeBar, TimelineStrip } from '@/gurus/Timeline';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -38,21 +39,22 @@ function Gurus() {
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <Text accessibilityRole="header" style={[typo('display', ct('The Ten Gurus')), { color: t.ink, textAlign: 'center' }]}>{ct('The Ten Gurus')}</Text>
       <Text style={[typo('body', ct('Ten lives, one light, passed from Guru to Guru.')), { color: t.sub, textAlign: 'center', marginTop: 4, marginBottom: 24 }]}>{ct('Ten lives, one light, passed from Guru to Guru.')}</Text>
-      {/* feat_gurus_layout (off by default): the timeline in a card with a key, and the Gurus in one raised card. */}
+      {/* feat_gurus_layout (off by default): the Gurus in one raised card first, then the timeline in a card with its key. */}
       {cards ? (
         <View>
-          <TimelineCard gurus={gurus} legend />
           {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
-          <GuruListCard gurus={scoped.shown} number={(g) => every.indexOf(g) + 1} />
+          <GuruListCard gurus={scoped.shown} number={(g) => guruNumber(g, every)} />
+          <View style={{ height: 24 }} />
+          <TimelineCard gurus={gurus} legend />
         </View>
       ) : (<>
       <TimelineStrip gurus={gurus} />
       <View style={{ marginTop: 16 }}>
         {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
-        {scoped.shown.map((g) => { const i = every.indexOf(g); return (
-          <EntryRow key={g.id} label={`${i + 1}. ${ct(g.name)}, ${g.years}. ${g.essence}`} onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}>
+        {scoped.shown.map((g) => { const n = guruNumber(g, every); return (
+          <EntryRow key={g.id} label={`${n}. ${ct(g.name)}, ${g.years}. ${g.essence}`} onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
-              <Text style={[type.title, { color: t.icon, width: 32, textAlign: 'center' }]}>{i + 1}</Text>
+              <Text style={[type.title, { color: t.icon, width: 32, textAlign: 'center' }]}>{n}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[typo('heading', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
                 {g.years ? <Text style={[typo('small', g.years), { color: t.sub }]}>{g.years}</Text> : null}

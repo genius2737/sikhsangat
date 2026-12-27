@@ -1,9 +1,9 @@
 // Back 10 s and Forward 10 s for the compact players (mini player, reader bar). Shown only with feat_seek10 on, for a
 // recording that knows its length. The full player (NowPlaying) already has its own pair. Same step and words as there.
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { MIN_TOUCH, useTheme } from '@/ui';
+import { MIN_TOUCH, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
@@ -21,7 +21,8 @@ export default function SeekTen({ onNavy = true }: { onNavy?: boolean }) {
   const btn = (name: 'play-back' | 'play-forward', label: string, by: number) => (
     <Pressable onPress={() => seekBy(by)} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-      <Ionicons name={name} size={20} color={color} />
+      <Ionicons name={name} size={18} color={color} />
+      <Text style={[type.small, { color, lineHeight: 16 }]}>10</Text>
     </Pressable>
   );
   return (

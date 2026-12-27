@@ -3,6 +3,7 @@
 // downloads that failed (with Retry), and the "Download only on Wi-Fi" switch.
 import React from 'react';
 import { FlatList, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { Button, SwitchRow, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { confirmAction } from '@/ask';
@@ -51,7 +52,7 @@ function Manager() {
           title={ct('Delete all downloads')}
           tone="ghost"
           icon="trash-outline"
-          onPress={() => confirmAction(ct('Delete all downloads?'), ct(off.saved.length === 1 ? '{n} track will be removed from this phone. You can still stream them.' : '{n} tracks will be removed from this phone. You can still stream them.', { n: off.saved.length.toLocaleString() }), ct('Delete all'), deleteAllOffline, { destructive: true })}
+          onPress={() => confirmAction(ct('Delete all downloads?'), ct(off.saved.length === 1 ? '{n} recording will be removed from this phone. You can still stream them.' : '{n} recordings will be removed from this phone. You can still stream them.', { n: off.saved.length.toLocaleString() }), ct('Delete all'), deleteAllOffline, { destructive: true })}
         />
       ) : null}
     </View>
@@ -86,9 +87,9 @@ export default function Saved() {
         <LibraryHeader>
           {scoped.on && off.saved.length ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
           {off.saved.length ? (
-            <Text style={[typo('label', ct('{n} tracks on this phone. They play without internet. Tap the bin to delete one.')), { color: t.sub, marginBottom: 12 }]}>{ct(off.saved.length === 1 ? '{n} track on this phone. It plays without internet. Tap the bin to delete it.' : '{n} tracks on this phone. They play without internet. Tap the bin to delete one.', { n: off.saved.length.toLocaleString() })}</Text>
+            <Text style={[typo('label', ct('{n} recordings on this phone. They play without internet. Tap the bin to delete one.')), { color: t.sub, marginBottom: 12 }]}>{ct(off.saved.length === 1 ? '{n} recording on this phone. It plays without internet. Tap the bin to delete it.' : '{n} recordings on this phone. They play without internet. Tap the bin to delete one.', { n: off.saved.length.toLocaleString() })}</Text>
           ) : (
-            <StateNote art={EmptySaved} body={ct(off.supported ? 'Nothing saved yet. Tap the download button on a track to keep it on this phone.' : 'Saving for offline works in the Android and iPhone apps.')} />
+            <StateNote art={EmptySaved} body={ct(off.supported ? 'Nothing saved yet. Tap the download button on a recording to keep it on this phone.' : 'Saving for offline works in the Android and iPhone apps.')} action={ct('Open the Library')} onAction={() => router.navigate('/library')} />
           )}
           {manager && off.supported ? <Manager /> : null}
         </LibraryHeader>

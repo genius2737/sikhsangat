@@ -15,11 +15,11 @@ import type { IconName } from '@/ui';
 
 // Our own pages (owner request v4, part 2), each behind its own switch and waiting for review (backend/review.js):
 // they show here only once the server sends their switch as on (or review, in the preview build).
-const OWN_PAGES: { flag: string; href: string; icon: IconName; label: string; detail: string }[] = [
-  { flag: FLAG.about, href: '/about-sikhism', icon: 'information-circle-outline', label: 'About Sikhism', detail: 'A short introduction in English, ਪੰਜਾਬੀ and हिंदी' },
-  { flag: FLAG.personalities, href: '/personalities', icon: 'person-outline', label: 'Sikh personalities and martyrs', detail: 'Short pages in our own words, with sources' },
-  { flag: FLAG.historic, href: '/historic-gurdwaras', icon: 'business-outline', label: 'Historical Gurdwaras', detail: 'India and Pakistan: history, search and map' },
-  { flag: FLAG.terms, href: '/terms', icon: 'book-outline', label: 'Sikh terms and meanings', detail: 'Searchable, in three languages' },
+const OWN_PAGES: { flag: string; list: string; href: string; icon: IconName; label: string; detail: string }[] = [
+  { flag: FLAG.about, list: 'about_sikhism', href: '/about-sikhism', icon: 'information-circle-outline', label: 'About Sikhism', detail: 'A short introduction in English, ਪੰਜਾਬੀ and हिंदी' },
+  { flag: FLAG.personalities, list: 'personalities', href: '/personalities', icon: 'person-outline', label: 'Sikh personalities and martyrs', detail: 'Who they were, in a few lines each' },
+  { flag: FLAG.historic, list: 'historic_gurdwaras', href: '/historic-gurdwaras', icon: 'business-outline', label: 'Historical Gurdwaras', detail: 'In India and Pakistan, with their history' },
+  { flag: FLAG.terms, list: 'sikh_terms', href: '/terms', icon: 'book-outline', label: 'Sikh terms and meanings', detail: 'Words you hear at the gurdwara, explained' },
 ];
 
 // Sikh History (feat_history, on by default): the one Sikh History folder, opened from Home and More. First the ten Gurus' timeline
@@ -31,9 +31,11 @@ export default function History() {
   const th = useTheme();
   const ct = useChrome();
   const gurus = useGurus();
-  const { on } = useContent();
+  const { on, content, lists } = useContent();
   const saved = useSavedPages(); // the intro on the website says so once Sikh History pages are saved
-  const own = OWN_PAGES.filter((p) => on(p.flag));
+  // A page with nothing published in it yet is not offered: its row would lead to an empty page.
+  const filled = (list: string) => lists !== 'in' || !!(content as unknown as Record<string, unknown[] | undefined>)[list]?.length;
+  const own = OWN_PAGES.filter((p) => on(p.flag) && filled(p.list));
   const row = (key: string, icon: IconName, label: string, detail: string, spoken: string, open: () => void) => (
     <EntryRow key={key} label={`${label}. ${spoken}`} onPress={open}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -45,7 +47,7 @@ export default function History() {
       </View>
     </EntryRow>
   );
-  const gurusCard = on('gurus') && gurus.length ? row('gurus', 'people-outline', ct(TEXT.historyGurus), `${ct(TEXT.historyGurusDetail)} · ${gurus.length}`, ct(TEXT.historyGurusDetail), () => router.push('/gurus')) : null;
+  const gurusCard = on('gurus') && gurus.length ? row('gurus', 'people-outline', ct('The Ten Gurus'), ct('Their lives, teachings and banis'), ct('Their lives, teachings and banis'), () => router.push('/gurus')) : null;
   const ownCards = gurusCard || own.length ? <View style={{ marginBottom: 16 }}><Cols gap={24}>{[...(gurusCard ? [gurusCard] : []), ...own.map((p) => row(p.href, p.icon, ct(p.label), ct(p.detail), ct(p.detail), () => router.push(p.href as never)))]}</Cols></View> : null;
   return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS !== 'web' ? TEXT.historyIntro : saved.ready && anySaved('sikh-history.com') ? TEXT.historyIntroSaved : TEXT.historyIntroWeb} off={TEXT.historyOff} top={ownCards} />;
 }

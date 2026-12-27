@@ -277,15 +277,11 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
   if (mode === 'start') {
     return (
       <>
-        {session ? <Card><P>{S.expired}</P></Card> : (
-          <>
-            <P style={{ marginBottom: 12 }}>{S.intro}</P>
-            {on('sync_saved_simran') ? <P style={{ marginBottom: 12 }}>{S.introSavedSimran}</P> : null}
-          </>
-        )}
+        {session ? <Card><P>{S.expired}</P></Card> : <P style={{ marginBottom: 12 }}>{S.intro}</P>}
         {live ? <Button title={S.newAccount} icon="person-add-outline" onPress={() => go('signup')} style={{ marginTop: 8 }} /> : <Card><P>{S.notOn}</P></Card>}
         <Button title={S.haveAccount} tone="ghost" icon="log-in-outline" onPress={() => go('signin')} style={{ marginTop: 10 }} />
         {socialButtons}
+        {!session && on('sync_saved_simran') ? <P muted style={{ marginTop: 16 }}>{S.introSavedSimran}</P> : null}
         <View style={{ marginTop: 16 }}><PolicyLink /></View>
       </>
     );

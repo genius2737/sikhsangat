@@ -1,7 +1,7 @@
 // Tests for src/familytree/logic.ts. Run: npm run test:familytree (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
-  photoName,  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem,
+  photoName,  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem, dateText, putBack,
   createTree, displayName, exportTree, formOf, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
   relationPath, relationsFrom, relinkParent, relinkSpouse, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkParent, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
@@ -173,6 +173,19 @@ test('Unlink can be undone: the link comes back at its place, and nothing done s
   assert.deepEqual([s.people[ids.dada].spouses, s.people[ids.dadi].spouses], [t.people[ids.dada].spouses, t.people[ids.dadi].spouses]);
   assert.equal(relinkSpouse(t, ids.dada, ids.dadi, 0, 0), t, 'already linked');
 });
+test('a person removed by mistake comes back with every link at its old place; what was done since stays', () => {
+  let t = createTree('T', { name: 'Dada', gender: 'm' }); const dada = t.rootId;
+  const add = (of, rel, name) => { const r = addRelative(t, of, rel, { name }); assert.ok(r.ok); t = r.tree; return r.id; };
+  add(dada, 'wife', 'Dadi'); const son = add(dada, 'son', 'Pita'), wife = add(son, 'wife', 'Mata'), child = add(son, 'son', 'Beta');
+  const before = { ...toggleCollapsed(t, son), meId: son }, gone = removePerson(before, son);
+  assert.ok(gone.ok && !gone.tree.people[son]);
+  const links = (x) => Object.fromEntries(Object.entries(x.people).map(([id, p]) => [id, [p.name, p.parents, p.spouses]]));
+  const back = putBack(gone.tree, before, son);
+  assert.deepEqual(links(back), links(before)); assert.equal(back.meId, son); assert.ok(back.collapsed.includes(son));
+  assert.equal(putBack(before, before, son), before, 'still there: nothing changes');
+  const renamed = updatePerson(gone.tree, wife, { name: 'Mata Ji' }), later = putBack(renamed, before, son);
+  assert.equal(later.people[wife].name, 'Mata Ji'); assert.ok(later.people[child].parents.includes(son) && later.people[son].parents.includes(dada));
+});
 test('person details and the notes timeline', () => {
   let { t, ids } = family();
   t = updatePerson(t, ids.me, { phone: '+91 98765-43210 ext<script>', place: '  Kartarpur ', born: '1985-02-30', died: 'soon', nickname: 'Pinku' });
@@ -192,6 +205,11 @@ test('person details and the notes timeline', () => {
   assert.equal(cleanDate('2024-02-29'), '2024-02-29');
   assert.equal(cleanDate('2023-02-29'), '');
   assert.equal(cleanDate('1950-07'), '1950-07');
+  // Day first, as people write it here, is kept the same way and shown day first again.
+  for (const v of ['02-03-1950', '2/3/1950', '2.3.1950']) assert.equal(cleanDate(v), '1950-03-02');
+  assert.equal(cleanDate('31-02-1950'), '');
+  assert.equal(cleanDate('3-1950'), '');
+  for (const v of ['1950-03-02', '1950', '1950-07', '']) assert.equal(cleanDate(dateText(v)), v);
   const now = new Date(2026, 9, 26);
   assert.equal(dateProblem('1950', '2010-05-01', now), null);
   assert.equal(dateProblem('1950-06', '1950', now), null, 'same year, finer date: not known to be out of order');

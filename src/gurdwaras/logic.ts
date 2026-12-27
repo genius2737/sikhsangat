@@ -57,8 +57,8 @@ export class FinderError extends Error {
 export function errorText(kind: ErrorKind): string {
   switch (kind) {
     case 'offline': return 'You seem to be offline. Check your connection and try again.';
-    case 'busy': return 'The map servers are busy right now. Please try again in a minute.';
-    case 'timeout': return 'The map servers took too long to answer. Please try again, or pick a smaller distance.';
+    case 'busy': return 'The map is busy right now. Please try again in a minute.';
+    case 'timeout': return 'The map took too long to answer. Please try again, or choose a smaller distance.';
     case 'notfound': return "We couldn't find that place. Try a city or town name, for example “Southall” or “Amritsar”.";
     case 'cancelled': return 'Search cancelled.';
     default: return 'Something went wrong while searching. Please try again.';

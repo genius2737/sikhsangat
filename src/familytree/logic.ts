@@ -48,7 +48,9 @@ export const newId = (prefix = 'p') => `${prefix}${Date.now().toString(36)}${(co
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 // A year, year-month or full date that really exists, between 1000 and 2200. Anything else is dropped.
 export function cleanDate(v: unknown): string {
-  const s = str(v, 10);
+  // Day first, as people here write it (02-03-1950, 2/3/1950), becomes 1950-03-02, the way a date is kept.
+  const own = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(str(v, 10));
+  const s = own ? `${own[3]}-${own[2].padStart(2, '0')}-${own[1].padStart(2, '0')}` : str(v, 10);
   const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(s);
   if (!m) return '';
   const y = Number(m[1]);
@@ -61,6 +63,8 @@ export function cleanDate(v: unknown): string {
   const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   return d >= 1 && d <= days ? s : '';
 }
+// A kept date as it is written in a box and on a note: 1950-03-02 is 02-03-1950; a year or a month stays as it is.
+export const dateText = (iso: string) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3-$2-$1');
 // Two cleaned dates in order, compared only as finely as both are known: 1950 is not before 1950-06.
 const before = (a: string, b: string) => { const n = Math.min(a.length, b.length); return a.slice(0, n) < b.slice(0, n); };
 // A problem with born / died that each look like real dates: a date still to come, or death before birth.
@@ -268,7 +272,7 @@ export function updatePerson(t: Tree, id: string, input: PersonInput): Tree {
 // The boxes of the edit form for this person.
 export type Form = Required<PersonInput>;
 export const formOf = (p: Partial<Person>): Form => ({
-  name: p.name ?? '', gurmukhi: p.gurmukhi ?? '', nickname: p.nickname ?? '', gender: p.gender ?? '', born: p.born ?? '', died: p.died ?? '',
+  name: p.name ?? '', gurmukhi: p.gurmukhi ?? '', nickname: p.nickname ?? '', gender: p.gender ?? '', born: dateText(p.born ?? ''), died: dateText(p.died ?? ''),
   place: p.place ?? '', phone: p.phone ?? '', photo: p.photo ?? '',
 });
 // Only what the person changed in the form since it was filled in, so a box they never touched is never saved (H19).
@@ -294,6 +298,19 @@ export function removePerson(t: Tree, id: string): Result {
       rootId: t.rootId === id ? near : t.rootId, meId: t.meId === id ? near : t.meId,
       collapsed: t.collapsed.filter((x) => x !== id),
     }),
+  };
+}
+// Takes back a removal: the person comes back with every link they had, at its old place. What was done since stays; a link
+// that cannot be made any more (another father was added meanwhile) is left out.
+export function putBack(now: Tree, before: Tree, id: string): Tree {
+  const p = before.people[id];
+  if (!p || now.people[id]) return now;
+  let t = touch(now, { ...now.people, [id]: { ...p, parents: p.parents.filter((x) => now.people[x]), spouses: [] } });
+  p.spouses.forEach((x, i) => { t = relinkSpouse(t, id, x, i, before.people[x]?.spouses.indexOf(id) ?? 0); });
+  for (const [k, q] of Object.entries(before.people)) if (q.parents.includes(id)) t = relinkParent(t, k, id, q.parents.indexOf(id));
+  return {
+    ...t, rootId: before.rootId === id ? id : t.rootId, meId: before.meId === id ? id : t.meId,
+    collapsed: before.collapsed.includes(id) ? [...t.collapsed, id] : t.collapsed,
   };
 }
 // Removes the parent link only (both people stay).

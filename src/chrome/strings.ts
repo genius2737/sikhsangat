@@ -13,10 +13,14 @@ import { LEARN_AREA_TEXT } from './learnArea.ts';
 import { HARM_SCREEN_TEXT } from '../harmonium/screenStrings.ts';
 import { SHELL_TEXT } from './shellStrings.ts';
 import { PAGE_TEXT } from './pageStrings.ts';
+import { PLAIN_TEXT } from './plain/index.ts';
 
 export const NEEDS_REVIEW = true;
 
 const D: Record<string, { pa: string; hi: string }> = {
+  // Plainer words of the ease-of-use pass (src/chrome/plain): new drafts. First of all, so a word another table already
+  // writes keeps its words.
+  ...PLAIN_TEXT,
   // Page words of the screens finished last (src/chrome/pageStrings.ts): new drafts, listed in docs/NATIVE-READER-LIST.md.
   // Before every other table, so a word one of them already writes keeps its words.
   ...PAGE_TEXT,

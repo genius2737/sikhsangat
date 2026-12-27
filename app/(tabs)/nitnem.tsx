@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Cols, ArchGrid, ArchTile, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme, typo } from '@/ui';
+import { Cols, ArchGrid, ArchTile, ListGroup, ListItem, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme, typo } from '@/ui';
 import { NitnemHero, NitnemRow } from '@/nitnem/PolishRows';
 import { decorative } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
@@ -9,7 +9,7 @@ import { NitnemDawn, NitnemDusk, NitnemNight, NitnemNoon } from '@/art/headers';
 import { ARDAS, NITNEM as SEVEN } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
 import { fraction, localDay } from '@/reader/position';
-import { TIMES, ardasMark, nitnemGroups, startBani, type NitnemTime } from '@/nitnem/now';
+import { TIMES, ardasMark, nitnemGroups, nitnemNow, startBani, type NitnemTime } from '@/nitnem/now';
 import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ScrollRow } from '@/ScrollRow';
@@ -61,6 +61,11 @@ function Nitnem() {
   // Which version these are, as the source marks it (src/api/banidb.ts asks BaniDB for length s, its SGPC version).
   const lengthNote = ct('These banis are the SGPC length, as marked by BaniDB.');
   const Sky = filter === 'All' ? skyNow(new Date().getHours()) : SKY[filter];
+  // What Start opens, and the part of the day it stands in: at its end the reader offers the next of that part.
+  const hour = new Date().getHours();
+  const next = startBani(groups, isRead, hour, filter === 'All' ? null : filter);
+  const nextWhen = filter !== 'All' ? filter : TIMES.slice(TIMES.indexOf(nitnemNow(hour))).find((w) => groups[w].some((b) => b === next && !isRead(b, w))) ?? nitnemNow(hour);
+  const partRead = (key: string) => { const pos = rs.pos[key]; return pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; }; // today's reading only
   return (
     <Screen grid>
       {polish ? (
@@ -69,30 +74,29 @@ function Nitnem() {
           title={ct(filter === 'All' ? 'Today' : `${filter} Nitnem`)}
           count={count}
           total={filter === 'All' ? NITNEM.length : groups[filter].length}
-          onStart={() => { const next = startBani(groups, isRead, new Date().getHours(), filter === 'All' ? null : filter); if (next) openBani(next); }}
+          next={next ? (pa && next.gurmukhi) || baniIn(lang, next.id, next.title) : undefined}
+          part={next && !isRead(next, nextWhen) ? partRead(keyOf(next)) : 0}
+          onStart={() => { if (next) openBani(next, nextWhen); }}
         />
       ) : <Sky style={{ maxWidth: 440, alignSelf: 'center', marginBottom: 12 }} />}
       <ScrollRow style={polish ? { marginTop: 16 } : undefined} contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: 'center' }}>
         {FILTERS.map((f) => <Pill key={f} label={ct(f)} active={filter === f} onPress={() => setFilter(f)} />)}
       </ScrollRow>
-      {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label={ct('My Nitnem recordings')} icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
+      {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label={ct('My Nitnem recordings')} icon="headset" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
       {polish ? null : <Text style={[typo('label', ct('Read today: {count} of {total}', { count: doneCount, total: NITNEM.length })), { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{ct('Read today: {count} of {total}', { count: doneCount, total: NITNEM.length })}</Text>}
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
           <SectionTitle title={ct(when)} mark={WHEN_ICON[when]} />
           {polish ? <Cols>{groups[when].map((b, k) => {
             const key = keyOf(b);
-            const pos = rs.pos[key];
-            const pct = pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; // today's reading only
+            const pct = partRead(key);
             return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : baniIn(lang, b.id, b.title)} when={ct(when)} progress={isRead(b, when) ? 0 : pct} done={isRead(b, when)}
               status={isRead(b, when) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b, when)} />;
           })}</Cols> : <ArchGrid>
             {groups[when].map((b) => {
               const key = keyOf(b);
               const done = isRead(b, when);
-              const pos = rs.pos[key];
-              // Progress only for a reading in progress: a finished one starts again from the top.
-              const pct = pos && !pos.done && localDay(pos.at) === localDay() ? fraction(pos) : 0; // today's reading only
+              const pct = partRead(key); // a finished one starts again from the top
               const status = done ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : '';
               const name = baniIn(lang, b.id, b.title);
               return (
@@ -114,8 +118,15 @@ function Nitnem() {
           </ArchGrid>}
         </View>
       ))}
-      <Text style={[typo('small', lengthNote), { color: t.sub, marginTop: 20, textAlign: 'center' }]}>{lengthNote}</Text>
       <AddedNitnem />
+      {on('gutkas_pothi') ? (
+        <View style={{ marginTop: 20 }}>
+          <ListGroup>
+            <ListItem icon="book" label={ct('More banis')} detail={ct('Sukhmani Sahib, Asa di Vaar, Aarti and others')} onPress={() => router.push('/gutkas')} />
+          </ListGroup>
+        </View>
+      ) : null}
+      <Text style={[typo('small', lengthNote), { color: t.sub, marginTop: 20, textAlign: 'center' }]}>{lengthNote}</Text>
       <FeedbackLink screen="nitnem" />
     </Screen>
   );
