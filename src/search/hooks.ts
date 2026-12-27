@@ -133,7 +133,7 @@ export function useLocalIndex() {
   return useCallback((): Index => {
     if (built.current?.parts === parts) return built.current.index;
     const items = [
-      ...destinationItems(on, !!API_URL),
+      ...destinationItems(on, !!API_URL, (list) => !!(content as unknown as Record<string, unknown[] | undefined>)[list]?.length),
       // Nitnem's banis are always there; the other banis open in the same reader, also while Nitnem is off.
       ...baniItems(BANIS),
       ...(on('sakhis') ? sakhiItems(content.sakhis) : []),

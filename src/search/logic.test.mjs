@@ -286,6 +286,13 @@ test('half a word, very short text or two equal screens give no jump', () => {
   assert.equal(jumpId('ha'), null);
   assert.equal(jumpId('zzzzqqq'), null);
 });
+test('a page with nothing published in it is not offered; with a list it is', () => {
+  const ids = (filled) => L.destinationItems(ALL_ON, true, filled).map((x) => x.id);
+  const empty = ids(() => false), full = ids((l) => ['sikh_terms', 'personalities', 'about_sikhism', 'historic_gurdwaras'].includes(l));
+  for (const id of ['go:terms', 'go:personalities', 'go:aboutsikhism', 'go:historicgurdwaras']) { assert.ok(!empty.includes(id), id); assert.ok(full.includes(id), id); }
+  assert.equal(full.length - empty.length, 4, 'every other page stays');
+  assert.match(read('../review/TermLink.tsx'), /if \(!toTerms\(content\.sikh_terms\)\.some\(\(x\) => x\.term === term\)\) return null;/);
+});
 test('a switched-off screen, or one that needs the server, is not offered', () => {
   const off = L.buildIndex(L.destinationItems((f) => f !== 'harmonium', false));
   assert.ok(!L.searchIndex(off, 'harmonium').some((h) => h.item.id === 'go:harmonium'));

@@ -169,7 +169,8 @@ export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) :
 
 // ---------- screens (direct jump) ----------
 
-type Dest = { id: string; label: L; href: string; params?: Record<string, string>; flag: string | null; alsoFlag?: string; server?: boolean; source?: SourceId; within?: string; withSources?: { href: string; params?: Record<string, string> }; words: string[] };
+type Dest = { id: string; label: L; href: string; params?: Record<string, string>; flag: string | null; list?: string; alsoFlag?: string; server?: boolean; source?: SourceId; within?: string; withSources?: { href: string; params?: Record<string, string> }; words: string[] };
+// `list` is the list the page shows: with nothing published in it the page is not offered (as on Sikh History).
 // `flag` is the switch the screen needs (feat_<flag>); `server` means it also needs EXPO_PUBLIC_API_URL in this build.
 // `withSources` is where the row opens instead while Granths and Banis (feat_sources) is on.
 // `within`: the row whose page this one is too; while that row shows, it answers to these names as well and there is no second row.
@@ -237,16 +238,16 @@ export const DESTINATIONS: Dest[] = [
   { id: 'display', href: '/settings', params: { page: 'display' }, flag: null, label: { en: 'Text size and appearance', pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ', hi: 'अक्षरों का आकार और रूप-रंग' }, words: ['text size', 'font size', 'bigger letters', 'dark mode', 'night mode', 'appearance', 'ਗੂੜ੍ਹਾ ਮੋਡ', 'ਵੱਡੇ ਅੱਖਰ', 'गहरा मोड', 'बड़े अक्षर'] },
   { id: 'routine', href: '/amritvela-routine', flag: 'amritvela_routine', label: { en: 'Amritvela routine', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ', hi: 'अमृत वेले का नियम' }, words: ['morning routine', 'my morning nitnem', 'ਸਵੇਰ ਦਾ ਨਿਤਨੇਮ', 'सुबह का नितनेम'] },
   { id: 'sehajpaath', href: '/sehaj-paath', flag: 'sehaj', label: { en: 'Sehaj Paath', pa: 'ਸਹਿਜ ਪਾਠ', hi: 'सहज पाठ' }, words: ['sahaj paath', 'sehaj path', 'whole granth audio'] },
-  { id: 'terms', href: '/terms', flag: 'sikh_terms', label: { en: 'Sikh terms', pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', hi: 'सिख शब्दावली' }, words: ['terms', 'glossary', 'dictionary', 'meaning of words', 'ਸ਼ਬਦਾਵਲੀ', 'शब्दावली'] },
-  { id: 'personalities', href: '/personalities', flag: 'personalities', label: { en: 'Personalities and martyrs', pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'व्यक्तित्व और शहीद' }, words: ['martyrs', 'shaheed', 'shahid', 'great sikhs', 'personalities', 'ਸ਼ਹੀਦ', 'शहीद'] },
-  { id: 'aboutsikhism', href: '/about-sikhism', flag: 'about_sikhism', label: { en: 'About Sikhism', pa: 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', hi: 'सिख धर्म के बारे में' }, words: ['sikhism', 'sikhi', 'what is sikhism', 'ਸਿੱਖੀ', 'सिखी'] },
-  { id: 'historicgurdwaras', href: '/historic-gurdwaras', flag: 'historic_gurdwaras', label: { en: 'Historical Gurdwaras', pa: 'ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ', hi: 'ऐतिहासिक गुरुद्वारे' }, words: ['historic gurdwaras', 'takht', 'takhts', 'panj takht', 'akal takht', 'ਤਖ਼ਤ', 'तख़्त'] },
+  { id: 'terms', list: 'sikh_terms', href: '/terms', flag: 'sikh_terms', label: { en: 'Sikh terms', pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', hi: 'सिख शब्दावली' }, words: ['terms', 'glossary', 'dictionary', 'meaning of words', 'ਸ਼ਬਦਾਵਲੀ', 'शब्दावली'] },
+  { id: 'personalities', list: 'personalities', href: '/personalities', flag: 'personalities', label: { en: 'Personalities and martyrs', pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'व्यक्तित्व और शहीद' }, words: ['martyrs', 'shaheed', 'shahid', 'great sikhs', 'personalities', 'ਸ਼ਹੀਦ', 'शहीद'] },
+  { id: 'aboutsikhism', list: 'about_sikhism', href: '/about-sikhism', flag: 'about_sikhism', label: { en: 'About Sikhism', pa: 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', hi: 'सिख धर्म के बारे में' }, words: ['sikhism', 'sikhi', 'what is sikhism', 'ਸਿੱਖੀ', 'सिखी'] },
+  { id: 'historicgurdwaras', list: 'historic_gurdwaras', href: '/historic-gurdwaras', flag: 'historic_gurdwaras', label: { en: 'Historical Gurdwaras', pa: 'ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ', hi: 'ऐतिहासिक गुरुद्वारे' }, words: ['historic gurdwaras', 'takht', 'takhts', 'panj takht', 'akal takht', 'ਤਖ਼ਤ', 'तख़्त'] },
 ];
 
-export function destinationItems(on: (flag: string) => boolean, hasServer: boolean): Item[] {
+export function destinationItems(on: (flag: string) => boolean, hasServer: boolean, filled: (list: string) => boolean = () => true): Item[] {
   const sources = on('sources');
   const regroup = on('granths_regroup') && sources && on('gutkas_pothi'); // then "Granths and Banis" is "Granths"
-  const shown = DESTINATIONS.filter((d) => (!d.flag || on(d.flag) || (!!d.alsoFlag && on(d.alsoFlag))) && (!d.server || hasServer));
+  const shown = DESTINATIONS.filter((d) => (!d.flag || on(d.flag) || (!!d.alsoFlag && on(d.alsoFlag))) && (!d.server || hasServer) && (!d.list || filled(d.list)));
   return shown.filter((d) => !d.within || !shown.some((x) => x.id === d.within)).map((d) => {
     const inside = DESTINATIONS.filter((x) => x.within === d.id).flatMap((x) => [x.label.en, x.label.pa, x.label.hi, ...x.words]);
     const label = regroup && d.id === 'granths' ? { en: 'Granths', pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ' } : d.label;
