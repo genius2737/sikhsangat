@@ -42,6 +42,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in Hindi yet. | ਅਜੇ ਹਿੰਦੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी हिंदी में नहीं लिखा गया। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in English yet. | ਅਜੇ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी अंग्रेज़ी में नहीं लिखा गया। |
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Recordings on their own page (open inside the app) | ਆਪਣੇ ਪੰਨੇ ਉੱਤੇ ਰਿਕਾਰਡਿੰਗਾਂ (ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ) | अपने पेज पर रिकॉर्डिंग (ऐप के अंदर खुलती हैं) |
+| src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | More recordings | ਹੋਰ ਰਿਕਾਰਡਿੰਗਾਂ | और रिकॉर्डिंग |
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Recordings of whole Dasam banis. They are not of this page alone. | ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਹ ਸਿਰਫ਼ ਇਸ ਪੰਨੇ ਦੀਆਂ ਨਹੀਂ ਹਨ। | पूरी दशम बाणियों की रिकॉर्डिंग। ये केवल इस पेज की नहीं हैं। |
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | Listen: whole Dasam banis | ਸੁਣੋ: ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ | सुनें: पूरी दशम बाणियाँ |
 | src/readaudio/text.ts (recordings on every reading page) (NEW DRAFT) | There is no recording of this text here yet. You can read it with auto-scroll. | ਇਸ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਇੱਥੇ ਨਹੀਂ ਹੈ। ਆਟੋ-ਸਕ੍ਰੌਲ ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ। | इस पाठ की रिकॉर्डिंग अभी यहाँ नहीं है। आप ऑटो-स्क्रॉल के साथ पढ़ सकते हैं। |
@@ -120,15 +121,15 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | This folder is empty. Open an item and tap the heart to add it here, or move one in. | ਇਹ ਫੋਲਡਰ ਖ਼ਾਲੀ ਹੈ। ਕੋਈ ਚੀਜ਼ ਖੋਲ੍ਹ ਕੇ ਦਿਲ ਦਬਾਓ, ਜਾਂ ਕੋਈ ਚੀਜ਼ ਇੱਥੇ ਰੱਖੋ। | यह फ़ोल्डर खाली है। कोई चीज़ खोलकर दिल दबाएँ, या कोई चीज़ यहाँ रखें। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing matches your search. | ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੁਝ ਨਹੀਂ ਮਿਲਦਾ। | आपकी खोज से कुछ नहीं मिलता। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Offline: your saved items are kept on this phone, and items open when they are on the phone. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ: ਤੁਹਾਡੀਆਂ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਨ, ਅਤੇ ਜੋ ਫ਼ੋਨ ਵਿੱਚ ਹੈ ਉਹ ਖੁੱਲ੍ਹਦਾ ਹੈ। | इंटरनेट नहीं: आपकी सहेजी चीज़ें इस फ़ोन में हैं, और जो फ़ोन में है वह खुलता है। |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Export | ਬਾਹਰ ਭੇਜੋ | बाहर भेजें |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Import | ਅੰਦਰ ਲਿਆਓ | अंदर लाएँ |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Export Saved | ਸੰਭਾਲੇ ਹੋਏ ਬਾਹਰ ਭੇਜੋ | सहेजे गए बाहर भेजें |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | A plain text file of your folders and items. Keep it or share it. | ਤੁਹਾਡੇ ਫੋਲਡਰਾਂ ਅਤੇ ਚੀਜ਼ਾਂ ਦੀ ਸਾਦੀ ਲਿਖਤ ਫ਼ਾਈਲ। ਰੱਖੋ ਜਾਂ ਸਾਂਝੀ ਕਰੋ। | आपके फ़ोल्डरों और चीज़ों की सादी टेक्स्ट फ़ाइल। रखें या साझा करें। |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Import Saved | ਸੰਭਾਲੇ ਹੋਏ ਅੰਦਰ ਲਿਆਓ | सहेजे गए अंदर लाएँ |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Paste an exported file here. Items are added; nothing you have is removed. | ਬਾਹਰ ਭੇਜੀ ਫ਼ਾਈਲ ਦੀ ਲਿਖਤ ਇੱਥੇ ਪਾਓ। ਚੀਜ਼ਾਂ ਜੁੜਦੀਆਂ ਹਨ; ਤੁਹਾਡਾ ਕੁਝ ਨਹੀਂ ਹਟਦਾ। | बाहर भेजी फ़ाइल का टेक्स्ट यहाँ डालें। चीज़ें जुड़ती हैं; आपका कुछ नहीं हटता। |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Exported text | ਬਾਹਰ ਭੇਜੀ ਲਿਖਤ | बाहर भेजा टेक्स्ट |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Keep a copy | ਕਾਪੀ ਰੱਖੋ | कॉपी रखें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Put back a copy | ਕਾਪੀ ਵਾਪਸ ਪਾਓ | कॉपी वापस डालें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | A copy of Saved | ਸੰਭਾਲੇ ਹੋਏ ਦੀ ਕਾਪੀ | सहेजे गए की कॉपी |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | A copy of your folders and items, as words. Send it to yourself and keep it safe. | ਤੁਹਾਡੇ ਫੋਲਡਰਾਂ ਅਤੇ ਚੀਜ਼ਾਂ ਦੀ ਲਿਖੀ ਹੋਈ ਕਾਪੀ। ਆਪਣੇ ਆਪ ਨੂੰ ਭੇਜੋ ਅਤੇ ਸੰਭਾਲ ਕੇ ਰੱਖੋ। | आपके फ़ोल्डरों और चीज़ों की लिखी हुई कॉपी। अपने आप को भेजें और सँभालकर रखें। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Put back a copy | ਕਾਪੀ ਵਾਪਸ ਪਾਓ | कॉपी वापस डालें |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Paste the copy you kept here. Its items are added, and nothing you have is taken out. | ਜੋ ਕਾਪੀ ਤੁਸੀਂ ਰੱਖੀ ਸੀ ਉਹ ਇੱਥੇ ਪਾਓ। ਉਸ ਦੀਆਂ ਚੀਜ਼ਾਂ ਜੁੜ ਜਾਂਦੀਆਂ ਹਨ, ਤੁਹਾਡਾ ਕੁਝ ਨਹੀਂ ਹਟਦਾ। | जो कॉपी आपने रखी थी वह यहाँ डालें। उसकी चीज़ें जुड़ जाती हैं, आपका कुछ नहीं हटता। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | The copy you kept | ਤੁਹਾਡੀ ਰੱਖੀ ਕਾਪੀ | आपकी रखी कॉपी |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Added 3 items and 4 folders. | 3 ਚੀਜ਼ਾਂ ਅਤੇ 4 ਫੋਲਡਰ ਜੋੜੇ ਗਏ। | 3 चीज़ें और 4 फ़ोल्डर जोड़े गए। |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That does not look like an export of Saved. | ਇਹ ਸੰਭਾਲੇ ਹੋਏ ਦੀ ਫ਼ਾਈਲ ਨਹੀਂ ਲੱਗਦੀ। | यह सहेजे गए की फ़ाइल नहीं लगती। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That does not look like a copy of Saved. | ਇਹ ਸੰਭਾਲੇ ਹੋਏ ਦੀ ਕਾਪੀ ਨਹੀਂ ਲੱਗਦੀ। | यह सहेजे गए की कॉपी नहीं लगती। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That text is too long. | ਇਹ ਲਿਖਤ ਬਹੁਤ ਲੰਮੀ ਹੈ। | यह टेक्स्ट बहुत लंबा है। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Type a name. | ਇੱਕ ਨਾਮ ਲਿਖੋ। | एक नाम लिखें। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That name is too long. | ਇਹ ਨਾਮ ਬਹੁਤ ਲੰਮਾ ਹੈ। | यह नाम बहुत लंबा है। |
@@ -141,7 +142,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Baby names | ਬੱਚਿਆਂ ਦੇ ਨਾਮ | बच्चों के नाम |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Granths and Banis | ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ | ग्रंथ और बाणियाँ |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Shabads | ਸ਼ਬਦ | शबद |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Tracks | ਟਰੈਕ | ट्रैक |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | News | ਖ਼ਬਰਾਂ | समाचार |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Lessons | ਪਾਠ | पाठ |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Radio | ਰੇਡੀਓ | रेडियो |
@@ -325,7 +326,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/officiallinks/words.ts (Sidh Gosht) (NEW DRAFT) | The recordings are not loaded yet. | ਰਿਕਾਰਡਿੰਗਾਂ ਹਾਲੇ ਨਹੀਂ ਆਈਆਂ। | रिकॉर्डिंग अभी नहीं आई हैं। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Punjabi and Sikh Professionals | ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ | पंजाबी और सिख पेशेवर |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Advocates, doctors, accountants and more | ਵਕੀਲ, ਡਾਕਟਰ, ਅਕਾਊਂਟੈਂਟ ਅਤੇ ਹੋਰ | वकील, डॉक्टर, अकाउंटेंट और अन्य |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Find a Punjabi or Sikh professional by profession and city. Everyone listed has been looked at by us before showing, but we do not check their work or their papers. Please ask for their registration yourself. | ਪੇਸ਼ੇ ਅਤੇ ਸ਼ਹਿਰ ਨਾਲ ਪੰਜਾਬੀ ਜਾਂ ਸਿੱਖ ਪੇਸ਼ੇਵਰ ਲੱਭੋ। ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਨਾਂ ਸਾਡੇ ਵੱਲੋਂ ਵੇਖਿਆ ਜਾਂਦਾ ਹੈ, ਪਰ ਅਸੀਂ ਉਨ੍ਹਾਂ ਦੇ ਕੰਮ ਜਾਂ ਕਾਗਜ਼ਾਂ ਦੀ ਪੜਤਾਲ ਨਹੀਂ ਕਰਦੇ। ਕਿਰਪਾ ਕਰਕੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਆਪ ਪੁੱਛੋ। | पेशे और शहर से पंजाबी या सिख पेशेवर खोजें। दिखाने से पहले हर नाम हम देखते हैं, पर उनके काम या कागज़ों की जाँच नहीं करते। कृपया रजिस्ट्रेशन खुद पूछें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Find an advocate, a doctor, an accountant and others in your city. | ਆਪਣੇ ਸ਼ਹਿਰ ਵਿੱਚ ਵਕੀਲ, ਡਾਕਟਰ, ਅਕਾਊਂਟੈਂਟ ਅਤੇ ਹੋਰ ਲੱਭੋ। | अपने शहर में वकील, डॉक्टर, अकाउंटेंट और दूसरे लोग खोजें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | We look at every name before it shows here, but we do not check their work or papers. Please ask them for their registration. | ਇੱਥੇ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਅਸੀਂ ਹਰ ਨਾਂ ਵੇਖਦੇ ਹਾਂ, ਪਰ ਉਨ੍ਹਾਂ ਦੇ ਕੰਮ ਜਾਂ ਕਾਗਜ਼ਾਂ ਦੀ ਪੜਤਾਲ ਨਹੀਂ ਕਰਦੇ। ਕਿਰਪਾ ਕਰਕੇ ਉਨ੍ਹਾਂ ਤੋਂ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਪੁੱਛ ਲਵੋ। | यहाँ दिखाने से पहले हम हर नाम देखते हैं, पर उनके काम या कागज़ों की जाँच नहीं करते। कृपया उनसे रजिस्ट्रेशन पूछ लें। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Search by name, city or profession | ਨਾਂ, ਸ਼ਹਿਰ ਜਾਂ ਪੇਸ਼ੇ ਨਾਲ ਲੱਭੋ | नाम, शहर या पेशे से खोजें |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | All professions | ਸਾਰੇ ਪੇਸ਼ੇ | सभी पेशे |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | All cities | ਸਾਰੇ ਸ਼ਹਿਰ | सभी शहर |
@@ -342,13 +344,13 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Languages | ਭਾਸ਼ਾਵਾਂ | भाषाएँ |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Copy the number | ਨੰਬਰ ਕਾਪੀ ਕਰੋ | नंबर कॉपी करें |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Copied | ਕਾਪੀ ਹੋ ਗਿਆ | कॉपी हो गया |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Show phone | ਫ਼ੋਨ ਵੇਖੋ | फ़ोन देखें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Show phone number | ਫ਼ੋਨ ਨੰਬਰ ਵੇਖੋ | फ़ोन नंबर देखें |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | The number could not be read. Check the internet and try again. | ਨੰਬਰ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | नंबर पढ़ा नहीं जा सका। इंटरनेट देखें और फिर कोशिश करें। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This person is not in the list any more. | ਇਹ ਨਾਂ ਹੁਣ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੈ। | यह नाम अब सूची में नहीं है। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Too many tries just now. Please try again a little later. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਵਾਰ ਕੋਸ਼ਿਸ਼ ਹੋ ਗਈ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | अभी बहुत बार कोशिश हो चुकी है। कृपया थोड़ी देर बाद फिर कोशिश करें। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | It could not be copied. You can select the number and copy it yourself. | ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਤੁਸੀਂ ਨੰਬਰ ਚੁਣ ਕੇ ਆਪ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ। | कॉपी नहीं हो सका। आप नंबर चुनकर खुद कॉपी कर सकते हैं। |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | List myself | ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ | अपना नाम दर्ज करें |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | List myself | ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ | अपना नाम दर्ज करें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Add my name | ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ | अपना नाम दर्ज करें |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Add my name | ਆਪਣਾ ਨਾਂ ਦਰਜ ਕਰੋ | अपना नाम दर्ज करें |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Nothing is shown until we have looked at it. Your registration number is only for us to check and is never shown to anyone. | ਸਾਡੇ ਵੇਖਣ ਤੋਂ ਪਹਿਲਾਂ ਕੁਝ ਵੀ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ। ਤੁਹਾਡਾ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ ਸਿਰਫ਼ ਸਾਡੀ ਜਾਂਚ ਲਈ ਹੈ ਅਤੇ ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ। | हमारे देखने से पहले कुछ भी नहीं दिखाया जाता। आपका रजिस्ट्रेशन नंबर केवल हमारी जाँच के लिए है और किसी को नहीं दिखाया जाता। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Full name | ਪੂਰਾ ਨਾਂ | पूरा नाम |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Years of experience | ਤਜਰਬੇ ਦੇ ਸਾਲ | अनुभव के साल |
@@ -364,12 +366,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Too many people are waiting to be checked. Please try again in a few days. | ਬਹੁਤ ਸਾਰੇ ਨਾਂ ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਦਿਨਾਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | बहुत से नाम जाँच की प्रतीक्षा में हैं। कृपया कुछ दिनों बाद फिर कोशिश करें। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | My entry | ਮੇਰਾ ਨਾਂ | मेरा नाम |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | What you sent from this phone. You can change it or remove it here. A changed entry is checked again, and is hidden until then. | ਜੋ ਤੁਸੀਂ ਇਸ ਫ਼ੋਨ ਤੋਂ ਭੇਜਿਆ। ਤੁਸੀਂ ਇੱਥੇ ਇਸ ਨੂੰ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ। ਬਦਲੀ ਹੋਈ ਜਾਣਕਾਰੀ ਮੁੜ ਜਾਂਚੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਉਦੋਂ ਤੱਕ ਲੁਕੀ ਰਹਿੰਦੀ ਹੈ। | जो आपने इस फ़ोन से भेजा। आप यहाँ इसे बदल या हटा सकते हैं। बदली हुई जानकारी फिर से जाँची जाती है, और तब तक छिपी रहती है। |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | You have not listed yourself from this phone. | ਤੁਸੀਂ ਇਸ ਫ਼ੋਨ ਤੋਂ ਆਪਣਾ ਨਾਂ ਦਰਜ ਨਹੀਂ ਕੀਤਾ। | आपने इस फ़ोन से अपना नाम दर्ज नहीं किया है। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | You have not added your name from this phone. | ਤੁਸੀਂ ਇਸ ਫ਼ੋਨ ਤੋਂ ਆਪਣਾ ਨਾਂ ਦਰਜ ਨਹੀਂ ਕੀਤਾ। | आपने इस फ़ोन से अपना नाम दर्ज नहीं किया है। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Your entry could not be read. Check the internet and try again. | ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपकी जानकारी पढ़ी नहीं जा सकी। इंटरनेट देखें और फिर कोशिश करें। |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This phone keeps a private key for your entry. If you remove the app or clear its data, the entry can no longer be changed or removed from this phone. | ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਲਈ ਇੱਕ ਨਿੱਜੀ ਕੁੰਜੀ ਰੱਖਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਜਾਣਕਾਰੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਬਦਲੀ ਜਾਂ ਹਟਾਈ ਨਹੀਂ ਜਾ ਸਕੇਗੀ। | यह फ़ोन आपकी जानकारी के लिए एक निजी कुंजी रखता है। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो जानकारी इस फ़ोन से बदली या हटाई नहीं जा सकेगी। |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This phone could not keep the key for your entry, so it cannot be changed or removed from here later. | ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਦੀ ਕੁੰਜੀ ਨਹੀਂ ਰੱਖ ਸਕਿਆ, ਇਸ ਲਈ ਬਾਅਦ ਵਿੱਚ ਇਸ ਨੂੰ ਇੱਥੋਂ ਬਦਲਿਆ ਜਾਂ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। | यह फ़ोन आपकी जानकारी की कुंजी नहीं रख सका, इसलिए बाद में इसे यहाँ से बदला या हटाया नहीं जा सकता। |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This phone keeps a private key for your entry. If you remove the app or clear its data, ask us with Send feedback to change or remove it. | ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਲਈ ਇੱਕ ਨਿੱਜੀ ਕੁੰਜੀ ਰੱਖਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਬਦਲਣ ਜਾਂ ਹਟਾਉਣ ਲਈ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ। | यह फ़ोन आपकी जानकारी के लिए एक निजी कुंजी रखता है। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो बदलने या हटाने के लिए सुझाव भेजें से हमें बताएँ। |
-| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This phone could not keep the key for your entry. To change or remove it later, ask us with Send feedback. | ਇਹ ਫ਼ੋਨ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਦੀ ਕੁੰਜੀ ਨਹੀਂ ਰੱਖ ਸਕਿਆ। ਬਾਅਦ ਵਿੱਚ ਬਦਲਣ ਜਾਂ ਹਟਾਉਣ ਲਈ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ। | यह फ़ोन आपकी जानकारी की कुंजी नहीं रख सका। बाद में बदलने या हटाने के लिए सुझाव भेजें से हमें बताएँ। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | You can change or remove your entry only from this phone. If you remove the app or clear its data, it can no longer be changed or removed from here. | ਤੁਸੀਂ ਆਪਣੀ ਜਾਣਕਾਰੀ ਸਿਰਫ਼ ਇਸੇ ਫ਼ੋਨ ਤੋਂ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਇਹ ਇੱਥੋਂ ਬਦਲੀ ਜਾਂ ਹਟਾਈ ਨਹੀਂ ਜਾ ਸਕੇਗੀ। | आप अपनी जानकारी केवल इसी फ़ोन से बदल या हटा सकते हैं। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो यह यहाँ से बदली या हटाई नहीं जा सकेगी। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This phone could not remember that the entry is yours, so it cannot be changed or removed from here later. | ਇਹ ਫ਼ੋਨ ਯਾਦ ਨਹੀਂ ਰੱਖ ਸਕਿਆ ਕਿ ਇਹ ਜਾਣਕਾਰੀ ਤੁਹਾਡੀ ਹੈ, ਇਸ ਲਈ ਬਾਅਦ ਵਿੱਚ ਇਸ ਨੂੰ ਇੱਥੋਂ ਬਦਲਿਆ ਜਾਂ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। | यह फ़ोन याद नहीं रख सका कि यह जानकारी आपकी है, इसलिए बाद में इसे यहाँ से बदला या हटाया नहीं जा सकता। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | You can change or remove your entry only from this phone. If you remove the app or clear its data, ask us with Send feedback. | ਤੁਸੀਂ ਆਪਣੀ ਜਾਣਕਾਰੀ ਸਿਰਫ਼ ਇਸੇ ਫ਼ੋਨ ਤੋਂ ਬਦਲ ਜਾਂ ਹਟਾ ਸਕਦੇ ਹੋ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ। | आप अपनी जानकारी केवल इसी फ़ोन से बदल या हटा सकते हैं। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो सुझाव भेजें से हमें बताएँ। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This phone could not remember that the entry is yours. To change or remove it later, ask us with Send feedback. | ਇਹ ਫ਼ੋਨ ਯਾਦ ਨਹੀਂ ਰੱਖ ਸਕਿਆ ਕਿ ਇਹ ਜਾਣਕਾਰੀ ਤੁਹਾਡੀ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਬਦਲਣ ਜਾਂ ਹਟਾਉਣ ਲਈ ਸੁਝਾਅ ਭੇਜੋ ਰਾਹੀਂ ਸਾਨੂੰ ਦੱਸੋ। | यह फ़ोन याद नहीं रख सका कि यह जानकारी आपकी है। बाद में बदलने या हटाने के लिए सुझाव भेजें से हमें बताएँ। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Waiting to be checked. Nobody sees it yet. | ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ। ਅਜੇ ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਸਦਾ। | जाँच की प्रतीक्षा में। अभी किसी को नहीं दिखता। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | In the list. Everyone can see it. | ਸੂਚੀ ਵਿੱਚ ਹੈ। ਸਭ ਨੂੰ ਦਿਸਦਾ ਹੈ। | सूची में है। सबको दिखता है। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Hidden by us. Nobody sees it. | ਅਸੀਂ ਲੁਕਾਇਆ ਹੈ। ਕਿਸੇ ਨੂੰ ਨਹੀਂ ਦਿਸਦਾ। | हमने छिपाया है। किसी को नहीं दिखता। |
@@ -388,6 +390,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Thank you. Your details are with us and will be checked before anyone sees them. | ਧੰਨਵਾਦ। ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਸਾਡੇ ਕੋਲ ਹੈ ਅਤੇ ਕਿਸੇ ਨੂੰ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚੀ ਜਾਵੇਗੀ। | धन्यवाद। आपकी जानकारी हमारे पास है और किसी को दिखाने से पहले जाँची जाएगी। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | It could not be sent. Check the details and the internet, then try again. | ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਜਾਣਕਾਰੀ ਅਤੇ ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | भेजी नहीं जा सकी। जानकारी और इंटरनेट देखकर फिर कोशिश करें। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Please fill in every box and choose a profession and a language. | ਕਿਰਪਾ ਕਰਕੇ ਹਰ ਖ਼ਾਨਾ ਭਰੋ ਅਤੇ ਪੇਸ਼ਾ ਤੇ ਭਾਸ਼ਾ ਚੁਣੋ। | कृपया हर खाना भरें और पेशा तथा भाषा चुनें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Please fill this in. | ਕਿਰਪਾ ਕਰਕੇ ਇਹ ਭਰੋ। | कृपया यह भरें। |
+| src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Choose | ਚੁਣੋ | चुनें |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This section is not switched on yet. | ਇਹ ਭਾਗ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | यह भाग अभी चालू नहीं है। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This needs the internet. | ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। | इसके लिए इंटरनेट चाहिए। |
 | src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads) (NEW DRAFT) | Type in ਪੰਜਾਬੀ, English or हिन्दी | ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਜਾਂ हिन्दी ਵਿੱਚ ਲਿਖੋ | ਪੰਜਾਬੀ, अंग्रेज़ी या हिन्दी में लिखें |
@@ -3134,6 +3138,280 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | Read and listen, from Sri Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ | श्री हरमंदिर साहिब से पढ़ें और सुनें |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | within about 2 km | ਲਗਭਗ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | लगभग 2 कि.मी. के भीतर |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | about {km} km | ਲਗਭਗ {km} ਕਿ.ਮੀ. | लगभग {km} कि.मी. |
+| app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker or by bani | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਜਾਂ ਬਾਣੀ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक या बाणी के अनुसार |
+| app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक के अनुसार |
+| app/(tabs)/more.tsx (NEW DRAFT) | Kirtan recordings, by ragi or by raga | ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਅਨੁਸਾਰ | कीर्तन की रिकॉर्डिंग, रागी या राग के अनुसार |
+| app/(tabs)/more.tsx (NEW DRAFT) | Kirtan from SikhNet | SikhNet ਤੋਂ ਕੀਰਤਨ | SikhNet से कीर्तन |
+| src/home/NitnemNow.tsx (NEW DRAFT) | Read one bani | ਕੋਈ ਇੱਕ ਬਾਣੀ ਪੜ੍ਹੋ | कोई एक बाणी पढ़ें |
+| app/settings.tsx (NEW DRAFT) | Change the time | ਸਮਾਂ ਬਦਲੋ | समय बदलें |
+| app/settings.tsx (NEW DRAFT) | When something new comes | ਜਦੋਂ ਕੁਝ ਨਵਾਂ ਆਵੇ | जब कुछ नया आए |
+| app/settings.tsx (NEW DRAFT) | The words of a line written together, with no space between them. | ਪੰਗਤੀ ਦੇ ਸ਼ਬਦ ਇਕੱਠੇ ਲਿਖੇ ਹੋਏ, ਵਿੱਚ ਖਾਲੀ ਥਾਂ ਤੋਂ ਬਿਨਾਂ। | पंक्ति के शब्द एक साथ लिखे हुए, बीच में खाली जगह के बिना। |
+| app/settings.tsx (NEW DRAFT) | Punjabi, Hindi and English keys. When this is off, press the globe in any text box to use them. | ਪੰਜਾਬੀ, ਹਿੰਦੀ ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਦੇ ਅੱਖਰ। ਜਦੋਂ ਇਹ ਬੰਦ ਹੋਵੇ, ਲਿਖਣ ਵਾਲੇ ਕਿਸੇ ਵੀ ਖ਼ਾਨੇ ਵਿੱਚ ਗੋਲੇ ਦਾ ਨਿਸ਼ਾਨ ਦਬਾ ਕੇ ਇਹ ਵਰਤੋ। | पंजाबी, हिंदी और अंग्रेज़ी के अक्षर। जब यह बंद हो, लिखने के किसी भी खाने में ग्लोब का निशान दबाकर इन्हें इस्तेमाल करें। |
+| app/settings.tsx (NEW DRAFT) | Normal size | ਸਧਾਰਨ ਆਕਾਰ | सामान्य आकार |
+| src/settings.ts (NEW DRAFT) | Looking for new content… | ਨਵੀਂ ਸਮੱਗਰੀ ਵੇਖ ਰਹੇ ਹਾਂ… | नई सामग्री देख रहे हैं… |
+| src/settings.ts (NEW DRAFT) | No connection just now. You see what is saved on this phone. Tap to try again. | ਇਸ ਵੇਲੇ ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਜੁੜ ਰਿਹਾ। ਤੁਸੀਂ ਉਹ ਵੇਖ ਰਹੇ ਹੋ ਜੋ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਸੰਭਾਲਿਆ ਹੋਇਆ ਹੈ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਦਬਾਓ। | इस समय इंटरनेट नहीं जुड़ रहा। आप वह देख रहे हैं जो इस फ़ोन पर सहेजा हुआ है। फिर कोशिश करने के लिए दबाएँ। |
+| src/display/DisplaySection.tsx (NEW DRAFT) | Size of the words in the app | ਐਪ ਦੇ ਸ਼ਬਦਾਂ ਦਾ ਆਕਾਰ | ऐप के शब्दों का आकार |
+| src/display/DisplaySection.tsx (NEW DRAFT) | Size of the meanings | ਅਰਥਾਂ ਦਾ ਆਕਾਰ | अर्थों का आकार |
+| src/display/DisplaySection.tsx (NEW DRAFT) | Large | ਵੱਡਾ | बड़ा |
+| src/display/DisplaySection.tsx (NEW DRAFT) | Larger | ਹੋਰ ਵੱਡਾ | और बड़ा |
+| src/display/DisplaySection.tsx (NEW DRAFT) | Very large | ਬਹੁਤ ਵੱਡਾ | बहुत बड़ा |
+| src/display/DisplaySection.tsx (NEW DRAFT) | Largest | ਸਭ ਤੋਂ ਵੱਡਾ | सबसे बड़ा |
+| src/display/DisplaySection.tsx (NEW DRAFT) | Light or dark | ਹਲਕਾ ਜਾਂ ਗੂੜ੍ਹਾ | हल्का या गहरा |
+| src/display/DisplaySection.tsx (NEW DRAFT) | Less movement on the screen | ਸਕਰੀਨ ਉੱਤੇ ਘੱਟ ਹਿਲਜੁਲ | स्क्रीन पर कम हलचल |
+| src/display/DisplaySection.tsx (NEW DRAFT) | The sizes, the colours and the Home page go back to how they were at the start. Continue? | ਆਕਾਰ, ਰੰਗ ਅਤੇ ਮੁੱਖ ਪੰਨਾ ਮੁੜ ਉਵੇਂ ਹੋ ਜਾਣਗੇ ਜਿਵੇਂ ਸ਼ੁਰੂ ਵਿੱਚ ਸਨ। ਅੱਗੇ ਵਧੀਏ? | आकार, रंग और होम पेज फिर वैसे हो जाएँगे जैसे शुरू में थे। आगे बढ़ें? |
+| app/onboarding.tsx (NEW DRAFT) | Words of the app | ਐਪ ਦੇ ਸ਼ਬਦ | ऐप के शब्द |
+| app/terms.tsx (NEW DRAFT) | 1 word | 1 ਸ਼ਬਦ | 1 शब्द |
+| app/terms.tsx (NEW DRAFT) | {n} words | {n} ਸ਼ਬਦ | {n} शब्द |
+| app/gurdwaras.tsx (NEW DRAFT) | Gurdwaras near me | ਮੇਰੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ | मेरे पास के गुरुद्वारे |
+| app/gurdwaras.tsx (NEW DRAFT) | Or type a city or town | ਜਾਂ ਸ਼ਹਿਰ ਜਾਂ ਕਸਬੇ ਦਾ ਨਾਂ ਲਿਖੋ | या शहर या कस्बे का नाम लिखें |
+| app/gurdwaras.tsx (NEW DRAFT) | Your phone will ask you next. About where you are (within 1 km) is used only to find Gurdwaras near you. It is not saved. | ਹੁਣ ਤੁਹਾਡਾ ਫ਼ੋਨ ਤੁਹਾਨੂੰ ਪੁੱਛੇਗਾ। ਤੁਸੀਂ ਲਗਭਗ ਕਿੱਥੇ ਹੋ (1 ਕਿਲੋਮੀਟਰ ਤੱਕ), ਇਹ ਸਿਰਫ਼ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ ਲੱਭਣ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਇਹ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾਂਦਾ। | अब आपका फ़ोन आपसे पूछेगा। आप लगभग कहाँ हैं (1 किलोमीटर तक), यह सिर्फ़ पास के गुरुद्वारे खोजने के काम आता है। इसे रखा नहीं जाता। |
+| app/gurdwaras.tsx (NEW DRAFT) | How your location is used | ਤੁਹਾਡੀ ਥਾਂ ਕਿਵੇਂ ਵਰਤੀ ਜਾਂਦੀ ਹੈ | आपकी जगह का इस्तेमाल कैसे होता है |
+| app/gurdwaras.tsx (NEW DRAFT) | To allow location later: press the sign beside the address at the top of your browser, and allow Location for this website. | ਬਾਅਦ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਉੱਪਰ ਪਤੇ ਦੇ ਕੋਲ ਵਾਲਾ ਨਿਸ਼ਾਨ ਦਬਾਓ, ਅਤੇ ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਲੋਕੇਸ਼ਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। | बाद में अनुमति देने के लिए: ब्राउज़र में ऊपर पते के पास वाला निशान दबाएँ, और इस वेबसाइट के लिए लोकेशन की अनुमति दें। |
+| app/gurdwaras.tsx (NEW DRAFT) | More Gurdwaras | ਹੋਰ ਗੁਰਦੁਆਰੇ | और गुरुद्वारे |
+| app/gurdwaras.tsx (NEW DRAFT) | Show {n} more | {n} ਹੋਰ ਦਿਖਾਓ | {n} और दिखाएँ |
+| app/gurdwaras.tsx (NEW DRAFT) | No Gurdwaras were found in your last search. | ਤੁਹਾਡੀ ਪਿਛਲੀ ਖੋਜ ਵਿੱਚ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | आपकी पिछली खोज में कोई गुरुद्वारा नहीं मिला। |
+| app/gurdwaras.tsx (NEW DRAFT) | No Gurdwaras found within {km} km of {label}. | {label} ਤੋਂ {km} ਕਿਲੋਮੀਟਰ ਦੇ ਅੰਦਰ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | {label} से {km} किलोमीटर के अंदर कोई गुरुद्वारा नहीं मिला। |
+| app/gurdwaras.tsx (NEW DRAFT) | Looking on the map. The first search of a place takes a little longer… | ਨਕਸ਼ੇ ਉੱਤੇ ਲੱਭ ਰਹੇ ਹਾਂ। ਕਿਸੇ ਥਾਂ ਦੀ ਪਹਿਲੀ ਖੋਜ ਨੂੰ ਥੋੜ੍ਹਾ ਵੱਧ ਸਮਾਂ ਲੱਗਦਾ ਹੈ… | नक्शे पर खोज रहे हैं। किसी जगह की पहली खोज में थोड़ा ज़्यादा समय लगता है… |
+| app/gurdwaras.tsx (NEW DRAFT) | Still looking, in another way… | ਹਾਲੇ ਲੱਭ ਰਹੇ ਹਾਂ, ਦੂਜੇ ਤਰੀਕੇ ਨਾਲ… | अभी खोज रहे हैं, दूसरे तरीके से… |
+| app/gurdwaras.tsx (NEW DRAFT) | The map is busy right now. Please try again in a minute. | ਇਸ ਵੇਲੇ ਨਕਸ਼ਾ ਰੁੱਝਿਆ ਹੋਇਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | इस समय नक्शा व्यस्त है। कृपया एक मिनट बाद फिर कोशिश करें। |
+| app/gurdwaras.tsx (NEW DRAFT) | The map took too long to answer. Please try again, or choose a smaller distance. | ਨਕਸ਼ੇ ਨੇ ਜਵਾਬ ਦੇਣ ਵਿੱਚ ਬਹੁਤ ਸਮਾਂ ਲਾ ਦਿੱਤਾ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਘੱਟ ਦੂਰੀ ਚੁਣੋ। | नक्शे ने जवाब देने में बहुत समय लिया। फिर कोशिश करें, या कम दूरी चुनें। |
+| src/gurdwaras/PlaceCard.tsx (NEW DRAFT) | Less | ਘੱਟ | कम |
+| src/gurdwaras/PlaceCard.tsx (NEW DRAFT) | Show more about {name} | {name} ਬਾਰੇ ਹੋਰ ਦਿਖਾਓ | {name} के बारे में और दिखाएँ |
+| src/gurdwaras/PlaceCard.tsx (NEW DRAFT) | Show less about {name} | {name} ਬਾਰੇ ਘੱਟ ਦਿਖਾਓ | {name} के बारे में कम दिखाएँ |
+| src/gurdwaras/PlaceCard.tsx (NEW DRAFT) | Kept in My Gurdwaras | ਮੇਰੇ ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਰੱਖਿਆ ਹੈ | मेरे गुरुद्वारे में रखा है |
+| src/gurdwaras/PlaceCard.tsx (NEW DRAFT) | Please check the timings with the Gurdwara. | ਕਿਰਪਾ ਕਰਕੇ ਸਮਾਂ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੁੱਛ ਲਵੋ। | कृपया समय गुरुद्वारे से पूछ लें। |
+| src/gurdwaras/PlaceCard.tsx (NEW DRAFT) | Take away the visit to {name} on {date}? | ਕੀ {date} ਨੂੰ {name} ਜਾਣ ਦਾ ਨਿਸ਼ਾਨ ਹਟਾਉਣਾ ਹੈ? | क्या {date} को {name} जाने का निशान हटाना है? |
+| app/my-gurdwaras.tsx (NEW DRAFT) | The Gurdwaras you follow or have visited. The list is kept on this phone and opens without the internet too. | ਉਹ ਗੁਰਦੁਆਰੇ ਜੋ ਤੁਸੀਂ ਫਾਲੋ ਕਰਦੇ ਹੋ ਜਾਂ ਜਿੱਥੇ ਤੁਸੀਂ ਗਏ ਹੋ। ਇਹ ਸੂਚੀ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਵੀ ਖੁੱਲ੍ਹਦੀ ਹੈ। | वे गुरुद्वारे जिन्हें आप फ़ॉलो करते हैं या जहाँ आप गए हैं। यह सूची इसी फ़ोन पर रहती है और इंटरनेट के बिना भी खुलती है। |
+| app/my-gurdwaras.tsx (NEW DRAFT) | Nothing here yet. Find a Gurdwara, press More on it, then Follow or Mark visited. | ਅਜੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ। ਕੋਈ ਗੁਰਦੁਆਰਾ ਲੱਭੋ, ਉਸ ਉੱਤੇ ਹੋਰ ਦਬਾਓ, ਫਿਰ ਫਾਲੋ ਕਰੋ ਜਾਂ ਗਏ ਹੋਏ ਦਾ ਨਿਸ਼ਾਨ ਲਾਓ। | अभी यहाँ कुछ नहीं है। कोई गुरुद्वारा खोजें, उस पर और दबाएँ, फिर फ़ॉलो करें या गए होने का निशान लगाएँ। |
+| app/my-gurdwaras.tsx (NEW DRAFT) | Take {name} off this list? | ਕੀ {name} ਨੂੰ ਇਸ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਹੈ? | क्या {name} को इस सूची से हटाना है? |
+| app/historic-gurdwaras.tsx (NEW DRAFT) | Gurdwaras of India and Pakistan linked with the Gurus and Sikh history. Tap one to read about it and see the way there. | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਦੇ ਗੁਰਦੁਆਰੇ ਜੋ ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਸਿੱਖ ਇਤਿਹਾਸ ਨਾਲ ਜੁੜੇ ਹਨ। ਕਿਸੇ ਇੱਕ ਨੂੰ ਦਬਾ ਕੇ ਉਸ ਬਾਰੇ ਪੜ੍ਹੋ ਅਤੇ ਰਸਤਾ ਵੇਖੋ। | भारत और पाकिस्तान के गुरुद्वारे जो गुरु साहिबान और सिख इतिहास से जुड़े हैं। किसी एक को दबाकर उसके बारे में पढ़ें और रास्ता देखें। |
+| app/gurdwara-map.tsx (NEW DRAFT) | This is Google's own map. To show it, Google receives this place, your internet (IP) address and, for directions, where you start: near where you are if you have allowed location, or what you type. | ਇਹ Google ਦਾ ਆਪਣਾ ਨਕਸ਼ਾ ਹੈ। ਇਸ ਨੂੰ ਦਿਖਾਉਣ ਲਈ Google ਨੂੰ ਇਹ ਥਾਂ, ਤੁਹਾਡਾ ਇੰਟਰਨੈੱਟ (IP) ਪਤਾ ਅਤੇ ਰਸਤੇ ਲਈ ਤੁਹਾਡੇ ਚੱਲਣ ਦੀ ਥਾਂ ਮਿਲਦੀ ਹੈ: ਜੇ ਤੁਸੀਂ ਲੋਕੇਸ਼ਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿੱਤੀ ਹੈ ਤਾਂ ਤੁਹਾਡੇ ਨੇੜੇ ਦੀ ਥਾਂ, ਨਹੀਂ ਤਾਂ ਜੋ ਤੁਸੀਂ ਲਿਖਦੇ ਹੋ। | यह Google का अपना नक्शा है। इसे दिखाने के लिए Google को यह जगह, आपका इंटरनेट (IP) पता और रास्ते के लिए आपके चलने की जगह मिलती है: अगर आपने लोकेशन की अनुमति दी है तो आपके पास की जगह, नहीं तो जो आप लिखते हैं। |
+| app/gurdwara-map.tsx (NEW DRAFT) | Which map | ਕਿਹੜਾ ਨਕਸ਼ਾ | कौन सा नक्शा |
+| app/gurdwara-map.tsx (NEW DRAFT) | Change the start | ਚੱਲਣ ਦੀ ਥਾਂ ਬਦਲੋ | चलने की जगह बदलें |
+| app/gurdwara-map.tsx (NEW DRAFT) | Google's own map, inside Sangat Saathi. If it stays empty, choose OpenStreetMap. | Google ਦਾ ਆਪਣਾ ਨਕਸ਼ਾ, ਸੰਗਤ ਸਾਥੀ ਦੇ ਅੰਦਰ। ਜੇ ਇਹ ਖਾਲੀ ਰਹੇ ਤਾਂ OpenStreetMap ਚੁਣੋ। | Google का अपना नक्शा, संगत साथी के अंदर। अगर यह खाली रहे तो OpenStreetMap चुनें। |
+| app/gurdwara-map.tsx (NEW DRAFT) | Directions are on the Google map: choose it below. | ਰਸਤਾ Google ਦੇ ਨਕਸ਼ੇ ਉੱਤੇ ਹੈ: ਉਸ ਨੂੰ ਹੇਠਾਂ ਚੁਣੋ। | रास्ता Google के नक्शे पर है: उसे नीचे चुनें। |
+| app/calendar.tsx (NEW DRAFT) | By the SGPC calendar: {date} | SGPC ਜੰਤਰੀ ਅਨੁਸਾਰ: {date} | SGPC जंत्री के अनुसार: {date} |
+| app/calendar.tsx (NEW DRAFT) | Show the days that have passed ({n}) | ਲੰਘ ਚੁੱਕੇ ਦਿਨ ਦਿਖਾਓ ({n}) | बीत चुके दिन दिखाएँ ({n}) |
+| app/calendar.tsx (NEW DRAFT) | Hide the days that have passed | ਲੰਘ ਚੁੱਕੇ ਦਿਨ ਲੁਕਾਓ | बीत चुके दिन छिपाएँ |
+| app/calendar.tsx (NEW DRAFT) | Nothing more this month. | ਇਸ ਮਹੀਨੇ ਹੋਰ ਕੁਝ ਨਹੀਂ। | इस महीने और कुछ नहीं। |
+| app/calendar.tsx (NEW DRAFT) | Coming up | ਅੱਗੇ ਆਉਣ ਵਾਲੇ ਦਿਨ | आगे आने वाले दिन |
+| app/calendar.tsx (NEW DRAFT) | About these dates | ਇਨ੍ਹਾਂ ਤਾਰੀਖ਼ਾਂ ਬਾਰੇ | इन तारीख़ों के बारे में |
+| app/calendar.tsx (NEW DRAFT) | Today in each calendar: {months} | ਅੱਜ ਹਰ ਕੈਲੰਡਰ ਵਿੱਚ: {months} | आज हर कैलेंडर में: {months} |
+| src/calendar/EventDetail.tsx (NEW DRAFT) | How this date is worked out | ਇਹ ਤਾਰੀਖ਼ ਕਿਵੇਂ ਕੱਢੀ ਗਈ ਹੈ | यह तारीख़ कैसे निकाली गई है |
+| src/calendar/EventDetail.tsx (NEW DRAFT) | We have not checked this date yet. Please ask your Gurdwara which day they keep. | ਅਸੀਂ ਅਜੇ ਇਹ ਤਾਰੀਖ਼ ਜਾਂਚੀ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੁੱਛੋ ਕਿ ਉਹ ਕਿਹੜਾ ਦਿਨ ਮਨਾਉਂਦੇ ਹਨ। | हमने अभी यह तारीख़ जाँची नहीं है। कृपया अपने गुरुद्वारे से पूछें कि वे कौन सा दिन मनाते हैं। |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Text size | ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ | अक्षरों का आकार |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | More options | ਹੋਰ ਚੋਣਾਂ | और विकल्प |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Type a word, or the first letters of the words | ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ, ਜਾਂ ਸ਼ਬਦਾਂ ਦੇ ਪਹਿਲੇ ਅੱਖਰ | कोई शब्द लिखें, या शब्दों के पहले अक्षर |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | One line at a time is marked, at your reading speed | ਤੁਹਾਡੀ ਪੜ੍ਹਨ ਦੀ ਰਫ਼ਤਾਰ ਨਾਲ ਇੱਕ-ਇੱਕ ਪੰਗਤੀ ਤੇ ਨਿਸ਼ਾਨ ਲੱਗਦਾ ਹੈ | आपकी पढ़ने की रफ़्तार से एक-एक पंक्ति पर निशान लगता है |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Read aloud and the words light up as you say them | ਬੋਲ ਕੇ ਪੜ੍ਹੋ, ਬੋਲੇ ਹੋਏ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਜਾਂਦੇ ਹਨ | बोलकर पढ़ें, बोले हुए शब्द रोशन होते जाते हैं |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | You are {n}% of the way through. | ਤੁਸੀਂ {n}% ਤੱਕ ਪਹੁੰਚ ਗਏ ਹੋ। | आप {n}% तक पहुँच गए हैं। |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Press and hold a line to copy it. | ਕਿਸੇ ਪੰਗਤੀ ਨੂੰ ਕਾਪੀ ਕਰਨ ਲਈ ਉਸ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ। | किसी पंक्ति को कॉपी करने के लिए उसे दबाकर रखें। |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Scrolling speed | ਚੱਲਣ ਦੀ ਰਫ਼ਤਾਰ | चलने की रफ़्तार |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Scrolling speed: {value} | ਚੱਲਣ ਦੀ ਰਫ਼ਤਾਰ: {value} | चलने की रफ़्तार: {value} |
+| src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Words written together, without gaps | ਸ਼ਬਦ ਜੁੜੇ ਹੋਏ, ਬਿਨਾਂ ਵਿੱਥ ਦੇ | शब्द जुड़े हुए, बिना जगह के |
+| app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | Next: {name} | ਅੱਗੇ: {name} | आगे: {name} |
+| app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | {name}, {n}% read | {name}, {n}% ਪੜ੍ਹੀ | {name}, {n}% पढ़ी |
+| app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | All read today | ਅੱਜ ਸਭ ਪੜ੍ਹ ਲਈਆਂ | आज सब पढ़ लीं |
+| app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | Read again | ਮੁੜ ਪੜ੍ਹੋ | फिर पढ़ें |
+| app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | Read the next bani | ਅਗਲੀ ਬਾਣੀ ਪੜ੍ਹੋ | अगली बाणी पढ़ें |
+| app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | This is the last bani of this list. | ਇਹ ਇਸ ਸੂਚੀ ਦੀ ਆਖ਼ਰੀ ਬਾਣੀ ਹੈ। | यह इस सूची की आख़िरी बाणी है। |
+| app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | More banis | ਹੋਰ ਬਾਣੀਆਂ | और बाणियाँ |
+| app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | Sukhmani Sahib, Asa di Vaar, Aarti and others | ਸੁਖਮਨੀ ਸਾਹਿਬ, ਆਸਾ ਦੀ ਵਾਰ, ਆਰਤੀ ਅਤੇ ਹੋਰ | सुखमनी साहिब, आसा दी वार, आरती और अन्य |
+| app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Index | ਤਤਕਰਾ | सूची |
+| app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Next: Ang {n} | ਅੱਗੇ: ਅੰਗ {n} | आगे: अंग {n} |
+| app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Saved Angs | ਸੰਭਾਲੇ ਹੋਏ ਅੰਗ | सहेजे हुए अंग |
+| app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Tap Save while reading an Ang and you will find it here. | ਅੰਗ ਪੜ੍ਹਦੇ ਸਮੇਂ ‘ਸੰਭਾਲੋ’ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਮਿਲੇਗਾ। | अंग पढ़ते समय ‘सहेजें’ दबाएँ, वह यहाँ मिलेगा। |
+| src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | Saved page | ਸੰਭਾਲਿਆ ਪੰਨਾ | सहेजा हुआ पेज |
+| src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | Open the list | ਸੂਚੀ ਖੋਲ੍ਹੋ | सूची खोलें |
+| src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | {n} bani | {n} ਬਾਣੀ | {n} बाणी |
+| src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | {n} banis | {n} ਬਾਣੀਆਂ | {n} बाणियाँ |
+| src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | Type the first letter of each word of a line: ਸਨਕਪ, or snkp. | ਪੰਗਤੀ ਦੇ ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਲਿਖੋ: ਸਨਕਪ, ਜਾਂ snkp। | पंक्ति के हर शब्द का पहला अक्षर लिखें: ਸਨਕਪ, या snkp। |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | A voice reads the lessons aloud to you in Learn Punjabi and Learn Harmonium. The words light up as they are spoken. | ਪੰਜਾਬੀ ਸਿੱਖੋ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਇੱਕ ਆਵਾਜ਼ ਤੁਹਾਨੂੰ ਪਾਠ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦੀ ਹੈ। ਬੋਲੇ ਜਾ ਰਹੇ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ। | पंजाबी सीखें और हारमोनियम सीखें में एक आवाज़ आपको पाठ बोलकर सुनाती है। बोले जा रहे शब्द रोशन होते हैं। |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Turn it on to hear the lessons. | ਪਾਠ ਸੁਣਨ ਲਈ ਇਸ ਨੂੰ ਚਾਲੂ ਕਰੋ। | पाठ सुनने के लिए इसे चालू करें। |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Read each step by itself | ਹਰ ਕਦਮ ਆਪਣੇ ਆਪ ਪੜ੍ਹੋ | हर कदम अपने आप पढ़ें |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | It reads a step, says what to do next, then waits for you. | ਇਹ ਇੱਕ ਕਦਮ ਪੜ੍ਹਦਾ ਹੈ, ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ ਦੱਸਦਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। | यह एक कदम पढ़ता है, आगे क्या करना है बताता है, फिर आपका इंतज़ार करता है। |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | For Punjabi, choose Hindi: it is the nearest voice a phone has. | ਪੰਜਾਬੀ ਲਈ ਹਿੰਦੀ ਚੁਣੋ: ਫ਼ੋਨ ਵਿੱਚ ਇਹ ਸਭ ਤੋਂ ਨੇੜੇ ਦੀ ਆਵਾਜ਼ ਹੈ। | पंजाबी के लिए हिंदी चुनें: फ़ोन में यह सबसे पास की आवाज़ है। |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | It is your phone's own voice. It is free, and nothing is recorded or sent. | ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ। ਇਹ ਮੁਫ਼ਤ ਹੈ, ਅਤੇ ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਜਾਂ ਭੇਜਿਆ ਨਹੀਂ ਜਾਂਦਾ। | यह आपके फ़ोन की अपनी आवाज़ है। यह मुफ़्त है, और कुछ भी रिकॉर्ड या भेजा नहीं जाता। |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | It says letter names and Sa Re Ga Ma nearly right, not exactly. For the true sound, press Hear it where a lesson has it. | ਇਹ ਅੱਖਰਾਂ ਦੇ ਨਾਂ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਲਗਭਗ ਠੀਕ ਬੋਲਦੀ ਹੈ, ਬਿਲਕੁਲ ਨਹੀਂ। ਸਹੀ ਆਵਾਜ਼ ਲਈ, ਜਿੱਥੇ ਪਾਠ ਵਿੱਚ ਹੋਵੇ, “ਸੁਣੋ” ਦਬਾਓ। | यह अक्षरों के नाम और सा रे गा मा लगभग सही बोलती है, बिल्कुल नहीं। सही आवाज़ के लिए, जहाँ पाठ में हो, “सुनें” दबाएँ। |
+| src/vyakhya/logic.ts, app/vyakhya/index.tsx (Vyakhya) (NEW DRAFT) | Every bani and every part of Guru Granth Sahib, explained. Choose one to listen or read. | ਹਰ ਬਾਣੀ ਅਤੇ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਹਰ ਹਿੱਸੇ ਦੀ ਵਿਆਖਿਆ। ਸੁਣਨ ਜਾਂ ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਚੁਣੋ। | हर बाणी और गुरु ग्रंथ साहिब के हर हिस्से की व्याख्या। सुनने या पढ़ने के लिए कोई चुनें। |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Sukhmani Sahib path and live kirtan from the trust, every day. Watch it here in the app. | ਟਰੱਸਟ ਵੱਲੋਂ ਹਰ ਰੋਜ਼ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ ਅਤੇ ਸਿੱਧਾ ਕੀਰਤਨ। ਇੱਥੇ ਐਪ ਵਿੱਚ ਹੀ ਦੇਖੋ। | ट्रस्ट की ओर से हर रोज़ सुखमनी साहिब का पाठ और सीधा कीर्तन। यहीं ऐप में देखें। |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Then press play in the picture that opens. | ਫਿਰ ਖੁੱਲ੍ਹੀ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ। | फिर खुली तस्वीर में चलाने वाला बटन दबाएँ। |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Opening the video | ਵੀਡੀਓ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | वीडियो खुल रहा है |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | One moment, looking whether it is live now. | ਇੱਕ ਪਲ, ਦੇਖ ਰਹੇ ਹਾਂ ਕਿ ਇਹ ਹੁਣ ਸਿੱਧਾ ਚੱਲ ਰਿਹਾ ਹੈ ਜਾਂ ਨਹੀਂ। | एक पल, देख रहे हैं कि यह अभी सीधा चल रहा है या नहीं। |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Listen to their kirtan | ਇਨ੍ਹਾਂ ਦਾ ਕੀਰਤਨ ਸੁਣੋ | इनका कीर्तन सुनें |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Press Listen, then press play in the picture that opens. | ‘ਸੁਣੋ’ ਦਬਾਓ, ਫਿਰ ਖੁੱਲ੍ਹੀ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ। | ‘सुनें’ दबाएँ, फिर खुली तस्वीर में चलाने वाला बटन दबाएँ। |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Opening the recordings | ਰਿਕਾਰਡਿੰਗਾਂ ਖੁੱਲ੍ਹ ਰਹੀਆਂ ਹਨ | रिकॉर्डिंग खुल रही हैं |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | The recordings could not be shown here | ਰਿਕਾਰਡਿੰਗਾਂ ਇੱਥੇ ਨਹੀਂ ਦਿਖਾਈਆਂ ਜਾ ਸਕੀਆਂ | रिकॉर्डिंग यहाँ नहीं दिखाई जा सकीं |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Their newest videos | ਇਨ੍ਹਾਂ ਦੇ ਨਵੇਂ ਵੀਡੀਓ | इनके नए वीडियो |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Kirtan all day and night | ਦਿਨ ਰਾਤ ਕੀਰਤਨ | दिन रात कीर्तन |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Their kirtan recordings | ਇਨ੍ਹਾਂ ਦੇ ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | इनके कीर्तन की रिकॉर्डिंग |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Albums (a short part of each, unless you use Apple Music) | ਐਲਬਮਾਂ (ਜੇ ਤੁਸੀਂ Apple Music ਨਹੀਂ ਵਰਤਦੇ ਤਾਂ ਹਰ ਇੱਕ ਦਾ ਛੋਟਾ ਹਿੱਸਾ) | एल्बम (अगर आप Apple Music नहीं इस्तेमाल करते तो हर एक का छोटा हिस्सा) |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Recordings of Bhai Gurpreet Singh (Rinku Veer Ji). Press a name to hear it. | ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਸੁਣਨ ਲਈ ਨਾਂ ਦਬਾਓ। | भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। सुनने के लिए नाम दबाएँ। |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Show all {n} stations | ਸਾਰੇ {n} ਸਟੇਸ਼ਨ ਦਿਖਾਓ | सभी {n} स्टेशन दिखाएँ |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Japji Sahib, Sukhmani Sahib and other banis, read aloud | ਜਪੁਜੀ ਸਾਹਿਬ, ਸੁਖਮਨੀ ਸਾਹਿਬ ਅਤੇ ਹੋਰ ਬਾਣੀਆਂ ਦਾ ਪਾਠ | जपुजी साहिब, सुखमनी साहिब और दूसरी बाणियों का पाठ |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Thousands of kirtan recordings, by ragi and by kind | ਕੀਰਤਨ ਦੀਆਂ ਹਜ਼ਾਰਾਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਅਤੇ ਕਿਸਮ ਅਨੁਸਾਰ | कीर्तन की हज़ारों रिकॉर्डिंग, रागी और किस्म के अनुसार |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Gurbani explained, by many speakers | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਈ ਕਥਾਵਾਚਕਾਂ ਵੱਲੋਂ | गुरबाणी की व्याख्या, कई कथावाचकों से |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Sing along: the words fill as the ragi sings | ਨਾਲ ਗਾਓ: ਰਾਗੀ ਦੇ ਗਾਉਂਦਿਆਂ ਸ਼ਬਦ ਰੰਗੇ ਜਾਂਦੇ ਹਨ | साथ गाएँ: रागी के गाते हुए शब्द रंगते जाते हैं |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Recordings by singer and album | ਗਾਇਕ ਅਤੇ ਐਲਬਮ ਅਨੁਸਾਰ ਰਿਕਾਰਡਿੰਗਾਂ | गायक और एल्बम के अनुसार रिकॉर्डिंग |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Choose a recording or a station in Listen and it plays here. | ‘ਸੁਣੋ’ ਵਿੱਚ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਜਾਂ ਸਟੇਸ਼ਨ ਚੁਣੋ, ਉਹ ਇੱਥੇ ਚੱਲੇਗਾ। | ‘सुनें’ में कोई रिकॉर्डिंग या स्टेशन चुनें, वह यहाँ चलेगा। |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Open Listen | ‘ਸੁਣੋ’ ਖੋਲ੍ਹੋ | ‘सुनें’ खोलें |
+| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Language of this page | ਇਸ ਪੰਨੇ ਦੀ ਭਾਸ਼ਾ | इस पेज की भाषा |
+| src/radio/LiveKirtan.tsx, src/radio/QualityChoice.tsx, src/radio/quality.ts (live kirtan and the sound quality of a station) (NEW DRAFT) | Live kirtan from Sri Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਕੀਰਤਨ | श्री हरिमंदर साहिब से सीधा कीर्तन |
+| src/radio/LiveKirtan.tsx, src/radio/QualityChoice.tsx, src/radio/quality.ts (live kirtan and the sound quality of a station) (NEW DRAFT) | Straight from Amritsar | ਸਿੱਧਾ ਅੰਮ੍ਰਿਤਸਰ ਤੋਂ | सीधे अमृतसर से |
+| src/radio/LiveKirtan.tsx, src/radio/QualityChoice.tsx, src/radio/quality.ts (live kirtan and the sound quality of a station) (NEW DRAFT) | Listen live | ਹੁਣੇ ਸੁਣੋ | अभी सुनें |
+| src/radio/LiveKirtan.tsx, src/radio/QualityChoice.tsx, src/radio/quality.ts (live kirtan and the sound quality of a station) (NEW DRAFT) | Sound: {name} | ਆਵਾਜ਼: {name} | आवाज़: {name} |
+| src/radio/LiveKirtan.tsx, src/radio/QualityChoice.tsx, src/radio/quality.ts (live kirtan and the sound quality of a station) (NEW DRAFT) | Best sound | ਸਭ ਤੋਂ ਸਾਫ਼ | सबसे साफ़ |
+| src/radio/LiveKirtan.tsx, src/radio/QualityChoice.tsx, src/radio/quality.ts (live kirtan and the sound quality of a station) (NEW DRAFT) | Uses less internet | ਘੱਟ ਇੰਟਰਨੈੱਟ ਲੱਗਦਾ ਹੈ | कम इंटरनेट लगता है |
+| src/radio/LiveKirtan.tsx, src/radio/QualityChoice.tsx, src/radio/quality.ts (live kirtan and the sound quality of a station) (NEW DRAFT) | Uses the least internet | ਸਭ ਤੋਂ ਘੱਟ ਇੰਟਰਨੈੱਟ ਲੱਗਦਾ ਹੈ | सबसे कम इंटरनेट लगता है |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | It stops by itself after the time you choose. | ਤੁਹਾਡੇ ਚੁਣੇ ਸਮੇਂ ਤੋਂ ਬਾਅਦ ਇਹ ਆਪਣੇ ਆਪ ਬੰਦ ਹੋ ਜਾਵੇਗਾ। | आपके चुने समय के बाद यह अपने आप बंद हो जाएगा। |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | Fewer options | ਘੱਟ ਚੋਣਾਂ | कम विकल्प |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | Hide the list | ਸੂਚੀ ਬੰਦ ਕਰੋ | सूची बंद करें |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | See the list ({pos} of {total}) | ਸੂਚੀ ਦੇਖੋ ({total} ਵਿੱਚੋਂ {pos}) | सूची देखें ({total} में से {pos}) |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | See the list ({total}) | ਸੂਚੀ ਦੇਖੋ ({total}) | सूची देखें ({total}) |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | Back 10 sec | ਪਿੱਛੇ 10 ਸਕਿੰਟ | पीछे 10 सेकंड |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | Forward 10 sec | ਅੱਗੇ 10 ਸਕਿੰਟ | आगे 10 सेकंड |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | It stops when this one ends. | ਇਹ ਖ਼ਤਮ ਹੋਣ ਤੇ ਆਵਾਜ਼ ਬੰਦ ਹੋ ਜਾਵੇਗੀ। | यह ख़त्म होने पर आवाज़ बंद हो जाएगी। |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | End of the list. | ਸੂਚੀ ਖ਼ਤਮ ਹੋ ਗਈ। | सूची ख़त्म हो गई। |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | Skipped a recording that would not play. | ਇੱਕ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲੀ, ਉਹ ਛੱਡ ਦਿੱਤੀ। | एक रिकॉर्डिंग नहीं चली, उसे छोड़ दिया। |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | Skipped {n} recordings that would not play. | {n} ਰਿਕਾਰਡਿੰਗਾਂ ਨਹੀਂ ਚੱਲੀਆਂ, ਉਹ ਛੱਡ ਦਿੱਤੀਆਂ। | {n} रिकॉर्डिंग नहीं चलीं, उन्हें छोड़ दिया। |
+| src/listen/NowPlaying.tsx, src/listen/queue.ts, src/listen/say.ts (the player) (NEW DRAFT) | 3 recordings in a row would not play, so it stopped. Check your internet, or pick another one. | ਲਗਾਤਾਰ 3 ਰਿਕਾਰਡਿੰਗਾਂ ਨਹੀਂ ਚੱਲੀਆਂ, ਇਸ ਲਈ ਆਵਾਜ਼ ਰੋਕ ਦਿੱਤੀ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਜਾਂ ਕੋਈ ਹੋਰ ਚੁਣੋ। | लगातार 3 रिकॉर्डिंग नहीं चलीं, इसलिए आवाज़ रोक दी। अपना इंटरनेट देखें या कोई और चुनें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | Press play in the picture below. | ਹੇਠਾਂ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ। | नीचे तस्वीर में चलाने वाला बटन दबाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | To make it louder, use your phone's own buttons. | ਆਵਾਜ਼ ਵਧਾਉਣ ਲਈ ਆਪਣੇ ਫ਼ੋਨ ਦੇ ਬਟਨ ਵਰਤੋ। | आवाज़ बढ़ाने के लिए अपने फ़ोन के बटन दबाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This station did not open. Check your internet and try again. | ਇਹ ਸਟੇਸ਼ਨ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह स्टेशन नहीं खुला। अपना इंटरनेट देखें और फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This station is not playing right now. We tried again for you. Choose another station, or try this one again in a little while. | ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲ ਰਿਹਾ। ਅਸੀਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ। ਕੋਈ ਹੋਰ ਸਟੇਸ਼ਨ ਚੁਣੋ, ਜਾਂ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਇਹੀ ਫਿਰ ਚਲਾਓ। | यह स्टेशन इस समय नहीं चल रहा। हमने दोबारा कोशिश की। कोई और स्टेशन चुनें, या थोड़ी देर बाद इसे फिर चलाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This stream didn't start. Try again, or play another one. | ਇਹ ਸਟੇਸ਼ਨ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਕੋਈ ਹੋਰ ਚਲਾਓ। | यह स्टेशन शुरू नहीं हुआ। फिर कोशिश करें या कोई और चलाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This stream couldn't be reached. Check your internet connection and try again. | ਇਹ ਸਟੇਸ਼ਨ ਨਹੀਂ ਮਿਲ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह स्टेशन नहीं मिल सका। अपना इंटरनेट देखें और फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This stream cannot be played just now. Try again later. | ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲ ਸਕਦਾ। ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह स्टेशन इस समय नहीं चल सकता। बाद में फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This stream was not found. Play another one, or try again later. | ਇਹ ਸਟੇਸ਼ਨ ਨਹੀਂ ਲੱਭਿਆ। ਕੋਈ ਹੋਰ ਚਲਾਓ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह स्टेशन नहीं मिला। कोई और चलाएँ, या बाद में फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This stream cannot be played on this phone. Play another one. | ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਫ਼ੋਨ ਤੇ ਨਹੀਂ ਚੱਲ ਸਕਦਾ। ਕੋਈ ਹੋਰ ਚਲਾਓ। | यह स्टेशन इस फ़ोन पर नहीं चल सकता। कोई और चलाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This stream couldn't be played. Try again later. | ਇਹ ਸਟੇਸ਼ਨ ਨਹੀਂ ਚੱਲ ਸਕਿਆ। ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह स्टेशन नहीं चल सका। बाद में फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This recording didn't start. Try again, or play another one. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਈ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਕੋਈ ਹੋਰ ਚਲਾਓ। | यह रिकॉर्डिंग शुरू नहीं हुई। फिर कोशिश करें या कोई और चलाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This recording couldn't be reached. Check your internet connection and try again. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਮਿਲ ਸਕੀ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह रिकॉर्डिंग नहीं मिल सकी। अपना इंटरनेट देखें और फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This recording cannot be played just now. Try again later. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह रिकॉर्डिंग इस समय नहीं चल सकती। बाद में फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This recording was not found. Play another one, or try again later. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਲੱਭੀ। ਕੋਈ ਹੋਰ ਚਲਾਓ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह रिकॉर्डिंग नहीं मिली। कोई और चलाएँ, या बाद में फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This recording cannot be played on this phone. Play another one. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਇਸ ਫ਼ੋਨ ਤੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। ਕੋਈ ਹੋਰ ਚਲਾਓ। | यह रिकॉर्डिंग इस फ़ोन पर नहीं चल सकती। कोई और चलाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This recording couldn't be played. Try again later. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲ ਸਕੀ। ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह रिकॉर्डिंग नहीं चल सकी। बाद में फिर कोशिश करें। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This track is not responding. Try again, or play another one. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਰਹੀ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਕੋਈ ਹੋਰ ਚਲਾਓ। | यह रिकॉर्डिंग शुरू नहीं हो रही। फिर कोशिश करें या कोई और चलाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | This track is not available just now. Try again later, or play another one. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਇਸ ਵੇਲੇ ਨਹੀਂ ਮਿਲ ਰਹੀ। ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਕੋਈ ਹੋਰ ਚਲਾਓ। | यह रिकॉर्डिंग इस समय नहीं मिल रही। बाद में फिर कोशिश करें, या कोई और चलाएँ। |
+| src/listen/logic.ts, src/listen/EmbedCard.tsx (when something does not play) (NEW DRAFT) | You're offline or the connection dropped. Check your internet and try again. Tracks saved for offline still play. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ। ਉਸ ਨੂੰ ਦੇਖ ਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਫ਼ੋਨ ਤੇ ਸੰਭਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਹੁਣ ਵੀ ਚੱਲਦੀਆਂ ਹਨ। | इंटरनेट नहीं चल रहा। उसे देखकर फिर कोशिश करें। फ़ोन पर सहेजी रिकॉर्डिंग अब भी चलती हैं। |
+| src/listen/volume.ts, src/listen/VolumeControl.tsx (the volume panel) (NEW DRAFT) | More sound settings | ਆਵਾਜ਼ ਦੀਆਂ ਹੋਰ ਸੈਟਿੰਗਾਂ | आवाज़ की और सेटिंग |
+| src/listen/volume.ts, src/listen/VolumeControl.tsx (the volume panel) (NEW DRAFT) | Unmute | ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ | आवाज़ चालू करें |
+| src/listen/volume.ts, src/listen/VolumeControl.tsx (the volume panel) (NEW DRAFT) | Makes the recordings in this app louder or softer. Your phone's own volume stays as it is. | ਇਸ ਐਪ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਆਵਾਜ਼ ਉੱਚੀ ਜਾਂ ਹੌਲੀ ਕਰਦਾ ਹੈ। ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਉਹੀ ਰਹਿੰਦੀ ਹੈ। | इस ऐप की रिकॉर्डिंग की आवाज़ तेज़ या धीमी करता है। फ़ोन की अपनी आवाज़ वैसी ही रहती है। |
+| src/listen/volume.ts, src/listen/VolumeControl.tsx (the volume panel) (NEW DRAFT) | Every recording plays about as loud as the next one. | ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲਗਭਗ ਇੱਕੋ ਜਿੰਨੀ ਉੱਚੀ ਚੱਲਦੀਆਂ ਹਨ। | सभी रिकॉर्डिंग लगभग एक जैसी आवाज़ में चलती हैं। |
+| src/listen/volume.ts, src/listen/VolumeControl.tsx (the volume panel) (NEW DRAFT) | Makes a soft recording louder. Background noise gets louder too, so start with your volume low. | ਹੌਲੀ ਰਿਕਾਰਡਿੰਗ ਨੂੰ ਉੱਚੀ ਕਰਦਾ ਹੈ। ਪਿੱਛੇ ਦਾ ਸ਼ੋਰ ਵੀ ਵਧਦਾ ਹੈ, ਇਸ ਲਈ ਪਹਿਲਾਂ ਆਵਾਜ਼ ਘੱਟ ਰੱਖੋ। | धीमी रिकॉर्डिंग को तेज़ करता है। पीछे का शोर भी बढ़ता है, इसलिए पहले आवाज़ कम रखें। |
+| src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Look for “{q}” in SikhNet Play | “{q}” ਨੂੰ SikhNet Play ਵਿੱਚ ਲੱਭੋ | “{q}” को SikhNet Play में खोजें |
+| src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Choose a raga | ਰਾਗ ਚੁਣੋ | राग चुनें |
+| src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Choose a ragi | ਰਾਗੀ ਚੁਣੋ | रागी चुनें |
+| src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Choose a source | ਸਰੋਤ ਚੁਣੋ | स्रोत चुनें |
+| src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | See all recordings | ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦੇਖੋ | सभी रिकॉर्डिंग देखें |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | {n} recording | {n} ਰਿਕਾਰਡਿੰਗ | {n} रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | {n} recordings | {n} ਰਿਕਾਰਡਿੰਗਾਂ | {n} रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | All recordings | ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | सभी रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | All recordings by {name} | {name} ਦੀਆਂ ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | {name} की सभी रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | {n} recording will be removed from this phone. You can still stream them. | {n} ਰਿਕਾਰਡਿੰਗ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਤੁਸੀਂ ਇਹ ਫਿਰ ਵੀ ਸੁਣ ਸਕਦੇ ਹੋ। | {n} रिकॉर्डिंग इस फ़ोन से हटा दी जाएगी। इंटरनेट से आप इसे फिर भी सुन सकते हैं। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | {n} recordings will be removed from this phone. You can still stream them. | {n} ਰਿਕਾਰਡਿੰਗਾਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤੀਆਂ ਜਾਣਗੀਆਂ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਤੁਸੀਂ ਇਹ ਫਿਰ ਵੀ ਸੁਣ ਸਕਦੇ ਹੋ। | {n} रिकॉर्डिंग इस फ़ोन से हटा दी जाएँगी। इंटरनेट से आप इन्हें फिर भी सुन सकते हैं। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | {n} recording on this phone. It plays without internet. Tap the bin to delete it. | ਇਸ ਫ਼ੋਨ ਤੇ {n} ਰਿਕਾਰਡਿੰਗ ਹੈ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੀ ਹੈ। ਮਿਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਦਬਾਓ। | इस फ़ोन पर {n} रिकॉर्डिंग है। यह इंटरनेट के बिना चलती है। मिटाने के लिए कूड़ेदान दबाएँ। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | {n} recordings on this phone. They play without internet. Tap the bin to delete one. | ਇਸ ਫ਼ੋਨ ਤੇ {n} ਰਿਕਾਰਡਿੰਗਾਂ ਹਨ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦੀਆਂ ਹਨ। ਕੋਈ ਮਿਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਦਬਾਓ। | इस फ़ोन पर {n} रिकॉर्डिंग हैं। ये इंटरनेट के बिना चलती हैं। कोई मिटाने के लिए कूड़ेदान दबाएँ। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Nothing saved yet. Tap the download button on a recording to keep it on this phone. | ਅਜੇ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ। ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਨੂੰ ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖਣ ਲਈ ਉਸ ਦਾ ਡਾਊਨਲੋਡ ਬਟਨ ਦਬਾਓ। | अभी कुछ नहीं सहेजा। किसी रिकॉर्डिंग को इस फ़ोन पर रखने के लिए उसका डाउनलोड बटन दबाएँ। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Connect to load {what}. Recordings saved on this phone still play from Saved for offline. | {what} ਦੇਖਣ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਲੂ ਕਰੋ। ਇਸ ਫ਼ੋਨ ਤੇ ਸੰਭਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ "ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲਿਆ" ਵਿੱਚੋਂ ਹੁਣ ਵੀ ਚੱਲਦੀਆਂ ਹਨ। | {what} देखने के लिए इंटरनेट चालू करें। इस फ़ोन पर सहेजी रिकॉर्डिंग "ऑफ़लाइन के लिए सहेजा" में से अब भी चलती हैं। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Sing along: {title} | ਨਾਲ ਗਾਓ: {title} | साथ गाएँ: {title} |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Sing along | ਨਾਲ ਗਾਓ | साथ गाएँ |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Sing along with the words | ਸ਼ਬਦਾਂ ਨਾਲ ਗਾਓ | शब्दों के साथ गाएँ |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | The words light up as they are sung. Going back does not stop the recording. | ਗਾਏ ਜਾ ਰਹੇ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਜਾਂਦੇ ਹਨ। ਵਾਪਸ ਜਾਣ ਨਾਲ ਰਿਕਾਰਡਿੰਗ ਬੰਦ ਨਹੀਂ ਹੁੰਦੀ। | गाए जा रहे शब्द रोशन होते जाते हैं। वापस जाने से रिकॉर्डिंग बंद नहीं होती। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Open the Library and tap Sing along under a recording to sing or read with it. | ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਦੇ ਹੇਠਾਂ "ਨਾਲ ਗਾਓ" ਦਬਾਓ, ਫਿਰ ਉਸ ਨਾਲ ਗਾਓ ਜਾਂ ਪੜ੍ਹੋ। | लाइब्रेरी खोलें और किसी रिकॉर्डिंग के नीचे "साथ गाएँ" दबाएँ, फिर उसके साथ गाएँ या पढ़ें। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Open the Kirtan library and play a recording that says Sing along, then tap {button} under it. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ "ਨਾਲ ਗਾਓ" ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ, ਫਿਰ ਉਸ ਦੇ ਹੇਠਾਂ {button} ਦਬਾਓ। | कीर्तन लाइब्रेरी खोलें और "साथ गाएँ" वाली रिकॉर्डिंग चलाएँ, फिर उसके नीचे {button} दबाएँ। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | recording | ਰਿਕਾਰਡਿੰਗ | रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Next recording | ਅਗਲੀ ਰਿਕਾਰਡਿੰਗ | अगली रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Previous recording | ਪਿਛਲੀ ਰਿਕਾਰਡਿੰਗ | पिछली रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Play the next recording | ਅਗਲੀ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ | अगली रिकॉर्डिंग चलाएँ |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Hide the list of recordings | ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਬੰਦ ਕਰੋ | रिकॉर्डिंग की सूची बंद करें |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Show the {n} recordings in this list to pick one | ਇੱਕ ਚੁਣਨ ਲਈ ਇਸ ਸੂਚੀ ਦੀਆਂ {n} ਰਿਕਾਰਡਿੰਗਾਂ ਦਿਖਾਓ | एक चुनने के लिए इस सूची की {n} रिकॉर्डिंग दिखाएँ |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Show all {n} recordings | ਸਾਰੀਆਂ {n} ਰਿਕਾਰਡਿੰਗਾਂ ਦਿਖਾਓ | सभी {n} रिकॉर्डिंग दिखाएँ |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | Recordings to sing along with | ਨਾਲ ਗਾਉਣ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | साथ गाने की रिकॉर्डिंग |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | The list could not be loaded. Check your internet, then tap {button}. | ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ, ਫਿਰ {button} ਦਬਾਓ। | सूची नहीं खुली। अपना इंटरनेट देखें, फिर {button} दबाएँ। |
+| app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | There is nothing to sing along with yet. | ਅਜੇ ਨਾਲ ਗਾਉਣ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ। | अभी साथ गाने के लिए कुछ नहीं है। |
+| src/officiallinks/logic.ts (Katha, Videos, Speeches, Dhadi Vaar: the line at the top, and the headings of the lists) (NEW DRAFT) | Gurbani explained by many speakers, and kirtan with katha. Press a name to hear its recordings. | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ ਕਈ ਕਥਾਵਾਚਕਾਂ ਤੋਂ, ਅਤੇ ਕਥਾ ਵਾਲਾ ਕੀਰਤਨ। ਰਿਕਾਰਡਿੰਗਾਂ ਸੁਣਨ ਲਈ ਨਾਂ ਦਬਾਓ। | गुरबाणी की व्याख्या कई कथावाचकों से, और कथा वाला कीर्तन। रिकॉर्डिंग सुनने के लिए नाम दबाएँ। |
+| src/officiallinks/logic.ts (Katha, Videos, Speeches, Dhadi Vaar: the line at the top, and the headings of the lists) (NEW DRAFT) | Videos of the Golden Temple, katha and Sikh songs. Press a name to watch. Videos that cannot be shown inside a website are in the phone app. | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੇ ਵੀਡੀਓ। ਦੇਖਣ ਲਈ ਨਾਂ ਦਬਾਓ। ਜੋ ਵੀਡੀਓ ਵੈੱਬਸਾਈਟ ਤੇ ਨਹੀਂ ਚੱਲ ਸਕਦੇ, ਉਹ ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ ਹਨ। | श्री हरिमंदर साहिब, कथा और सिख गीतों के वीडियो। देखने के लिए नाम दबाएँ। जो वीडियो वेबसाइट पर नहीं चल सकते, वे फ़ोन वाली ऐप में हैं। |
+| src/officiallinks/logic.ts (Katha, Videos, Speeches, Dhadi Vaar: the line at the top, and the headings of the lists) (NEW DRAFT) | Videos of the Golden Temple, katha and Sikh songs. Press a name to watch. | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੇ ਵੀਡੀਓ। ਦੇਖਣ ਲਈ ਨਾਂ ਦਬਾਓ। | श्री हरिमंदर साहिब, कथा और सिख गीतों के वीडियो। देखने के लिए नाम दबाएँ। |
+| src/officiallinks/logic.ts (Katha, Videos, Speeches, Dhadi Vaar: the line at the top, and the headings of the lists) (NEW DRAFT) | Speeches and interviews to hear or watch, by speaker. Press a name to open them. | ਸੁਣਨ ਜਾਂ ਦੇਖਣ ਲਈ ਭਾਸ਼ਣ ਅਤੇ ਮੁਲਾਕਾਤਾਂ, ਬੁਲਾਰੇ ਅਨੁਸਾਰ। ਖੋਲ੍ਹਣ ਲਈ ਨਾਂ ਦਬਾਓ। | सुनने या देखने के लिए भाषण और मुलाक़ातें, वक्ता के अनुसार। खोलने के लिए नाम दबाएँ। |
+| src/officiallinks/logic.ts (Katha, Videos, Speeches, Dhadi Vaar: the line at the top, and the headings of the lists) (NEW DRAFT) | Dhadi vaaran by every jatha, and Sikh songs by singer. Press a name to hear its recordings. | ਹਰ ਜਥੇ ਦੀਆਂ ਢਾਡੀ ਵਾਰਾਂ, ਅਤੇ ਗਾਇਕ ਅਨੁਸਾਰ ਸਿੱਖ ਗੀਤ। ਰਿਕਾਰਡਿੰਗਾਂ ਸੁਣਨ ਲਈ ਨਾਂ ਦਬਾਓ। | हर जत्थे की ढाडी वारें, और गायक के अनुसार सिख गीत। रिकॉर्डिंग सुनने के लिए नाम दबाएँ। |
+| src/officiallinks/logic.ts (Katha, Videos, Speeches, Dhadi Vaar: the line at the top, and the headings of the lists) (NEW DRAFT) | More kirtan by name | ਨਾਂ ਅਨੁਸਾਰ ਹੋਰ ਕੀਰਤਨ | नाम के अनुसार और कीर्तन |
+| src/officiallinks/logic.ts (Katha, Videos, Speeches, Dhadi Vaar: the line at the top, and the headings of the lists) (NEW DRAFT) | More paath recordings | ਪਾਠ ਦੀਆਂ ਹੋਰ ਰਿਕਾਰਡਿੰਗਾਂ | पाठ की और रिकॉर्डिंग |
+| app/sing/[id].tsx (the singing page) (NEW DRAFT) | Choose another one | ਕੋਈ ਹੋਰ ਚੁਣੋ | कोई और चुनें |
+| app/sing/[id].tsx (the singing page) (NEW DRAFT) | The words of this recording are not ready to sing with yet. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੇ ਸ਼ਬਦ ਅਜੇ ਨਾਲ ਗਾਉਣ ਲਈ ਤਿਆਰ ਨਹੀਂ ਹਨ। | इस रिकॉर्डिंग के शब्द अभी साथ गाने के लिए तैयार नहीं हैं। |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Tap the lamp to count | ਗਿਣਨ ਲਈ ਦੀਵੇ ਨੂੰ ਦਬਾਓ | गिनने के लिए दीये को दबाएँ |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Reach your goal today and the days are counted here. | ਅੱਜ ਟੀਚਾ ਪੂਰਾ ਕਰੋ, ਫਿਰ ਦਿਨ ਇੱਥੇ ਗਿਣੇ ਜਾਣਗੇ। | आज लक्ष्य पूरा करें, फिर दिन यहाँ गिने जाएँगे। |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Goal reached {n} day | {n} ਦਿਨ ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ | {n} दिन लक्ष्य पूरा हुआ |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Goal reached {n} days in a row | ਲਗਾਤਾਰ {n} ਦਿਨ ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ | लगातार {n} दिन लक्ष्य पूरा हुआ |
+| app/(tabs)/simran.tsx (NEW DRAFT) | {n} days in a row | ਲਗਾਤਾਰ {n} ਦਿਨ | लगातार {n} दिन |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Malas today: {n} | ਅੱਜ ਦੀਆਂ ਮਾਲਾ: {n} | आज की मालाएँ: {n} |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Start today's count again from 0? It is {count} now. | ਅੱਜ ਦੀ ਗਿਣਤੀ ਮੁੜ 0 ਤੋਂ ਸ਼ੁਰੂ ਕਰਨੀ ਹੈ? ਹੁਣ ਇਹ {count} ਹੈ। | आज की गिनती फिर 0 से शुरू करनी है? अभी यह {count} है। |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Yes, start over | ਹਾਂ, ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ | हाँ, फिर से शुरू करें |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Today's count is 0 again. | ਅੱਜ ਦੀ ਗਿਣਤੀ ਮੁੜ 0 ਹੈ। | आज की गिनती फिर 0 है। |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Goal for each day | ਹਰ ਦਿਨ ਦਾ ਟੀਚਾ | हर दिन का लक्ष्य |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Other number | ਹੋਰ ਗਿਣਤੀ | दूसरी संख्या |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Other: {n} | ਹੋਰ: {n} | दूसरी: {n} |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Goal: other number | ਟੀਚਾ: ਹੋਰ ਗਿਣਤੀ | लक्ष्य: दूसरी संख्या |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Goal: other number, {n} | ਟੀਚਾ: ਹੋਰ ਗਿਣਤੀ, {n} | लक्ष्य: दूसरी संख्या, {n} |
+| app/(tabs)/simran.tsx (NEW DRAFT) | Add your own words under the number | ਗਿਣਤੀ ਹੇਠਾਂ ਆਪਣੇ ਸ਼ਬਦ ਲਿਖੋ | संख्या के नीचे अपने शब्द लिखें |
+| src/simran/Timer.tsx (NEW DRAFT) | Sit for a set time | ਮਿੱਥੇ ਸਮੇਂ ਲਈ ਬੈਠੋ | तय समय के लिए बैठें |
+| src/simran/Timer.tsx (NEW DRAFT) | Start the timer | ਸਮਾਂ ਸ਼ੁਰੂ ਕਰੋ | समय शुरू करें |
+| src/simran/Timer.tsx (NEW DRAFT) | Go on | ਅੱਗੇ ਜਾਰੀ ਰੱਖੋ | आगे जारी रखें |
+| src/simran/Timer.tsx (NEW DRAFT) | Start again from 0:00 | ਮੁੜ 0:00 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ | फिर 0:00 से शुरू करें |
+| src/simran/Timer.tsx (NEW DRAFT) | The time is 0 again. | ਸਮਾਂ ਮੁੜ 0 ਹੈ। | समय फिर 0 है। |
+| app/names.tsx (NEW DRAFT) | Saved names | ਸੰਭਾਲੇ ਨਾਮ | सहेजे नाम |
+| app/names.tsx (NEW DRAFT) | Saved names · {n} | ਸੰਭਾਲੇ ਨਾਮ · {n} | सहेजे नाम · {n} |
+| app/names.tsx (NEW DRAFT) | No saved names yet. Press the heart next to a name to keep it here. | ਅਜੇ ਕੋਈ ਨਾਮ ਨਹੀਂ ਸੰਭਾਲਿਆ। ਨਾਮ ਨੂੰ ਇੱਥੇ ਰੱਖਣ ਲਈ ਉਸ ਦੇ ਕੋਲ ਦਿਲ ਦਬਾਓ। | अभी कोई नाम नहीं सहेजा। नाम को यहाँ रखने के लिए उसके पास दिल दबाएँ। |
+| app/names.tsx (NEW DRAFT) | Share these names | ਇਹ ਨਾਮ ਸਾਂਝੇ ਕਰੋ | ये नाम साझा करें |
+| app/names.tsx (NEW DRAFT) | {name} was taken out. | {name} ਨੂੰ ਹਟਾਇਆ ਗਿਆ। | {name} को हटाया गया। |
+| app/names.tsx (NEW DRAFT) | Save {name} | {name} ਨੂੰ ਸੰਭਾਲੋ | {name} को सहेजें |
+| app/names.tsx (NEW DRAFT) | Take {name} out of Saved names | {name} ਨੂੰ ਸੰਭਾਲੇ ਨਾਮਾਂ ਵਿੱਚੋਂ ਹਟਾਓ | {name} को सहेजे नामों से हटाएँ |
+| app/names.tsx (NEW DRAFT) | Save this name | ਇਹ ਨਾਮ ਸੰਭਾਲੋ | यह नाम सहेजें |
+| app/names.tsx (NEW DRAFT) | Take out of Saved names | ਸੰਭਾਲੇ ਨਾਮਾਂ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे नामों से हटाएँ |
+| app/names.tsx (NEW DRAFT) | Boy or girl | ਮੁੰਡਾ ਜਾਂ ਕੁੜੀ | लड़का या लड़की |
+| app/names.tsx (NEW DRAFT) | Both | ਦੋਵੇਂ | दोनों |
+| app/names.tsx (NEW DRAFT) | Names for a boy or a girl | ਮੁੰਡੇ ਜਾਂ ਕੁੜੀ ਦੋਹਾਂ ਲਈ ਨਾਮ | लड़के या लड़की दोनों के लिए नाम |
+| app/names.tsx (NEW DRAFT) | {label} names, and names for both | {label} ਦੇ ਨਾਮ, ਅਤੇ ਦੋਹਾਂ ਲਈ ਨਾਮ | {label} के नाम, और दोनों के लिए नाम |
+| app/history.tsx, app/terms.tsx, app/guru/[id].tsx (NEW DRAFT) | Their lives, teachings and banis | ਉਨ੍ਹਾਂ ਦਾ ਜੀਵਨ, ਸਿੱਖਿਆ ਅਤੇ ਬਾਣੀਆਂ | उनका जीवन, शिक्षा और बाणियाँ |
+| app/history.tsx, app/terms.tsx, app/guru/[id].tsx (NEW DRAFT) | Who they were, in a few lines each | ਉਹ ਕੌਣ ਸਨ, ਹਰ ਇੱਕ ਬਾਰੇ ਕੁਝ ਸਤਰਾਂ | वे कौन थे, हर एक के बारे में कुछ पंक्तियाँ |
+| app/history.tsx, app/terms.tsx, app/guru/[id].tsx (NEW DRAFT) | In India and Pakistan, with their history | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ ਵਿੱਚ, ਇਤਿਹਾਸ ਸਮੇਤ | भारत और पाकिस्तान में, इतिहास सहित |
+| app/history.tsx, app/terms.tsx, app/guru/[id].tsx (NEW DRAFT) | Words you hear at the gurdwara, explained | ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਸੁਣੇ ਜਾਂਦੇ ਸ਼ਬਦ, ਅਰਥਾਂ ਸਮੇਤ | गुरुद्वारे में सुने जाने वाले शब्द, अर्थ सहित |
+| app/history.tsx, app/terms.tsx, app/guru/[id].tsx (NEW DRAFT) | 1 word | 1 ਸ਼ਬਦ | 1 शब्द |
+| app/history.tsx, app/terms.tsx, app/guru/[id].tsx (NEW DRAFT) | {n} words | {n} ਸ਼ਬਦ | {n} शब्द |
+| app/history.tsx, app/terms.tsx, app/guru/[id].tsx (NEW DRAFT) | Not every bani of Guru Sahib is listed here. | ਗੁਰੂ ਸਾਹਿਬ ਦੀਆਂ ਸਾਰੀਆਂ ਬਾਣੀਆਂ ਇੱਥੇ ਨਹੀਂ ਹਨ। | गुरु साहिब की सभी बाणियाँ यहाँ नहीं हैं। |
+| app/sakhis.tsx, app/sakhi/[id].tsx (NEW DRAFT) | Saved stories · {n} | ਸੰਭਾਲੀਆਂ ਕਹਾਣੀਆਂ · {n} | सहेजी कहानियाँ · {n} |
+| app/sakhis.tsx, app/sakhi/[id].tsx (NEW DRAFT) | Next story | ਅਗਲੀ ਕਹਾਣੀ | अगली कहानी |
+| app/sakhis.tsx, app/sakhi/[id].tsx (NEW DRAFT) | Previous story | ਪਿਛਲੀ ਕਹਾਣੀ | पिछली कहानी |
+| src/news/logic.ts (NEW DRAFT) | Alerts and choices | ਸੂਚਨਾਵਾਂ ਅਤੇ ਚੋਣਾਂ | सूचनाएँ और चुनाव |
+| src/news/logic.ts (NEW DRAFT) | No headlines to show. Press Alerts and choices, and switch on more topics or papers. | ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸੁਰਖ਼ੀ ਨਹੀਂ। "ਸੂਚਨਾਵਾਂ ਅਤੇ ਚੋਣਾਂ" ਦਬਾਓ, ਅਤੇ ਹੋਰ ਵਿਸ਼ੇ ਜਾਂ ਅਖ਼ਬਾਰ ਚਾਲੂ ਕਰੋ। | दिखाने के लिए कोई सुर्खी नहीं। "सूचनाएँ और चुनाव" दबाएँ, और ज़्यादा विषय या अख़बार चालू करें। |
+| src/news/logic.ts (NEW DRAFT) | Papers | ਅਖ਼ਬਾਰ | अख़बार |
+| src/news/logic.ts (NEW DRAFT) | The headlines could not be loaded. Check the internet and try again. | ਸੁਰਖ਼ੀਆਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀਆਂ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | सुर्खियाँ नहीं खुल सकीं। इंटरनेट देखें और फिर कोशिश करें। |
+| src/news/logic.ts (NEW DRAFT) | Leave out politics, crime and violence | ਰਾਜਨੀਤੀ, ਅਪਰਾਧ ਅਤੇ ਹਿੰਸਾ ਨਾ ਦਿਖਾਓ | राजनीति, अपराध और हिंसा न दिखाएँ |
+| src/news/logic.ts (NEW DRAFT) | News of Gurdwaras, Gurpurabs, seva, kirtan and the community stays. It goes by the words of the headline, so it can miss some. | ਗੁਰਦੁਆਰਿਆਂ, ਗੁਰਪੁਰਬਾਂ, ਸੇਵਾ, ਕੀਰਤਨ ਅਤੇ ਸੰਗਤ ਦੀਆਂ ਖ਼ਬਰਾਂ ਰਹਿੰਦੀਆਂ ਹਨ। ਇਹ ਸੁਰਖ਼ੀ ਦੇ ਸ਼ਬਦ ਵੇਖਦਾ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਰਹਿ ਵੀ ਸਕਦੀਆਂ ਹਨ। | गुरुद्वारों, गुरुपर्वों, सेवा, कीर्तन और संगत की ख़बरें रहती हैं। यह सुर्खी के शब्द देखता है, इसलिए कुछ छूट भी सकती हैं। |
+| src/news/logic.ts (NEW DRAFT) | 1 headline about politics or crime is left out. | ਰਾਜਨੀਤੀ ਜਾਂ ਅਪਰਾਧ ਬਾਰੇ 1 ਸੁਰਖ਼ੀ ਛੱਡੀ ਗਈ ਹੈ। | राजनीति या अपराध के बारे में 1 सुर्खी छोड़ी गई है। |
+| src/news/logic.ts (NEW DRAFT) | {n} headlines about politics or crime are left out. | ਰਾਜਨੀਤੀ ਜਾਂ ਅਪਰਾਧ ਬਾਰੇ {n} ਸੁਰਖ਼ੀਆਂ ਛੱਡੀਆਂ ਗਈਆਂ ਹਨ। | राजनीति या अपराध के बारे में {n} सुर्खियाँ छोड़ी गई हैं। |
+| src/news/logic.ts (NEW DRAFT) | Leave out politics and crime again | ਰਾਜਨੀਤੀ ਅਤੇ ਅਪਰਾਧ ਮੁੜ ਨਾ ਦਿਖਾਓ | राजनीति और अपराध फिर न दिखाएँ |
+| src/kirat/logic.ts (NEW DRAFT) | Find work or workers, a service, seva or a satsang. | ਕੰਮ ਜਾਂ ਕਾਮੇ, ਕੋਈ ਸਰਵਿਸ, ਸੇਵਾ ਜਾਂ ਸਤਸੰਗ ਲੱਭੋ। | काम या काम करने वाले, कोई सर्विस, सेवा या सत्संग खोजें। |
+| src/kirat/logic.ts (NEW DRAFT) | Every post is read before it is shown. There is no money in Kirat: no donations, payments or bookings. | ਹਰ ਪੋਸਟ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ। ਕਿਰਤ ਵਿੱਚ ਪੈਸਿਆਂ ਦਾ ਕੰਮ ਨਹੀਂ: ਨਾ ਦਾਨ, ਨਾ ਭੁਗਤਾਨ, ਨਾ ਬੁਕਿੰਗ। | हर पोस्ट दिखाने से पहले पढ़ी जाती है। किरत में पैसों का काम नहीं: न दान, न भुगतान, न बुकिंग। |
+| src/kirat/logic.ts (NEW DRAFT) | Choose the city or kind | ਸ਼ਹਿਰ ਜਾਂ ਕਿਸਮ ਚੁਣੋ | शहर या किस्म चुनें |
+| src/kirat/logic.ts (NEW DRAFT) | Choose the city | ਸ਼ਹਿਰ ਚੁਣੋ | शहर चुनें |
+| src/kirat/logic.ts (NEW DRAFT) | Show | ਦਿਖਾਓ | दिखाएँ |
+| src/kirat/logic.ts (NEW DRAFT) | Try other words, or show all posts. | ਹੋਰ ਸ਼ਬਦ ਲਿਖੋ, ਜਾਂ ਸਾਰੀਆਂ ਪੋਸਟਾਂ ਦਿਖਾਓ। | दूसरे शब्द लिखें, या सभी पोस्ट दिखाएँ। |
+| src/kirat/logic.ts (NEW DRAFT) | Show all posts | ਸਾਰੀਆਂ ਪੋਸਟਾਂ ਦਿਖਾਓ | सभी पोस्ट दिखाएँ |
+| src/kirat/logic.ts (NEW DRAFT) | The posts could not be loaded. Check the internet and try again. | ਪੋਸਟਾਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀਆਂ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | पोस्ट नहीं खुल सकीं। इंटरनेट देखें और फिर कोशिश करें। |
+| src/kirat/logic.ts (NEW DRAFT) | Day, month and year, for example 15-01-2027. | ਦਿਨ, ਮਹੀਨਾ ਤੇ ਸਾਲ, ਜਿਵੇਂ 15-01-2027। | दिन, महीना और साल, जैसे 15-01-2027। |
+| src/kirat/logic.ts (NEW DRAFT) | For example 6:30 pm. | ਜਿਵੇਂ 6:30 pm। | जैसे 6:30 pm। |
+| src/kirat/logic.ts (NEW DRAFT) | Write the day, month and year, for example 15-01-2027. | ਦਿਨ, ਮਹੀਨਾ ਤੇ ਸਾਲ ਲਿਖੋ, ਜਿਵੇਂ 15-01-2027। | दिन, महीना और साल लिखें, जैसे 15-01-2027। |
+| src/kirat/logic.ts (NEW DRAFT) | Write the time with am or pm, for example 6:30 pm, or leave it empty. | ਸਮਾਂ am ਜਾਂ pm ਨਾਲ ਲਿਖੋ, ਜਿਵੇਂ 6:30 pm, ਜਾਂ ਖ਼ਾਲੀ ਛੱਡੋ। | समय am या pm के साथ लिखें, जैसे 6:30 pm, या खाली छोड़ें। |
+| src/kirat/logic.ts (NEW DRAFT) | Add photos or a video (optional) | ਤਸਵੀਰਾਂ ਜਾਂ ਵੀਡੀਓ ਪਾਓ (ਜੇ ਚਾਹੋ) | तस्वीरें या वीडियो डालें (अगर चाहें) |
+| src/kirat/logic.ts (NEW DRAFT) | Up to 4 photos, at most 3 MB each. They are shown once your post is approved. The place where a photo was taken is removed from it. | 4 ਤਸਵੀਰਾਂ ਤੱਕ, ਹਰ ਇੱਕ ਵੱਧ ਤੋਂ ਵੱਧ 3 MB। ਪੋਸਟ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਇਹ ਦਿਸਦੀਆਂ ਹਨ। ਤਸਵੀਰ ਕਿੱਥੇ ਖਿੱਚੀ ਗਈ ਸੀ, ਇਹ ਉਸ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। | 4 तस्वीरों तक, हर एक ज़्यादा से ज़्यादा 3 MB। पोस्ट मंज़ूर होने के बाद ये दिखती हैं। तस्वीर कहाँ खींची गई थी, यह उसमें से हटा दिया जाता है। |
+| src/kirat/logic.ts (NEW DRAFT) | One of these is enough: phone, WhatsApp or email. Anyone who opens your post can see it. | ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਕਾਫ਼ੀ ਹੈ: ਫ਼ੋਨ, WhatsApp ਜਾਂ ਈਮੇਲ। ਜੋ ਵੀ ਤੁਹਾਡੀ ਪੋਸਟ ਖੋਲ੍ਹੇਗਾ, ਇਹ ਵੇਖ ਸਕੇਗਾ। | इनमें से एक काफ़ी है: फ़ोन, WhatsApp या ईमेल। जो भी आपकी पोस्ट खोलेगा, इसे देख सकेगा। |
+| src/kirat/logic.ts (NEW DRAFT) | Same as my phone number | ਮੇਰੇ ਫ਼ੋਨ ਨੰਬਰ ਵਾਲਾ ਹੀ | मेरे फ़ोन नंबर वाला ही |
+| src/kirat/logic.ts (NEW DRAFT) | Copy the number here, then paste it in your phone or WhatsApp. | ਨੰਬਰ ਇੱਥੋਂ ਕਾਪੀ ਕਰੋ, ਫਿਰ ਆਪਣੇ ਫ਼ੋਨ ਜਾਂ WhatsApp ਵਿੱਚ ਪੇਸਟ ਕਰੋ। | नंबर यहाँ से कॉपी करें, फिर अपने फ़ोन या WhatsApp में पेस्ट करें। |
+| src/kirat/logic.ts (NEW DRAFT) | You can change or delete a post only from the phone that sent it. If you remove the app or clear its data, open the post and use Report to ask for it to be taken down. | ਪੋਸਟ ਸਿਰਫ਼ ਉਸੇ ਫ਼ੋਨ ਤੋਂ ਬਦਲੀ ਜਾਂ ਮਿਟਾਈ ਜਾ ਸਕਦੀ ਹੈ ਜਿਸ ਤੋਂ ਭੇਜੀ ਸੀ। ਜੇ ਤੁਸੀਂ ਐਪ ਹਟਾ ਦਿਓ ਜਾਂ ਉਸ ਦਾ ਡਾਟਾ ਮਿਟਾ ਦਿਓ, ਤਾਂ ਪੋਸਟ ਖੋਲ੍ਹੋ ਅਤੇ "ਰਿਪੋਰਟ" ਰਾਹੀਂ ਇਸ ਨੂੰ ਹਟਾਉਣ ਲਈ ਕਹੋ। | पोस्ट केवल उसी फ़ोन से बदली या मिटाई जा सकती है जिससे भेजी थी। यदि आप ऐप हटा दें या उसका डेटा मिटा दें, तो पोस्ट खोलें और "रिपोर्ट" से इसे हटाने के लिए कहें। |
+| app/affirmations/list.tsx (NEW DRAFT) | The line was removed. | ਸਤਰ ਹਟਾ ਦਿੱਤੀ ਗਈ। | पंक्ति हटा दी गई। |
+| app/affirmations/list.tsx (NEW DRAFT) | Your recording of this line goes too. Press the bin again to remove both. | ਇਸ ਸਤਰ ਦੀ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਵੀ ਹਟ ਜਾਵੇਗੀ। ਦੋਵੇਂ ਹਟਾਉਣ ਲਈ ਕੂੜੇਦਾਨ ਮੁੜ ਦਬਾਓ। | इस पंक्ति की आपकी रिकॉर्डिंग भी हट जाएगी। दोनों हटाने के लिए कूड़ेदान फिर दबाएँ। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -3842,7 +4120,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Bachittar Natak | ਬਚਿਤ੍ਰ ਨਾਟਕ | बचित्र नाटक |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 
-## Listening screens: drafts for a native reader (517)
+## Listening screens: drafts for a native reader (516)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -4008,7 +4286,6 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Next track | ਅਗਲਾ ਟਰੈਕ | अगला ट्रैक | draft, needs a native reader |
 | Shabad | ਸ਼ਬਦ | शबद | draft, needs a native reader |
 | track | ਟਰੈਕ | ट्रैक | draft, needs a native reader |
-| Previous and Next {what}: this was started on its own, with no list. | ਪਿਛਲਾ ਅਤੇ ਅਗਲਾ ({what}): ਇਹ ਇਕੱਲਾ ਸ਼ੁਰੂ ਕੀਤਾ ਗਿਆ ਸੀ, ਕਿਸੇ ਸੂਚੀ ਤੋਂ ਬਿਨਾਂ। | पिछला और अगला ({what}): यह अकेला शुरू किया गया था, किसी सूची के बिना। | draft, needs a native reader |
 | Shuffle | ਮਿਲਾ ਕੇ ਚਲਾਓ | मिलाकर चलाएँ | draft, needs a native reader |
 | Shuffle on | ਮਿਲਾ ਕੇ ਚਲਾਓ ਚਾਲੂ | मिलाकर चलाएँ चालू | draft, needs a native reader |
 | Repeat | ਦੁਹਰਾਓ | दोहराएँ | draft, needs a native reader |
@@ -5066,7 +5343,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (156)
+## B. English written straight into a screen, with no Punjabi or Hindi (165)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5075,17 +5352,17 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | Where | Kind | English |
 |---|---|---|
 | app/familytree/person.tsx:107 | accessibilityLabel | ${S.unlink} ${nameOf(x)} |
-| app/familytree/person.tsx:186 | accessibilityLabel | ${S.deleteNote}: ${n.text} |
-| app/familytree/tree.tsx:103 | text | Promise |
+| app/familytree/person.tsx:180 | accessibilityLabel | ${S.deleteNote}: ${n.text} |
+| app/familytree/tree.tsx:105 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
 ### Gurbani reading (20)
 
 | Where | Kind | English |
 |---|---|---|
-| app/bani/[id].tsx:27 | text | Promise |
+| app/bani/[id].tsx:26 | text | Promise |
 | app/granths/banis.tsx:67 | detail | ${f.banis.length}${(DEBUG && !hideDev) && f.needsReview ? |
-| app/hukamnama.tsx:45 | title | Hukamnama |
+| app/hukamnama.tsx:46 | title | Hukamnama |
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
 | app/pothi/gutka.tsx:49 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:50 | label | ${S.moveDown}: ${l.name} |
@@ -5094,10 +5371,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:240 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/pothi/index.tsx:245 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/index.tsx:246 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
-| app/sggs.tsx:45 | title | Guru Granth Sahib |
+| app/sggs.tsx:47 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
-| src/Reader.tsx:97 | text | Promise |
-| src/Reader.tsx:675 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:98 | text | Promise |
+| src/Reader.tsx:723 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
@@ -5131,48 +5408,54 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/listen.tsx:42 | label | Radio |
-| app/(tabs)/listen.tsx:43 | label | Kirtan |
-| app/(tabs)/listen.tsx:48 | title | Listen |
-| app/(tabs)/listen.tsx:136 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
-| app/library/artist.tsx:48 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'track')} |
+| app/(tabs)/listen.tsx:46 | label | Radio |
+| app/(tabs)/listen.tsx:47 | label | Kirtan |
+| app/(tabs)/listen.tsx:54 | title | Listen |
+| app/(tabs)/listen.tsx:143 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
+| app/library/artist.tsx:48 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'recording')} |
 | app/paath/bani.tsx:52 | title | ${r.name} · ${versionsText(r.versions.length, lang)} |
 | app/paath/index.tsx:73 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
-| app/sikhnet-play.tsx:70 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
-| app/sikhnet-play.tsx:121 | detail | ${L.tracks}: ${n.toLocaleString()} |
+| app/sikhnet-play.tsx:72 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
+| app/sikhnet-play.tsx:126 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:60 | label | Soft |
 | app/sing/[id].tsx:60 | label | Middle |
 | app/sing/[id].tsx:60 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:151 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:152 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:166 | accessibilityLabel | ${title}. ${detail}. ${recordingCount(count, lang)} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:239 | title | ${L.allRecordings} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:252 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:292 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:174 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:198 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:199 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:235 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:266 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:275 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:113 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:94 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:128 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:270 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:328 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/MiniPlayer.tsx:93 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/listen/NowPlaying.tsx:149 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:281 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:339 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
-| src/listen/VolumeControl.tsx:128 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
-| src/listen/VolumeControl.tsx:141 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
+| src/listen/VolumeControl.tsx:136 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
+| src/listen/VolumeControl.tsx:149 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
 
-### Other screens (90)
+### Other screens (98)
 
 | Where | Kind | English |
 |---|---|---|
+| app/(tabs)/index.tsx:39 | label | Nitnem |
+| app/(tabs)/index.tsx:39 | label | Guru Granth Sahib |
+| app/(tabs)/index.tsx:39 | label | Gurdwaras |
+| app/(tabs)/index.tsx:40 | label | Simran |
+| app/(tabs)/index.tsx:40 | label | Calendar |
+| app/(tabs)/index.tsx:40 | label | Sakhis |
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
-| app/(tabs)/nitnem.tsx:103 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
-| app/(tabs)/simran.tsx:24 | title | Simran |
+| app/(tabs)/nitnem.tsx:107 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
+| app/(tabs)/simran.tsx:28 | title | Simran |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
 | app/affirmations/index.tsx:74 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
-| app/affirmations/list.tsx:217 | label | ${L(EDIT.lineOn)}: ${l.text} |
-| app/affirmations/list.tsx:219 | label | ${L(EDIT.restoreLine)}: ${l.text} |
-| app/affirmations/list.tsx:220 | label | ${S.moveUp}: ${l.text} |
-| app/affirmations/list.tsx:221 | label | ${S.moveDown}: ${l.text} |
+| app/affirmations/list.tsx:230 | label | ${L(EDIT.lineOn)}: ${l.text} |
+| app/affirmations/list.tsx:232 | label | ${L(EDIT.restoreLine)}: ${l.text} |
+| app/affirmations/list.tsx:233 | label | ${S.moveUp}: ${l.text} |
+| app/affirmations/list.tsx:234 | label | ${S.moveDown}: ${l.text} |
 | app/affirmations/lists.tsx:57 | label | ${S.moveUp}: ${l.name} |
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
 | app/affirmations/play.tsx:144 | accessibilityLabel | ${S.textSize} ${size} |
@@ -5181,7 +5464,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:123 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
-| app/calendar.tsx:97 | title | Calendar |
+| app/calendar.tsx:110 | title | Calendar |
 | app/favorites.tsx:47 | label | Nitnem |
 | app/favorites.tsx:48 | label | Hukamnama |
 | app/favorites.tsx:49 | label | Guru Granth Sahib |
@@ -5192,54 +5475,56 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/favorites.tsx:54 | label | Radio stations |
 | app/favorites.tsx:55 | label | Other |
 | app/gurdwara-map.tsx:25 | title | Gurdwara map |
-| app/gurdwaras.tsx:28 | title | Gurdwaras |
+| app/gurdwaras.tsx:38 | title | Gurdwaras |
+| app/gurdwaras.tsx:305 | text | SEARCH_FROM \|\| find.query) ? |
 | app/guru/[id].tsx:77 | title | The Gurus |
-| app/guru/[id].tsx:174 | label | ${s.title}, ${readingTime(s.body, ct)} |
-| app/gurus.tsx:22 | title | The Gurus |
+| app/guru/[id].tsx:173 | label | ${s.title}, ${readingTime(s.body, ct)} |
+| app/gurus.tsx:23 | title | The Gurus |
 | app/history.tsx:19 | label | About Sikhism |
 | app/history.tsx:20 | label | Sikh personalities and martyrs |
-| app/history.tsx:20 | detail | Short pages in our own words, with sources |
+| app/history.tsx:20 | detail | Who they were, in a few lines each |
 | app/history.tsx:21 | label | Historical Gurdwaras |
-| app/history.tsx:21 | detail | India and Pakistan: history, search and map |
+| app/history.tsx:21 | detail | In India and Pakistan, with their history |
 | app/history.tsx:22 | label | Sikh terms and meanings |
-| app/history.tsx:22 | detail | Searchable, in three languages |
-| app/names.tsx:30 | title | Baby names |
-| app/news.tsx:162 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
+| app/history.tsx:22 | detail | Words you hear at the gurdwara, explained |
+| app/names.tsx:33 | title | Baby names |
+| app/news.tsx:157 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
-| app/professionals/register.tsx:57 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/sakhi/[id].tsx:66 | title | Sakhi |
+| app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
+| app/sakhi/[id].tsx:71 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
-| app/sakhis.tsx:96 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
-| app/search.tsx:140 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
-| app/search.tsx:189 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
-| app/search.tsx:243 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
-| app/search.tsx:265 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:333 | text | Promise |
-| app/seva/board.tsx:73 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
-| app/terms.tsx:39 | label | ${x.term}: ${termMeaning(x, langs[0])} |
+| app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
+| app/search.tsx:143 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
+| app/search.tsx:192 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
+| app/search.tsx:246 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
+| app/search.tsx:268 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
+| app/settings.tsx:338 | text | Promise |
+| app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
+| app/terms.tsx:40 | label | ${x.term}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
 | src/affirmations/components.tsx:94 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
 | src/affirmations/components.tsx:95 | label | ${S.volumeDown}: ${label} |
 | src/affirmations/components.tsx:97 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
-| src/calendar/RemindersPanel.tsx:52 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
+| src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${r.title}. ${rule}. ${nextText} |
 | src/content.tsx:178 | text | Promise |
 | src/dailyquote/CardPages.tsx:14 | label | Pangti of the day |
 | src/dailyquote/CardPages.tsx:14 | label | Status cards |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:37 | text | Choice |
-| src/favourites/FavFolders.tsx:100 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:156 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/favourites/FavFolders.tsx:104 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:161 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/gurdwaras/PlaceCard.tsx:187 | text | OpenStreetMap contributors |
-| src/home/TodayBlock.tsx:92 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
+| src/home/NextUp.tsx:46 | accessibilityLabel | ${head}: ${title}, ${category}, ${day}${spokenCaution} |
+| src/home/TodayBlock.tsx:93 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
 | src/kirat/Picker.tsx:56 | accessibilityLabel | ${label}: ${value \|\| empty} |
 | src/kirat/Picker.tsx:110 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
-| src/names/NameRow.tsx:38 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
-| src/nitnem/PolishRows.tsx:40 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
+| src/names/NameRow.tsx:40 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
+| src/nitnem/PolishRows.tsx:44 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
 | src/onboarding/store.tsx:34 | text | Promise |
@@ -5258,7 +5543,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/affirmations/voice.tsx:48 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:50 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:49 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:51 | label | ${plusLabel}: ${label} |
 | app/affirmations/voice.tsx:187 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 

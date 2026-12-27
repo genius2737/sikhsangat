@@ -9,9 +9,8 @@ import { Button, Card, P, Pill, radius, Screen, SectionTitle, type, typo, useThe
 import { API_URL, useContent } from '@/content';
 import { useEvents } from '@/calendar/hooks';
 import { TextBox } from '@/keyboard/Keyboard';
-import { type Lang } from '@/dailyhukamnama/logic';
+import { LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
 import { fullShabad } from '@/dailyquote/alone';
-import { PageLanguage } from '@/listen/PageLanguage';
 import { CardPages } from '@/dailyquote/CardPages';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { loadCard, type Loaded } from '@/statuscards/source';
@@ -177,7 +176,6 @@ export default function StatusCards() {
         </View>
         <Text style={[typo('small', tr('photoNote', lang)), { color: t.ink, marginTop: 10 }]}>{tr('photoNote', lang)}</Text>
       </Card>
-      <PageLanguage lang={lang} setLang={(l) => setPrefs({ ...prefs, lang: l })} />
     </Screen>
   );
 }

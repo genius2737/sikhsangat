@@ -61,6 +61,10 @@ test('kirtan takes the sound "for a moment", as a call does: the helper tells th
   assert.match(svc, /if \(!interrupted \|\| lostAt == 0L \|\| SystemClock\.elapsedRealtime\(\) - lostAt < TOOK_OVER_MS\) return false/);
   assert.match(svc, /return am\.mode == AudioManager\.MODE_NORMAL && am\.isMusicActive/);
   assert.match(svc, /if \(otherPlayerTookOver\(\)\) giveWay\(\)\n\s*onAction\?\.invoke\("tick"\)/);
+  // Kirtan paused within a second or two (seen on Android 12, 14 and 16): the sound comes back with no call in between, so it stays stopped.
+  assert.match(svc, /if \(interrupted && inCall\(\)\) callSeen = true/);
+  assert.match(svc, /callSeen = inCall\(\); lostAt = /);
+  assert.match(svc, /if \(interrupted && lostAt != 0L && !callSeen\) giveWay\(\)\n\s*else if \(interrupted\) \{ interrupted = false; setPlaying\(true\)/);
   // Android 13 and newer draw a media-style notification from the media session: Play / Pause only.
   assert.doesNotMatch(svc, /setStyle\(Notification\.MediaStyle/);
   assert.match(svc, /\.addAction\(toggle\)\.addAction\(stop\)/);

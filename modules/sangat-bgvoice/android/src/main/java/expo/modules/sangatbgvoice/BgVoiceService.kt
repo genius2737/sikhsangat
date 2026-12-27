@@ -117,11 +117,13 @@ class BgVoiceService : Service() {
   private var fromBoot = false
   private var interrupted = false // a short interruption (a call): keep the focus request so we hear when it ends
   private var lostAt = 0L // when the sound was taken for a moment without "may play quieter"; 0: not, or it was a spoken direction
+  private var callSeen = false // a call rang or was spoken while the sound was away
   private val handler = Handler(Looper.getMainLooper())
   private val tick = object : Runnable {
     override fun run() {
       if (!running) return
       if (playing && (keepAwake || sound)) wake?.acquire(WAKE_LOCK_MAX_MS)
+      if (interrupted && inCall()) callSeen = true
       if (otherPlayerTookOver()) giveWay()
       onAction?.invoke("tick")
       handler.postDelayed(this, TICK_MS)
@@ -290,6 +292,9 @@ class BgVoiceService : Service() {
     try { getSystemService(NotificationManager::class.java).notify(OFF_ID, b.build()) } catch (e: Exception) {}
   }
 
+  // Ringing or talking, by the phone or by an app such as WhatsApp.
+  private fun inCall(): Boolean = getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL
+
   // Kirtan in this app (expo-audio), and some other players, take the sound "for a moment" too, exactly as a call does. A
   // call shows in the phone's mode and is not on the music stream. So when music is heard and there is no call, another player
   // has started: the voice then waits for the person's Play, and does not come back in the gap when that player is paused.
@@ -318,10 +323,12 @@ class BgVoiceService : Service() {
         when (change) {
           AudioManager.AUDIOFOCUS_LOSS -> { focus = null; giveWay() } // another player started
           AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-            if (playing) { interrupted = true; lostAt = if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) SystemClock.elapsedRealtime() else 0L; setPlaying(false); onAction?.invoke("focus-lost") }
+            if (playing) { interrupted = true; callSeen = inCall(); lostAt = if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) SystemClock.elapsedRealtime() else 0L; setPlaying(false); onAction?.invoke("focus-lost") }
           }
           AudioManager.AUDIOFOCUS_GAIN -> {
-            if (interrupted) { interrupted = false; setPlaying(true); onAction?.invoke("focus-back") }
+            // Back after a call or a spoken direction: go on. Back with no call in between: it was another player, however short.
+            if (interrupted && lostAt != 0L && !callSeen) giveWay()
+            else if (interrupted) { interrupted = false; setPlaying(true); onAction?.invoke("focus-back") }
           }
         }
       }.build()

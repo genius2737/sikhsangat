@@ -3341,12 +3341,12 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | openstreetmap | OpenStreetMap |
 | once | ਇੱਕ ਵਾਰ |
 | signedout | ਹਰ ਵਾਰ, ਜਦੋਂ ਸਾਈਨ ਆਊਟ ਹੋਵੇ |
-| Kirtan library (More > Kirtan library), under Official collections | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ (ਹੋਰ > ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ), ਅਧਿਕਾਰਤ ਸੰਗ੍ਰਹਿ ਹੇਠ |
+| Kirtan library (More > Kirtan library), under More kirtan by name | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ (ਹੋਰ > ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ), ਨਾਂ ਅਨੁਸਾਰ ਹੋਰ ਕੀਰਤਨ ਹੇਠ |
 | Katha (More > Katha) | ਕਥਾ (ਹੋਰ > ਕਥਾ) |
 | Videos (More > Videos) | ਵੀਡੀਓ (ਹੋਰ > ਵੀਡੀਓ) |
 | Speeches (More > Speeches) | ਭਾਸ਼ਣ (ਹੋਰ > ਭਾਸ਼ਣ) |
 | Dhadi Vaar and SikhSong (More > Dhadi Vaar and SikhSong) | ਢਾਡੀ ਵਾਰਾਂ ਅਤੇ SikhSong (ਹੋਰ > ਢਾਡੀ ਵਾਰਾਂ ਅਤੇ SikhSong) |
-| Paath (More > Paath audio), under Official paath pages | ਪਾਠ (ਹੋਰ > ਪਾਠ ਦੀ ਆਵਾਜ਼), ਪਾਠ ਦੇ ਅਧਿਕਾਰਤ ਪੰਨਿਆਂ ਹੇਠ |
+| Paath (More > Paath audio), under More paath recordings | ਪਾਠ (ਹੋਰ > ਪਾਠ ਦੀ ਆਵਾਜ਼), ਪਾਠ ਦੀਆਂ ਹੋਰ ਰਿਕਾਰਡਿੰਗਾਂ ਹੇਠ |
 | Sikh History (Home > Sikh History, More > Sikh History) | ਸਿੱਖ ਇਤਿਹਾਸ (ਮੁੱਖ ਪੰਨਾ > ਸਿੱਖ ਇਤਿਹਾਸ, ਹੋਰ > ਸਿੱਖ ਇਤਿਹਾਸ) |
 | Amritvela Trust (More > Amritvela Trust), under Recordings | ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ (ਹੋਰ > ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ), ਰਿਕਾਰਡਿੰਗਾਂ ਹੇਠ |
 | {x1}: heading | {x1}: ਸਿਰਲੇਖ |
@@ -3449,7 +3449,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Gurbani or text mistake | ਗੁਰਬਾਣੀ ਜਾਂ ਲਿਖਤ ਦੀ ਗ਼ਲਤੀ |
 | Kirtan or audio problem | ਕੀਰਤਨ ਜਾਂ ਆਵਾਜ਼ ਦੀ ਸਮੱਸਿਆ |
 | Translation or meaning | ਅਨੁਵਾਦ ਜਾਂ ਅਰਥ |
-| Bug | ਐਪ ਵਿੱਚ ਨੁਕਸ |
+| App problem | ਐਪ ਵਿੱਚ ਨੁਕਸ |
 | Idea | ਵਿਚਾਰ |
 | Seen | ਦਿਖੀ |
 | Done | ਹੋ ਗਿਆ |
@@ -4233,7 +4233,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | The link has a space in it. Copy it again from the address bar. | ਲਿੰਕ ਵਿੱਚ ਖਾਲੀ ਥਾਂ ਹੈ। ਇਸ ਨੂੰ ਪਤੇ ਵਾਲੀ ਪੱਟੀ ਤੋਂ ਮੁੜ ਕਾਪੀ ਕਰੋ। |
 | Write it as 7:35 or 1:02:03 | ਇਉਂ ਲਿਖੋ: 7:35 ਜਾਂ 1:02:03 |
 
-## Short words: menu, headings, buttons, boxes (513), backend/adminwordspage.js
+## Short words: menu, headings, buttons, boxes (515), backend/adminwordspage.js
 
 | English | Punjabi draft |
 |---|---|
@@ -4624,6 +4624,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Broken | ਖ਼ਰਾਬ |
 | Missing | ਗ਼ਾਇਬ |
 | other | ਹੋਰ |
+| Boy or girl | ਮੁੰਡਾ ਜਾਂ ਕੁੜੀ |
 | Boys | ਮੁੰਡੇ |
 | Girls | ਕੁੜੀਆਂ |
 | Unisex | ਦੋਵੇਂ |
@@ -4733,6 +4734,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Rules | ਨਿਯਮ |
 | A data file on the server was damaged. | ਸਰਵਰ ਦੀ ਇੱਕ ਡਾਟਾ ਫ਼ਾਈਲ ਖ਼ਰਾਬ ਹੋ ਗਈ ਸੀ। |
 | What was in it is kept beside it, and the app went on with a new file. Give these files to whoever looks after the server, then move them out of the data folder: | ਉਸ ਵਿੱਚ ਜੋ ਸੀ, ਉਹ ਨਾਲ ਹੀ ਸੰਭਾਲਿਆ ਹੋਇਆ ਹੈ, ਅਤੇ ਐਪ ਨਵੀਂ ਫ਼ਾਈਲ ਨਾਲ ਚੱਲ ਰਹੀ ਹੈ। ਇਹ ਫ਼ਾਈਲਾਂ ਸਰਵਰ ਦੇਖਣ ਵਾਲੇ ਨੂੰ ਦਿਓ, ਫਿਰ ਇਨ੍ਹਾਂ ਨੂੰ ਡਾਟਾ ਫੋਲਡਰ ਵਿੱਚੋਂ ਹਟਾ ਦਿਓ: |
+| Bug | ਐਪ ਵਿੱਚ ਨੁਕਸ |
 | Questions asked | ਪੁੱਛੇ ਗਏ ਸਵਾਲ |
 | No source found | ਸਰੋਤ ਨਹੀਂ ਮਿਲਿਆ |
 | Answered with sources | ਸਰੋਤਾਂ ਸਮੇਤ ਜਵਾਬ |
