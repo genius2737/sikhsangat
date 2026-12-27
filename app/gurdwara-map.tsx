@@ -15,7 +15,7 @@ import GoogleMap from '@/gurdwaras/GoogleMap';
 import { OsmCredit } from '@/gurdwaras/PlaceCard';
 import { directionsUrl, noLocationNote, type Origin } from '@/gurdwaras/logic';
 import { locate, locationPermission, useGoogleNote } from '@/gurdwaras/hooks';
-import { googleFor, googleWay, mapKinds, osmFor, targetOf, type By, type MapKind, type Target } from '@/gurdwaras/maps';
+import { googleFor, googleWay, mapKinds, osmFor, takeWayPress, targetOf, type By, type MapKind, type Target } from '@/gurdwaras/maps';
 
 // The map of a Gurdwara, or of the Gurdwaras of an area (owner, 25 Dec 2026): Google's own map and OpenStreetMap's, one tap
 // apart, and directions, all inside the app. Google's map is Google's own keyless frame (backend/mediaresolve.js): nothing
@@ -89,7 +89,8 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
 
   // Location allowed earlier: the way from there shows by itself, once, after a press on Directions (here, or on the page before).
   // Opened from an address or after a reload nobody has asked, so nothing is read: the person says where they start.
-  const asked = useRef(way && router.canGoBack());
+  const [pressed] = useState(takeWayPress);
+  const asked = useRef(way && pressed);
   const began = useRef(false);
   useEffect(() => {
     if (!asked.current || began.current || !doWay || !read || !kinds.includes('google')) return;

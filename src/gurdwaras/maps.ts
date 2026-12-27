@@ -5,7 +5,7 @@ import { googleMap, mapEmbed } from '../links/embed.ts';
 import { coarse, type Origin } from './logic.ts';
 import type { MapParams } from './params.ts';
 
-export { placeParams, type MapParams } from './params.ts';
+export { placeParams, pressWay, takeWayPress, type MapParams } from './params.ts';
 
 export type MapKind = 'google' | 'openstreetmap';
 export type Target =
