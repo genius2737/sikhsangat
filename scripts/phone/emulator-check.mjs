@@ -380,10 +380,11 @@ await part('The Gurbani alarm', async () => {
   const box = nodes().find((n) => n.box);
   if (box) {
     const top = () => nodes().find((n) => hits(n, /^Search kirtan or radio$/) || n.box)?.b[1];
-    // Slowly: a swift one is over before a slow emulator has drawn it twice.
-    const was = top(); sh(`input swipe ${Math.round(box.x)} ${Math.round(box.y)} ${Math.round(box.x)} ${Math.round(box.y - H * 0.3)} 1500`); await wait(1500);
-    const now = top();
-    if (!say(now === undefined || now < was - 100, 'the page moves when the thumb starts on the search box', `${was} -> ${now}`)) note('the box', JSON.stringify(box));
+    const was = top(), moved = (y) => y === undefined || y < was - 100;
+    // Swiftly, then slowly: a swift one can be over before a slow emulator has drawn it twice.
+    let now = was, how = '';
+    for (const ms of [500, 1500]) { if (moved(now)) break; how = `${ms} ms`; sh(`input swipe ${Math.round(box.x)} ${Math.round(box.y)} ${Math.round(box.x)} ${Math.round(box.y - H * 0.3)} ${ms}`); await wait(1500); now = top(); }
+    if (!say(moved(now), 'the page moves when the thumb starts on the search box', `${how}: ${was} -> ${now}`)) note('the box', JSON.stringify(box));
   }
   await tap(/^Use Test tone 1$/, 20); // below up to 30 stations and recordings
   await tap(/^Alarm at .*\(off\)/, 14);

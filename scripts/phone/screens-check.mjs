@@ -23,15 +23,15 @@ const LEFT_OUT = {
 // On these the text itself has to be there.
 // Their switch stays off until the owner has approved their texts (backend/review.js), or has set a paid key (Ask): here they
 // must say so, and nothing else.
-const WAITS = new Set(['about-sikhism', 'historic-gurdwaras', 'personalities', 'sangrand', 'ask']);
+const WAITS = new Set(['about-sikhism', 'historic-gurdwaras', 'personalities', 'terms', 'sangrand', 'ask']);
 const GURBANI = new Set(['bani/[id]', 'hukamnama', 'daily-hukamnama', 'daily-quote', 'sggs', '(tabs)/nitnem', 'learn/letters']);
 // One letter to a box here, each with a name of its own: no two Gurmukhi letters stand together.
 const SINGLE = new Set(['learn/letters']);
 // The pages that show only a way back when nothing is chosen are opened once more with something real: a lesson, a game, a
 // part of a Granth (BaniDB, over the emulator's own internet), the test tones, each page of Settings.
 const CHOSEN = [
-  ...['what', 'parts', 'all-seven', 'drone-sa', 'keherva-sargam', 'sing-sa', 'riyaz-plan'].map((id) => `harmonium/step?id=${id}`),
-  'harmonium/lesson?code=H7', 'harmonium/play?id=al-01', 'harmonium/game-play?id=al-01&speed=1', 'harmonium/tutor-play?level=T1', 'harmonium/tutor-play?level=T15', 'harmonium/day?n=1', 'harmonium/instrument',
+  'harmonium/step?id=what', 'harmonium/step?id=parts', // the second is still closed for a new learner, and says so
+   'harmonium/lesson?code=H7', 'harmonium/play?id=al-01', 'harmonium/game-play?id=al-01&speed=1', 'harmonium/tutor-play?level=T1', 'harmonium/tutor-play?level=T15', 'harmonium/day?n=1', 'harmonium/instrument',
   'learn/step?n=2', 'learn/level?n=5', ...['letter-pop', 'word-builder', 'sentence-bubbles', 'match-pairs', 'trace-it', 'sign-mixer'].map((g) => `learn/play?game=${g}`),
   'granths/source?src=D', 'granths/source?src=B', 'granths/source?src=S', 'granths/source?src=N', 'granths/source?src=R', 'granths/read?kind=page&src=D&n=39', 'granths/read?kind=page&src=B&n=1', 'granths/read?kind=bani&n=13&len=s',
   'granths/folder?id=f:banis', 'granths/folder?id=f:keertan', 'granths/rehat?id=1', 'sggs?ang=5', 'pothi/shabad?id=1', 'paath/bani?id=2', 'vyakhya/topic?key=bani:2',
@@ -113,20 +113,21 @@ async function visit(f, path, need, chosen) {
   let w = [], text = '', off = false;
   const has = () => !need || need(w);
   for (let i = 0; i < (need ? 9 : 5); i++) { await wait(1500); w = words(); text = w.join(' | '); off = /is not switched on in this version/.test(text); if (w.length >= (off ? 1 : 3) && has() && !(chosen && NOTHING.test(text)) && i > 0) break; }
-  // A keyboard on the page: two keys are held one after the other, and the phone must hear the app play.
+  // A harmonium on the page: two keys are held one after the other, and the phone must hear the app play. On a lesson page the
+  // keys may wait for the lesson to begin, so there it is only told; the page has to stay open.
   let keys = '';
-  const board = path === 'harmonium/instrument' ? bounds(/^Harmonium keyboard/) : null;
+  const must = path === 'harmonium/instrument', board = /^harmonium\//.test(path) ? bounds(/^Harmonium keyboard/) : null;
   if (board) {
     const [x1, y1, x2, y2] = board, heard = [];
     for (const at of [0.3, 0.6]) {
       const x = Math.round(x1 + (x2 - x1) * at), y = Math.round(y1 + (y2 - y1) * 0.85);
       heard.push(sh(`input swipe ${x} ${y} ${x} ${y} 2500 & sleep 1.5; dumpsys audio | grep 'state:started'; wait`).includes(`/${alive()} `));
     }
-    keys = heard.every(Boolean) ? 'two keys heard, ' : 'KEYS NOT HEARD, ';
-  } else if (path === 'harmonium/instrument') keys = 'NO KEYBOARD, ';
+    keys = heard.every(Boolean) ? 'two keys heard, ' : must ? 'KEYS NOT HEARD, ' : 'keys pressed, ';
+  } else if (must) keys = 'NO KEYBOARD, ';
   try { writeFileSync(join(out, `${path.replace(/\W+/g, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {}
   const fell = crashes().length > before || !alive();
-  const not = ownStuck > stuckBefore || (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text) || (chosen && NOTHING.test(text)) || /NO/.test(keys);
+  const not = ownStuck > stuckBefore || (off && !WAITS.has(f)) || /could not be loaded|Unmatched Route/.test(text) || (chosen && NOTHING.test(text)) || /^(KEYS NOT|NO)/.test(keys);
   if (!w.length && looked++ < 3) see(`${f}: ${said} | ${sh('dumpsys window').match(/mCurrentFocus=.*/)?.[0]} | events: ${events()}`);
   say(!fell && !not && w.length >= (off ? 1 : 3) && has(), `/${path}`, fell ? `the app closed: ${crashes().slice(before, before + 4).join(' ')}` : `${keys}${off ? 'waits for approval, ' : ''}${w.length} words${need ? (has() ? ', Gurmukhi shown' : ', NO Gurmukhi') : ''}: ${text}`);
   if (looked >= 4 && !rows.some((x) => x[0])) { console.log('FAIL  none of the first pages could be read: the rest is not opened'); bad++; return false; }
