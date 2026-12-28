@@ -72,12 +72,16 @@ export function parseTracks(raw: unknown): TrackPage {
 }
 
 // /api/library/bani/:baniId/tracks: [{ id, title, artist, audioUrl, credit }], the tracks with word timings for one bani.
-export const parseBaniTracks = (raw: unknown): LibraryTrack[] =>
-  nameParts(list(raw).map((t) => parseTrack({ ...t, url: t.audioUrl })).filter((x): x is LibraryTrack => !!x));
+// server: the app's own address (API_URL). Our own recordings (backend/kirtanlocal.js) arrive with the address the PC had when it
+// answered, which changes at every restart; they are played from the app's own address instead, which stays.
+const OWN = /^https:\/\/[a-z0-9.-]+(?::\d{1,5})?(\/api\/kirtan-local\/[0-9a-f]{16})$/i;
+export const steadyAddress = (u: string, server: string) => { const m = OWN.exec(u); return m && isHttps(server) ? server.replace(/\/+$/, '') + m[1] : u; };
+export const parseBaniTracks = (raw: unknown, server = ''): LibraryTrack[] =>
+  nameParts(list(raw).map((t) => parseTrack({ ...t, url: steadyAddress(str(t?.audioUrl), server) })).filter((x): x is LibraryTrack => !!x));
 
 // /api/library/banis: the same tracks for every bani that has any, by BaniDB bani id (Paath audio).
-export const parseLibraryBanis = (raw: unknown): Record<number, LibraryTrack[]> =>
-  Object.fromEntries(list(obj(raw).banis).map((b) => [num(b.baniId), parseBaniTracks(b.tracks)] as const).filter(([id, tracks]) => id && tracks.length));
+export const parseLibraryBanis = (raw: unknown, server = ''): Record<number, LibraryTrack[]> =>
+  Object.fromEntries(list(obj(raw).banis).map((b) => [num(b.baniId), parseBaniTracks(b.tracks, server)] as const).filter(([id, tracks]) => id && tracks.length));
 
 // Adds a fetched page to what is shown. Pages can overlap if the library changed in between; ids stay unique.
 export function appendPage(shown: LibraryTrack[], page: TrackPage): LibraryTrack[] {

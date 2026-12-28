@@ -200,6 +200,15 @@ where we hold our own copy of a Shabad by a ragi, its outside link goes; every o
   `DATA_DIR/kirtan-local.json` (`{ format, root, items: [{ id, file, ragi, title, swap, replaces, bytes }] }`, the old one
   kept as `.bak`). Originals are never moved, changed or deleted. It stops before copying when the drive has too little
   space. A second run copies only what is new.
+- **All the owner's recordings in one go** (28 Dec 2026, owner request): `npm run own:recordings -- --root L:\ --data <backend data folder>`
+  says what it would do; with `--write` it writes `kirtan-local.json` (the old one kept as `.bak`). It copies nothing: the recordings play from where
+  they are. What each folder and paath file is, name by name, is in `backend/scripts/own-recordings-rules.js`; add a line there for a new folder. It
+  leaves out a ragi the owner deleted whole, a Shabad he deleted of another, second copies, downloads under 300 KB, talks and songs. It replaces a file
+  made by `kirtan:sort`. Code `backend/scripts/own-recordings.js`, tests `backend/own-recordings.test.js`.
+- **Paath and its parts** (`paath: [{ id, file, baniId, title, reciter }]` in the same file): they play on the bani's own page and in Paath audio, by
+  reciter ("Part 1", "Part 2" fold together), never as a Shabad. No one has listened or timed them, so the text does not move along. Needs `feat_bani_audio_fix`.
+- **Deleting**: Delete, Restore, Delete forever and Move to ragi in the dashboard work on our copies too (ids `local:<id>`), and a copy of a link he deleted is
+  not shown. The app plays our copies from its own fixed address, whatever address the PC had when it answered (`steadyAddress`, `src/library/logic.ts`).
 - **Server**: while the switch is on, `GET /api/kirtan-library` (and the dashboard's list) applies the file: swapped
   entries and our new entries play from `GET /api/kirtan-local/<id>` (only listed files inside `root`, byte ranges for
   seeking; 404 while off), with source **Our library**. Our new entries have ids `local:<id>`, sit under their ragi in By

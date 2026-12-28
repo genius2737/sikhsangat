@@ -7,6 +7,9 @@
 //   - a list row or Library track of the same Shabad by the same ragi as one of our copies leaves the list, and our copy
 //     takes its place with its raga and Ang (replaces);
 //   - every other copy is a new entry under its ragi.
+// The file may also name whole paaths of a bani and their parts (paath: [{ id, file, baniId, title, reciter }]): those play on the
+// bani's own page and in Paath audio, by reciter, never as a Shabad of the Kirtan library.
+// What the owner deleted never comes back through one of our copies (blocked, from kirtan-removed.json).
 // Every other link stays as it is. Files are only read, never changed or moved. Zero dependencies; kirtanlocal.test.js.
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +26,7 @@ const TYPES = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', 
 const ITEM_ID = /^[0-9a-f]{16}$/;
 const ENTRY_ID = /^(library|list):[^\s"\\]{1,100}$/;
 const MAX_ITEMS = 50000;
+const BANI_ID = /^[1-9]\d{0,2}$/;
 
 const s = (v) => (v == null ? '' : String(v)).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -45,7 +49,7 @@ function fileOf(root, rel) {
 
 // The index as the server keeps it: { root, items, byId }. Anything malformed is left out; a bad file gives no items.
 function cleanFile(j) {
-  const out = { root: '', items: [], byId: new Map() };
+  const out = { root: '', items: [], paath: [], byId: new Map() };
   if (!j || typeof j !== 'object' || j.format !== FORMAT || typeof j.root !== 'string' || !path.isAbsolute(j.root)) return out;
   out.root = j.root;
   const taken = new Set();
@@ -59,6 +63,13 @@ function cleanFile(j) {
     for (const id of replaces) taken.add(id);
     const item = { id: x.id, file, ragi, title, swap, replaces, bytes: Number(x.bytes) > 0 ? Math.round(Number(x.bytes)) : 0 };
     out.items.push(item); out.byId.set(item.id, item);
+  }
+  for (const x of Array.isArray(j.paath) ? j.paath.slice(0, MAX_ITEMS) : []) {
+    if (!x || typeof x !== 'object' || !ITEM_ID.test(String(x.id)) || out.byId.has(x.id) || !BANI_ID.test(String(x.baniId))) continue;
+    const file = safeRel(x.file), title = s(x.title).slice(0, 200);
+    if (!file || !title) continue;
+    const item = { id: x.id, file, baniId: Number(x.baniId), title, reciter: s(x.reciter).slice(0, 160), bytes: Number(x.bytes) > 0 ? Math.round(Number(x.bytes)) : 0 };
+    out.paath.push(item); out.byId.set(item.id, item);
   }
   return out;
 }
@@ -81,8 +92,11 @@ function httpsBase(req) {
 }
 
 // The Kirtan library's entries with our copies applied (see the top of this file). ragaFromTitle: kirtanlibrary's.
-function applyLocal(entries, index, { ragaFromTitle = () => null } = {}) {
-  if (!index || !index.items || !index.items.length) return entries;
+// blocked: the entry ids the owner deleted (kirtanremoved.js). A copy of a deleted recording, or a copy deleted itself, never shows.
+const isBlocked = (it, blocked) => blocked.has(`local:${it.id}`) || (!!it.swap && blocked.has(it.swap)) || (it.replaces || []).some((id) => blocked.has(id));
+function applyLocal(entries, all, { ragaFromTitle = () => null, blocked = new Set() } = {}) {
+  if (!all || !all.items || !all.items.length) return entries;
+  const index = { items: all.items.filter((it) => !isBlocked(it, blocked)) };
   const swaps = new Map(), gone = new Map();
   for (const it of index.items) { if (it.swap) swaps.set(it.swap, it); for (const id of it.replaces) gone.set(id, it); }
   const out = [], taken = new Map(), swapped = new Set();
@@ -115,15 +129,22 @@ function applyLocal(entries, index, { ragaFromTitle = () => null } = {}) {
   return out;
 }
 
+// One bani's own recordings, shaped like the Library's (baniaudio.js). follow: false, as nobody has timed them: the text stays still.
+// base: 'https://host' of the request; the app plays only https addresses on these lists, so without one there are none.
+const paathFor = (index, baniId, base, blocked = new Set()) => (!index || !base ? [] : index.paath
+  .filter((p) => p.baniId === baniId && !isBlocked(p, blocked))
+  .map((p) => ({ id: `local:${p.id}`, title: p.title, artist: p.reciter, album: '', audioUrl: base + audioPath(p.id), credit: CREDIT, timed: false, follow: false })));
+const paathBanis = (index) => [...new Set((index ? index.paath : []).map((p) => p.baniId))];
+
 const HEAD = { 'Access-Control-Allow-Origin': '*' };
 function refuse(res, code, error, extra = {}) {
   res.writeHead(code, { ...HEAD, 'Content-Type': 'application/json', ...extra });
   res.end(JSON.stringify({ error }));
 }
 // GET or HEAD /api/kirtan-local/<id>: one listed file, with byte ranges so the player can seek.
-function serve(req, res, index, id) {
+function serve(req, res, index, id, blocked = new Set()) {
   const it = index && ITEM_ID.test(String(id)) ? index.byId.get(id) : null;
-  const file = it ? fileOf(index.root, it.file) : '';
+  const file = it && !isBlocked(it, blocked) ? fileOf(index.root, it.file) : '';
   if (!file) return refuse(res, 404, 'not found');
   serveFile(req, res, file);
 }
@@ -268,4 +289,4 @@ function plan(files, entries, { canon = (x) => x } = {}) {
   return rows;
 }
 
-module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan };
+module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan, isBlocked, paathFor, paathBanis };

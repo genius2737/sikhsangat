@@ -39,6 +39,11 @@ test('bani tracks for the reader: audioUrl must be https, credit defaults to Sik
   assert.deepEqual(list.map((x) => [x.id, x.url, x.credit]), [['b1', 'https://sikhlive.com/b1.mp3', 'Source: SikhLive.com'], ['b3', 'https://sikhlive.com/b1.mp3', DEFAULT_CREDIT]]);
   assert.equal(toListenItem(list[0]).key, 'library:b1');
   assert.deepEqual(parseBaniTracks({ error: 'off' }), []);
+  // Our own recording: played from the app's fixed address, not the one the PC had for the day. Any other link stays as it is.
+  const own = { id: 'local:x', title: 'Japji Sahib', artist: 'R', audioUrl: `https://some-day.trycloudflare.com/api/kirtan-local/${'a'.repeat(16)}` };
+  assert.equal(parseBaniTracks([own], 'https://app.example/')[0].url, `https://app.example/api/kirtan-local/${'a'.repeat(16)}`);
+  assert.equal(parseBaniTracks([own], 'http://192.168.1.5:4000')[0].url, own.audioUrl);
+  assert.equal(parseBaniTracks([ok1], 'https://app.example')[0].url, ok1.url || ok1.audioUrl);
 });
 
 test('pages are appended without duplicates; more pages until the total is reached', () => {

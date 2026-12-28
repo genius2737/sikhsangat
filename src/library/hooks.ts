@@ -93,7 +93,8 @@ const NO_ALBUMS = { artist: '', gurmukhi: '', albums: [] as LibraryAlbum[] };
 
 export const useHeadings = () => useGet('headings', parseHeadings, NO_HEADINGS);
 const NO_BANIS: Record<number, LibraryTrack[]> = {};
-export const useLibraryBanis = (enabled: boolean) => useGet(enabled ? 'banis' : null, parseLibraryBanis, NO_BANIS);
+const ourBanis = (raw: unknown) => parseLibraryBanis(raw, API_URL);
+export const useLibraryBanis = (enabled: boolean) => useGet(enabled ? 'banis' : null, ourBanis, NO_BANIS);
 export const useArtists = (heading: string) => useGet(`artists?heading=${encodeURIComponent(heading)}`, parseArtists, NO_ARTISTS);
 export const useAlbums = (artist: string, heading: string) =>
   useGet(artist ? `albums?artist=${encodeURIComponent(artist)}${heading ? `&heading=${encodeURIComponent(heading)}` : ''}` : null, parseAlbumPage, NO_ALBUMS);
@@ -148,8 +149,9 @@ export const searchReady = (q: string) => q.trim().length >= MIN_SEARCH;
 
 // Tracks with word timings for a BaniDB bani (the reader's audio bar). null asks for nothing (library off, not a bani).
 const NO_TRACKS: LibraryTrack[] = [];
+const ourBaniTracks = (raw: unknown) => parseBaniTracks(raw, API_URL);
 export const useBaniTracks = (baniId: number | null) =>
-  useGet(baniId ? `bani/${baniId}/tracks` : null, parseBaniTracks, NO_TRACKS);
+  useGet(baniId ? `bani/${baniId}/tracks` : null, ourBaniTracks, NO_TRACKS);
 
 // Word timings for the track that is playing (null: none). A track saved for offline has its own copy, shown at once and
 // kept whenever the server can't be reached (no internet); the server's answer, when it comes, wins. A 404 (no timings,

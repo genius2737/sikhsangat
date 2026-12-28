@@ -2,7 +2,7 @@
 // Zero dependencies. Delete only takes an entry off the list: no audio file and no source site is ever touched.
 //
 // DATA_DIR/kirtan-removed.json: { removed: [{ id, title, ragi, at }], gone: [id] }
-// ids are the Kirtan library's entry ids: "library:<track id>" or "list:<row id>". `removed` can be restored; `gone`
+// ids are the Kirtan library's entry ids: "library:<track id>", "list:<row id>" or "local:<our own copy>". `removed` can be restored; `gone`
 // (deleted forever) keeps a Library track from coming back when library.json is imported again.
 // Every write keeps the version before it in kirtan-removed.json.bak and replaces the file in one rename.
 
@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { writeAtomic } = require('./atomicjson');
 
-const ID = /^(library|list):[^\s"\\]{1,100}$/;
+const ID = /^(library|list|local):[^\s"\\]{1,100}$/;
 const MAX_IDS = 20000; // far above the whole library
 const TYPED_ABOVE = 500; // more tracks than this: the owner must type the number
 
@@ -89,7 +89,7 @@ function create(dataDir, { log = (m) => console.log(m) } = {}) {
       const out = new Set(removedOf(data, ids).map((r) => r.id));
       if (!out.size) return 0;
       if (!damaged) dropRows([...out].filter((id) => id.startsWith('list:')).map((id) => id.slice(5)));
-      write({ removed: data.removed.filter((r) => !out.has(r.id)), gone: [...data.gone, ...[...out].filter((id) => id.startsWith('library:'))] }, 'delete forever', [...out]);
+      write({ removed: data.removed.filter((r) => !out.has(r.id)), gone: [...data.gone, ...[...out].filter((id) => !id.startsWith('list:'))] }, 'delete forever', [...out]);
       return out.size;
     },
   };

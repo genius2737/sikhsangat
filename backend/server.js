@@ -1081,9 +1081,9 @@ function baniTracks(index, baniId) {
 }
 // feat_bani_audio_fix: the timed tracks first, then Approved Library tracks whose title names this bani (baniaudio.matchTitle), then the
 // owner's own attached recordings (Approved with proof kept). Untimed ones say timed:false so the reader keeps auto-scroll.
-function baniTracksFixed(index, baniId) {
+function baniTracksFixed(index, baniId, base = '') {
   const shown = ((lib.listed && lib.listed.tracks) || []).filter((t) => index.track(t.id));
-  return baniaudio.mergeTracks(baniTracks(index, baniId), baniaudio.titleTracks(shown, baniId), baniaudio.ownedFor(ownedAudio(), baniId));
+  return baniaudio.mergeTracks(baniTracks(index, baniId), [...kirtanLocal.paathFor(localIndex().index, baniId, base, removedStore.blocked()), ...baniaudio.titleTracks(shown, baniId)], baniaudio.ownedFor(ownedAudio(), baniId));
 }
 // Recordings the owner attached in the dashboard (own or with permission): DATA_DIR/bani-owned-audio.json.
 const ownedFile = path.join(DATA_DIR, 'bani-owned-audio.json');
@@ -1222,16 +1222,17 @@ function libraryRoute(req, res, parts, url) {
     if (!file || !mtimeOf(file)) return send(res, 404, { id, none: true });
     return kirtanLocal.serveFile(req, res, file, 300); // a re-made music-only track reaches phones within minutes
   }
-  const forBani = (id) => (!index ? [] : loadConfig().feat_bani_audio_fix === 'on' ? baniTracksFixed(index, id) : baniTracks(index, id));
+  const own = kirtanLocal.httpsBase(req); // our own paath recordings go out as full https addresses
+  const forBani = (id) => (!index ? [] : loadConfig().feat_bani_audio_fix === 'on' ? baniTracksFixed(index, id, own) : baniTracks(index, id));
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
     if (!/^[1-9]\d{0,3}$/.test(parts[3])) return send(res, 400, { error: 'baniId must be a BaniDB bani number', field: 'baniId' });
     return sendCached(req, res, forBani(Number(parts[3])));
   }
   // /api/library/banis: every bani with a recording and the same tracks as above, so Paath audio lists what the reader plays.
   if (parts.length === 3 && parts[2] === 'banis') {
-    const ids = new Set([...baniaudio.TITLE_BANIS, ...ownedAudio().map((o) => o.baniId)]);
+    const ids = new Set([...baniaudio.TITLE_BANIS, ...ownedAudio().map((o) => o.baniId), ...kirtanLocal.paathBanis(localIndex().index)]);
     for (const b of lookAtTimings().byBani.keys()) ids.add(b);
-    return sendBuilt(req, res, () => ({ version, banis: [...ids].sort((a, b) => a - b).map((baniId) => ({ baniId, tracks: forBani(baniId) })).filter((x) => x.tracks.length) }));
+    return sendBuilt(req, res, () => ({ version, banis: [...ids].sort((a, b) => a - b).map((baniId) => ({ baniId, tracks: forBani(baniId) })).filter((x) => x.tracks.length) }), { key: `${own} ${req.url}` });
   }
   if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
   if (parts[2] === 'headings') return sendBuilt(req, res, () => ({ version, headings: index ? index.headings() : [] }));
@@ -1530,9 +1531,9 @@ function kirtanBase({ withLibrary, allRows = false }) {
   let entries = kirtanLib.buildEntries({ rows, tracks: withLibrary && index ? index.all() : [], pothiLinks: links });
   if (raagAt) entries = kirtanRaags.applyList(entries, raagList());
   if (local.at && withLibrary) {
-    entries = kirtanLocal.applyLocal(entries, local.index, { ragaFromTitle: kirtanLib.ragaFromTitle });
+    entries = kirtanLocal.applyLocal(entries, local.index, { ragaFromTitle: kirtanLib.ragaFromTitle, blocked: removedStore.blocked() });
     // The owner's own downloads carry the ragi name of their folder: shown in the same style as every other name.
-    entries = entries.map((e) => (e.from === 'local' && e.ragi ? { ...e, ragi: shownRagi(e.ragi) } : e));
+    entries = entries.map((e) => (e.from === 'local' && e.ragi ? { ...e, ragi: rename.nameOf(e.id, e.ragi) } : e));
   }
   if (kirtanCache.size > 8) kirtanCache.clear();
   kirtanCache.set(key, entries);
@@ -1655,6 +1656,7 @@ function ragiBases() {
   return new Map([
     ...(index ? index.ragiNames().map((x) => [`library:${x.id}`, x.base]) : []),
     ...load('kirtan').map((r) => [`list:${r.id}`, String(r.artist || '').trim()]),
+    ...localIndex().index.items.map((x) => [`local:${x.id}`, x.ragi]),
   ]);
 }
 // Every listed entry of the Kirtan library and the SikhLive Library: { id, title, ragi, page, album }.
@@ -2485,7 +2487,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
     // Our own kirtan copies (feat_kirtan_local): only the files listed in kirtan-local.json, inside its folder.
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'kirtan-local' && parts.length === 3) {
       const local = localIndex();
-      return local.at ? kirtanLocal.serve(req, res, local.index, parts[2]) : send(res, 404, { error: 'Our own kirtan copies are turned off' });
+      return local.at ? kirtanLocal.serve(req, res, local.index, parts[2], removedStore.blocked()) : send(res, 404, { error: 'Our own kirtan copies are turned off' });
     }
     // Positive affirmations: the Windows program as a .zip (backend/affirmwindows.js).
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'affirmations' && parts.length === 3) return affirmWindowsApi(req, res, parts[2]);

@@ -4,6 +4,7 @@
 // (the test checks they match). Ang ranges: BaniDB /v2/raags, cross-checked with Shabad OS (see docs/KIRTAN-LIBRARY.md).
 // Nothing here downloads, stores or proxies audio: an entry either opens its source's own page or streams its own link.
 import { UNKNOWN_RAGI, cleanName, splitPerformer } from '../raginame/logic.ts';
+import { steadyAddress } from '../library/logic.ts';
 
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order.
 export const RAGAS = [
@@ -233,9 +234,9 @@ const isOwn = (u: string, server: string) => !!server && /^https?:\/\//i.test(se
 function cleanEntry(x: unknown, server = ''): KirtanEntry | null {
   if (!x || typeof x !== 'object') return null;
   const e = x as Record<string, unknown>;
-  const url = ownAddress(str(e.url), server) || str(e.url), title = str(e.title);
+  const url = ownAddress(str(e.url), server) || steadyAddress(str(e.url), server), title = str(e.title);
   if (!title || !(isHttps(url) || isOwn(url, server))) return null;
-  const audio = ownAddress(str(e.audio), server) || str(e.audio);
+  const audio = ownAddress(str(e.audio), server) || steadyAddress(str(e.audio), server);
   // Play in the bar only with an https audio address (or our own server's copy); anything else opens the official page or player.
   const bar = (isHttps(audio) || isOwn(audio, server)) && (e.play === 'bar' || (e.play === undefined && e.opens !== 'official page'));
   return {
