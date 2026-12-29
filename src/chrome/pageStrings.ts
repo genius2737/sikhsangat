@@ -1746,6 +1746,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Sankat Mochan': { pa: 'ਸੰਕਟ ਮੋਚਨ', hi: 'संकट मोचन' },
       '105 shabads for the needs of life': { pa: 'ਜੀਵਨ ਦੀਆਂ ਲੋੜਾਂ ਲਈ 105 ਸ਼ਬਦ', hi: 'जीवन की ज़रूरतों के लिए 105 शबद' },
       'Gur Shabad Sidhi': { pa: 'ਗੁਰ ਸ਼ਬਦ ਸਿੱਧੀ', hi: 'गुर शबद सिद्धि' },
+      'Dukh Bhanjani Sahib': { pa: 'ਦੁਖ ਭੰਜਨੀ ਸਾਹਿਬ', hi: 'दुख भंजनी साहिब' },
       'Shardha Puran Granth, 201 shabads': { pa: 'ਸ਼ਰਧਾ ਪੂਰਨ ਗ੍ਰੰਥ, 201 ਸ਼ਬਦ', hi: 'श्रद्धा पूरन ग्रंथ, 201 शबद' },
       'Japji Sahib, pauri by pauri': { pa: 'ਜਪੁਜੀ ਸਾਹਿਬ, ਪਉੜੀ ਪਉੜੀ', hi: 'जपुजी साहिब, पउड़ी-पउड़ी' },
       'What each pauri is read for': { pa: 'ਹਰ ਪਉੜੀ ਕਿਸ ਲਈ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ', hi: 'हर पउड़ी किस लिए पढ़ी जाती है' },

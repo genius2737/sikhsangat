@@ -18,6 +18,8 @@ import { useSilent } from '@/rakhya/Silent';
 import { EntryLine } from '@/rakhya/Row';
 import { HOME_TITLE, TEXT, TITLE, WORDS } from '@/rakhya/logic';
 
+const STEP = 80;
+
 export default function SankatMochan() {
   const t = useTheme(), ct = useChrome();
   const { on } = useContent();
@@ -25,8 +27,9 @@ export default function SankatMochan() {
   const p = usePractice();
   const silent = useSilent(), quietly = silent.quiet && C.byId.get(silent.quiet.tag);
   const [q, setQ] = useState('');
+  const [upTo, setUpTo] = useState(STEP); // of what was found; the rest after Show more
   const [open, setOpen] = useState<'how' | 'words' | null>(null);
-  const found = useMemo(() => search(C, q), [q]);
+  const found = useMemo(() => search(C, q, ct), [q, ct]);
   const count = useMemo(() => Object.fromEntries(CATS.map((c) => [c.id, C.rows.filter((r) => C.needs[r.n].cat === c.id).length])), []);
   const mine = begun(p).map((id) => C.byId.get(id)).filter((r) => !!r).slice(0, 5);
   const saved = p.saved.map((id) => C.byId.get(id)).filter((r) => !!r);
@@ -54,12 +57,13 @@ export default function SankatMochan() {
           <Button title={ct(TEXT.stop)} icon="stop" onPress={silent.stop} />
         </View>
       ) : null}
-      <TextBox value={q} onChangeText={setQ} placeholder={ct(TEXT.search)} placeholderTextColor={t.sub} accessibilityLabel={ct(TEXT.search)} returnKeyType="search" autoCorrect={false}
+      <TextBox value={q} onChangeText={(v: string) => { setQ(v); setUpTo(STEP); }} placeholder={ct(TEXT.search)} placeholderTextColor={t.sub} accessibilityLabel={ct(TEXT.search)} returnKeyType="search" autoCorrect={false}
         style={[typo('body', q || ct(TEXT.search)), { color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.card, minHeight: 52, paddingHorizontal: 16, marginTop: 14 }]} />
       {q.trim() ? (
         <>
           <SectionTitle title={ct(TEXT.found, { n: found.length })} />
-          {found.length ? <ListGroup>{found.slice(0, 80).map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup> : <P muted>{ct(TEXT.nothing)}</P>}
+          {found.length ? <ListGroup>{found.slice(0, upTo).map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup> : <P muted>{ct(TEXT.nothing)}</P>}
+          {found.length > upTo ? <Button title={ct('Show more')} icon="chevron-down" tone="ghost" style={{ marginTop: 12 }} onPress={() => setUpTo(upTo + STEP)} /> : null}
         </>
       ) : (
         <>

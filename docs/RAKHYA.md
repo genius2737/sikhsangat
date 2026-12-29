@@ -2,7 +2,7 @@
 
 Owner, 29 Dec 2026: a feature of its own, like Learn Harmonium. In More (Gurbani and reading) and on Home: `/rakhya`. Rakhiya de Shabad, asked for first, is one set in it (`/rakhya/rakhiya`).
 
-**Pages.** `/rakhya`: search, the person's own paath, saved, 13 needs, 5 collections, how to do the paath, words, the note. `/rakhya/list?need=work` or `?set=g`. `/rakhya/shabad?id=g87`: the need, first line, Ang, vidhi, repeat, count, reminder, kirtan, text and meanings.
+**Pages.** `/rakhya`: search (a need, a line, an Ang in any of the three figures, the name of a tile or a collection), the person's own paath, saved, 13 needs, 5 collections, how to do the paath, words, the note. `/rakhya/list?need=work` or `?set=g`. `/rakhya/shabad?id=g87`: the need, first line, Ang, vidhi, repeat, count, reminder, kirtan, text and meanings.
 
 **The list**: `src/data/sankat_mochan.json`, 387 entries. `m` Sankat Mochan (105 of its 108: 11 = 104, 21 = 62, 60 = 89. Page 12 is missing in that scan, so number 12 is number 12 of another edition, Shabad Sankat Mochan, also on archive.org: ShabadSankatMochan, printed page 16), `g` Gur Shabad Sidhi / Shardha Puran Granth (201), `j` Japji Sahib (Mool Mantar, two Saloks, 38 pauris), `r` Rakhiya de Shabad (6, no vidhi of their own), `d` Dukh Bhanjani Sahib (34, as BaniDB's bani 36). Read page by page from the two scans named on the Credits page. In a row: `s` BaniDB shabad, `v0`/`v1` the part of a longer shabad, `a` its paath (below), `v` the way of reading (type `Way` in `src/rakhya/collection.ts`), `n` the need. Every first line was compared letter for letter with BaniDB on 29 Dec 2026 (328 lines, all the same). All other words come from BaniDB when a shabad is opened.
 

@@ -5,6 +5,7 @@
 // Pure, no React: run by src/rakhya/collection.test.mjs.
 
 import { cleanSpeed } from '../listen/rounds.ts';
+import { TITLE } from './logic.ts';
 
 export type Way = {
   x?: number; // times in a sitting
@@ -174,16 +175,19 @@ export function dayNumber(p: Practice, id: string, day = localDay()): number {
   return Object.keys(p.counts[id] || {}).filter((d) => d < day).length + 1;
 }
 export const toggleSaved = (p: Practice, id: string): Practice => ({ ...p, saved: p.saved.includes(id) ? p.saved.filter((x) => x !== id) : [id, ...p.saved] });
-export const begun = (p: Practice) => Object.keys(p.counts).sort((a, b) => last(p, b).localeCompare(last(p, a)));
+// The latest day first; of one day, the one counted last (addCount puts it at the end) before the others.
+export const begun = (p: Practice) => Object.keys(p.counts).reverse().sort((a, b) => last(p, b).localeCompare(last(p, a)));
 const last = (p: Practice, id: string) => Object.keys(p.counts[id] || {}).sort().pop() || '';
 
-// ---------- search: the need in three languages, the first line, the Ang, the number ----------
-const flat = (s: string) => s.toLowerCase().normalize('NFC').replace(/[॥।,.]/g, ' ').replace(/\s+/g, ' ').trim();
-export function search(c: Collection, q: string): Entry[] {
+// ---------- search: the need in three languages, the first line, the Ang, the names of the need's tile and of the collection ----------
+// Numbers may be typed in Gurmukhi or Devanagari figures. say: a name in the app's language.
+const flat = (s: string) => s.replace(/[੦-੯०-९]/g, (d) => String((d.charCodeAt(0) & 15) - 6)).toLowerCase().normalize('NFC').replace(/[॥।,.]/g, ' ').replace(/\s+/g, ' ').trim();
+export function search(c: Collection, q: string, say: (en: string) => string = (en) => en): Entry[] {
   const words = flat(q).split(' ').filter(Boolean);
   if (!words.length) return [];
   return c.rows.filter((r) => {
-    const n = c.needs[r.n], hay = flat(`${n.en} ${n.pa} ${n.hi} ${r.line} ang ${r.ang} ਅੰਗ ${r.ang} ${CATS.find((x) => x.id === n.cat)?.name || ''}`);
+    const n = c.needs[r.n], names = [CATS.find((x) => x.id === n.cat)?.name || '', SETS.find((x) => x.id === setOf(r.id))?.name || TITLE];
+    const hay = flat([n.en, n.pa, n.hi, r.line, 'ang ਅੰਗ अंग', ...names, ...names.map(say)].join(' '));
     return words.every((w) => (/^\d+$/.test(w) ? r.ang === Number(w) : hay.includes(w)));
   });
 }

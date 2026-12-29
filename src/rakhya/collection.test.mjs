@@ -84,3 +84,33 @@ test('the English and Hindi letters of a line are found by the letters chooser',
   const h = haveOf([withAids(l)]); assert.ok(h.roman && h.devanagari && h.en, JSON.stringify(h));
   assert.match(readFileSync(new URL('../../app/rakhya/rakhiya.tsx', import.meta.url), 'utf8'), /lines\.map\(withAids\)/);
 });
+test('search: the Ang in any language and its figures, a tile and a collection by name', () => {
+  const at = (q, say) => C.search(c, q, say).map((r) => r.id);
+  for (const q of ['Ang 819', '੮੧੯', 'ਅੰਗ ੮੧੯', '८१९', 'अंग 819', 'अंग ८१९']) assert.deepEqual(at(q), at('819'), q);
+  assert.equal(at('gur shabad sidhi').length, 201); assert.ok(at('japji').length >= 41); assert.ok(at('dukh bhanjani').length >= 34); assert.deepEqual(at('rakhiya de shabad'), ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']);
+  const say = (en) => ({ 'Farming and rain': 'खेती और वर्षा', 'Gur Shabad Sidhi': 'गुर शबद सिद्धि' })[en] || en;
+  assert.deepEqual(at('खेती और वर्षा', say), at('farming and rain')); assert.equal(at('गुर शबद सिद्धि', say).length, 201);
+});
+test('the part of a longer shabad: a first and a last line, in that order', () => {
+  for (const r of c.rows) if (r.v0 !== undefined || r.v1 !== undefined) assert.ok(r.v0 > 0 && r.v1 >= r.v0, `${r.id}: ${r.v0} to ${r.v1}`);
+});
+test('my paath: the latest day first, and of today the one counted last', () => {
+  let p = C.addCount(C.EMPTY, 'g9', 1, '2026-12-28');
+  for (const id of ['g1', 'g2', 'g3', 'g4', 'g5', 'g6']) p = C.addCount(p, id, 1, '2026-12-29');
+  assert.deepEqual(C.begun(p), ['g6', 'g5', 'g4', 'g3', 'g2', 'g1', 'g9']);
+  assert.equal(C.begun(C.addCount(p, 'g2', 1, '2026-12-29'))[0], 'g2');
+  assert.deepEqual(C.begun(C.cleanPractice(JSON.stringify(p))), C.begun(p));
+});
+test('every collection has its name in Punjabi and Hindi', () => {
+  const words = readFileSync(new URL('../chrome/pageStrings.ts', import.meta.url), 'utf8');
+  for (const s of C.SETS) for (const w of [s.name, s.detail]) assert.ok(words.includes(`'${w}': { pa: '`), w);
+});
+test('Rakhiya de Shabad: a closed shabad shows the line it is known by', () => {
+  const page = readFileSync(new URL('../../app/rakhya/rakhiya.tsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('first = joinClosingMarks(C.byId.get(`r${i + 1}`)?.line'));
+  for (let i = 1; i <= 6; i++) assert.doesNotMatch(c.byId.get(`r${i}`).line, /ਮਹਲਾ|ਸਲੋਕ|ਮਃ/);
+});
+test('the search page: what is found beyond the first rows is reached with Show more', () => {
+  const page = readFileSync(new URL('../../app/rakhya/index.tsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('found.slice(0, upTo)') && page.includes('found.length > upTo ? <Button') && page.includes('setUpTo(upTo + STEP)'));
+});

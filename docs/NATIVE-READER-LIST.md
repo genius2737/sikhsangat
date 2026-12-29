@@ -3051,6 +3051,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Day {d} of {total} | {total} ਵਿੱਚੋਂ ਦਿਨ {d} | {total} में से दिन {d} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Day {d} | ਦਿਨ {d} | दिन {d} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Today is complete | ਅੱਜ ਦਾ ਪਾਠ ਪੂਰਾ ਹੋਇਆ | आज का पाठ पूरा हुआ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Play once | ਇੱਕ ਵਾਰ ਚਲਾਓ | एक बार चलाएँ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Repeat {n} times | {n} ਵਾਰ ਦੁਹਰਾਓ | {n} बार दोहराएँ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Times | ਕਿੰਨੀ ਵਾਰ | कितनी बार |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Its vidhi | ਇਸ ਦੀ ਵਿਧੀ | इसकी विधि |
@@ -3082,6 +3083,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan | ਸੰਕਟ ਮੋਚਨ | संकट मोचन |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | 105 shabads for the needs of life | ਜੀਵਨ ਦੀਆਂ ਲੋੜਾਂ ਲਈ 105 ਸ਼ਬਦ | जीवन की ज़रूरतों के लिए 105 शबद |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Gur Shabad Sidhi | ਗੁਰ ਸ਼ਬਦ ਸਿੱਧੀ | गुर शबद सिद्धि |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Dukh Bhanjani Sahib | ਦੁਖ ਭੰਜਨੀ ਸਾਹਿਬ | दुख भंजनी साहिब |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Shardha Puran Granth, 201 shabads | ਸ਼ਰਧਾ ਪੂਰਨ ਗ੍ਰੰਥ, 201 ਸ਼ਬਦ | श्रद्धा पूरन ग्रंथ, 201 शबद |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Japji Sahib, pauri by pauri | ਜਪੁਜੀ ਸਾਹਿਬ, ਪਉੜੀ ਪਉੜੀ | जपुजी साहिब, पउड़ी-पउड़ी |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | What each pauri is read for | ਹਰ ਪਉੜੀ ਕਿਸ ਲਈ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ | हर पउड़ी किस लिए पढ़ी जाती है |
@@ -6002,7 +6004,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:199 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:209 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:73 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |

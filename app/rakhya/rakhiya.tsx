@@ -22,6 +22,7 @@ import { clampSize, withAids, type PothiShabad } from '@/pothi/logic';
 import { kirtanOf, type Kirtan } from '@/rakhya/kirtan';
 import KIRTAN from '@/data/sankat_kirtan.json';
 import { ALL, SHABADS, TEXT, TITLE } from '@/rakhya/logic';
+import { C } from '@/rakhya/storage';
 import { Recordings } from '@/rakhya/Recordings';
 
 type Loaded = Record<number, PothiShabad | 'failed'>;
@@ -58,7 +59,7 @@ export default function Rakhya() {
       <LanguageChooser have={lines.length ? reading.have : undefined} style={{ marginBottom: 12 }} />
       {SHABADS.map((s, i) => {
         const x = got[s.id], name = `${i + 1} · ${ct('Ang {n}', { n: s.ang })}`, recs = of(s.id);
-        const isOpen = shown === s.id, first = x && x !== 'failed' && x.lines[0] ? joinClosingMarks(x.lines[0].gurmukhi) : '';
+        const isOpen = shown === s.id, first = joinClosingMarks(C.byId.get(`r${i + 1}`)?.line || ''); // the line it is known by, not its heading, and there without internet too
         return (
           <View key={s.id} style={[raised(t), { paddingHorizontal: 16, paddingVertical: 8, marginBottom: 10 }]}>
             {/* One shabad is open at a time, the others show their first line (owner, 29 Dec 2026: less space). */}
