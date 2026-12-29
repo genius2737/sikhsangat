@@ -16,7 +16,7 @@
 //              GET /api/kirat, GET|POST /api/kirat/posts, GET /api/kirat/posts/:id, POST /api/kirat/posts/:id/report (Kirat: jobs, businesses, services, requests; approved posts only; feat_kirat; see backend/kirat.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
-//                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links; each behind its switch;
+//                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links, rakhya_links; each behind its switch;
 //                see backend/officiallinks.js)
 //              GET /api/gurmukhi-sound (approved recordings of letters and words, feat_gurmukhi_sound; see backend/gurmukhisound.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
@@ -682,6 +682,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_radio_regions', label: 'Feature: Radio regions and favourites (stations grouped by region and kind, a star to keep favourites first, and a Recently played row)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_rakhya', label: 'Feature: Sankat Mochan Shabad (shabads by need with their vidhi, repeat, count and reminder, and Rakhiya de Shabad: words and meanings from BaniDB, recordings from the list Sankat Mochan Shabad: recordings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_professionals', label: 'Feature: Punjabi and Sikh Professionals (a directory of advocates, doctors, chartered accountants and others; people register with name, profession, city, experience, languages, phone and registration number; nothing shows until you approve it in the Professionals page; you can edit, hide and delete, and change the list of professions)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirat', label: 'Feature: Kirat (jobs, businesses, services, requests, seva, satsang and ardas posted by the sangat; each post is hidden until approved in the Kirat page; job, seva and ardas posts end after 45 days, a satsang after its date)', type: 'select', options: ['on', 'off'] },
@@ -806,6 +807,8 @@ const CONFIG_FIELDS = [
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 // Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
+  // On since 2026-12-29 (owner: Rakhiya de Shabad as a feature of its own, with audio).
+  'feat_rakhya',
   // On since 2026-12-22 (Kirat is finished): every post stays hidden until it is approved in the dashboard's Kirat page.
   'feat_kirat',
   // On since 2026-12-25 (finished): every entry stays hidden until it is approved in the dashboard's Professionals page.

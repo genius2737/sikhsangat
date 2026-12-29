@@ -9,7 +9,7 @@
 // Order (27 December 2026, streamlined: what is opened every day first, then one kind of thing in each section): nothing was
 // removed and no switch changed, tiles only moved. The old and the new order are side by side in docs/SIKH-WORLD-GAPS.md.
 export const MORE_SECTIONS = [
-  { id: 'gurbani', title: 'Gurbani and reading', routes: ['/hukamnama', '/daily-hukamnama', '/gutkas', '/sggs', '/granths', '/daily-quote', '/status-cards'] },
+  { id: 'gurbani', title: 'Gurbani and reading', routes: ['/hukamnama', '/daily-hukamnama', '/gutkas', '/rakhya', '/sggs', '/granths', '/daily-quote', '/status-cards'] },
   { id: 'listen', title: 'Listen', routes: ['/radio', '/amritvela', '/paath', '/kirtan-library', '/library', '/sikhnet-play', '/kirtan-karaoke'] },
   { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/videos', '/dhadi', '/speeches'] },
   { id: 'learn', title: 'Learn', routes: ['/learn', '/harmonium', '/voice', '/ask'] },

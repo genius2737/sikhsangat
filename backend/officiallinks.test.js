@@ -9,9 +9,9 @@ const L = require('./officiallinks');
 const AP = require('./adminplay');
 const { moveStoredLinks } = require('./linksmove');
 const FOLDER_FLAGS = ['feat_katha', 'feat_videos', 'feat_speeches', 'feat_dhadi', 'feat_history'];
-const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history', 'feat_amritvela', 'feat_sources']; // feat_sources (Kirtan and Paath link lists) since 20 Dec 2026
+const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history', 'feat_amritvela', 'feat_sources', 'feat_rakhya']; // feat_sources (Kirtan and Paath link lists) since 20 Dec 2026
 // The seven folders of SikhNet Play and SikhLive.com. amritvela_links (single recordings) has its own tests below.
-const FOLDERS = L.NAMES.filter((n) => n !== 'amritvela_links');
+const FOLDERS = L.NAMES.filter((n) => n !== 'amritvela_links' && n !== 'rakhya_links');
 const HISTORY = ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'];
 
 const tests = [];
@@ -21,7 +21,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const seed = (n) => JSON.parse(read(`src/data/seed/${n}.json`));
 
 test('the seven folders: one list each, its own switch and sections', () => {
-  assert.deepEqual(L.NAMES, ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links']);
+  assert.deepEqual(L.NAMES, ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links', 'rakhya_links']);
   assert.equal(L.LISTS.kirtan_links.flag, 'feat_sources');
   assert.equal(L.LISTS.katha_links.flag, 'feat_katha');
   assert.equal(L.LISTS.videos_links.flag, 'feat_videos');
@@ -51,8 +51,11 @@ test('the seven folders: one list each, its own switch and sections', () => {
 
 test('no link is listed twice: every row is in one folder only', () => {
   const seen = new Map();
+  // Rakhiya de Shabad is not a folder of a source but a page by shabad: three of its recordings are on the Amritvela Trust page too.
+  const shared = new Set(seed('amritvela_links').map((r) => r.url.toLowerCase()));
+  assert.ok(seed('rakhya_links').filter((r) => shared.has(r.url.toLowerCase())).every((r) => /Amritvela Trust/.test(r.group)));
   for (const n of L.NAMES) for (const r of seed(n)) {
-    const k = r.url.toLowerCase();
+    const k = `${n === 'rakhya_links' ? 'by shabad: ' : ''}${r.url.toLowerCase()}`;
     assert.ok(!seen.has(k), `${r.url} is in ${seen.get(k)} and ${n}`);
     seen.set(k, n);
     assert.ok(L.LISTS[n].sections.includes(r.section), `${n} ${r.id}: section ${r.section}`);
@@ -276,6 +279,27 @@ test('nothing is downloaded, stored, copied or proxied', () => {
   const code = (read('backend/officiallinks.js') + read('src/officiallinks/logic.ts') + read('src/officiallinks/OfficialLinks.tsx')).replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(code, /https?\.get\(|\.pipe\(|writeFile|createWriteStream|downloadAsync|expo-file-system/);
   assert.doesNotMatch(code, /isLooping|setInterval/);
+});
+
+// ---------- Sankat Mochan Shabad, with Rakhiya de Shabad (owner, 29 Dec 2026) ----------
+test('Sankat Mochan Shabad: every recording plays in the app from its own official page, and every shabad has one', () => {
+  const rows = seed('rakhya_links');
+  assert.deepEqual(L.problems(rows, 'rakhya_links'), []);
+  assert.ok(rows.every((r) => /^https:\/\/play\.sikhnet\.com\/track\//.test(r.url) && /^https:\/\/www\.sikhnet\.com\/gurbani\/audio\/play\/\d+$/.test(r.stream) && r.group && r.duration));
+  assert.equal(new Set(rows.map((r) => r.stream)).size, rows.length, 'no recording twice');
+  const set = JSON.parse(read('src/data/sankat_mochan.json')).rows, protect = [...read('src/rakhya/logic.ts').matchAll(/\{ id: (\d+), ang: (\d+)/g)];
+  assert.equal(protect.length, 6);
+  const shabads = new Set([...set.map((r) => String(r.s)), ...protect.map((m) => m[1])]);
+  for (const r of rows) {
+    if (r.section === 'One shabad') assert.ok(shabads.has(r.shabad) && !r.ang, r.id);
+    else if (r.section === 'Paath of an Ang') assert.ok(Number(r.ang) >= 1 && Number(r.ang) <= 1430 && r.title === `Ang ${r.ang}` && !r.shabad, r.id);
+    else assert.equal(r.section, 'All together');
+  }
+  const angs = new Set(rows.filter((r) => r.ang).map((r) => r.ang));
+  for (const r of set) for (const [ang] of r.p) assert.ok(angs.has(String(ang)), `${r.id}: the paath of Ang ${ang}`);
+  assert.doesNotMatch(read('src/rakhya/logic.ts').replace(/^\/\/.*$/gm, ''), /[\u0A00-\u0A7F]/, 'no Gurbani is typed in the code');
+  assert.equal(L.appView('rakhya_links', rows, { feat_rakhya: 'off' }), null);
+  assert.ok(L.appView('rakhya_links', rows, { feat_rakhya: 'on' }).items.every((r) => r.stream && !('license' in r)));
 });
 
 // ---------- Amritvela Trust recordings (owner, 2 Dec 2026) ----------

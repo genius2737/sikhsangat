@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArchTile, Screen } from '@/ui';
 import { API_URL, useContent } from '@/content';
+import { HOME_DETAIL as RAKHYA_DETAIL, HOME_TITLE as RAKHYA } from '@/rakhya/logic';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { TileGroup } from '@/page/parts';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -30,6 +31,8 @@ export default function More() {
     '/daily-hukamnama': on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen, from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null,
     '/daily-quote': on('daily_quote') ? <ArchTile icon="image" label={ct('Pangti of the day')} detail={ct(on('status_cards') ? 'Card, wallpaper and status cards' : 'Card and wallpaper')} href="/daily-quote" /> : null,
     '/status-cards': on('status_cards') ? <ArchTile icon="share-outline" label={ct('Status cards')} detail={ct('Gurbani line cards to share')} href="/status-cards" /> : null,
+    // Sankat Mochan Shabad, with Rakhiya de Shabad in it (feat_rakhya): a feature of its own (owner, 29 Dec 2026).
+    '/rakhya': on('rakhya') ? <ArchTile icon="shield-checkmark" label={ct(RAKHYA)} detail={ct(RAKHYA_DETAIL)} href={'/rakhya' as never} /> : null,
     '/gutkas': on('gutkas_pothi') ? <ArchTile icon="reader" label={ct('Gutkas and Pothi Sahib')} detail={ct('Nitnem, banis, Amrit Keertan, pothis')} href="/gutkas" /> : on('pothi') ? <ArchTile icon="book" label={ct('Kirtan Pothi')} detail={ct('Find a Shabad, read along')} href="/pothi" /> : null,
     '/vyakhya': on('vyakhya') ? <ArchTile icon="headset-outline" label={ct('Vyakhya')} detail={ct('Katha of each bani and Ang')} href="/vyakhya" /> : null,
     '/kirtan-library': on('kirtan_library') && API_URL ? <ArchTile icon="tanpura" label={ct('Kirtan library')} detail={ct('Kirtan and Shabads, by ragi or by raga')} href="/kirtan-library" /> : null,

@@ -19,6 +19,7 @@ const FAMILY: [string, Rule][] = [
   ['affirmations/', { needs: ['affirmations'], title: 'Positive affirmations' }],
   ['familytree/', { needs: ['familytree'], title: 'Family tree' }],
   ['harmonium/', { needs: ['harmonium'], title: 'Learn Harmonium' }],
+  ['rakhya/', { needs: ['rakhya'], title: 'Sankat Mochan Shabad' }],
   ['pothi/', { needs: ['pothi'], title: 'Kirtan Pothi' }],
   ['seva/', { needs: ['points'] }],
   ['vyakhya/', { needs: ['vyakhya'] }],

@@ -24,6 +24,7 @@ import {
   DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
+import { afterPiece, bounds, cleanSpeed, ofRounds, type Rounds } from './rounds';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
 // v2: v1 had kept the old defaults with every choice (kirtan on Shuffle, or on Stop after Repeat was turned off).
@@ -64,6 +65,10 @@ type Listen = {
   note: string | null; // "Skipped a recording that would not play", "End of the list.", the stop message after MAX_SKIPS
   playList: (items: ListenItem[], index: number, opts?: { collection?: Collection; auto?: boolean }) => void;
   playAt: (key: string) => void; // pick a track from the queue directly
+  // One shabad again and again, a set number of times (src/listen/rounds.ts). onRound is called after each time through.
+  rounds: Rounds | null;
+  playRounds: (r: Rounds, onRound: (tag: string) => void) => void;
+  setRoundsSpeed: (v: number) => void;
   next: () => void;
   prev: () => void;
   setSleep: (minutes: number | null) => void;
@@ -158,6 +163,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   allowAllRef.current = repeatAll;
   const loadedModes = useRef(false);
   const historyRef = useRef<string[]>([]);
+  const [rounds, setRoundsState] = useState<Rounds | null>(null);
+  const roundsRef = useRef<Rounds | null>(null);
+  const roundsPlaced = useRef(false); // the piece now loaded has been sent to its beginning
+  const roundsQuiet = useRef(0); // right after a seek the player still reports the old moment
+  const onRound = useRef<(tag: string) => void>(() => {});
+  const setRounds = useCallback((r: Rounds | null) => { roundsRef.current = r; setRoundsState(r); }, []);
+  const roundsStep = useRef<(s: AudioStatus) => boolean>(() => false); // set below once `start` exists
   const failedRef = useRef<Set<string>>(new Set());
   const skipsRef = useRef(0); // tracks skipped in a row because they would not play
   const autoRef = useRef(false); // the current track was reached by playing on, not by a tap
@@ -272,6 +284,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
         }
         wasPlaying.current = s.playing;
       }
+      if (roundsRef.current && roundsStep.current(s)) { checkSleep(); return; }
       if (s.didJustFinish) {
         setWant(false);
         player.seekTo(0).catch(() => {});
@@ -404,6 +417,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (!auto) { skipsRef.current = 0; setNote(null); }
     historyRef.current = pushHistory(historyRef.current, it.key);
     itemRef.current = it;
+    if (roundsRef.current && !ofRounds(roundsRef.current, it.key)) setRounds(null); // something else was chosen
+    roundsPlaced.current = false;
     gate.started();
     wasPlaying.current = false;
     setItem(it);
@@ -510,6 +525,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setSwapAt(null);
     player.pause();
     lock.clear();
+    setRounds(null);
     itemRef.current = null;
     sleepRef.current = null;
     queueRef.current = [];
@@ -563,6 +579,49 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setCollection(c);
     if (opts?.auto) { skipsRef.current = 0; setNote(null); start(it, true); } else play(it);
   }, [play, start]);
+
+  // The rounds, on every report of the player: to the beginning of the shabad once its recording has loaded, and on to the
+  // next piece or the next time through when its part has been heard. true: this report is dealt with.
+  roundsStep.current = (s) => {
+    const r = roundsRef.current, cur = itemRef.current;
+    if (!r || !cur || r.pieces[r.at].item.key !== cur.key || !s.isLoaded || !(s.duration > 0)) return false;
+    const { start: from, end } = bounds(r.pieces[r.at], s.duration);
+    const go = (to: number) => {
+      roundsQuiet.current = Date.now() + 1500;
+      setWant(true);
+      armGrace();
+      const tok = ++playToken.current;
+      const on = () => { if (playToken.current === tok) playSafely(player); };
+      player.seekTo(Math.max(RESTART_AT, to)).then(on, on);
+    };
+    if (!roundsPlaced.current) {
+      roundsPlaced.current = true;
+      if (from > 0) { go(from); return true; }
+      return false;
+    }
+    if (!s.didJustFinish && (end === null || s.currentTime < end || Date.now() < roundsQuiet.current)) return false;
+    const { next: after, round, over } = afterPiece(r);
+    if (round) onRound.current(r.tag);
+    if (over) {
+      setRounds(null);
+      playToken.current++;
+      player.pause();
+      setWant(false);
+      return true;
+    }
+    setRounds(after);
+    if (after.pieces[after.at].item.key === cur.key) go(from);
+    else start(after.pieces[after.at].item, true);
+    return true;
+  };
+  const playRounds = useCallback((r: Rounds, done: (tag: string) => void) => {
+    onRound.current = done;
+    const first = r.pieces[r.at].item;
+    queueRef.current = [first]; setQueue([first]);
+    collectionRef.current = 'other'; setCollection('other');
+    setRounds(r);
+    start(first);
+  }, [start, setRounds]);
 
   const modeNow = () => effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
   const pickArgs = () => ({ queue: queueRef.current, current: itemRef.current, history: historyRef.current, failed: failedRef.current });
@@ -668,7 +727,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // The practice speed belongs to the track it was chosen on: any other track (the next in a list, a new one) plays at
   // normal speed from its first moment, with no in-between render at the old speed.
   const [speedFor, setSpeedFor] = useState<{ v: number; key: string | null }>({ v: 1, key: null });
-  const speed = speedFor.key != null && speedFor.key === (item?.key ?? null) ? speedFor.v : 1;
+  const chosenSpeed = speedFor.key != null && speedFor.key === (item?.key ?? null) ? speedFor.v : 1;
+  const speed = rounds ? rounds.speed : chosenSpeed; // the count of a shabad has its own speed (src/listen/rounds.ts)
+  const setRoundsSpeed = useCallback((v: number) => { const r = roundsRef.current; if (r) setRounds({ ...r, speed: cleanSpeed(v) }); }, [setRounds]);
   const setSpeed = useCallback((v: number) => setSpeedFor({ v: v >= 0.5 && v <= 1 ? v : 1, key: itemRef.current?.key ?? null }), []);
   // The listener's Volume, Mute and Even volume, saved between sessions (src/listen/volume.ts).
   const [vol, setVol] = useState<VolumeSetting>(DEFAULT_VOLUME);
@@ -859,11 +920,11 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     duration: status?.duration ?? 0,
     sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
-    seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev,
+    seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, setRoundsSpeed, next, prev,
     volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, setRoundsSpeed, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

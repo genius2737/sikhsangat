@@ -17,7 +17,7 @@ export const OPEN_PAGES = [
 export const CLOSED_PAGES = [
   // Gurbani, or a line of it: Home has the Hukamnama line, Settings and the introduction a sample
   '/', '/settings', '/onboarding', '/sggs', '/hukamnama', '/daily-hukamnama', '/daily-quote', '/status-cards', '/sangrand', '/nitnem', '/simran',
-  '/bani/[id]', '/sehaj-paath', '/paath', '/paath/bani', '/paath/mynitnem', '/pothi', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/gutkas',
+  '/bani/[id]', '/sehaj-paath', '/paath', '/paath/bani', '/paath/mynitnem', '/pothi', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/gutkas', '/rakhya', '/rakhya/list', '/rakhya/shabad', '/rakhya/rakhiya',
   '/granths', '/granths/banis', '/granths/folder', '/granths/keertan', '/granths/read', '/granths/rehat', '/granths/source', '/granths/sidhgosht',
   '/amritvela', '/amritvela-routine', '/amritvela-routine/read', '/alarm', '/vyakhya', '/vyakhya/topic',
   '/search', '/ask', '/favorites', '/saved-page', '/view',

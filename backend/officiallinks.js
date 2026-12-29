@@ -9,6 +9,7 @@
 //   paath_links     Paath: the remaining paath pages, in the existing Paath folder         (feat_sources)
 //   history_links   History: the History folder, built on the existing Gurus history       (feat_history)
 //   amritvela_links Amritvela Trust: recordings of Bhai Gurpreet Singh on the Amritvela screen (feat_amritvela)
+//   rakhya_links    Sankat Mochan Shabad: recordings by shabad (shabad: BaniDB's number), and the paath of an Ang (ang), of which the app plays the shabad's part (feat_rakhya)
 //
 // amritvela_links (owner, 2 Dec 2026; docs/AMRITVELA.md) also keeps each recording's date or event and duration, its
 // licence note is "Amritvela Trust", and two rows are the same only when the link matches, or
@@ -20,7 +21,7 @@
 //
 // Every row opens the source's own page (the app's button says "Read the page here"). A row with an official https
 // stream address that the source's own page publishes (stream, with streamFrom) plays in the app's player bar instead;
-// none of the starter rows has one. Nothing is downloaded, stored, copied or proxied: no track list, no audio, no video.
+// of the starter rows only those of rakhya_links have one. Nothing is downloaded, stored, copied or proxied: no track list, no audio, no video.
 // The licence field says "owner to ask" on every starter row until the owner has written permission.
 // Zero dependencies. Used by server.js and backend/scripts/seed-links.js; tested by backend/officiallinks.test.js.
 
@@ -58,6 +59,10 @@ const LISTS = {
     where: 'Amritvela Trust (More > Amritvela Trust), under Recordings',
     license: 'Amritvela Trust', recordings: true,
     sites: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Spotify', 'JioSaavn', 'Deezer', 'Amazon Music', 'Other'] },
+  // Sub-section holds the ragi or jatha. A row needs its stream address: the page plays it in the app's own player.
+  rakhya_links: { label: 'Sankat Mochan Shabad: recordings', flag: 'feat_rakhya', recordings: true,
+    sections: ['All together', 'One shabad', 'Paath of an Ang'], shabads: true,
+    where: 'Sankat Mochan Shabad (More > Sankat Mochan Shabad)' },
 };
 const NAMES = Object.keys(LISTS);
 // A list that was split: section -> the list that holds those rows now (backend/linksmove.js moves stored rows).
@@ -80,6 +85,8 @@ function fields(list) {
     { key: 'site', label: 'Site', type: 'select', options: def.sites || SITES },
     ...(def.recordings ? [{ key: 'event', label: 'Date or event', type: 'text', hint: 'Only what the source says, e.g. 22 Oct 2020, Chaliya 2020 Day 3.' },
       { key: 'duration', label: 'Duration', type: 'text', hint: 'As the source gives it, e.g. 43:09 or 1:08:07. Blank when it gives none.' }] : []),
+    ...(def.shabads ? [{ key: 'shabad', label: 'Shabad: its BaniDB number', type: 'text', hint: 'For One shabad: the page of that shabad lists the recording.' },
+      { key: 'ang', label: 'Ang', type: 'text', hint: 'For Paath of an Ang: the Ang that is read.' }] : []),
     { key: 'url', label: 'Official page (https)', type: 'url', required: true },
     { key: 'credit', label: 'Credit to the source (shown in the app)', type: 'text', required: true },
     { key: 'opens', label: 'Opens', type: 'select', options: OPENS, hint: OPENS_HINT },

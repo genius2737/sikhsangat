@@ -16,7 +16,7 @@ const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); 
 
 // Sites whose pages the website does not list (copy of WEB_HIDDEN_HOSTS in src/links/logic.ts; the test checks it).
 const WEB_HIDDEN_HOSTS = ['sikh-history.com', 'akj.org', 'redfm.ca', 'punjabiradiousa.com', 'sikhradio.com'];
-const MEDIA_LISTS = ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'amritvela_links'];
+const MEDIA_LISTS = ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'amritvela_links', 'rakhya_links'];
 
 const WHY = {
   noStream: 'The station publishes no direct audio stream we can play, and no allowed official player. Its own page is a website player, which would mean opening another site.',

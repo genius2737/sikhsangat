@@ -1,0 +1,185 @@
+// Sankat Mochan Shabad (feat_rakhya; owner, 29 Dec 2026): the shabads people read for a need, by need and by collection, each with
+// how the tradition reads it. The list is src/data/sankat_mochan.json (built from the two published books named on the Credits
+// page and checked letter for letter with BaniDB, docs/RAKHYA.md): only numbers, the first line, the need in our own words and the
+// way of reading as numbers. Every other word of Gurbani and every meaning is fetched from BaniDB.
+// Pure, no React: run by src/rakhya/collection.test.mjs.
+
+import { cleanSpeed } from '../listen/rounds.ts';
+
+export type Way = {
+  x?: number; // times in a sitting
+  y?: number; // sittings a day (morning and evening: 2; morning, noon and evening: 3)
+  d?: number; // days
+  T?: number; // times in all, over those days
+  M?: number; // malas (108 each) a day
+  w?: number; // the weekday to begin on, 1 = Sunday
+  l?: 1; // in the bright half of the month
+  e?: number; r?: number; // only on this weekday; r: for so many weeks
+  c?: 1; // every day, without an end
+  k?: 1; // when it is needed
+  h?: 1; // together with Nitnem
+  g?: 1; // on the day of Sangrand
+  t?: 'amrit' | 'morning' | 'noon' | 'afternoon' | 'evening' | 'night' | 'lastnight' | 'midnight';
+  f?: 'east' | 'north' | 'south' | 'sun'; // facing
+  o?: 'flow' | 'water' | 'silent'; // by flowing water; water beside you; without moving the lips
+};
+export type Entry = { id: string; s: number; ang: number; line: string; n: number; p: number[][]; v?: Way; v0?: number; v1?: number };
+export type Need = { cat: string; en: string; pa: string; hi: string };
+
+export type SetId = 'j' | 'g' | 'm' | 'd';
+export const SETS: { id: SetId; name: string; detail: string }[] = [
+  { id: 'm', name: 'Sankat Mochan', detail: '104 shabads for the needs of life' },
+  { id: 'g', name: 'Gur Shabad Sidhi', detail: 'Shardha Puran Granth, 201 shabads' },
+  { id: 'j', name: 'Japji Sahib, pauri by pauri', detail: 'What each pauri is read for' },
+  { id: 'd', name: 'Dukh Bhanjani Sahib', detail: '34 shabads of Guru Arjan Dev Ji' },
+];
+export const CATS: { id: string; name: string; icon: string }[] = [
+  { id: 'work', name: 'Job, business and respect', icon: 'business' },
+  { id: 'money', name: 'Money and want', icon: 'bag' },
+  { id: 'health', name: 'Illness and pain', icon: 'heart' },
+  { id: 'home', name: 'Marriage, home and family', icon: 'home' },
+  { id: 'children', name: 'Children', icon: 'people' },
+  { id: 'protection', name: 'Protection and courage', icon: 'shield-checkmark' },
+  { id: 'mind', name: 'Worry and peace of mind', icon: 'moon' },
+  { id: 'court', name: 'Court cases and freedom', icon: 'scale' },
+  { id: 'wishes', name: 'Wishes and important work', icon: 'star' },
+  { id: 'meeting', name: 'Meeting loved ones, lost things', icon: 'person-add' },
+  { id: 'spirit', name: 'Learning and inner life', icon: 'school' },
+  { id: 'travel', name: 'Travel', icon: 'map' },
+  { id: 'farm', name: 'Farming and rain', icon: 'leaf' },
+];
+
+export type Collection = { needs: Need[]; rows: Entry[]; byId: Map<string, Entry> };
+export function collection(raw: { needs: unknown; rows: unknown }): Collection {
+  const needs = (raw.needs as string[][]).map(([cat, en, pa, hi]) => ({ cat, en, pa, hi }));
+  const rows = raw.rows as Entry[];
+  return { needs, rows, byId: new Map(rows.map((r) => [r.id, r])) };
+}
+export const setOf = (id: string) => id[0] as SetId;
+export const numberOf = (id: string) => Number(id.slice(1));
+export const needText = (n: Need, lang: string) => (lang === 'pa' ? n.pa : lang === 'hi' ? n.hi : n.en);
+
+// ---------- how often ----------
+export const MALA = 108;
+export const COUNTS = [1, 5, 11, 21, 40, 51, 101, 108];
+// Times in one sitting, as its reading says; a number given for all the days together is shared out over them.
+export function sitting(v?: Way): number {
+  if (!v) return 11;
+  if (v.M) return v.M * MALA;
+  if (v.x) return v.x;
+  if (v.T && v.d) return Math.ceil(v.T / v.d);
+  return v.T ? MALA : v.k ? 1 : 11;
+}
+export const dayGoal = (v?: Way) => sitting(v) * (v?.y || 1);
+export const daysOf = (v?: Way) => (v?.e ? v.r || 0 : v?.d || (v?.x && v.T ? Math.ceil(v.T / v.x) : 0));
+
+// The way of reading as short lines: [what, how, values]. Each is an English phrase the app has in Punjabi and Hindi.
+export type Line = { what: string; how: string; values?: Record<string, string | number>; day?: number };
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const TIME: Record<NonNullable<Way['t']>, string> = {
+  amrit: 'Amritvela, before dawn', morning: 'In the morning', noon: 'At midday', afternoon: 'In the afternoon', evening: 'In the evening',
+  night: 'At night', lastnight: 'In the last part of the night', midnight: 'At midnight',
+};
+const FACE: Record<NonNullable<Way['f']>, string> = { east: 'Facing east', north: 'Facing north', south: 'Facing south', sun: 'Facing the sun' };
+const PLACE: Record<NonNullable<Way['o']>, string> = {
+  flow: 'Beside flowing water, such as a river, or a well', water: 'With a vessel of water beside you', silent: 'Within, without moving the lips',
+};
+export function wayLines(v?: Way): Line[] {
+  if (!v) return [];
+  const out: Line[] = [];
+  const num = (n: number) => n.toLocaleString('en-IN');
+  if (v.M) out.push({ what: 'How many', how: '{m} malas a day ({n} times)', values: { m: v.M, n: num(v.M * MALA) } });
+  else if (v.T && v.d) out.push({ what: 'How many', how: '{total} times in {d} days, about {n} a day', values: { total: num(v.T), d: v.d, n: num(sitting(v)) } });
+  else if (v.T && v.x) out.push({ what: 'How many', how: '{total} times in all, {n} a day', values: { total: num(v.T), n: num(v.x) } });
+  else if (v.T) out.push({ what: 'How many', how: '{total} times in all', values: { total: num(v.T) } });
+  else if (v.x && v.y === 2) out.push({ what: 'How many', how: '{n} times in the morning and {n} in the evening', values: { n: v.x } });
+  else if (v.x && v.y === 3) out.push({ what: 'How many', how: '{n} times in the morning, at midday and in the evening', values: { n: v.x } });
+  else if (v.x === 1) out.push({ what: 'How many', how: 'Once' });
+  else if (v.x) out.push({ what: 'How many', how: '{n} times', values: { n: num(v.x) } });
+  if (v.e) out.push(v.r ? { what: 'For how long', how: '{r} weeks, each {day}', values: { r: v.r }, day: v.e } : { what: 'For how long', how: 'Every {day}', day: v.e });
+  else if (v.g) out.push({ what: 'For how long', how: 'On the day of Sangrand' });
+  else if (v.d === 1 || v.k) out.push({ what: 'For how long', how: 'At the time it is needed' });
+  else if (v.d) out.push({ what: 'For how long', how: '{d} days without a break', values: { d: v.d } });
+  else if (v.c) out.push({ what: 'For how long', how: 'Every day' });
+  if (v.w && v.l) out.push({ what: 'Begin on', how: 'A {day} in the bright half of the month', day: v.w });
+  else if (v.w) out.push({ what: 'Begin on', how: '{day}', day: v.w });
+  else if (v.l) out.push({ what: 'Begin on', how: 'A day in the bright half of the month' });
+  if (v.t) out.push({ what: 'Time', how: TIME[v.t] });
+  if (v.h) out.push({ what: 'Time', how: 'Along with your Nitnem' });
+  if (v.f) out.push({ what: 'How to sit', how: FACE[v.f] });
+  if (v.o) out.push({ what: 'How to sit', how: PLACE[v.o] });
+  return out;
+}
+
+// ---------- the reminder ----------
+export type Remind = { enabled: boolean; hour: number; minute: number; days: number[] };
+const HOUR: Record<NonNullable<Way['t']>, number> = { amrit: 4, morning: 6, noon: 12, afternoon: 15, evening: 18, night: 21, lastnight: 3, midnight: 0 };
+export const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
+export const firstReminder = (v?: Way): Remind => ({ enabled: false, hour: v?.t ? HOUR[v.t] : 6, minute: 0, days: v?.e ? [v.e] : ALL_DAYS });
+
+// ---------- what the person has done, on this phone only ----------
+export type Practice = {
+  counts: Record<string, Record<string, number>>; // entry -> day -> times
+  goals: Record<string, number>; // entry -> the times a day the person chose
+  saved: string[];
+  remind: Record<string, Remind>;
+  voice: 'paath' | 'kirtan';
+  speed: number; // of the repeated paath (src/listen/rounds.ts SPEEDS)
+  marks: Record<string, [number, number]>; // recording piece -> the person's own beginning and end, in thousandths
+};
+export const EMPTY: Practice = { counts: {}, goals: {}, saved: [], remind: {}, voice: 'paath', speed: 1, marks: {} };
+const ID = /^[jgmdr]\d{1,3}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const int = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? v : null);
+const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+export const MAX_GOAL = 5000;
+
+export function cleanPractice(raw: string | null | undefined): Practice {
+  let p: Record<string, unknown>;
+  try { p = obj(JSON.parse(raw || 'null')); } catch { return EMPTY; }
+  const out: Practice = { counts: {}, goals: {}, saved: [], remind: {}, voice: p.voice === 'kirtan' ? 'kirtan' : 'paath', speed: cleanSpeed(p.speed), marks: {} };
+  for (const [id, days] of Object.entries(obj(p.counts))) {
+    if (!ID.test(id)) continue;
+    const d = Object.entries(obj(days)).filter(([k, n]) => DAY.test(k) && int(n, 1, 100000) !== null);
+    if (d.length) out.counts[id] = Object.fromEntries(d) as Record<string, number>;
+  }
+  for (const [id, n] of Object.entries(obj(p.goals))) if (ID.test(id) && int(n, 1, MAX_GOAL) !== null) out.goals[id] = n as number;
+  if (Array.isArray(p.saved)) out.saved = [...new Set(p.saved.filter((x): x is string => typeof x === 'string' && ID.test(x)))];
+  for (const [id, r] of Object.entries(obj(p.remind))) {
+    const x = obj(r), hour = int(x.hour, 0, 23), minute = int(x.minute, 0, 59);
+    const days = Array.isArray(x.days) ? x.days.filter((d): d is number => int(d, 1, 7) !== null) : [];
+    if (ID.test(id) && hour !== null && minute !== null && days.length) out.remind[id] = { enabled: x.enabled === true, hour, minute, days };
+  }
+  for (const [k, m] of Object.entries(obj(p.marks))) {
+    if (!/^\d{1,4}:[jgmdr]\d{1,3}$/.test(k) || !Array.isArray(m)) continue;
+    const a = int(m[0], 0, 999), b = int(m[1], 1, 1000);
+    if (a !== null && b !== null && b > a) out.marks[k] = [a, b];
+  }
+  return out;
+}
+export const localDay = (d: Date = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export function addCount(p: Practice, id: string, by: number, day = localDay()): Practice {
+  const days = p.counts[id] || {}, n = Math.max(0, (days[day] || 0) + by);
+  const { [day]: _, ...rest } = days;
+  const next = n ? { ...rest, [day]: n } : rest;
+  const { [id]: _x, ...others } = p.counts;
+  return { ...p, counts: Object.keys(next).length ? { ...others, [id]: next } : others };
+}
+// Which day of the reading today is: the days already read, and today. A day that was missed is not counted against anyone.
+export function dayNumber(p: Practice, id: string, day = localDay()): number {
+  return Object.keys(p.counts[id] || {}).filter((d) => d < day).length + 1;
+}
+export const toggleSaved = (p: Practice, id: string): Practice => ({ ...p, saved: p.saved.includes(id) ? p.saved.filter((x) => x !== id) : [id, ...p.saved] });
+export const begun = (p: Practice) => Object.keys(p.counts).sort((a, b) => last(p, b).localeCompare(last(p, a)));
+const last = (p: Practice, id: string) => Object.keys(p.counts[id] || {}).sort().pop() || '';
+
+// ---------- search: the need in three languages, the first line, the Ang, the number ----------
+const flat = (s: string) => s.toLowerCase().normalize('NFC').replace(/[॥।,.]/g, ' ').replace(/\s+/g, ' ').trim();
+export function search(c: Collection, q: string): Entry[] {
+  const words = flat(q).split(' ').filter(Boolean);
+  if (!words.length) return [];
+  return c.rows.filter((r) => {
+    const n = c.needs[r.n], hay = flat(`${n.en} ${n.pa} ${n.hi} ${r.line} ang ${r.ang} ਅੰਗ ${r.ang} ${CATS.find((x) => x.id === n.cat)?.name || ''}`);
+    return words.every((w) => (/^\d+$/.test(w) ? r.ang === Number(w) : hay.includes(w)));
+  });
+}

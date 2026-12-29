@@ -17,6 +17,7 @@ const BUNDLED: Record<ListId, Lazy<unknown[]>> = {
   paath_links: lazy(() => import('@/data/seed/paath_links.json')),
   history_links: lazy(() => import('@/data/seed/history_links.json')),
   amritvela_links: lazy(() => import('@/data/seed/amritvela_links.json')),
+  rakhya_links: lazy(() => import('@/data/seed/rakhya_links.json')),
 };
 const BUNDLED_AFTER_MS = 2000;
 const KEY = (list: ListId) => `sangat-saathi:links:${list}:v1`;

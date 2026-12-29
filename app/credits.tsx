@@ -5,7 +5,7 @@ import { column, ListGroup, ListItem, MIN_TOUCH, P, raised, Screen, SectionTitle
 import { useContent } from '@/content';
 import { toPictures } from '@/discover/logic';
 import { FLAG } from '@/review/logic';
-import { audioShown, BANIDB_CREDIT, MEANINGS_CREDIT, namedSources, GOOGLE_MAP_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
+import { audioShown, BANIDB_CREDIT, MEANINGS_CREDIT, VIDHI_CREDIT, namedSources, GOOGLE_MAP_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
@@ -59,6 +59,7 @@ export default function Credits() {
       <SectionTitle title={ct('Gurbani')} />
       <P muted>{ct(BANIDB_CREDIT)}</P>
       <P muted style={{ marginTop: 8 }}>{ct(MEANINGS_CREDIT)}</P>
+      {on('rakhya') ? <P muted style={{ marginTop: 8 }}>{ct(VIDHI_CREDIT)}</P> : null}
       <SectionTitle title={ct('Kirtan, paath, katha and radio')} />
       <P muted>{ct('Played or linked from the people named here, and from our own collection. We are not affiliated with them.')}</P>
       {sources.map((s) => <P key={s} style={{ marginTop: 6 }}>{s}</P>)}

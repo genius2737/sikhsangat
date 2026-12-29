@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const base = (process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'http://127.0.0.1:4101').replace(/\/$/, '');
 const withHeaders = process.argv.includes('--headers');
-const LISTS = ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links'];
+const LISTS = ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links', 'rakhya_links'];
 const seedDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'seed');
 
 const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };

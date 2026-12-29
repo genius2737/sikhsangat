@@ -39,7 +39,7 @@ export const DEFAULT_REMINDERS: Reminders = {
 };
 
 // Where a tap goes. Only these routes are allowed.
-const ROUTES = ['/hukamnama', '/nitnem', '/calendar', '/affirmations', '/alarm', '/daily-quote', '/harmonium'] as const;
+const ROUTES = ['/hukamnama', '/nitnem', '/calendar', '/affirmations', '/alarm', '/daily-quote', '/harmonium', '/rakhya'] as const;
 type Route = (typeof ROUTES)[number];
 
 const clampInt = (v: unknown, min: number, max: number, fallback: number) =>
@@ -213,6 +213,30 @@ export function setFeatureDaily(id: string, r: DailyReminder, title: string, bod
     if (!r.enabled) return 'granted' as Permission;
     const permission = await ensurePermission(ask);
     if (permission === 'granted') await scheduleDaily(id, cleanDaily(r, r), title, body, url);
+    return permission;
+  });
+}
+
+// A reminder of one shabad (Sankat Mochan Shabad): every day, or only on the weekdays its reading asks for (1 = Sunday ... 7 =
+// Saturday). The tap opens that shabad. Off cancels all of it.
+export function setShabadReminder(id: string, r: DailyReminder & { days: number[] }, title: string, body: string, shabad: string, ask = true): Promise<Permission> {
+  return serial(async () => {
+    const own = `shabad-${id}`;
+    await cancel(own);
+    for (let d = 1; d <= 7; d++) await cancel(`${own}-${d}`);
+    if (!r.enabled) return 'granted' as Permission;
+    const permission = await ensurePermission(ask);
+    if (permission !== 'granted') return permission;
+    const { hour, minute } = cleanDaily(r, r);
+    const content = { title, body, data: { kind: KIND, url: '/rakhya', shabad } };
+    const days = [...new Set(r.days)].filter((d) => Number.isInteger(d) && d >= 1 && d <= 7);
+    if (!days.length || days.length === 7) {
+      await Notifications.scheduleNotificationAsync({ identifier: own, content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL_ID } });
+    } else {
+      for (const d of days) {
+        await Notifications.scheduleNotificationAsync({ identifier: `${own}-${d}`, content, trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: d, hour, minute, channelId: CHANNEL_ID } });
+      }
+    }
     return permission;
   });
 }
@@ -409,9 +433,11 @@ export function handleNotificationResponse(response: Notifications.NotificationR
   // Let the navigator finish mounting before pushing.
   // The Gurbani alarm (feat_kirtan_alarm) also says which kirtan to start.
   const track = typeof (data as any).track === 'string' ? (data as any).track.slice(0, 200) : '';
+  const shabad = /^[jgmdr]\d{1,3}$/.test(String((data as any).shabad || '')) ? String((data as any).shabad) : ''; // one shabad's own reminder
   setTimeout(() => {
     try {
       if (url === '/alarm') router.push({ pathname: '/alarm', params: { key: track } });
+      else if (url === '/rakhya' && shabad) router.push({ pathname: '/rakhya/shabad', params: { id: shabad } });
       else router.push(url);
     } catch {}
   }, 0);

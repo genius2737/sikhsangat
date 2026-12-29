@@ -9,8 +9,8 @@ import { shownName } from '../../backend/ragidisplay.js';
 import { opensAsRecordings } from '../pageaudio/logic.ts';
 import { writtenDate } from '../chrome/dates.ts';
 
-export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links';
-export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string; event?: string; duration?: string };
+export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links' | 'rakhya_links';
+export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string; event?: string; duration?: string; shabad?: string; ang?: string };
 
 // Copies of LISTS in backend/officiallinks.js (the tests check they match): the switch and the sections of each list.
 export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
@@ -22,6 +22,7 @@ export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
   paath_links: { flag: 'sources', sections: ['Paath'] },
   history_links: { flag: 'history', sections: ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'] },
   amritvela_links: { flag: 'amritvela', sections: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Other sites'] },
+  rakhya_links: { flag: 'rakhya', sections: ['All together', 'One shabad', 'Paath of an Ang'] },
 };
 
 // Our own words. OPENS is the same as PLAY_TEXT.opensSite in src/listen/logic.ts (the tests check it).
@@ -76,6 +77,7 @@ export const PAGE_NAMES: Record<ListId, { en: string; pa: string; hi: string }> 
   paath_links: { en: 'Paath audio', pa: 'ਪਾਠ ਆਡੀਓ', hi: 'पाठ ऑडियो' },
   history_links: { en: 'Sikh History', pa: 'ਸਿੱਖ ਇਤਿਹਾਸ', hi: 'सिख इतिहास' },
   amritvela_links: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' },
+  rakhya_links: { en: 'Sankat Mochan Shabad', pa: 'ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ', hi: 'संकट मोचन शबद' },
 };
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -99,8 +101,9 @@ export function cleanRows(raw: unknown): LinkRow[] {
     if (!title || !isHttps(url) || seen.has(id)) continue;
     seen.add(id);
     const stream = str(r.stream);
+    const shabad = str(r.shabad), ang = str(r.ang);
     const year = str(r.year), event = str(r.event), duration = str(r.duration);
-    out.push({ id, title: personTitle(str(r.section), title), section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
+    out.push({ id, title: personTitle(str(r.section), title), section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(shabad ? { shabad } : {}), ...(ang ? { ang } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
   }
   return out;
 }
@@ -187,7 +190,7 @@ export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration
 // The screen that shows each list, for Open player and Continue listening (src/listen/home.ts).
 export const HOME: Record<ListId, string> = {
   kirtan_links: '/kirtan-library', katha_links: '/katha', videos_links: '/videos', speeches_links: '/speeches',
-  dhadi_links: '/dhadi', paath_links: '/paath', history_links: '/history', amritvela_links: '/amritvela',
+  dhadi_links: '/dhadi', paath_links: '/paath', history_links: '/history', amritvela_links: '/amritvela', rakhya_links: '/rakhya',
 };
 // The player's item for a row with a stream (the same shape as src/listen/logic.ts ListenItem).
 export function toPlayerItem(r: LinkRow, list?: ListId) {

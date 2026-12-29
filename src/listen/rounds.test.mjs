@@ -1,0 +1,32 @@
+// Repeating a shabad: node src/listen/rounds.test.mjs
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { afterPiece, bounds, cleanSpeed, MARGIN_S, minutesFor, newRounds, ofRounds, speedsFor } from './rounds.ts';
+
+const piece = (key, from, to) => ({ item: { key }, from, to });
+test('one press plays exactly the number of times asked for', () => {
+  let r = newRounds('g1', [piece('a', 100, 300)], 108), rounds = 0;
+  for (let i = 0; i < 500; i++) { const a = afterPiece(r); if (a.round) rounds++; r = a.next; if (a.over) break; }
+  assert.equal(rounds, 108); assert.equal(r.done, 108);
+});
+test('a shabad over two Angs: both pieces make one round', () => {
+  const r = newRounds('x', [piece('a', 900, 1000), piece('b', 0, 80)], 2);
+  const one = afterPiece(r); assert.deepEqual([one.round, one.next.at], [false, 1]);
+  const two = afterPiece(one.next); assert.deepEqual([two.round, two.over, two.next.at, two.next.done], [true, false, 0, 1]);
+});
+test('only the part of the recording is played, with a little before and after', () => {
+  assert.deepEqual(bounds(piece('a', 100, 300), 200), { start: 20 - MARGIN_S, end: 60 + MARGIN_S });
+  assert.deepEqual(bounds(piece('a', 0, 1000), 200), { start: 0, end: null });
+  assert.deepEqual(bounds(piece('a', 0, 995), 200), { start: 0, end: null });
+  assert.deepEqual(bounds(piece('a', 100, 300), 0), { start: 0, end: null });
+});
+test('faster, and how long it takes', () => {
+  assert.equal(cleanSpeed(1.5), 1.5); assert.equal(cleanSpeed(9), 1);
+  assert.equal(Math.max(...speedsFor(false)), 2, 'the phone player stops at 2'); assert.equal(Math.max(...speedsFor(true)), 3);
+  const p = [piece('a', 0, 1000)];
+  assert.equal(minutesFor(p, [30], 108, 1), 54); assert.equal(minutesFor(p, [30], 108, 1.5), 36);
+});
+test('nothing to play, or no times: no rounds', () => {
+  assert.equal(newRounds('x', [], 5), null); assert.equal(newRounds('x', [piece('a', 0, 10)], 0), null);
+  assert.equal(ofRounds(null, 'a'), false); assert.equal(ofRounds(newRounds('x', [piece('a', 0, 10)], 1), 'a'), true);
+});

@@ -1,0 +1,46 @@
+// Repeating one shabad a number of times (Sankat Mochan Shabad, feat_rakhya; owner, 29 Dec 2026: "directly repeat 108 times").
+// A round is the shabad once through. A shabad that runs over from one Ang to the next is two pieces, played one after the other.
+// from and to are thousandths of the recording, so a recording of a whole Ang plays only the shabad's own part of it.
+// Pure, no React: run by src/listen/rounds.test.mjs. The player that uses it: src/listen/PlayerProvider.tsx (playRounds).
+import type { ListenItem } from './logic.ts';
+
+export type Piece = { item: ListenItem; from: number; to: number };
+export type Rounds = { tag: string; total: number; done: number; at: number; pieces: Piece[]; speed: number };
+export const MAX_ROUNDS = 5000;
+// The place of the words on the page is known, not the moment they are read: a little is heard before and after.
+export const MARGIN_S = 2;
+
+// Faster for a long count: the voice keeps its pitch (the owner, 29 Dec 2026: "keep the shabad much faster").
+// The phone's player goes no faster than 2 (expo-audio holds it there); a browser plays up to 3.
+export const SPEEDS = [1, 1.25, 1.5, 2, 2.5, 3];
+export const speedsFor = (web: boolean) => SPEEDS.filter((v) => web || v <= 2);
+export const cleanSpeed = (v: unknown) => (SPEEDS.includes(v as number) ? (v as number) : 1);
+
+export function newRounds(tag: string, pieces: Piece[], total: number, speed = 1): Rounds | null {
+  const ok = pieces.filter((p) => p.item && p.to > p.from);
+  const n = Math.min(MAX_ROUNDS, Math.floor(total));
+  return ok.length && n >= 1 ? { tag, total: n, done: 0, at: 0, pieces: ok, speed: cleanSpeed(speed) } : null;
+}
+
+// Where a piece begins and ends, in seconds, once the length of its recording is known. end null: play to the end of it.
+export function bounds(p: Piece, duration: number): { start: number; end: number | null } {
+  if (!(duration > 0)) return { start: 0, end: null };
+  const start = p.from <= 0 ? 0 : Math.max(0, (p.from / 1000) * duration - MARGIN_S);
+  const end = p.to >= 1000 ? null : Math.min(duration, (p.to / 1000) * duration + MARGIN_S);
+  return { start, end: end !== null && end >= duration - 0.5 ? null : end };
+}
+
+// About how many minutes the whole count takes. secs: the length of each piece's recording.
+export function minutesFor(pieces: Piece[], secs: number[], times: number, speed: number): number {
+  const once = pieces.reduce((t, p, i) => { const b = bounds(p, secs[i]); return t + ((b.end ?? secs[i]) - b.start); }, 0);
+  return Math.max(1, Math.round((once * times) / speed / 60));
+}
+
+// What comes after a piece has been heard: the next piece, the first one again (a round is done), or nothing more.
+export function afterPiece(r: Rounds): { next: Rounds; round: boolean; over: boolean } {
+  if (r.at + 1 < r.pieces.length) return { next: { ...r, at: r.at + 1 }, round: false, over: false };
+  const done = r.done + 1;
+  return { next: { ...r, at: 0, done }, round: true, over: done >= r.total };
+}
+
+export const ofRounds = (r: Rounds | null, key: string) => !!r && r.pieces.some((p) => p.item.key === key);

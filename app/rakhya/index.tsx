@@ -1,0 +1,85 @@
+// Sankat Mochan Shabad (feat_rakhya): the shabads people turn to in a need. By need, by collection, by search, and the person's own
+// paath with its counts. src/rakhya/collection.ts, docs/RAKHYA.md.
+import React, { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { Icon, type IconName } from '@/art/Icon';
+import { ArchTile, ListGroup, P, radius, Screen, SectionTitle, ArchGrid, raised, typo, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
+import { useContent } from '@/content';
+import { HomeButton } from '@/page/WayOn';
+import { StateNote } from '@/page/parts';
+import { AppLanguage } from '@/page/AppLanguage';
+import { TextBox } from '@/keyboard/Keyboard';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { begun, CATS, search, SETS } from '@/rakhya/collection';
+import { C, usePractice } from '@/rakhya/storage';
+import { EntryLine } from '@/rakhya/Row';
+import { HOME_TITLE, TEXT, TITLE, WORDS } from '@/rakhya/logic';
+
+export default function SankatMochan() {
+  const t = useTheme(), ct = useChrome();
+  const { on } = useContent();
+  const extra = useMiniPlayerSpace();
+  const p = usePractice();
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState<'how' | 'words' | null>(null);
+  const found = useMemo(() => search(C, q), [q]);
+  const count = useMemo(() => Object.fromEntries(CATS.map((c) => [c.id, C.rows.filter((r) => C.needs[r.n].cat === c.id).length])), []);
+  const mine = begun(p).map((id) => C.byId.get(id)).filter((r) => !!r).slice(0, 5);
+  const saved = p.saved.map((id) => C.byId.get(id)).filter((r) => !!r);
+  const go = (params: Record<string, string>) => router.push({ pathname: '/rakhya/list', params } as never);
+  const title = ct(HOME_TITLE);
+  if (!on('rakhya')) return <Screen><Stack.Screen options={{ title }} /><StateNote body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
+  const fold = (id: 'how' | 'words', head: string, body: React.ReactNode) => (
+    <View style={[raised(t), { padding: 16, marginTop: 14 }]}>
+      <Pressable onPress={() => setOpen(open === id ? null : id)} accessibilityRole="button" accessibilityState={{ expanded: open === id }} aria-expanded={open === id} accessibilityLabel={ct(head)} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={[typo('heading', ct(head)), { color: t.ink, flex: 1 }]}>{ct(head)}</Text>
+        <Icon name={open === id ? 'chevron-up' : 'chevron-down'} size={22} color={t.icon} />
+      </Pressable>
+      {open === id ? <View style={{ gap: 10, paddingTop: 8 }}>{body}</View> : null}
+    </View>
+  );
+  return (
+    <Screen>
+      <Stack.Screen options={{ title }} />
+      <AppLanguage />
+      <P>{ct(TEXT.home)}</P>
+      <TextBox value={q} onChangeText={setQ} placeholder={ct(TEXT.search)} placeholderTextColor={t.sub} accessibilityLabel={ct(TEXT.search)} returnKeyType="search" autoCorrect={false}
+        style={[typo('body', q || ct(TEXT.search)), { color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.card, minHeight: 52, paddingHorizontal: 16, marginTop: 14 }]} />
+      {q.trim() ? (
+        <>
+          <SectionTitle title={ct(TEXT.found, { n: found.length })} />
+          {found.length ? <ListGroup>{found.slice(0, 80).map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup> : <P muted>{ct(TEXT.nothing)}</P>}
+        </>
+      ) : (
+        <>
+          {mine.length ? <><SectionTitle title={ct(TEXT.mine)} /><ListGroup>{mine.map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup></> : null}
+          {saved.length ? <><SectionTitle title={ct(TEXT.saved)} /><ListGroup>{saved.map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup></> : null}
+          <SectionTitle title={ct(TEXT.needs)} />
+          <ArchGrid>
+            {CATS.map((c) => <ArchTile key={c.id} icon={c.icon as IconName} label={ct(c.name)} detail={ct(TEXT.count, { n: count[c.id] })} onPress={() => go({ need: c.id })} />)}
+          </ArchGrid>
+          <SectionTitle title={ct(TEXT.sets)} />
+          <ListGroup>
+            {[...SETS.map((s) => ({ key: s.id as string, name: s.name, detail: s.detail, go: () => go({ set: s.id }) })), { key: 'r', name: TITLE, detail: TEXT.detail as string, go: () => router.push('/rakhya/rakhiya' as never) }].map((s) => (
+              <Pressable key={s.key} onPress={s.go} accessibilityRole="button" accessibilityLabel={`${ct(s.name)}. ${ct(s.detail)}`}
+                style={({ pressed }) => ({ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : 'transparent' })}>
+                <Icon name="book" size={24} color={t.icon} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[typo('label', ct(s.name), 16), { color: t.ink }]}>{ct(s.name)}</Text>
+                  <Text style={[typo('small', ct(s.detail)), { color: t.sub }]}>{ct(s.detail)}</Text>
+                </View>
+                <Icon name="chevron-forward" size={20} color={t.sub} />
+              </Pressable>
+            ))}
+          </ListGroup>
+          {fold('how', TEXT.how, [TEXT.how1, TEXT.how2, TEXT.how3, TEXT.how4].map((x) => <P key={x}>{ct(x)}</P>))}
+          {fold('words', TEXT.words, WORDS.map(([w, m]) => <P key={w}>{`${ct(w)}: ${ct(m)}`}</P>))}
+          <P muted style={{ marginTop: 18 }}>{ct(TEXT.note)}</P>
+        </>
+      )}
+      <View style={{ height: extra }} />
+    </Screen>
+  );
+}

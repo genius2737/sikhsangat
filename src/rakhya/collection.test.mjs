@@ -1,0 +1,55 @@
+// Sankat Mochan Shabad: node src/rakhya/collection.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import * as C from './collection.ts';
+const raw = JSON.parse(readFileSync(new URL('../data/sankat_mochan.json', import.meta.url), 'utf8'));
+const c = C.collection(raw);
+
+test('every collection is complete', () => {
+  const n = (s) => c.rows.filter((r) => C.setOf(r.id) === s).length;
+  assert.deepEqual([n('j'), n('g'), n('m'), n('d')], [41, 201, 104, 34]);
+  assert.equal(c.byId.size, c.rows.length, 'no number twice');
+  for (let i = 1; i <= 201; i++) assert.ok(c.byId.has(`g${i}`), `Gur Shabad Sidhi ${i}`);
+});
+test('every shabad: a need in three languages, a real Ang, and its own part of that Ang', () => {
+  for (const r of c.rows) {
+    const need = c.needs[r.n];
+    assert.ok(need && need.en && /[\u0A00-\u0A7F]/.test(need.pa) && /[\u0900-\u097F]/.test(need.hi), r.id);
+    assert.ok(C.CATS.some((x) => x.id === need.cat), `${r.id}: ${need.cat}`);
+    assert.ok(/[\u0A00-\u0A7F]/.test(r.line) && r.line.includes('॥'), r.id);
+    assert.ok(r.p.length >= 1 && r.p.every(([ang, a, b]) => ang >= 1 && ang <= 1430 && a >= 0 && b <= 1000 && b > a), r.id);
+    assert.ok(Math.abs(r.p[0][0] - r.ang) <= 1, `${r.id}: Ang ${r.ang}, plays ${r.p[0][0]}`);
+  }
+});
+test('no need promises power over another person, harm to anyone, or a cure without a doctor', () => {
+  for (const n of c.needs) assert.doesNotMatch(n.en, /control (a|the|your|some)|obey|enemy dies|destroy|punish|no medicine|without medicine|cure/i, n.en);
+});
+test('how often', () => {
+  assert.equal(C.sitting({ x: 108, d: 40 }), 108);
+  assert.equal(C.sitting({ T: 10000, d: 40 }), 250);
+  assert.equal(C.sitting({ M: 5, d: 40 }), 540);
+  assert.equal(C.dayGoal({ x: 5, y: 3 }), 15);
+  assert.equal(C.sitting({ k: 1 }), 1);
+  for (const r of c.rows) { const n = C.sitting(r.v); assert.ok(n >= 1 && n <= C.MAX_GOAL, `${r.id}: ${n}`); if (r.v) assert.ok(C.wayLines(r.v).length, r.id); }
+});
+test('the reminder begins at the time the reading says, on its days', () => {
+  assert.deepEqual(C.firstReminder({ t: 'amrit' }), { enabled: false, hour: 4, minute: 0, days: C.ALL_DAYS });
+  assert.deepEqual(C.firstReminder({ e: 2 }).days, [2]);
+});
+test('counting: add, undo, the day of the reading', () => {
+  let p = C.addCount(C.EMPTY, 'g1', 1, '2026-12-28'); p = C.addCount(p, 'g1', 5, '2026-12-29');
+  assert.equal(C.dayNumber(p, 'g1', '2026-12-29'), 2); assert.equal(C.dayNumber(p, 'g1', '2026-12-30'), 3);
+  p = C.addCount(p, 'g1', -9, '2026-12-29'); assert.deepEqual(p.counts.g1, { '2026-12-28': 1 });
+  assert.deepEqual(C.addCount(p, 'g1', -1, '2026-12-28').counts, {});
+});
+test('anything can be in the phone’s storage: what does not fit is dropped', () => {
+  assert.deepEqual(C.cleanPractice('nonsense'), C.EMPTY); assert.deepEqual(C.cleanPractice(null), C.EMPTY);
+  const p = C.cleanPractice(JSON.stringify({ counts: { g1: { '2026-12-29': 3, x: 2 }, '../a': {} }, saved: ['g1', 'g1', 5], goals: { g1: 0, m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1, 9] }, g2: { hour: 99 } }, marks: { '12:g1': [10, 5], '12:g2': [5, 10] } }));
+  assert.deepEqual(p, { counts: { g1: { '2026-12-29': 3 } }, saved: ['g1'], goals: { m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1] } }, voice: 'paath', speed: 1, marks: { '12:g2': [5, 10] } });
+});
+test('search finds by need, first line and Ang', () => {
+  assert.ok(C.search(c, 'business').length >= 5); assert.ok(C.search(c, 'ਵਪਾਰ').length >= 3); assert.ok(C.search(c, 'व्यापार').length >= 3);
+  assert.ok(C.search(c, 'ਤਾਤੀ ਵਾਉ').some((r) => r.s === 3085)); assert.ok(C.search(c, '819').every((r) => r.ang === 819));
+  assert.deepEqual(C.search(c, '  '), []);
+});

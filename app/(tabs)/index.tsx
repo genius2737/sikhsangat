@@ -214,6 +214,7 @@ function FullHome() {
         <ArchGrid>
           <ArchTile icon="heart" label={ct('Saved')} href="/favorites" />
           {on('sggs') && lower('/sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
+          {on('rakhya') ? <ArchTile icon="shield-checkmark" label={ct('Sankat Mochan Shabad')} href={'/rakhya' as never} /> : null}
           {/* Dasam Granth (feat_home_dasam, needs Granths and Banis): our Dasam Bani source screen. */}
           {dasamTileOn(on) ? <ArchTile icon="book" label={ct('Dasam Granth')} onPress={() => router.push({ pathname: DASAM_TILE.pathname, params: DASAM_TILE.params })} /> : null}
           {/* Sakhis and the Gurus are inside Sikh History, as in More; each has its own tile while that is off. */}

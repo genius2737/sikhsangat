@@ -17,7 +17,7 @@ const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-qu
   '/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/radio', '/amritvela', '/sikhnet-play', '/katha', '/videos', '/speeches', '/dhadi',
   '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
   '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback',
-  '/kirat', '/professionals']; // Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections
+  '/kirat', '/professionals', '/rakhya']; // Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections; Rakhiya de Shabad (feat_rakhya)
 const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'History and Gurdwaras', 'Calendar and news', 'Sangat', 'Your things', 'Settings and help'];
 
 // The tiles as written in the screen: "'/route': <switch> ? <ArchTile ... href=...> : null," one per line.
@@ -91,7 +91,7 @@ test('near copies are one tile; with the tile that took it in off, a joined one 
 
 test('the sections hold what their names say', () => {
   const expect = {
-    gurbani: ['/sggs', '/hukamnama', '/daily-hukamnama', '/gutkas'],
+    gurbani: ['/rakhya', '/sggs', '/hukamnama', '/daily-hukamnama', '/gutkas'],
     listen: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/radio', '/amritvela'],
     katha: ['/katha', '/vyakhya', '/dhadi', '/videos'],
     learn: ['/learn', '/harmonium'],

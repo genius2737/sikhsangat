@@ -2989,6 +2989,131 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Taru Singh | ਭਾਈ ਤਾਰੂ ਸਿੰਘ | भाई तारू सिंह |
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Subeg Singh Shahbaz Singh | ਭਾਈ ਸੁਬੇਗ ਸਿੰਘ, ਸ਼ਾਹਬਾਜ਼ ਸਿੰਘ | भाई सुबेग सिंह, शाहबाज़ सिंह |
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Khalsa Women | ਖ਼ਾਲਸਾ ਔਰਤਾਂ | ख़ालसा महिलाएँ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | All together | ਸਾਰੇ ਇਕੱਠੇ | सभी एक साथ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Chardikala Jatha | ਚੜ੍ਹਦੀ ਕਲਾ ਜਥਾ | चढ़दी कला जत्था |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Dashmesh Kirtani Jatha (Canada) | ਦਸਮੇਸ਼ ਕੀਰਤਨੀ ਜਥਾ (ਕੈਨੇਡਾ) | दशमेश कीर्तनी जत्था (कनाडा) |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Rakhiya de Shabad | ਰੱਖਿਆ ਦੇ ਸ਼ਬਦ | रक्षा के शबद |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Shabads for protection, with audio | ਰੱਖਿਆ ਲਈ ਸ਼ਬਦ, ਆਡੀਓ ਸਮੇਤ | रक्षा के लिए शबद, ऑडियो सहित |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Shabads that ask Waheguru for protection. Read them at any time; many people read them at night with Kirtan Sohila. | ਵਾਹਿਗੁਰੂ ਤੋਂ ਰੱਖਿਆ ਮੰਗਣ ਵਾਲੇ ਸ਼ਬਦ। ਕਿਸੇ ਵੀ ਵੇਲੇ ਪੜ੍ਹੋ; ਬਹੁਤ ਲੋਕ ਰਾਤ ਨੂੰ ਕੀਰਤਨ ਸੋਹਿਲਾ ਨਾਲ ਪੜ੍ਹਦੇ ਹਨ। | वाहेगुरु से रक्षा माँगने वाले शबद। किसी भी समय पढ़ें; बहुत से लोग रात को कीर्तन सोहिला के साथ पढ़ते हैं। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Listen to all together | ਸਾਰੇ ਇਕੱਠੇ ਸੁਣੋ | सभी एक साथ सुनें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Read and listen | ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ | पढ़ें और सुनें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Read first in the longer set | ਲੰਮੇ ਪਾਠ ਵਿੱਚ ਪਹਿਲਾਂ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ | लंबे पाठ में पहले पढ़ा जाता है |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | There is no recording of this one alone yet. | ਸਿਰਫ਼ ਇਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਨਹੀਂ ਹੈ। | सिर्फ़ इसकी रिकॉर्डिंग अभी नहीं है। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Could not load this Shabad. Check your connection and try again. | ਇਹ ਸ਼ਬਦ ਖੁੱਲ੍ਹ ਨਹੀਂ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह शबद नहीं खुल सका। इंटरनेट देखें और फिर कोशिश करें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Open in the Shabad reader | ਸ਼ਬਦ ਰੀਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ | शबद रीडर में खोलें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ | संकट मोचन शबद |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Shabads for every need, with vidhi and audio | ਹਰ ਲੋੜ ਲਈ ਸ਼ਬਦ, ਵਿਧੀ ਅਤੇ ਆਡੀਓ ਸਮੇਤ | हर ज़रूरत के लिए शबद, विधि और ऑडियो सहित |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | All {n} take about {m} minutes | ਸਾਰੇ {n} ਲਗਭਗ {m} ਮਿੰਟ ਲੈਣਗੇ | सभी {n} में लगभग {m} मिनट लगेंगे |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan Shabad: the list and the vidhi were read in Sankat Mochan Shabad (Giani Narain Singh, Jeevan Publishers, Amritsar) and Gur Shabad Sidhi, Shardha Puran Granth (Sodhi Teja Singh, Bhai Chattar Singh Jiwan Singh, Amritsar), scans by DiscoverSikhism on archive.org. | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ: ਸੂਚੀ ਅਤੇ ਵਿਧੀ ਇਨ੍ਹਾਂ ਪੁਸਤਕਾਂ ਤੋਂ ਪੜ੍ਹੀ ਗਈ: ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ (ਗਿਆਨੀ ਨਰੈਣ ਸਿੰਘ, ਜੀਵਨ ਪਬਲਿਸ਼ਰਜ਼, ਅੰਮ੍ਰਿਤਸਰ) ਅਤੇ ਗੁਰ ਸ਼ਬਦ ਸਿੱਧੀ, ਸ਼ਰਧਾ ਪੂਰਨ ਗ੍ਰੰਥ (ਸੋਢੀ ਤੇਜਾ ਸਿੰਘ, ਭਾਈ ਚਤਰ ਸਿੰਘ ਜੀਵਨ ਸਿੰਘ, ਅੰਮ੍ਰਿਤਸਰ), ਸਕੈਨ DiscoverSikhism ਵੱਲੋਂ archive.org ਉੱਤੇ। | संकट मोचन शबद: सूची और विधि इन पुस्तकों से पढ़ी गई: संकट मोचन शबद (ज्ञानी नारायण सिंह, जीवन पब्लिशर्स, अमृतसर) और गुर शबद सिद्धि, श्रद्धा पूरन ग्रंथ (सोढी तेजा सिंह, भाई चतर सिंह जीवन सिंह, अमृतसर), स्कैन DiscoverSikhism द्वारा archive.org पर। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | One shabad | ਇੱਕ ਸ਼ਬਦ | एक शबद |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Paath of an Ang | ਇੱਕ ਅੰਗ ਦਾ ਪਾਠ | एक अंग का पाठ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan Shabad is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ ਚਾਲੂ ਨਹੀਂ ਹਨ। | ऐप के इस रूप में संकट मोचन शबद चालू नहीं हैं। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Gurbani that people turn to in a need. Choose the need, read the shabad with its meaning, and do its paath along with the audio. | ਉਹ ਗੁਰਬਾਣੀ ਜਿਸ ਦਾ ਲੋਕ ਲੋੜ ਵੇਲੇ ਆਸਰਾ ਲੈਂਦੇ ਹਨ। ਲੋੜ ਚੁਣੋ, ਸ਼ਬਦ ਅਰਥਾਂ ਸਮੇਤ ਪੜ੍ਹੋ, ਅਤੇ ਆਡੀਓ ਦੇ ਨਾਲ ਪਾਠ ਕਰੋ। | वह गुरबाणी जिसका लोग ज़रूरत के समय सहारा लेते हैं। ज़रूरत चुनें, शबद अर्थ सहित पढ़ें, और ऑडियो के साथ पाठ करें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | How to do the paath | ਪਾਠ ਕਿਵੇਂ ਕਰੀਏ | पाठ कैसे करें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Bathe or wash, cover your head, and sit in a clean and quiet place. Amritvela is best. | ਇਸ਼ਨਾਨ ਕਰੋ ਜਾਂ ਹੱਥ ਮੂੰਹ ਧੋਵੋ, ਸਿਰ ਢੱਕੋ, ਅਤੇ ਸਾਫ਼ ਤੇ ਸ਼ਾਂਤ ਥਾਂ ਬੈਠੋ। ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਸਭ ਤੋਂ ਚੰਗਾ ਹੈ। | स्नान करें या हाथ-मुँह धोएँ, सिर ढकें, और साफ़ व शांत जगह बैठें। अमृत वेला सबसे अच्छा है। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Say Ardas first, read slowly with your mind in the words, and do not talk in between. | ਪਹਿਲਾਂ ਅਰਦਾਸ ਕਰੋ, ਸ਼ਬਦ ਵਿੱਚ ਮਨ ਜੋੜ ਕੇ ਹੌਲੀ ਪੜ੍ਹੋ, ਅਤੇ ਵਿਚਕਾਰ ਗੱਲਾਂ ਨਾ ਕਰੋ। | पहले अरदास करें, शबद में मन जोड़कर धीरे पढ़ें, और बीच में बातें न करें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Read at the same time and place each day. Earn honestly, share, and wish no one harm. | ਹਰ ਰੋਜ਼ ਇੱਕੋ ਸਮੇਂ ਅਤੇ ਇੱਕੋ ਥਾਂ ਪੜ੍ਹੋ। ਕਿਰਤ ਕਰੋ, ਵੰਡ ਛਕੋ, ਅਤੇ ਕਿਸੇ ਦਾ ਬੁਰਾ ਨਾ ਸੋਚੋ। | हर रोज़ एक ही समय और एक ही जगह पढ़ें। ईमानदारी से कमाएँ, बाँटें, और किसी का बुरा न सोचें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Say Ardas again at the end, and accept what Waheguru gives. | ਅੰਤ ਵਿੱਚ ਫਿਰ ਅਰਦਾਸ ਕਰੋ, ਅਤੇ ਵਾਹਿਗੁਰੂ ਦਾ ਭਾਣਾ ਮੰਨੋ। | अंत में फिर अरदास करें, और वाहेगुरु की रज़ा मानें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The need and the count written with each shabad are a tradition from old gutkas, not a promise. Gurbani is a prayer to Waheguru. In illness keep your doctor and medicine, and in a court case keep your lawyer. | ਹਰ ਸ਼ਬਦ ਨਾਲ ਲਿਖੀ ਲੋੜ ਅਤੇ ਗਿਣਤੀ ਪੁਰਾਣੇ ਗੁਟਕਿਆਂ ਦੀ ਰੀਤ ਹੈ, ਕੋਈ ਵਾਅਦਾ ਨਹੀਂ। ਗੁਰਬਾਣੀ ਵਾਹਿਗੁਰੂ ਅੱਗੇ ਅਰਦਾਸ ਹੈ। ਬੀਮਾਰੀ ਵਿੱਚ ਡਾਕਟਰ ਅਤੇ ਦਵਾਈ ਜਾਰੀ ਰੱਖੋ, ਅਤੇ ਮੁਕੱਦਮੇ ਵਿੱਚ ਆਪਣਾ ਵਕੀਲ। | हर शबद के साथ लिखी ज़रूरत और गिनती पुराने गुटकों की परंपरा है, कोई वादा नहीं। गुरबाणी वाहेगुरु के आगे प्रार्थना है। बीमारी में डॉक्टर और दवा जारी रखें, और मुक़दमे में अपना वकील। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Choose by need | ਲੋੜ ਅਨੁਸਾਰ ਚੁਣੋ | ज़रूरत के अनुसार चुनें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | My paath | ਮੇਰਾ ਪਾਠ | मेरा पाठ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Search a need, a line or an Ang | ਲੋੜ, ਤੁਕ ਜਾਂ ਅੰਗ ਲੱਭੋ | ज़रूरत, पंक्ति या अंग खोजें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {n} found | {n} ਮਿਲੇ | {n} मिले |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Nothing found. Try another word, or an Ang number. | ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਜਾਂ ਅੰਗ ਦਾ ਨੰਬਰ ਲਿਖੋ। | कुछ नहीं मिला। कोई और शब्द या अंग का नंबर लिखें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Today: {n} of {goal} | ਅੱਜ: {goal} ਵਿੱਚੋਂ {n} | आज: {goal} में से {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Day {d} of {total} | {total} ਵਿੱਚੋਂ ਦਿਨ {d} | {total} में से दिन {d} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Day {d} | ਦਿਨ {d} | दिन {d} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Today is complete | ਅੱਜ ਦਾ ਪਾਠ ਪੂਰਾ ਹੋਇਆ | आज का पाठ पूरा हुआ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Repeat {n} times | {n} ਵਾਰ ਦੁਹਰਾਓ | {n} बार दोहराएँ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Now {n} of {total} | ਹੁਣ {total} ਵਿੱਚੋਂ {n} | अभी {total} में से {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | I read it once | ਮੈਂ ਇੱਕ ਵਾਰ ਪੜ੍ਹਿਆ | मैंने एक बार पढ़ा |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | How many times | ਕਿੰਨੀ ਵਾਰ | कितनी बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Its vidhi: {n} | ਇਸ ਦੀ ਵਿਧੀ: {n} | इसकी विधि: {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Repeat with | ਕਿਸ ਨਾਲ ਦੁਹਰਾਓ | किसके साथ दोहराएँ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | A reader reads this Ang, and only the part with this shabad is played. If it begins or ends in the wrong place, set it here. | ਪਾਠੀ ਜੀ ਇਹ ਅੰਗ ਪੜ੍ਹਦੇ ਹਨ, ਅਤੇ ਸਿਰਫ਼ ਇਸ ਸ਼ਬਦ ਵਾਲਾ ਹਿੱਸਾ ਚੱਲਦਾ ਹੈ। ਜੇ ਇਹ ਗ਼ਲਤ ਥਾਂ ਸ਼ੁਰੂ ਜਾਂ ਖ਼ਤਮ ਹੋਵੇ, ਇੱਥੇ ਠੀਕ ਕਰੋ। | पाठी जी यह अंग पढ़ते हैं, और सिर्फ़ इस शबद वाला हिस्सा चलता है। अगर यह ग़लत जगह शुरू या ख़त्म हो, तो यहाँ ठीक करें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It begins here | ਇੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ | यहाँ से शुरू होता है |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It ends here | ਇੱਥੇ ਖ਼ਤਮ ਹੁੰਦਾ ਹੈ | यहाँ ख़त्म होता है |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Put back | ਪਹਿਲਾਂ ਵਾਂਗ ਕਰੋ | पहले जैसा करें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Kirtan of this shabad | ਇਸ ਸ਼ਬਦ ਦਾ ਕੀਰਤਨ | इस शबद का कीर्तन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | No recording can play here just now. You can still read and count. | ਇਸ ਵੇਲੇ ਇੱਥੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। ਤੁਸੀਂ ਪੜ੍ਹ ਅਤੇ ਗਿਣ ਸਕਦੇ ਹੋ। | इस समय यहाँ कोई रिकॉर्डिंग नहीं चल सकती। आप पढ़ और गिन सकते हैं। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Vidhi, as the old gutka gives it | ਵਿਧੀ, ਜਿਵੇਂ ਪੁਰਾਣੇ ਗੁਟਕੇ ਵਿੱਚ ਹੈ | विधि, जैसी पुराने गुटके में है |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Do the paath | ਪਾਠ ਕਰੋ | पाठ करें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Every day at {time} | ਹਰ ਰੋਜ਼ {time} | हर रोज़ {time} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Every {day} at {time} | ਹਰ {day}, {time} | हर {day}, {time} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Reminders work in the phone app. | ਯਾਦ ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ ਆਉਂਦੀ ਹੈ। | याद दिलाना फ़ोन वाली ऐप में काम करता है। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Time for your paath: {need} | ਪਾਠ ਦਾ ਸਮਾਂ: {need} | पाठ का समय: {need} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The phone does not allow notifications for this app. Allow them in the phone settings, then turn this on again. | ਫ਼ੋਨ ਨੇ ਇਸ ਐਪ ਨੂੰ ਸੂਚਨਾਵਾਂ ਦੀ ਆਗਿਆ ਨਹੀਂ ਦਿੱਤੀ। ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਆਗਿਆ ਦਿਓ, ਫਿਰ ਇਸ ਨੂੰ ਮੁੜ ਚਾਲੂ ਕਰੋ। | फ़ोन ने इस ऐप को सूचनाओं की अनुमति नहीं दी है। फ़ोन की सेटिंग में अनुमति दें, फिर इसे दोबारा चालू करें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Shabad and meaning | ਸ਼ਬਦ ਅਤੇ ਅਰਥ | शबद और अर्थ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Read all 34 together | ਸਾਰੇ 34 ਇਕੱਠੇ ਪੜ੍ਹੋ | सभी 34 एक साथ पढ़ें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sakhi: Bibi Rajni and Dukh Bhanjani Beri | ਸਾਖੀ: ਬੀਬੀ ਰਜਨੀ ਅਤੇ ਦੁੱਖ ਭੰਜਨੀ ਬੇਰੀ | साखी: बीबी रजनी और दुख भंजनी बेरी |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Words used here | ਇੱਥੇ ਵਰਤੇ ਸ਼ਬਦ | यहाँ इस्तेमाल हुए शब्द |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Mahatam | ਮਹਾਤਮ | महातम |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Vidhi | ਵਿਧੀ | विधि |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Mala | ਮਾਲਾ | माला |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | What a shabad is read for. | ਸ਼ਬਦ ਕਿਸ ਲਈ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। | शबद किस लिए पढ़ा जाता है। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The way of reading: how many times, for how many days, and when. | ਪਾਠ ਦਾ ਢੰਗ: ਕਿੰਨੀ ਵਾਰ, ਕਿੰਨੇ ਦਿਨ, ਅਤੇ ਕਦੋਂ। | पाठ का तरीक़ा: कितनी बार, कितने दिन, और कब। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The last hours of the night, before dawn. | ਰਾਤ ਦਾ ਅਖ਼ੀਰਲਾ ਪਹਿਰ, ਦਿਨ ਚੜ੍ਹਨ ਤੋਂ ਪਹਿਲਾਂ। | रात का आख़िरी पहर, सुबह होने से पहले। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | 108 times. | 108 ਵਾਰ। | 108 बार। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | A page of Sri Guru Granth Sahib Ji. | ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦਾ ਪੰਨਾ। | श्री गुरु ग्रंथ साहिब जी का पन्ना। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | A stanza, as in Japji Sahib. | ਬਾਣੀ ਦਾ ਇੱਕ ਬੰਦ, ਜਿਵੇਂ ਜਪੁਜੀ ਸਾਹਿਬ ਵਿੱਚ। | बाणी का एक पद, जैसे जपुजी साहिब में। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The standing prayer before and after. | ਪਾਠ ਤੋਂ ਪਹਿਲਾਂ ਅਤੇ ਬਾਅਦ ਖੜ੍ਹੇ ਹੋ ਕੇ ਕੀਤੀ ਬੇਨਤੀ। | पाठ से पहले और बाद में खड़े होकर की गई प्रार्थना। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan | ਸੰਕਟ ਮੋਚਨ | संकट मोचन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | 104 shabads for the needs of life | ਜੀਵਨ ਦੀਆਂ ਲੋੜਾਂ ਲਈ 104 ਸ਼ਬਦ | जीवन की ज़रूरतों के लिए 104 शबद |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Gur Shabad Sidhi | ਗੁਰ ਸ਼ਬਦ ਸਿੱਧੀ | गुर शबद सिद्धि |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Shardha Puran Granth, 201 shabads | ਸ਼ਰਧਾ ਪੂਰਨ ਗ੍ਰੰਥ, 201 ਸ਼ਬਦ | श्रद्धा पूरन ग्रंथ, 201 शबद |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Japji Sahib, pauri by pauri | ਜਪੁਜੀ ਸਾਹਿਬ, ਪਉੜੀ ਪਉੜੀ | जपुजी साहिब, पउड़ी-पउड़ी |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | What each pauri is read for | ਹਰ ਪਉੜੀ ਕਿਸ ਲਈ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ | हर पउड़ी किस लिए पढ़ी जाती है |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | 34 shabads of Guru Arjan Dev Ji | ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੇ 34 ਸ਼ਬਦ | गुरु अर्जन देव जी के 34 शबद |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Job, business and respect | ਨੌਕਰੀ, ਵਪਾਰ ਅਤੇ ਇੱਜ਼ਤ | नौकरी, व्यापार और इज़्ज़त |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Money and want | ਧਨ ਅਤੇ ਗਰੀਬੀ | धन और ग़रीबी |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Illness and pain | ਰੋਗ ਅਤੇ ਪੀੜ | रोग और पीड़ा |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Marriage, home and family | ਵਿਆਹ, ਘਰ ਅਤੇ ਪਰਿਵਾਰ | विवाह, घर और परिवार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Children | ਬੱਚੇ | बच्चे |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Protection and courage | ਰੱਖਿਆ ਅਤੇ ਹੌਸਲਾ | रक्षा और हौसला |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Worry and peace of mind | ਚਿੰਤਾ ਅਤੇ ਮਨ ਦੀ ਸ਼ਾਂਤੀ | चिंता और मन की शांति |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Court cases and freedom | ਮੁਕੱਦਮਾ ਅਤੇ ਬੰਧਨ | मुक़दमा और बंधन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Wishes and important work | ਮਨ ਦੀ ਮੁਰਾਦ ਅਤੇ ਜ਼ਰੂਰੀ ਕਾਰਜ | मन की मुराद और ज़रूरी काम |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Meeting loved ones, lost things | ਪਿਆਰਿਆਂ ਦਾ ਮਿਲਾਪ, ਗੁਆਚੀ ਵਸਤੂ | प्रियजनों से मिलाप, खोई वस्तु |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Learning and inner life | ਵਿੱਦਿਆ ਅਤੇ ਆਤਮਿਕ ਜੀਵਨ | विद्या और आत्मिक जीवन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Farming and rain | ਖੇਤੀ ਅਤੇ ਮੀਂਹ | खेती और वर्षा |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Mool Mantar | ਮੂਲ ਮੰਤਰ | मूल मंत्र |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Salok | ਸਲੋਕ | सलोक |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Pauri {n} | ਪਉੜੀ {n} | पउड़ी {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | How many | ਕਿੰਨੀ ਵਾਰ | कितनी बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | For how long | ਕਿੰਨੇ ਦਿਨ | कितने दिन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Begin on | ਸ਼ੁਰੂ ਕਰੋ | शुरू करें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | How to sit | ਕਿਵੇਂ ਬੈਠਣਾ | कैसे बैठें |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {m} malas a day ({n} times) | ਰੋਜ਼ {m} ਮਾਲਾ ({n} ਵਾਰ) | रोज़ {m} माला ({n} बार) |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {total} times in {d} days, about {n} a day | {d} ਦਿਨਾਂ ਵਿੱਚ {total} ਵਾਰ, ਰੋਜ਼ ਲਗਭਗ {n} | {d} दिनों में {total} बार, रोज़ लगभग {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {total} times in all, {n} a day | ਕੁੱਲ {total} ਵਾਰ, ਰੋਜ਼ {n} | कुल {total} बार, रोज़ {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {total} times in all | ਕੁੱਲ {total} ਵਾਰ | कुल {total} बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {n} times in the morning and {n} in the evening | ਸਵੇਰੇ {n} ਵਾਰ ਅਤੇ ਸ਼ਾਮ {n} ਵਾਰ | सुबह {n} बार और शाम {n} बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {n} times in the morning, at midday and in the evening | ਸਵੇਰੇ, ਦੁਪਹਿਰ ਅਤੇ ਸ਼ਾਮ {n} ਵਾਰ | सुबह, दोपहर और शाम {n} बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Once | ਇੱਕ ਵਾਰ | एक बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {n} times | {n} ਵਾਰ | {n} बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {r} weeks, each {day} | {r} ਹਫ਼ਤੇ, ਹਰ {day} | {r} हफ़्ते, हर {day} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Every {day} | ਹਰ {day} | हर {day} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | On the day of Sangrand | ਸੰਗਰਾਂਦ ਵਾਲੇ ਦਿਨ | संग्रांद के दिन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | At the time it is needed | ਲੋੜ ਵੇਲੇ | ज़रूरत के समय |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {d} days without a break | {d} ਦਿਨ ਲਗਾਤਾਰ | {d} दिन लगातार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | A {day} in the bright half of the month | ਚਾਨਣੇ ਪੱਖ ਦਾ {day} | शुक्ल पक्ष का {day} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | A day in the bright half of the month | ਚਾਨਣੇ ਪੱਖ ਦਾ ਕੋਈ ਦਿਨ | शुक्ल पक्ष का कोई दिन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Amritvela, before dawn | ਅੰਮ੍ਰਿਤ ਵੇਲੇ | अमृत वेला |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | In the morning | ਸਵੇਰੇ | सुबह |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | At midday | ਦੁਪਹਿਰ ਵੇਲੇ | दोपहर को |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | In the afternoon | ਤੀਜੇ ਪਹਿਰ | तीसरे पहर |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | In the evening | ਸ਼ਾਮ ਵੇਲੇ | शाम को |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | At night | ਰਾਤ ਵੇਲੇ | रात को |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | In the last part of the night | ਰਾਤ ਦੇ ਅਖ਼ੀਰਲੇ ਪਹਿਰ | रात के आख़िरी पहर |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | At midnight | ਅੱਧੀ ਰਾਤ | आधी रात |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Along with your Nitnem | ਨਿਤਨੇਮ ਦੇ ਨਾਲ | नितनेम के साथ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Facing east | ਚੜ੍ਹਦੇ ਪਾਸੇ ਮੂੰਹ ਕਰਕੇ | पूर्व की ओर मुँह करके |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Facing north | ਉੱਤਰ ਵੱਲ ਮੂੰਹ ਕਰਕੇ | उत्तर की ओर मुँह करके |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Facing south | ਦੱਖਣ ਵੱਲ ਮੂੰਹ ਕਰਕੇ | दक्षिण की ओर मुँह करके |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Facing the sun | ਸੂਰਜ ਵੱਲ ਮੂੰਹ ਕਰਕੇ | सूरज की ओर मुँह करके |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Beside flowing water, such as a river, or a well | ਵਗਦੇ ਪਾਣੀ ਜਾਂ ਖੂਹ ਕੋਲ ਬੈਠ ਕੇ | बहते पानी या कुएँ के पास बैठकर |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | With a vessel of water beside you | ਕੋਲ ਪਾਣੀ ਦਾ ਬਰਤਨ ਰੱਖ ਕੇ | पास में पानी का बर्तन रखकर |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Within, without moving the lips | ਮਨ ਵਿੱਚ, ਬੁੱਲ੍ਹ ਹਿਲਾਏ ਬਿਨਾਂ | मन में, होंठ हिलाए बिना |
 | src/locallibrary/logic.ts (My private library: the owner’s own page, and its row in Settings) (NEW DRAFT) | My private library | ਮੇਰੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ | मेरी निजी लाइब्रेरी |
 | src/locallibrary/logic.ts (My private library: the owner’s own page, and its row in Settings) (NEW DRAFT) | Owner | ਮਾਲਕ | मालिक |
 | src/locallibrary/logic.ts (My private library: the owner’s own page, and its row in Settings) (NEW DRAFT) | Nitnem and paath | ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ | नितनेम और पाठ |
@@ -5820,7 +5945,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
-| src/content.tsx:182 | text | Promise |
+| src/content.tsx:183 | text | Promise |
 | src/dailyquote/CardPages.tsx:14 | label | Pangti of the day |
 | src/dailyquote/CardPages.tsx:14 | label | Status cards |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
