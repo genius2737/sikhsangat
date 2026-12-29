@@ -310,11 +310,11 @@ test('the screen shows a plain Watch button first and loads the player only afte
   assert.match(src, /const showPlayer = mode === 'loading' \|\| mode === 'live' \|\| mode === 'recent'/);
   assert.doesNotMatch(src, /useEffect/, 'nothing loads on its own when the screen opens');
 });
-test('the screen says live or recent, and credits', () => {
+test('the screen says live or recent', () => {
   const src = read('../../app/amritvela.tsx');
   assert.match(src, /modeText\(mode\)/);
   assert.match(src, /accessibilityLiveRegion="polite"/);
-  assert.match(src, /TEXT\.credit/);
+  assert.doesNotMatch(src, /TEXT\.credit/, 'the Trust is named on the Credits page');
   assert.match(src, /on\('amritvela'\)/);
 });
 test('every button is big and named for screen readers', () => {

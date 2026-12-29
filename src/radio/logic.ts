@@ -168,7 +168,7 @@ function stationRow(g: Exclude<GroupId, 'amritvela'>, r: StationRow): RadioRow {
   const stream = st.kind === 'native-audio' && st.https ? st.url : '', embed = !stream ? (isAllowedEmbed(str(r.embed)) ? str(r.embed) : ytEmbed) : '';
   const opens = stream ? PLAY_TEXT.playsHere : embed ? PLAY_TEXT.embedHere
     : sikhnet ? TEXT.sikhnetDetail : youtube ? TEXT.sgpcYoutubeDetail : g === 'sgpc' ? TEXT.sgpcDetail : g === 'other' ? PLAY_TEXT.opensSite : TEXT.otherDetail;
-  const detail = (g === 'gurdwara' || g === 'other') && place ? `${place} · ${opens}` : g === 'other' && str(r.credit) ? `${str(r.credit)} · ${opens}` : opens;
+  const detail = (g === 'gurdwara' || g === 'other') && place ? `${place} · ${opens}` : opens;
   const gm = str(r.name_gurmukhi);
   const region = (REGIONS as readonly string[]).includes(str(r.region)) ? str(r.region) : '';
   return {

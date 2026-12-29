@@ -135,7 +135,6 @@ export default function StatusCards() {
           </View>
           {readWhole ? <View style={{ flexDirection: 'row', marginTop: 10 }}>{readWhole}</View> : null}
           {note ? <Text style={[typo('small', note), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
-          <Text style={[typo('small', content.credit), { color: t.ink, marginTop: 10 }]}>{content.credit}</Text>
           <Text style={[typo('small', tr('care', lang)), { color: t.sub, marginTop: 4 }]}>{tr('care', lang)}</Text>
         </>
       ) : null}

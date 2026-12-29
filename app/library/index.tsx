@@ -7,7 +7,7 @@ import { ListGroup, ListItem, type IconName, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { trCount } from '@/listen/say';
 import { EmptyListen, EmptySearch, SangatKirtan } from '@/art';
-import { Credit, Opener } from '@/listen/page';
+import { Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { searchReady, useHeadings, useTracks } from '@/library/hooks';
 import { type LibraryHeading } from '@/library/logic';
@@ -17,6 +17,7 @@ import { toGurmukhi } from '@/keyboard/logic';
 import { LibraryHeader, LibraryOff, ListCell, LoadState, PageFooter, SearchBox, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
+const KIRTAN = 'Kirtan and Shabads';
 const ICONS: Record<string, IconName> = {
   'Kirtan and Shabads': 'musical-notes-outline', 'Nitnem and Paths': 'book-outline', 'Katha and Vichar': 'chatbubbles-outline', 'Dhadi and Vaaran': 'flag-outline', 'Sikh Songs': 'mic-outline',
 };
@@ -33,18 +34,20 @@ export default function Library() {
   const find = useScopeQuery('library', 300);
   const query = scopes ? find.q : typed;
   const searching = searchReady(query);
-  const three = useContent().on('keypads');
+  const { on } = useContent();
+  const three = on('keypads'), inKirtan = on('kirtan_library');
   // With feat_search_scopes the server matches across scripts, so the words go as typed.
   const search = useTracks({ q: three && !scopes ? toGurmukhi(query.trim()) : query.trim() }, enabled && searching);
 
   if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
 
-  const cards: { name: string; detail: string; icon: IconName; go: () => void }[] = headings.data.map((h: LibraryHeading) => ({
+  // Kirtan and Shabads, and who sings them, are in the Kirtan library (owner, 29 Dec 2026); with it off they are here again.
+  const cards: { name: string; detail: string; icon: IconName; go: () => void }[] = headings.data.filter((h) => !inKirtan || h.name !== KIRTAN).map((h: LibraryHeading) => ({
     name: ct(h.name), detail: trCount(ct, h.count, 'recording'), icon: ICONS[h.name] ?? 'musical-notes-outline',
     go: () => router.push({ pathname: '/library/artists', params: { heading: h.name } }),
   }));
   // Every artist across all headings, with track counts (Unknown artist last).
-  if (headings.data.length) cards.push({ name: ct('Artists'), detail: ct('Who sings and reads'), icon: 'people-outline', go: () => router.push('/library/artists') });
+  if (headings.data.length && !inKirtan) cards.push({ name: ct('Artists'), detail: ct('Who sings and reads'), icon: 'people-outline', go: () => router.push('/library/artists') });
   if (off.supported && off.saved.length) cards.push({ name: ct('Saved for offline'), detail: trCount(ct, off.saved.length, 'recording'), icon: 'download-outline', go: () => router.push('/library/saved') });
 
   const header = (
@@ -68,7 +71,6 @@ export default function Library() {
               {cards.map((c) => <ListItem key={c.name} icon={c.icon} label={c.name} detail={c.detail} onPress={c.go} />)}
             </ListGroup>
           ) : null}
-          {headings.data.length ? <Credit>{ct('Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline.')}</Credit> : null}
         </>
       )}
     </LibraryHeader>

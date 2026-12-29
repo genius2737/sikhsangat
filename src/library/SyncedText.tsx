@@ -4,7 +4,6 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { fonts, GURMUKHI_LINE, type, typo, useMotionOff, useTheme } from '@/ui';
-import { trKaraokeCredit } from '@/listen/say';
 import { scrollAnimated } from '@/a11y';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
@@ -13,7 +12,7 @@ import { useAngAids, useWordsState } from './hooks';
 import { LineRows } from './ThreeLanguageRows';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { useLetters } from '@/reading/letters';
-import { buildRows, rowsCredit, rowsWanted, type MeaningPrefs, type RowPrefs } from './rowsLogic';
+import { buildRows, rowsWanted, type MeaningPrefs, type RowPrefs } from './rowsLogic';
 import { useMeaningChoice, useRowPrefs } from './kirtanPrefs';
 import type { LineAids } from './kirtanText';
 import { NOT_VERIFIED_NOTE } from './karaokeLabel';
@@ -106,12 +105,11 @@ export default function SyncedText() {
 
   return (
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 12 }}>
-      <Text style={[typo('small', ct('Gurbani, lit as it is sung. Text: BaniDB.')), { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
-        {ct('Gurbani, lit as it is sung. Text: BaniDB.')} {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
+      <Text style={[typo('small', ct('Gurbani, lit as it is sung.')), { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
+        {ct('Gurbani, lit as it is sung.')} {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
       </Text>
       {(DEBUG && !hideDev) && on('karaoke_library') && !tm.verified ? <Text style={[typo('small', NOT_VERIFIED_NOTE), { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
       {three ? <LanguageChooser navy style={{ marginBottom: 12 }} /> : null}
-      {three && angAids.used.size ? (() => { const credit = trKaraokeCredit(ct, rowsCredit(angAids.used, rp, mp)); return <Text style={[typo('small', credit), { color: t.onNavySub, marginBottom: 6 }]}>{credit}</Text>; })() : null}
       <ScrollView
         ref={scroll}
         style={{ maxHeight: PANEL_HEIGHT }}

@@ -132,7 +132,6 @@ export default function Amritvela() {
           {sound === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={hear} style={{ minHeight: 56 }} /> : null}
         </>
       )}
-      <Text style={[typo('small', SOUND_TEXT.credit), { color: t.sub, marginTop: 8 }]}>{SOUND_TEXT.credit}</Text>
 
       <LocalRecordings />
 
@@ -141,7 +140,6 @@ export default function Amritvela() {
 
       <OfficialLinks list="amritvela_links" heading={LINKS.amritvelaHeading} intro={LINKS.amritvelaIntro} />
 
-      <Text style={[typo('small', TEXT.credit), { color: t.sub, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 20 }]}>{TEXT.credit}</Text>
     </Screen>
   );
 }

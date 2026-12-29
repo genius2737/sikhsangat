@@ -5,7 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Button, ListBlock, ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
-import { Credit, PlayMark, Tabs } from '@/listen/page';
+import { PlayMark, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { API_URL, useContent } from '@/content';
@@ -191,7 +191,7 @@ function Listen() {
       <ListItem
         key={station.key}
         label={name}
-        detail={about ? about.filter(Boolean).join(' · ') : [state, lang === 'hi' ? '' : l.gurmukhi, here ? [l.credit || l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
+        detail={about ? about.filter(Boolean).join(' · ') : [state, lang === 'hi' ? '' : l.gurmukhi, here ? [l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
         a11y={here?.name}
         onPress={() => openLink(l)}
         right={here?.play ? <InPageMark current={inPage?.url === (how === 'embed' ? l.embed : l.url)} />
@@ -246,8 +246,6 @@ function Listen() {
           ) : null}
           <ListGroup>{shownLinks.map(linkRow)}</ListGroup>
           {tab === 'radio' && stations.length > FIRST_STATIONS + 1 ? <Button title={allStations ? ct('Show less') : ct('Show all {n} stations', { n: stations.length })} tone="ghost" onPress={() => setAllStations(!allStations)} style={{ marginTop: 8 }} /> : null}
-          <Credit>{tab === 'radio' ? ct('Radio is provided by {list}. We are not affiliated with them.', { list: [...new Set(links.map((l) => l.credit).filter(Boolean))].join(' · ') })
-            : `${Platform.OS === 'web' ? '' : `${ct('These open on the source’s own website or player.')} `}${ct('Each is provided by the source named under it. We are not affiliated with them.')}`}</Credit>
         </>
       ) : null}
       {/* More to listen: every other place with something to hear, each with what it is for in plain words. All are in More too. */}

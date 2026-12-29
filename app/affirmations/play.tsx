@@ -230,7 +230,7 @@ function NowPlaying({ visible, onClose, p, name, lines, ink, onEdit }: { visible
         {row(S.showingNow, p.line ? `${S.line(p.index + 1, lines.length)}: ${p.line.text}` : '—')}
         {row(S.mode, MODE_TEXT[mode].label)}
         {row(S.voice, voiceIn(mode, prefs.voice) === 'off' ? VOICE_TEXT.off.label : `${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)}`)}
-        {row(S.bgSound, prefs.bg ? `${prefs.bg.title} · ${percent(p.volumes.bg)}${prefs.bg.credit ? ` · ${prefs.bg.credit}` : ''}` : p.volumes.noise > 0 ? `${S.noiseBed} · ${percent(p.volumes.noise)}` : S.bgNone)}
+        {row(S.bgSound, prefs.bg ? `${prefs.bg.title} · ${percent(p.volumes.bg)}` : p.volumes.noise > 0 ? `${S.noiseBed} · ${percent(p.volumes.noise)}` : S.bgNone)}
         {row(S.sleepTimer, p.sleepLeftMs != null ? S.sleepLeft(remaining(p.sleepLeftMs)) : S.sleepOff)}
         {mode === 'silent' ? <Text style={[typo('small', S.silentLabel), { color: ink.fg, marginTop: 12 }]}>{S.silentLabel}</Text> : null}
         <Text style={[typo('small', S.volumeCap), { color: ink.sub, marginTop: 12 }]}>{S.volumeCap}</Text>

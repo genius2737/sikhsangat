@@ -132,13 +132,13 @@ export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[]
   });
   return mergeQualities(out);
 }
-// The line under a link's title: the credit (who provides it) and where it opens.
+// The line under a link's title: what it is and where it opens. Who provides it is on the Credits page.
 export const linkHost = (url: string) => url.replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0];
 // tr: the app's ct() for the words in Punjabi or Hindi (src/listen/words.ts); English when left out.
 export const linkSubtitle = (l: ListenLink, radioOn = false, tr: Tr = sameTr) => {
   const how = linkPlay(l, radioOn);
   const where = how === 'amritvela' ? tr('Opens the Amritvela screen') : how === 'stream' ? tr(PLAY_TEXT.playsHere) : how === 'embed' ? tr(PLAY_TEXT.embedHere) : radioOn ? tr(PLAY_TEXT.opensSite) : tr('Opens {host}', { host: linkHost(l.url) });
-  return [l.credit || l.detail, where].filter(Boolean).join(' · ');
+  return [l.detail, where].filter(Boolean).join(' · ');
 };
 
 // A track title as a person reads it: no file extension, underscores as spaces, one space between words. Never changes the data.

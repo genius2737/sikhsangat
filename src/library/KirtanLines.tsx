@@ -8,7 +8,6 @@ import { Pressable, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { GURMUKHI_LINE, GURMUKHI_LINE_RATIO, MIN_TOUCH, SwitchRow, fonts, type, typo, useTheme, radius } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { trKaraokeCredit } from '@/listen/say';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';
@@ -19,7 +18,7 @@ import { TIER_NOTE } from './wordsync';
 import { setKirtanPrefs, useKirtanPrefs, useMeaningChoice, useRowPrefs, useTextPrefs } from './kirtanPrefs';
 import { LineRows } from './ThreeLanguageRows';
 import { LanguageChooser } from '@/reading/LanguageChooser';
-import { buildRows, rowsCredit, rowsWanted } from './rowsLogic';
+import { buildRows, rowsWanted } from './rowsLogic';
 import { useKirtanAids } from './hooks';
 import KirtanPractice from './KirtanPractice';
 import KirtanSing from './KirtanSing';
@@ -29,7 +28,7 @@ import KirtanTurns from './KirtanTurns';
 import KirtanSpeed from './KirtanSpeed';
 import KirtanLog from './KirtanLog';
 import KirtanBacking from './KirtanBacking';
-import { MEANING_TEXT, SCRIPT_TEXT, aidsCredit, rowsFor, type Meaning, type Script } from './kirtanText';
+import { MEANING_TEXT, SCRIPT_TEXT, rowsFor, type Meaning, type Script } from './kirtanText';
 import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
@@ -78,7 +77,6 @@ export default function KirtanLines() {
   const nextRows = next ? rowsFor(next, aids.aids.get(nextId), tp.scripts, []) : null;
   // The next line in the first chosen script that has text (Gurmukhi is always there).
   const nextLine = nextRows ? (nextRows.rows[0] ?? { kind: 'script', key: 'gurmukhi', text: next }) : null;
-  const credit = trKaraokeCredit(ct, three ? rowsCredit(aids.used, rp, mp) : aidsCredit(aids.used, tp));
   // While BaniDB's answer is still coming, only the rows that exist are drawn, so nothing says "not available" too early.
   const rows3 = three && cur ? buildRows(cur, aids.aids.get(curId), rp, mp, first)
     .filter((r, _, all) => (!r.missing || aids.state === 'ready') && !(r.key === 'gurmukhi' && !tp.scripts.includes('gurmukhi') && all.some((x) => x.kind === 'script' && x.key !== 'gurmukhi' && !x.missing))) : null;
@@ -106,7 +104,7 @@ export default function KirtanLines() {
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 8 }}>
       <SwitchRow
         label={ct('Show lines')}
-        detail={`${ct('The Gurbani line being sung, and the next one. Text: BaniDB.')}${(DEBUG && !hideDev) ? ` ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}${on('karaoke_library') ? ` ${NOT_VERIFIED_LABEL}.` : ''}` : ''}`}
+        detail={`${ct('The Gurbani line being sung, and the next one.')}${(DEBUG && !hideDev) ? ` ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}${on('karaoke_library') ? ` ${NOT_VERIFIED_LABEL}.` : ''}` : ''}`}
         value={prefs.show}
         onChange={(v) => setKirtanPrefs({ show: v })}
         labelStyle={{ color: t.onNavy }}
@@ -153,7 +151,6 @@ export default function KirtanLines() {
           {needAids && !three && aids.state === 'ready' && curRows && curRows.missing.length
             ? note(ct('Not available for this line: {list}.', { list: curRows.missing.map((k) => ct(k in SCRIPT_TEXT ? SCRIPT_TEXT[k as Script].a11y : MEANING_TEXT[k as Meaning].a11y)).join(', ') }))
             : null}
-          {needAids && credit ? note(credit) : null}
           {/* Practice and record only on the screen in front: a player card left mounted under another screen (the
               album header under the karaoke screen, the Listen tab) must not loop a part or hold the microphone
               out of sight (review finding, 2026-11-29). Leaving the screen ends a take. */}

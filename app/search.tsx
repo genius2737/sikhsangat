@@ -184,7 +184,6 @@ export default function SearchScreen() {
             {sourceBanis.length ? (
               <ListGroup>{sourceBanis.map((it) => <ResultRow key={it.id} it={it} lang={lang} onOpen={go} />)}</ListGroup>
             ) : <NoResults lang={lang} onClear={clearFilter} />}
-            <Text style={[typo('small', tr(S.credit, lang)), { color: th.sub, marginTop: 4 }]}>{tr(S.credit, lang)}</Text>
           </>
         ) : null}
 
@@ -248,14 +247,8 @@ function GroupBlock({ g, lang, jumpId, expanded, onToggle, onOpen }: { g: Group;
     <View>
       <SectionTitle title={`${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length})`} action={more ? tr(expanded ? S.less : S.more, lang) : undefined} onAction={more ? onToggle : undefined} />
       <ListGroup>{shown.map((x) => <ResultRow key={x.item.id} it={x.item} lang={lang} jump={x.item.id === jumpId} onOpen={onOpen} />)}</ListGroup>
-      {g.kind === 'line' || g.kind === 'bani' ? <CreditLine lang={lang} /> : null}
     </View>
   );
-}
-
-function CreditLine({ lang }: { lang: Lang }) {
-  const th = useTheme();
-  return <Text style={[typo('small', tr(S.credit, lang)), { color: th.sub, marginTop: -4, marginBottom: 8 }]}>{tr(S.credit, lang)}</Text>;
 }
 
 function HistoryRow({ label, detail, lang, onPress, onRemove }: { label: string; detail?: string; lang: Lang; onPress: () => void; onRemove: () => void }) {

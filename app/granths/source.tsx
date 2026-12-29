@@ -49,7 +49,6 @@ export default function Source() {
       {src === 'R' ? <Maryadas /> : null}
       <LangPicker />
       <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 24 }]}>{L.creditNote}</Text>
-      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

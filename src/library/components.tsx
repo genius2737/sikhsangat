@@ -21,7 +21,7 @@ import { NO_OUTLINE, frame as fieldFrame } from '@/focusRing';
 import { useChrome } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
 import { router } from 'expo-router';
-import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, creditIn, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
+import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
 import { timingLabel } from './karaokeLabel';
 import { cleanName, splitPerformer } from '@/raginame/logic';
 import { useUnavailable } from '@/listen/useUnavailable';
@@ -91,7 +91,6 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
     else if (phase === 'paused' || phase === 'error') toggle(); // toggle() restarts a failed track
     router.navigate(KARAOKE_SCREEN);
   };
-  const credit = creditIn(track.credit, ct);
   const sub = [state, notNow, track.author ? ct('Bani: {author}', { author: track.author }) : '', file ? ct('Saved for offline') : off.hasFailed(track.id) ? ct("Couldn't save") : ''].filter(Boolean).join(' - ');
   // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
   // feat_clean_names: one display name with the title kept, a bani in the artist field shown as its own line, never blank.
@@ -133,7 +132,6 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
         <IconButton icon={active ? 'pause' : 'play'} label={ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
-        <Text style={[typo('small', credit), { color: t.sub }]}>{credit}</Text>
         {track.karaoke ? (
           <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`${ct('Sing along: {title}', { title: shownTitle })}, ${ct(karaokeDetail(track.karaoke))}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
@@ -208,7 +206,6 @@ export function PageFooter({ more, canLoadMore, loadMore, shown, total }: { more
     <View style={{ gap: 8 }}>
       {more === 'error' ? <Text style={[typo('small', ct("Couldn't load more. Check your connection.")), { color: t.sub }]}>{ct("Couldn't load more. Check your connection.")}</Text> : null}
       {canLoadMore ? <Button title={ct('Show more ({shown} of {total})', { shown, total: total.toLocaleString() })} tone="ghost" onPress={loadMore} /> : null}
-      {shown ? <Text style={[typo('small', ct('Audio streamed from SikhLive.com with permission.')), { color: t.sub }]}>{ct('Audio streamed from SikhLive.com with permission.')}</Text> : null}
     </View>
   );
 }

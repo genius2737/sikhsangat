@@ -13,8 +13,7 @@ export const MORE_SECTIONS = [
   { id: 'listen', title: 'Listen', routes: ['/radio', '/amritvela', '/paath', '/kirtan-library', '/library', '/sikhnet-play', '/kirtan-karaoke'] },
   { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/videos', '/dhadi', '/speeches'] },
   { id: 'learn', title: 'Learn', routes: ['/learn', '/harmonium', '/voice', '/ask'] },
-  { id: 'places', title: 'Days and places', routes: ['/calendar', '/gurdwaras', '/news'] },
-  { id: 'history', title: 'History and stories', routes: ['/sakhis', '/gurus', '/history'] },
+  { id: 'history', title: 'History, days and places', routes: ['/history', '/sakhis', '/gurus', '/calendar', '/gurdwaras', '/news'] },
   { id: 'sangat', title: 'Sangat', routes: ['/kirat', '/professionals', '/names'] },
   { id: 'yours', title: 'Your things', routes: ['/favorites', '/seva', '/affirmations', '/familytree', '/account'] },
   { id: 'about', title: 'Settings and help', routes: ['/settings', '/feedback', '/credits'] },
@@ -33,8 +32,11 @@ export const MORE_ROUTES: readonly MoreRoute[] = MORE_SECTIONS.flatMap((s) => [.
 //   Status cards: the other half of Pangti of the day, one Gurbani line as a picture (src/dailyquote/CardPages.tsx).
 //   Vyakhya: katha by bani and Ang, the first row of Katha, whose search lists its recordings already (app/katha.tsx).
 //   Gurus: the first thing in Sikh History (app/history.tsx).
+//   Guru Granth Sahib: the first of the Granths (app/granths/index.tsx), and Sakhis: a row of Sikh History (owner, 29 Dec 2026).
+//   SikhNet Play: a row of the Kirtan library, where the same words can be looked for in it already.
 export const JOINED: Partial<Record<MoreRoute, MoreRoute>> = {
   '/daily-hukamnama': '/hukamnama', '/status-cards': '/daily-quote', '/vyakhya': '/katha', '/gurus': '/history',
+  '/sggs': '/granths', '/sakhis': '/history', '/sikhnet-play': '/kirtan-library',
 };
 
 // Which section a place is in (null for a place More does not show).

@@ -54,7 +54,11 @@ export const READING_GROUPS: DraftGroup[] = [
   {
     where: 'app/voice.tsx (Voice Tutor)',
     text: {
-      'A voice reads the lessons aloud to you in Learn Punjabi and Learn Harmonium. The words light up as they are spoken.': { pa: 'ਪੰਜਾਬੀ ਸਿੱਖੋ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਇੱਕ ਆਵਾਜ਼ ਤੁਹਾਨੂੰ ਪਾਠ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦੀ ਹੈ। ਬੋਲੇ ਜਾ ਰਹੇ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ।', hi: 'पंजाबी सीखें और हारमोनियम सीखें में एक आवाज़ आपको पाठ बोलकर सुनाती है। बोले जा रहे शब्द रोशन होते हैं।' },
+      'Your speaking teacher: it reads your Punjabi and Harmonium lessons aloud, one step at a time, in Hindi or English.': { pa: 'ਤੁਹਾਡਾ ਬੋਲਣ ਵਾਲਾ ਅਧਿਆਪਕ: ਇਹ ਪੰਜਾਬੀ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਦੇ ਪਾਠ, ਇੱਕ-ਇੱਕ ਕਦਮ ਕਰਕੇ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ।', hi: 'आपका बोलने वाला शिक्षक: यह पंजाबी और हारमोनियम के पाठ, एक-एक कदम करके, हिंदी या अंग्रेज़ी में बोलकर सुनाता है।' },
+      'Where it helps you': { pa: 'ਇਹ ਕਿੱਥੇ ਕੰਮ ਆਉਂਦਾ ਹੈ', hi: 'यह कहाँ काम आता है' },
+      'Tells you each letter and word lesson': { pa: 'ਹਰ ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ ਦਾ ਪਾਠ ਬੋਲ ਕੇ ਦੱਸਦਾ ਹੈ', hi: 'हर अक्षर और शब्द का पाठ बोलकर बताता है' },
+      'Tells you each step, then you play the keys': { pa: 'ਹਰ ਕਦਮ ਦੱਸਦਾ ਹੈ, ਫਿਰ ਤੁਸੀਂ ਸੁਰ ਵਜਾਓ', hi: 'हर कदम बताता है, फिर आप सुर बजाइए' },
+      'Punjabi speaking tutor: hear a line, say it, then answer': { pa: 'ਪੰਜਾਬੀ ਬੋਲਣੀ ਸਿੱਖੋ: ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਜਵਾਬ ਦਿਓ', hi: 'पंजाबी बोलना सीखें: वाक्य सुनिए, बोलिए, फिर जवाब दीजिए' },
       'Turn it on to hear the lessons.': { pa: 'ਪਾਠ ਸੁਣਨ ਲਈ ਇਸ ਨੂੰ ਚਾਲੂ ਕਰੋ।', hi: 'पाठ सुनने के लिए इसे चालू करें।' },
       'Read each step by itself': { pa: 'ਹਰ ਕਦਮ ਆਪਣੇ ਆਪ ਪੜ੍ਹੋ', hi: 'हर कदम अपने आप पढ़ें' },
       'It reads a step, says what to do next, then waits for you.': { pa: 'ਇਹ ਇੱਕ ਕਦਮ ਪੜ੍ਹਦਾ ਹੈ, ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ ਦੱਸਦਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦਾ ਹੈ।', hi: 'यह एक कदम पढ़ता है, आगे क्या करना है बताता है, फिर आपका इंतज़ार करता है।' },

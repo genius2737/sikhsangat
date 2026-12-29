@@ -18,12 +18,12 @@ const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-qu
   '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
   '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback',
   '/kirat', '/professionals']; // Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections
-const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'Days and places', 'History and stories', 'Sangat', 'Your things', 'Settings and help'];
+const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'History, days and places', 'Sangat', 'Your things', 'Settings and help'];
 
 // The tiles as written in the screen: "'/route': <switch> ? <ArchTile ... href=...> : null," one per line.
 const tileLines = [...more.matchAll(/^\s*'(\/[a-z-]+)': (.*)$/gm)].map((m) => ({ route: m[1], code: m[2] }));
 
-test('nine sections, in order, each with a Punjabi and Hindi draft', () => {
+test('eight sections, in order, each with a Punjabi and Hindi draft', () => {
   assert.deepEqual(MORE_SECTIONS.map((s) => s.title), TITLES);
   for (const s of TITLES) assert.ok(CHROME_TEXT[s] && CHROME_TEXT[s].pa && CHROME_TEXT[s].hi, `no draft for ${s}`);
   assert.equal(new Set(MORE_SECTIONS.map((s) => s.id)).size, MORE_SECTIONS.length, 'section ids are unique');
@@ -69,9 +69,9 @@ test('shownSections: only tiles that are on, and a section with none is hidden',
 });
 
 test('near copies are one tile; with the tile that took it in off, a joined one is back (owner, 26 Dec 2026)', () => {
-  assert.deepEqual(JOINED, { '/daily-hukamnama': '/hukamnama', '/status-cards': '/daily-quote', '/vyakhya': '/katha', '/gurus': '/history' });
+  assert.deepEqual(JOINED, { '/daily-hukamnama': '/hukamnama', '/status-cards': '/daily-quote', '/vyakhya': '/katha', '/gurus': '/history', '/sggs': '/granths', '/sakhis': '/history', '/sikhnet-play': '/kirtan-library' });
   const all = shownSections(() => true).flatMap((s) => s.routes);
-  assert.equal(all.length, MORE_ROUTES.length - 4);
+  assert.equal(all.length, MORE_ROUTES.length - 7);
   for (const [gone, into] of Object.entries(JOINED)) {
     assert.ok(all.includes(into) && !all.includes(gone), gone);
     assert.equal(sectionOf(gone), sectionOf(into), `${gone} was beside ${into}`);
@@ -82,6 +82,9 @@ test('near copies are one tile; with the tile that took it in off, a joined one 
   assert.match(read('../../app/daily-hukamnama.tsx'), /pathname: '\/hukamnama'/);
   assert.match(read('../../app/katha.tsx'), /on\('vyakhya'\) \? \([\s\S]*href="\/vyakhya"/);
   assert.match(read('../../app/history.tsx'), /on\('gurus'\) && gurus\.length \?[^\n]*router\.push\('\/gurus'\)/);
+  assert.match(read('../../app/history.tsx'), /on\('sakhis'\) \?[^\n]*router\.push\('\/sakhis'\)/);
+  assert.match(read('../../app/granths/index.tsx'), /router\.push\('\/sggs'\)/);
+  assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /href=\{'\/sikhnet-play' as never\}/);
   assert.match(read('../../app/daily-quote.tsx'), /<CardPages here="daily-quote"/); assert.match(read('../../app/status-cards.tsx'), /<CardPages here="status-cards"/);
   for (const w of ['Card, wallpaper and status cards', 'Gurbani explained, by speaker or by bani', 'Read and listen, from Sri Harmandir Sahib']) assert.ok(more.includes(`'${w}'`) && CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
 });
@@ -92,8 +95,7 @@ test('the sections hold what their names say', () => {
     listen: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/radio', '/amritvela'],
     katha: ['/katha', '/vyakhya', '/dhadi', '/videos'],
     learn: ['/learn', '/harmonium'],
-    places: ['/calendar', '/gurdwaras', '/news'],
-    history: ['/sakhis', '/gurus', '/history'],
+    history: ['/history', '/sakhis', '/gurus', '/calendar', '/gurdwaras', '/news'],
     sangat: ['/kirat', '/professionals', '/names'],
     yours: ['/favorites', '/account', '/affirmations'],
     about: ['/settings', '/feedback', '/credits'],

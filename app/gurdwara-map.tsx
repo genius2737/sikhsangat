@@ -12,7 +12,6 @@ import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import OfficialEmbed from '@/listen/OfficialEmbed';
 import GoogleMap from '@/gurdwaras/GoogleMap';
-import { OsmCredit } from '@/gurdwaras/PlaceCard';
 import { directionsUrl, noLocationNote, type Origin } from '@/gurdwaras/logic';
 import { locate, locationPermission, useGoogleNote } from '@/gurdwaras/hooks';
 import { googleFor, googleWay, mapKinds, osmFor, takeWayPress, targetOf, type By, type MapKind, type Target } from '@/gurdwaras/maps';
@@ -205,7 +204,6 @@ function Maps({ target, way }: { target: Target; way: boolean }) {
       {which}
       {kind === 'google' && read && googleUrl && !failed ? small(ct("Google's own map, inside Sangat Saathi. If it stays empty, choose OpenStreetMap.")) : null}
       {kind === 'google' && read && doWay ? small(ct('From where I am starts near you, within about 1 to 2 km. For the way from your door, type your street or town. Google receives the start and the Gurdwara. We do not keep it.')) : null}
-      {kind === 'openstreetmap' || failed ? <OsmCredit /> : null}
     </ScrollView>
   );
 }

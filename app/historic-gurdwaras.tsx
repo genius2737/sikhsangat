@@ -63,7 +63,6 @@ export default function HistoricGurdwaras() {
   const list = scoped.on ? scoped.shown : old;
   const countLine = list.length === 1 ? ct('1 gurdwara') : ct('{n} gurdwaras', { n: list.length });
   const placeName = (c: string) => (c === 'All' || c === 'India' || c === 'Pakistan' || c === PANJ_TAKHT ? ct(c) : c);
-  const mapsCredit = ct('Maps: © OpenStreetMap contributors.');
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: title('Historical Gurdwaras') }} />
@@ -85,7 +84,6 @@ export default function HistoricGurdwaras() {
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} onPlaced={(y) => placed(g.id, y)} />)}
         {!all.length ? <StateNote art={EmptySaved} body={ct('Nothing has been published here yet. Please check back soon.')} action={on('gurdwaras') ? ct('Find a Gurdwara') : undefined} onAction={() => router.navigate('/gurdwaras')} />
           : list.length || scoped.active ? null : <StateNote art={EmptySearch} body={ct('Nothing matches. Try another word.')} />}
-        {all.length ? <Text style={[typo('small', mapsCredit), { color: t.sub, marginTop: 8 }]}>{mapsCredit}</Text> : null}
       </ReviewGate>
     </ScrollView>
   );

@@ -9,6 +9,7 @@ export const NAV_GROUPS: DraftGroup[] = [
       'Gurbani explained, by speaker or by bani': { pa: 'ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਜਾਂ ਬਾਣੀ ਅਨੁਸਾਰ', hi: 'गुरबाणी की व्याख्या, कथावाचक या बाणी के अनुसार' },
       'Gurbani explained, by speaker': { pa: 'ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ', hi: 'गुरबाणी की व्याख्या, कथावाचक के अनुसार' },
       'Kirtan recordings, by ragi or by raga': { pa: 'ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਅਨੁਸਾਰ', hi: 'कीर्तन की रिकॉर्डिंग, रागी या राग के अनुसार' },
+      'Kirtan and Shabads, by ragi or by raga': { pa: 'ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਅਨੁਸਾਰ', hi: 'कीर्तन और शबद, रागी या राग के अनुसार' },
       'Kirtan from SikhNet': { pa: 'SikhNet ਤੋਂ ਕੀਰਤਨ', hi: 'SikhNet से कीर्तन' },
     },
   },

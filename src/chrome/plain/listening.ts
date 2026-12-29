@@ -87,6 +87,8 @@ export const LISTENING_GROUPS: DraftGroup[] = [
       'Look for “{q}” in SikhNet Play': { pa: '“{q}” ਨੂੰ SikhNet Play ਵਿੱਚ ਲੱਭੋ', hi: '“{q}” को SikhNet Play में खोजें' },
       'Choose a raga': { pa: 'ਰਾਗ ਚੁਣੋ', hi: 'राग चुनें' },
       'Choose a ragi': { pa: 'ਰਾਗੀ ਚੁਣੋ', hi: 'रागी चुनें' },
+      'More kirtan: SikhNet Play': { pa: 'ਹੋਰ ਕੀਰਤਨ: SikhNet Play', hi: 'और कीर्तन: SikhNet Play' },
+      'Choose a Kirtaniya or Ragi Jatha': { pa: 'ਕੀਰਤਨੀਆ ਜਾਂ ਰਾਗੀ ਜਥਾ ਚੁਣੋ', hi: 'कीर्तनिया या रागी जत्था चुनें' },
       'Choose a source': { pa: 'ਸਰੋਤ ਚੁਣੋ', hi: 'स्रोत चुनें' },
       'See all recordings': { pa: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦੇਖੋ', hi: 'सभी रिकॉर्डिंग देखें' },
     },

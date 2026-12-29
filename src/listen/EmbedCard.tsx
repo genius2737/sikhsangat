@@ -27,7 +27,6 @@ export type EmbedStation = { list: 'radio' | 'kirtan'; id: string; title: string
 export default function EmbedCard({ station, onClose, volumeOn }: { station: EmbedStation; onClose: () => void; volumeOn?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
-  const source = station.credit ? ct('Source: {credit}', { credit: station.credit }) : '';
   const { appVolume, muted, volumeSupport } = useListen();
   const [showVolume, setShowVolume] = useState(false);
   const mode = radioVolumeMode(!!volumeOn, { embed: station.embed }, Platform.OS);
@@ -63,8 +62,6 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
         </Pressable>
       </View>
       <Text style={[typo('title', station.title), { color: t.onNavy }]} numberOfLines={2}>{station.title}</Text>
-      {/* The credit is a name: only the word Source is in the app language. */}
-      {station.credit ? <Text style={[typo('small', source), { color: t.onNavySub, marginTop: 2 }]}>{source}</Text> : null}
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
         {offAir ? <Text style={[typo('body', ct(OFF_AIR)), { color: t.onNavy }]}>{ct(OFF_AIR)}</Text> : failed ? (
           <>

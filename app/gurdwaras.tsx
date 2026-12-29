@@ -11,7 +11,7 @@ import { SAY, findNear, findTown } from '@/gurdwaras/find';
 import { cityOf, didYouMean, suggest } from '../backend/gurdwaracities.js';
 import { locate, locationPermission, openAreaMap, useSavedResults } from '@/gurdwaras/hooks';
 import { Action } from '@/gurdwaras/Action';
-import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
+import { PlaceCard } from '@/gurdwaras/PlaceCard';
 import { API_URL, useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { FLAG, toHistoric } from '@/review/logic';
@@ -316,7 +316,6 @@ function Gurdwaras() {
         </View>
       ) : null}
 
-      <OsmCredit />
     </ScrollView>
   );
 }

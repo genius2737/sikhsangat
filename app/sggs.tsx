@@ -178,7 +178,6 @@ function Sggs() {
   const begin = ready && ss.lastAng ? ct('Continue from Ang {n}', { n: ss.lastAng }) : ct('Begin at Ang 1');
   const last = ready && ss.lastAng && ss.lastAt ? lastRead(ss.lastAt, ct, lang) : '';
   const bookmarkHint = ct('Tap Save while reading an Ang and you will find it here.');
-  const courtesy = ct('Text courtesy of BaniDB (banidb.com).');
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
@@ -242,7 +241,6 @@ function Sggs() {
         <Text style={[typo('small', bookmarkHint), { color: t.sub }]}>{bookmarkHint}</Text>
       )}
 
-      <Text style={[typo('small', courtesy), { color: t.sub, marginTop: 28 }]}>{courtesy}</Text>
       <FeedbackLink screen="sggs" />
     </ScrollView>
   );

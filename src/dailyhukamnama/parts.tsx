@@ -13,13 +13,12 @@ import { chromeText } from '@/words/words';
 import { archiveRows, dayLabel, indiaDate, tr, type ArchiveItem, type HukamDay, type Lang } from './logic';
 import type { DayAudio, Kind } from './useDayAudio';
 
-// Play and Katha, what they are doing, and SGPC's credit.
+// Play and Katha, and what they are doing. SGPC is named on the Credits page.
 export function DayAudioRow({ day, audio, lang }: { day: HukamDay; audio: DayAudio; lang: Lang }) {
   const t = useTheme();
   const label = (kind: Kind) => (audio.sounding(kind) ? tr('pause', lang) : tr(kind === 'katha' ? 'katha' : 'play', lang));
   const note = (text: string) => <Text style={[typo('small', text), { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{text}</Text>;
   const some = !!day.audio.hukamnama || audio.kathaReady;
-  const credit = tr('credit', lang);
   return (
     <View style={{ marginTop: 16, alignSelf: 'stretch' }}>
       {some ? (
@@ -39,12 +38,6 @@ export function DayAudioRow({ day, audio, lang }: { day: HukamDay; audio: DayAud
       {audio.mode === 'rough' ? note(tr('roughHint', lang)) : null}
       {audio.kathaNo ? note(tr(day.date === indiaDate() ? 'kathaLater' : 'kathaMissing', lang)) : null}
       {!day.audio.hukamnama ? note(tr('noAudio', lang)) : null}
-      {/* On the website, SGPC's page cannot be shown inside the app, so the credit has no link there (owner, 20 Dec 2026). */}
-      {!some ? null : isDeadHere(day.credit.page) ? note(credit) : (
-        <Pressable onPress={() => openLink(day.credit.page)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 4 }}>
-          <Text style={[typo('small', credit), { color: t.sub, textAlign: 'center' }]}>{credit} · <Text style={{ textDecorationLine: 'underline' }}>{tr('openSgpc', lang)}</Text></Text>
-        </Pressable>
-      )}
     </View>
   );
 }

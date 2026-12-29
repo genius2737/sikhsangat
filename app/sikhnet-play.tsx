@@ -8,7 +8,7 @@ import { ArchGrid, ArchTile, Button, ListGroup, Pill, Screen, radius, type, typo
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
 import { SearchField, StateNote } from '@/page/parts';
-import { Credit, Tabs } from '@/listen/page';
+import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
 import { openLink } from '@/links/open';
 import { useRowPlay } from '@/inpage/hooks';
@@ -137,7 +137,6 @@ export default function SikhnetPlay() {
           </>
         )}
       <PageLanguage lang={lang} setLang={setLang} />
-      <Credit>{L.credit}</Credit>
     </Screen>
   );
 }

@@ -608,7 +608,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'All the words of {n} lines were heard.': { pa: '{n} ਲਾਈਨਾਂ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਸੁਣਾਈ ਦਿੱਤੇ।', hi: '{n} पंक्तियों के सभी शब्द सुनाई दिए।' },
       'Words heard in full in {n} of {total} lines.': { pa: '{total} ਵਿੱਚੋਂ {n} ਲਾਈਨਾਂ ਦੇ ਸ਼ਬਦ ਪੂਰੇ ਸੁਣਾਈ ਦਿੱਤੇ।', hi: '{total} में से {n} पंक्तियों के शब्द पूरे सुनाई दिए।' },
       'Practise line {n} again: not heard: {words}.': { pa: 'ਲਾਈਨ {n} ਦਾ ਦੁਬਾਰਾ ਅਭਿਆਸ ਕਰੋ: ਇਹ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤੇ: {words}।', hi: 'पंक्ति {n} का फिर अभ्यास करें: ये सुनाई नहीं दिए: {words}।' },
-      'Gurbani, lit as it is sung. Text: BaniDB.': { pa: 'ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਗਾਈ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। ਪਾਠ: BaniDB।', hi: 'गुरबाणी, जैसे-जैसे गाई जाती है रोशन होती है। पाठ: BaniDB।' },
+      'Gurbani, lit as it is sung.': { pa: 'ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਗਾਈ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ।', hi: 'गुरबाणी, जैसे-जैसे गाई जाती है रोशन होती है।' },
       '{title}: official player': { pa: '{title}: ਅਧਿਕਾਰਤ ਪਲੇਅਰ', hi: '{title}: आधिकारिक प्लेयर' },
       'Share your practice from Sangat Saathi': { pa: 'ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਆਪਣਾ ਅਭਿਆਸ ਸਾਂਝਾ ਕਰੋ', hi: 'संगत साथी से अपना अभ्यास साझा करें' },
       'by {artist}': { pa: '{artist} ਵੱਲੋਂ', hi: '{artist} द्वारा' },

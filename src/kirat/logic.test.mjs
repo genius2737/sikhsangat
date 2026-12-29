@@ -18,9 +18,9 @@ const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 
 const draft = (over = {}) => ({ ...L.emptyDraft('hiring'), title: 'Cook needed', description: 'Part time cook for weekends.', category: 'food', city: 'Surrey', country: 'Canada', phone: '+1 604 555 0123', consent: true, ...over });
 
-test('the name is the four Gurmukhi letters U+0A15 U+0A3F U+0A30 U+0A24, with the subtitle', () => {
-  assert.deepEqual([...L.NAME_GURMUKHI].map((c) => c.codePointAt(0)), [0x0a15, 0x0a3f, 0x0a30, 0x0a24]);
-  assert.equal(L.NAME, 'Kirat');
+test('the name is Kirat Kamai, the honest work of Gurbani, with the subtitle', () => {
+  assert.deepEqual([...L.NAME_GURMUKHI].map((c) => c.codePointAt(0)), [0x0a15, 0x0a3f, 0x0a30, 0x0a24, 0x20, 0x0a15, 0x0a2e, 0x0a3e, 0x0a08]);
+  assert.equal(L.NAME, 'Kirat Kamai');
   assert.equal(L.SUBTITLE, 'Jobs, Businesses, Services');
 });
 

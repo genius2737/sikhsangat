@@ -120,7 +120,6 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
       {shabadPiece([l], wholePieceId(l.id)) ? <View style={{ marginTop: 16 }}>
         <Button title={ct('Practise the whole shabad')} tone="accent" icon="musical-notes" onPress={() => { clip.stop(); router.push(`/harmonium/play?id=${encodeURIComponent(wholePieceId(l.id))}`); }} />
       </View> : null}
-      {l.credit ? <P muted style={{ fontSize: 13 * s, marginTop: 16 }}>{ct('Recording: {credit}', { credit: l.credit })}</P> : null}
       <Pressable onPress={() => router.push('/harmonium/key')} accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center', marginTop: 8 }}>
         <Text style={[typo('label', ct('How the notes are written'), 14 * s), { color: t.ink }]}>{ct('How the notes are written')}</Text>
       </Pressable>

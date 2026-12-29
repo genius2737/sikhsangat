@@ -698,7 +698,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
             onTap={along ? onTap : undefined}
           />
         ))}
-        {verses?.length ? <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 12 }]}>{[version, L.credit].filter(Boolean).join('. ')}</Text> : null}
+        {verses?.length && version ? <Text style={[typo('small', version), { color: t.sub, marginTop: 12 }]}>{version}</Text> : null}
         {verses ? footer : null}
       </ScrollView>
       {through > 0 ? (

@@ -48,7 +48,7 @@ export default function KiratPost() {
   }, [id]);
   useEffect(() => { if (enabled) load(); }, [enabled, load]);
 
-  const title = <Stack.Screen options={{ title: tr('Kirat') }} />;
+  const title = <Stack.Screen options={{ title: tr('Kirat Kamai') }} />;
   if (!on('kirat')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
   if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
   if (state === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.loading} /></Screen>;

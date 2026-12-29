@@ -314,7 +314,7 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   // Karaoke card, lines and reading rows (src/library/KirtanLines.tsx, ThreeLanguageRows.tsx). BaniDB and the
   // translators' names stay as written; the Gurbani lines themselves are never put through this table.
   'Show lines': { pa: 'ਲਾਈਨਾਂ ਦਿਖਾਓ', hi: 'पंक्तियाँ दिखाएँ' },
-  'The Gurbani line being sung, and the next one. Text: BaniDB.': { pa: 'ਜੋ ਗੁਰਬਾਣੀ ਦੀ ਪੰਕਤੀ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਅਤੇ ਅਗਲੀ। ਪਾਠ: BaniDB।', hi: 'जो गुरबाणी की पंक्ति गाई जा रही है, और अगली। पाठ: BaniDB।' },
+  'The Gurbani line being sung, and the next one.': { pa: 'ਜੋ ਗੁਰਬਾਣੀ ਦੀ ਪੰਕਤੀ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਅਤੇ ਅਗਲੀ।', hi: 'जो गुरबाणी की पंक्ति गाई जा रही है, और अगली।' },
   'Text size': { pa: 'ਲਿਖਤ ਦਾ ਆਕਾਰ', hi: 'पाठ का आकार' },
   'Smaller Gurbani text': { pa: 'ਗੁਰਬਾਣੀ ਦੀ ਲਿਖਤ ਛੋਟੀ', hi: 'गुरबाणी का पाठ छोटा' },
   'Larger Gurbani text': { pa: 'ਗੁਰਬਾਣੀ ਦੀ ਲਿਖਤ ਵੱਡੀ', hi: 'गुरबाणी का पाठ बड़ा' },

@@ -118,9 +118,9 @@ test('YouTube video links: the app and the dashboard agree', () => {
   }
 });
 
-test('credit line names the reciter and the source (or the site)', () => {
-  assert.equal(creditLine(item()), 'Chardikala Jatha · SikhNet Play');
-  assert.equal(creditLine(item({ credit: '', url: 'https://www.sikhnet.com/x' })), 'Chardikala Jatha · sikhnet.com');
+test('the line under a recording names the reciter', () => {
+  assert.equal(creditLine(item()), 'Chardikala Jatha');
+  assert.equal(creditLine(item({ credit: '', url: 'https://www.sikhnet.com/x' })), 'Chardikala Jatha');
 });
 
 test('karaoke: word sync wins, then a recording whose line times fit, else follow along', () => {

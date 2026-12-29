@@ -12,7 +12,7 @@ export type LiveKirtanLink = { key: 'radio' | 'amritvela'; icon: 'radio' | 'sunr
 export function liveKirtanLinks(on: (f: string) => boolean): LiveKirtanLink[] {
   if (!on('home_live_kirtan')) return [];
   const out: LiveKirtanLink[] = [];
-  if (on('radio')) out.push({ key: 'radio', icon: 'radio', label: 'Radio', detail: 'SikhNet and Gurdwara channels', href: '/radio' });
+  if (on('radio')) out.push({ key: 'radio', icon: 'radio', label: 'Radio', detail: 'Live kirtan, day and night', href: '/radio' });
   if (on('amritvela')) out.push({ key: 'amritvela', icon: 'sunrise', label: 'Amritvela Trust', detail: 'Watch their live kirtan', href: '/amritvela' });
   return out;
 }

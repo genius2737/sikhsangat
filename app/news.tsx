@@ -165,7 +165,7 @@ export default function NewsScreen() {
               })}
             </ListGroup>
           )}
-          <Credit>{`${T.intro} ${T.credit}`}</Credit>
+          <Credit>{T.intro}</Credit>
         </>
       ) : null}
     </Screen>

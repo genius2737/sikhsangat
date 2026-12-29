@@ -72,7 +72,6 @@ export default function Banis() {
           {data.fromCache ? <Text style={[typo('small', L.offlineCopy), { color: t.sub, marginTop: 10 }]}>{L.offlineCopy}</Text> : null}
         </>
       )}
-      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 20 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

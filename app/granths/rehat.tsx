@@ -46,7 +46,6 @@ export default function Rehat() {
           ))}
         </ListGroup>
       )}
-      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

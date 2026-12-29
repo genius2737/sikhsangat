@@ -1,10 +1,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Card, P, Pill, Screen, SwitchRow, typo, useTheme } from '@/ui';
+import { Card, ListGroup, ListItem, P, Pill, Screen, SectionTitle, SwitchRow, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
+import { LEARN_TITLE, learnOn } from '@/learn/section';
 import * as V from '@/voice/notes';
 import { LANGS, toItems } from '@/voice/logic';
 import { useVoice } from '@/voice/engine';
@@ -29,12 +30,23 @@ export default function VoiceSettings() {
     <Screen>
       <Stack.Screen options={{ title: tr('Voice Tutor') }} />
       <Card>
-        <P>{ct('A voice reads the lessons aloud to you in Learn Punjabi and Learn Harmonium. The words light up as they are spoken.')}</P>
+        <P>{ct('Your speaking teacher: it reads your Punjabi and Harmonium lessons aloud, one step at a time, in Hindi or English.')}</P>
         <View style={{ marginTop: 10 }}>
           {row(ct('Voice Tutor'), ct('Turn it on to hear the lessons.'), prefs.on, (v) => setPrefs({ on: v }))}
           {row(ct('Read each step by itself'), ct('It reads a step, says what to do next, then waits for you.'), prefs.auto, (v) => setPrefs({ auto: v }))}
         </View>
       </Card>
+      {/* The lessons it reads, and the page that teaches speaking, each a press away (owner, 29 Dec 2026). */}
+      {learnOn(on) || on('harmonium') ? (
+        <>
+          <SectionTitle title={ct('Where it helps you')} />
+          <ListGroup>
+            {learnOn(on) ? <ListItem icon="text" label={ct(LEARN_TITLE)} detail={ct('Tells you each letter and word lesson')} href="/learn" /> : null}
+            {on('harmonium') ? <ListItem icon="vaja" label={ct('Learn Harmonium')} detail={ct('Tells you each step, then you play the keys')} href="/harmonium" /> : null}
+            {on('games') && on('speak') ? <ListItem icon="mic-outline" label={ct('Speak Punjabi')} detail={ct('Punjabi speaking tutor: hear a line, say it, then answer')} href={'/learn/speak' as never} /> : null}
+          </ListGroup>
+        </>
+      ) : null}
       <Card style={{ marginTop: 12 }}>
         <Text style={[typo('overline', ct('VOICE LANGUAGE')), { color: t.sub }]}>{ct('VOICE LANGUAGE')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>

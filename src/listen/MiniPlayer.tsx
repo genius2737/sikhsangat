@@ -8,7 +8,6 @@ import { router } from 'expo-router';
 import { MIN_TOUCH, typo, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';
 import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
-import { creditIn } from '@/library/logic';
 import { openPlayer } from './home';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
@@ -44,7 +43,7 @@ export default function MiniPlayer() {
   const station = !!item.report && !!item.page;
   // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
   const siteLink = station && !isDeadHere(item.page);
-  const line = phase === 'error' ? ct("Couldn't play · tap to retry") : station && phase === 'playing' ? creditIn(item.credit ?? '', ct) || ct(phaseLabel[phase]) : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
+  const line = phase === 'error' ? ct("Couldn't play · tap to retry") : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
   // On a phone the name and three plain buttons (Pause, Volume, Close) are all there is room to read and press, so the
   // ornament goes, the 10-second pair is in the full player only, and while it plays (the pause sign says so) the name takes both lines.
   const narrow = width < 480 || scale > 1.3;

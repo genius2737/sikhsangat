@@ -4,15 +4,14 @@ import { Pressable, Text, View } from 'react-native';
 import { Button, ListGroup, P, radius, SectionTitle, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art';
-import { Credit, PlayMark, Tabs } from '@/listen/page';
+import { PlayMark, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
 import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
-import { trLinks } from '@/listen/say';
-import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
 import { opensAsRecordings } from '@/pageaudio/logic';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
@@ -150,7 +149,6 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       {recordings.q ? <KathaFound found={recordings} /> : null}
       {gatkaEmpty && !q.trim() ? <P muted>{ct(TEXT.reviewEmpty)}</P> : null}
       {onPhone ? <P muted>{onPhone}</P> : null}
-      <Credit>{trLinks(creditLine(rows), ct)}</Credit>
     </View>
   );
 }

@@ -160,8 +160,8 @@ function Shell() {
         <Stack.Screen name="radio" options={{ title: tr('Radio') }} />
         <Stack.Screen name="alarm" options={{ title: tr('Gurbani alarm') }} />
         <Stack.Screen name="feedback" options={{ title: tr('Send feedback') }} />
-        <Stack.Screen name="kirat/index" options={{ title: tr('Kirat') }} />
-        <Stack.Screen name="kirat/[id]" options={{ title: tr('Kirat') }} />
+        <Stack.Screen name="kirat/index" options={{ title: tr('Kirat Kamai') }} />
+        <Stack.Screen name="kirat/[id]" options={{ title: tr('Kirat Kamai') }} />
         <Stack.Screen name="kirat/post" options={{ title: tr('Post to Kirat') }} />
         <Stack.Screen name="kirat/mine" options={{ title: tr('My posts') }} />
         <Stack.Screen name="ask" options={{ title: tr('Ask Sangat Saathi') }} />

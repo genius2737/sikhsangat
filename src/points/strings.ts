@@ -5,6 +5,7 @@ import type { Lang } from '@/paath/logic';
 
 const en = {
   title: 'Seva and streak',
+  what: 'Seva: the paath and Simran you finish. Streak: how many days in a row you did it.',
   off: 'Seva and streak is not switched on.',
   loading: 'Loading…',
   heart: 'This is here for encouragement and sangat. Devotion is not a contest.',
@@ -69,6 +70,7 @@ export type Words = typeof en;
 
 const pa: Words = {
   title: 'ਸੇਵਾ ਅਤੇ ਲੜੀ',
+  what: 'ਸੇਵਾ: ਜੋ ਪਾਠ ਅਤੇ ਸਿਮਰਨ ਤੁਸੀਂ ਪੂਰਾ ਕੀਤਾ। ਲੜੀ: ਤੁਸੀਂ ਕਿੰਨੇ ਦਿਨ ਲਗਾਤਾਰ ਕੀਤਾ।',
   off: 'ਸੇਵਾ ਅਤੇ ਲੜੀ ਚਾਲੂ ਨਹੀਂ ਹੈ।',
   loading: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
   heart: 'ਇਹ ਸਿਰਫ਼ ਹੌਸਲੇ ਅਤੇ ਸੰਗਤ ਲਈ ਹੈ। ਭਗਤੀ ਕੋਈ ਮੁਕਾਬਲਾ ਨਹੀਂ।',
@@ -131,6 +133,7 @@ const pa: Words = {
 
 const hi: Words = {
   title: 'सेवा और सिलसिला',
+  what: 'सेवा: जो पाठ और सिमरन आपने पूरा किया। सिलसिला: आपने कितने दिन लगातार किया।',
   off: 'सेवा और सिलसिला चालू नहीं है।',
   loading: 'खुल रहा है…',
   heart: 'यह सिर्फ़ हौसले और संगत के लिए है। भक्ति कोई मुक़ाबला नहीं।',

@@ -48,7 +48,7 @@ export default function Sangrand() {
   const name = monthLabel(now.month, 'nanakshahi', ct, words);
   const headline = now.isToday ? ct('Today is the Sangrand of {name}', { name }) : ct('{name} began on {date}', { name, date: dateIn(now.sangrand, dateLocale(words), { year: true }) });
   const dates = sangrandDates(now, ct, dateLocale(words));
-  const source = ct('Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.');
+  const source = ct('Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month.');
   const header = (
     <View style={{ marginBottom: 20, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320, alignSelf: 'center' }} />

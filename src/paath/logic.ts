@@ -306,12 +306,8 @@ export function youtubeId(url: string): string {
   const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#][^\s]*)?$/.exec(str(url));
   return m ? m[1] : '';
 }
-// Where the source name in the credit comes from when the dashboard left it empty: the link's own site.
-export function creditLine(x: { artist: string; credit: string; url: string }): string {
-  let host = '';
-  try { host = new URL(x.url).hostname.replace(/^www\./, ''); } catch {}
-  return [x.artist, x.credit || host].filter(Boolean).join(' · ');
-}
+// Who reads. Where it comes from is on the Credits page (owner, 29 Dec 2026).
+export const creditLine = (x: { artist: string; credit: string; url: string }): string => x.artist;
 
 // ---------- karaoke ----------
 export type Mode = 'wordsync' | 'timed' | 'follow';

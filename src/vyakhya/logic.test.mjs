@@ -91,7 +91,7 @@ test('each item keeps its speaker, source and the source address for the credit'
   const [it] = cleanItems([row({})], SRC);
   assert.equal(it.speaker, 'S1');
   assert.equal(it.sourceUrl, 'https://x.org');
-  assert.equal(creditLine(it), 'S1 · Src');
+  assert.equal(creditLine(it), 'S1');
   assert.equal(it.checked, false);
   assert.equal(cleanItems([row({ checked: 'yes' })], SRC)[0].checked, true);
 });
@@ -290,7 +290,6 @@ test('no audio is downloaded, stored or proxied, and no text is copied', () => {
 });
 test('speaker and source on every item; 44px tap targets and accessible labels', () => {
   assert.equal((panel.match(/creditLine\(it\)/g) || []).length >= 4, true);
-  assert.ok(panel.includes('TEXT.credit'));
   assert.ok(/minHeight: 64/.test(panel) && /minHeight: MIN_TOUCH/.test(panel));
   const pressables = (panel.match(/<Pressable/g) || []).length;
   assert.equal((panel.match(/accessibilityLabel=/g) || []).length >= pressables, true);

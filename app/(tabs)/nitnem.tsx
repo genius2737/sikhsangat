@@ -59,7 +59,7 @@ function Nitnem() {
     if (isNitnem(b.id)) router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title, ...gutkaParam(gutka) } }); else openListedBani(b.id, gutka);
   };
   // Which version these are, as the source marks it (src/api/banidb.ts asks BaniDB for length s, its SGPC version).
-  const lengthNote = ct('These banis are the SGPC length, as marked by BaniDB.');
+  const lengthNote = ct('These banis are the SGPC length.');
   const Sky = filter === 'All' ? skyNow(new Date().getHours()) : SKY[filter];
   // What Start opens, and the part of the day it stands in: at its end the reader offers the next of that part.
   const hour = new Date().getHours();

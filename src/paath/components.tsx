@@ -49,7 +49,7 @@ export function MyNitnemButton({ item, lang }: { item: PaathItem; lang: Lang }) 
         label={has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}
         icon={has ? 'checkmark' : 'add'}
         active={has}
-        accessibilityLabel={`${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)}`}
+        accessibilityLabel={`${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')}`}
         onPress={() => (has ? remove(item.id) : add(item))}
       />
     </View>
@@ -87,7 +87,7 @@ export function SourceRow({ item, lang, notes }: { item: { title: string; artist
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[typo('label', item.title), { color: t.ink }]} numberOfLines={lines(2)}>{item.title}</Text>
-        <Text style={[typo('small', creditLine(item)), { color: t.sub }]} numberOfLines={lines(2)}>{creditLine(item)}</Text>
+        {creditLine(item) ? <Text style={[typo('small', creditLine(item)), { color: t.sub }]} numberOfLines={lines(2)}>{creditLine(item)}</Text> : null}
         {notes ? <Text style={[typo('small', notes), { color: t.sub }]}>{notes}</Text> : null}
         {here && !here.play ? <Text style={[typo('small', here.words), { color: t.sub }]}>{here.words}</Text> : null}
       </View>

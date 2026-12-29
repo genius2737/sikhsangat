@@ -7,7 +7,7 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, ListGroup, SectionTitle, column, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { Credit, PlayMark } from '@/listen/page';
+import { PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
@@ -174,7 +174,6 @@ function List({ a, title }: { a: Answer; title: string }) {
       ) : null}
 
       {q.trim() && !shownAudio.length && !shownFolders.length ? <StateNote body={ct('Nothing matches.')} /> : null}
-      <Credit>{words('credit', lang, { s: site })}</Credit>
     </ScrollView>
   );
 }

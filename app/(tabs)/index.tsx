@@ -216,8 +216,9 @@ function FullHome() {
           {on('sggs') && lower('/sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
           {/* Dasam Granth (feat_home_dasam, needs Granths and Banis): our Dasam Bani source screen. */}
           {dasamTileOn(on) ? <ArchTile icon="book" label={ct('Dasam Granth')} onPress={() => router.push({ pathname: DASAM_TILE.pathname, params: DASAM_TILE.params })} /> : null}
-          {on('sakhis') && lower('/sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} href="/sakhis" /> : null}
-          {on('gurus') ? <ArchTile icon="people" label={ct('The Gurus')} href="/gurus" /> : null}
+          {/* Sakhis and the Gurus are inside Sikh History, as in More; each has its own tile while that is off. */}
+          {on('sakhis') && !on('history') && lower('/sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} href="/sakhis" /> : null}
+          {on('gurus') && !on('history') ? <ArchTile icon="people" label={ct('The Gurus')} href="/gurus" /> : null}
           {on('history') ? <ArchTile icon="time-outline" label={ct('Sikh History')} href="/history" /> : null}
           {on('calendar') && lower('/calendar') ? <ArchTile icon="calendar" label={ct('Calendar')} href="/calendar" /> : null}
           {on('gurdwaras') && lower('/gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}

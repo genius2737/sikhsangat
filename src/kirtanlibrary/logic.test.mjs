@@ -47,7 +47,7 @@ test('names and lines in Punjabi, English and Hindi', () => {
   assert.equal(entryDetail(p.items[1], 'hi'), 'Hazoori ragis');
   assert.equal(ragiName({ ragi: 'A' }, 'pa'), 'A', 'roman when there is no Gurmukhi spelling');
 });
-test('the credit is always shown: at the end of the page for every row on screen, and in the player for what plays', () => {
+test('a source is named once, as it asks to be; the page and the player do not repeat it (Credits page)', () => {
   const p = cleanPage(raw);
   assert.deepEqual(creditNames(p.items.slice(0, 2)), ['SikhLive.com', 'SGPC']);
   // The credit as the source asks for it, not the short name; a copy of ours still names where it came from; none: its source.
@@ -58,12 +58,8 @@ test('the credit is always shown: at the end of the page for every row on screen
   const seed = JSON.parse(readFileSync(new URL('../data/seed/kirtan.json', import.meta.url), 'utf8'));
   for (const r of seed) assert.ok(r.credit && creditNames([r])[0] === r.credit.replace(/\.$/, ''), r.id);
   const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
-  assert.match(view, /creditNames\(picked \? shownItems : \[\.\.\.first, \.\.\.portals\]\)/, 'every list of rows the page can show');
-  assert.equal(view.match(/\.map\(entry\)/g).length, 3, 'and there is no fourth list');
-  assert.match(view, /<Credit>\{\[sourcesLine, L\.creditNote\]/);
-  const player = readFileSync(new URL('../listen/NowPlaying.tsx', import.meta.url), 'utf8');
-  assert.match(player, /\{credit \? <Text [^\n]*\{credit\}<\/Text> : null\}/, 'the player says it for every kind of recording');
-  for (const x of p.items) assert.equal(toPlayerItem(x).credit, x.credit);
+  assert.equal(view.match(/\.map\(entry\)/g).length, 3);
+  assert.doesNotMatch(view, /<Credit>|creditNames/);
 });
 test('a tap plays a Library track or a licensed stream from its own link, and opens every other source\'s own page', () => {
   const p = cleanPage(raw);

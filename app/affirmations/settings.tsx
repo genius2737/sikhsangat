@@ -65,7 +65,6 @@ export default function AffirmationSettings() {
         {avail.any ? (
           <>
             <Text style={[typo('body', prefs.bg ? prefs.bg.title : S.bgNone), { color: t.ink }]}>{prefs.bg ? prefs.bg.title : S.bgNone}</Text>
-            {prefs.bg?.credit ? <Help>{prefs.bg.credit}</Help> : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
               <Button title={prefs.bg ? S.bgChange : S.bgChoose} icon="musical-notes" tone="ghost" onPress={() => setPicker(true)} />
               {prefs.bg ? <Button title={S.bgRemove} icon="close" tone="ghost" onPress={() => setPrefs({ bg: null })} /> : null}

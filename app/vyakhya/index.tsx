@@ -94,7 +94,6 @@ export default function Vyakhya() {
       <SectionTitle title={ct(TEXT.angs)} />
       <ListGroup>{SECTIONS.map((s) => row(sectionTopic(s, ct)))}</ListGroup>
 
-      <Text style={[typo('small', ct(TEXT.credit)), { color: t.sub, marginTop: 20 }]}>{ct(TEXT.credit)}</Text>
     </Screen>
   );
 }

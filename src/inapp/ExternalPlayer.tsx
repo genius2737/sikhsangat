@@ -40,7 +40,6 @@ export default function ExternalPlayer({ plan, title, url }: { plan: Plan; title
       <LangPills lang={lang} onChange={setLang} />
       <Text accessibilityRole="header" style={[typo('title', shown), { color: t.ink }]}>{shown}</Text>
       {isAmritvelaLink(url) || /amritvelatrust/i.test(url) ? <Text style={[typo('small', t3(TEXT.trust, lang)), { color: t.sub }]}>{t3(TEXT.trust, lang)}</Text> : null}
-      <Text style={[typo('small', t3(TEXT.credit, lang)), { color: t.sub }]}>{t3(TEXT.credit, lang)}</Text>
       {cannot ? (
         <View testID="inapp-cannot" accessibilityLiveRegion="polite" style={{ gap: 10 }}>
           <Text accessibilityRole="header" style={[typo('bodyStrong', t3(TEXT.cannot, lang)), { color: t.ink }]}>{t3(TEXT.cannot, lang)}</Text>

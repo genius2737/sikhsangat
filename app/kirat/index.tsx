@@ -108,7 +108,7 @@ export default function Kirat() {
 
   useEffect(() => { if (enabled) load(0); }, [enabled, load]);
 
-  const title = <Stack.Screen options={{ title: tr('Kirat') }} />;
+  const title = <Stack.Screen options={{ title: tr('Kirat Kamai') }} />;
   if (!on('kirat')) return <Screen grid>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;
   if (!API_URL) return <Screen grid>{title}<StateNote art={EmptyOffline} body={TEXT.noServer}><HomeButton /></StateNote></Screen>;
 
@@ -123,7 +123,7 @@ export default function Kirat() {
     <Screen grid>
       {title}
       <View style={{ marginBottom: 4 }}>
-        {lang === 'en' ? <GText size={34} bold>{ownWord('pa', 'Kirat') ?? NAME_GURMUKHI}</GText> : null}
+        {lang === 'en' ? <GText size={34} bold>{ownWord('pa', 'Kirat Kamai') ?? NAME_GURMUKHI}</GText> : null}
         <Text accessibilityRole="header" style={[typo('body', TEXT.intro), { color: t.sub }]}>{TEXT.intro}</Text>
       </View>
       <Row style={{ marginTop: 10 }}>

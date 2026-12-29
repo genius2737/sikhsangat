@@ -2,13 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
 import { Stack, router, useNavigation } from 'expo-router';
 import { StackBack } from '@/StackBack';
-import { Button, fonts, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme, radius } from '@/ui';
+import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { chromeText } from '@/words/words';
 import { opensAsRecordings } from '@/pageaudio/logic';
 import { appScreen } from '@/links/plan';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch } from '@/art';
-import { Credit, Opener, PlayMark, Tabs } from '@/listen/page';
+import { Opener, PlayMark, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
 import { useContent } from '@/content';
@@ -16,7 +16,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLang, useKirtanLibrary } from './hooks';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
-import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, creditNames, entryDetail, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
+import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
 import { groupPeople, personName } from '@/raginame/logic';
 import { PeopleList } from '@/raginame/PeopleList';
 import { Dropdown } from '@/dropdown/Dropdown';
@@ -175,10 +175,10 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           onChange={setRaga}
         />
       ) : mode === 'ragi' ? (
-        clean ? <PeopleList ragis={page.ragis} lang={lang} label={L.byRagi} placeholder={chromeText(lang, 'Choose a ragi')} onPick={(names, shown) => { setRagi(names); setRagiShown(shown); }} /> : (
+        clean ? <PeopleList ragis={page.ragis} lang={lang} label={L.byRagi} placeholder={chromeText(lang, 'Choose a Kirtaniya or Ragi Jatha')} onPick={(names, shown) => { setRagi(names); setRagiShown(shown); }} /> : (
           <Dropdown
             label={L.byRagi}
-            placeholder={chromeText(lang, 'Choose a ragi')}
+            placeholder={chromeText(lang, 'Choose a Kirtaniya or Ragi Jatha')}
             value={null}
             choices={page.ragis.filter((r) => r.name).map((r) => ({ value: r.name, label: ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), detail: r.count.toLocaleString(), keywords: `${r.name} ${r.gurmukhi ?? ''}` }))}
             onChange={setRagi}
@@ -249,8 +249,6 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     </View>
   ) : null;
 
-  const names = creditNames(picked ? shownItems : [...first, ...portals]); // the rows on screen: they do not repeat it themselves
-  const sourcesLine = names.length ? `${L.source}: ${names.join(' · ')}.` : '';
 
   return (
     <>
@@ -281,10 +279,11 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       ) : null}
       {state === 'loading' && (!page || (picked && !fresh)) ? <StateNote kind="loading" body={L.loading} /> : null}
       {portalSection}
+      {/* SikhNet Play has its door here, not a tile of its own in More (src/more/sections.ts). */}
+      {!picked && !embedded && on('sikhnet_links') ? <View style={{ marginTop: 16 }}><ListGroup><ListItem icon="musical-notes" label={chromeText(lang, 'More kirtan: SikhNet Play')} detail={chromeText(lang, 'Thousands of kirtan recordings, by ragi and by kind')} href={'/sikhnet-play' as never} /></ListGroup></View> : null}
       {/* Official SikhNet Play and SikhLive.com kirtan collections and artists A to Z (feat_sources; src/officiallinks). */}
       {!picked && on('sources') ? <OfficialLinks list="kirtan_links" heading={LINKS.kirtanHeading} /> : null}
       <PageLanguage lang={lang} setLang={setLang} />
-      <Credit>{[sourcesLine, L.creditNote].filter(Boolean).join(' ')}</Credit>
     </>
   );
 }

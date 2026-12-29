@@ -169,23 +169,3 @@ export function PlaceCard({ p, about }: { p: Place; about?: boolean }) {
 // The day of a visit cannot be brought back by marking it again, so taking it off asks first.
 export const askUnmark = (name: string, day: string, ct: Tr, onYes: () => void) =>
   confirmAction(ct('Unmark visited'), ct('Take away the visit to {name} on {date}?', { name, date: day }), ct('Unmark visited'), onYes, { destructive: true, cancelText: ct('Cancel') });
-
-const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
-export function OsmCredit() {
-  const t = useTheme();
-  const ct = useChrome();
-  const credit = ct('Map data ©');
-  // On the website OpenStreetMap's copyright page cannot be shown inside the app: the credit stays, without the link.
-  if (isDeadHere(OSM_COPYRIGHT)) return <Text style={[typo('small', credit), { color: t.sub, textAlign: 'center', paddingVertical: 12 }]}>{credit} OpenStreetMap contributors</Text>;
-  return (
-    <Pressable
-      onPress={() => openLink(OSM_COPYRIGHT, { source: 'OpenStreetMap' })}
-      accessibilityRole="link"
-      style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
-    >
-      <Text style={[typo('small', credit), { color: t.sub, textAlign: 'center' }]}>
-        {credit} <Text style={{ textDecorationLine: 'underline' }}>OpenStreetMap contributors</Text>
-      </Text>
-    </Pressable>
-  );
-}

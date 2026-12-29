@@ -66,6 +66,20 @@ export const FONTS: SourceRow[] = [
   { id: 'mukta', title: 'Mukta', by: 'Ek Type', licence: 'SIL Open Font Licence 1.1', link: 'https://fonts.google.com/specimen/Mukta', note: 'Hindi body text.' },
 ];
 
+// Whose meanings of Gurbani are shown (src/library/kirtanText.ts, src/pothi/logic.ts), all of them through BaniDB.
+export const MEANINGS_CREDIT = 'Meanings: Prof. Sahib Singh, Bhai Manmohan Singh, Dr. Sant Singh Khalsa and Faridkot Teeka, through BaniDB.';
+
+// Everyone the app plays, links to or reads from, named once here and no more on the pages themselves (owner, 29 Dec 2026).
+// Always there: the ones built into the app. The rest come from the lists the server sends, so a new source names itself.
+export const ALWAYS_NAMED = ['SikhLive.com', 'SikhNet Play and SikhNet Radio (play.sikhnet.com)', 'Shiromani Gurdwara Parbandhak Committee (SGPC): Hukamnama and live kirtan', 'Amritvela Trust (YouTube, SoundCloud)'];
+const NAMED_LISTS = ['radio', 'kirtan', 'bani_audio', 'vyakhya', 'harmonium_melodies'] as const;
+const HAS = /sikhlive|sikhnet|amritvela|\bsgpc\b/i; // said already in ALWAYS_NAMED
+export function namedSources(content: Record<string, unknown>): string[] {
+  const names = NAMED_LISTS.flatMap((k) => (Array.isArray(content[k]) ? (content[k] as { credit?: unknown; source?: unknown }[]) : []))
+    .map((r) => String(r?.credit || r?.source || '').replace(/^Source:\s*/i, '').replace(/\.\s*$/, '').trim()).filter((s) => s && !HAS.test(s));
+  return [...ALWAYS_NAMED, ...[...new Map(names.map((s) => [s.toLowerCase(), s])).values()].sort((a, b) => a.localeCompare(b))];
+}
+
 // Audio the app plays. Listed only when the owner holds a written Yes (writtenYes); a source without one is not shown.
 export type AudioSource = SourceRow & { writtenYes: boolean };
 export const AUDIO_SOURCES: AudioSource[] = [

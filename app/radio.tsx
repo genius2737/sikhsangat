@@ -5,13 +5,13 @@ import { Card, fonts, GURMUKHI_LINE, ListGroup, P, radius, Screen, SectionTitle,
 import { decorative, gurmukhiLang, pressedState } from '@/a11y';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, OnboardListen } from '@/art';
-import { Credit, Opener, PlayMark } from '@/listen/page';
+import { Opener, PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { trCredit, trDetail, trSpoken } from '@/listen/say';
+import { trDetail, trSpoken } from '@/listen/say';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
-import { aboutStation, creditText, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, WORLDWIDE, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
+import { aboutStation, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, WORLDWIDE, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
 import { useRecentStations } from '@/radio/hooks';
 import { LiveKirtan } from '@/radio/LiveKirtan';
 import { QualityChoice } from '@/radio/QualityChoice';
@@ -198,7 +198,6 @@ export default function Radio() {
           <ListGroup>{g.rows.map(station)}</ListGroup>
         </View>
       ))}
-      <Credit>{trCredit(creditText(groups), ct)}</Credit>
     </Screen>
   );
 }

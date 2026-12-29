@@ -3,7 +3,9 @@ import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { column, ListGroup, ListItem, MIN_TOUCH, P, raised, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { audioShown, BANIDB_CREDIT, GOOGLE_MAP_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
+import { toPictures } from '@/discover/logic';
+import { FLAG } from '@/review/logic';
+import { audioShown, BANIDB_CREDIT, MEANINGS_CREDIT, namedSources, GOOGLE_MAP_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
@@ -43,7 +45,10 @@ function LinkRow({ row, label }: { row: SourceRow; label: string }) {
 
 export default function Credits() {
   const ct = useChrome();
-  const { on } = useContent();
+  const { on, content } = useContent();
+  // Pictures of the Pictures pages, from the dashboard: each with who made it, its licence and its own page.
+  const pictures: SourceRow[] = on(FLAG.pictures) ? toPictures(content.pictures).map((p) => ({ id: p.id, title: p.title.en, by: [p.maker, p.date].filter(Boolean).join(', '), licence: p.licence, link: p.page })) : [];
+  const sources = namedSources(content as unknown as Record<string, unknown>);
   const photos = photosShown().map((r) => ({ id: r.id, title: r.title, by: r.author, licence: r.licence, link: r.source, checked: r.checked, note: r.note }));
   const fonts = fontsShown();
   const audio = audioShown();
@@ -53,11 +58,18 @@ export default function Credits() {
       <Stack.Screen options={{ title: ct('Credits') }} />
       <SectionTitle title={ct('Gurbani')} />
       <P muted>{ct(BANIDB_CREDIT)}</P>
+      <P muted style={{ marginTop: 8 }}>{ct(MEANINGS_CREDIT)}</P>
+      <SectionTitle title={ct('Kirtan, paath, katha and radio')} />
+      <P muted>{ct('Played or linked from the people named here, and from our own collection. We are not affiliated with them.')}</P>
+      {sources.map((s) => <P key={s} style={{ marginTop: 6 }}>{s}</P>)}
+      <SectionTitle title={ct('News')} />
+      <P muted>{ct('Headlines and links from each paper, named beside each story. We do not copy or change their stories.')}</P>
       <SectionTitle title={ct('Maps')} />
       <P muted>{ct(OSM_CREDIT)}</P>
       {on('gurdwara_google_map') ? <P muted style={{ marginTop: 8 }}>{ct(GOOGLE_MAP_CREDIT)}</P> : null}
-      {photos.length ? <SectionTitle title={ct('Pictures')} /> : null}
+      {photos.length + pictures.length ? <SectionTitle title={ct('Pictures')} /> : null}
       {photos.map((r) => <LinkRow key={r.id} row={r} label={ct('Source and licence')} />)}
+      {pictures.map((r) => (r.link ? <LinkRow key={r.id} row={r} label={ct('Source and licence')} /> : <P key={r.id} muted style={{ marginBottom: 12 }}>{`${r.title}: ${r.by}. ${r.licence}`}</P>))}
       <SectionTitle title={ct('Drawings')} />
       <P muted>{ct(KHANDA_CREDIT)}</P>
       <P muted>{ct('The Ik Onkar sign and all other drawings in the app were drawn for Sangat Saathi.')}</P>

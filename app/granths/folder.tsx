@@ -69,7 +69,6 @@ export default function Folder() {
       {waiting ? <Loading err={banis.err || heads.err} retry={() => { banis.retry(); heads.retry(); }} />
         : !node || node.hidden ? <BadLink />
           : !shown.length && !(banisBox && q) ? <Text accessibilityLiveRegion="polite" style={[typo('body', src.filterNone), { color: t.sub }]}>{src.filterNone}</Text> : null}
-      <Text style={[typo('small', src.credit), { color: t.sub, marginTop: 24 }]}>{src.credit}</Text>
     </ScrollView>
   );
 }

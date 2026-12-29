@@ -673,35 +673,79 @@ $('#loginArt').innerHTML = AdminArt.pictures.HomeMorning;
 // An empty or failed place: a quiet picture, what happened, and (as html) what to do.
 const emptyState = (art, title, html = '') => `<div class="empty"><div class="art">${AdminArt.pictures[art]}</div><h3>${title}</h3>${html}</div>`;
 // Owner, 30 Nov 2026: nothing opens another website, tab or app, the dashboard included. Every outside link here
-// (marked data-inapp) opens in this in-dashboard viewer: the page in a frame when its site allows framing (asked
-// through /api/framecheck, headers only), otherwise its address to copy. No new tab, no popups, no proxy.
-async function viewInDashboard(url, title) {
-  const d = document.getElementById('viewDlg');
-  const body = document.getElementById('viewBody');
+// (marked data-inapp) opens in this in-dashboard viewer, which shows what the app itself would (owner, 29 Dec 2026):
+//   an audio or video file, or an allowed player or map: played or shown here;
+//   a SikhNet Play or SikhLive.com page: its recordings, to play here, and its folders, to open here (/api/page-audio);
+//   a page the app has saved: its words (/api/saved-pages);
+//   any other page: its address, with a button to copy it. No new tab, no popups, no proxy.
+let viewNo = 0; // the page asked for last: an earlier page's late answer is not shown over it
+async function viewInDashboard(url, title, back) {
+  const no = ++viewNo;
+  const d = document.getElementById('viewDlg'), body = document.getElementById('viewBody'), MR = self.MediaResolve;
+  const el = (tag, props = {}, kids = []) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const pad = (kids) => el('div', { style: 'padding:14px;overflow:auto;height:100%;box-sizing:border-box' }, kids);
+  const sound = (src, name) => { const a = el('audio', { controls: true, preload: 'none', src, style: 'width:100%' }); a.setAttribute('aria-label', name); return a; };
   document.getElementById('viewTitle').textContent = title || url;
   document.getElementById('viewAddr').textContent = url;
-  body.textContent = 'Checking whether this page can be shown here…';
+  body.textContent = 'Opening…';
   if (!d.open) d.showModal();
-  let framing = 'unknown';
-  try { const r = await fetch(`/api/framecheck?url=${encodeURIComponent(url)}`); if (r.ok) framing = (await r.json()).framing || 'unknown'; } catch {}
-  if (document.getElementById('viewAddr').textContent !== url) return;
-  body.textContent = '';
-  // Only the allowed players and the map may be framed (the dashboard's CSP frame-src, owner v5, part 1.3); any other
-  // page shows its address and the card below, and is never opened in a new tab.
-  if (framing === 'allowed' && (self.MediaResolve.isAllowedEmbed(url) || self.MediaResolve.isMapEmbed(url))) {
-    const f = document.createElement('iframe');
-    f.src = url; f.title = title || url; f.referrerPolicy = self.MediaResolve.FRAME_REFERRER;
-    f.setAttribute('sandbox', self.MediaResolve.FRAME_SANDBOX);
+  const backBtn = back ? [el('p', {}, [el('button', { type: 'button', textContent: 'Back', onclick: () => viewInDashboard(back.url, back.title) })])] : [];
+  const show = (kids) => { body.textContent = ''; body.append(pad([...backBtn, ...kids])); };
+  const get = async (path) => { try { const r = await fetch(path + encodeURIComponent(url)); return { ok: r.ok, body: await r.json().catch(() => null) }; } catch { return { ok: false, body: null }; } };
+
+  const m = MR.resolveMedia(url);
+  // Only the allowed players and the map may be framed (the dashboard's CSP frame-src, owner v5, part 1.3).
+  const frame = MR.isMapEmbed(url) ? url : m.kind === 'official-embed' && MR.isAllowedEmbed(m.url) ? m.url : '';
+  if (frame) {
+    const f = el('iframe', { src: frame, title: title || url, referrerPolicy: MR.FRAME_REFERRER, allow: 'encrypted-media; picture-in-picture; fullscreen' });
+    f.setAttribute('sandbox', MR.FRAME_SANDBOX);
     f.style.cssText = 'border:0;width:100%;height:100%;background:#fff';
-    body.appendChild(f);
-  } else {
-    const p = document.createElement('p');
-    p.style.padding = '14px';
-    p.textContent = framing === 'blocked'
-      ? 'This site does not allow its pages to be shown inside other sites, so it is not shown here. The address is above, to copy if you need it.'
-      : 'This page could not be checked (or its site is not in the content lists), so it is not shown here. The address is above, to copy if you need it.';
-    body.appendChild(p);
+    body.textContent = ''; body.appendChild(f); return;
   }
+  if (m.kind === 'native-audio') { show([sound(m.url, title || url)]); return; }
+  if (m.kind === 'native-video') { show([el('video', { controls: true, preload: 'none', src: m.url, style: 'width:100%;max-height:70vh' })]); return; }
+
+  let host = ''; try { host = new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch {}
+  const recordings = host === 'play.sikhnet.com' || host === 'sikhlive.com';
+  if (recordings) {
+    const r = await get('/api/page-audio?url=');
+    if (no !== viewNo || !d.open) return;
+    const tracks = (r.body && r.body.tracks) || [], folders = (r.body && r.body.folders) || [];
+    if (r.ok && (tracks.length || folders.length)) {
+      const now = el('b', { style: 'display:block;margin-bottom:6px' }); now.dataset.ours = '';
+      const box = el('div', { style: 'margin-bottom:12px' });
+      const pick = (t, start) => {
+        now.textContent = [t.title, t.artist].filter(Boolean).join(' · ');
+        const p = t.kind === 'video' ? el('video', { controls: true, preload: 'none', src: t.audio, style: 'width:100%;max-height:50vh' }) : sound(t.audio, t.title);
+        box.replaceChildren(now, p);
+        p.onerror = () => { if (!box.querySelector('.hint')) box.append(el('p', { className: 'hint', textContent: 'This recording did not play. The site may have moved it.' })); };
+        if (start) p.play().catch(() => {});
+      };
+      const kids = [box];
+      if (tracks.length) pick(tracks.find((t) => t.page === url) || tracks[0], false);
+      if (tracks.length > 1) kids.push(el('h3', { textContent: 'All recordings on this page' }), el('ul', { style: 'list-style:none;padding:0;margin:0' }, tracks.map((t) => {
+        const b = el('button', { type: 'button', textContent: 'Play', onclick: () => pick(t, true) }); b.setAttribute('aria-label', `Play ${t.title}`);
+        const s = el('span', { textContent: [t.title, t.artist, t.duration].filter(Boolean).join(' · ') }); s.dataset.ours = '';
+        return el('li', { style: 'display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)' }, [b, s]);
+      })));
+      if (folders.length) kids.push(el('h3', { textContent: 'Folders on this page' }), el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, folders.map((x) => {
+        const b = el('button', { type: 'button', textContent: x.title, onclick: () => viewInDashboard(x.url, x.title, { url, title }) }); b.dataset.ours = ''; return b;
+      })));
+      show(kids); return;
+    }
+  } else {
+    const r = await get('/api/saved-pages/page?url=');
+    if (no !== viewNo || !d.open) return;
+    const words = r.ok && r.body && Array.isArray(r.body.blocks) ? r.body.blocks.map((b) => (Array.isArray(b.runs) ? b.runs.map((x) => (x && typeof x.text === 'string' ? x.text : '')).join('') : '')).filter((x) => x.trim()) : [];
+    if (words.length) { const box = el('div', { lang: '' }, words.map((x) => el('p', { textContent: x, style: 'white-space:pre-wrap' }))); box.dataset.ours = ''; show([box]); return; }
+  }
+  const copy = el('button', { type: 'button', textContent: 'Copy the address' });
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; } catch { copy.textContent = 'Could not copy. Select the address above.'; } };
+  const again = el('button', { type: 'button', textContent: 'Try again', onclick: () => viewInDashboard(url, title, back) });
+  show([el('p', { textContent: recordings
+    ? 'The recordings on this page could not be read just now. The site may be busy, or the page may have been removed.'
+    : 'This is a web page to read, with no recording or video to play here. To see it, copy its address and open it in your browser.' }),
+  el('p', { style: 'display:flex;gap:8px' }, recordings ? [again, copy] : [copy])]);
 }
 document.addEventListener('click', (e) => {
   const a = e.target && e.target.closest ? e.target.closest('a[data-inapp]') : null;
@@ -711,7 +755,9 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('DOMContentLoaded', () => {
   const d = document.getElementById('viewDlg');
-  document.getElementById('viewClose').addEventListener('click', () => { document.getElementById('viewBody').textContent = ''; d.close(); });
+  document.getElementById('viewClose').addEventListener('click', () => d.close());
+  // Closed by the button or by Esc: what was playing in it stops.
+  d.addEventListener('close', () => { viewNo++; const b = document.getElementById('viewBody'); for (const p of b.querySelectorAll('audio,video')) p.pause(); b.textContent = ''; });
 });
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));

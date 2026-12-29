@@ -19,7 +19,7 @@ import { useContent } from '@/content';
 import { useFavFolders, useSaveItem } from '@/favourites/FavSheet';
 import { useFavWords } from '@/favourites/useFavWords';
 import {
-  FAV_ID, SIZE_STEP, SPEEDS, addToList, aidsOfLine, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
+  FAV_ID, SIZE_STEP, SPEEDS, addToList, aidsOfLine, clampSize, createList, inList, lineAt, listById, newListId, pushRecent,
   refOf, removeFromList, shareText, stepInList, type PothiLine, type PothiShabad, type Prefs,
 } from '@/pothi/logic';
 import { loadShabad, update } from '@/pothi/storage';
@@ -213,7 +213,6 @@ function Reading({ id, listId }: { id: number; listId: string }) {
               <Text style={[typo('body', S.about), { color: t.ink }]} selectable>{S.shabadNo(shabad.id)}</Text>
               <Text style={[typo('small', S.larivaarHelp), { color: t.sub }]}>{S.larivaarHelp}</Text>
               <Text style={[typo('small', S.respect), { color: t.sub }]}>{S.respect}</Text>
-              <Text style={[typo('small', S.creditGurbani), { color: t.sub }]}>{credits(shabad, p, S)}</Text>
             </View>
           ) : null}
           <Recordings place={place} plays={pa.tracks.length + paath.tracks.length} known={pa.known && paath.known} />
@@ -225,7 +224,6 @@ function Reading({ id, listId }: { id: number; listId: string }) {
             ))}
           </View>
           {p.hindi && !shabad.lines.some((l) => l.hindi || l.hindiLetters) ? <Text accessibilityLiveRegion="polite" style={[typo('small', S.hindiNone), { color: t.sub, marginTop: 12 }]}>{S.hindiNone}</Text> : null}
-          <Text style={[typo('small', S.creditGurbani), { color: t.sub, marginTop: 12 }]}>{credits(shabad, p, S)}</Text>
           {!list && (shabad.previous || shabad.next) ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 16, gap: 8 }}>
               {shabad.previous ? <Button title={S.prevShabad} tone="ghost" icon="chevron-back" onPress={() => openIn(shabad.previous!)} /> : <View />}

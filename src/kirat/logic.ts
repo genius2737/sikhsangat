@@ -2,11 +2,11 @@
 // `npm run test:kirat` can run them directly. The backend (backend/kirat.js) checks everything again with the same
 // types, categories and limits, and keeps every post hidden until an admin approves it.
 //
-// Name: Kirat, in Gurmukhi the four letters U+0A15 U+0A3F U+0A30 U+0A24. Subtitle: "Jobs, Businesses, Services".
+// Name: Kirat Kamai, honest work, in Gurmukhi ਕਿਰਤ ਕਮਾਈ (owner, 29 Dec 2026). Subtitle: "Jobs, Businesses, Services".
 import { dateIn } from '../chrome/dates.ts';
 import { asciiDigits } from '../../backend/keyboard.js';
 
-export const NAME = 'Kirat';
+export const NAME = 'Kirat Kamai';
 export { NAME_GURMUKHI, SUBTITLE } from './name.ts';
 
 export const TABS = [

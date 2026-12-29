@@ -35,7 +35,6 @@ export default function Journeys() {
             </View>
           ))}
           <Sources list={sources} />
-          <Text style={[typo('small', ct('Maps: © OpenStreetMap contributors.')), { color: t.sub, marginTop: 12 }]}>{ct('Maps: © OpenStreetMap contributors.')}</Text>
         </> : <NothingYet />}
       </ReviewGate>
     </ScrollView>

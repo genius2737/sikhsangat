@@ -50,7 +50,6 @@ export default function Granths() {
         <SourceSearch />
         <LangPicker />
         <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 28 }]}>{L.creditNote}</Text>
-        <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
       </ScrollView>
     );
   }
@@ -83,7 +82,6 @@ export default function Granths() {
 
       <LangPicker />
       <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 28 }]}>{L.creditNote}</Text>
-      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

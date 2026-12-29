@@ -18,7 +18,6 @@ import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { trNote, trRagiLine } from './say';
 import { useLines, useTextScale } from '@/display/lines';
 import { useTitles } from '@/titles/useTitles';
-import { creditIn } from '@/library/logic';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import { router } from 'expo-router';
@@ -155,7 +154,6 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
   // Amritvela Trust is an organisation's name: kept as written. Sehaj Paath is a screen name, so it follows the top bar.
   const kindLabel = item.kind === 'amritvela' ? 'Amritvela Trust' : item.kind === 'sehaj' ? tr('Sehaj Paath') : item.kind === 'sangrand' ? ct('Sangrand') : item.kind === 'hukamnama' ? ct('Hukamnama') : ct(item.kind === 'vyakhya' ? 'Vyakhya' : !kirtan ? 'Live radio' : collection === 'paath' ? 'Paath' : collection === 'other' ? 'Recording' : 'Kirtan');
-  const credit = creditIn(item.credit ?? '', ct);
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -226,8 +224,6 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       {phase !== 'error' && stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title={ct('Play the next recording')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {/* Who it comes from: always said here, for every kind, because the rows of a list do not repeat it. */}
-      {credit ? <Text style={[typo('small', credit), { color: t.onNavySub, marginTop: 12 }]}>{credit}</Text> : null}
       {words ? texts : null}
 
       {/* Everything else sits under More options, so the card shows nine controls: Close, Back, Previous, Play, Next, Forward,

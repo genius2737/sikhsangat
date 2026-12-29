@@ -141,5 +141,5 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   // Nitnem (24 Dec 2026)
   'Open': { pa: 'ਖੋਲ੍ਹੋ', hi: 'खोलें' },
   'SGPC length': { pa: 'SGPC ਵਾਲਾ ਰੂਪ', hi: 'SGPC वाला रूप' },
-  'These banis are the SGPC length, as marked by BaniDB.': { pa: 'ਇਹ ਬਾਣੀਆਂ SGPC ਵਾਲੇ ਰੂਪ ਵਿੱਚ ਹਨ, ਜਿਵੇਂ BaniDB ਨੇ ਦਰਸਾਇਆ ਹੈ।', hi: 'ये बाणियाँ SGPC वाले रूप में हैं, जैसा BaniDB ने बताया है।' },
+  'These banis are the SGPC length.': { pa: 'ਇਹ ਬਾਣੀਆਂ SGPC ਵਾਲੇ ਰੂਪ ਵਿੱਚ ਹਨ।', hi: 'ये बाणियाँ SGPC वाले रूप में हैं।' },
 };

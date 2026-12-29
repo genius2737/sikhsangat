@@ -261,7 +261,8 @@ export const pickSeries = (all: Series[], picked: string | undefined): Series | 
 export const pageAudio = (items: VyakhyaItem[]) => items.filter((i) => i.kind === 'audio' && !isDirectAudio(i.url));
 export const written = (items: VyakhyaItem[]) => items.filter((i) => i.kind === 'text');
 
-export const creditLine = (it: { speaker: string; source: string }) => `${it.speaker} · ${it.source}`;
+// Who speaks. Where it comes from is on the Credits page (owner, 29 Dec 2026).
+export const creditLine = (it: { speaker: string; source: string }) => it.speaker || it.source;
 export const playKey = (it: VyakhyaItem) => `vyakhya:${it.id}`;
 
 // The shared player's item. The credit names the speaker and source on the player and the lock screen.

@@ -410,7 +410,6 @@ function SettingsList({ has }: { has: { language: boolean } }) {
           </ListGroup>
         </>
       ) : null}
-      <P muted style={{ fontSize: 13, marginTop: 16 }}>{ct('Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.')}</P>
     </Screen>
   );
 }

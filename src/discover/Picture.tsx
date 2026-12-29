@@ -5,7 +5,7 @@ import { Image, Text, View } from 'react-native';
 import { radius, typo, useTheme } from '@/ui';
 import { API_URL } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { pictureCredit, pictureSrc, said, type Picture as Row } from './logic';
+import { pictureSrc, said, type Picture as Row } from './logic';
 
 export function Picture({ row, width, title = true }: { row: Row; width: number; title?: boolean }) {
   const t = useTheme();
@@ -15,7 +15,6 @@ export function Picture({ row, width, title = true }: { row: Row; width: number;
   const name = said(row.title, lang), c = row.crop;
   const height = Math.round(width / (c ? c.ratio : row.guru ? 0.8 : 1.4));
   const source = { uri: pictureSrc(API_URL, row.id) };
-  const credit = pictureCredit(row);
   const sorry = ct('This picture could not be loaded just now.');
   return (
     <View style={{ width, maxWidth: '100%' }}>
@@ -26,7 +25,6 @@ export function Picture({ row, width, title = true }: { row: Row; width: number;
             : <Image source={source} onError={() => setFailed(true)} accessibilityLabel={name} resizeMode={row.guru ? 'contain' : 'cover'} style={{ width: '100%', height: '100%' }} />}
       </View>
       {title ? <Text style={[typo('label', name), { color: t.ink, marginTop: 8 }]}>{name}</Text> : null}
-      <Text style={[typo('small', credit), { color: t.sub, marginTop: title ? 2 : 6 }]}>{credit}</Text>
     </View>
   );
 }

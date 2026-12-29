@@ -2077,7 +2077,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | All the words of {n} lines were heard. | {n} ਲਾਈਨਾਂ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਸੁਣਾਈ ਦਿੱਤੇ। | {n} पंक्तियों के सभी शब्द सुनाई दिए। |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Words heard in full in {n} of {total} lines. | {total} ਵਿੱਚੋਂ {n} ਲਾਈਨਾਂ ਦੇ ਸ਼ਬਦ ਪੂਰੇ ਸੁਣਾਈ ਦਿੱਤੇ। | {total} में से {n} पंक्तियों के शब्द पूरे सुनाई दिए। |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Practise line {n} again: not heard: {words}. | ਲਾਈਨ {n} ਦਾ ਦੁਬਾਰਾ ਅਭਿਆਸ ਕਰੋ: ਇਹ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤੇ: {words}। | पंक्ति {n} का फिर अभ्यास करें: ये सुनाई नहीं दिए: {words}। |
-| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Gurbani, lit as it is sung. Text: BaniDB. | ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਗਾਈ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। ਪਾਠ: BaniDB। | गुरबाणी, जैसे-जैसे गाई जाती है रोशन होती है। पाठ: BaniDB। |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Gurbani, lit as it is sung. | ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਗਾਈ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। | गुरबाणी, जैसे-जैसे गाई जाती है रोशन होती है। |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | {title}: official player | {title}: ਅਧਿਕਾਰਤ ਪਲੇਅਰ | {title}: आधिकारिक प्लेयर |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Share your practice from Sangat Saathi | ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਆਪਣਾ ਅਭਿਆਸ ਸਾਂਝਾ ਕਰੋ | संगत साथी से अपना अभ्यास साझा करें |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | by {artist} | {artist} ਵੱਲੋਂ | {artist} द्वारा |
@@ -3149,6 +3149,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker or by bani | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਜਾਂ ਬਾਣੀ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक या बाणी के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Kirtan recordings, by ragi or by raga | ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਅਨੁਸਾਰ | कीर्तन की रिकॉर्डिंग, रागी या राग के अनुसार |
+| app/(tabs)/more.tsx (NEW DRAFT) | Kirtan and Shabads, by ragi or by raga | ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਅਨੁਸਾਰ | कीर्तन और शबद, रागी या राग के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Kirtan from SikhNet | SikhNet ਤੋਂ ਕੀਰਤਨ | SikhNet से कीर्तन |
 | src/home/NitnemNow.tsx (NEW DRAFT) | Read one bani | ਕੋਈ ਇੱਕ ਬਾਣੀ ਪੜ੍ਹੋ | कोई एक बाणी पढ़ें |
 | app/settings.tsx (NEW DRAFT) | Change the time | ਸਮਾਂ ਬਦਲੋ | समय बदलें |
@@ -3234,7 +3235,11 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | {n} bani | {n} ਬਾਣੀ | {n} बाणी |
 | src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | {n} banis | {n} ਬਾਣੀਆਂ | {n} बाणियाँ |
 | src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | Type the first letter of each word of a line: ਸਨਕਪ, or snkp. | ਪੰਗਤੀ ਦੇ ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਲਿਖੋ: ਸਨਕਪ, ਜਾਂ snkp। | पंक्ति के हर शब्द का पहला अक्षर लिखें: ਸਨਕਪ, या snkp। |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | A voice reads the lessons aloud to you in Learn Punjabi and Learn Harmonium. The words light up as they are spoken. | ਪੰਜਾਬੀ ਸਿੱਖੋ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਇੱਕ ਆਵਾਜ਼ ਤੁਹਾਨੂੰ ਪਾਠ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦੀ ਹੈ। ਬੋਲੇ ਜਾ ਰਹੇ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ। | पंजाबी सीखें और हारमोनियम सीखें में एक आवाज़ आपको पाठ बोलकर सुनाती है। बोले जा रहे शब्द रोशन होते हैं। |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Your speaking teacher: it reads your Punjabi and Harmonium lessons aloud, one step at a time, in Hindi or English. | ਤੁਹਾਡਾ ਬੋਲਣ ਵਾਲਾ ਅਧਿਆਪਕ: ਇਹ ਪੰਜਾਬੀ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਦੇ ਪਾਠ, ਇੱਕ-ਇੱਕ ਕਦਮ ਕਰਕੇ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ। | आपका बोलने वाला शिक्षक: यह पंजाबी और हारमोनियम के पाठ, एक-एक कदम करके, हिंदी या अंग्रेज़ी में बोलकर सुनाता है। |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Where it helps you | ਇਹ ਕਿੱਥੇ ਕੰਮ ਆਉਂਦਾ ਹੈ | यह कहाँ काम आता है |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Tells you each letter and word lesson | ਹਰ ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ ਦਾ ਪਾਠ ਬੋਲ ਕੇ ਦੱਸਦਾ ਹੈ | हर अक्षर और शब्द का पाठ बोलकर बताता है |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Tells you each step, then you play the keys | ਹਰ ਕਦਮ ਦੱਸਦਾ ਹੈ, ਫਿਰ ਤੁਸੀਂ ਸੁਰ ਵਜਾਓ | हर कदम बताता है, फिर आप सुर बजाइए |
+| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Punjabi speaking tutor: hear a line, say it, then answer | ਪੰਜਾਬੀ ਬੋਲਣੀ ਸਿੱਖੋ: ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਜਵਾਬ ਦਿਓ | पंजाबी बोलना सीखें: वाक्य सुनिए, बोलिए, फिर जवाब दीजिए |
 | app/voice.tsx (Voice Tutor) (NEW DRAFT) | Turn it on to hear the lessons. | ਪਾਠ ਸੁਣਨ ਲਈ ਇਸ ਨੂੰ ਚਾਲੂ ਕਰੋ। | पाठ सुनने के लिए इसे चालू करें। |
 | app/voice.tsx (Voice Tutor) (NEW DRAFT) | Read each step by itself | ਹਰ ਕਦਮ ਆਪਣੇ ਆਪ ਪੜ੍ਹੋ | हर कदम अपने आप पढ़ें |
 | app/voice.tsx (Voice Tutor) (NEW DRAFT) | It reads a step, says what to do next, then waits for you. | ਇਹ ਇੱਕ ਕਦਮ ਪੜ੍ਹਦਾ ਹੈ, ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ ਦੱਸਦਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। | यह एक कदम पढ़ता है, आगे क्या करना है बताता है, फिर आपका इंतज़ार करता है। |
@@ -3310,6 +3315,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Look for “{q}” in SikhNet Play | “{q}” ਨੂੰ SikhNet Play ਵਿੱਚ ਲੱਭੋ | “{q}” को SikhNet Play में खोजें |
 | src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Choose a raga | ਰਾਗ ਚੁਣੋ | राग चुनें |
 | src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Choose a ragi | ਰਾਗੀ ਚੁਣੋ | रागी चुनें |
+| src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | More kirtan: SikhNet Play | ਹੋਰ ਕੀਰਤਨ: SikhNet Play | और कीर्तन: SikhNet Play |
+| src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Choose a Kirtaniya or Ragi Jatha | ਕੀਰਤਨੀਆ ਜਾਂ ਰਾਗੀ ਜਥਾ ਚੁਣੋ | कीर्तनिया या रागी जत्था चुनें |
 | src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | Choose a source | ਸਰੋਤ ਚੁਣੋ | स्रोत चुनें |
 | src/kirtanlibrary/KirtanLibraryView.tsx (Kirtan library) (NEW DRAFT) | See all recordings | ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦੇਖੋ | सभी रिकॉर्डिंग देखें |
 | app/library, src/library (Library: recordings, no longer called tracks; Sing along, no longer called karaoke), app/kirtan-karaoke.tsx, src/listen/NowPlaying.tsx (NEW DRAFT) | {n} recording | {n} ਰਿਕਾਰਡਿੰਗ | {n} रिकॉर्डिंग |
@@ -3463,6 +3470,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | When you speak, your phone’s own voice typing writes your words down. | ਜਦੋਂ ਤੁਸੀਂ ਬੋਲਦੇ ਹੋ, ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਬੋਲ ਕੇ ਲਿਖਣ ਦੀ ਸਹੂਲਤ ਸ਼ਬਦ ਲਿਖਦੀ ਹੈ। | जब आप बोलते हैं, आपके फ़ोन की अपनी बोलकर लिखने की सुविधा शब्द लिखती है। |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | If you are thinking of ending your life, please talk to someone now. In India call Tele MANAS on 14416, free, day and night. Anywhere else, call your local emergency number. Please also tell a person you trust. | ਜੇ ਤੁਹਾਡੇ ਮਨ ਵਿੱਚ ਆਪਣੀ ਜਾਨ ਲੈਣ ਦਾ ਖ਼ਿਆਲ ਆ ਰਿਹਾ ਹੈ, ਤਾਂ ਹੁਣੇ ਕਿਸੇ ਨਾਲ ਗੱਲ ਕਰੋ। ਭਾਰਤ ਵਿੱਚ ਟੈਲੀ ਮਾਨਸ ਨੂੰ 14416 ਉੱਤੇ ਫ਼ੋਨ ਕਰੋ, ਮੁਫ਼ਤ, ਦਿਨ ਰਾਤ। ਹੋਰ ਥਾਂ ਆਪਣੇ ਦੇਸ਼ ਦੇ ਐਮਰਜੈਂਸੀ ਨੰਬਰ ਉੱਤੇ ਫ਼ੋਨ ਕਰੋ। ਕਿਸੇ ਭਰੋਸੇ ਵਾਲੇ ਨੂੰ ਵੀ ਦੱਸੋ। | अगर आपके मन में अपनी जान लेने का ख़याल आ रहा है, तो अभी किसी से बात करें। भारत में टेली मानस को 14416 पर फ़ोन करें, मुफ़्त, दिन-रात। कहीं और हों तो अपने देश के आपातकालीन नंबर पर फ़ोन करें। किसी भरोसेमंद व्यक्ति को भी बताएँ। |
 | app/(tabs)/more.tsx (NEW DRAFT) | Days and places | ਦਿਨ ਅਤੇ ਅਸਥਾਨ | दिन और स्थान |
+| app/(tabs)/more.tsx (NEW DRAFT) | History, days and places | ਇਤਿਹਾਸ, ਦਿਨ ਅਤੇ ਅਸਥਾਨ | इतिहास, दिन और स्थान |
 | app/(tabs)/more.tsx (NEW DRAFT) | History and stories | ਇਤਿਹਾਸ ਅਤੇ ਸਾਖੀਆਂ | इतिहास और साखियाँ |
 | app/(tabs)/more.tsx (NEW DRAFT) | Sangat | ਸੰਗਤ | संगत |
 | app/(tabs)/more.tsx (NEW DRAFT) | Settings and help | ਸੈਟਿੰਗਾਂ ਅਤੇ ਮਦਦ | सेटिंग और मदद |
@@ -4514,7 +4522,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed. | ਹੌਲੀ ਰਫ਼ਤਾਰ ਵਿੱਚ ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਧੁਨ ਸਿੱਖ ਸਕਦੇ ਹੋ। ਟੇਕ ਹਮੇਸ਼ਾ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ। | धीमी गति में सुर वही रहता है, इसलिए आप धुन सीख सकते हैं। टेक हमेशा सामान्य गति पर रिकॉर्ड होता है। | draft, needs a native reader |
 | {speed} speed, pitch kept | {speed} ਰਫ਼ਤਾਰ, ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ | {speed} गति, सुर वही रहता है | draft, needs a native reader |
 | Show lines | ਲਾਈਨਾਂ ਦਿਖਾਓ | पंक्तियाँ दिखाएँ | draft, needs a native reader |
-| The Gurbani line being sung, and the next one. Text: BaniDB. | ਜੋ ਗੁਰਬਾਣੀ ਦੀ ਪੰਕਤੀ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਅਤੇ ਅਗਲੀ। ਪਾਠ: BaniDB। | जो गुरबाणी की पंक्ति गाई जा रही है, और अगली। पाठ: BaniDB। | draft, needs a native reader |
+| The Gurbani line being sung, and the next one. | ਜੋ ਗੁਰਬਾਣੀ ਦੀ ਪੰਕਤੀ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਅਤੇ ਅਗਲੀ। | जो गुरबाणी की पंक्ति गाई जा रही है, और अगली। | draft, needs a native reader |
 | Text size | ਲਿਖਤ ਦਾ ਆਕਾਰ | पाठ का आकार | draft, needs a native reader |
 | Smaller Gurbani text | ਗੁਰਬਾਣੀ ਦੀ ਲਿਖਤ ਛੋਟੀ | गुरबाणी का पाठ छोटा | draft, needs a native reader |
 | Larger Gurbani text | ਗੁਰਬਾਣੀ ਦੀ ਲਿਖਤ ਵੱਡੀ | गुरबाणी का पाठ बड़ा | draft, needs a native reader |
@@ -5512,7 +5520,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (177)
+## B. English written straight into a screen, with no Punjabi or Hindi (176)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5593,19 +5601,19 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:198 | label | ${L.karaokeOnly} (${page.karaoke.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:199 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:235 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:266 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:275 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
-| src/library/components.tsx:113 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:93 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:149 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:281 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:339 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:264 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:273 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/library/components.tsx:112 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/listen/MiniPlayer.tsx:92 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/listen/NowPlaying.tsx:148 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:277 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:335 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:27 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:136 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:149 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
-| src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)} |
+| src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
 
-### Other screens (110)
+### Other screens (109)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5629,7 +5637,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
 | app/affirmations/play.tsx:144 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:232 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
-| app/affirmations/settings.tsx:147 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/settings.tsx:146 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
@@ -5643,7 +5651,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/favorites.tsx:53 | label | Granths and Banis |
 | app/favorites.tsx:54 | label | Radio stations |
 | app/favorites.tsx:55 | label | Other |
-| app/gurdwara-map.tsx:25 | title | Gurdwara map |
+| app/gurdwara-map.tsx:24 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:305 | text | SEARCH_FROM \|\| find.query) ? |
 | app/guru/[id].tsx:79 | title | The Gurus |
@@ -5675,9 +5683,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
 | app/search.tsx:145 | accessibilityLabel | ${tr(S.language, l)}: ${LANG_NAME[l]} |
-| app/search.tsx:194 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
-| app/search.tsx:249 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
-| app/search.tsx:272 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
+| app/search.tsx:193 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
+| app/search.tsx:248 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
+| app/search.tsx:265 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
 | app/settings.tsx:337 | text | Promise |
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:40 | label | ${x.term}: ${termMeaning(x, langs[0])} |
@@ -5697,10 +5705,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/favourites/FavFolders.tsx:156 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
 | src/favourites/FavFolders.tsx:161 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
-| src/gurdwaras/PlaceCard.tsx:187 | text | OpenStreetMap contributors |
 | src/home/NextUp.tsx:46 | accessibilityLabel | ${head}: ${title}, ${category}, ${day}${spokenCaution} |
 | src/home/TodayBlock.tsx:93 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
-| src/inapp/ExternalPlayer.tsx:58 | label | SoundCloud: ${shown} |
+| src/inapp/ExternalPlayer.tsx:57 | label | SoundCloud: ${shown} |
 | src/kirat/Picker.tsx:56 | accessibilityLabel | ${label}: ${value \|\| empty} |
 | src/kirat/Picker.tsx:110 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |

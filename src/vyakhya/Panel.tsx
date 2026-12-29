@@ -213,7 +213,6 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
         <SmallLink key={it.id} onNavy label={`${ct(TEXT.readWritten)} · ${creditLine(it)}`} onPress={() => open(linkFor(it, ang))} />
       ))}
       {failed ? <Text style={[typo('small', ct(TEXT.failedOpen)), { color: t.accent }]} accessibilityLiveRegion="polite">{ct(TEXT.failedOpen)}</Text> : null}
-      <Text style={[typo('small', ct(TEXT.credit)), { color: t.onNavySub }]}>{ct(TEXT.credit)}</Text>
     </View>
   );
 }

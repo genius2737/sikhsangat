@@ -149,27 +149,27 @@ const LIVE_NOTE = 'This is a live feed. Live feeds (SGPC live kirtan, Golden Tem
 // UI words in the three languages, shared by the dashboard and the app (src/kirtanlibrary/logic.ts keeps a copy for the
 // phone; npm run test:kirtan-library checks they match). Our own words.
 const LABELS = {
-  en: { title: 'Kirtan library', byRaga: 'By raga', byRagi: 'By ragi', all: 'All', allRagas: 'All ragas', allRagis: 'All ragis', unknownRaga: 'Raga not known yet', search: 'Search title, ragi or raga',
+  en: { title: 'Kirtan library', byRaga: 'By raga', byRagi: 'Kirtaniye / Ragi Jathe', all: 'All', allRagas: 'All ragas', allRagis: 'All ragis', unknownRaga: 'Raga not known yet', search: 'Search title, ragi or raga',
     ang: 'Ang', angs: 'Angs', recordings: 'recordings', ragi: 'Ragi or jatha', raga: 'Raga', source: 'Source', open: 'Open the source', play: 'Play', noResults: 'Nothing matches.',
-    intro: 'Kirtan recordings to play at any time. Choose a ragi or a raga, or search. Live kirtan is in Radio.', more: 'Show more', offline: 'You are offline. The saved list is shown.',
+    intro: 'Kirtan recordings to play at any time. Choose a Kirtaniya or Ragi Jatha, or a raga, or search. Live kirtan is in Radio.', more: 'Show more', offline: 'You are offline. The saved list is shown.',
     off: 'The Kirtan library is not switched on in this version of the app.', error: 'The list could not be loaded. Please try again later.', loading: 'Loading…',
     opensNote: 'Opens on the source’s own website.', creditNote: 'Each recording is credited to its source. We are not affiliated with them.', back: 'Back',
     karaoke: 'Sing along', karaokeOnly: 'Only those to sing along', karaokeNote: 'The lines light up as they are sung.',
-    portals: 'More kirtan collections', opensPlayer: 'Opens official player', bySource: 'By source', allSources: 'All sources', allRecordings: 'All recordings' },
-  pa: { title: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', byRaga: 'ਰਾਗ ਅਨੁਸਾਰ', byRagi: 'ਰਾਗੀ ਅਨੁਸਾਰ', all: 'ਸਾਰੇ', allRagas: 'ਸਾਰੇ ਰਾਗ', allRagis: 'ਸਾਰੇ ਰਾਗੀ', unknownRaga: 'ਰਾਗ ਹਾਲੇ ਪਤਾ ਨਹੀਂ', search: 'ਸਿਰਲੇਖ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਲੱਭੋ',
+    portals: 'More kirtan collections', opensPlayer: 'Opens official player', bySource: 'By source', allSources: 'All sources', allRecordings: 'Kirtan and Shabads' },
+  pa: { title: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', byRaga: 'ਰਾਗ ਅਨੁਸਾਰ', byRagi: 'ਕੀਰਤਨੀਏ / ਰਾਗੀ ਜਥੇ', all: 'ਸਾਰੇ', allRagas: 'ਸਾਰੇ ਰਾਗ', allRagis: 'ਸਾਰੇ ਰਾਗੀ', unknownRaga: 'ਰਾਗ ਹਾਲੇ ਪਤਾ ਨਹੀਂ', search: 'ਸਿਰਲੇਖ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਲੱਭੋ',
     ang: 'ਅੰਗ', angs: 'ਅੰਗ', recordings: 'ਰਿਕਾਰਡਿੰਗਾਂ', ragi: 'ਰਾਗੀ ਜਾਂ ਜਥਾ', raga: 'ਰਾਗ', source: 'ਸਰੋਤ', open: 'ਸਰੋਤ ਖੋਲ੍ਹੋ', play: 'ਚਲਾਓ', noResults: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।',
     intro: 'ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਜਦੋਂ ਚਾਹੋ ਸੁਣੋ। ਰਾਗੀ ਜਾਂ ਰਾਗ ਚੁਣੋ, ਜਾਂ ਲੱਭੋ। ਸਿੱਧਾ ਕੀਰਤਨ ਰੇਡੀਓ ਵਿੱਚ ਹੈ।', more: 'ਹੋਰ ਵੇਖੋ', offline: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਸੰਭਾਲੀ ਸੂਚੀ ਵਿਖਾਈ ਗਈ ਹੈ।',
     off: 'ਇਸ ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', error: 'ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', loading: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
     opensNote: 'ਸਰੋਤ ਦੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ।', creditNote: 'ਹਰ ਰਿਕਾਰਡਿੰਗ ਉਸ ਦੇ ਸਰੋਤ ਦੇ ਨਾਂ ਨਾਲ ਹੈ। ਸਾਡਾ ਉਹਨਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ।', back: 'ਪਿੱਛੇ',
     karaoke: 'ਨਾਲ ਗਾਓ', karaokeOnly: 'ਸਿਰਫ਼ ਨਾਲ ਗਾਉਣ ਵਾਲੇ', karaokeNote: 'ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਨਾਲ-ਨਾਲ ਚਮਕਦੀ ਹੈ।',
-    portals: 'ਕੀਰਤਨ ਦੇ ਹੋਰ ਸੰਗ੍ਰਹਿ', opensPlayer: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ', bySource: 'ਸਰੋਤ ਅਨੁਸਾਰ', allSources: 'ਸਾਰੇ ਸਰੋਤ', allRecordings: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ' },
-  hi: { title: 'कीर्तन लाइब्रेरी', byRaga: 'राग के अनुसार', byRagi: 'रागी के अनुसार', all: 'सभी', allRagas: 'सभी राग', allRagis: 'सभी रागी', unknownRaga: 'राग अभी पता नहीं', search: 'शीर्षक, रागी या राग खोजें',
+    portals: 'ਕੀਰਤਨ ਦੇ ਹੋਰ ਸੰਗ੍ਰਹਿ', opensPlayer: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ', bySource: 'ਸਰੋਤ ਅਨੁਸਾਰ', allSources: 'ਸਾਰੇ ਸਰੋਤ', allRecordings: 'ਕੀਰਤਨ ਅਤੇ ਸ਼ਬਦ' },
+  hi: { title: 'कीर्तन लाइब्रेरी', byRaga: 'राग के अनुसार', byRagi: 'कीर्तनिये / रागी जत्थे', all: 'सभी', allRagas: 'सभी राग', allRagis: 'सभी रागी', unknownRaga: 'राग अभी पता नहीं', search: 'शीर्षक, रागी या राग खोजें',
     ang: 'अंग', angs: 'अंग', recordings: 'रिकॉर्डिंग', ragi: 'रागी या जत्था', raga: 'राग', source: 'स्रोत', open: 'स्रोत खोलें', play: 'चलाएँ', noResults: 'कुछ नहीं मिला।',
     intro: 'कीर्तन की रिकॉर्डिंग, जब चाहें सुनें। रागी या राग चुनें, या खोजें। सीधा कीर्तन रेडियो में है।', more: 'और देखें', offline: 'आप ऑफ़लाइन हैं। सहेजी गई सूची दिखाई गई है।',
     off: 'इस ऐप में कीर्तन लाइब्रेरी अभी चालू नहीं है।', error: 'सूची नहीं खुल सकी। कृपया बाद में फिर कोशिश करें।', loading: 'खुल रहा है…',
     opensNote: 'स्रोत की अपनी वेबसाइट पर खुलता है।', creditNote: 'हर रिकॉर्डिंग उसके स्रोत के नाम के साथ है। हमारा उनसे कोई संबंध नहीं।', back: 'पीछे',
     karaoke: 'साथ गाएँ', karaokeOnly: 'सिर्फ़ साथ गाने वाले', karaokeNote: 'गाई जा रही पंक्ति साथ-साथ चमकती है।',
-    portals: 'कीर्तन के और संग्रह', opensPlayer: 'आधिकारिक प्लेयर खोलता है', bySource: 'स्रोत के अनुसार', allSources: 'सभी स्रोत', allRecordings: 'सभी रिकॉर्डिंग' },
+    portals: 'कीर्तन के और संग्रह', opensPlayer: 'आधिकारिक प्लेयर खोलता है', bySource: 'स्रोत के अनुसार', allSources: 'सभी स्रोत', allRecordings: 'कीर्तन और शबद' },
 };
 // The Punjabi and Hindi words are ours and still need a check by a native speaker (docs/KIRTAN-LIBRARY.md).
 

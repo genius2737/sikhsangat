@@ -42,7 +42,7 @@ test('rows set to open the official page are links, never audio; hidden and need
   assert.equal(k.length, kirtanSeed.length);
   assert.equal(k[0].url, 'https://kirtan.sgpc.net/');
   assert.ok(!k.some((l) => /youtube\.com|live-kirtan/.test(l.url)), 'live feeds are Radio stations, not Kirtan library rows');
-  assert.match(linkSubtitle(k[0]), /SGPC.*Opens kirtan\.sgpc\.net/);
+  assert.match(linkSubtitle(k[0]), /Opens kirtan\.sgpc\.net/);
   assert.ok(linkItems('radio', all).find((l) => l.amritvela), 'the Amritvela row (hidden: not 24/7) is marked, so once shown it opens the Amritvela screen');
   assert.equal(new Set(linkItems('radio', all).map((l) => l.url)).size, linkItems('radio', all).length, 'each source once, all shown too');
   const dup = [...kirtanSeed, { ...kirtanSeed[0], id: 'again' }, { ...kirtanSeed[1], status: 'hidden', id: 'h', title: 'Hidden one', url: 'https://example.org/h' }];

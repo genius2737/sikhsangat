@@ -129,7 +129,6 @@ export default function Gutkas() {
         </>
       )}
       {lang === 'en' ? <TermLink term="Pothi" /> : null}
-      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

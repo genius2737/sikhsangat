@@ -69,7 +69,7 @@ test('no stream address typed in, no download, storage, proxy or frame in the Ra
   for (const f of ['./logic.ts', '../../app/radio.tsx']) assert.doesNotMatch(read(f), /in\.codeaxis|market:\/\/|play\.google|'\/amritvela'/, 'the Amritvela link and screen address are not retyped');
   assert.match(read('../../app/radio.tsx'), /import \{ RADIO_GROUP, SCREEN_HREF \} from '@\/amritvela\/logic'/);
 });
-test('the screen has big accessible rows and a credit, and opens no website', () => {
+test('the screen has big accessible rows, and opens no website', () => {
   const src = read('../../app/radio.tsx');
   assert.match(src, /on\('radio'\)/);
   assert.match(src, /stationGroups\(answering, AMRITVELA, on\('amritvela'\)\)/);
@@ -77,7 +77,7 @@ test('the screen has big accessible rows and a credit, and opens no website', ()
   assert.match(src, /accessibilityLabel=\{row\.accessibilityLabel\}/);
   assert.match(src, /minHeight: 56/);
   assert.doesNotMatch(src, /openLink|openRow|Linking|setAsking/, 'no station opens a website (owner, 30 Nov 2026)');
-  assert.match(src, /creditText\(groups\)/);
+  assert.doesNotMatch(src, /creditText\(groups\)/, 'the stations are named on the Credits page');
   // The Amritvela tap goes straight to the in-app Amritvela screen.
   assert.match(src, /const act = rowAction\(row, AMRITVELA\);/);
   assert.match(src, /if \('screen' in act\) router\.push\(act\.screen as never\);/);

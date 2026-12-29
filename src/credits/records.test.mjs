@@ -1,7 +1,7 @@
 // The Credits data: rows with an empty field are never shown, audio needs a written Yes, and every picture is recorded.
 // Run: npm run test:credits
 import assert from 'node:assert/strict';
-import { AUDIO_SOURCES, FONTS, KHANDA_CREDIT, audioShown, cleanRows, fontsShown, photosShown, PHOTOS } from './records.ts';
+import { ALWAYS_NAMED, AUDIO_SOURCES, FONTS, KHANDA_CREDIT, audioShown, cleanRows, fontsShown, namedSources, photosShown, PHOTOS } from './records.ts';
 
 assert.equal(cleanRows([{ id: 'a', title: 'T', by: ' ', licence: 'L', link: 'u' }]).length, 0, 'a blank field hides the row');
 assert.equal(cleanRows([{ id: 'a', title: 'T', by: 'B', licence: 'L', link: 'u' }]).length, 1);
@@ -12,13 +12,16 @@ assert.ok(FONTS.every((f) => /Open Font Licence/.test(f.licence)));
 assert.equal(photosShown().length, PHOTOS.length, 'every picture has title, author, licence, link and date');
 assert.ok(KHANDA_CREDIT.includes('freesvg.org/sikh-emblem') && KHANDA_CREDIT.includes('Fred the Oyster') && KHANDA_CREDIT.includes('2014'));
 
-// Earlier point of the critique: the credits of the map and of BaniDB wherever their data shows. One line per screen.
+// Every source is named on the Credits page, and no more on the pages themselves (owner, 29 Dec 2026).
 const { readFileSync } = await import('node:fs');
 const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
-for (const [f, credit] of [
-  ['app/credits.tsx', /BANIDB_CREDIT[\s\S]*ct\(OSM_CREDIT\)/], ['app/settings.tsx', /Gurbani text from BaniDB\. Gurdwara data © OpenStreetMap contributors/],
-  ['app/gurdwaras.tsx', /<OsmCredit \/>/], ['app/my-gurdwaras.tsx', /<OsmCredit \/>/], ['app/historic-gurdwaras.tsx', /Maps: © OpenStreetMap contributors/],
-  ['src/Reader.tsx', /Text courtesy of BaniDB/], ['app/sggs.tsx', /courtesy of BaniDB/], ['app/names.tsx', /BaniDB/], ['app/hukamnama.tsx', /<Reader /], ['app/daily-quote.tsx', /BaniDB/], ['app/status-cards.tsx', /BaniDB/],
-  ['app/sangrand.tsx', /Text from BaniDB/], ['app/pothi/shabad.tsx', /BaniDB/], ['src/library/SyncedText.tsx', /Text: BaniDB/], ['src/library/KirtanLines.tsx', /Text: BaniDB/],
-]) assert.match(read(f), credit, `${f} shows no credit`);
+assert.match(read('app/credits.tsx'), /BANIDB_CREDIT[\s\S]*MEANINGS_CREDIT[\s\S]*namedSources\([\s\S]*ct\(OSM_CREDIT\)/);
+assert.match(read('app/credits.tsx'), /toPictures\(content\.pictures\)/, 'the pictures, each with its maker, licence and page');
+for (const [f, gone] of [
+  ['app/settings.tsx', /Gurbani text from BaniDB/], ['app/gurdwaras.tsx', /OsmCredit/], ['app/my-gurdwaras.tsx', /OsmCredit/], ['app/gurdwara-map.tsx', /OsmCredit/], ['app/historic-gurdwaras.tsx', /OpenStreetMap contributors/],
+  ['app/sggs.tsx', /courtesy of BaniDB/], ['app/sangrand.tsx', /Text from BaniDB/], ['app/radio.tsx', /<Credit>/], ['app/library/index.tsx', /<Credit>/], ['src/library/components.tsx', /creditIn/], ['src/kirtanlibrary/KirtanLibraryView.tsx', /<Credit>/],
+  ['src/listen/NowPlaying.tsx', /creditIn/], ['src/library/SyncedText.tsx', /BaniDB\./], ['src/library/KirtanLines.tsx', /Text: BaniDB/], ['src/discover/Picture.tsx', /pictureCredit/], ['src/officiallinks/OfficialLinks.tsx', /<Credit>/],
+]) assert.doesNotMatch(read(f), gone, `${f} still shows a credit`);
+const named = namedSources({ radio: [{ credit: 'Desi Radio (desiradio.org.uk)' }, { credit: 'SikhNet Radio (play.sikhnet.com)' }, { credit: 'Source: desi radio (desiradio.org.uk).' }], kirtan: 'x', vyakhya: [{ source: 'Gurmat Veechar' }] });
+assert.deepEqual(named.slice(ALWAYS_NAMED.length).map((s) => s.toLowerCase()), ['desi radio (desiradio.org.uk)', 'gurmat veechar'], 'each named once, whatever list it comes from');
 console.log('ok  : credits rows');

@@ -70,7 +70,6 @@ export function LocalRecordings() {
           </ListGroup>
           {q && !shown.length ? note(L.none, true) : null}
           {failed ? note(L.failed, true) : null}
-          <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 8 }]}>{L.credit}</Text>
         </>
       ) : null}
     </View>

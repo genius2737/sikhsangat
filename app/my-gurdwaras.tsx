@@ -16,7 +16,7 @@ import { openMap, sharePlace } from '@/gurdwaras/hooks';
 import { confirmAction } from '@/ask';
 import { isDeadHere } from '@/links/useWebDead';
 import { Action } from '@/gurdwaras/Action';
-import { OsmCredit, askUnmark } from '@/gurdwaras/PlaceCard';
+import { askUnmark } from '@/gurdwaras/PlaceCard';
 
 // My Gurdwaras (feat_gurdwara_follow): the places followed and the places visited, with the visit date. Kept on this
 // phone only, so it opens and works with no connection (the map link is the one thing that needs it).
@@ -77,7 +77,6 @@ export default function MyGurdwaras() {
           {head(ct('Visited'), visited.length)}
           {visited.length ? <Cols>{visited.map((m) => <Item key={m.id} m={m} kind="visited" />)}</Cols> : <P muted>{ct('You have not marked any Gurdwara as visited yet.')}</P>}
           <View style={{ marginTop: 20 }}>{find}</View>
-          <OsmCredit />
         </>
       )}
     </ScrollView>
