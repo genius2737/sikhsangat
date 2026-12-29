@@ -88,6 +88,7 @@ const kirtanLib = require('./kirtanlibrary');
 const ragiDisplay = require('./ragidisplay');
 const kirtanRaags = require('./kirtanraags');
 const kirtanLocal = require('./kirtanlocal');
+const ownNames = require('./ownnames');
 const localLibrary = require('./locallibrary');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
@@ -957,6 +958,7 @@ function titleMap() {
 function saveTitleMap(data) { changes.note('titles', titleMap(), data); writeAtomic(titleMapFile, JSON.stringify(data, null, 2)); }
 // Tracks removed from the Kirtan library in the dashboard: every public answer is built without them.
 const removedStore = kirtanRemoved.create(DATA_DIR);
+const ownNamesStore = ownNames.create(DATA_DIR); // the names the owner gave his own katha, paath and simran
 // Ragi names the owner moved or merged (backend/raginames.js): only the shown name changes, never the stored files.
 const ragiStore = ragiNames.create(DATA_DIR, { onChange: bumpVersion });
 // How each name is shown (backend/ragidisplay.js): one clear style; the names the owner chose in the dashboard stay.
@@ -1551,11 +1553,11 @@ let localCache = { at: -1, index: kirtanLocal.cleanFile(null) };
 function localIndex() {
   let at = 0;
   const c = loadConfig();
-  if (c.feat_kirtan_local === 'on' && c.feat_kirtan_library === 'on') { try { at = fs.statSync(LOCAL_FILE).mtimeMs; } catch {} }
+  if (c.feat_kirtan_local === 'on' && c.feat_kirtan_library === 'on') { try { at = `${fs.statSync(LOCAL_FILE).mtimeMs}:${ownNamesStore.stamp()}`; } catch {} }
   if (!at) return { at: 0, index: kirtanLocal.cleanFile(null) };
   if (at !== localCache.at) {
     let index = kirtanLocal.cleanFile(null);
-    try { index = kirtanLocal.cleanFile(JSON.parse(fs.readFileSync(LOCAL_FILE, 'utf8'))); } catch (e) { console.error('kirtan-local.json not loaded:', e.message); }
+    try { index = ownNames.apply(kirtanLocal.cleanFile(JSON.parse(fs.readFileSync(LOCAL_FILE, 'utf8'))), ownNamesStore.names()); } catch (e) { console.error('kirtan-local.json not loaded:', e.message); }
     localCache = { at, index };
   }
   return localCache;
@@ -1603,6 +1605,25 @@ function kirtanAdminEntries(hidden) {
   return index ? kirtanRaags.applyList(kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }), raagList()) : [];
 }
 
+// The owner's own katha, Sehaj Paath, simran and paath recordings for the dashboard (backend/ownnames.js), behind the admin sign-in. They are
+// deleted and restored with /api/admin/kirtan-removed, ids local:<id>.
+//   GET  /api/admin/own-recordings?kind=&by=&q=&offset=&limit=     by=- : the ones with no name
+//   POST /api/admin/own-recordings/name { id, title?, by?, series? }
+const baniLatin = (() => { let m = null; return (id) => { if (!m) { try { m = new Map(JSON.parse(fs.readFileSync(path.join(__dirname, 'banis-names.json'), 'utf8')).map((b) => [Number(b.ID), String(b.transliteration || '')])); } catch { m = new Map(); } } return m.get(id) || ''; }; })();
+const ownRows = () => { const off = removedStore.blocked(); return ownNames.rowsOf(localIndex().index, baniLatin).filter((r) => !off.has(`local:${r.id}`)).map((r) => (r.by ? { ...r, by: rename.nameOf('', r.by) } : r)); };
+async function ownRecordingsRoute(req, res, parts, url) {
+  if (req.method === 'GET' && !parts[3]) {
+    const q = (k) => url.searchParams.get(k) || '';
+    const page = ownNames.page(ownRows(), { kind: q('kind'), by: q('by'), q: q('q').slice(0, 200), offset: q('offset'), limit: q('limit') });
+    return send(res, 200, { ...page, featureOn: !!localIndex().at, items: page.items.map((x) => ({ ...x, audio: kirtanLocal.audioPath(x.id) })) }, { 'Cache-Control': 'no-store' });
+  }
+  if (req.method !== 'POST' || parts[3] !== 'name' || parts[4]) return send(res, 404, { error: 'not found' });
+  try { return send(res, 200, { done: ownNamesStore.rename(ownRows(), await body(req)) }); } catch (e) {
+    if (!e.status) throw e;
+    return send(res, e.status, { error: e.message, field: e.field });
+  }
+}
+
 // Delete, Restore and Delete forever for the Kirtan library (backend/kirtanremoved.js), behind the admin sign-in.
 //   GET  /api/admin/kirtan-removed?q=&offset=&limit=
 //   POST /api/admin/kirtan-removed/delete|restore|forever { ids, confirm } (confirm: the count, above 500)
@@ -1632,7 +1653,7 @@ async function kirtanRemovedRoute(req, res, parts, url) {
       if (tracks.length) saveLibrarySetting(...tracks.map((e) => ({ kind: 'track', name: e.trackId, value: false })));
       return send(res, 200, { done: tracks.length });
     }
-    const listed = [...kirtanEntries({ withLibrary: true, allRows: true }), ...kirtanAdminEntries(true)];
+    const listed = [...kirtanEntries({ withLibrary: true, allRows: true }), ...kirtanAdminEntries(true), ...ownNames.asEntries(ownRows())];
     return send(res, 200, { done: removedStore.remove([...new Map(listed.filter((e) => want.has(e.id)).map((e) => [e.id, e])).values()]) });
   } catch (e) {
     if (!e.status) throw e;
@@ -2095,6 +2116,7 @@ async function adminRoute(req, res, parts, url, by) {
       // Library kirtan track, even while feat_library is off), counts per raga and per ragi, the live feeds still in the
       // list (they are left out of the app), and each entry's own row for Play and Preview.
       //   GET /api/admin/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=
+      if (parts[2] === 'own-recordings') return await ownRecordingsRoute(req, res, parts, url);
       if (parts[2] === 'kirtan-removed') return await kirtanRemovedRoute(req, res, parts, url);
       if (parts[2] === 'kirtan-ragis') return await kirtanRagisRoute(req, res, parts);
       // ids=1: every id the filters match (Select all N results), with the first titles for the confirm box.
@@ -2120,7 +2142,7 @@ async function adminRoute(req, res, parts, url, by) {
           from: { list: entries.filter((e) => e.from === 'list').length, library: entries.filter((e) => e.from === 'library').length },
           via: entries.reduce((m, e) => { m[e.via || 'none'] = (m[e.via || 'none'] || 0) + 1; return m; }, {}),
           live: rows.filter(kirtanLib.isLiveFeed).map((r) => ({ id: r.id, title: r.title, url: r.url })),
-          notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length, removedTracks: removedStore.list().length, canUndo: ragiStore.data().history.some((h) => !h.undone),
+          notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length, removedTracks: removedStore.list().length, ownOthers: ownRows().length, canUndo: ragiStore.data().history.some((h) => !h.undone),
           portals: kirtanLib.portals(entries).map((e) => ({ ...kirtanLib.publicEntry(e), row: e.row })),
           featureOn: config.feat_kirtan_library === 'on', libraryOn: config.feat_library === 'on', labels: kirtanLib.LABELS, unknown: kirtanLib.UNKNOWN,
         });

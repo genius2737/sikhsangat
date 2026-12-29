@@ -16,7 +16,7 @@ const KEEP = 14, HOUR = 3600 * 1000;
 const FILE = /^(\d{4}-\d{2}-\d{2})\.zip$/;
 const MAX_FILE = 60_000_000; // a list bigger than this is left out and named
 const OWN = ['config.json', 'hidden.json', 'word-edits.json', 'title-map.json', 'structure.json', 'onboarding.json', 'library-settings.json', 'library-credits.json', 'pothi.json', 'ragi-names.json',
-  'kirtan-removed.json', 'kirtan-raags.json', 'harmonium-shabads.json', 'bani-owned-audio.json', 'admin-helpers.json', 'admin-log.jsonl'];
+  'kirtan-removed.json', 'own-names.json', 'kirtan-raags.json', 'harmonium-shabads.json', 'bani-owned-audio.json', 'admin-helpers.json', 'admin-log.jsonl'];
 const dayOf = (t) => { const d = new Date(t), two = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 
 // lists: the names of the dashboard's lists (server.js SCHEMA).

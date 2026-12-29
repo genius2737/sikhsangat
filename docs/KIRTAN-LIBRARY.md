@@ -220,5 +220,10 @@ where we hold our own copy of a Shabad by a ragi, its outside link goes; every o
 - Both switches: the copies are read and served only while `feat_kirtan_library` and `feat_kirtan_local` are on. A copy
   whose Library track is no longer listed shows as a new entry. A Ragi changed by hand in the plan takes no link away.
 - Off: `kirtan-local.json` is not read, the copies are not served, every link is back as it was.
-- Not yet in the dashboard: Delete and Move to ragi take list rows and Library tracks only, not our new entries
-  (`local:<id>`). To change one, edit its row in the plan and apply again, or edit `kirtan-local.json`.
+
+## Our own katha, paath and simran in the dashboard
+
+Kirtan library > **Our own katha, paath and simran** lists every recording of `kirtan-local.json` that is not kirtan (`more` and `paath`), by kind and
+by person, with search, Play, Change names and Delete. Names are kept in `DATA_DIR/own-names.json` by recording id (`backend/ownnames.js`), so they
+stay when the list is made again; the person and the series change on the whole series. Deleted ones go to Removed and can be restored there.
+Tests: `backend/ownnames.test.js`.

@@ -80,6 +80,7 @@ const COMMANDS = [
   "node kirtanraags.test.js",
   "node kirtanlocal.test.js",
   "node own-recordings.test.js",
+  "node ownnames.test.js",
   "node locallibrary.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON adminsearch.test.js",
   "node keyboard.test.js",

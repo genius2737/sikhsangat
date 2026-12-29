@@ -2769,6 +2769,53 @@ async function klRemovedLoad(soft) {
   $$('#main [data-klrpage]').forEach((b) => b.onclick = () => { klView.rpage += Number(b.dataset.klrpage); klRemovedLoad(); });
 }
 
+// The owner's own recordings that are not kirtan (backend/ownnames.js): Play, Change the names, Delete. Restore is under Removed.
+const KL_OWN = { katha: 'Katha', sehaj: 'Sehaj Paath', simran: 'Simran', paath: 'Banis by Ang', bani: 'Paath of a bani' };
+async function klOwnLoad(soft) {
+  const seq = ++klView.seq;
+  const p = new URLSearchParams({ kind: klView.ownKind, by: klView.ownBy, q: klView.ownQ, offset: String(klView.ownPage * KL_PAGE), limit: String(KL_PAGE) });
+  let D; try { D = await api('GET', `/admin/own-recordings?${p}`); } catch (e) { return pageError(e, showKirtanLib); }
+  if (seq !== klView.seq || current !== '_kirtanlib') return;
+  if (klView.ownPage && !D.items.length) { klView.ownPage = 0; return klOwnLoad(soft); }
+  const pages = Math.max(1, Math.ceil(D.total / KL_PAGE)), row = (r) => ({ id: `local:${r.id}`, title: r.title, artist: r.by, url: r.audio, stream: r.audio, opens: 'in-app player' });
+  const results = `<div id="klResults" aria-live="polite">
+    ${D.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Action</th><th scope="col">Recording</th><th scope="col">Series or bani</th><th scope="col">Who speaks or reads</th><th scope="col">Kind</th></tr></thead><tbody>
+      ${D.items.map((r) => `<tr><td style="width:1%"><div class="row-acts">${playBtn('kirtan', row(r), AP.playInfo('kirtan', row(r), playOpts()))}<button type="button" class="sm" data-ownname="${esc(r.id)}" aria-label="Change the names of ${esc(r.title)}">Change names</button><button type="button" class="sm danger" data-owndel="${esc(r.id)}" aria-label="Delete ${esc(r.title)}">Delete</button></div></td><td><b>${esc(r.title)}</b></td><td>${esc(r.series)}</td><td>${r.by ? esc(r.by) : '<span data-ours>Not known</span>'}</td><td data-ours>${esc(KL_OWN[r.kind])}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${pages > 1 ? `<div class="pills"><button type="button" data-ownpage="-1" ${klView.ownPage ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.ownPage + 1} of ${pages}</span><button type="button" data-ownpage="1" ${klView.ownPage < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`
+    : emptyState('EmptySearch', 'No results', 'Try another name, or choose all kinds.')}
+  </div>`;
+  if (soft && $('#klOwn')) $('#klResults').outerHTML = results;
+  else $('#main').innerHTML = `<div class="bar"><div><h1>Our own katha, paath and simran</h1><div class="sub">The recordings from your PC that are not kirtan. In the app they stand on Katha, Sehaj Paath, Simran, Paath audio and the page of their bani.</div></div></div>
+    <div class="card section" id="klOwn"><div class="pills"><button type="button" id="klBack">&larr; Kirtan library</button>
+      <select id="ownKind" aria-label="Kind"><option value="">All kinds</option>${D.kinds.filter((k) => k.count).map((k) => `<option value="${k.kind}" ${klView.ownKind === k.kind ? 'selected' : ''}>${KL_OWN[k.kind]} (${k.count.toLocaleString()})</option>`).join('')}</select>
+      <select id="ownBy" aria-label="Who speaks or reads"><option value="">All names</option>${D.people.map((x) => `<option value="${esc(x.name || '-')}" ${klView.ownBy === (x.name || '-') ? 'selected' : ''}>${x.name ? esc(x.name) : 'Not known'} (${x.count.toLocaleString()})</option>`).join('')}</select>
+      <div class="search" style="flex:1;min-width:200px"><input id="ownQ" type="search" placeholder="Search recording, series or name" aria-label="Search our own recordings" value="${esc(klView.ownQ)}" autocomplete="off"></div></div>${results}</div>`;
+  $('#klBack').onclick = () => { klView.own = false; klLoad(); };
+  $('#ownKind').onchange = (e) => { Object.assign(klView, { ownKind: e.target.value, ownBy: '', ownPage: 0 }); klOwnLoad(); };
+  $('#ownBy').onchange = (e) => { Object.assign(klView, { ownBy: e.target.value, ownPage: 0 }); klOwnLoad(); };
+  let typing; $('#ownQ').oninput = (e) => { clearTimeout(typing); const v = e.target.value; typing = setTimeout(() => { klView.ownQ = v; klView.ownPage = 0; klOwnLoad(true); }, 200); };
+  const find = (id) => D.items.find((r) => r.id === id);
+  $$('#main [data-pkey]').forEach((b) => b.onclick = () => { const r = D.items.find((x) => playKey('kirtan', `local:${x.id}`) === b.dataset.pkey); if (r) playRow('kirtan', row(r)); });
+  $$('#main [data-owndel]').forEach((b) => b.onclick = async () => {
+    const r = find(b.dataset.owndel);
+    if (await ask('Delete this recording from the app?', `<p><b>${esc(r.title)}</b></p><p>${esc(r.series)}</p><p class="hint">No audio file is deleted. You can restore it under Removed.</p>`, 'Delete', true)) await klAct('delete', { ids: [`local:${r.id}`] }, () => 'Deleted. Find it under Removed.');
+  });
+  $$('#main [data-ownname]').forEach((b) => b.onclick = () => klOwnName(find(b.dataset.ownname)));
+  $$('#main [data-ownpage]').forEach((b) => b.onclick = () => { klView.ownPage += Number(b.dataset.ownpage); klOwnLoad(); });
+  syncPlayButtons();
+}
+async function klOwnName(r) {
+  const bani = r.kind === 'bani';
+  const answer = ask('Change the names', `<p><label for="ownTitle">Recording</label><input id="ownTitle" maxlength="200" autocomplete="off" value="${esc(r.title)}"></p>
+    <p><label for="ownWho">Who speaks or reads</label><input id="ownWho" maxlength="160" autocomplete="off" value="${esc(r.by)}"></p>
+    ${bani ? '' : `<p><label for="ownSeries">Series</label><input id="ownSeries" maxlength="160" autocomplete="off" value="${esc(r.series)}"></p><p class="hint">The name of the person and of the series change on every recording of this series.</p>`}`, 'Save');
+  const read = () => ({ id: r.id, title: $('#ownTitle').value, by: $('#ownWho').value, ...(bani ? {} : { series: $('#ownSeries').value }) });
+  let want = read(); ['#ownTitle', '#ownWho', '#ownSeries'].forEach((x) => { if ($(x)) $(x).oninput = () => { want = read(); }; });
+  if (!await answer) return;
+  try { const { done } = await api('POST', '/admin/own-recordings/name', want); await klOwnLoad(); klDone(done ? `${done.toLocaleString()} recording${done === 1 ? '' : 's'} changed.` : 'Nothing changed.'); } catch (e) { toastErr(e); }
+}
+
 // ---------- Ragi names: Move to ragi, Merge and Check (backend/raginames.js, /api/admin/kirtan-ragis) ----------
 const klMatch = (text, q) => { const t = String(text).toLowerCase(); return q.trim().toLowerCase().split(/\s+/).every((w) => t.includes(w)); };
 const klList = (items, max, row, none) => (items.length ? items.slice(0, max).map(row).join('') + (items.length > max ? `<p class="hint" style="padding:0 10px">${(items.length - max).toLocaleString()} more: type to narrow the list</p>` : '') : `<p class="hint" style="padding:0 10px">${none}</p>`);
@@ -2899,7 +2946,7 @@ async function klToolLoad() {
 // official pages) first. The counter says how many play in the bar, open the official player, or have no link. Library
 // tracks play in the browser straight from their own link; list rows that open the official page open it. Edit rows in
 // Kirtan library, attach tracks to Shabads in Kirtan Pothi tracks.
-const klView = { data: null, group: 'raga', raga: '', ragi: '', source: '', play: '', q: '', from: '', karaoke: false, grade: '', sort: '', hidden: false, page: 0, lang: 'en', seq: 0, removed: false, tool: '', tq: '', tpage: 0, rq: '', rpage: 0 };
+const klView = { data: null, group: 'raga', raga: '', ragi: '', source: '', play: '', q: '', from: '', karaoke: false, grade: '', sort: '', hidden: false, page: 0, lang: 'en', seq: 0, removed: false, tool: '', tq: '', tpage: 0, rq: '', rpage: 0, own: false, ownKind: '', ownBy: '', ownQ: '', ownPage: 0 };
 const KL_PAGE = 50;
 // Rows ticked for a bulk Hide or Delete: entry id -> title, kept while paging, dropped when the filters change.
 const klSel = new Map();
@@ -2914,6 +2961,7 @@ async function showKirtanLib() {
 // soft: only the results are redrawn, so the search box keeps what is being typed (Admin parity).
 async function klLoad(soft) {
   if (klView.removed) return klRemovedLoad(soft);
+  if (klView.own) return klOwnLoad(soft);
   if (klView.tool) return klToolLoad();
   const seq = ++klView.seq;
   if (!parityOn()) Object.assign(klView, { grade: '', sort: '' });
@@ -2963,7 +3011,7 @@ function renderKirtanLib(soft) {
       <div class="pills" role="group" aria-label="Language">${[['pa', 'ਪੰਜਾਬੀ'], ['en', 'English'], ['hi', 'हिन्दी']].map(([k, l]) => `<button type="button" data-kllang="${k}" aria-pressed="${lang === k}" class="${lang === k ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
     ${D.featureOn ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The Kirtan library is hidden in the app because <b>${esc(flagLabel('feat_kirtan_library'))}</b> is off in App settings (it is on by default). You can check it here first.</div></div>`}
     ${D.live.length ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${n(D.live.length)} live feed${D.live.length === 1 ? '' : 's'} in the Kirtan library list</b> (${D.live.map((x) => esc(x.title)).join('; ')}). The app leaves ${D.live.length === 1 ? 'it' : 'them'} out: live feeds belong in Radio stations only. Delete ${D.live.length === 1 ? 'it' : 'them'} from Kirtan library (the Radio stations list has SGPC's live kirtan).</div></div>` : ''}
-    <div class="pills kl-tool" role="group" aria-label="Ragi names"><button type="button" data-kltool="check">Check ragi names</button><button type="button" data-kltool="merge">Merge ragi names</button><button type="button" data-kltool="moves">Moves history</button>${D.canUndo ? '<button type="button" id="klUndo">Undo last move</button>' : ''}</div>
+    <div class="pills kl-tool" role="group" aria-label="Ragi names"><button type="button" data-kltool="check">Check ragi names</button><button type="button" data-kltool="merge">Merge ragi names</button><button type="button" data-kltool="moves">Moves history</button>${D.ownOthers ? `<button type="button" id="klOwnOpen">Our own katha, paath and simran (${n(D.ownOthers)})</button>` : ''}${D.canUndo ? '<button type="button" id="klUndo">Undo last move</button>' : ''}</div>
     <div class="card section" id="klList">
       <div class="pills" id="klCount">${playCountLine({ playable: D.play.bar, official: D.play.official, none: D.play.none })}<span class="hint">&middot; <b>${n(D.karaoke)}</b> with karaoke</span><button type="button" id="klCheckPage">Check links on this page</button><span class="hint" id="klCheckNote" aria-live="polite"></span></div>
       ${parity ? '' : head}
@@ -3023,6 +3071,7 @@ function renderKirtanLib(soft) {
   }
   const go2 = (patch) => { klSel.clear(); Object.assign(klView, patch, { page: 0 }); klLoad(); };
   klWire(all);
+  if ($('#klOwnOpen')) $('#klOwnOpen').onclick = () => { klSel.clear(); klView.own = true; klLoad(); };
   $$('#main [data-kltool]').forEach((b) => b.onclick = () => { klSel.clear(); Object.assign(klView, { tool: b.dataset.kltool, tq: '', tpage: 0 }); klLoad(); });
   if ($('#klUndo')) $('#klUndo').onclick = () => klUndo('');
   if ($('#klRemovedOpen')) $('#klRemovedOpen').onclick = () => { klSel.clear(); Object.assign(klView, { removed: true, rq: '', rpage: 0 }); klLoad(); };

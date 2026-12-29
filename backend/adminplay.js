@@ -23,6 +23,8 @@
   const isDirectAudio = (url) => /^https:\/\/[^\s]+\.(mp3|m4a|aac|ogg|opus|wav)(\?[^\s]*)?$/i.test(String(url || ''));
   // Same rule as isPlayableUrl in src/listen/logic.ts (Radio stations and Kirtan library).
   const isPlayableUrl = (url) => /^https?:\/\/\S+$/i.test(String(url || ''));
+  // The owner's own recording, played from this very server (backend/kirtanlocal.js).
+  const isOwnCopy = (url) => /^\/api\/kirtan-local\/[0-9a-f]{16}$/.test(String(url || ''));
   const isHttps = (url) => /^https:\/\/\S+$/i.test(String(url || ''));
 
   // Amritvela Trust: copies of CHANNEL_ID, CHANNEL_URL, LIVE_EMBED_URL and UPLOADS_EMBED_URL in src/amritvela/logic.ts
@@ -102,6 +104,7 @@
         return audio(s(r.url), { title: s(r.title), by: s(r.artist) || s(r.listedAs) || 'Unknown artist', credit: s(r.credit) || 'SikhLive.com', open: s(r.page) || s(r.url) });
       case 'kirtan': {
         const base = { title: s(r.title), by: s(r.artist) || 'Unknown artist', credit: s(r.credit) || s(r.license) };
+        if (isOwnCopy(r.url)) return out('audio', { ...base, src: s(r.url) }); // no source page to open: it is on this server
         return viaStream(s(r.url), base) || (s(r.opens) === 'official page' ? official(s(r.url), base) : audio(s(r.url), base));
       }
       case 'radio': {
