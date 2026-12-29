@@ -28,7 +28,9 @@ import { addCount, ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay
 import { C, change, countOne, usePractice } from '@/rakhya/storage';
 import { entryName } from '@/rakhya/Row';
 import { Recordings } from '@/rakhya/Recordings';
-import { HOME_TITLE, LEFT_OUT, TEXT } from '@/rakhya/logic';
+import { HOME_TITLE, TEXT } from '@/rakhya/logic';
+import { kirtanOf, type Kirtan } from '@/rakhya/kirtan';
+import KIRTAN from '@/data/sankat_kirtan.json';
 
 
 export default function RakhyaShabad() {
@@ -63,7 +65,7 @@ export default function RakhyaShabad() {
   const own = sitting(r.v), goal = p.goals[id] || dayGoal(r.v), times = p.goals[id] || own;
   const today = p.counts[id]?.[localDay()] || 0, day = dayNumber(p, id), days = daysOf(r.v);
   const setGoal = (n: number) => change((q) => { const { [id]: _, ...rest } = q.goals; return { ...q, goals: n ? { ...rest, [id]: n } : rest }; });
-  const kirtan = rows.filter((x) => x.stream && Number(x.shabad) === r.s && !LEFT_OUT.has(x.id));
+  const kirtan = kirtanOf(KIRTAN as Kirtan[], r.s, API_URL, rows);
   // The paath of exactly the words on this page, from its first word to its last: a recording of its own.
   const url = paathUrl(API_URL, r);
   const whole: Piece[] = url ? [{ item: { key: `paath:${id}`, id, kind: 'kirtan', title: r.line, artist: '', theme: '', note: '', url, license: '', home: `/rakhya/shabad?id=${id}` }, from: 0, to: 1000, paath: true }] : [];
@@ -74,14 +76,16 @@ export default function RakhyaShabad() {
   const on_ = rounds?.tag === id ? rounds : null;
   const left = Math.max(1, times - (today % times || 0));
   const todo = today > 0 && today < times ? left : times;
-  const secs = (key: string) => { if (key === `paath:${id}`) return r.a[1]; const v = rows.find((x) => `links:${x.id}` === key)?.duration || ''; return v.split(':').reduce((n, x) => n * 60 + (Number(x) || 0), 0); };
+  const secs = (key: string) => { if (key === `paath:${id}`) return r.a[1]; const v = kirtan.find((x) => `links:${x.id}` === key)?.duration || ''; return v.split(':').reduce((n, x) => n * 60 + (Number(x) || 0), 0); };
   // Still to do: of the repeat that is playing, else of the day.
   const toGo = on_ ? on_.total - on_.done : Math.max(0, goal - today);
   // Under ten minutes the seconds count too, or every speed would say the same.
   const clockOf = (sec: number) => {
     const m = Math.round(sec / 60);
     if (sec > 0 && sec < 600) return ct(TEXT.minSec, { m: Math.floor(sec / 60), s: String(sec % 60).padStart(2, '0') });
-    return m < 60 ? ct(TEXT.min, { m }) : ct(TEXT.hourMin, { h: Math.floor(m / 60), m: m % 60 });
+    const h = Math.floor(m / 60), rest = m % 60;
+    if (!h) return ct(TEXT.min, { m });
+    return h === 1 ? ct(rest ? TEXT.hour1Min : TEXT.hour1, { m: rest }) : ct(rest ? TEXT.hoursMin : TEXT.hours, { h, m: rest });
   };
   const timeOf = (n: number, v: number) => (n && pieces.length ? secondsFor(pieces, pieces.map((x) => secs(x.item.key)), n, v) : 0);
   const tally = (n: number) => `${ct(n === 1 ? TEXT.timeOne : TEXT.timesN, { n })}${pieces.length ? ` · ${clockOf(timeOf(n, speed))}` : ''}`;
@@ -113,7 +117,7 @@ export default function RakhyaShabad() {
 
       {r.v ? (
         <View style={card}>
-          <Text accessibilityRole="header" style={[typo('heading', ct(TEXT.vidhi)), { color: t.ink }]}>{ct(TEXT.vidhi)}</Text>
+          <Text accessibilityRole="header" style={[typo('heading', ct(r.v.u ? TEXT.usual : TEXT.vidhi)), { color: t.ink }]}>{ct(r.v.u ? TEXT.usual : TEXT.vidhi)}</Text>
           {wayLines(r.v).map((l, i) => {
             const how = ct(l.how, { ...(l.values || {}), ...(l.day ? { day: ct(WEEKDAYS[l.day - 1]) } : {}) });
             return (

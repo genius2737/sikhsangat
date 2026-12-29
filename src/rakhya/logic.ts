@@ -45,6 +45,7 @@ export const TEXT = {
   done: 'Done today',
   left: 'Still to do',
   timesN: '{n} times',
+  usual: 'How people do it today',
   timeOne: '1 time',
   dayOf: 'Day {d} of {total}',
   day: 'Day {d}',
@@ -63,7 +64,10 @@ export const TEXT = {
   howLong: 'Time to hear it {n} times, at each speed',
   min: '{m} min',
   minSec: '{m}:{s} min',
-  hourMin: '{h} h {m} min',
+  hour1: '1 hour',
+  hours: '{h} hours',
+  hour1Min: '1 hour {m} min',
+  hoursMin: '{h} hours {m} min',
   recordings: 'Kirtan of this shabad',
   noSound: 'No recording can play here just now. You can still read and count.',
   vidhi: 'Vidhi, as the old gutka gives it',
@@ -90,6 +94,3 @@ export const WORDS: [string, string][] = [
   ['Pauri', 'A stanza, as in Japji Sahib.'],
   ['Ardas', 'The standing prayer before and after.'],
 ];
-
-// Kirtan the owner took off its shabad (29 Dec 2026, by ear): "Ja Tu Mere Val Hai", and both of "Sunahu Binanti Thakur Mere". Only the paath stays.
-export const LEFT_OUT = new Set(['rakhya-ja-tu-mere-wal-hai-ta-kiya-mauchhanda', 'rakhya-sunahu-binantee-thaakur-mere', 'rakhya-suno-benantee-takur-mere']);

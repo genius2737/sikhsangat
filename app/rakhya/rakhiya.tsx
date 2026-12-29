@@ -5,7 +5,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Button, fonts, GURMUKHI_LINE, P, Screen, SectionTitle, raised, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { HomeButton } from '@/page/WayOn';
 import { StateNote } from '@/page/parts';
 import { AppLanguage } from '@/page/AppLanguage';
@@ -17,6 +17,8 @@ import { useReading } from '@/reading/useReading';
 import { joinClosingMarks, keepMark } from '@/reader/closing';
 import { keepText, loadShabad, usePothi } from '@/pothi/storage';
 import { clampSize, type PothiShabad } from '@/pothi/logic';
+import { kirtanOf, type Kirtan } from '@/rakhya/kirtan';
+import KIRTAN from '@/data/sankat_kirtan.json';
 import { ALL, SHABADS, TEXT, TITLE } from '@/rakhya/logic';
 import { Recordings } from '@/rakhya/Recordings';
 
@@ -40,7 +42,7 @@ export default function Rakhya() {
   const lines = useMemo(() => SHABADS.flatMap((s) => { const x = got[s.id]; return x && x !== 'failed' ? x.lines : []; }), [got]);
   const reading = useReading(lines);
   const all = rows.filter((r) => r.section === ALL);
-  const of = (id: number) => rows.filter((r) => Number(r.shabad) === id);
+  const of = (id: number) => kirtanOf(KIRTAN as Kirtan[], id, API_URL, rows);
 
   if (!open) return <Screen><Stack.Screen options={{ title: ct(TITLE) }} /><StateNote body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
   return (

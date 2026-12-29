@@ -3004,6 +3004,13 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Shabads for every need, with vidhi and audio | ਹਰ ਲੋੜ ਲਈ ਸ਼ਬਦ, ਵਿਧੀ ਅਤੇ ਆਡੀਓ ਸਮੇਤ | हर ज़रूरत के लिए शबद, विधि और ऑडियो सहित |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {m}:{s} min | {m}:{s} ਮਿੰਟ | {m}:{s} मिनट |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | 1 time | 1 ਵਾਰ | 1 बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | How people do it today | ਅੱਜਕੱਲ੍ਹ ਲੋਕ ਇਸ ਤਰ੍ਹਾਂ ਕਰਦੇ ਹਨ | आजकल लोग इस तरह करते हैं |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | 1 hour | 1 ਘੰਟਾ | 1 घंटा |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {h} hours | {h} ਘੰਟੇ | {h} घंटे |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | 1 hour {m} min | 1 ਘੰਟਾ {m} ਮਿੰਟ | 1 घंटा {m} मिनट |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {h} hours {m} min | {h} ਘੰਟੇ {m} ਮਿੰਟ | {h} घंटे {m} मिनट |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Prabh Kai Simran | ਪ੍ਰਭ ਕੈ ਸਿਮਰਨਿ | प्रभ कै सिमरनि |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | For wealth and for wisdom | ਧਨ ਲਈ ਅਤੇ ਗਿਆਨ ਲਈ | धन के लिए और ज्ञान के लिए |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Done today | ਅੱਜ ਹੋ ਗਏ | आज हो गए |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Still to do | ਬਾਕੀ | बाकी |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Time to hear it {n} times, at each speed | {n} ਵਾਰ ਸੁਣਨ ਦਾ ਸਮਾਂ, ਹਰ ਰਫ਼ਤਾਰ ਤੇ | {n} बार सुनने का समय, हर रफ़्तार पर |
@@ -5935,7 +5942,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:135 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${tally(toGo)} |
+| app/rakhya/shabad.tsx:139 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${tally(toGo)} |
 | app/sakhi/[id].tsx:73 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |

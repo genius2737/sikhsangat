@@ -21,6 +21,7 @@ export type Way = {
   g?: 1; // on the day of Sangrand
   t?: 'amrit' | 'morning' | 'noon' | 'afternoon' | 'evening' | 'night' | 'lastnight' | 'midnight';
   f?: 'east' | 'north' | 'south' | 'sun'; // facing
+  u?: 1; // the common practice of today, not from an old gutka: the page says so
   o?: 'flow' | 'water' | 'silent'; // by flowing water; water beside you; without moving the lips
 };
 export type Entry = { id: string; s: number; ang: number; line: string; n: number; a: [string, number]; b?: 1; v?: Way; v0?: number; v1?: number };
@@ -28,8 +29,9 @@ export type Entry = { id: string; s: number; ang: number; line: string; n: numbe
 export const paathUrl = (server: string, r: Pick<Entry, 'a'>) => (server ? `${server}/api/rakhya/paath/${r.a[0]}` : '');
 export type Need = { cat: string; en: string; pa: string; hi: string };
 
-export type SetId = 'j' | 'g' | 'm' | 'd' | 'r'; // r: Rakhiya de Shabad, which has a page of its own
+export type SetId = 'p' | 'j' | 'g' | 'm' | 'd' | 'r'; // r: Rakhiya de Shabad, which has a page of its own
 export const SETS: { id: SetId; name: string; detail: string }[] = [
+  { id: 'p', name: 'Prabh Kai Simran', detail: 'For wealth and for wisdom' },
   { id: 'm', name: 'Sankat Mochan', detail: '105 shabads for the needs of life' },
   { id: 'g', name: 'Gur Shabad Sidhi', detail: 'Shardha Puran Granth, 201 shabads' },
   { id: 'j', name: 'Japji Sahib, pauri by pauri', detail: 'What each pauri is read for' },
@@ -130,7 +132,7 @@ export type Practice = {
 export const EMPTY: Practice = { counts: {}, goals: {}, saved: [], remind: {}, paathSpeed: 0, songSpeed: 1 };
 // To begin with a little faster than it was read, not very fast (the owner, 29 Dec 2026); a brisk reading as it is.
 export const paathSpeed = (p: Practice, r: Pick<Entry, 'b'>) => p.paathSpeed || (r.b ? 1 : 1.5);
-const ID = /^[jgmdr]\d{1,3}$/;
+const ID = /^[pjgmdr]\d{1,3}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const int = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? v : null);
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});

@@ -8,7 +8,7 @@ const c = C.collection(raw);
 
 test('every collection is complete', () => {
   const n = (s) => c.rows.filter((r) => C.setOf(r.id) === s).length;
-  assert.deepEqual([n('j'), n('g'), n('m'), n('d'), n('r')], [41, 201, 105, 34, 6]);
+  assert.deepEqual([n('j'), n('g'), n('m'), n('d'), n('r'), n('p')], [41, 201, 105, 34, 6, 3]);
   // The buttons of the Rakhiya page open r1 to r6, in the order of its own list.
   const page = [...readFileSync(new URL('./logic.ts', import.meta.url), 'utf8').matchAll(/\{ id: (\d+), ang: (\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
   assert.deepEqual(page, [1, 2, 3, 4, 5, 6].map((i) => [c.byId.get(`r${i}`).s, c.byId.get(`r${i}`).ang]));
@@ -23,7 +23,7 @@ test('every shabad: a need in three languages, a real Ang, and its own part of t
     assert.ok(C.CATS.some((x) => x.id === need.cat), `${r.id}: ${need.cat}`);
     assert.ok(/[\u0A00-\u0A7F]/.test(r.line) && r.line.includes('॥'), r.id);
     // Its own recording of the paath. The same words, the same recording; other words, another.
-    assert.ok(r.ang >= 1 && r.ang <= 1430 && /^[jgmdr]\d{1,3}-[0-9a-f]{8}\.mp3$/.test(r.a[0]) && r.a[1] >= 4 && r.a[1] <= 400, `${r.id}: ${r.a}`);
+    assert.ok(r.ang >= 1 && r.ang <= 1430 && /^[pjgmdr]\d{1,3}-[0-9a-f]{8}\.mp3$/.test(r.a[0]) && r.a[1] >= 3 && r.a[1] <= 400, `${r.id}: ${r.a}`);
     const words = `${C.setOf(r.id) === 'd' ? 'd' : ''}${r.s}:${r.v0 || ''}:${r.v1 || ''}`; // Dukh Bhanjani Sahib has a reader of its own
     if (C.setOf(r.id) !== 'd') assert.equal(own.get(words) ?? r.a[0], r.a[0], r.id);
     own.set(words, r.a[0]);
