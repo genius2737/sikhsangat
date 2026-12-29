@@ -1,4 +1,4 @@
-// The settings button in the top bar of Home and More: text size, language and reminders, one press away.
+// The settings button at the top of Home: text size, language and reminders, one press away. More has its Settings tile.
 import React from 'react';
 import { Pressable, type ColorValue } from 'react-native';
 import { router } from 'expo-router';

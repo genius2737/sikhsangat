@@ -130,6 +130,8 @@ function FullHome() {
   const dates = showCalendarLine ? calendarLine(today, ct, lang).replace(' · ', '\n') : '';
   // In the morning the card of the routine names the same banis, so the list below it waits folded.
   const routine = on('amritvela_routine') && on('nitnem') && isMorning(today.getHours());
+  // The bani the picture's own button already opens: Nitnem now leaves it out, so no bani stands twice.
+  const resumed = polish && listed.includes('picture') && showContinue && showReading ? cont?.id : undefined;
   const sections: Record<HomeSection, React.ReactNode> = {
     picture: polish ? (
       <>
@@ -158,7 +160,7 @@ function FullHome() {
         <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
       </View>
     ),
-    nitnemNow: <NitnemNow folded={routine} />,
+    nitnemNow: <NitnemNow folded={routine} except={resumed} />,
     reading: (
       <>
         {angFirst ? angRow : null}
@@ -210,7 +212,7 @@ function FullHome() {
     story: <StoryOfTheDay />,
     explore: (
       <>
-        <SectionTitle title={ct('Explore')} {...(polish ? { action: ct('View all'), onAction: () => router.push('/more') } : {})} />
+        <SectionTitle title={ct('Explore')} />
         <ArchGrid>
           <ArchTile icon="heart" label={ct('Saved')} href="/favorites" />
           {on('sggs') && lower('/sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}

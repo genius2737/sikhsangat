@@ -186,7 +186,6 @@ const D: Record<string, { pa: string; hi: string }> = {
   "Read today's message": { pa: 'ਅੱਜ ਦਾ ਸੰਦੇਸ਼ ਪੜ੍ਹੋ', hi: 'आज का संदेश पढ़ें' },
   'Listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरिमंदिर साहिब से सुनें' },
   'Text size, language, reminders': { pa: 'ਲਿਖਤ ਦਾ ਆਕਾਰ, ਭਾਸ਼ਾ, ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'लिखावट का आकार, भाषा, रिमाइंडर' },
-  'View all': { pa: 'ਸਭ ਵੇਖੋ', hi: 'सभी देखें' },
   'Credits': { pa: 'ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'आभार' },
   'Meanings: Prof. Sahib Singh, Bhai Manmohan Singh, Dr. Sant Singh Khalsa and Faridkot Teeka, through BaniDB.': { pa: 'ਅਰਥ: ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ, ਭਾਈ ਮਨਮੋਹਨ ਸਿੰਘ, ਡਾ. ਸੰਤ ਸਿੰਘ ਖ਼ਾਲਸਾ ਅਤੇ ਫ਼ਰੀਦਕੋਟ ਟੀਕਾ, BaniDB ਰਾਹੀਂ।', hi: 'अर्थ: प्रो. साहिब सिंह, भाई मनमोहन सिंह, डॉ. संत सिंह खालसा और फ़रीदकोट टीका, BaniDB के माध्यम से।' },
   'Kirtan, paath, katha and radio': { pa: 'ਕੀਰਤਨ, ਪਾਠ, ਕਥਾ ਅਤੇ ਰੇਡੀਓ', hi: 'कीर्तन, पाठ, कथा और रेडियो' },

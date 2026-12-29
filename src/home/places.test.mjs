@@ -22,4 +22,8 @@ for (let bits = 0; bits < 2 ** FLAGS.length; bits++) {
 // Explore asks standAbove for every tile that can also stand higher, and has the others always.
 for (const p of ['/news', '/sggs', '/rakhya', '/sakhis', '/calendar', '/gurdwaras']) assert.ok(home.includes(`lower('${p}') ? <ArchTile`), `${p} in Explore`);
 for (const p of ['/gurus', '/history', '/learn', '/favorites', '/names', '/kirtan-karaoke', '/harmonium', '/familytree']) assert.match(home, new RegExp(`<ArchTile [^>]*href="${p}"`), p);
+// No button of Home does what another on the same page does (owner, 29 Dec 2026).
+assert.ok(!home.includes("'/more'"), 'More is a tab: Explore has no second way to it');
+assert.match(home, /<NitnemNow folded=\{routine\} except=\{resumed\} \/>/, "the bani of the picture's button is not listed again under it");
+assert.match(home, /const resumed = polish && listed\.includes\('picture'\) && showContinue && showReading \? cont\?\.id : undefined;/, 'and only while that button is there');
 console.log('home places: all tests passed');

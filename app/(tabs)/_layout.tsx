@@ -8,7 +8,6 @@ import { fonts, GURMUKHI_LINE, usePolish, useTheme, radius, MIN_TOUCH } from '@/
 import { useContent } from '@/content';
 import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
-import { SettingsButton } from '@/chrome/SettingsButton';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { chromeFace } from '@/chrome/face';
 import { barInset, tabBarHeight } from '@/layout';
@@ -73,7 +72,7 @@ export default function TabsLayout() {
           href: on('simran') ? undefined : null,
         }}
       />
-      <Tabs.Screen name="more" options={{ title: ct('More'), tabBarIcon: icon('grid'), ...lineUp, headerRight: ({ tintColor }) => <View style={{ flexDirection: 'row', marginRight: 8 + wideInset }}><SearchButton color={tintColor} /><SettingsButton color={tintColor} /></View> }} />
+      <Tabs.Screen name="more" options={{ title: ct('More'), tabBarIcon: icon('grid'), ...lineUp }} />
     </Tabs>
   );
 }

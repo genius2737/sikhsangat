@@ -127,6 +127,8 @@ function TutorList() {
   const curBest = progress.best[cur.id];
   const practice = practiceRound(progress, cur);
   const finished = allPassed(progress);
+  // The teacher's card has the large Start; a button here only when it goes somewhere else.
+  const above = plan ? playRoute(plan.level.id, plan.practice) : '';
   return (
     <Screen>
       <Stack.Screen options={{ title: ct('Harmonium tutor') }} />
@@ -138,11 +140,11 @@ function TutorList() {
         <View style={{ height: 8, borderRadius: radius.round, backgroundColor: t.sand, overflow: 'hidden' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <View style={{ width: `${Math.round((100 * passed) / LEVELS.length)}%`, height: 8, backgroundColor: t.accent }} />
         </View>
-        <Button
+        {above === playRoute(cur.id) ? null : <Button
           title={finished ? ct('All levels passed: play level {n} again', { n: cur.n }) : curBest ? ct('Continue: level {n}, {title}', { n: cur.n, title: ct(cur.title) }) : ct('Start: level {n}, {title}', { n: cur.n, title: ct(cur.title) })}
           tone={plan ? 'ghost' : 'accent'} icon="arrow-forward" onPress={() => router.push(playRoute(cur.id) as never)}
-        />
-        {practice ? <Button title={ct('Practise my weak notes')} tone="ghost" icon="barbell" onPress={() => router.push(playRoute(cur.id, true) as never)} /> : null}
+        />}
+        {practice && above !== playRoute(cur.id, true) ? <Button title={ct('Practise my weak notes')} tone="ghost" icon="barbell" onPress={() => router.push(playRoute(cur.id, true) as never)} /> : null}
         {practice ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>{ct('Notes you missed come back here, each between steady neighbours, until you play them right.')}</P> : null}
       </View>
 

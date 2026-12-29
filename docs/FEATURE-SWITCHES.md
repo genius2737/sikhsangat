@@ -176,7 +176,7 @@ These were in `CONFIG_FIELDS` but missing from the table above. The purpose is t
 | `feat_my_nitnem` | off | `app/paath/mynitnem.tsx`, `src/favourites/nitnemStrings.ts` | My Nitnem recordings (the person keeps a list of Nitnem recordings, by bani and reciter; needs Paath audio on) |
 | `feat_easy_mode` | off | none | Changes nothing since 24 Dec 2026. Easy mode (a short Home with a few big buttons) is each person's own choice: Settings, Text size and appearance, and the welcome tour (`easyMode` in `src/settings.ts`, `src/easy`). It is off until they pick it |
 | `feat_display_settings` | off | `app/settings.tsx`, `src/display/context.ts` | Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display) |
-| `feat_home_nitnem_now` | off | `src/nitnem/now.ts`, `src/home/NitnemNow.tsx` | Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on) |
+| `feat_home_nitnem_now` | off | `src/nitnem/now.ts`, `src/home/NitnemNow.tsx` | Nitnem for this time of day on Home (morning, evening or night banis; needs Nitnem on) |
 | `feat_nitnem_ardas` | on | `app/(tabs)/nitnem.tsx`, `src/amritvela/routine.ts` | Ardas in the Nitnem list (opens the Ardas from BaniDB) |
 | `feat_desktop_menu` | on | `app/(tabs)/_layout.tsx`, `app/_layout.tsx` | Wide screens (1024 px and wider, website or tablet held sideways): side menu instead of the bottom bar, wider reading column |
 | `feat_seva_private_diary` | off | `src/points/diary.ts`, `backend/adminpreview.js` | Seva page: hide points and streak, show private diary wording |

@@ -98,6 +98,12 @@ test('the tip, the scores and the reminder (feat_harm_home) never push the chapt
   const home = read('src/harmonium/pages/index.tsx');
   assert.ok(home.indexOf('CHAPTERS.map(') < home.indexOf('<HarmHomePanel') && home.indexOf('<HarmHomePanel') < home.indexOf("title={h('More practice')}"));
 });
+test('no button of Learn Harmonium stands twice on its first page', () => {
+  const home = read('src/harmonium/pages/index.tsx');
+  assert.match(home, /\{missed \? null : <LearnRow x=\{x\} icon="barbell"/, 'Practice what I missed: above when something waits, else under More practice');
+  assert.match(home, /\{keysOnTop \? null : <LearnRow x=\{x\} icon="musical-notes"/, 'Play the harmonium: not under the same large button');
+  assert.match(home, /\{finished \? null : <Button title=\{h\('Open the shabads'\)\}/, 'Open the shabads: the large button when the course is finished');
+});
 test('the step before, Quick reminder and its box are there in every phase of a step', () => {
   const step = read('src/harmonium/pages/step.tsx');
   for (const [from, to] of [['const learn = (', 'const trying = ('], ['const trying = (', 'const recap = ('], ['const recap = (', 'const body = phase']]) {

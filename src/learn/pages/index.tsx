@@ -7,7 +7,7 @@ import { clearRounds, useCourse, useCourseData, useCoursePath, useExperience, us
 import { AGE_GROUPS, GAMES, isReadAlong, learnSpace, LEVELS, mastery, stepPages, todaySummary, unitLevel, UNLOCK_AT, weakKeys } from '@/learn/logic';
 import { AgePicker, GamesGate, SwitchRow } from '@/learn/screens';
 import { LearnRow, LHeading, StepMark } from '@/learn/components';
-import { MissedCard } from '@/learn/CoachCard';
+import { MissedCard, useMissedCount } from '@/learn/CoachCard';
 import { Fold, NextLesson, UnitMark } from '@/learn/home';
 import { StepPath } from '@/learn/StepPath';
 import { COURSE_PART, unitAt, unitsOf } from '@/learn/units';
@@ -67,6 +67,7 @@ function Home() {
   const { course } = useCourse();
   const d = useCourseData();
   const weak = useMemo(() => (path.ready && path.lead ? weakKeys(course, d, path.now, today) : []), [path.ready, path.lead, path.now, course, d, today]);
+  const missed = useMissedCount();
   const [unit, setUnit] = useState<number | null>(null); // the open part of the path; until one is chosen, the one in hand
   const [rest, setRest] = useState<boolean | null>(null); // everything else, once the learner has opened or closed it
   if (!ready || (path.on && !path.ready)) return <Screen grid><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
@@ -209,7 +210,8 @@ function Home() {
 
       <Fold x={x} icon="options" title={ct('More practice and settings')} detail={ct('Levels, games, your scores, search and who is learning')} open={restOpen} onToggle={() => setRest(!restOpen)}>
       {q ? null : <View style={{ paddingTop: 14 }}><LearnSearch /></View>}
-      <LearnRow x={x} icon="refresh" title={ct('Practice what I missed')} detail={ct('The letters and signs that were hard')} onPress={() => router.push('/learn/missed')} />
+      {/* While its card stands above, this row would be the same button twice. */}
+      {missed && !weak.length ? null : <LearnRow x={x} icon="refresh" title={ct('Practice what I missed')} detail={ct('The letters and signs that were hard')} onPress={() => router.push('/learn/missed')} />}
       <LHeading x={x}>{lead ? ct('Practice levels') : ct('Your levels')}</LHeading>
       {lead ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s * lh, marginBottom: x.roomy ? sp.gap : 6 }}>{ct('Games that practise what the steps teach. Levels 2 to 5 open when you pass that part of the steps; every level also opens at 80% in the level before.')}</P> : null}
       <View accessibilityRole="list" style={[raised(t), { overflow: 'hidden', paddingHorizontal: x.roomy ? 14 : 10 }]}>
@@ -280,9 +282,10 @@ function Home() {
             <Text style={[typo('small', recordDetail, 14 * s), { color: look.sub }]}>{recordDetail}</Text>
           </Pressable>
         ) : null}
-        <Pressable onPress={() => router.push('/learn/placement')} accessibilityRole="button" style={{ minHeight: 56, justifyContent: 'center' }}>
+        {/* A new learner has this check near the top of the page. */}
+        {fresh ? null : <Pressable onPress={() => router.push('/learn/placement')} accessibilityRole="button" style={{ minHeight: 56, justifyContent: 'center' }}>
           <Text style={[typo('bodyStrong', placementWord, 15 * s), { color: t.ink }]}>{placementWord}</Text>
-        </Pressable>
+        </Pressable>}
         {confirmReset ? (
           <View style={{ gap: 8, paddingVertical: 8 }}>
             <P style={{ fontSize: 15 * s }}>{path.on && path.opens > 1 ? ct('Clear the game progress on this phone? Levels go back to Level {n}, because the steps you passed keep their levels open. To clear the steps too, use Clear steps on the steps page.', { n: path.opens }) : ct('Clear all Learn Gurmukhi / Punjabi progress on this phone? Levels go back to Level 1.')}</P>

@@ -111,8 +111,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     router.navigate(KARAOKE_ROUTE);
   };
   const back = () => { setRaga(''); setRagi(''); setRagiShown(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('ragi'); };
-  // Inside a raga, a ragi, a source, Karaoke only or All recordings, the arrow in the top bar and Android's Back do what
-  // the Back button on the page does: one level up, not out of the page.
+  // Inside a raga, a ragi, a source, Karaoke only or All recordings, the arrow in the top bar and Android's Back go one
+  // level up, not out of the page. The Kirtan tab of Listen has no arrow in its bar, so there the page has a Back button.
   const inside = !!(raga || ragi || source || karaoke || mode === 'all');
   const backRef = React.useRef(back);
   backRef.current = back;
@@ -134,7 +134,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const pickedHead = (
     <View style={{ marginTop: one ? 0 : 16, marginBottom: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        {inside ? <Pill label={L.back} icon="arrow-back" onPress={back} /> : null}
+        {inside && embedded ? <Pill label={L.back} icon="arrow-back" onPress={back} /> : null}
         <Text accessibilityRole="header" style={[typo('heading', pickedTitle), { color: th.ink, flex: 1 }]}>{pickedTitle}</Text>
       </View>
       {pickedRaga ? <Text style={[typo('small', angRange(pickedRaga, lang)), { color: th.sub, marginTop: 4 }]}>{angRange(pickedRaga, lang)}</Text> : null}
@@ -163,7 +163,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         { key: 'raga', label: L.byRaga },
         // By source is a choice only when there are two sources or more.
         ...(page && page.sources.length > 1 ? [{ key: 'source' as const, label: L.bySource }] : []),
-        { key: 'all', label: page && !picked ? `${L.allRecordings} (${page.total.toLocaleString()})` : L.allRecordings },
+        // All recordings has its own button under the first ones below.
       ]} />}
       {/* The choice of that tab stands right under it, so a press on the tab shows at once what it did. */}
       {picked || !page ? null : <View style={{ marginTop: 14 }}>{mode === 'raga' ? (
@@ -256,7 +256,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         <Stack.Screen options={{ title: L.title, headerLeft: ({ canGoBack }) => (inside ? <StackBack onPress={() => backRef.current()} /> : canGoBack ? <StackBack /> : null) }} />
       )}
       {header}
-      {/* The first recordings straight away, so Play is on screen at once; the rest under All recordings. */}
+      {/* The first recordings straight away, so Play is on screen at once; the rest under See all recordings. */}
       {!picked && page && first.length ? (
         <View>
           <SectionTitle title={L.allRecordings} />

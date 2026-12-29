@@ -96,7 +96,8 @@ export default function SikhnetPlay() {
           <>
             {picked ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-                <Pill label={L.back} icon="arrow-back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/sikhnet-play' as never))} />
+                {/* Opened from a shared address there is no arrow in the top bar: this is the way to the whole list. */}
+                {router.canGoBack() ? null : <Pill label={L.back} icon="arrow-back" onPress={() => router.replace('/sikhnet-play' as never)} />}
                 <Text accessibilityRole="header" style={[typo('heading', heading), { color: t.ink, flex: 1 }]}>{heading}</Text>
               </View>
             ) : (

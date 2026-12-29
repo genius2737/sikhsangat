@@ -137,6 +137,8 @@ test('the home shows one next step first, and everything else is still one tap a
   const search = body.indexOf('{q ? <View style={{ marginBottom: sp.gap }}><LearnSearch /></View> : null}');
   assert.ok(search > 0 && search < next, 'See all in Learn (/learn?q=): the search box and what it found stand first, above everything');
   assert.match(home, /weak\.length \? \([\s\S]*?\) : <MissedCard/, 'one review card at most');
+  assert.match(home, /\{missed && !weak\.length \? null : <LearnRow [^\n]*Practice what I missed/, 'the row waits while its card stands above');
+  assert.match(home, /\{fresh \? null : <Pressable onPress=\{\(\) => router\.push\('\/learn\/placement'\)/, 'a new learner has the check once, near the top');
 });
 test('the large sample on the home is never from the two Gurbani steps, and never holds Gurbani', () => {
   const home = read('src/learn/pages/index.tsx');

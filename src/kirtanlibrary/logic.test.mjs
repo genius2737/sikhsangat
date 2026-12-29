@@ -183,7 +183,9 @@ test('Back goes up one level everywhere, Karaoke only with no match says so, and
   const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   assert.match(view, /headerLeft: .*inside \? <StackBack onPress=\{\(\) => backRef\.current\(\)\}/, 'the arrow in the top bar');
   assert.match(view, /hardwareBackPress', \(\) => \{ if \(!navigation\.isFocused\(\)\) return false; backRef\.current\(\); return true;/, 'Android Back');
-  assert.match(view, /icon="arrow-back" onPress=\{back\}/, 'the button on the page');
+  assert.match(view, /inside && embedded \? <Pill label=\{L\.back\} icon="arrow-back" onPress=\{back\}/, 'the button on the page, only where the top bar has no arrow (the Kirtan tab of Listen)');
+  assert.equal(view.split("pickMode('all')").length - 1, 1, 'one way to all the recordings');
+  assert.doesNotMatch(view, /key: 'all'/, 'no tab that does the same as See all recordings');
   assert.match(view, /none=\{karaoke \? noKaraoke : undefined\}/);
   assert.match(view, /action=\{L\.showAllKirtan\} onAction=\{\(\) => setKaraoke\(false\)\}/);
   assert.match(view, /page\.sources\.length > 1/);

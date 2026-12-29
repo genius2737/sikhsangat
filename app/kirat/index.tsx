@@ -165,7 +165,7 @@ export default function Kirat() {
       {state === 'ready' && !list.items.length ? (
         emptyKind(filtered, totals[tab]) === 'filtered'
           ? <StateNote art={EmptySearch} title={TEXT.noMatchTitle} body={TEXT.emptyFiltered} action={TEXT.clear} onAction={clear} />
-          : <StateNote art={EmptySaved} title={TEXT.emptyTitle} body={TEXT.emptyFor(tab)} action={TEXT.post} onAction={post} />
+          : <StateNote art={EmptySaved} title={TEXT.emptyTitle} body={TEXT.emptyFor(tab)} />
       ) : null}
       {list.items.length ? (
         <>

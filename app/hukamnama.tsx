@@ -139,7 +139,7 @@ function Hukamnama() {
       </ListGroup>
     </View>
   ) : null;
-  const earlier = <EarlierDays archive={archive} shown={day?.date ?? null} lang={lang} onOpen={openDay} onToday={want ? () => openDay('') : undefined} />;
+  const earlier = <EarlierDays archive={archive} shown={day?.date ?? null} lang={lang} onOpen={openDay} onToday={want && !day ? () => openDay('') : undefined} />; // with a day on the page, its heading has the way back to today's
   // Pangti of the day (feat_daily_quote): one line of today's Hukamnama as a picture. It has no tile of its own while this page is on.
   const pangti = want || !day || isStale(day.date) || !on('daily_quote') ? null : (
     <View style={{ alignSelf: 'stretch', marginTop: 16 }}>

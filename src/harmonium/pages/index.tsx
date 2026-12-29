@@ -86,6 +86,9 @@ function Home() {
   const shown = keysOf(next.show);
   const openCode = openChapter(picked, next.chapter, finished);
   const play = () => router.push('/harmonium/instrument');
+  // The course finished: the large button at the top opens the shabads, or the keys. The same button is not shown again lower down.
+  const toShabads = shabadsOn && !!shabads.lessons.length;
+  const keysOnTop = finished && !toShabads;
   const missedLine = h(missed === 1 ? '{n} note to practise' : '{n} notes to practise', { n: missed });
   return (
     <Screen grid>
@@ -96,7 +99,7 @@ function Home() {
         <NextLesson x={x} kicker={h('All steps done')} title={more ? h('From your first note toward kirtan') : h('From your first note to simple tunes')} art={<OnboardListen style={{ maxWidth: 220 }} />}
           detail={shabadsOn && shabads.lessons.length ? h('Well done. Now play a shabad, line by line, or open any step again.') : h('Well done. Play whatever you like, or open any step again.')}
           value={1} count={h('{n} of {total} steps done', { n: stepsDone, total: COURSE.length })}
-          action={shabadsOn && shabads.lessons.length ? h('Open the shabads') : h('Play the harmonium')} onAction={shabadsOn && shabads.lessons.length ? () => router.push('/harmonium/shabads') : play} />
+          action={toShabads ? h('Open the shabads') : h('Play the harmonium')} onAction={toShabads ? () => router.push('/harmonium/shabads') : play} />
       ) : (
         <NextLesson x={x} kicker={stepsDone ? h('Your next step') : h('Your first step')} title={L.line(next.title)} detail={L.line(leadLine(next))}
           art={shown.length ? <View style={{ alignSelf: 'stretch' }}><KeyDrawing keys={shown} now={null} x={x} /></View> : <OnboardListen style={{ maxWidth: 220 }} />}
@@ -110,12 +113,12 @@ function Home() {
       ) : null}
 
       {/* The keys themselves, always one tap away; and what needs another go, only when there is something. */}
-      <View style={[raised(t), { marginTop: 14, paddingHorizontal: 10, overflow: 'hidden' }]}>
+      {keysOnTop && !missed ? null : <View style={[raised(t), { marginTop: 14, paddingHorizontal: 10, overflow: 'hidden' }]}>
         <View style={{ marginBottom: -look.border }}>
-          <LearnRow x={x} icon="musical-notes" title={h('Play the harmonium')} detail={h('Keys, drone, metronome and recording')} onPress={play} />
+          {keysOnTop ? null : <LearnRow x={x} icon="musical-notes" title={h('Play the harmonium')} detail={h('Keys, drone, metronome and recording')} onPress={play} />}
           {missed ? <LearnRow x={x} icon="refresh" title={h('Practice what I missed')} detail={missedLine} onPress={() => router.push('/harmonium/missed')} /> : null}
         </View>
-      </View>
+      </View>}
 
       {/* The way ahead: one row for each chapter, and only the one in hand open. */}
       <LHeading x={x}>{h('Start here')}</LHeading>
@@ -158,7 +161,7 @@ function Home() {
           <Para size={15 * s} line={22 * s}>{h(shabads.lessons.length === 1
             ? '{n} shabad to play. Hear the ragi sing a line, then play it. The app worked the notes out from the singing, so it is marked until a teacher has checked it.'
             : '{n} shabads to play. Hear the ragi sing a line, then play it. The app worked the notes out from the singing, so each is marked until a teacher has checked it.', { n: shabads.lessons.length })}</Para>
-          <Button title={h('Open the shabads')} tone="ghost" icon="arrow-forward" onPress={() => router.push('/harmonium/shabads')} />
+          {finished ? null : <Button title={h('Open the shabads')} tone="ghost" icon="arrow-forward" onPress={() => router.push('/harmonium/shabads')} />}
         </View>
       ) : more ? (
         <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 8 }}>
@@ -183,7 +186,7 @@ function Home() {
           <LearnRow x={x} icon="list" title={more ? h('Exercises and practice melodies') : h('Exercises and tunes')} detail={h('Short pieces for the fingers and the ear: {n} to choose from', { n: data.exercises.length + data.melodies.length })} onPress={() => router.push('/harmonium/practice')} />
           {gameOn && !homeOn ? <LearnRow x={x} icon="play" title={chromeT('Falling notes')} detail={h('A game, once you know the keys: press each key as its note lands')} onPress={() => router.push('/harmonium/game')} /> : null}
           {droneOn && !homeOn ? <LearnRow x={x} icon="radio-button-on" title={chromeT('Drone and practice')} detail={h('For singing: a steady Sa under your voice, and a check of your note')} onPress={() => router.push('/harmonium/drone')} /> : null}
-          <LearnRow x={x} icon="barbell" title={h('Practice what I missed')} detail={missed ? missedLine : h('Notes that needed a hint')} onPress={() => router.push('/harmonium/missed')} />
+          {missed ? null : <LearnRow x={x} icon="barbell" title={h('Practice what I missed')} detail={h('Notes that needed a hint')} onPress={() => router.push('/harmonium/missed')} />}
           <LearnRow x={x} icon="chatbubble-ellipses" title={h('Words')} detail={h('When a music word is new to you')} onPress={() => router.push('/harmonium/glossary')} />
           <LearnRow x={x} icon="book" title={h('Notation key')} detail={h('When you want to read the written notes')} onPress={() => router.push('/harmonium/key')} />
         </View>

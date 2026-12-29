@@ -5883,7 +5883,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| src/harmonium/pages/index.tsx:131 | detail | ${L.line(c.goal)} ${done ? h('Chapter done') : h('{n} of {total} steps done', { n: pr.done, total: pr.total })} |
+| src/harmonium/pages/index.tsx:134 | detail | ${L.line(c.goal)} ${done ? h('Chapter done') : h('{n} of {total} steps done', { n: pr.done, total: pr.total })} |
 | src/harmonium/pages/play.tsx:174 | label | Listen |
 | src/harmonium/pages/play.tsx:174 | label | Waiting |
 | src/harmonium/pages/play.tsx:174 | label | Slow |
@@ -5910,7 +5910,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/paath/index.tsx:91 | title | Banis by Ang |
 | app/sehaj-paath.tsx:77 | title | Another Sehaj Paath |
 | app/sikhnet-play.tsx:72 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
-| app/sikhnet-play.tsx:126 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
+| app/sikhnet-play.tsx:127 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:60 | label | Soft |
 | app/sing/[id].tsx:60 | label | Middle |
 | app/sing/[id].tsx:60 | label | Full |

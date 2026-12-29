@@ -1,5 +1,12 @@
 # Changelog
 
+## Extra and double buttons (29 December 2026)
+
+- **One button for each thing on a page.** Taken out, each because another on the same page does the same: the gear on More (Settings has its tile), View all on Home (More and Nitnem are
+  tabs), the bani in Nitnem now that the picture's button already opens, the All recordings tab of the Kirtan library (See all recordings stays), Back inside the Kirtan library and
+  SikhNet Play where the top bar has the arrow, Post in an empty Kirat list, the lower Back to today's of an earlier Hukamnama, and in Learn Gurmukhi and Learn Harmonium the second
+  Practice what I missed, placement check, Open the shabads, Play the harmonium and Start level. No page, feature or switch is gone.
+
 ## Meditative Gurbani (29 December 2026)
 
 - **A new page, Meditative Gurbani**, in More and on Listen: 70 calm recordings in five folders (Naam Simran, Mool Mantar, Japji Sahib by pauri, Shabads for peace, Shabads of protection and praise). They

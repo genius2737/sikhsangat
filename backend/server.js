@@ -723,7 +723,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_easy_mode', label: 'Feature: Easy Home (changes nothing now: Easy mode is each person\'s own choice, in Settings and in the welcome tour)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_display_settings', label: 'Feature: Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_home_nitnem_now',label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_home_nitnem_now',label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_home_today', label: 'Feature: Today block on Home: date, Nanakshahi month, the next checked Calendar day, first line of today\'s Hukamnama, the morning banis', type: 'select', options: ['on', 'off'] },
   // gapsA (src/home/liveKirtan.ts, src/review/panjTakht.ts): three small additions, each off by default.
   { key: 'feat_header_i18n', label: 'Feature: Screen names in the top bar in Punjabi or Hindi (Search, Settings, Sangrand and the rest; needs the Punjabi and Hindi words switch on; not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
