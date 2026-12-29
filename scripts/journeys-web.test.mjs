@@ -258,7 +258,8 @@ async function main() {
       await page.waitForTimeout(800);
       await page.reload({ waitUntil: 'networkidle' });
       await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of`) }).waitFor({ timeout: 5000 });
-      await btn('Goal 11').click();
+      await btn(/^Usual goals:/).click(); // the drop-down of usual numbers beside the box for one's own
+      await page.getByRole('option', { name: '11', exact: true }).first().click();
       await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of 11`) }).waitFor({ timeout: 3000 });
       await btn('Start over').click();
       await btn('Yes, start over').click();
