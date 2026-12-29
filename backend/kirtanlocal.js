@@ -38,13 +38,15 @@ function safeRel(file) {
   if (parts.some((p) => !p || p === '.' || p === '..')) return '';
   return TYPES[path.extname(f).toLowerCase()] ? parts.join('/') : '';
 }
+// Is this file inside this folder? A whole drive (L:\\) or / already ends with its slash, and must not get a second one.
+const inside = (base, full) => full.startsWith(base.endsWith(path.sep) ? base : base + path.sep);
 // The file on disk, only when it resolves inside the folder.
 function fileOf(root, rel) {
   const r = safeRel(rel);
   if (!r || !root) return '';
   const base = path.resolve(root);
   const full = path.resolve(base, ...r.split('/'));
-  return full.startsWith(base + path.sep) ? full : '';
+  return inside(base, full) ? full : '';
 }
 
 // The index as the server keeps it: { root, items, byId }. Anything malformed is left out; a bad file gives no items.
@@ -289,4 +291,4 @@ function plan(files, entries, { canon = (x) => x } = {}) {
   return rows;
 }
 
-module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan, isBlocked, paathFor, paathBanis };
+module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, inside, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan, isBlocked, paathFor, paathBanis };

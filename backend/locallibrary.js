@@ -91,7 +91,7 @@ function resolve(index, id) {
   if (!file) return '';
   try {
     const real = fs.realpathSync(file), base = fs.realpathSync(path.resolve(index.root));
-    return real.startsWith(base + path.sep) ? real : '';
+    return KL.inside(base, real) ? real : '';
   } catch { return ''; }
 }
 // GET or HEAD one listed file, with byte ranges so the player can seek. Never cached by a shared cache; no CORS header.

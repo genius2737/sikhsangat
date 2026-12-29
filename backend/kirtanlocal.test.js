@@ -22,6 +22,11 @@ test('paths: only relative paths inside the folder, of a type we play', () => {
   assert.equal(KL.fileOf(ROOT, 'a/x.mp3'), path.join(ROOT, 'a', 'x.mp3'));
   assert.equal(KL.fileOf(ROOT, '../x.mp3'), '');
   assert.equal(KL.fileOf('', 'a/x.mp3'), '');
+  // The folder may be a whole drive (the owner's recordings are listed from L:\\ itself): its files are inside it too.
+  const drive = path.parse(ROOT).root, rel = path.relative(drive, path.join(ROOT, 'x.mp3')).split(path.sep).join('/');
+  assert.equal(KL.fileOf(drive, rel), path.join(ROOT, 'x.mp3'));
+  assert.equal(KL.fileOf(drive, '../x.mp3'), '');
+  assert.ok(!KL.inside(ROOT, ROOT + '-other' + path.sep + 'x.mp3') && KL.inside(drive, path.join(ROOT, 'x.mp3')));
 });
 
 test('the index: format, folder and items are checked; a link is given to one copy only', () => {

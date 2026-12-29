@@ -162,6 +162,11 @@ function main(argv) {
   console.log(`Left out: deleted by you ${r.left.deleted.length}, second copies ${r.left.copies.length}, broken downloads ${r.left.broken.length}, talks and songs ${r.left.notKirtan.length}, not found ${r.left.missing.length}`);
   if (!argv.includes('--write')) { console.log('Nothing written (add --write).'); return 0; }
   if (!r.items.length) { console.error('No recording found, so nothing was written.'); return 1; }
+  // As the server will look for them: a list whose files it would refuse is never written (29 Dec 2026: every one was refused).
+  const made = KL.cleanFile({ format: KL.FORMAT, root, items: r.items, paath: r.paath }), all = [...made.items, ...made.paath];
+  const cannot = all.filter((x) => { const file = KL.fileOf(made.root, x.file); return !file || !fs.existsSync(file); });
+  console.log(`Can be played by the server: ${all.length - cannot.length} of ${all.length}`);
+  if (cannot.length > all.length / 10) { console.error(`The server could not play ${cannot.length} of them, so nothing was written. First: ${cannot[0].file}`); return 1; }
   const out = path.join(data, KL.FILE);
   if (fs.existsSync(out)) fs.copyFileSync(out, `${out}.bak`);
   writeAtomic(out, JSON.stringify({ format: KL.FORMAT, root, madeAt: new Date().toISOString(), items: r.items, paath: r.paath }));
