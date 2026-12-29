@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
-import { asciiDigits } from '@/keyboard/logic';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '@/store';
 import { Button, column, fonts, motion, Pill, ProgressBar, Row, Screen, SectionTitle, SwitchRow, type, typo, useTheme, radius } from '@/ui';
 import { Divider } from '@/art/ornament';
 import { SimranSky } from '@/art/SimranSky';
-import { GOALS, NOTE_MAX, clampGoal, cleanNote, history, skyWidth, streak } from '@/simran/logic';
+import { NOTE_MAX, cleanNote, history, skyWidth, streak, totals } from '@/simran/logic';
+import { GoalBox } from '@/simran/GoalBox';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useKeepAwakeWhileFocused, useReducedMotion, useToday } from '@/simran/hooks';
 import { WeekBars } from '@/simran/WeekBars';
@@ -59,7 +59,6 @@ function Simran() {
   const { offer: offerBack, clear: clearBack, bar: backBar } = useUndo(ct('Undo'));
   useEffect(() => { undo.current = []; clearBack(); }, [today, clearBack]);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [editingGoal, setEditingGoal] = useState(false);
 
   const add = (n: number) => {
     undo.current.push(n);
@@ -94,7 +93,8 @@ function Simran() {
     Animated.timing(fade, { toValue: 1, duration: motion.slow, useNativeDriver: true }).start();
   }, [reached, reducedMotion, fade]);
 
-  const custom = !GOALS.includes(goal);
+  const sum = totals(state.simran, today);
+  const sums = ct('This month {month}, in all {all}', { month: sum.month.toLocaleString('en-IN'), all: sum.all.toLocaleString('en-IN') });
   const malas = ct('Malas today: {n}', { n: Math.floor(count / MALA) });
 
   return (
@@ -149,13 +149,7 @@ function Simran() {
 
       <View style={{ alignSelf: 'stretch' }}>
         <SectionTitle title={ct('Goal for each day')} />
-        <Row style={{ marginBottom: 12 }}>
-          {GOALS.map((n) => (
-            <Pill key={n} label={String(n)} accessibilityLabel={ct('Goal {n}', { n })} active={goal === n} onPress={() => { setSetting('simranGoal', n); setEditingGoal(false); }} />
-          ))}
-          <Pill label={custom ? ct('Other: {n}', { n: goal }) : ct('Other number')} accessibilityLabel={custom ? ct('Goal: other number, {n}', { n: goal }) : ct('Goal: other number')} active={custom || editingGoal} onPress={() => setEditingGoal(true)} />
-        </Row>
-        {editingGoal ? <GoalEditor initial={custom ? goal : undefined} onCancel={() => setEditingGoal(false)} onSave={(n) => { setSetting('simranGoal', n); setEditingGoal(false); }} /> : null}
+        <GoalBox goal={goal} onSave={(n) => setSetting('simranGoal', n)} />
       </View>
 
       {on('simran_timer') ? <Timer today={today} /> : null}
@@ -164,6 +158,7 @@ function Simran() {
         <Divider style={{ marginTop: 24, marginBottom: 0 }} />
         <SectionTitle title={ct('Last 7 days')} />
         <WeekBars days={week} today={today} />
+        <Text style={[typo('bodyStrong', sums), { color: t.ink, marginTop: 10, textAlign: 'center' }]}>{sums}</Text>
         {points ? <View style={{ marginTop: 12 }}><SevaLink /></View> : (
           <Text style={[typo('small', streakLine), { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{streakLine}</Text>
         )}
@@ -221,35 +216,5 @@ function NoteLine({ note, onSave }: { note: string; onSave: (s: string) => void 
         {note || ct('Add your own words under the number')}
       </Text>
     </Pressable>
-  );
-}
-
-function GoalEditor({ initial, onSave, onCancel }: { initial?: number; onSave: (n: number) => void; onCancel: () => void }) {
-  const t = useTheme();
-  const ct = useChrome();
-  const [text, setText] = useState(initial ? String(initial) : '');
-  const n = clampGoal(text);
-  const save = () => { if (n !== null) onSave(n); };
-  return (
-    <View style={{ width: '100%', maxWidth: 320, alignSelf: 'center', alignItems: 'center', marginBottom: 12 }}>
-      <TextBox
-        value={text}
-        onChangeText={(s) => setText(asciiDigits(s).replace(/[^0-9]/g, ''))}
-        keyboardType="number-pad"
-        maxLength={6}
-        autoFocus
-        placeholder={ct('Your goal')}
-        placeholderTextColor={t.sub}
-        accessibilityLabel={ct('Your goal')}
-        returnKeyType="done"
-        onSubmitEditing={save}
-        style={[type.bodyStrong, { width: 160, minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, textAlign: 'center' }]}
-      />
-      {text && n === null ? <Text style={[typo('small', ct('Choose a number from 1 to 100,000')), { color: t.sub, marginTop: 6 }]}>{ct('Choose a number from 1 to 100,000')}</Text> : null}
-      <Row style={{ justifyContent: 'center', marginTop: 10 }}>
-        <Pill label={ct('Cancel')} onPress={onCancel} />
-        <Button title={ct('Set goal')} onPress={save} disabled={n === null} />
-      </Row>
-    </View>
   );
 }

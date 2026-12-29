@@ -124,11 +124,10 @@ export type Practice = {
   goals: Record<string, number>; // entry -> the times a day the person chose
   saved: string[];
   remind: Record<string, Remind>;
-  voice: 'paath' | 'kirtan';
   paathSpeed: number; // of the paath (src/listen/rounds.ts SPEEDS); 0: not chosen yet (paathSpeed below)
   songSpeed: number; // of the kirtan: as it was sung
 };
-export const EMPTY: Practice = { counts: {}, goals: {}, saved: [], remind: {}, voice: 'paath', paathSpeed: 0, songSpeed: 1 };
+export const EMPTY: Practice = { counts: {}, goals: {}, saved: [], remind: {}, paathSpeed: 0, songSpeed: 1 };
 // To begin with a little faster than it was read, not very fast (the owner, 29 Dec 2026); a brisk reading as it is.
 export const paathSpeed = (p: Practice, r: Pick<Entry, 'b'>) => p.paathSpeed || (r.b ? 1 : 1.5);
 const ID = /^[jgmdr]\d{1,3}$/;
@@ -140,7 +139,7 @@ export const MAX_GOAL = 5000;
 export function cleanPractice(raw: string | null | undefined): Practice {
   let p: Record<string, unknown>;
   try { p = obj(JSON.parse(raw || 'null')); } catch { return EMPTY; }
-  const out: Practice = { counts: {}, goals: {}, saved: [], remind: {}, voice: p.voice === 'kirtan' ? 'kirtan' : 'paath', paathSpeed: p.paathSpeed ? cleanSpeed(p.paathSpeed) : 0, songSpeed: cleanSpeed(p.songSpeed) };
+  const out: Practice = { counts: {}, goals: {}, saved: [], remind: {}, paathSpeed: p.paathSpeed ? cleanSpeed(p.paathSpeed) : 0, songSpeed: cleanSpeed(p.songSpeed) };
   for (const [id, days] of Object.entries(obj(p.counts))) {
     if (!ID.test(id)) continue;
     const d = Object.entries(obj(days)).filter(([k, n]) => DAY.test(k) && int(n, 1, 100000) !== null);

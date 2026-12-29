@@ -42,13 +42,15 @@ export const TEXT = {
   found: '{n} found',
   nothing: 'Nothing found. Try another word, or an Ang number.',
   count: '{n} shabads',
-  today: 'Today: {n} of {goal}',
+  done: 'Done today',
+  left: 'Still to do',
+  timesN: '{n} times',
+  timeOne: '1 time',
   dayOf: 'Day {d} of {total}',
   day: 'Day {d}',
   doneToday: 'Today is complete',
   play: 'Repeat {n} times',
   stop: 'Stop',
-  playing: 'Now {n} of {total}',
   one: 'I read it once',
   undo: 'Undo',
   times: 'How many times',
@@ -58,7 +60,10 @@ export const TEXT = {
   paath: 'Paath',
   kirtan: 'Kirtan',
   speed: 'Speed',
-  about: 'All {n} take about {m} minutes',
+  howLong: 'Time to hear it {n} times, at each speed',
+  min: '{m} min',
+  minSec: '{m}:{s} min',
+  hourMin: '{h} h {m} min',
   recordings: 'Kirtan of this shabad',
   noSound: 'No recording can play here just now. You can still read and count.',
   vidhi: 'Vidhi, as the old gutka gives it',
@@ -85,3 +90,6 @@ export const WORDS: [string, string][] = [
   ['Pauri', 'A stanza, as in Japji Sahib.'],
   ['Ardas', 'The standing prayer before and after.'],
 ];
+
+// Kirtan the owner took off its shabad (29 Dec 2026, by ear): "Ja Tu Mere Val Hai", and both of "Sunahu Binanti Thakur Mere". Only the paath stays.
+export const LEFT_OUT = new Set(['rakhya-ja-tu-mere-wal-hai-ta-kiya-mauchhanda', 'rakhya-sunahu-binantee-thaakur-mere', 'rakhya-suno-benantee-takur-mere']);

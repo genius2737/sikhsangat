@@ -2,6 +2,7 @@
 // sound picker and the voice recorder.
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { useSheet } from '@/page/sheet';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -62,6 +63,7 @@ export function Help({ children }: { children: React.ReactNode }) {
 }
 
 export function Choice<K extends string | number>({ value, options, onChange, label }: { value: K; options: [K, string][]; onChange: (k: K) => void; label: string }) {
+  if (options.length > 2) return <Dropdown label={label} value={value} choices={options.map(([k, l]) => ({ value: k, label: l }))} onChange={onChange} />;
   return (
     <View accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {options.map(([k, l]) => <Pill key={String(k)} label={l} active={k === value} onPress={() => onChange(k)} accessibilityLabel={`${label}: ${l}`} />)}

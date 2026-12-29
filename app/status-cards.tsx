@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Text, useWindowDimensions, View } from 'react-native';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { tell } from '@/ask';
 import { router, Stack } from 'expo-router';
 import { SvgXml } from 'react-native-svg';
@@ -105,13 +106,8 @@ export default function StatusCards() {
       <CardPages here="status-cards" lang={lang} />
       <P>{tr('intro', lang)}</P>
 
-      <SectionTitle title={tr('occasion', lang)} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {list.map((o) => (
-          <Pill key={o.key} label={labelFor(o, lang)} tail={o.days !== null ? ` · ${whenWords(o.days, lang)}` : ''} active={o.key === current.key}
-            onPress={() => { setPick(o.key); setVariant(0); }} />
-        ))}
-      </View>
+      <Dropdown label={tr('occasion', lang)} value={current.key} onChange={(k) => { setPick(k); setVariant(0); }}
+        choices={list.map((o) => ({ value: o.key, label: labelFor(o, lang), detail: o.days !== null ? whenWords(o.days, lang) : undefined }))} />
 
       {state === 'loading' ? <ActivityIndicator style={{ marginTop: 32 }} color={t.icon} accessibilityLabel={tr('loading', lang)} /> : null}
       {state === 'failed' ? (
@@ -139,19 +135,11 @@ export default function StatusCards() {
         </>
       ) : null}
 
-      <SectionTitle title={tr('colour', lang)} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {THEMES.map((th) => <Pill key={th.id} label={th.name[lang]} active={th.id === prefs.theme} onPress={() => setPrefs({ ...prefs, theme: th.id })} />)}
-      </View>
-      <SectionTitle title={tr('layout', lang)} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {LAYOUTS.map((l) => <Pill key={l.id} label={l.name[lang]} active={l.id === prefs.layout} onPress={() => setPrefs({ ...prefs, layout: l.id })} />)}
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('colour', lang)} value={prefs.theme} choices={THEMES.map((th) => ({ value: th.id, label: th.name[lang] }))} onChange={(theme) => setPrefs({ ...prefs, theme })} />
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('layout', lang)} value={prefs.layout} choices={LAYOUTS.map((l) => ({ value: l.id, label: l.name[lang] }))} onChange={(layout) => setPrefs({ ...prefs, layout })} />
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('language', lang)} value={lang} choices={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} onChange={(l) => setPrefs({ ...prefs, lang: l })} />
         <Pill label={tr('meaning', lang)} active={prefs.meaning} onPress={() => setPrefs({ ...prefs, meaning: !prefs.meaning })} />
-      </View>
-
-      <SectionTitle title={tr('language', lang)} />
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
       </View>
       <SectionTitle title={tr('yourName', lang)} />
       <TextBox

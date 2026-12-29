@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Dropdown } from '@/dropdown/Dropdown';
-import { needsDropdown } from '@/dropdown/logic';
 import { shareWords } from '@/share';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { toGurmukhi } from '@/keyboard/logic';
@@ -12,13 +11,12 @@ import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
 import { GENDER_FILTERS, NAME_AKHAR, activeFilters, favKey, hukamLetter, type GenderFilter, type BabyName, type Rank, rankGroups, rowLetters, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
-import { CardRule, FilterChips, FilterLabel, LetterHead, NameCard } from '@/names/Layout';
+import { CardRule, FilterChips, LetterHead, NameCard } from '@/names/Layout';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useNameSearch, useNamesById } from '@/names/hooks';
 import { NameGroup, NameRow } from '@/names/NameRow';
 import { NameDetail } from '@/names/NameDetail';
 import { pressedState } from '@/a11y';
-import { ScrollRow } from '@/ScrollRow';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { isStale } from '@/dailyhukamnama/logic';
 import { dateLocale, useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
@@ -135,18 +133,9 @@ function Names() {
     </View>
   ) : null;
   const hukamButton = <Button title={ct("Use today's Hukamnama letter")} tone="ghost" icon="book-outline" onPress={pickHukamLetter} disabled={hukamBusy} />;
-  const genderPills = GENDER_FILTERS.map((g) => (
-    <Pill key={g.value} label={ct(g.label)} active={gender === g.value} onPress={() => setGender(g.value)}
-      accessibilityLabel={g.value === 'all' ? ct('All names') : g.value === 'U' ? ct('Names for a boy or a girl') : ct('{label} names, and names for both', { label: ct(g.label) })} />
-  ));
-  const letterChips = (
-    <>
-      <LetterChip label={ct('All')} active={!letter} onPress={() => setLetter('')} a11y={ct('All first letters')} />
-      {letters.map((l) => (
-        <LetterChip key={l} label={l} gurmukhi active={letter === l} quiet={!search.loading && !search.letters[l]} onPress={() => setLetter(letter === l ? '' : l)}
-          a11y={ct('Names starting with {letter}, {count}', { letter: l, count: search.letters[l] ? search.letters[l] : search.loading ? ct('loading') : ct('none yet') })} tall={fresh} />
-      ))}
-    </>
+  const genderPick = (
+    <Dropdown label={ct('Boy or girl')} value={gender} onChange={setGender}
+      choices={GENDER_FILTERS.map((g) => ({ value: g.value, label: ct(g.label) }))} />
   );
   // The same letters as one drop-down box (searchable): each says how many names begin with it.
   const letterPick = (
@@ -160,9 +149,7 @@ function Names() {
       onChange={setLetter}
     />
   );
-  const letterRow = (pad: number) => needsDropdown(letters.length + 1)
-    ? <View style={{ paddingHorizontal: pad }}>{letterPick}</View>
-    : <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: pad }}>{letterChips}</ScrollRow>;
+  const half = { flex: 1, minWidth: 120 };
   const rankWord = (rank: Rank) => (rank === 0 ? ct('Names that begin with “{q}”', { q: asked }) : rank === 1 ? ct('Names with “{q}” in them', { q: asked }) : ct('Found in the meaning or origin'));
   // A letter with no names yet (M34): the letters written in the same row of the alphabet that have some.
   const near = letter && !asked && !search.loading && search.total === 0 ? rowLetters(letter, search.letters) : [];
@@ -220,11 +207,8 @@ function Names() {
                   </>
                 )}
                 <CardRule />
-                <FilterLabel>{ct('Boy or girl')}</FilterLabel>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{genderPills}</View>
-                <CardRule />
-                <Text style={[typo('small', firstLetterHelp), { color: t.sub, marginBottom: 8 }]}>{firstLetterHelp}</Text>
-                {letterRow(0)}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><View style={half}>{genderPick}</View><View style={half}>{letterPick}</View></View>
+                <Text style={[typo('small', firstLetterHelp), { color: t.sub, marginTop: 6 }]}>{firstLetterHelp}</Text>
                 {hukamOn ? <View style={{ gap: 8, marginTop: 12 }}>{hukamButton}{hukamNote}</View> : null}
               </Card>
               {search.offline ? <Text style={[typo('small', offlineLine), { color: t.sub, marginBottom: 4 }]}>{offlineLine}</Text> : null}
@@ -287,10 +271,9 @@ function Names() {
           </View>
           {all ? (
             <>
-              <ScrollRow contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>{genderPills}</ScrollRow>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 20 }}><View style={half}>{genderPick}</View><View style={half}>{letterPick}</View></View>
               {/* Naam Karan: the first letter of the Hukamnama gives the first letter of the name. */}
               <Text style={[typo('small', firstLetterFrom), { color: t.sub, paddingHorizontal: 20 }]}>{firstLetterFrom}</Text>
-              {letterRow(20)}
               {hukamOn ? <View style={{ paddingHorizontal: 20, gap: 6 }}>{hukamButton}{hukamNote}</View> : null}
             </>
           ) : null}

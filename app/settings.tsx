@@ -25,7 +25,7 @@ import { EVERYWHERE, VOICE_TITLE, t3 } from '@/affirmations/notice';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
-import { GOALS } from '@/simran/logic';
+import { GoalBox } from '@/simran/GoalBox';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, SETTINGS_PAGES, UPDATED_FOR_MS, clampFont, contentRow, settingsPage, shownPages } from '@/settings';
 import { applyAlarm, forgetAlarmStopped, loadAlarm, loadAlarmStopped, testAlarm } from '@/alarm/schedule';
 import { openExact, readExact } from '@/alarm/exact';
@@ -457,8 +457,7 @@ function ReadingPage() {
       {/* Meaning language by section (feat_meaning_by_section, off): the Pangti of the day and Nitnem apart from the rest. */}
       {on('meaning_by_section') ? <MeaningSettings /> : null}
       <SectionTitle title={ct('Simran goal')} />
-      <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
-      {!GOALS.includes(s.simranGoal) ? <P muted>{ct('Custom goal: {n} (change it on the Simran tab)', { n: s.simranGoal })}</P> : null}
+      <GoalBox goal={s.simranGoal} onSave={(n) => setSetting('simranGoal', n)} />
     </>
   );
 }

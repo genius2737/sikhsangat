@@ -56,7 +56,7 @@ test('counting: add, undo, the day of the reading', () => {
 test('anything can be in the phone’s storage: what does not fit is dropped', () => {
   assert.deepEqual(C.cleanPractice('nonsense'), C.EMPTY); assert.deepEqual(C.cleanPractice(null), C.EMPTY);
   const p = C.cleanPractice(JSON.stringify({ counts: { g1: { '2026-12-29': 3, x: 2 }, '../a': {} }, saved: ['g1', 'g1', 5], goals: { g1: 0, m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1, 9] }, g2: { hour: 99 } }, marks: { '12:g1': [10, 5], '12:g2': [5, 10] } }));
-  assert.deepEqual(p, { counts: { g1: { '2026-12-29': 3 } }, saved: ['g1'], goals: { m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1] } }, voice: 'paath', paathSpeed: 0, songSpeed: 1 });
+  assert.deepEqual(p, { counts: { g1: { '2026-12-29': 3 } }, saved: ['g1'], goals: { m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1] } }, paathSpeed: 0, songSpeed: 1 });
   assert.deepEqual([C.paathSpeed(p, {}), C.paathSpeed(p, { b: 1 }), C.paathSpeed({ ...p, paathSpeed: 2 }, { b: 1 })], [1.5, 1, 2]);
 });
 test('search finds by need, first line and Ang', () => {

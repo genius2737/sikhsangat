@@ -18,6 +18,8 @@ import { dateLocale, useChrome, useChromeLang, useHeaderTitle } from '@/chrome/u
 import { localDate } from '@/chrome/dates';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
+import { SUBJECTS } from '@/sggs/subjects';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
 import { RespectNote } from '@/sggs/RespectNote';
 import { Button, GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, typo, useTheme, column } from '@/ui';
@@ -81,6 +83,7 @@ function Sggs() {
   const recordings = onServer(useSehajTracks(on('sehaj')), have);
   const large = useTextScale() >= LARGE_TEXT; // there the Index button keeps only its icon
   const [placing, setPlacing] = useState(!!linkedLine);
+  const [subject, setSubject] = useState<string | null>(null);
   const opening = useRef(false);
 
   // The line's position is saved first, and the Reader resumes there. A line not on that Ang changes nothing.
@@ -177,22 +180,23 @@ function Sggs() {
   const readBy = ct('Read by Ang, 1 to {last}.', { last: LAST_ANG });
   const begin = ready && ss.lastAng ? ct('Continue from Ang {n}', { n: ss.lastAng }) : ct('Begin at Ang 1');
   const last = ready && ss.lastAng && ss.lastAt ? lastRead(ss.lastAt, ct, lang) : '';
+  const withWord = subject ? ct('Lines with the word {word}, in the order of the Angs. Press a line to open it.', { word: subject }) : '';
   const bookmarkHint = ct('Tap Save while reading an Ang and you will find it here.');
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingTop: 8, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: header('Guru Granth Sahib') }} />
       {note}
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <GText size={26} bold style={{ textAlign: 'center' }}>ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ</GText>
-      <Text style={[typo('body', readBy), { color: t.sub, textAlign: 'center', marginBottom: 24 }]}>{readBy}</Text>
+      <Text style={[typo('body', readBy), { color: t.sub, textAlign: 'center', marginBottom: 14 }]}>{readBy}</Text>
 
       {/* One thing to do now: go back to where you were, or begin. */}
       <Pressable
         onPress={() => setAng(ready && ss.lastAng ? ss.lastAng : 1)}
         accessibilityRole="button"
         accessibilityLabel={begin}
-        style={({ pressed }) => ({ minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14, borderRadius: radius.card, backgroundColor: t.sand, opacity: pressed ? 0.8 : 1 })}
+        style={({ pressed }) => ({ minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.card, backgroundColor: t.sand, opacity: pressed ? 0.8 : 1 })}
       >
         <View style={{ flex: 1 }}>
           <Text style={[typo('title', begin), { color: t.ink }]}>{begin}</Text>
@@ -224,6 +228,17 @@ function Sggs() {
           <FirstLetterSearch onOpen={openHit} />
         </>
       )}
+
+      {/* Shabads by subject (src/sggs/subjects.ts): the lines that have the subject's word, from BaniDB's search. */}
+      <SectionTitle title={ct('Shabads by subject')} />
+      <Dropdown label={ct('Subject')} value={subject} placeholder={ct('Choose a subject')} onChange={setSubject}
+        choices={SUBJECTS.map((x) => ({ value: x.word, label: x.name[lang], detail: x.word }))} />
+      {subject ? (
+        <View style={{ marginTop: 8 }}>
+          <Text style={[typo('small', withWord), { color: t.sub }]}>{withWord}</Text>
+          <ShabadSearch key={subject} word={subject} onOpen={openHit} onAng={setAng} />
+        </View>
+      ) : null}
 
       {/* The 31 raags in the order of Guru Granth Sahib Ji, each with its Angs (BaniDB's own list): one tap opens the first of them. */}
       <Fold label={ct('Raags and their Angs')} style={{ marginTop: 24 }}>

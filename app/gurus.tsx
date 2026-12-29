@@ -4,7 +4,6 @@ import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { ListGroup, ListItem, P, Screen, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { ArchCrown } from '@/art';
 import { useGurus } from '@/gurus/hooks';
 import { guruNumber } from '@/gurus/logic';
 import { ID, arrange, useMoreTree } from '@/structure/more';
@@ -38,15 +37,13 @@ function Gurus() {
     <Screen grid>
       <Stack.Screen options={{ title: ct('The Ten Gurus') }} />
       <AppLanguage />
-      <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
-      <Text accessibilityRole="header" style={[typo('display', ct('The Ten Gurus')), { color: t.ink, textAlign: 'center' }]}>{ct('The Ten Gurus')}</Text>
-      <Text style={[typo('body', ct('Ten lives, one light, passed from Guru to Guru.')), { color: t.sub, textAlign: 'center', marginTop: 4, marginBottom: 24 }]}>{ct('Ten lives, one light, passed from Guru to Guru.')}</Text>
+      <Text style={[typo('body', ct('Ten lives, one light, passed from Guru to Guru.')), { color: t.sub, textAlign: 'center', marginBottom: 12 }]}>{ct('Ten lives, one light, passed from Guru to Guru.')}</Text>
       {/* feat_gurus_layout (off by default): the Gurus in one raised card first, then the timeline in a card with its key. */}
       {cards ? (
         <View>
           {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
           <GuruListCard gurus={scoped.shown} number={(g) => guruNumber(g, every)} />
-          <View style={{ height: 24 }} />
+          <View style={{ height: 16 }} />
           <TimelineCard gurus={gurus} legend />
         </View>
       ) : (<>

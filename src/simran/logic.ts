@@ -71,6 +71,13 @@ export function clampGoal(n: unknown): number | null {
   return r >= MIN_GOAL && r <= MAX_GOAL ? r : null;
 }
 
+// What was counted this month and since the first day on this phone (owner, 29 Dec 2026: Simran totals).
+export function totals(days: SimranDays, today: string): { month: number; all: number } {
+  let month = 0, all = 0;
+  for (const [k, n] of Object.entries(days)) { all += n; if (k.slice(0, 7) === today.slice(0, 7)) month += n; }
+  return { month, all };
+}
+
 // Keeps only valid day keys with whole, non-negative counts. Used when loading saved data of any version.
 export function cleanDays(raw: unknown, isValue: (v: number) => boolean = (v) => v >= 0): SimranDays {
   const out: SimranDays = {};

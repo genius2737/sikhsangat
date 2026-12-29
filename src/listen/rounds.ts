@@ -35,10 +35,11 @@ const PAATH: Record<number, number> = { 1.25: 1.1, 1.5: 1.2, 2: 1.4, 2.5: 1.55, 
 export const wordSpeed = (p: Pick<Piece, 'paath'> | undefined, speed: number) => (p?.paath ? PAATH[speed] ?? 1 : speed);
 
 // About how many minutes the whole count takes. secs: the length of each piece's recording.
-export function minutesFor(pieces: Piece[], secs: number[], times: number, speed: number): number {
+export function secondsFor(pieces: Piece[], secs: number[], times: number, speed: number): number {
   const once = pieces.reduce((t, p, i) => { const b = bounds(p, secs[i]); return t + ((b.end ?? secs[i]) - b.start) / wordSpeed(p, speed); }, 0);
-  return Math.max(1, Math.round((once * times) / 60));
+  return Math.round(once * times);
 }
+export const minutesFor = (pieces: Piece[], secs: number[], times: number, speed: number) => Math.max(1, Math.round(secondsFor(pieces, secs, times, speed) / 60));
 
 // What comes after a piece has been heard: the next piece, the first one again (a round is done), or nothing more.
 export function afterPiece(r: Rounds): { next: Rounds; round: boolean; over: boolean } {

@@ -107,7 +107,7 @@ export function Screen({ children, padded = true, top, bg, style, wide, grid, on
       ref={scroll}
       onLayout={onLayout}
       style={{ flex: 1, backgroundColor: bg ?? t.bg }}
-      contentContainerStyle={[wide ? undefined : grid ? gridColumn : column, padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
+      contentContainerStyle={[wide ? undefined : grid ? gridColumn : column, padded ? { padding: 20, paddingTop: 8, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
     >
       <ScrollTop.Provider value={toTop}>{children}</ScrollTop.Provider>
     </ScrollView>
@@ -166,7 +166,7 @@ export function SectionTitle({ title, action, onAction, mark }: { title: string;
   const t = useTheme();
   const a11y = useA11yPass();
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, action && onAction ? { minHeight: MIN_TOUCH } : null]}>
       {mark ? <View {...decorative(a11y)} style={{ marginRight: 8 }}><Icon name={mark} size={20} color={t.icon} /></View> : null}
       <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, flex: 1 }]}>{title}</Text>
       {action && onAction ? (
@@ -234,10 +234,12 @@ export function IconChip({ icon, tone = 'sand', size = 44 }: { icon: IconName; t
 
 // ---------- Entry tiles (job 70) ----------
 // Every entry to a place in the app is one ArchTile in an ArchGrid: a gurdwara-arch top, a soft base, a round icon seat
-// in the gold wash and the label under it. Two columns on a phone, three on a wide screen; the arch grows with the tile.
-const TILE_GAP = 12;
+// in the gold wash and the label under it. Three columns on a phone; the arch grows with the tile. A narrow tile shows its
+// detail only when it is a word or two ("31 shabads"); a screen reader always hears it.
+const TILE_GAP = 8;
 const scaled = (s: TextStyle, k: number): TextStyle => (k === 1 ? s : { ...s, fontSize: (s.fontSize ?? 16) * k, lineHeight: (s.lineHeight ?? 24) * k });
-const ArchContext = createContext({ cols: 2, arch: radius.tile });
+const SHORT_DETAIL = 14;
+const ArchContext = createContext({ cols: 2, arch: radius.tile, narrow: false });
 
 export function ArchGrid({ children }: { children: React.ReactNode }) {
   const win = useWindowDimensions().width;
@@ -248,7 +250,7 @@ export function ArchGrid({ children }: { children: React.ReactNode }) {
   const tiles = React.Children.toArray(children).filter(Boolean);
   if (!tiles.length) return null;
   return (
-    <ArchContext.Provider value={{ cols, arch }}>
+    <ArchContext.Provider value={{ cols, arch, narrow: avail / cols < 150 }}>
       <View onLayout={(e) => setMeasured(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', margin: -TILE_GAP / 2, marginBottom: TILE_GAP / 2 }}>{tiles}</View>
     </ArchContext.Provider>
   );
@@ -260,7 +262,8 @@ export function ArchTile({ icon, label, gurmukhi, detail, href, onPress, footer,
   icon?: IconName; label: string; gurmukhi?: string; detail?: string; href?: Href; onPress?: () => void; footer?: React.ReactNode; accessibilityLabel?: string; scale?: number;
 }) {
   const t = useTheme();
-  const { cols, arch } = useContext(ArchContext);
+  const { cols, arch, narrow } = useContext(ArchContext);
+  const more = detail && (!narrow || !label || detail.length <= SHORT_DETAIL) ? detail : '';
   const go = onPress ?? (href ? () => router.push(href) : undefined);
   return (
     <View style={{ width: `${100 / cols}%`, padding: TILE_GAP / 2 }}>
@@ -271,12 +274,12 @@ export function ArchTile({ icon, label, gurmukhi, detail, href, onPress, footer,
         style={({ pressed }) => [styles.tile, {
           borderTopLeftRadius: arch, borderTopRightRadius: arch, borderBottomLeftRadius: radius.tileBase, borderBottomRightRadius: radius.tileBase,
           borderColor: t.line, borderBottomColor: t.edge, backgroundColor: pressed ? t.sand : t.card,
-        }, !icon && styles.tileWords]}
+        }, narrow && styles.tileNarrow, !icon && styles.tileWords]}
       >
-        {icon ? <IconChip icon={icon} size={52} /> : null}
+        {icon ? <IconChip icon={icon} size={narrow ? 42 : 52} /> : null}
         {gurmukhi ? <GText size={22 * scale} style={{ marginTop: icon ? 8 : 0, textAlign: 'center' }}>{gurmukhi}</GText> : null}
-        <Text style={[scaled(gurmukhi ? typo('small', label) : typo('label', label), scale), { color: gurmukhi ? t.sub : t.ink, marginTop: gurmukhi || !icon ? 0 : 10, textAlign: 'center' }]}>{label}</Text>
-        {detail ? <Text style={[scaled(typo('small', detail), scale), { color: t.sub, marginTop: 2, textAlign: 'center' }]}>{detail}</Text> : null}
+        <Text style={[scaled(gurmukhi ? typo('small', label) : typo('label', label), scale), { color: gurmukhi ? t.sub : t.ink, marginTop: gurmukhi || !icon ? 0 : narrow ? 6 : 10, textAlign: 'center' }]}>{label}</Text>
+        {more ? <Text style={[scaled(typo('small', more), scale), { color: t.sub, marginTop: 2, textAlign: 'center' }]}>{more}</Text> : null}
         {footer ? <View style={{ alignSelf: 'stretch', alignItems: 'center', marginTop: 8 }}>{footer}</View> : null}
       </Pressable>
     </View>
@@ -513,9 +516,10 @@ const styles = StyleSheet.create({
   card: { padding: 18, marginBottom: 12 },
   pressed: { opacity: 0.85 },
   h: { marginBottom: 12, marginTop: 4 },
-  section: { flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 6, minHeight: MIN_TOUCH },
+  section: { flexDirection: 'row', alignItems: 'center', marginTop: 14, marginBottom: 6 },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, paddingLeft: 12 },
   tile: { flex: 1, minHeight: 132, borderWidth: edge.line, borderBottomWidth: edge.width, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 22, paddingBottom: 14, paddingHorizontal: 12 },
+  tileNarrow: { minHeight: 104, paddingTop: 14, paddingBottom: 8, paddingHorizontal: 5 },
   // A tile of words only: they sit in the middle, clear of the arch.
   tileWords: { minHeight: 112, justifyContent: 'center', paddingTop: 20 },
   // Words beside an icon in a button or a chip: they wrap inside it at large text and never run past its edge (critique M61).

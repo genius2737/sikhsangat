@@ -54,7 +54,7 @@ export function HomeRow({ icon, onPress, accessibilityLabel, right, children }: 
 const styles = StyleSheet.create({
   across: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 },
   share: { flexGrow: 1, flexBasis: 380 },
-  row: { flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginBottom: 12 },
-  press: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 72, paddingVertical: 12, paddingHorizontal: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginBottom: 8 },
+  press: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 60, paddingVertical: 8, paddingHorizontal: 14 },
   icon: { width: 28, alignItems: 'center' },
 });

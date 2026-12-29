@@ -11,7 +11,7 @@ import { HomeButton } from '@/page/WayOn';
 import { StateNote } from '@/page/parts';
 import { useListen } from '@/listen/PlayerProvider';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { minutesFor, newRounds, speedsFor, type Piece } from '@/listen/rounds';
+import { secondsFor, newRounds, speedsFor, type Piece } from '@/listen/rounds';
 import { setShabadReminder, type Permission } from '@/notifications';
 import { useOfficialLinks } from '@/officiallinks/hooks';
 import { toPlayerItem } from '@/officiallinks/logic';
@@ -28,7 +28,8 @@ import { addCount, ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay
 import { C, change, countOne, usePractice } from '@/rakhya/storage';
 import { entryName } from '@/rakhya/Row';
 import { Recordings } from '@/rakhya/Recordings';
-import { HOME_TITLE, TEXT } from '@/rakhya/logic';
+import { HOME_TITLE, LEFT_OUT, TEXT } from '@/rakhya/logic';
+
 
 export default function RakhyaShabad() {
   const t = useTheme(), ct = useChrome(), lang = useAppLang();
@@ -50,7 +51,8 @@ export default function RakhyaShabad() {
     loadShabad(r.s).then(({ shabad, fromPhone }) => { setText(shabad); if (!fromPhone) keepText(shabad); }).catch(() => setText('failed'));
   }, [r]);
   useEffect(() => { if (open) load(); }, [open, load]);
-  useEffect(() => { setTyped(null); }, [id]);
+  const [voice, setVoice] = useState<'paath' | 'kirtan'>('paath'); // for this shabad only: a choice made on one page never changes another
+  useEffect(() => { setTyped(null); setVoice('paath'); }, [id]);
   // Only the part of a longer shabad that the reading is of: a pauri, a salok, the first part of a chhant.
   const lines = useMemo(() => (text && text !== 'failed' && r ? text.lines.filter((l) => (!r.v0 || Number(l.id) >= r.v0) && (!r.v1 || Number(l.id) <= r.v1)) : []), [text, r]);
   const reading = useReading(lines);
@@ -61,19 +63,30 @@ export default function RakhyaShabad() {
   const own = sitting(r.v), goal = p.goals[id] || dayGoal(r.v), times = p.goals[id] || own;
   const today = p.counts[id]?.[localDay()] || 0, day = dayNumber(p, id), days = daysOf(r.v);
   const setGoal = (n: number) => change((q) => { const { [id]: _, ...rest } = q.goals; return { ...q, goals: n ? { ...rest, [id]: n } : rest }; });
-  const kirtan = rows.filter((x) => x.stream && Number(x.shabad) === r.s);
+  const kirtan = rows.filter((x) => x.stream && Number(x.shabad) === r.s && !LEFT_OUT.has(x.id));
   // The paath of exactly the words on this page, from its first word to its last: a recording of its own.
   const url = paathUrl(API_URL, r);
   const whole: Piece[] = url ? [{ item: { key: `paath:${id}`, id, kind: 'kirtan', title: r.line, artist: '', theme: '', note: '', url, license: '', home: `/rakhya/shabad?id=${id}` }, from: 0, to: 1000, paath: true }] : [];
   // A recording that itself sings the shabad 11 or 108 times is for listening, never for the count.
   const sung: Piece[] = kirtan.filter((x) => !/\b(\d+ ?x|\d+ times)\b/i.test(x.title)).slice(0, 1).map((x) => ({ item: toPlayerItem(x, 'rakhya_links'), from: 0, to: 1000 }));
-  const withKirtan = sung.length > 0 && (p.voice === 'kirtan' || !whole.length);
+  const withKirtan = sung.length > 0 && (voice === 'kirtan' || !whole.length);
   const pieces = withKirtan ? sung : whole, speed = withKirtan ? p.songSpeed : paathSpeed(p, r);
   const on_ = rounds?.tag === id ? rounds : null;
   const left = Math.max(1, times - (today % times || 0));
   const todo = today > 0 && today < times ? left : times;
   const secs = (key: string) => { if (key === `paath:${id}`) return r.a[1]; const v = rows.find((x) => `links:${x.id}` === key)?.duration || ''; return v.split(':').reduce((n, x) => n * 60 + (Number(x) || 0), 0); };
-  const minutes = pieces.length ? minutesFor(pieces, pieces.map((x) => secs(x.item.key)), todo, speed) : 0;
+  // Still to do: of the repeat that is playing, else of the day.
+  const toGo = on_ ? on_.total - on_.done : Math.max(0, goal - today);
+  // Under ten minutes the seconds count too, or every speed would say the same.
+  const clockOf = (sec: number) => {
+    const m = Math.round(sec / 60);
+    if (sec > 0 && sec < 600) return ct(TEXT.minSec, { m: Math.floor(sec / 60), s: String(sec % 60).padStart(2, '0') });
+    return m < 60 ? ct(TEXT.min, { m }) : ct(TEXT.hourMin, { h: Math.floor(m / 60), m: m % 60 });
+  };
+  const timeOf = (n: number, v: number) => (n && pieces.length ? secondsFor(pieces, pieces.map((x) => secs(x.item.key)), n, v) : 0);
+  const tally = (n: number) => `${ct(n === 1 ? TEXT.timeOne : TEXT.timesN, { n })}${pieces.length ? ` · ${clockOf(timeOf(n, speed))}` : ''}`;
+  // How long the whole count takes at each speed, so the person can choose by the time there is (owner, 29 Dec 2026).
+  const speeds = speedsFor(Platform.OS === 'web', !withKirtan).map((v) => ({ v, time: clockOf(timeOf(todo, v)) }));
   const start = () => { const x = newRounds(id, pieces, todo, speed); if (x) playRounds(x, countOne); };
 
   const rem = p.remind[id] || firstReminder(r.v);
@@ -114,10 +127,18 @@ export default function RakhyaShabad() {
       ) : null}
 
       <View style={card}>
-        <Text accessibilityRole="header" style={[typo('heading', ct(TEXT.practice)), { color: t.ink }]}>{ct(TEXT.practice)}</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-          <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', ct(TEXT.today, { n: today, goal })), { color: t.ink }]}>{ct(TEXT.today, { n: today, goal })}</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 6 }}>
+          <Text accessibilityRole="header" style={[typo('heading', ct(TEXT.practice)), { color: t.ink }]}>{ct(TEXT.practice)}</Text>
           {small(days ? ct(TEXT.dayOf, { d: Math.min(day, days), total: days }) : ct(TEXT.day, { d: day }))}
+        </View>
+        {/* What is done stands on the left and what is left on the right, each in times and in minutes (owner, 29 Dec 2026). */}
+        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${tally(toGo)}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+          {([[TEXT.done, today, 'left'], [TEXT.left, toGo, 'right']] as const).map(([word, n, side]) => (
+            <View key={side} style={{ flex: 1 }}>
+              <Text style={[typo('small', ct(word)), { color: t.sub, textAlign: side }]}>{ct(word)}</Text>
+              <Text style={[typo('bodyStrong', tally(n)), { color: t.ink, textAlign: side }]}>{tally(n)}</Text>
+            </View>
+          ))}
         </View>
         <View accessible={false} style={{ height: 10, borderRadius: radius.round, backgroundColor: t.sand, overflow: 'hidden' }}>
           <View style={{ width: `${Math.min(100, (today / goal) * 100)}%`, height: 10, backgroundColor: t.accent }} />
@@ -134,19 +155,26 @@ export default function RakhyaShabad() {
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {whole.length && sung.length ? (
               <Dropdown style={{ flex: 1 }} label={ct(TEXT.hear)} value={withKirtan ? 'kirtan' : 'paath'} choices={[{ value: 'paath' as const, label: ct(TEXT.paath) }, { value: 'kirtan' as const, label: ct(TEXT.kirtan) }]}
-                onChange={(voice) => change((q) => ({ ...q, voice }))} />
+                onChange={setVoice} />
             ) : null}
-            <Dropdown style={{ flex: 1 }} label={ct(TEXT.speed)} value={speed} choices={speedsFor(Platform.OS === 'web', !withKirtan).map((v) => ({ value: v, label: `${v}×` }))}
+            <Dropdown style={{ flex: 1 }} label={ct(TEXT.speed)} value={speed} choices={speeds.map(({ v, time }) => ({ value: v, label: `${v}×`, detail: time }))}
               onChange={(v) => { change((q) => ({ ...q, [withKirtan ? 'songSpeed' : 'paathSpeed']: v })); setRoundsSpeed(v); }} />
           </View>
         ) : null}
-        {on_ ? (
-          <>
-            <Text style={[typo('bodyStrong', ct(TEXT.playing, { n: on_.done + 1, total: on_.total })), { color: t.ink }]}>{ct(TEXT.playing, { n: on_.done + 1, total: on_.total })}</Text>
-            <Button title={ct(TEXT.stop)} icon="stop" onPress={stop} />
-          </>
-        ) : pieces.length ? <Button title={ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
-        {!on_ && pieces.length ? small(ct(TEXT.about, { n: todo, m: minutes })) : null}
+        {on_ ? <Button title={ct(TEXT.stop)} icon="stop" onPress={stop} /> : pieces.length ? <Button title={ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
+        {pieces.length ? (
+          <View style={{ gap: 6 }}>
+            {small(ct(TEXT.howLong, { n: todo }))}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 6 }}>
+              {speeds.map(({ v, time }) => (
+                <View key={v} accessible accessibilityLabel={`${v}×, ${time}`} style={{ flexGrow: 1, flexBasis: '30%', alignItems: 'center', paddingVertical: 4, borderRadius: radius.chip, backgroundColor: v === speed ? t.sand : 'transparent' }}>
+                  <Text style={[typo('bodyStrong', `${v}×`), { color: t.ink }]}>{`${v}×`}</Text>
+                  <Text style={[typo('small', time), { color: v === speed ? t.ink : t.sub }]}>{time}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
           <Button title={ct(TEXT.one)} icon="add" tone="ghost" onPress={() => countOne(id)} />
           {today ? <Button title={ct(TEXT.undo)} icon="return-down-back" tone="ghost" onPress={() => change((q) => addCount(q, id, -1))} /> : null}

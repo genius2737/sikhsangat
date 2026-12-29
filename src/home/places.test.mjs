@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { quickPlaces, standAbove } from './places.ts';
 
-const FLAGS = ['nitnem', 'sggs', 'gurdwaras', 'simran', 'calendar', 'sakhis'];
+const FLAGS = ['nitnem', 'sggs', 'rakhya', 'gurdwaras', 'simran', 'calendar', 'sakhis'];
 const home = readFileSync(new URL('../../app/(tabs)/index.tsx', import.meta.url), 'utf8');
 
-assert.deepEqual(quickPlaces(() => true), ['/nitnem', '/sggs', '/gurdwaras', '/calendar']);
-assert.deepEqual(quickPlaces((f) => f !== 'gurdwaras' && f !== 'calendar'), ['/nitnem', '/sggs', '/simran', '/sakhis']);
+assert.deepEqual(quickPlaces(() => true), ['/nitnem', '/sggs', '/rakhya', '/gurdwaras', '/calendar', '/sakhis']);
+assert.deepEqual(quickPlaces((f) => f !== 'gurdwaras' && f !== 'calendar'), ['/nitnem', '/sggs', '/rakhya', '/simran', '/sakhis']);
 for (let bits = 0; bits < 2 ** FLAGS.length; bits++) {
   const on = (f) => !!(bits & (1 << FLAGS.indexOf(f)));
   const quick = quickPlaces(on);
@@ -20,6 +20,6 @@ for (let bits = 0; bits < 2 ** FLAGS.length; bits++) {
   }
 }
 // Explore asks standAbove for every tile that can also stand higher, and has the others always.
-for (const p of ['/news', '/sggs', '/sakhis', '/calendar', '/gurdwaras']) assert.ok(home.includes(`lower('${p}') ? <ArchTile`), `${p} in Explore`);
+for (const p of ['/news', '/sggs', '/rakhya', '/sakhis', '/calendar', '/gurdwaras']) assert.ok(home.includes(`lower('${p}') ? <ArchTile`), `${p} in Explore`);
 for (const p of ['/gurus', '/history', '/learn', '/favorites', '/names', '/kirtan-karaoke', '/harmonium', '/familytree']) assert.match(home, new RegExp(`<ArchTile [^>]*href="${p}"`), p);
 console.log('home places: all tests passed');

@@ -58,9 +58,11 @@ test('M6: Start opens the bani of this hour', () => {
   assert.equal(startBani(g, () => true, 9).token, 'japji', 'all read: this part again');
   assert.equal(startBani(g, none, 20, 'Morning').token, 'japji', 'a part chosen by hand');
 });
-test('M5: a bani not read yet says Open, and a read one has a tick', () => {
+// 29 Dec 2026 (owner: less space): the arrow says that a row opens; the word Open is left out, and Read is still never written on an unread one.
+test('M5: a bani not read yet has only the arrow, never Read, and a read one has a tick', () => {
   const row = readFileSync(new URL('../nitnem/PolishRows.tsx', import.meta.url), 'utf8');
-  assert.match(row, /status \|\| ct\('Open'\)/);
+  assert.match(row, /const word = status \? /);
+  assert.match(row, /name="chevron-forward"/);
   assert.doesNotMatch(row, /ct\('Read'\)/);
   assert.match(row, /done \? <Icon name="checkmark-circle"/);
 });

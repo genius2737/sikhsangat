@@ -25,13 +25,14 @@ type Status =
 
 // Shabad search (feat_search_firstletter): the first letter of each word, a whole word, or an Ang number, in one box.
 // A line opens at its Ang; an Ang number opens that Ang. onOpen and onAng are the reader's own (app/sggs.tsx).
-export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; onAng: (ang: number) => void }) {
+// `word`: only the lines that have this Gurmukhi word, with no box (Shabads by subject); give it a key of its own.
+export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => void; onAng: (ang: number) => void; word?: string }) {
   const t = useTheme();
   const it = useIconText();
   const { on } = useContent();
   const { lang } = useSearchHistory();
-  const [mode, setMode] = useState<Mode>('letters');
-  const [text, setText] = useState('');
+  const [mode, setMode] = useState<Mode>(word ? 'word' : 'letters');
+  const [text, setText] = useState(word ?? '');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);
   const p = useMemo(() => plan(text, mode, on('keypads') ? toGurmukhi : undefined), [text, mode, on]);
@@ -73,6 +74,7 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
 
   return (
     <View>
+      {word ? null : <>
       <Text style={[typo('label', tr(S.modeLabel, lang)), { color: t.sub, marginBottom: 6 }]}>{tr(S.modeLabel, lang)}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {MODES.map((m) => <Pill key={m} label={tr(S[m], lang)} active={mode === m} onPress={() => pickMode(m)} accessibilityLabel={`${tr(S.modeLabel, lang)}: ${tr(S[m], lang)}`} />)}
@@ -123,6 +125,7 @@ export function ShabadSearch({ onOpen, onAng }: { onOpen: (hit: Hit) => void; on
           ) : null}
         </View>
       ) : null}
+      </>}
 
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {!text.trim() ? <Text style={[typo('small', tr(S.hint[mode], lang)), { color: t.sub }]}>{tr(S.hint[mode], lang)}</Text> : null}

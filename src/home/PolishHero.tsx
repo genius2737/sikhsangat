@@ -1,6 +1,6 @@
 // Home hero and quick tiles (feat_design_polish, jobs 121 and 122). One navy hero: a licensed photograph of Darbar Sahib on
 // top (nothing written over it), then the Khanda, the greeting, today's Hukamnama, and where you left off on a white card
-// with its progress. Under it four large tiles, each with a small marigold dash.
+// with its progress. Under it six tiles, three in a row.
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
@@ -8,6 +8,8 @@ import { Khanda } from '@/art/Symbols';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon, type IconName } from '@/art/Icon';
 import { useAcross } from '@/display/across';
+import { LARGE_TEXT } from '@/display/logic';
+import { useTextScale } from '@/display/lines';
 import { Button, fonts, IconChip, latinText, MIN_TOUCH, ProgressBar, radius, raised, typo, useTheme } from '@/ui';
 
 export type HeroProps = {
@@ -61,10 +63,11 @@ export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
 
 export type QuickTile = { icon: IconName; label: string; href: string };
 
-// Four large tiles in a 2 x 2 block on a phone and one row of four on a wide screen.
+// Three tiles in a row on a phone (two with large text), all in one row on a wide screen.
 export function QuickTiles({ tiles }: { tiles: QuickTile[] }) {
   const t = useTheme();
   const across = useAcross();
+  const big = useTextScale() >= LARGE_TEXT;
   if (!tiles.length) return null;
   return (
     <View style={styles.tiles}>
@@ -74,10 +77,9 @@ export function QuickTiles({ tiles }: { tiles: QuickTile[] }) {
           onPress={() => router.push(q.href as never)}
           accessibilityRole="button"
           accessibilityLabel={q.label}
-          style={({ pressed }) => [styles.tile, across && { flexBasis: '20%' }, { backgroundColor: pressed ? t.sand : t.card, borderColor: t.line, borderBottomColor: t.edge }]}
+          style={({ pressed }) => [styles.tile, big && { flexBasis: '45%' }, across && { flexBasis: '13%' }, { backgroundColor: pressed ? t.sand : t.card, borderColor: t.line, borderBottomColor: t.edge }]}
         >
-          <View style={{ width: 24, height: 3, borderRadius: radius.mark, backgroundColor: t.accent }} />
-          <IconChip icon={q.icon} size={48} />
+          <IconChip icon={q.icon} size={42} />
           <Text style={[typo('label', q.label), { color: t.ink, textAlign: 'center' }]}>{q.label}</Text>
         </Pressable>
       ))}
@@ -86,11 +88,11 @@ export function QuickTiles({ tiles }: { tiles: QuickTile[] }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { overflow: 'hidden', marginTop: 16, padding: 0 },
-  photo: { width: '100%', height: 150 },
+  hero: { overflow: 'hidden', marginTop: 12, padding: 0 },
+  photo: { width: '100%', height: 120 },
   beside: { width: '52%', height: 'auto', minHeight: 290 },
-  body: { padding: 16, gap: 14 },
+  body: { padding: 14, gap: 10 },
   resume: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.field, borderWidth: 1 },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 20 },
-  tile: { flexGrow: 1, flexBasis: '45%', minHeight: 104, alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 8, borderRadius: radius.card, borderWidth: 1, borderBottomWidth: 4 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  tile: { flexGrow: 1, flexBasis: '30%', minHeight: 92, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 5, borderRadius: radius.card, borderWidth: 1, borderBottomWidth: 4 },
 });

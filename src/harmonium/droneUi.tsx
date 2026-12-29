@@ -3,6 +3,7 @@
 // sound (audio.ts), so the trainer sounds like the harmonium and sits over the drone.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, Text, View } from 'react-native';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { Button, MIN_TOUCH, Pill, radius, type, typo, useTheme } from '@/ui';
 import { Words } from './Words';
 import { Icon } from '@/art/Icon';
@@ -86,20 +87,12 @@ export function DronePanel({ x, onSounding, children }: { x: Experience; onSound
 
       {children}
 
-      <Heading x={x}>{ct('Sound')}</Heading>
-      <Row>{STYLES.map((s) => <Pill key={s.id} label={ct(s.name)} active={style === s.id} onPress={() => setStyle(s.id)} accessibilityLabel={ct('Drone sound: {name}', { name: ct(s.name) })} />)}</Row>
-      <Hint x={x}>{ct(STYLES.find((s) => s.id === style)?.detail ?? '')}</Hint>
-
-      <Heading x={x}>{ct('First string')}</Heading>
-      <Row>{TUNINGS.map((tt) => <Pill key={tt.id} label={sur(tt.name)} active={tuning === tt.id} onPress={() => setTuning(tt.id)} accessibilityLabel={ct('First string: {name}', { name: sur(tt.name) })} />)}</Row>
-      <Hint x={x}>{ct(tn.detail)}</Hint>
-
-      {style === 'tanpura' ? (
-        <>
-          <Heading x={x}>{ct('How fast')}</Heading>
-          <Row>{PACES.map((p) => <Pill key={p.id} label={ct(p.name)} active={pace === p.id} onPress={() => setPace(p.id)} accessibilityLabel={ct('Drone speed: {name}', { name: ct(p.name) })} />)}</Row>
-        </>
-      ) : null}
+      <View style={{ marginTop: 14 }}><Row>
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={ct('Sound')} value={style} choices={STYLES.map((s) => ({ value: s.id, label: ct(s.name) }))} onChange={setStyle} />
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={ct('First string')} value={tuning} choices={TUNINGS.map((tt) => ({ value: tt.id, label: sur(tt.name) }))} onChange={setTuning} />
+        {style === 'tanpura' ? <Dropdown style={{ flex: 1, minWidth: 150 }} label={ct('How fast')} value={pace} choices={PACES.map((p) => ({ value: p.id, label: ct(p.name) }))} onChange={setPace} /> : null}
+      </Row></View>
+      <Hint x={x}>{ct(STYLES.find((s) => s.id === style)?.detail ?? '')} {ct(tn.detail)}</Hint>
 
       <Heading x={x}>{ct('Drone volume')}</Heading>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -174,12 +167,11 @@ export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on
 
   return (
     <View>
-      <Heading x={x}>{ct('Pattern')}</Heading>
-      <Row>{ALANKARS.map((p) => <Pill key={p.id} label={ct(p.name)} active={pattern === p.id} onPress={() => { setOn(false); setPattern(p.id); }} accessibilityLabel={ct('Pattern: {name}', { name: ct(p.name) })} />)}</Row>
+      <View style={{ marginTop: 14 }}><Row>
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={ct('Pattern')} value={pattern} choices={ALANKARS.map((p) => ({ value: p.id, label: ct(p.name) }))} onChange={(p) => { setOn(false); setPattern(p); }} />
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={ct('Direction')} value={dir} choices={DIRECTIONS.map((d) => ({ value: d.id, label: ct(d.name) }))} onChange={(d) => { setOn(false); setDir(d); }} />
+      </Row></View>
       <Hint x={x}>{ct(a.detail)}</Hint>
-
-      <Heading x={x}>{ct('Direction')}</Heading>
-      <Row>{DIRECTIONS.map((d) => <Pill key={d.id} label={ct(d.name)} active={dir === d.id} onPress={() => { setOn(false); setDir(d.id); }} accessibilityLabel={ct('Direction: {name}', { name: ct(d.name) })} />)}</Row>
 
       <Heading x={x}>{ct('Tempo')}</Heading>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

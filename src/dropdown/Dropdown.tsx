@@ -36,6 +36,7 @@ type Props<V extends string | number> = {
   searchable?: boolean; // default: more than 8 choices
   filter?: (choices: Choice<V>[], query: string) => Choice<V>[]; // a screen's own search (for example across scripts)
   testID?: string;
+  bare?: boolean; // only the current choice and the arrow, no caption and no box: for the top bar
   bar?: React.ReactNode; // a row kept in reach at the top of the open list (the player's Play / Pause over its ragi list)
 };
 
@@ -43,7 +44,7 @@ type Props<V extends string | number> = {
 // list could close with it, and all that was typed in it was gone (seen in scripts/reminders-web.test.mjs).
 const keepEscapeHere = () => window.addEventListener('keyup', (e) => { if (e.key === 'Escape') e.stopPropagation(); }, { capture: true, once: true });
 
-export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, filter, testID, bar }: Props<V>) {
+export function Dropdown<V extends string | number>({ label, value, choices, onChange, placeholder, disabled, style, searchable, filter, testID, bar, bare }: Props<V>) {
   const t = useTheme();
   const lines = useLines();
   const k = useTextScale();
@@ -105,7 +106,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   } : {};
 
   const place = rect ? placeList(rect, win.height, Math.max(1, shown.length) * ROW_HEIGHT, (withSearch ? SEARCH_BOX : 0) + (bar ? BAR : 0)) : null;
-  const width = rect ? Math.min(win.width - 24, Math.max(rect.width, 240)) : 0;
+  const width = rect ? Math.min(win.width - 24, Math.max(rect.width, bare ? 180 : 240)) : 0;
   const left = rect ? Math.max(12, Math.min(rect.x, win.width - 12 - width)) : 0;
   const boxProps: any = isWeb
     ? { 'aria-haspopup': 'listbox', onKeyDown: (e: any) => { const k = e.nativeEvent?.key; if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault?.(); show(); } } }
@@ -125,14 +126,14 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
         style={({ pressed }) => ({
           minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 4,
           borderRadius: radius.field, borderWidth: 1, borderColor: open ? t.primary : t.line, backgroundColor: t.card,
-          opacity: disabled ? 0.55 : 1, ...(pressed ? { backgroundColor: t.sand } : null),
+          opacity: disabled ? 0.55 : 1, ...(bare ? { gap: 2, paddingHorizontal: 8, borderColor: 'transparent', backgroundColor: 'transparent' } : null), ...(pressed ? { backgroundColor: t.sand } : null),
         })}
       >
-        <View style={{ flex: 1, minWidth: 0 }}>
-          {value != null && placeholder === undefined ? <Text numberOfLines={lines(1)} style={[typo('small', label), { color: t.sub }]}>{label}</Text> : null}
-          <Text numberOfLines={lines(1)} style={[typo('bodyStrong', closed), { color: value != null ? t.ink : t.sub }]}>{closed}</Text>
+        <View style={{ flex: bare ? undefined : 1, minWidth: 0 }}>
+          {value != null && placeholder === undefined && !bare ? <Text numberOfLines={lines(1)} style={[typo('small', label), { color: t.sub }]}>{label}</Text> : null}
+          <Text numberOfLines={lines(1)} style={[typo(bare ? 'label' : 'bodyStrong', closed), { color: value != null ? t.ink : t.sub }]}>{closed}</Text>
         </View>
-        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} color={t.icon} />
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={bare ? 16 : 20} color={t.icon} />
       </Pressable>
 
       {open && place ? (

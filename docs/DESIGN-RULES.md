@@ -67,9 +67,19 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 - **Group tiles of banis** (Nitnem, Paath audio) carry no icon of their own: the Gurmukhi name leads, and one small mark
   sits by the group heading. On More, no two entries share a drawing (`src/art/glyphs.test.mjs`).
 - **Entries are arch tiles** (`ArchTile` in an `ArchGrid`): arch top, soft base, round icon seat in the gold wash, label
-  under it; two columns on a phone. Not pill rows. Gurmukhi in a tile keeps the 1.9 line height and sits below the curve.
+  under it; three columns on a phone (two on a narrow one or with larger text, one with the largest), 8 px apart. On a narrow
+  tile the detail line shows only when it is a word or two; a screen reader always hears it (owner, 29 December 2026: less space). Not pill rows. Gurmukhi in a tile keeps the 1.9 line height and sits below the curve.
 - **Buttons are soft rounded rectangles (14), not pills**; chips and tabs 12; text fields 12; bottom sheets and dialogs
   24 on the top corners; small marks and badges 8. Avatars and icon seats stay round.
+
+## Less space, no confusion (owner, 29 December 2026)
+
+- A choice of more than three goes in a `Dropdown` with its caption in the box; two or three such boxes stand side by side.
+- A number is typed in one box, with the usual numbers in a `Dropdown` beside it, never as a row of number buttons.
+- The language of the app stands in the top bar beside Search (`src/page/AppLanguage.tsx`); on a phone narrower than 400 px, or
+  with larger text, at the top of the page. The language of one page is a `Dropdown` at its end.
+- A title that already stands in the top bar is not written again on the page. A word like "Open" on a row that has an arrow is left out.
+- Space is never saved by hiding what a control does: touch targets stay 48 px and Gurmukhi keeps its 1.9 line height.
 
 ## Language (job 74)
 

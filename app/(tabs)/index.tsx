@@ -36,7 +36,7 @@ import type { HomeSection } from '@/display/logic';
 import { baniIn } from '@/nitnem/baniIn';
 
 const TILE: Record<QuickPlace, { icon: QuickTile['icon']; label: string }> = {
-  '/nitnem': { icon: 'book', label: 'Nitnem' }, '/sggs': { icon: 'library', label: 'Guru Granth Sahib' }, '/gurdwaras': { icon: 'location', label: 'Gurdwaras' },
+  '/nitnem': { icon: 'book', label: 'Nitnem' }, '/sggs': { icon: 'library', label: 'Guru Granth Sahib' }, '/rakhya': { icon: 'shield-checkmark', label: 'Sankat Mochan Shabad' }, '/gurdwaras': { icon: 'location', label: 'Gurdwaras' },
   '/simran': { icon: 'mala', label: 'Simran' }, '/calendar': { icon: 'calendar', label: 'Calendar' }, '/sakhis': { icon: 'chatbubbles', label: 'Sakhis' },
 };
 
@@ -214,7 +214,7 @@ function FullHome() {
         <ArchGrid>
           <ArchTile icon="heart" label={ct('Saved')} href="/favorites" />
           {on('sggs') && lower('/sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
-          {on('rakhya') ? <ArchTile icon="shield-checkmark" label={ct('Sankat Mochan Shabad')} href={'/rakhya' as never} /> : null}
+          {on('rakhya') && lower('/rakhya') ? <ArchTile icon="shield-checkmark" label={ct('Sankat Mochan Shabad')} href={'/rakhya' as never} /> : null}
           {/* Dasam Granth (feat_home_dasam, needs Granths and Banis): our Dasam Bani source screen. */}
           {dasamTileOn(on) ? <ArchTile icon="book" label={ct('Dasam Granth')} onPress={() => router.push({ pathname: DASAM_TILE.pathname, params: DASAM_TILE.params })} /> : null}
           {/* Sakhis and the Gurus are inside Sikh History, as in More; each has its own tile while that is off. */}
@@ -261,7 +261,7 @@ function FullHome() {
     if (ROW_SECTIONS.includes(id)) {
       const group = [id];
       while (ROW_SECTIONS.includes(listed[i + 1])) group.push(listed[++i]);
-      blocks.push(<View key={id} style={{ marginTop: 36 }}><HomeRows>{group.map((g) => <React.Fragment key={g}>{sections[g]}</React.Fragment>)}</HomeRows></View>);
+      blocks.push(<View key={id} style={{ marginTop: 16 }}><HomeRows>{group.map((g) => <React.Fragment key={g}>{sections[g]}</React.Fragment>)}</HomeRows></View>);
     } else blocks.push(<React.Fragment key={id}>{sections[id]}</React.Fragment>);
   }
   blocks.splice(1, 0, messages);

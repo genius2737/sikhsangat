@@ -5,6 +5,18 @@ import type { DraftGroup } from '../shellStrings.ts';
 
 export const READING_GROUPS: DraftGroup[] = [
   {
+    where: 'app/sggs.tsx, app/(tabs)/simran.tsx, src/simran/GoalBox.tsx, app/voice.tsx (29 Dec 2026)',
+    text: {
+      'Shabads by subject': { pa: 'ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸ਼ਬਦ', hi: 'विषय के अनुसार शबद' },
+      'Subject': { pa: 'ਵਿਸ਼ਾ', hi: 'विषय' },
+      'Choose a subject': { pa: 'ਵਿਸ਼ਾ ਚੁਣੋ', hi: 'विषय चुनें' },
+      'Lines with the word {word}, in the order of the Angs. Press a line to open it.': { pa: '{word} ਸ਼ਬਦ ਵਾਲੀਆਂ ਪੰਗਤੀਆਂ, ਅੰਗਾਂ ਦੀ ਤਰਤੀਬ ਵਿੱਚ। ਖੋਲ੍ਹਣ ਲਈ ਪੰਗਤੀ ਦਬਾਓ।', hi: '{word} शब्द वाली पंक्तियाँ, अंगों के क्रम में। खोलने के लिए पंक्ति दबाएँ।' },
+      'This month {month}, in all {all}': { pa: 'ਇਸ ਮਹੀਨੇ {month}, ਕੁੱਲ {all}', hi: 'इस महीने {month}, कुल {all}' },
+      'Usual goals': { pa: 'ਆਮ ਟੀਚੇ', hi: 'आम लक्ष्य' },
+      'Voice language': { pa: 'ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ', hi: 'आवाज़ की भाषा' },
+    },
+  },
+  {
     where: 'src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens)',
     text: {
       'Text size': { pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ', hi: 'अक्षरों का आकार' },

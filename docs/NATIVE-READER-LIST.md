@@ -3002,7 +3002,13 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Open in the Shabad reader | ਸ਼ਬਦ ਰੀਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ | शबद रीडर में खोलें |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ | संकट मोचन शबद |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Shabads for every need, with vidhi and audio | ਹਰ ਲੋੜ ਲਈ ਸ਼ਬਦ, ਵਿਧੀ ਅਤੇ ਆਡੀਓ ਸਮੇਤ | हर ज़रूरत के लिए शबद, विधि और ऑडियो सहित |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | All {n} take about {m} minutes | ਸਾਰੇ {n} ਲਗਭਗ {m} ਮਿੰਟ ਲੈਣਗੇ | सभी {n} में लगभग {m} मिनट लगेंगे |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {m}:{s} min | {m}:{s} ਮਿੰਟ | {m}:{s} मिनट |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | 1 time | 1 ਵਾਰ | 1 बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Done today | ਅੱਜ ਹੋ ਗਏ | आज हो गए |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Still to do | ਬਾਕੀ | बाकी |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Time to hear it {n} times, at each speed | {n} ਵਾਰ ਸੁਣਨ ਦਾ ਸਮਾਂ, ਹਰ ਰਫ਼ਤਾਰ ਤੇ | {n} बार सुनने का समय, हर रफ़्तार पर |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {m} min | {m} ਮਿੰਟ | {m} मिनट |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {h} h {m} min | {h} ਘੰਟਾ {m} ਮਿੰਟ | {h} घंटा {m} मिनट |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan Shabad: the list and the vidhi were read in Sankat Mochan Shabad (Giani Narain Singh, Jeevan Publishers, Amritsar) and Gur Shabad Sidhi, Shardha Puran Granth (Sodhi Teja Singh, Bhai Chattar Singh Jiwan Singh, Amritsar), with one shabad from the gutka Shabad Sankat Mochan, scans by DiscoverSikhism on archive.org. | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ: ਸੂਚੀ ਅਤੇ ਵਿਧੀ ਇਨ੍ਹਾਂ ਪੁਸਤਕਾਂ ਤੋਂ ਪੜ੍ਹੀ ਗਈ: ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ (ਗਿਆਨੀ ਨਰੈਣ ਸਿੰਘ, ਜੀਵਨ ਪਬਲਿਸ਼ਰਜ਼, ਅੰਮ੍ਰਿਤਸਰ) ਅਤੇ ਗੁਰ ਸ਼ਬਦ ਸਿੱਧੀ, ਸ਼ਰਧਾ ਪੂਰਨ ਗ੍ਰੰਥ (ਸੋਢੀ ਤੇਜਾ ਸਿੰਘ, ਭਾਈ ਚਤਰ ਸਿੰਘ ਜੀਵਨ ਸਿੰਘ, ਅੰਮ੍ਰਿਤਸਰ), ਅਤੇ ਇੱਕ ਸ਼ਬਦ ਗੁਟਕਾ ਸ਼ਬਦ ਸੰਕਟ ਮੋਚਨ ਤੋਂ, ਸਕੈਨ DiscoverSikhism ਵੱਲੋਂ archive.org ਉੱਤੇ। | संकट मोचन शबद: सूची और विधि इन पुस्तकों से पढ़ी गई: संकट मोचन शबद (ज्ञानी नारायण सिंह, जीवन पब्लिशर्स, अमृतसर) और गुर शबद सिद्धि, श्रद्धा पूरन ग्रंथ (सोढी तेजा सिंह, भाई चतर सिंह जीवन सिंह, अमृतसर), और एक शबद गुटका शबद संकट मोचन से, स्कैन DiscoverSikhism द्वारा archive.org पर। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | One shabad | ਇੱਕ ਸ਼ਬਦ | एक शबद |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan Shabad is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ ਚਾਲੂ ਨਹੀਂ ਹਨ। | ऐप के इस रूप में संकट मोचन शबद चालू नहीं हैं। |
@@ -3018,12 +3024,10 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Search a need, a line or an Ang | ਲੋੜ, ਤੁਕ ਜਾਂ ਅੰਗ ਲੱਭੋ | ज़रूरत, पंक्ति या अंग खोजें |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {n} found | {n} ਮਿਲੇ | {n} मिले |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Nothing found. Try another word, or an Ang number. | ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਜਾਂ ਅੰਗ ਦਾ ਨੰਬਰ ਲਿਖੋ। | कुछ नहीं मिला। कोई और शब्द या अंग का नंबर लिखें। |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Today: {n} of {goal} | ਅੱਜ: {goal} ਵਿੱਚੋਂ {n} | आज: {goal} में से {n} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Day {d} of {total} | {total} ਵਿੱਚੋਂ ਦਿਨ {d} | {total} में से दिन {d} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Day {d} | ਦਿਨ {d} | दिन {d} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Today is complete | ਅੱਜ ਦਾ ਪਾਠ ਪੂਰਾ ਹੋਇਆ | आज का पाठ पूरा हुआ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Repeat {n} times | {n} ਵਾਰ ਦੁਹਰਾਓ | {n} बार दोहराएँ |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Now {n} of {total} | ਹੁਣ {total} ਵਿੱਚੋਂ {n} | अभी {total} में से {n} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | I read it once | ਮੈਂ ਇੱਕ ਵਾਰ ਪੜ੍ਹਿਆ | मैंने एक बार पढ़ा |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | How many times | ਕਿੰਨੀ ਵਾਰ | कितनी बार |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Its vidhi: {n} | ਇਸ ਦੀ ਵਿਧੀ: {n} | इसकी विधि: {n} |
@@ -3451,6 +3455,13 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/calendar.tsx (NEW DRAFT) | Today in each calendar: {months} | ਅੱਜ ਹਰ ਕੈਲੰਡਰ ਵਿੱਚ: {months} | आज हर कैलेंडर में: {months} |
 | src/calendar/EventDetail.tsx (NEW DRAFT) | How this date is worked out | ਇਹ ਤਾਰੀਖ਼ ਕਿਵੇਂ ਕੱਢੀ ਗਈ ਹੈ | यह तारीख़ कैसे निकाली गई है |
 | src/calendar/EventDetail.tsx (NEW DRAFT) | We have not checked this date yet. Please ask your Gurdwara which day they keep. | ਅਸੀਂ ਅਜੇ ਇਹ ਤਾਰੀਖ਼ ਜਾਂਚੀ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੇ ਗੁਰਦੁਆਰੇ ਤੋਂ ਪੁੱਛੋ ਕਿ ਉਹ ਕਿਹੜਾ ਦਿਨ ਮਨਾਉਂਦੇ ਹਨ। | हमने अभी यह तारीख़ जाँची नहीं है। कृपया अपने गुरुद्वारे से पूछें कि वे कौन सा दिन मनाते हैं। |
+| app/sggs.tsx, app/(tabs)/simran.tsx, src/simran/GoalBox.tsx, app/voice.tsx (29 Dec 2026) (NEW DRAFT) | Shabads by subject | ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸ਼ਬਦ | विषय के अनुसार शबद |
+| app/sggs.tsx, app/(tabs)/simran.tsx, src/simran/GoalBox.tsx, app/voice.tsx (29 Dec 2026) (NEW DRAFT) | Subject | ਵਿਸ਼ਾ | विषय |
+| app/sggs.tsx, app/(tabs)/simran.tsx, src/simran/GoalBox.tsx, app/voice.tsx (29 Dec 2026) (NEW DRAFT) | Choose a subject | ਵਿਸ਼ਾ ਚੁਣੋ | विषय चुनें |
+| app/sggs.tsx, app/(tabs)/simran.tsx, src/simran/GoalBox.tsx, app/voice.tsx (29 Dec 2026) (NEW DRAFT) | Lines with the word {word}, in the order of the Angs. Press a line to open it. | {word} ਸ਼ਬਦ ਵਾਲੀਆਂ ਪੰਗਤੀਆਂ, ਅੰਗਾਂ ਦੀ ਤਰਤੀਬ ਵਿੱਚ। ਖੋਲ੍ਹਣ ਲਈ ਪੰਗਤੀ ਦਬਾਓ। | {word} शब्द वाली पंक्तियाँ, अंगों के क्रम में। खोलने के लिए पंक्ति दबाएँ। |
+| app/sggs.tsx, app/(tabs)/simran.tsx, src/simran/GoalBox.tsx, app/voice.tsx (29 Dec 2026) (NEW DRAFT) | This month {month}, in all {all} | ਇਸ ਮਹੀਨੇ {month}, ਕੁੱਲ {all} | इस महीने {month}, कुल {all} |
+| app/sggs.tsx, app/(tabs)/simran.tsx, src/simran/GoalBox.tsx, app/voice.tsx (29 Dec 2026) (NEW DRAFT) | Usual goals | ਆਮ ਟੀਚੇ | आम लक्ष्य |
+| app/sggs.tsx, app/(tabs)/simran.tsx, src/simran/GoalBox.tsx, app/voice.tsx (29 Dec 2026) (NEW DRAFT) | Voice language | ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ | आवाज़ की भाषा |
 | src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Text size | ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ | अक्षरों का आकार |
 | src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | More options | ਹੋਰ ਚੋਣਾਂ | और विकल्प |
 | src/Reader.tsx, src/reader/MorePanel.tsx (the reading page: the bar under the text, and what More opens) (NEW DRAFT) | Type a word, or the first letters of the words | ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ, ਜਾਂ ਸ਼ਬਦਾਂ ਦੇ ਪਹਿਲੇ ਅੱਖਰ | कोई शब्द लिखें, या शब्दों के पहले अक्षर |
@@ -5764,7 +5775,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (176)
+## B. English written straight into a screen, with no Punjabi or Hindi (178)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5792,13 +5803,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:240 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/pothi/index.tsx:245 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/index.tsx:246 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
-| app/sggs.tsx:49 | title | Guru Granth Sahib |
+| app/sggs.tsx:51 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:98 | text | Promise |
 | src/Reader.tsx:728 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
-| src/sggs/ShabadSearch.tsx:78 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
+| src/sggs/ShabadSearch.tsx:80 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
 | src/vyakhya/Panel.tsx:163 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
 | src/vyakhya/Panel.tsx:213 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
@@ -5857,12 +5868,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:149 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
 
-### Other screens (109)
+### Other screens (111)
 
 | Where | Kind | English |
 |---|---|---|
 | app/(tabs)/index.tsx:39 | label | Nitnem |
 | app/(tabs)/index.tsx:39 | label | Guru Granth Sahib |
+| app/(tabs)/index.tsx:39 | label | Sankat Mochan Shabad |
 | app/(tabs)/index.tsx:39 | label | Gurdwaras |
 | app/(tabs)/index.tsx:40 | label | Simran |
 | app/(tabs)/index.tsx:40 | label | Calendar |
@@ -5900,7 +5912,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/gurdwaras.tsx:305 | text | SEARCH_FROM \|\| find.query) ? |
 | app/guru/[id].tsx:79 | title | The Gurus |
 | app/guru/[id].tsx:185 | label | ${s.title}, ${readingTime(s.body, ct)} |
-| app/gurus.tsx:24 | title | The Gurus |
+| app/gurus.tsx:23 | title | The Gurus |
 | app/history.tsx:20 | label | About Sikhism |
 | app/history.tsx:21 | label | Know Sikhi |
 | app/history.tsx:21 | detail | People, places and ideas, each with a picture |
@@ -5916,13 +5928,14 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:26 | detail | In India and Pakistan, with their history |
 | app/history.tsx:27 | label | Sikh terms and meanings |
 | app/history.tsx:27 | detail | Words you hear at the gurdwara, explained |
-| app/names.tsx:33 | title | Baby names |
+| app/names.tsx:31 | title | Baby names |
 | app/news.tsx:157 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/pictures.tsx:26 | title | Paintings of the Gurus |
 | app/pictures.tsx:26 | note | Nobody painted the Gurus from life. These are how painters of long ago pictured them. |
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
+| app/rakhya/shabad.tsx:135 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${tally(toGo)} |
 | app/sakhi/[id].tsx:73 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
@@ -5934,9 +5947,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:40 | label | ${x.term}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
-| src/affirmations/components.tsx:94 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
-| src/affirmations/components.tsx:95 | label | ${S.volumeDown}: ${label} |
-| src/affirmations/components.tsx:97 | label | ${S.volumeUp}: ${label} |
+| src/affirmations/components.tsx:96 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
+| src/affirmations/components.tsx:97 | label | ${S.volumeDown}: ${label} |
+| src/affirmations/components.tsx:99 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
@@ -5956,7 +5969,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirat/Picker.tsx:110 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/names/NameRow.tsx:40 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
-| src/nitnem/PolishRows.tsx:44 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
+| src/nitnem/PolishRows.tsx:43 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
 | src/onboarding/store.tsx:34 | text | Promise |

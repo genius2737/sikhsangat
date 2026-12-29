@@ -56,8 +56,9 @@ test('text scaling: 100% changes nothing, nested text keeps its parent size', ()
   assert.deepEqual(scaledText({}, 2, true), {});
 });
 test('tiles: unchanged at 100%, fewer columns for large words', () => {
-  assert.deepEqual([350, 600].map((w) => tileColumns(w, 1)), [2, 3]);
-  assert.deepEqual([280, 350, 600, 1100].map((w) => tileColumns(w, 2)), [1, 1, 2, 3]);
+  assert.deepEqual([280, 350, 600].map((w) => tileColumns(w, 1)), [2, 3, 4]);
+  assert.deepEqual([280, 350, 600, 1100].map((w) => tileColumns(w, 2)), [1, 1, 2, 4]);
+  assert.equal(tileColumns(372, 1.5), 2);
 });
 test('app Text is swapped for the scaled one in app/ and src/ only', () => {
   const require = createRequire(import.meta.url);

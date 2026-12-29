@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { Card, ListGroup, ListItem, P, Pill, Screen, SectionTitle, SwitchRow, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -48,16 +49,13 @@ export default function VoiceSettings() {
         </>
       ) : null}
       <Card style={{ marginTop: 12 }}>
-        <Text style={[typo('overline', ct('VOICE LANGUAGE')), { color: t.sub }]}>{ct('VOICE LANGUAGE')}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-          {LANGS.map((l) => <Pill key={l.id} label={l.native.startsWith('English') ? l.native : (ct(l.label) === l.native ? l.native : `${l.native} (${ct(l.label)})`)} active={prefs.lang === l.id} onPress={() => setPrefs({ lang: l.id })} />)}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Dropdown style={{ flex: 1, minWidth: 150 }} label={ct('Voice language')} value={prefs.lang} onChange={(l) => setPrefs({ lang: l })}
+            choices={LANGS.map((l) => ({ value: l.id, label: l.native.startsWith('English') || ct(l.label) === l.native ? l.native : `${l.native} (${ct(l.label)})` }))} />
+          <Dropdown style={{ flex: 1, minWidth: 120 }} label={ct('Speed')} value={prefs.speed} onChange={(v) => setPrefs({ speed: v })}
+            choices={[{ value: 'normal', label: ct('Normal') }, { value: 'slow', label: ct('Slow') }]} />
         </View>
         <Text style={[typo('small', ct('For Punjabi, choose Hindi: it is the nearest voice a phone has.')), { color: t.sub, marginTop: 8 }]}>{ct('For Punjabi, choose Hindi: it is the nearest voice a phone has.')}</Text>
-        <Text style={[typo('overline', ct('SPEED')), { color: t.sub, marginTop: 14 }]}>{ct('SPEED')}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-          <Pill label={ct('Normal')} active={prefs.speed === 'normal'} onPress={() => setPrefs({ speed: 'normal' })} />
-          <Pill label={ct('Slow')} active={prefs.speed === 'slow'} onPress={() => setPrefs({ speed: 'slow' })} />
-        </View>
         {status === 'missing' ? <NoVoiceNote lang={prefs.lang} onEnglish={() => setPrefs({ lang: 'en-IN' })} /> : null}
         {status === 'ok' ? <Text style={[typo('small', ct('A Hindi voice was found on this phone.')), { color: t.sub, marginTop: 10 }]}>{ct(prefs.lang === 'hi-IN' ? 'A Hindi voice was found on this phone.' : 'An English voice was found on this phone.')}</Text> : null}
       </Card>

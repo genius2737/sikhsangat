@@ -106,3 +106,5 @@ Explore on Home: Saved, Guru Granth Sahib, Dasam Granth, Sakhis, Gurus, Sikh His
 Trust, Katha, Library, SikhNet Play, Dhadi, Videos, Speeches, Sing Kirtan. The bottom tabs, every switch and an order a person set on Home are as they were.
 
 Added on 28 December 2026: 20 more sakhis (s37 to s56), the list of the 31 raags with their Angs (`app/sggs.tsx`), and Share on topic pages and pictures. Left out: stories with no good source or where the books disagree.
+
+Added on 29 December 2026: Shabads by subject (32 subjects on the Guru Granth Sahib page: the lines that have the subject's word, from BaniDB's search; nobody sorts them by hand) and Simran totals for this month and in all. Checked and already here: radio favourites, recently played, sleep timer, alarm, themes. Still left out: public chat, recording of radio, a computer voice for sakhis, photographs of Gurdwaras (no licensed source).

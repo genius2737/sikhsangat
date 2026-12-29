@@ -3,7 +3,7 @@
 // Each case sets process.env.TZ so the same checks run in zones ahead of, at, and behind UTC.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { addDays, cleanDays, cleanGoals, cleanNote, clampGoal, cleanTimer, timerClock, timerSeconds, timerWithGoal, dayKey, history, parseDayKey, streak, skyWidth, SKY_MIN, SKY_RATIO, SIMRAN_FIXED } from '../src/simran/logic.ts';
+import { addDays, cleanDays, cleanGoals, cleanNote, clampGoal, cleanTimer, timerClock, timerSeconds, timerWithGoal, dayKey, history, parseDayKey, streak, skyWidth, SKY_MIN, SKY_RATIO, SIMRAN_FIXED, totals } from '../src/simran/logic.ts';
 import { readFileSync } from 'node:fs';
 
 let passed = 0;
@@ -181,6 +181,11 @@ test('the counter fits above the mini player (review, 14 Dec 2026)', () => {
   const screen = readFileSync(new URL('../app/(tabs)/simran.tsx', import.meta.url), 'utf8');
   assert.match(screen, /useMiniPlayerSpace\(\)/, 'the screen takes the mini player into account');
   assert.match(screen, /skyWidth\(width, viewH - player, fontScale\)/);
+});
+
+test('totals: this month, and all days', () => {
+  assert.deepEqual(totals({ '2026-11-30': 5, '2026-12-01': 7, '2026-12-29': 10 }, '2026-12-29'), { month: 17, all: 22 });
+  assert.deepEqual(totals({}, '2026-12-29'), { month: 0, all: 0 });
 });
 
 console.log(`${passed} passed${process.exitCode ? ', some FAILED' : ''}`);
