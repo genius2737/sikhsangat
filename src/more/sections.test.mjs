@@ -69,7 +69,7 @@ test('shownSections: only tiles that are on, and a section with none is hidden',
 });
 
 test('near copies are one tile; with the tile that took it in off, a joined one is back (owner, 26 Dec 2026)', () => {
-  assert.deepEqual(JOINED, { '/daily-hukamnama': '/hukamnama', '/status-cards': '/daily-quote', '/vyakhya': '/katha', '/gurus': '/history', '/sggs': '/granths', '/sakhis': '/history', '/sikhnet-play': '/kirtan-library' });
+  assert.deepEqual(JOINED, { '/daily-hukamnama': '/hukamnama', '/daily-quote': '/hukamnama', '/vyakhya': '/katha', '/gurus': '/history', '/sggs': '/granths', '/sakhis': '/history', '/sikhnet-play': '/kirtan-library' });
   const all = shownSections(() => true).flatMap((s) => s.routes);
   assert.equal(all.length, MORE_ROUTES.length - 7);
   for (const [gone, into] of Object.entries(JOINED)) {
@@ -85,8 +85,8 @@ test('near copies are one tile; with the tile that took it in off, a joined one 
   assert.match(read('../../app/history.tsx'), /on\('sakhis'\) \?[^\n]*router\.push\('\/sakhis'\)/);
   assert.match(read('../../app/granths/index.tsx'), /router\.push\('\/sggs'\)/);
   assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /href=\{'\/sikhnet-play' as never\}/);
-  assert.match(read('../../app/daily-quote.tsx'), /<CardPages here="daily-quote"/); assert.match(read('../../app/status-cards.tsx'), /<CardPages here="status-cards"/);
-  for (const w of ['Card, wallpaper and status cards', 'Gurbani explained, by speaker or by bani', 'Read and listen, from Sri Harmandir Sahib']) assert.ok(more.includes(`'${w}'`) && CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
+  assert.match(read('../../app/hukamnama.tsx'), /on\('daily_quote'\)[\s\S]*router\.push\('\/daily-quote'\)/); assert.ok(CHROME_TEXT['One line of this Hukamnama as a picture, to save or send']?.pa);
+  for (const w of ['Gurbani explained, by speaker or by bani', 'Read and listen, from Sri Harmandir Sahib']) assert.ok(more.includes(`'${w}'`) && CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
 });
 
 test('the sections hold what their names say', () => {

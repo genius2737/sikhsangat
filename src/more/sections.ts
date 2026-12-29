@@ -31,13 +31,13 @@ export const MORE_ROUTES: readonly MoreRoute[] = MORE_SECTIONS.flatMap((s) => [.
 // Tiles that were near copies of another (owner, 26 Dec 2026): the second opens a page where both are found, so while its
 // tile shows, the first is not drawn beside it. With the second switched off the first has its own tile again.
 //   Today's Hukamnama: the same page as Hukamnama (app/hukamnama.tsx).
-//   Status cards: the other half of Pangti of the day, one Gurbani line as a picture (src/dailyquote/CardPages.tsx).
+//   Pangti of the day: a row under the day's Hukamnama, the shabad it is a line of (app/hukamnama.tsx; owner, 29 Dec 2026).
 //   Vyakhya: katha by bani and Ang, the first row of Katha, whose search lists its recordings already (app/katha.tsx).
 //   Gurus: the first thing in Sikh History (app/history.tsx).
 //   Guru Granth Sahib: the first of the Granths (app/granths/index.tsx), and Sakhis: a row of Sikh History (owner, 29 Dec 2026).
 //   SikhNet Play: a row of the Kirtan library, where the same words can be looked for in it already.
 export const JOINED: Partial<Record<MoreRoute, MoreRoute>> = {
-  '/daily-hukamnama': '/hukamnama', '/status-cards': '/daily-quote', '/vyakhya': '/katha', '/gurus': '/history',
+  '/daily-hukamnama': '/hukamnama', '/daily-quote': '/hukamnama', '/vyakhya': '/katha', '/gurus': '/history',
   '/sggs': '/granths', '/sakhis': '/history', '/sikhnet-play': '/kirtan-library',
 };
 

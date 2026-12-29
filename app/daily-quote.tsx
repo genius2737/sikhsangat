@@ -20,7 +20,6 @@ import { isSavedQuote, quoteKey, toSaved } from '@/dailyquote/saved';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
 import { fullShabad } from '@/dailyquote/alone';
 import { PageLanguage } from '@/listen/PageLanguage';
-import { CardPages } from '@/dailyquote/CardPages';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { useApp } from '@/store';
 import { useChromeLang } from '@/chrome/useChrome';
@@ -108,7 +107,6 @@ export default function DailyQuote() {
   return (
     <Screen>
       <Stack.Screen options={{ title }} />
-      <CardPages here="daily-quote" lang={lang} />
       {/* While the letters and meanings are chosen on the page, this is only the language of its words, so it is at the end. */}
       {pills ? null : <SectionTitle title={tr('language', lang)} />}
       {pills ? null : (<View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>

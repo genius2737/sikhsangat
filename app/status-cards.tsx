@@ -12,7 +12,6 @@ import { useEvents } from '@/calendar/hooks';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
 import { fullShabad } from '@/dailyquote/alone';
-import { CardPages } from '@/dailyquote/CardPages';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { loadCard, type Loaded } from '@/statuscards/source';
 import { canShareHere, saveCard, shareCard } from '@/statuscards/output';
@@ -103,7 +102,6 @@ export default function StatusCards() {
   return (
     <Screen>
       <Stack.Screen options={{ title: tr('title', lang) }} />
-      <CardPages here="status-cards" lang={lang} />
       <P>{tr('intro', lang)}</P>
 
       <Dropdown label={tr('occasion', lang)} value={current.key} onChange={(k) => { setPick(k); setVariant(0); }}

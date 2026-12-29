@@ -140,6 +140,14 @@ function Hukamnama() {
     </View>
   ) : null;
   const earlier = <EarlierDays archive={archive} shown={day?.date ?? null} lang={lang} onOpen={openDay} onToday={want ? () => openDay('') : undefined} />;
+  // Pangti of the day (feat_daily_quote): one line of today's Hukamnama as a picture. It has no tile of its own while this page is on.
+  const pangti = want || !day || isStale(day.date) || !on('daily_quote') ? null : (
+    <View style={{ alignSelf: 'stretch', marginTop: 16 }}>
+      <ListGroup>
+        <ListItem icon="image" label={ct('Pangti of the day')} detail={ct('One line of this Hukamnama as a picture, to save or send')} onPress={() => router.push('/daily-quote')} />
+      </ListGroup>
+    </View>
+  );
   const alert = want ? null : <View style={{ marginTop: 16 }}><HukamAlert /></View>;
   // An earlier day is titled by its own date, also while it is still loading.
   const old = titleDate(day?.date ?? want);
@@ -194,7 +202,7 @@ function Hukamnama() {
         lead={audio.lead} follow={follow} heading={(v) => heads.has(v.id)} header={header}
         loading={polish ? <View style={[column, { paddingHorizontal: 24 }]}><HukamLoading lang={lang} /></View> : undefined}
         onShare={(words) => { shareWords({ title, message: [title, day?.ang ? tr('angLabel', lang, { n: day.ang }) : '', words, tr('place', lang), 'BaniDB (banidb.com)'].filter(Boolean).join('\n\n') }); }}
-        footer={<>{day ? note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang)) : null}{alert}{month && !month.isToday ? sangrand : null}{earlier}<FeedbackLink screen="hukamnama" /></>} />
+        footer={<>{day ? note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang)) : null}{pangti}{alert}{month && !month.isToday ? sangrand : null}{earlier}<FeedbackLink screen="hukamnama" /></>} />
     </View>
   );
 }

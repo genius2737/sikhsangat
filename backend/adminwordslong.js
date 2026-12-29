@@ -2041,7 +2041,7 @@ module.exports = {
   'Save (website) or Save or share (phone)': 'ਸੰਭਾਲੋ (ਵੈੱਬਸਾਈਟ), ਜਾਂ ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ (ਫ਼ੋਨ)',
   'An optional daily reminder': 'ਮਰਜ਼ੀ ਨਾਲ ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ',
   'No API of ours: each line and its Ang come from BaniDB, and the picture is made on the phone. The photo is never kept.': 'ਸਾਡੀ API ਨਹੀਂ: ਹਰ ਪੰਗਤੀ ਅਤੇ ਉਸ ਦਾ ਅੰਗ BaniDB ਤੋਂ, ਅਤੇ ਤਸਵੀਰ ਫ਼ੋਨ ਉੱਤੇ ਬਣਦੀ ਹੈ। ਤਸਵੀਰ ਕਦੇ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ।',
-  'More: Pangti of the day opens a page with Status cards beside it (Status cards has its own tile while Pangti of the day is off)': 'ਹੋਰ: ਅੱਜ ਦੀ ਪੰਗਤੀ ਦੇ ਪੰਨੇ ਉੱਤੇ ਨਾਲ ਹੀ ਸਟੇਟਸ ਕਾਰਡ ਹਨ (ਅੱਜ ਦੀ ਪੰਗਤੀ ਬੰਦ ਹੋਵੇ ਤਾਂ ਸਟੇਟਸ ਕਾਰਡ ਦਾ ਆਪਣਾ ਬਟਨ ਹੁੰਦਾ ਹੈ)',
+  'More: Status cards has its own tile': 'ਹੋਰ: ਸਟੇਟਸ ਕਾਰਡਾਂ ਦਾ ਆਪਣਾ ਖਾਨਾ ਹੈ',
   'Cards for today (a line of the Hukamnama), the next Gurpurab and Shaheedi day of the Calendar within 10 days, Shukrana, Sukh and Dukh Bhanjan': 'ਕਾਰਡ: ਅੱਜ (ਹੁਕਮਨਾਮੇ ਦੀ ਪੰਗਤੀ), 10 ਦਿਨਾਂ ਵਿੱਚ ਆਉਣ ਵਾਲਾ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ ਅਤੇ ਦੁਖ ਭੰਜਨ',
   'Each card shows one Gurbani line with its Ang, the bani name and the BaniDB credit; Another line gives a different one': 'ਹਰ ਕਾਰਡ ਉੱਤੇ ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਪੰਗਤੀ ਅੰਗ, ਬਾਣੀ ਦੇ ਨਾਮ ਅਤੇ BaniDB ਦੇ ਨਾਮ ਸਮੇਤ; ਹੋਰ ਪੰਗਤੀ ਨਾਲ ਵੱਖਰੀ ਆਉਂਦੀ ਹੈ',
   'Five colours, three layouts, an optional meaning, the person\'s name and an optional photo': 'ਪੰਜ ਰੰਗ, ਤਿੰਨ ਰੂਪ, ਮਰਜ਼ੀ ਨਾਲ ਅਰਥ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਤਸਵੀਰ',
