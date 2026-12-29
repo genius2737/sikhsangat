@@ -12,7 +12,7 @@ import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useAppLang } from '@/onboarding/store';
 import { MIN_TOUCH, radius, shadow, typo, useTheme } from '@/ui';
 import { useLines, useTextScale } from '@/display/lines';
-import { Choice, filterChoices, moveLit, needsSearch, placeList, rowHeight, shownLabel } from './logic';
+import { Choice, filterChoices, moveLit, needsSearch, placeList, rowHeight, shownLabel, startRow, WHOLE } from './logic';
 
 export type { Choice };
 
@@ -60,6 +60,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   const [room, setRoom] = useState(0); // the height left over the app's own keyboard, once measured
   const rows = useRef(new Map<number, any>());
   const list = useRef<FlatList<Choice<V>>>(null);
+  const moved = useRef(false); // the open list has been put at the current choice
   const open = rect !== null;
   const withSearch = searchable ?? needsSearch(choices.length);
   const shown = useMemo(() => (filter ? (query.trim() ? filter(choices, query) : choices) : filterChoices(choices, query)), [choices, query, filter]);
@@ -74,6 +75,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   const show = useCallback(() => {
     if (disabled) return;
     box.current?.measureInWindow((x, y, width, height) => {
+      moved.current = false;
       setRect({ x, y, width, height });
       const at = choices.findIndex((c) => c.value === value);
       setLit(at);
@@ -194,7 +196,17 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
                   keyboardShouldPersistTaps="handled"
                   keyboardDismissMode={isWeb ? 'none' : 'on-drag'}
                   getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
-                  initialScrollIndex={query ? undefined : Math.min(startAt, Math.max(0, shown.length - 1))}
+                  // On Android a list that starts at a row draws nothing above it, and one that fits its box cannot be pulled down to
+                  // draw the rest: after the last of four choices was picked, the other three were gone (owner, 29 Dec 2026). So a
+                  // short list is always drawn whole, and a long one never starts so low that its box is not full (startRow).
+                  initialNumToRender={shown.length <= WHOLE ? Math.max(1, shown.length) : 20}
+                  initialScrollIndex={query || shown.length <= WHOLE ? undefined : startRow(startAt, shown.length, place.maxHeight, ROW_HEIGHT)}
+                  onLayout={(e) => {
+                    if (moved.current || query || shown.length > WHOLE) return;
+                    moved.current = true;
+                    const h = e.nativeEvent.layout.height, all = shown.length * ROW_HEIGHT;
+                    if (all > h + 1) list.current?.scrollToOffset({ offset: Math.max(0, Math.min(all - h, startAt * ROW_HEIGHT - h / 2 + ROW_HEIGHT / 2)), animated: false });
+                  }}
                   onScrollToIndexFailed={() => {}}
                   renderItem={({ item, index }) => {
                     const on = item.value === value;

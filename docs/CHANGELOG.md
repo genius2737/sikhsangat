@@ -1,5 +1,10 @@
 # Changelog
 
+## Android 1.0.17, build 20 (29 December 2026, `duet/apk`)
+
+- **Drop-down lists on Android showed only the last choice** once that one had been picked (all lists of the app). Every choice is there again.
+- **Sankat Mochan**: four boxes (Times, Repeat with, Speed, How loud) in place of the crowd of buttons; anything changed while it plays goes on from the same place. Reminder: one switch, then Time and Day.
+
 ## Extra and double buttons (29 December 2026)
 
 - **One button for each thing on a page.** Taken out, each because another on the same page does the same: the gear on More (Settings has its tile), View all on Home (More and Nitnem are

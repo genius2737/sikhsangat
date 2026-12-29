@@ -1,7 +1,7 @@
 // Run: npm run test:dropdown
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterChoices, moveLit, needsDropdown, needsSearch, placeList, rowHeight, shownLabel, ROW_HEIGHT } from './logic.ts';
+import { filterChoices, moveLit, needsDropdown, needsSearch, placeList, rowHeight, shownLabel, ROW_HEIGHT, startRow, WHOLE } from './logic.ts';
 
 const cs = Array.from({ length: 12 }, (_, i) => ({ value: 'v' + i, label: 'Name ' + i, detail: i % 2 ? 'odd' : 'even', keywords: i === 3 ? 'three' : '' }));
 assert.equal(needsDropdown(6), false); assert.equal(needsDropdown(7), true);
@@ -45,3 +45,8 @@ assert.match(src, /if \(key === 'Escape'\) \{ close\(\); if \(isWeb\) keepEscape
 assert.match(src, /<TextBox/); assert.match(src, /KeyboardArea/); assert.match(src, /onRequestClose/);
 assert.doesNotMatch(src, /import \{[^}]*\bTextInput\b[^}]*\} from 'react-native'/);
 console.log('ok  : Dropdown has 44 px rows, a search TextBox, Escape, outside tap and expanded state');
+
+// Android draws nothing above the row a list starts at: a short list starts at none, and a long one leaves its box full.
+assert.equal(startRow(3, 4, 300, 44), 0); assert.equal(startRow(95, 96, 440, 44), 85); assert.equal(startRow(20, 96, 440, 44), 20); assert.equal(startRow(0, 96, 440, 44), 0);
+assert.ok(WHOLE >= 20); assert.match(src, /initialNumToRender=\{shown\.length <= WHOLE \? Math\.max\(1, shown\.length\) : 20\}/); assert.match(src, /shown\.length <= WHOLE \? undefined : startRow\(/);
+console.log('ok  : every choice is drawn when the list opens on its last one');

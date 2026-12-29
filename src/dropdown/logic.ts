@@ -54,3 +54,8 @@ export function shownLabel<V extends string | number>(choices: Choice<V>[], valu
   const hit = choices.find((c) => c.value === value);
   return hit ? hit.label : placeholder;
 }
+
+// Up to so many rows the open list is drawn whole at once. A longer one starts at the current choice, but never below the row from
+// which its box is still full.
+export const WHOLE = 40;
+export const startRow = (at: number, count: number, box: number, row: number) => Math.max(0, Math.min(at, count - Math.ceil(box / Math.max(1, row)) - 1));
