@@ -68,7 +68,7 @@ export const FONTS: SourceRow[] = [
 
 // Whose meanings of Gurbani are shown (src/library/kirtanText.ts, src/pothi/logic.ts), all of them through BaniDB.
 // Sankat Mochan Shabad: the two published books its list of shabads and their way of reading was read in, in our own words.
-export const VIDHI_CREDIT = 'Sankat Mochan Shabad: the list and the vidhi were read in Sankat Mochan Shabad (Giani Narain Singh, Jeevan Publishers, Amritsar) and Gur Shabad Sidhi, Shardha Puran Granth (Sodhi Teja Singh, Bhai Chattar Singh Jiwan Singh, Amritsar), scans by DiscoverSikhism on archive.org.';
+export const VIDHI_CREDIT = 'Sankat Mochan Shabad: the list and the vidhi were read in Sankat Mochan Shabad (Giani Narain Singh, Jeevan Publishers, Amritsar) and Gur Shabad Sidhi, Shardha Puran Granth (Sodhi Teja Singh, Bhai Chattar Singh Jiwan Singh, Amritsar), with one shabad from the gutka Shabad Sankat Mochan, scans by DiscoverSikhism on archive.org.';
 export const MEANINGS_CREDIT = 'Meanings: Prof. Sahib Singh, Bhai Manmohan Singh, Dr. Sant Singh Khalsa and Faridkot Teeka, through BaniDB.';
 
 // Everyone the app plays, links to or reads from, named once here and no more on the pages themselves (owner, 29 Dec 2026).

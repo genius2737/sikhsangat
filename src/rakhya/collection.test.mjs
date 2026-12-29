@@ -8,7 +8,7 @@ const c = C.collection(raw);
 
 test('every collection is complete', () => {
   const n = (s) => c.rows.filter((r) => C.setOf(r.id) === s).length;
-  assert.deepEqual([n('j'), n('g'), n('m'), n('d')], [41, 201, 104, 34]);
+  assert.deepEqual([n('j'), n('g'), n('m'), n('d')], [41, 201, 105, 34]);
   assert.equal(c.byId.size, c.rows.length, 'no number twice');
   for (let i = 1; i <= 201; i++) assert.ok(c.byId.has(`g${i}`), `Gur Shabad Sidhi ${i}`);
 });

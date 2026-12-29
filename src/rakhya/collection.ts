@@ -28,7 +28,7 @@ export type Need = { cat: string; en: string; pa: string; hi: string };
 
 export type SetId = 'j' | 'g' | 'm' | 'd';
 export const SETS: { id: SetId; name: string; detail: string }[] = [
-  { id: 'm', name: 'Sankat Mochan', detail: '104 shabads for the needs of life' },
+  { id: 'm', name: 'Sankat Mochan', detail: '105 shabads for the needs of life' },
   { id: 'g', name: 'Gur Shabad Sidhi', detail: 'Shardha Puran Granth, 201 shabads' },
   { id: 'j', name: 'Japji Sahib, pauri by pauri', detail: 'What each pauri is read for' },
   { id: 'd', name: 'Dukh Bhanjani Sahib', detail: '34 shabads of Guru Arjan Dev Ji' },
