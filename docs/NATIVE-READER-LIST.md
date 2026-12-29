@@ -3007,8 +3007,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Very soft | ਬਹੁਤ ਹੌਲੀ | बहुत धीमी |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Silent | ਚੁੱਪ | मौन |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The normal sound | ਆਮ ਆਵਾਜ਼ | सामान्य आवाज़ |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Like a low voice in the room (20 dB lower) | ਕਮਰੇ ਵਿੱਚ ਹੌਲੀ ਆਵਾਜ਼ ਵਾਂਗ (20 dB ਘੱਟ) | कमरे में धीमी आवाज़ जैसी (20 dB कम) |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Barely heard (30 dB lower) | ਮਸਾਂ ਸੁਣਦੀ (30 dB ਘੱਟ) | मुश्किल से सुनाई दे (30 dB कम) |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Like a low voice in the room (12 dB lower) | ਕਮਰੇ ਵਿੱਚ ਹੌਲੀ ਆਵਾਜ਼ ਵਾਂਗ (12 dB ਘੱਟ) | कमरे में धीमी आवाज़ जैसी (12 dB कम) |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Barely heard (24 dB lower) | ਮਸਾਂ ਸੁਣਦੀ (24 dB ਘੱਟ) | मुश्किल से सुनाई दे (24 dB कम) |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Not heard (40 dB lower) | ਸੁਣਾਈ ਨਹੀਂ ਦਿੰਦੀ (40 dB ਘੱਟ) | सुनाई नहीं देती (40 dB कम) |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It goes on softly while you use the rest of the app, other apps, or with the screen off, and every time counts. Set the phone's media volume to about half. An iPhone holds it during a call and goes on after it. | ਇਹ ਹੌਲੀ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਐਪ ਦੇ ਬਾਕੀ ਪੰਨੇ ਜਾਂ ਹੋਰ ਐਪ ਵਰਤਦੇ ਹੋ, ਜਾਂ ਸਕਰੀਨ ਬੰਦ ਹੈ, ਅਤੇ ਹਰ ਵਾਰ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਫ਼ੋਨ ਦੀ ਮੀਡੀਆ ਆਵਾਜ਼ ਅੱਧੀ ਕੁ ਰੱਖੋ। ਆਈਫ਼ੋਨ ਕਾਲ ਵੇਲੇ ਇਸਨੂੰ ਰੋਕਦਾ ਹੈ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਚਲਾਉਂਦਾ ਹੈ। | यह धीमे चलता रहता है जब आप ऐप के बाकी पन्ने या दूसरे ऐप इस्तेमाल करते हैं, या स्क्रीन बंद है, और हर बार गिनी जाती है। फ़ोन की मीडिया आवाज़ लगभग आधी रखें। आईफ़ोन कॉल के समय इसे रोकता है और बाद में फिर चलाता है। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It goes on softly while you use other pages, and every time counts. Keep the app open in the browser, and set the volume to about half. | ਇਹ ਹੌਲੀ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਹੋਰ ਪੰਨੇ ਵਰਤਦੇ ਹੋ, ਅਤੇ ਹਰ ਵਾਰ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਐਪ ਖੁੱਲ੍ਹੀ ਰੱਖੋ, ਅਤੇ ਆਵਾਜ਼ ਅੱਧੀ ਕੁ ਰੱਖੋ। | यह धीमे चलता रहता है जब आप दूसरे पन्ने इस्तेमाल करते हैं, और हर बार गिनी जाती है। ब्राउज़र में ऐप खुला रखें, और आवाज़ लगभग आधी रखें। |
@@ -3020,10 +3020,10 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Playing silently | ਚੁੱਪ ਚਾਪ ਚੱਲ ਰਿਹਾ ਹੈ | मौन चल रहा है |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It is paused. | ਇਹ ਰੁਕਿਆ ਹੋਇਆ ਹੈ। | यह रुका हुआ है। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Go on | ਅੱਗੇ ਚਲਾਓ | आगे चलाएँ |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Non-stop, 24 hours | ਬਿਨਾਂ ਰੁਕੇ, 24 ਘੰਟੇ | बिना रुके, 24 घंटे |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Non-stop | ਬਿਨਾਂ ਰੁਕੇ | बिना रुके |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Day and night | ਦਿਨ ਰਾਤ | दिन रात |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Play non-stop | ਬਿਨਾਂ ਰੁਕੇ ਚਲਾਓ | बिना रुके चलाएँ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It plays day and night until you press Stop. Keep the phone or computer on charge. | ਇਹ ਦਿਨ ਰਾਤ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ ਜਦ ਤੱਕ ਤੁਸੀਂ ਰੋਕੋ ਨਹੀਂ ਦਬਾਉਂਦੇ। ਫ਼ੋਨ ਜਾਂ ਕੰਪਿਊਟਰ ਚਾਰਜ ਤੇ ਲਾ ਕੇ ਰੱਖੋ। | यह दिन-रात चलता रहता है जब तक आप रोकें नहीं दबाते। फ़ोन या कंप्यूटर चार्ज पर लगाकर रखें। |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | How many times in 24 hours, at each speed | 24 ਘੰਟਿਆਂ ਵਿੱਚ ਕਿੰਨੀ ਵਾਰ, ਹਰ ਰਫ਼ਤਾਰ ਤੇ | 24 घंटे में कितनी बार, हर रफ़्तार पर |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {d} days | {d} ਦਿਨ | {d} दिन |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {d} days {h} hours | {d} ਦਿਨ {h} ਘੰਟੇ | {d} दिन {h} घंटे |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {h} hours {m} min | {h} ਘੰਟੇ {m} ਮਿੰਟ | {h} घंटे {m} मिनट |
@@ -3031,7 +3031,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | For wealth and for wisdom | ਧਨ ਲਈ ਅਤੇ ਗਿਆਨ ਲਈ | धन के लिए और ज्ञान के लिए |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Done today | ਅੱਜ ਹੋ ਗਏ | आज हो गए |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Still to do | ਬਾਕੀ | बाकी |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Time to hear it {n} times, at each speed | {n} ਵਾਰ ਸੁਣਨ ਦਾ ਸਮਾਂ, ਹਰ ਰਫ਼ਤਾਰ ਤੇ | {n} बार सुनने का समय, हर रफ़्तार पर |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {m} min | {m} ਮਿੰਟ | {m} मिनट |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | {h} h {m} min | {h} ਘੰਟਾ {m} ਮਿੰਟ | {h} घंटा {m} मिनट |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan Shabad: the list and the vidhi were read in Sankat Mochan Shabad (Giani Narain Singh, Jeevan Publishers, Amritsar) and Gur Shabad Sidhi, Shardha Puran Granth (Sodhi Teja Singh, Bhai Chattar Singh Jiwan Singh, Amritsar), with one shabad from the gutka Shabad Sankat Mochan, scans by DiscoverSikhism on archive.org. | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ: ਸੂਚੀ ਅਤੇ ਵਿਧੀ ਇਨ੍ਹਾਂ ਪੁਸਤਕਾਂ ਤੋਂ ਪੜ੍ਹੀ ਗਈ: ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ (ਗਿਆਨੀ ਨਰੈਣ ਸਿੰਘ, ਜੀਵਨ ਪਬਲਿਸ਼ਰਜ਼, ਅੰਮ੍ਰਿਤਸਰ) ਅਤੇ ਗੁਰ ਸ਼ਬਦ ਸਿੱਧੀ, ਸ਼ਰਧਾ ਪੂਰਨ ਗ੍ਰੰਥ (ਸੋਢੀ ਤੇਜਾ ਸਿੰਘ, ਭਾਈ ਚਤਰ ਸਿੰਘ ਜੀਵਨ ਸਿੰਘ, ਅੰਮ੍ਰਿਤਸਰ), ਅਤੇ ਇੱਕ ਸ਼ਬਦ ਗੁਟਕਾ ਸ਼ਬਦ ਸੰਕਟ ਮੋਚਨ ਤੋਂ, ਸਕੈਨ DiscoverSikhism ਵੱਲੋਂ archive.org ਉੱਤੇ। | संकट मोचन शबद: सूची और विधि इन पुस्तकों से पढ़ी गई: संकट मोचन शबद (ज्ञानी नारायण सिंह, जीवन पब्लिशर्स, अमृतसर) और गुर शबद सिद्धि, श्रद्धा पूरन ग्रंथ (सोढी तेजा सिंह, भाई चतर सिंह जीवन सिंह, अमृतसर), और एक शबद गुटका शबद संकट मोचन से, स्कैन DiscoverSikhism द्वारा archive.org पर। |
@@ -3053,10 +3052,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Day {d} | ਦਿਨ {d} | दिन {d} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Today is complete | ਅੱਜ ਦਾ ਪਾਠ ਪੂਰਾ ਹੋਇਆ | आज का पाठ पूरा हुआ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Repeat {n} times | {n} ਵਾਰ ਦੁਹਰਾਓ | {n} बार दोहराएँ |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | I read it once | ਮੈਂ ਇੱਕ ਵਾਰ ਪੜ੍ਹਿਆ | मैंने एक बार पढ़ा |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | How many times | ਕਿੰਨੀ ਵਾਰ | कितनी बार |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Its vidhi: {n} | ਇਸ ਦੀ ਵਿਧੀ: {n} | इसकी विधि: {n} |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Or your number | ਜਾਂ ਆਪਣੀ ਗਿਣਤੀ | या अपनी गिनती |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Times | ਕਿੰਨੀ ਵਾਰ | कितनी बार |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Its vidhi | ਇਸ ਦੀ ਵਿਧੀ | इसकी विधि |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | My number | ਮੇਰੀ ਗਿਣਤੀ | मेरी गिनती |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Repeat with | ਕਿਸ ਨਾਲ ਦੁਹਰਾਓ | किसके साथ दोहराएँ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Kirtan of this shabad | ਇਸ ਸ਼ਬਦ ਦਾ ਕੀਰਤਨ | इस शबद का कीर्तन |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | No recording can play here just now. You can still read and count. | ਇਸ ਵੇਲੇ ਇੱਥੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। ਤੁਸੀਂ ਪੜ੍ਹ ਅਤੇ ਗਿਣ ਸਕਦੇ ਹੋ। | इस समय यहाँ कोई रिकॉर्डिंग नहीं चल सकती। आप पढ़ और गिन सकते हैं। |
@@ -5831,7 +5829,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (182)
+## B. English written straight into a screen, with no Punjabi or Hindi (183)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5935,7 +5933,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:149 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
 
-### Other screens (112)
+### Other screens (113)
 
 | Where | Kind | English |
 |---|---|---|
@@ -6004,7 +6002,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:162 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:199 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:73 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
@@ -6047,6 +6045,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:127 | title | ${words('videos', lang)} · ${videos.length} |
 | src/pageaudio/Recordings.tsx:159 | title | ${words('more', lang)} · ${a.folders.length} |
 | src/pageaudio/Recordings.tsx:163 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
+| src/rakhya/Silent.tsx:16 | text | Promise |
 | src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
 | src/search/SectionResults.tsx:75 | text | Promise |
 | src/store.tsx:33 | text | Partial |
