@@ -129,9 +129,11 @@ const j = async (m, p, b, t) => {
   const [y, m, d] = sat.startsOn.split('-').map(Number);
   ok(r.s === 200 && r.j.expiresAt === Date.UTC(y, m - 1, d) + 36 * HOUR, 'approve satsang: it ends after its date');
 
+  // Without the two times: a clock can hold the 555 of the phone number looked for here (29 December 2026, 14:36 UTC, did).
+  const noTimes = (text) => text.replace(/"(postedAt|expiresAt)":\d+/g, '');
   r = await j('GET', '/api/kirat/posts?tab=ardas');
   ok(r.j.total === 2 && r.j.items.every((x) => Object.keys(x).sort().join() === 'anonymous,description,expiresAt,firstName,id,postedAt,tab,title,type'), 'public ardas: only the published fields');
-  ok(r.j.items.find((x) => x.anonymous).firstName === '' && r.j.items.find((x) => !x.anonymous).firstName === 'Harpreet' && !/<|>|555|Surrey|Singh/.test(r.text) && !r.text.includes('alert(1)<'), 'public ardas: first name or none, no markup, nothing else about the person');
+  ok(r.j.items.find((x) => x.anonymous).firstName === '' && r.j.items.find((x) => !x.anonymous).firstName === 'Harpreet' && !/<|>|555|Surrey|Singh/.test(noTimes(r.text)) && !r.text.includes('alert(1)<'), 'public ardas: first name or none, no markup, nothing else about the person');
   r = await j('GET', '/api/kirat/posts?tab=satsang'); ok(r.j.total === 1 && r.j.items[0].venue === 'Gurdwara hall, 12 Main Road' && r.j.items[0].startTime === '18:30' && !('phone' in r.j.items[0]) && (await j('GET', `/api/kirat/posts/${r.j.items[0].id}`)).j.phone === '+1 604 555 0123', 'public satsang: venue, date and time in the list, and the contact it was given on the post itself');
   r = await j('GET', '/api/kirat/posts?tab=seva'); ok(r.j.total === 2, 'public seva: offered and needed');
   r = await j('GET', '/api/kirat/posts?tab=seva&type=seva-request'); ok(r.j.total === 1 && r.j.items[0].category === 'repairs', 'seva: filter by kind');
