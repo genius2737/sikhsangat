@@ -1984,7 +1984,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | If the paper does not allow that, our own card shows the headline and snippet. | ਜੇ ਅਖ਼ਬਾਰ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਨਾ ਦੇਵੇ, ਤਾਂ ਸਾਡਾ ਆਪਣਾ ਕਾਰਡ ਸੁਰਖ਼ੀ ਅਤੇ ਕੁਝ ਸਤਰਾਂ ਦਿਖਾਉਂਦਾ ਹੈ। | अगर अख़बार इसकी अनुमति न दे, तो हमारा अपना कार्ड सुर्खी और कुछ पंक्तियाँ दिखाता है। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No connection. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। | इंटरनेट नहीं है। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Showing the headlines saved on this phone {when}. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ {when} ਸੰਭਾਲੀਆਂ ਸੁਰਖ਼ੀਆਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ। | इस फ़ोन में {when} सहेजी सुर्खियाँ दिखाई जा रही हैं। |
-| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No Sikh news to show just now. Try All, or check again later. | ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਾਰੀਆਂ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ। | अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No Sikh news to show just now. Try All, or check again later. | ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। "ਸਭ" ਚੁਣੋ, ਜਾਂ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ। | अभी दिखाने के लिए कोई सिख ख़बर नहीं। "सभी" चुनें, या बाद में फिर देखें। |
+| app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | No Sikh news to show just now. Check again later. | ਇਸ ਵੇਲੇ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਸਿੱਖ ਖ਼ਬਰ ਨਹੀਂ। ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਵੇਖੋ। | अभी दिखाने के लिए कोई सिख ख़बर नहीं। बाद में फिर देखें। |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Shows {name}’s page here in the app | {name} ਦਾ ਪੰਨਾ ਇੱਥੇ ਐਪ ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ | {name} का पन्ना यहीं ऐप में दिखाता है |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Shows the full item | ਪੂਰੀ ਖ਼ਬਰ ਦਿਖਾਉਂਦਾ ਹੈ | पूरी ख़बर दिखाता है |
 | app/news.tsx, app/news-item.tsx, app/news-gallery.tsx, src/links (News and the page viewer; headlines and papers' names stay as they are) (NEW DRAFT) | Photo Gallery | ਫ਼ੋਟੋ ਗੈਲਰੀ | फ़ोटो गैलरी |
@@ -3755,6 +3756,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Ask your own question | ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ | अपना प्रश्न पूछें |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Ask your question | ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ | अपना प्रश्न पूछें |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Ask | ਪੁੱਛੋ | पूछें |
+| src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Listening… | ਸੁਣ ਰਿਹਾ ਹੈ… | सुन रहा है… |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Ask by speaking | ਬੋਲ ਕੇ ਪੁੱਛੋ | बोलकर पूछें |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | Write a question first. | ਪਹਿਲਾਂ ਸਵਾਲ ਲਿਖੋ। | पहले प्रश्न लिखें। |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | This phone has no voice typing. You can use the microphone on your keyboard. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਬੋਲ ਕੇ ਲਿਖਣ ਦੀ ਸਹੂਲਤ ਨਹੀਂ ਹੈ। ਤੁਸੀਂ ਆਪਣੇ ਕੀਬੋਰਡ ਦਾ ਮਾਈਕ ਵਰਤ ਸਕਦੇ ਹੋ। | इस फ़ोन में बोलकर लिखने की सुविधा नहीं है। आप अपने कीबोर्ड का माइक इस्तेमाल कर सकते हैं। |
@@ -4543,7 +4545,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Hikayatan | ਹਿਕਾਇਤਾਂ | हिकायतां |
 
-## Listening screens: drafts for a native reader (515)
+## Listening screens: drafts for a native reader (517)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -4668,6 +4670,8 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Open the Library and tap Sing karaoke on a track to sing or read along with it. | ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਿਸੇ ਟਰੈਕ ਉੱਤੇ "ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ" ਛੋਹੋ, ਤਾਂ ਜੋ ਉਸ ਨਾਲ ਗਾ ਜਾਂ ਪੜ੍ਹ ਸਕੋ। | लाइब्रेरी खोलें और किसी ट्रैक पर "कराओके के साथ गाएँ" छुएँ, ताकि उसके साथ गा या पढ़ सकें। | draft, needs a native reader |
 | Open the Library | ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ | लाइब्रेरी खोलें | draft, needs a native reader |
 | Open the Kirtan library and play a recording with karaoke lines, then tap {button} on its player card. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਰਾਓਕੇ ਸਤਰਾਂ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ, ਫਿਰ ਉਸ ਦੇ ਪਲੇਅਰ ਕਾਰਡ ਉੱਤੇ "{button}" ਛੋਹੋ। | कीर्तन लाइब्रेरी खोलें और कराओके पंक्तियों वाली रिकॉर्डिंग चलाएँ, फिर उसके प्लेयर कार्ड पर "{button}" छुएँ। | draft, needs a native reader |
+| Nothing here yet. The kirtan is in the Kirtan library. | ਇੱਥੇ ਅਜੇ ਕੁਝ ਨਹੀਂ। ਕੀਰਤਨ, ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹੈ। | यहाँ अभी कुछ नहीं। कीर्तन, कीर्तन लाइब्रेरी में है। | draft, needs a native reader |
+| Nothing here yet. Recordings will appear here as they are added. | ਇੱਥੇ ਅਜੇ ਕੁਝ ਨਹੀਂ। ਰਿਕਾਰਡਿੰਗਾਂ ਜੋੜੀਆਂ ਜਾਣ ਤੇ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੀਆਂ। | यहाँ अभी कुछ नहीं। रिकॉर्डिंग जोड़े जाने पर यहाँ दिखाई देंगी। | draft, needs a native reader |
 | Open the Kirtan library | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ | कीर्तन लाइब्रेरी खोलें | draft, needs a native reader |
 | Open karaoke | ਕਰਾਓਕੇ ਖੋਲ੍ਹੋ | कराओके खोलें | draft, needs a native reader |
 | Katha, every orator (katha vaachak) and kirtan with katha from SikhNet Play and SikhLive.com. Each name plays its recordings in the app’s own player. | SikhNet Play ਅਤੇ SikhLive.com ਤੋਂ ਕਥਾ, ਹਰ ਕਥਾਵਾਚਕ ਅਤੇ ਕਥਾ ਸਮੇਤ ਕੀਰਤਨ। ਹਰ ਨਾਮ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਐਪ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚਲਾਉਂਦਾ ਹੈ। | SikhNet Play और SikhLive.com से कथा, हर कथावाचक और कथा सहित कीर्तन। हर नाम अपनी रिकॉर्डिंग ऐप के अपने प्लेयर में चलाता है। | draft, needs a native reader |
@@ -5065,7 +5069,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Theme (of a kirtan: its subject) | ਵਿਸ਼ਾ | विषय | draft, needs a native reader |
 | Harmonium (of a kirtan: its subject) | ਹਾਰਮੋਨੀਅਮ | हारमोनियम | draft, needs a native reader |
 
-### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (588)
+### Drafts for a native reader: Learn Gurmukhi and its games, Baby names, Gurus, Sakhis, History (590)
 
 Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Every line is a DRAFT for a native reader: none has been checked by a Punjabi or Hindi speaker. No Gurbani, BaniDB text or person's name is in it. "Screen" is the file the words are grouped under; the words may also show in the pieces that screen uses.
 
@@ -5219,6 +5223,8 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/letters.tsx | Hear {name} | {name} ਸੁਣੋ | {name} सुनें |
 | app/learn/letters.tsx | Hear {name} slowly | {name} ਹੌਲੀ ਸੁਣੋ | {name} धीरे सुनें |
 | app/learn/letters.tsx | Sound not added yet | ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ ਗਈ | आवाज़ अभी नहीं जोड़ी गई |
+| app/learn/letters.tsx | The recording did not open. Check the internet and try again. | ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | रिकॉर्डिंग नहीं खुली। इंटरनेट देखें और फिर कोशिश करें। |
+| app/learn/letters.tsx | The recording did not open, so the phone's own voice was used. | ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਖੁੱਲ੍ਹੀ, ਇਸ ਲਈ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਵਰਤੀ ਗਈ। | रिकॉर्डिंग नहीं खुली, इसलिए फ़ोन की अपनी आवाज़ इस्तेमाल हुई। |
 | app/learn/letters.tsx | Looking for recordings | ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭ ਰਹੇ ਹਾਂ | रिकॉर्डिंग ढूँढ रहे हैं |
 | app/learn/letters.tsx | Offline: recordings cannot be reached, so the phone's own voice is used when it has one. | ਆਫ਼ਲਾਈਨ: ਰਿਕਾਰਡਿੰਗਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ, ਇਸ ਲਈ ਜੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਉਹ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। | ऑफ़लाइन: रिकॉर्डिंग तक नहीं पहुँच सकते, इसलिए फ़ोन की अपनी आवाज़ हो तो वही इस्तेमाल होती है। |
 | app/learn/letters.tsx | Barakhadi: a letter with each vowel sign | ਬਾਰਾਖੜੀ: ਹਰ ਲਗ ਨਾਲ ਇੱਕ ਅੱਖਰ | बारहखड़ी: हर मात्रा के साथ एक अक्षर |

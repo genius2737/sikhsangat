@@ -200,7 +200,7 @@ const EVENT_CATEGORIES = ['Gurpurab', 'Historical', 'Shaheedi', 'Bhagat', 'Sangr
 // The lessons of Speak Punjabi, the same ids as SPEAK_LESSONS in src/learn/speak.ts (src/learn/speak.test.mjs compares them).
 const SPEAK_LESSON_IDS = ['meet', 'live', 'again', 'family', 'tea', 'shop', 'way', 'phone', 'day', 'invite'];
 const SPEAK_PARTS = ['line', 'change', 'they say', 'you say'];
-const REVIEW_HINT = 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.';
+const REVIEW_HINT = 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the spelling in English letters and the meaning.';
 const END_MARK = /\s*[।?!.]+$/;
 const lines = (v) => String(v || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 const gurmukhiOnly = (v, what) => (/[਀-੿]/.test(v) && !/[A-Za-z]/.test(v) ? '' : `${what} must be written in Gurmukhi (no English letters)`);
@@ -289,7 +289,7 @@ const SCHEMA = {
     { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
   sikh_terms: { label: 'Sikh terms', adminList: true, columns: ['term', 'gurmukhi', 'review'],
     filters: [{ key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
-    { key: 'term', label: 'Term (roman spelling)', type: 'text', required: true },
+    { key: 'term', label: 'Term (English letters)', type: 'text', required: true },
     { key: 'gurmukhi', label: 'Term in Gurmukhi', type: 'text', required: true },
     { key: 'hindi', label: 'Term in Hindi (Devanagari)', type: 'text' },
     { key: 'en', label: 'Meaning in English', type: 'textarea', required: true },
@@ -445,11 +445,11 @@ const SCHEMA = {
     { key: 'pronunciation', label: 'Pronunciation note (optional, e.g. HAR-preet)', type: 'text' },
     { key: 'letter', label: 'First Gurmukhi letter, for Naam Karan (blank = from the Gurmukhi spelling)', type: 'select', options: babyNames.AKHAR, check: babyNames.checkLetter, blankLabel: 'From the Gurmukhi spelling' },
     { key: 'origin', label: 'Origin (e.g. Gurbani word, Sikh history, Punjabi tradition)', type: 'text' },
-    { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.' } ] },
+    { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the spelling in English letters and the meaning.' } ] },
   // Learn Gurmukhi / Punjabi (feat_games). Every seed row says "needs review" until a Punjabi speaker checks it.
   learn_words: { label: 'Learn: words', fields: [
     { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
-    { key: 'roman', label: 'Roman spelling (e.g. paani)', type: 'text', required: true },
+    { key: 'roman', label: 'Spelling in English letters (e.g. paani)', type: 'text', required: true },
     { key: 'english', label: 'English meaning', type: 'text', required: true },
     { key: 'theme', label: 'Theme', type: 'select', options: LEARN_THEMES, required: true },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
@@ -457,7 +457,7 @@ const SCHEMA = {
     { key: 'gurmukhi', label: 'Sentence in Gurmukhi (end with । or ?)', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The sentence') },
     { key: 'split', label: 'Word bubbles separated by | (optional; blank = one bubble per word)', type: 'text', check: (v, row) => checkSplit(v, row.gurmukhi),
       hint: 'Only needed when a bubble should hold more than one word, e.g. ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ|ਜੀ. The bubbles joined with spaces must give the sentence without its end mark.' },
-    { key: 'roman', label: 'Roman spelling', type: 'text', required: true },
+    { key: 'roman', label: 'Spelling in English letters', type: 'text', required: true },
     { key: 'english', label: 'English meaning', type: 'text', required: true },
     { key: 'theme', label: 'Theme', type: 'select', options: LEARN_THEMES, required: true },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
@@ -465,7 +465,7 @@ const SCHEMA = {
     { key: 'title', label: 'Title in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The title') },
     { key: 'titleEnglish', label: 'Title in English', type: 'text', required: true },
     { key: 'gurmukhi', label: 'Passage in Gurmukhi (one sentence per line)', type: 'textarea', required: true, check: (v) => gurmukhiOnly(v, 'The passage') },
-    { key: 'roman', label: 'Roman spelling (optional, same lines as the Gurmukhi)', type: 'textarea', check: (v, row) => sameLines(v, row.gurmukhi, 'Roman spelling') },
+    { key: 'roman', label: 'Spelling in English letters (optional, same lines as the Gurmukhi)', type: 'textarea', check: (v, row) => sameLines(v, row.gurmukhi, 'Spelling in English letters') },
     { key: 'english', label: 'English meaning (same lines as the Gurmukhi)', type: 'textarea', required: true, check: (v, row) => sameLines(v, row.gurmukhi, 'English meaning') },
     { key: 'glossary', label: 'Word meanings shown on tap (one per line: ਸ਼ਬਦ = meaning)', type: 'textarea', check: checkGlossary },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
@@ -476,8 +476,8 @@ const SCHEMA = {
     { key: 'part', label: 'Part of the lesson', type: 'select', options: SPEAK_PARTS, required: true, hint: 'The first kind is heard, said, then said from memory. The second has one word changed. The last two are the talk at the end, in the order of the rows.' },
     { key: 'gurmukhi', label: 'Line in Gurmukhi (no Gurbani: it is never used for practice)', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The line') },
     { key: 'gurmukhiWoman', label: 'The line as a woman says it (only when it differs)', type: 'text', check: (v) => gurmukhiOnly(v, 'The line') },
-    { key: 'roman', label: 'Roman spelling', type: 'text', required: true },
-    { key: 'romanWoman', label: 'Roman spelling as a woman says it (only when it differs)', type: 'text' },
+    { key: 'roman', label: 'Spelling in English letters', type: 'text', required: true },
+    { key: 'romanWoman', label: 'Spelling in English letters as a woman says it (only when it differs)', type: 'text' },
     { key: 'english', label: 'English meaning (when the learner answers in the talk: what to say)', type: 'text', required: true },
     { key: 'hindi', label: 'Hindi meaning (when the learner answers in the talk: what to say)', type: 'text' },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
@@ -640,7 +640,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_karaoke_library', label: 'Feature: Karaoke from the Library and any timed track (not verified label)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_titles_i18n', label: 'Feature: Track, album and ragi titles in the chosen language (only the Punjabi and Hindi titles you type in Titles; not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_chrome_i18n', label: 'Feature: Punjabi and Hindi words on the main screens (not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (words in Hindi and English letters, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meanings_punjabi', label: 'Feature: Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_speak', label: 'Feature: Speak Punjabi (short talking lessons: hear a line, say it, say it from memory, then a small talk; free, on the phone; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
@@ -768,7 +768,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_voice_paath', label: 'Feature: Voice Paath (read aloud and each word lights as it is matched; resume and start again. Shows only on a phone build that has a speech recogniser)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reader_small_player', label: 'Feature: Small player in the reader (the listener can fold the player under the text to one small bar; the choice is remembered)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_clean_names',label: 'Feature: Clean ragi names (one name per person with the title kept, bani kept apart from the name, people grouped with a count, Unknown ragi when blank)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_three_scripts', label: 'Feature: Three scripts on every Gurbani page (Gurmukhi, Roman and Hindi letters; Gurmukhi can be hidden while another is on)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_three_scripts', label: 'Feature: Three scripts on every Gurbani page (Gurmukhi, English and Hindi letters; Gurmukhi can be hidden while another is on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_design_polish', label: 'Feature: Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_credits_page', label: 'Feature: Credits page (pictures, fonts, text and audio sources, each with its licence)', type: 'select', options: ['on', 'off'] },

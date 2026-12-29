@@ -260,6 +260,7 @@ export const TEXT = {
   readFullHint: (name: string) => `Opens the full story from ${name} in the app reader. If the paper does not allow that, our own card shows the headline and snippet.`,
   offlineNote: (when: string) => `No connection. Showing the headlines saved on this phone ${when}.`,
   sikhEmpty: 'No Sikh news to show just now. Try All, or check again later.',
+  sikhNone: 'No Sikh news to show just now. Check again later.',
   opensSite: (name: string) => `Shows ${name}’s page here in the app`,
   opensOwn: 'Shows the full item',
   gallery: 'Photo Gallery',

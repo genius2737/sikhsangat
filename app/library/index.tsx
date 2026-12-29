@@ -65,6 +65,11 @@ export default function Library() {
           {headings.load === 'ready' && !headings.data.length ? (
             <StateNote art={EmptyListen} body={ct('Nothing in the Library yet. Recordings will appear here as they are added.')} />
           ) : null}
+          {/* Only kirtan and paaths so far: they have pages of their own, so this one says where they are. */}
+          {headings.load === 'ready' && headings.data.length && !cards.length ? (
+            inKirtan ? <StateNote body={ct('Nothing here yet. The kirtan is in the Kirtan library.')} action={ct('Open the Kirtan library')} onAction={() => router.push('/kirtan-library')} />
+              : <StateNote body={ct('Nothing here yet. Recordings will appear here as they are added.')} />
+          ) : null}
           {headings.load !== 'ready' ? <LoadState load={headings.load} retry={headings.reload} what="the Library" /> : null}
           {cards.length ? (
             <ListGroup>

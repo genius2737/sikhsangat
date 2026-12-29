@@ -339,6 +339,7 @@ export function stationItem(row: RadioRow): ListenItem | null {
   if (!row.stream || !isHttps(row.stream) || !row.url) return null;
   return {
     key: `radio-stream:${row.id}`, id: row.id, kind: 'radio', title: row.label, artist: '', theme: '', note: row.gurmukhi || 'Live radio',
+    ...(row.gurmukhi ? { gurmukhi: row.gurmukhi } : {}),
     url: row.stream, license: '', page: row.url, credit: sourceLine(row.credit || ''), report: { list: 'radio', id: row.id },
   };
 }

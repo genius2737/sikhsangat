@@ -7,10 +7,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, typo, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';
-import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
+import { PLAY_TEXT, phaseLabel, stationTitle, subtitle } from './logic';
 import { openPlayer } from './home';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
@@ -22,14 +22,14 @@ import { isDeadHere } from '@/links/useWebDead';
 
 export default function MiniPlayer() {
   const t = useTheme();
-  const ct = useChrome();
+  const ct = useChrome(), lang = useChromeLang();
   const { item, phase, toggle, stop, retry } = useListen();
   const { visible, bottom } = useMiniPlayerPlacement();
   const { on: featureOn } = useContent();
   const { tt, flag } = useTitles();
   // The one-line bar has no room for the "not yet checked" line, so a title that is only a machine suggestion shows as it
   // came here; the full player shows the suggestion with its line.
-  const shown = item ? (item.kind === 'library' && !flag('track', item.id, item.title) ? tt('track', item.id, item.title) : item.title) : '';
+  const shown = item ? (item.kind === 'library' && !flag('track', item.id, item.title) ? tt('track', item.id, item.title) : stationTitle(item, lang, ct)) : '';
   const [showVolume, setShowVolume] = React.useState(false);
   const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();

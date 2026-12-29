@@ -143,6 +143,8 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Open the Library and tap Sing karaoke on a track to sing or read along with it.': { pa: 'ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਿਸੇ ਟਰੈਕ ਉੱਤੇ "ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ" ਛੋਹੋ, ਤਾਂ ਜੋ ਉਸ ਨਾਲ ਗਾ ਜਾਂ ਪੜ੍ਹ ਸਕੋ।', hi: 'लाइब्रेरी खोलें और किसी ट्रैक पर "कराओके के साथ गाएँ" छुएँ, ताकि उसके साथ गा या पढ़ सकें।' },
   'Open the Library': { pa: 'ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ', hi: 'लाइब्रेरी खोलें' },
   'Open the Kirtan library and play a recording with karaoke lines, then tap {button} on its player card.': { pa: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਰਾਓਕੇ ਸਤਰਾਂ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ, ਫਿਰ ਉਸ ਦੇ ਪਲੇਅਰ ਕਾਰਡ ਉੱਤੇ "{button}" ਛੋਹੋ।', hi: 'कीर्तन लाइब्रेरी खोलें और कराओके पंक्तियों वाली रिकॉर्डिंग चलाएँ, फिर उसके प्लेयर कार्ड पर "{button}" छुएँ।' },
+  'Nothing here yet. The kirtan is in the Kirtan library.': { pa: 'ਇੱਥੇ ਅਜੇ ਕੁਝ ਨਹੀਂ। ਕੀਰਤਨ, ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹੈ।', hi: 'यहाँ अभी कुछ नहीं। कीर्तन, कीर्तन लाइब्रेरी में है।' },
+  'Nothing here yet. Recordings will appear here as they are added.': { pa: 'ਇੱਥੇ ਅਜੇ ਕੁਝ ਨਹੀਂ। ਰਿਕਾਰਡਿੰਗਾਂ ਜੋੜੀਆਂ ਜਾਣ ਤੇ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੀਆਂ।', hi: 'यहाँ अभी कुछ नहीं। रिकॉर्डिंग जोड़े जाने पर यहाँ दिखाई देंगी।' },
   'Open the Kirtan library': { pa: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ', hi: 'कीर्तन लाइब्रेरी खोलें' },
   'Open karaoke': { pa: 'ਕਰਾਓਕੇ ਖੋਲ੍ਹੋ', hi: 'कराओके खोलें' },
   // Katha and Videos, and the lists of official links they share (src/officiallinks/)

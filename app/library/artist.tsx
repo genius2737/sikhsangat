@@ -20,7 +20,7 @@ export default function Artist() {
   const list = useListStyle();
   const { artist = '', name = '', heading = '' } = useLocalSearchParams<{ artist: string; name?: string; heading?: string }>();
   const albums = useAlbums(String(artist), String(heading));
-  const title = String(artist) === UNKNOWN_ARTIST_ID ? UNKNOWN_ARTIST : albums.data.artist || String(name) || 'Artist';
+  const title = String(artist) === UNKNOWN_ARTIST_ID ? ct(UNKNOWN_ARTIST) : albums.data.artist || String(name) || ct('Artist');
   // Titles in the chosen language (feat_titles_i18n): the ragi's and each album's name as the owner typed it.
   const { tt, flag } = useTitles();
   const known = String(artist) !== UNKNOWN_ARTIST_ID;

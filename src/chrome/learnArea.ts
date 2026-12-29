@@ -207,6 +207,8 @@ export const LEARN_AREA: Record<string, Words> = {
     'Hear {name}': { pa: '{name} ਸੁਣੋ', hi: '{name} सुनें' },
     'Hear {name} slowly': { pa: '{name} ਹੌਲੀ ਸੁਣੋ', hi: '{name} धीरे सुनें' },
     'Sound not added yet': { pa: 'ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ ਗਈ', hi: 'आवाज़ अभी नहीं जोड़ी गई' },
+    'The recording did not open. Check the internet and try again.': { pa: 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'रिकॉर्डिंग नहीं खुली। इंटरनेट देखें और फिर कोशिश करें।' },
+    "The recording did not open, so the phone's own voice was used.": { pa: 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਖੁੱਲ੍ਹੀ, ਇਸ ਲਈ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਵਰਤੀ ਗਈ।', hi: 'रिकॉर्डिंग नहीं खुली, इसलिए फ़ोन की अपनी आवाज़ इस्तेमाल हुई।' },
     'Looking for recordings': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭ ਰਹੇ ਹਾਂ', hi: 'रिकॉर्डिंग ढूँढ रहे हैं' },
     "Offline: recordings cannot be reached, so the phone's own voice is used when it has one.": {
       pa: 'ਆਫ਼ਲਾਈਨ: ਰਿਕਾਰਡਿੰਗਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ, ਇਸ ਲਈ ਜੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਉਹ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।',

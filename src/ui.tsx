@@ -320,6 +320,9 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
     : { bg: t.primary, fg: t.onPrimary, border: t.primary };
   // Disabled: no fill and the quiet text colour (4.5:1), rather than fading the words.
   if (disabled) Object.assign(look, { bg: 'transparent', fg: navy ? t.onNavySub : t.sub, border: navy ? t.onNavySub : t.line });
+  // An arrow that points back stands before its words, as the way it points; every other picture comes after them.
+  const before = icon === 'arrow-back' || icon === 'chevron-back';
+  const mark = icon ? <View {...decorative(a11y)}><Icon name={icon} size={18} color={look.fg} /></View> : null;
   return (
     <Pressable
       onPress={onPress}
@@ -329,8 +332,9 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed]}
     >
+      {before ? mark : null}
       <Text style={[typo('bodyStrong', title), styles.words, { color: look.fg }]}>{title}</Text>
-      {icon ? <View {...decorative(a11y)}><Icon name={icon} size={18} color={look.fg} /></View> : null}
+      {before ? null : mark}
     </Pressable>
   );
 }

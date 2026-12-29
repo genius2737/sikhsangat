@@ -14,7 +14,7 @@ import { filterRagis } from './ragi';
 import { Dropdown, type Choice } from '@/dropdown/Dropdown';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
-import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
+import { useChrome, useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
 import { trNote, trRagiLine } from './say';
 import { useLines, useTextScale } from '@/display/lines';
 import { useTitles } from '@/titles/useTitles';
@@ -29,7 +29,7 @@ import { lazyPiece } from '@/page/LazyPage';
 import { sing } from '@/page/areas';
 import OpenKaraoke from '@/library/OpenKaraoke';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
-import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
+import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, stationTitle, subtitle } from './logic';
 import { openLink } from '@/links/open';
 import { pressedState } from '@/a11y';
 import { isDeadHere } from '@/links/useWebDead';
@@ -40,7 +40,7 @@ const KirtanLines = lazyPiece(() => sing((m) => m.KirtanLines), true);
 
 export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiPage; words?: boolean; page?: boolean } = {}) {
   const t = useTheme();
-  const ct = useChrome();
+  const ct = useChrome(), lang = useChromeLang();
   const tr = useHeaderTitle();
   const { tt, flag } = useTitles();
   const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
@@ -58,7 +58,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   // Turning Shuffle or Repeat off goes back to Play next (src/listen/queue.ts modeOff).
   const off = modeOff(collection);
   if (!item) return null;
-  const shown = item.kind === 'library' ? tt('track', item.id, item.title) : item.title;
+  const shown = item.kind === 'library' ? tt('track', item.id, item.title) : stationTitle(item, lang, ct);
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
   const kirtan = isRecording(item.kind);

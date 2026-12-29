@@ -115,7 +115,7 @@ export default function Barakhadi() {
     const s = parseKey(k)!;
     return (
       <Pressable key={k} onPress={() => tapSound(k)} accessibilityRole="button" accessibilityLabel={`${s.roman}, ${ct('{letter} with {sign}', { letter: say(letterName), sign: say(name) })}`}
-        style={{ minWidth: MIN_TOUCH + 8, minHeight: MIN_TOUCH + (large ? 36 : 12), ...(large ? { width: '30%' as const, flexGrow: 1 } : null), borderRadius: radius.card, borderWidth: picked === k ? 3 : 1, borderColor: picked === k ? t.ink : t.line, backgroundColor: picked === k ? t.sand : t.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
+        style={{ minWidth: MIN_TOUCH + 8, minHeight: MIN_TOUCH + (large ? 36 : 12), ...(large ? { width: '30%' as const, flexGrow: 1, maxWidth: '33%' as const } : null), borderRadius: radius.card, borderWidth: picked === k ? 3 : 1, borderColor: picked === k ? t.ink : t.line, backgroundColor: picked === k ? t.sand : t.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
         <GText size={large ? 38 : 30}>{s.text}</GText>
         <Text style={[type.small, { color: t.sub }]}>{s.roman}</Text>
       </Pressable>

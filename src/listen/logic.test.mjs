@@ -199,6 +199,6 @@ test('a station says its place and not its kbps; the live kirtan card is the sta
 test('Continue listening reads as words, never as a file name, and on Listen a press on it plays', () => {
   assert.equal(readableTitle('Asa_di_Vaar 01.mp3'), 'Asa di Vaar 01');
   const src = readFileSync(new URL('./ContinueListening.tsx', import.meta.url), 'utf8');
-  assert.match(src, /title = readableTitle\(item\.title\)/);
+  assert.match(src, /title = readableTitle\(stationTitle\(item, lang, ct\)\)/);
   assert.match(src, /onPress=\{resumeOnly \? start : \(\) => router\.navigate\(target\.href as never\)\}/);
 });

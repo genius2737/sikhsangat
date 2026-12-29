@@ -39,7 +39,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Before the banis': { pa: 'ਬਾਣੀਆਂ ਤੋਂ ਪਹਿਲਾਂ', hi: 'बाणियों से पहले' },
   'After the banis': { pa: 'ਬਾਣੀਆਂ ਤੋਂ ਬਾਅਦ', hi: 'बाणियों के बाद' },
   'Back to the usual five': { pa: 'ਮੁੜ ਆਮ ਪੰਜ ਬਾਣੀਆਂ', hi: 'फिर से सामान्य पाँच बाणियाँ' },
-  'Step {n} of {total}': { pa: '{total} ਵਿੱਚੋਂ {n}ਵਾਂ ਕਦਮ', hi: '{total} में से {n}वाँ चरण' },
+  'Step {n} of {total}': { pa: '{total} ਵਿੱਚੋਂ ਕਦਮ {n}', hi: '{total} में से कदम {n}' },
   'Stop': { pa: 'ਰੋਕੋ', hi: 'रोकें' },
   'Skip': { pa: 'ਛੱਡੋ', hi: 'छोड़ें' },
   'Next': { pa: 'ਅਗਲਾ', hi: 'अगला' },

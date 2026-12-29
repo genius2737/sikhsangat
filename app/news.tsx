@@ -148,7 +148,7 @@ export default function NewsScreen() {
             : search ? <SearchBox value={typed} onChange={setQ} placeholder={ct('Search headlines')} /> : null}
           {calm.hidden ? <Aside text={T.calmHidden(calm.hidden)} action={T.showAll} onPress={() => save({ ...prefs, calm: false })} /> : null}
           {!prefs.calm ? <Aside action={T.calmBack} onPress={() => save({ ...prefs, calm: true })} /> : null}
-          {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? ct('Nothing matches.') : news.sikh ? T.sikhEmpty : T.empty} /> : (
+          {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? ct('Nothing matches.') : !news.sikh || (!topic && news.items.length && !calm.hidden) ? T.empty : topic ? T.sikhEmpty : T.sikhNone} /> : (
             <ListGroup top>
               {items.map((i) => {
                 const g = hasGurmukhi(i.title);

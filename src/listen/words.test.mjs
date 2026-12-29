@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LISTEN_TEXT, LISTEN_IN_CONTEXT, sameTr } from './words.ts';
 import { CHROME_TEXT, chromeText } from '../chrome/strings.ts';
-import { PLAY_TEXT, phaseLabel, linkSubtitle, subtitle } from './logic.ts';
+import { PLAY_TEXT, phaseLabel, linkSubtitle, stationTitle, subtitle } from './logic.ts';
 import { trDetail, trSpoken, trCredit, trLinks } from './words.ts';
 import { TEXT as LINKS, videosIntroFor, creditLine } from '../officiallinks/logic.ts';
 import { TEXT as RADIO, REGION_TEXT, REGIONS, WORLDWIDE, KINDS, SIKHNET_GROUPS, creditText } from '../radio/logic.ts';
@@ -87,3 +87,13 @@ for (const [en, v] of Object.entries(LISTEN_TEXT)) {
   for (const s of [v.pa, v.hi]) assert.ok(!LATIN_WORD.test(s.replace(NAMES, '')), `English left in a draft of: ${en}`);
 }
 console.log(`listen words: ${Object.keys(LISTEN_TEXT).length} drafts, ${FILES.length} screens checked`);
+
+// A live station reads in the app language in the player: its own Gurmukhi name in Punjabi, one name only, never twice.
+{
+  const st = { kind: 'radio', title: 'SikhNet Radio', gurmukhi: 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ', note: 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ', artist: '', theme: '' };
+  assert.equal(stationTitle(st, 'pa', pa), 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ');
+  assert.equal(stationTitle(st, 'en'), 'SikhNet Radio');
+  assert.equal(subtitle(st, pa), LISTEN_TEXT['Live radio'].pa);
+  assert.equal(subtitle({ ...st, note: 'Kirtan all day' }), 'Kirtan all day');
+  assert.equal(stationTitle({ kind: 'library', title: 'Live radio' }, 'pa', pa), 'Live radio');
+}

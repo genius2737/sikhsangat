@@ -33,6 +33,7 @@ export const DISCOVER_GROUPS: DraftGroup[] = [
       'Ask your own question': { pa: 'ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ', hi: 'अपना प्रश्न पूछें' },
       'Ask your question': { pa: 'ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ', hi: 'अपना प्रश्न पूछें' },
       'Ask': { pa: 'ਪੁੱਛੋ', hi: 'पूछें' },
+      'Listening…': { pa: 'ਸੁਣ ਰਿਹਾ ਹੈ…', hi: 'सुन रहा है…' },
       'Ask by speaking': { pa: 'ਬੋਲ ਕੇ ਪੁੱਛੋ', hi: 'बोलकर पूछें' },
       'Write a question first.': { pa: 'ਪਹਿਲਾਂ ਸਵਾਲ ਲਿਖੋ।', hi: 'पहले प्रश्न लिखें।' },
       'This phone has no voice typing. You can use the microphone on your keyboard.': { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਬੋਲ ਕੇ ਲਿਖਣ ਦੀ ਸਹੂਲਤ ਨਹੀਂ ਹੈ। ਤੁਸੀਂ ਆਪਣੇ ਕੀਬੋਰਡ ਦਾ ਮਾਈਕ ਵਰਤ ਸਕਦੇ ਹੋ।', hi: 'इस फ़ोन में बोलकर लिखने की सुविधा नहीं है। आप अपने कीबोर्ड का माइक इस्तेमाल कर सकते हैं।' },

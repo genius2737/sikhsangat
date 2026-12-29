@@ -7,7 +7,7 @@ import { Icon } from '@/art/Icon';
 import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { Card, MIN_TOUCH, P, Screen, type, typo, useTheme } from '@/ui';
 import { LINK_TEXT, linkKind, siteName, sourceLine } from '@/links/logic';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useHeaderTitle, useSaid } from '@/chrome/useChrome';
 import Viewer from '@/links/Viewer';
 import { embedFor } from '@/links/embed';
 import { EmbedView } from '@/links/EmbedView';
@@ -26,7 +26,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default function View_() {
   const t = useTheme();
-  const ct = useChrome();
+  const ct = useChrome(), tr = useHeaderTitle();
   const say = useSaid();
   const { on } = useContent();
   const saved = useSavedPages();
@@ -45,8 +45,8 @@ export default function View_() {
   }, [saveable, saved.ready]);
   const drawn = useRef(false);
   // The site's own known name or its address, never a name taken from the link (it could be made up).
-  const source = siteName(url);
-  const title = one(p.title) || source;
+  const source = linkKind(url) === 'web' ? siteName(url) : '';
+  const title = one(p.title) || source || tr('Page');
   const { width } = useWindowDimensions();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const header = (

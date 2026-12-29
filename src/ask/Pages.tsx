@@ -37,10 +37,12 @@ export function AskPages() {
     if (!q) { setNote(ct('Write a question first.')); return; }
     setNote(''); setQuestion(q); setAsked({ question: q, result: ask(q) });
   };
+  const [hearing, setHearing] = useState(false);
   const speak = async () => {
-    setNote('');
-    try { const said = await listen(langOfQuestion(question, app), ct('Ask your question')); if (said) send(said.slice(0, MAX_QUESTION)); }
+    setNote(''); setHearing(true);
+    try { const said = await listen(langOfQuestion(question, app), ct('Ask your question')); if (said) send(said.slice(0, MAX_QUESTION)); else setNote(ct('No voice was heard. Check that the microphone is on, then try again.')); }
     catch { setNote(ct('This phone has no voice typing. You can use the microphone on your keyboard.')); }
+    finally { setHearing(false); }
   };
   const open = (p: Page) => router.push(p.href as Href);
   const a = asked?.result.answer, danger = asked ? inDanger(asked.question) : false;
@@ -56,7 +58,7 @@ export function AskPages() {
       {note ? <Text accessibilityLiveRegion="polite" style={[typo('small', note), { color: t.danger, marginTop: 6 }]}>{note}</Text> : null}
       <Row gap={10} style={{ marginTop: 12 }}>
         <Button title={ct('Ask')} icon="search" onPress={() => send()} style={{ flex: 1 }} />
-        {canListen() ? <Button title={ct('Speak')} icon="mic-outline" tone="ghost" onPress={speak} accessibilityLabel={ct('Ask by speaking')} style={{ flex: 1 }} /> : null}
+        {canListen() ? <Button title={ct(hearing ? 'Listening…' : 'Speak')} icon="mic-outline" tone="ghost" disabled={hearing} onPress={speak} accessibilityLabel={ct(hearing ? 'Listening…' : 'Ask by speaking')} style={{ flex: 1 }} /> : null}
       </Row>
 
       {!asked && tries.length ? (

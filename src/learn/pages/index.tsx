@@ -88,7 +88,7 @@ function Home() {
         <P muted style={{ ...typo('small', ct('You can change this any time. It is kept on this phone unless you save online, and needs no account.')), marginTop: 10 }}>{ct('You can change this any time. It is kept on this phone unless you save online, and needs no account.')}</P>
         <LHeading x={x}>{ct('Or start with the letters')}</LHeading>
         <ArchGrid><LettersRow x={x} /></ArchGrid>
-        {q ? null : <LearnSearch />}
+        {q ? null : <View style={{ marginTop: learnSpace(x).section }}><LearnSearch /></View>}
       </Screen>
     );
   }

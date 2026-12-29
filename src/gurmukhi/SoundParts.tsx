@@ -18,6 +18,7 @@ import type { Sound } from './useSound';
 export const S = {
   hear: 'Hear it', slow: 'Hear it slowly', hearLabel: (w: string) => `Hear ${w}`, slowLabel: (w: string) => `Hear ${w} slowly`,
   none: 'Sound not added yet', loading: 'Looking for recordings', offline: 'Offline: recordings cannot be reached, so the phone\'s own voice is used when it has one.',
+  failed: 'The recording did not open. Check the internet and try again.', failedVoice: 'The recording did not open, so the phone\'s own voice was used.',
   speed: 'Speed', normal: 'Normal', slowSpeed: 'Slow',
   barakhadi: 'Barakhadi: a letter with each vowel sign', barakhadiHelp: 'Pick a letter, then tap each box to hear it.', pickLetter: (n: string) => `Letter ${n}`,
   tutor: 'Pronunciation tutor', stepOf: (n: number) => `Step ${n} of 3`,
@@ -37,6 +38,14 @@ export const S = {
 // Where a sound comes from, in the app language (sourceLabel in sound.ts gives the English).
 function sourceWord(src: Source, ct: (en: string, v?: Record<string, string | number>) => string) {
   return src.kind === 'recording' && src.speaker ? ct('Recording: {name}', { name: src.speaker }) : ct(sourceLabel(src));
+}
+
+// A recording that would not open is never a silent tap: it says so, and what was heard in its place.
+export function SoundFailed({ sound, text, center }: { sound: Sound; text?: string; center?: boolean }) {
+  const ct = useChrome();
+  const f = sound.failed;
+  if (!f || (text !== undefined && f.text !== text)) return null;
+  return <View accessibilityLiveRegion="polite"><P style={{ textAlign: center ? 'center' : 'left' }}>{ct(f.voice ? S.failedVoice : S.failed)}</P></View>;
 }
 
 // Hear it / Hear it slowly, with the name of the voice under them. With no sound at all it says so plainly and shows no button.
@@ -74,6 +83,7 @@ export function SpeakRow({ sound, text, name, center, rate = 1, scale = 1 }: { s
         <Btn speed="slow" />
       </View>
       <P muted style={sized(from)}>{from}</P>
+      <SoundFailed sound={sound} text={text} center={center} />
     </View>
   );
 }
@@ -126,7 +136,7 @@ export function Barakhadi({ sound }: { sound: Sound }) {
               <Text style={[typo('small', say(VOWELS[i].name)), { color: t.sub }]}>{say(VOWELS[i].name)}</Text>
             </>
           );
-          const box = { width: '30%' as const, flexGrow: 1, minHeight: 84, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, alignItems: 'center' as const, justifyContent: 'center' as const };
+          const box = { width: '30%' as const, flexGrow: 1, maxWidth: '33%' as const, minHeight: 84, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, alignItems: 'center' as const, justifyContent: 'center' as const };
           return speakable ? (
             <Pressable key={c.text} onPress={() => sound.play(c.text, speed)} accessibilityRole="button" accessibilityLabel={ct('Hear {name}', { name: ct('{letter} with {sign}', { letter: say(letter.name), sign: say(VOWELS[i].name) }) })} style={({ pressed }) => [box, { backgroundColor: pressed ? t.sand : t.card }]}>
               {body}
@@ -138,6 +148,7 @@ export function Barakhadi({ sound }: { sound: Sound }) {
       </View>
       {cells.every((c) => sound.source(c.text).kind === 'none') ? <P muted style={{ marginTop: 10 }}>{ct(sound.state === 'loading' ? S.loading : S.none)}</P> : null}
       {sound.state === 'offline' ? <P muted style={{ marginTop: 6 }}>{ct(S.offline)}</P> : null}
+      <SoundFailed sound={sound} />
     </View>
   );
 }

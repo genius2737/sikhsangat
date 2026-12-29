@@ -116,7 +116,7 @@ const GURMUKHI = /^[਀-੿\s.,()'-]*$/;
 function checkName(v, field = 'artist') {
   const s = squash(v);
   if (s.length > LIMIT.name) throw fieldError(field, `Artist must be at most ${LIMIT.name} characters`);
-  if (!ROMAN.test(s)) throw fieldError(field, 'Artist must be in plain Roman letters (put the Gurmukhi spelling in its own field)');
+  if (!ROMAN.test(s)) throw fieldError(field, 'Artist must be in plain English letters (put the Gurmukhi spelling in its own field)');
   return s;
 }
 function checkGurmukhi(v) {
@@ -196,7 +196,7 @@ function parseBulk(text, knownIds) {
     if (seen.has(id)) return errors.push({ line: i + 1, reason: `Track ${id} is listed twice` });
     const [artist = '', gurmukhi] = m[2].split(/\t|\|/).map((s) => s.trim());
     // "<id> |" with nothing after it is a gap still to fill (the dashboard's list starts that way): skipped.
-    if (!artist) { if (gurmukhi) errors.push({ line: i + 1, reason: 'A Gurmukhi spelling needs the Roman name before it' }); return; }
+    if (!artist) { if (gurmukhi) errors.push({ line: i + 1, reason: 'A Gurmukhi spelling needs the name in English letters before it' }); return; }
     try {
       const c = { id, artist: checkName(artist) };
       if (gurmukhi !== undefined && gurmukhi !== '') c.artistGurmukhi = checkGurmukhi(gurmukhi);

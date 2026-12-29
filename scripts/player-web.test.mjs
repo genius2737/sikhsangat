@@ -193,7 +193,6 @@ async function main() {
     await page.waitForTimeout(1500);
     await page.getByRole('tab', { name: /Kirtan/ }).click();
     await page.waitForTimeout(800);
-    await page.getByText('English', { exact: true }).first().click(); // the Kirtan labels start in Punjabi
     await page.waitForTimeout(500);
 
     const nowTitle = async () => {
@@ -322,7 +321,7 @@ async function main() {
       assert(!(await page.getByText('परख अर्थ').count()), 'Hindi meaning shown without being chosen');
       assert((await nowTitle()) === 'Track One', `track changed to ${await nowTitle()}`);
       assert(await page.getByText('Playing', { exact: true }).count() || await page.getByText('Loading…').count(), 'playback stopped');
-      assert(/Text and meanings: BaniDB \(.*Prof\. Sahib Singh/.test(await page.locator('body').innerText()), 'no credit for the meanings');
+      assert(!/Text and meanings: BaniDB/.test(await page.locator('body').innerText()), 'the credit is on the Credits page only (2f4bfad)');
       // The last meaning turned off leaves none; the Gurmukhi line stays.
       for (const off of ['English', 'Punjabi']) await page.getByRole('button', { name: `Meaning under each line: ${off}`, exact: true }).click();
       await page.waitForTimeout(400);
@@ -602,9 +601,7 @@ async function main() {
       const p = await context.newPage();
       await p.goto(origin + '/listen', { waitUntil: 'load', timeout: 30000 });
       await p.getByRole('tab', { name: /Kirtan/ }).click();
-      await p.getByText('English', { exact: true }).first().click();
-      await p.getByText('By ragi', { exact: false }).first().click();
-      await p.getByRole('button', { name: /^By ragi:/ }).click(); // the ragis are a drop-down now
+      await p.getByRole('button', { name: /^Kirtaniye \/ Ragi Jathe:/ }).click(); // the ragis are a drop-down, under their own tab, the first
       await p.getByRole('option', { name: /^Test Ragi/ }).click();
       await p.getByRole('button', { name: 'Play: Track Two', exact: true }).click();
       await openMore(p);

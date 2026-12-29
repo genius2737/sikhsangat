@@ -20,6 +20,7 @@ export type ListenItem = {
   artist: string;
   theme: string;
   note: string;
+  gurmukhi?: string; // a radio station's name in Gurmukhi, when the owner gave one
   url: string;
   license: string;
   page?: string; // library: the track's page on SikhLive.com, offered when the link is dead (vyakhya: the source's site)
@@ -177,7 +178,7 @@ export function linkToItem(l: ListenLink): ListenItem | null {
   if (!l.stream) return null;
   return {
     key: `${l.kind}-stream:${l.id}`, id: l.id, kind: l.kind, title: l.title, artist: '', theme: '', note: plainNote(l.detail) || (l.kind === 'radio' ? 'Live radio' : ''),
-    url: l.stream, license: '', page: l.url, credit: sourceLine(l.credit), report: { list: l.kind, id: l.id },
+    ...(l.kind === 'radio' && l.gurmukhi ? { gurmukhi: l.gurmukhi } : {}), url: l.stream, license: '', page: l.url, credit: sourceLine(l.credit), report: { list: l.kind, id: l.id },
   };
 }
 // The row a failed recording belongs to, for the dashboard's count (backend/listenfail.js LISTS): the row itself for a
@@ -208,9 +209,13 @@ export function failReason(raw: string | null | undefined): string {
 
 // One line under the title: artist · theme for kirtan (artist · album for the library), the admin's note for radio.
 // A library track with no known artist says so quietly ("Unknown artist") rather than leaving the line blank.
-export const subtitle = (it: ListenItem, tr: Tr = sameTr) => (it.kind === 'radio' ? (it.note && it.note !== 'Live radio' ? it.note : tr('Live radio'))
+export const subtitle = (it: ListenItem, tr: Tr = sameTr) => (it.kind === 'radio' ? tr(it.note && it.note !== it.gurmukhi ? it.note : 'Live radio')
   : it.kind === 'library' ? [it.artist || tr('Unknown artist'), it.theme].filter(Boolean).join(' · ')
   : [it.artist, it.theme].filter(Boolean).join(' · ') || tr('Kirtan'));
+
+// A live station in the player, in the app language: its own Gurmukhi name in Punjabi, and never the Gurmukhi name as the
+// line under an English or Hindi one. Everything else reads as it came.
+export const stationTitle = (it: ListenItem, lang: string, tr: Tr = sameTr) => (it.kind !== 'radio' ? it.title : lang === 'pa' && it.gurmukhi ? it.gurmukhi : tr(it.title));
 
 // Distinct non-empty values, sorted, for the filter pills.
 export const facet = (items: ListenItem[], field: 'theme' | 'artist') =>

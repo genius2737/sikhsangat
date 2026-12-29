@@ -694,7 +694,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
             lit={(!!along && i === hl) || i === found}
             onLayoutAt={onVerseLayout}
             onCopy={onCopy}
-            onTap={along ? onTap : undefined}
+            onTap={along && hl >= 0 ? onTap : undefined}
           />
         ))}
         {verses?.length && version ? <Text style={[typo('small', version), { color: t.sub, marginTop: 12 }]}>{version}</Text> : null}
