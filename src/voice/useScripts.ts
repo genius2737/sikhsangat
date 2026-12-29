@@ -1,4 +1,4 @@
-// The Voice Tutor's scripts (./scripts.ts, 113 KB): read in the first time a screen with the tutor switched on needs them. On the
+// The Hear your lessons's scripts (./scripts.ts, 113 KB): read in the first time a screen with the tutor switched on needs them. On the
 // website they are a file of their own; on a phone they are in the app and there at once (src/page/areas.ts).
 import { useCallback, useEffect, useState } from 'react';
 import { lazy, onItsWay } from '@/offline/lazy';

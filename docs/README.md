@@ -40,7 +40,7 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 - [SIKH-HISTORY.md](SIKH-HISTORY.md) - Sikh History: one folder.
 - [SIKH-WORLD-GAPS.md](SIKH-WORLD-GAPS.md) - Feature gaps added from owner request v4, part 2; waiting for owner review.
 - [VOICE-RECORDING-LIST.md](VOICE-RECORDING-LIST.md) - Voice recording list for "Hear it".
-- [VOICE-TUTOR.md](VOICE-TUTOR.md) - Voice Tutor (`feat_voice`).
+- [VOICE-TUTOR.md](VOICE-TUTOR.md) - Hear your lessons (`feat_voice`, before: Voice Tutor).
 - [VYAKHYA.md](VYAKHYA.md) - Vyakhya (`feat_vyakhya`).
 
 ## Media and sources

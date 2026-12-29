@@ -1,4 +1,4 @@
-// The few words the Voice Tutor shows before a script is read: the notes about a missing voice, and the test line of its
+// The few words Hear your lessons shows before a script is read: the notes about a missing voice, and the test line of its
 // settings. The scripts themselves (./scripts.ts, 113 KB) load when the tutor is on.
 // NEEDS REVIEW BY A NATIVE HINDI SPEAKER (docs/VOICE-TUTOR.md). Data only (no imports), so node can load it.
 
@@ -12,4 +12,4 @@ export const NO_HINDI_VOICE = {
   other: 'Or choose Indian English as the voice language.',
 };
 export const NO_ENGLISH_VOICE = 'This phone has no Indian English voice; another English voice is used. To add one: Settings > Text-to-speech (Android) or Settings > Accessibility > Spoken Content > Voices (iPhone).';
-export const SAMPLE = { hi: 'नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा।', en: 'Hello! I am your Voice Tutor. I will read each step to you, slowly.' };
+export const SAMPLE = { hi: 'नमस्ते! आपके सबक इसी आवाज़ में पढ़कर सुनाए जाएँगे, एक-एक स्टेप करके।', en: 'Hello! This voice will read your lessons to you, one step at a time.' };

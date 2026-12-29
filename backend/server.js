@@ -675,7 +675,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sync_saved_simran', label: 'Feature: Save my progress online also keeps Saved items and Simran counts (needs Save my progress online on; the settings stay on the phone)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_voice', label: 'Feature: Hear your lessons (a voice reads them aloud, in Hindi or English; called Voice Tutor before)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela_local', label: 'Feature: Amritvela Trust local recordings (plays only files the owner approved one by one in Amritvela (local); needs Amritvela Trust on; folder AMRITVELA_LOCAL_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sikhnet_links', label: 'Feature: SikhNet Play catalogue (always on): their categories, artists and track titles; each track plays in our own player', type: 'select', options: ['on'] },

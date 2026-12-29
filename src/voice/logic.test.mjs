@@ -1,4 +1,4 @@
-// Tests for the Voice Tutor (src/voice/logic.ts and src/voice/scripts.ts). Run: npm run test:voice
+// Tests for the Hear your lessons (src/voice/logic.ts and src/voice/scripts.ts). Run: npm run test:voice
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as V from './scripts.ts';
@@ -326,10 +326,19 @@ test('preferences: off, the app language, normal speed and no Auto-read by defau
   for (const lang of ['hi-IN', 'en-IN', null]) assert.equal(parsePrefs(savePrefs({ ...DEFAULT_PREFS, lang })).lang, lang, 'a choice is kept');
   const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
   assert.match(read('./store.ts'), /saved\.lang \?\? voiceLangFor\(app\)/);
-  // L14: the Voice Tutor page's own bar has no Settings button, since that opens the page it is on.
+  // L14: the Hear your lessons page's own bar has no Settings button, since that opens the page it is on.
   assert.match(read('../../app/voice.tsx'), /<VoiceBar voice=\{sample\} onSettings \/>/);
   assert.match(read('./components.tsx'), /\{onSettings \? null : <Pill label=\{ct\('Settings'\)\}/);
   assert.ok(rateOf('slow') < rateOf('normal') && rateOf('normal') <= 1);
+});
+
+test('no English sentence is left with a hole where its Gurmukhi was', () => {
+  const said = COURSE.filter((s) => !['gurbani', 'moolmantar'].includes(s.kind)).flatMap((s) => s.pages.flatMap((p) => [p.title + '.', ...p.body].flatMap(sentences)));
+  // Gurmukhi with its sound in brackets after it may go: "On Eri it makes ... (i)".
+  const holed = said.filter((x) => /[\u0A00-\u0A7F]/.test(x.replace(/[\u0A00-\u0A7F]+ \([^)]*\)/g, '')) || /[+=]/.test(x));
+  assert.ok(holed.length > 10);
+  for (const x of holed) assert.ok(V.PUNJABI_EN_SAID[x], `${x} => ${toItems([x]).map((i) => i.text).join(' ')}`);
+  for (const [x, y] of Object.entries(V.PUNJABI_EN_SAID)) { assert.ok(said.includes(x), `not in the course any more: ${x}`); assert.equal(toItems([y]).map((i) => i.text).join(' '), y); }
 });
 
 // ---------- human recordings ----------

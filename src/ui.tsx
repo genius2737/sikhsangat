@@ -258,12 +258,13 @@ export function ArchGrid({ children }: { children: React.ReactNode }) {
 
 // `gurmukhi` puts a Gurmukhi title (a bani's name) under the seat, with `label` as the plain-language line below it.
 // `scale` follows a learner's text size (Learn).
-export function ArchTile({ icon, label, gurmukhi, detail, href, onPress, footer, accessibilityLabel, scale = 1 }: {
-  icon?: IconName; label: string; gurmukhi?: string; detail?: string; href?: Href; onPress?: () => void; footer?: React.ReactNode; accessibilityLabel?: string; scale?: number;
+export function ArchTile({ icon, label, gurmukhi, detail, short, href, onPress, footer, accessibilityLabel, scale = 1 }: {
+  icon?: IconName; label: string; gurmukhi?: string; detail?: string; short?: string; href?: Href; onPress?: () => void; footer?: React.ReactNode; accessibilityLabel?: string; scale?: number;
 }) {
   const t = useTheme();
   const { cols, arch, narrow } = useContext(ArchContext);
-  const more = detail && (!narrow || !label || detail.length <= SHORT_DETAIL) ? detail : '';
+  // `short`: the detail in a word or two, for a narrow tile whose detail is too long for it.
+  const more = detail && (!narrow || !label || detail.length <= SHORT_DETAIL) ? detail : short ?? '';
   const go = onPress ?? (href ? () => router.push(href) : undefined);
   return (
     <View style={{ width: `${100 / cols}%`, padding: TILE_GAP / 2 }}>

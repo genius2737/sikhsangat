@@ -1,4 +1,4 @@
-// Voice Tutor rules: what is said for each step, the speaking queue (play, pause, repeat, wait for the learner),
+// Hear your lessons rules: what is said for each step, the speaking queue (play, pause, repeat, wait for the learner),
 // when the voice must stay quiet, the voice choice, saved preferences and the names of human recordings.
 // Pure functions; apart from the guard on sacred words, imports are type-only: the scripts come in as an argument (`V`, the ./scripts module), so
 // src/voice/logic.test.mjs can run this file in Node. Nothing here downloads, records or sends anything.
@@ -219,7 +219,7 @@ export function punjabiPage(step: StepSpec, index: number, page: Page, last: boo
   if (step.kind === 'gurbani' || step.kind === 'moolmantar') {
     lines = written ? (lang === 'hi-IN' ? v.PUNJABI_HI : v.PUNJABI_EN_FIXED)[step.id]?.[index] ?? [] : v.SACRED_PAGE[s];
   } else if (written) {
-    lines = lang === 'hi-IN' ? v.PUNJABI_HI[step.id]?.[index] ?? [] : [page.title + '.', ...page.body];
+    lines = lang === 'hi-IN' ? v.PUNJABI_HI[step.id]?.[index] ?? [] : [page.title + '.', ...page.body].flatMap((l) => sentences(l).map((x) => v.PUNJABI_EN_SAID[x] ?? x));
   } else if (step.kind === 'letters') {
     const l = letters.find((y) => y.glyph === page.big);
     lines = l ? letterPage(l, lang, v) : [];

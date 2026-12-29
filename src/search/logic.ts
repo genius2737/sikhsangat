@@ -169,7 +169,8 @@ export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) :
 
 // ---------- screens (direct jump) ----------
 
-type Dest = { id: string; label: L; href: string; params?: Record<string, string>; flag: string | null; list?: string; alsoFlag?: string; server?: boolean; source?: SourceId; within?: string; withSources?: { href: string; params?: Record<string, string> }; words: string[] };
+// `about`: one line under the name in the results, for a name that needs it (words in src/chrome/strings.ts).
+type Dest = { id: string; label: L; about?: string; href: string; params?: Record<string, string>; flag: string | null; list?: string; alsoFlag?: string; server?: boolean; source?: SourceId; within?: string; withSources?: { href: string; params?: Record<string, string> }; words: string[] };
 // `list` is the list the page shows: with nothing published in it the page is not offered (as on Sikh History).
 // `flag` is the switch the screen needs (feat_<flag>); `server` means it also needs EXPO_PUBLIC_API_URL in this build.
 // `withSources` is where the row opens instead while Granths and Banis (feat_sources) is on.
@@ -209,7 +210,7 @@ export const DESTINATIONS: Dest[] = [
   { id: 'settings', href: '/settings', flag: null, label: { en: 'Settings', pa: 'ਸੈਟਿੰਗਾਂ', hi: 'सेटिंग्स' }, words: ['options', 'preferences', 'ਸੈਟਿੰਗ', 'सेटिंग'] },
   { id: 'listen', href: '/listen', flag: 'listen', label: { en: 'Listen', pa: 'ਸੁਣੋ', hi: 'सुनें' }, words: ['kirtan player', 'player', 'ਸੁਣੋ', 'सुनें'] },
   { id: 'saved', href: '/favorites', flag: null, label: { en: 'Saved', pa: 'ਸੰਭਾਲੇ ਹੋਏ', hi: 'सहेजे गए' }, words: ['favourites', 'favorites', 'bookmarks', 'saved banis', 'ਸੰਭਾਲੇ', 'सहेजे'] },
-  { id: 'voice', href: '/voice', flag: 'voice', label: { en: 'Voice Tutor', pa: 'ਆਵਾਜ਼ ਅਧਿਆਪਕ', hi: 'वॉइस ट्यूटर' }, words: ['read aloud', 'voice', 'tutor', 'ਅਧਿਆਪਕ', 'शिक्षक'] },
+  { id: 'voice', href: '/voice', flag: 'voice', label: { en: 'Hear your lessons', pa: 'ਆਪਣੇ ਸਬਕ ਸੁਣੋ', hi: 'अपने सबक सुनें' }, about: 'Punjabi and Harmonium lessons, read aloud', words: ['voice tutor', 'read aloud', 'voice', 'tutor', 'listen to lessons', 'ਵੌਇਸ ਟਿਊਟਰ', 'ਆਵਾਜ਼ ਅਧਿਆਪਕ', 'ਅਧਿਆਪਕ', 'वॉइस ट्यूटर', 'शिक्षक'] },
   { id: 'account', href: '/account', flag: 'accounts', server: true, label: { en: 'Save my progress online', pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ', hi: 'मेरी प्रगति ऑनलाइन सहेजें' }, words: ['account', 'sign in', 'login', 'backup', 'ਅਕਾਊਂਟ', 'अकाउंट'] },
   // The rest of More's tiles, and the pages people look for by an everyday word (H35, 24 December 2026). Each label is the
   // one its own screen or tile shows; test: src/search/pages.test.mjs keeps every tile of More in this list.
@@ -261,7 +262,7 @@ export function destinationItems(on: (flag: string) => boolean, hasServer: boole
     const w = sources ? d.withSources : undefined;
     const target: Target = w ? { pathname: w.href, ...(w.params ? { params: w.params } : {}) }
       : d.source ? { source: d.source } : { pathname: d.href, ...(d.params ? { params: d.params } : {}) };
-    return { id: 'go:' + d.id, kind: 'go' as const, title: label.en, label, target, names: [...new Set([label.en, label.pa, label.hi, ...firstWords(label), ...(label === d.label ? [] : [d.label.en, d.label.pa, d.label.hi]), ...d.words, ...inside])] };
+    return { id: 'go:' + d.id, kind: 'go' as const, title: label.en, label, ...(d.about ? { detail: d.about } : {}), target, names: [...new Set([label.en, label.pa, label.hi, ...firstWords(label), ...(label === d.label ? [] : [d.label.en, d.label.pa, d.label.hi]), ...d.words, ...inside])] };
   });
 }
 

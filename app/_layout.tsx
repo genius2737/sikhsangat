@@ -156,7 +156,7 @@ function Shell() {
         <Stack.Screen name="privacy" options={{ title: tr('Privacy policy') }} />
         <Stack.Screen name="affirmations/background" options={{ title: tr('Positive affirmations') }} />
         <Stack.Screen name="account" options={{ title: tr('Save my progress online') }} />
-        <Stack.Screen name="voice" options={{ title: tr('Voice Tutor') }} />
+        <Stack.Screen name="voice" options={{ title: tr('Hear your lessons') }} />
         <Stack.Screen name="amritvela" options={{ title: tr('Amritvela Trust') }} />
         <Stack.Screen name="radio" options={{ title: tr('Radio') }} />
         <Stack.Screen name="alarm" options={{ title: tr('Gurbani alarm') }} />

@@ -1,4 +1,4 @@
-// Voice Tutor: the spoken scripts, written for this app in simple, everyday Hindi (Devanagari).
+// Hear your lessons: the spoken scripts, written for this app in simple, everyday Hindi (Devanagari).
 // NEEDS REVIEW BY A NATIVE HINDI SPEAKER, and the Gurmukhi letter names by a Punjabi speaker (docs/VOICE-TUTOR.md).
 // Data only (no imports), so src/voice/logic.test.mjs can load it in Node. The rules that use it are in ./logic.ts.
 // Rules for every line here: plain words, no heavy Sanskrit, no Gurbani and no sacred words (the tests check this).
@@ -326,10 +326,11 @@ export const SWARA_HI = ['सा', 'कोमल रे', 'रे', 'कोम�
 export const SWARA_EN = ['Sa', 'komal Re', 'Re', 'komal Ga', 'Ga', 'Ma', 'tivra Ma', 'Pa', 'komal Dha', 'Dha', 'komal Ni', 'Ni'];
 export const PART_HI: Record<string, string> = { bellows: 'धौंकनी', keys: 'चाबियों', stops: 'स्टॉप', drone: 'ड्रोन स्टॉप' };
 
-// The short spoken lines around a step, in both voices.
+// The short spoken lines around a step, in both voices. The Hindi voice also reads in a Punjabi or English app, where the buttons
+// have other names, so it says where a button is, not its name.
 export const LINES = {
   hi: {
-    learnNext: 'जब तैयार हों, "नाउ यू ट्राई" बटन दबाइए।',
+    learnNext: 'जब तैयार हों, नीचे का सुनहरा बटन दबाइए और ख़ुद करके देखिए।',
     press: (name: string) => `अब ${name} दबाइए।`,
     tap: (part: string) => `अब ${part} पर टैप कीजिए।`,
     tick: (line: string) => `अब इस लाइन पर टिक कीजिए: ${line}।`,
@@ -337,11 +338,11 @@ export const LINES = {
     beat: (what: string) => `अब ${what}।`,
     slip: (name: string) => `कोई बात नहीं। चमकती हुई चाबी ढूँढिए: ${name}।`,
     welldone: 'बहुत अच्छे!',
-    nextStep: 'अगले स्टेप के लिए "नेक्स्ट" दबाइए।',
+    nextStep: 'अगले स्टेप के लिए नीचे का सुनहरा बटन दबाइए।',
     allDone: 'सारे स्टेप पूरे हो गए। शाबाश!',
     low: 'नीचे वाला', high: 'ऊपर वाला',
-    nextPage: 'अगले पेज के लिए "नेक्स्ट" दबाइए।',
-    lastPage: 'तैयार हों तो "क्विक चेक" शुरू कीजिए।',
+    nextPage: 'अगले पेज के लिए नीचे का सुनहरा बटन दबाइए।',
+    lastPage: 'तैयार हों तो नीचे का सुनहरा बटन दबाकर छोटी जाँच शुरू कीजिए।',
     lastRead: 'पढ़ लिया हो तो नीचे वाला बटन दबाइए। यहाँ कोई चेक नहीं है।',
   },
   en: {
@@ -385,6 +386,39 @@ export const SIGN_NAME_HI: Record<string, string> = { bindi: 'बिंदी', 
 const NEXT_LETTERS = 'आगे हर अक्षर का एक पेज है: उसका नाम, उसकी आवाज़ अंग्रेज़ी अक्षरों में, और एक रोज़ का शब्द।';
 const SACRED_HI = 'ये पवित्र शब्द हैं, इसलिए यह आवाज़ इन्हें नहीं पढ़ती। इनकी आवाज़ किसी ज्ञानी जी या टीचर से सुनकर सीखिए।';
 
+// The course's own English sentences that would lose their sense without the Gurmukhi in them ("Only and are new here"), said
+// with the letter's name instead. A sentence that has its sound written after the letter in brackets needs no line here;
+// logic.test.mjs checks that none is missing.
+export const PUNJABI_EN_SAID: Record<string, string> = {
+  'The word above is two letters, ਘ and ਰ, joined by the top line.':
+    'The word above is two letters, ghaggha and rara, joined by the top line.',
+  'Small signs added around a letter change its vowel sound, like the line after ਕ that turns "ka" into "kaa".':
+    'Small signs added around a letter change its vowel sound, like the line after kakka that turns "ka" into "kaa".',
+  'Only ਸ and ਹ are new here.':
+    'Only the last two are new here.',
+  'A letter with no vowel sign has a short "a" sound in it: ਕ says "ka", ਮ says "ma".':
+    'A letter with no vowel sign has a short "a" sound in it: kakka says "ka", mamma says "ma".',
+  'At the end of a word the "a" is usually not said: ਘਰ is "ghar", not "ghara".':
+    'At the end of a word the "a" is usually not said: the word is "ghar", not "ghara".',
+  'ਕ + ਾ = ਕਾ (kaa).':
+    'Kakka with kanna says kaa.',
+  'But it is said AFTER it: ਕਿ is "ki", a short i as in "sit".':
+    'But it is said AFTER it: kakka with sihari is "ki", a short i as in "sit".',
+  'Notice that ਓ has its own open shape on top.':
+    'Notice that this one has its own open shape on top.',
+  'It is also used on ਉ and ਊ, as in ਉਂਗਲ (ungal, finger).':
+    'It is also used on Ura with aunkar or dulainkar, as in ungal, finger.',
+  'ਮਾ is "maa"; ਮਾਂ is "maan", with the sound in the nose.':
+    'Without it the word is "maa". With it the word is "maan", with the sound in the nose.',
+  'ਬਿਲੀ would be "bi-li"; ਬਿੱਲੀ is "bil-li".':
+    'Without it the word would be "bi-li". With it the word is "bil-li".',
+  'Three letters can be written small, under another letter: ਰ, ਹ and ਵ.':
+    'Three letters can be written small, under another letter: rara, haha and vava.',
+  'Pairin rara joins an r to the sound: ਪ੍ਰ is "pr", as in ਪ੍ਰੀਤ (preet, love).':
+    'Pairin rara joins an r to the sound: "pr", as in preet, love.',
+  'ਕਿ (ki) + ਤਾ (taa) + ਬ (b) = ਕਿਤਾਬ, "kitaab", a book.':
+    'Ki, then taa, then b, makes "kitaab", a book.',
+};
 // The written pages of each course step (src/data/course.ts), page by page. Pages that the course builds from the
 // letter data get their script from ./logic.ts instead.
 export const PUNJABI_HI: Record<string, string[][]> = {
@@ -495,7 +529,7 @@ export const COACH_HI = {
     'S:': 'हर शब्द के ऊपर, और ठीक नीचे, छोटे निशान ध्यान से देखिए।',
     any: 'एक-एक अक्षर करके, बाएँ से दाएँ पढ़िए। कोई जल्दी नहीं।',
   } as Record<string, string>,
-  showMe: 'चाहें तो "शो मी" दबाइए।',
+  showMe: 'मदद चाहिए तो आँख वाला बटन दबाइए।',
 };
 
 // The notes on screen and the test line: ./notes.ts, which the app shows before these scripts are read in.

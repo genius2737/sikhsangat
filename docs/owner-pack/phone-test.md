@@ -58,7 +58,7 @@ Install the APK. Wi-Fi on, volume half, dark mode off. **Do 1 and 2 first: they 
 | 20 | Try again and **allow** it. Open Directions of the first one. | The Gurdwara you know is near the top. The map opens inside the app. | ☐ |
 | 21 | Switch the phone's location off, press Find nearby. | It says that location is off, and the city box is there. | ☐ |
 | 22 | Sing Kirtan: allow the microphone, sing one line, listen to it. Go back at once. | You hear yourself. The green dot of the microphone goes off within 2 seconds. | ☐ |
-| 23 | Learn Gurmukhi: press three letters. Voice tutor: Start, then Stop. | A sound or a clear note that there is none. It stops at once. | ☐ |
+| 23 | Learn Gurmukhi: press three letters. More > Hear your lessons: turn it on, press Play, then Pause. | A sound or a clear note that there is none. It stops at once. | ☐ |
 | 24 | Positive affirmations > Background voice: start it, turn the screen off for 1 minute, stop it from the notification. Over other apps (only if you use it): allow it, open another app. | It goes on with the screen off and stops at once. The words are faint and never flash. | ☐ |
 
 ## The look (6 minutes)

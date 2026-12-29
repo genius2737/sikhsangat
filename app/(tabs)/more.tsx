@@ -56,7 +56,7 @@ export default function More() {
     '/amritvela': on('amritvela') ? <ArchTile icon="sunrise" label={ct('Amritvela Trust')} detail={ct('Watch their live kirtan')} href="/amritvela" /> : null,
     '/learn': learnOn(on) ? <ArchTile icon="text" label={ct(LEARN_TITLE)} detail={ct('Letters, words, reading and games')} href="/learn" /> : null,
     '/harmonium': on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} detail={ct('Keys, lessons and tunes')} href="/harmonium" /> : null,
-    '/voice': on('voice') ? <ArchTile icon="ear-outline" label={ct('Voice Tutor')} detail={ct('Reads your lessons aloud')} href="/voice" /> : null,
+    '/voice': on('voice') ? <ArchTile icon="ear-outline" label={ct('Hear your lessons')} detail={ct('Punjabi and Harmonium lessons, read aloud')} short={ct('Read aloud')} href="/voice" /> : null,
     '/ask': on('ask_pages') ? <ArchTile icon="help-circle" label={ct('Ask Sangat Saathi')} detail={ct(on('ask_ai') && API_URL ? 'Answers from Gurbani, with sources' : 'Answers from the pages of this app')} href="/ask" /> : null,
     '/sakhis': on('sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} detail={ct('Stories to learn from')} href="/sakhis" /> : null,
     '/gurus': on('gurus') ? <ArchTile icon="people" label={ct('Gurus')} detail={ct('The ten Gurus')} href="/gurus" /> : null,

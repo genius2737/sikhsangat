@@ -2085,38 +2085,29 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | artist not known | ਕਲਾਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ | कलाकार का पता नहीं |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Pause {title}. {detail} | {title} ਰੋਕੋ। {detail} | {title} रोकें। {detail} |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Play {title}. {detail} | {title} ਚਲਾਓ। {detail} | {title} चलाएँ। {detail} |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | The Voice Tutor is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस संस्करण में वॉइस ट्यूटर चालू नहीं है। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | The Voice Tutor reads each lesson step aloud in Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi, and shows the same words on screen with the sentence being spoken lit up. | ਵੌਇਸ ਟਿਊਟਰ "ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ" (ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ) ਅਤੇ "ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ" ਵਿੱਚ ਪਾਠ ਦਾ ਹਰ ਕਦਮ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ ਅਤੇ ਉਹੀ ਸ਼ਬਦ ਸਕਰੀਨ ਉੱਤੇ ਦਿਖਾਉਂਦਾ ਹੈ; ਜੋ ਵਾਕ ਬੋਲਿਆ ਜਾ ਰਿਹਾ ਹੋਵੇ ਉਹ ਰੌਸ਼ਨ ਹੁੰਦਾ ਹੈ। | वॉइस ट्यूटर "हारमोनियम सीखें" (यहाँ से शुरू करें) और "गुरमुखी / पंजाबी सीखें" में पाठ का हर कदम बोलकर सुनाता है और वही शब्द स्क्रीन पर दिखाता है; जो वाक्य बोला जा रहा हो वह रोशन होता है। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Off by default. Remembered on this phone. | ਪਹਿਲਾਂ ਬੰਦ ਹੁੰਦਾ ਹੈ। ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਯਾਦ ਰਹਿੰਦਾ ਹੈ। | पहले से बंद रहता है। इस फ़ोन में याद रहता है। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Auto-read | ਆਪੇ ਪੜ੍ਹੋ | अपने आप पढ़ें |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Reads each step by itself, says what to do next, then waits for you. | ਹਰ ਕਦਮ ਆਪਣੇ-ਆਪ ਪੜ੍ਹਦਾ ਹੈ, ਦੱਸਦਾ ਹੈ ਕਿ ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। | हर कदम अपने-आप पढ़ता है, बताता है कि आगे क्या करना है, फिर आपका इंतज़ार करता है। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | VOICE LANGUAGE | ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ | आवाज़ की भाषा |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | The voice follows the app language until you choose one here. For Punjabi it is Hindi, the nearest voice. | ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇੱਥੇ ਨਹੀਂ ਚੁਣਦੇ, ਆਵਾਜ਼ ਐਪ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ ਹੁੰਦੀ ਹੈ। ਪੰਜਾਬੀ ਲਈ ਇਹ ਹਿੰਦੀ ਹੈ, ਜੋ ਸਭ ਤੋਂ ਨੇੜੇ ਦੀ ਆਵਾਜ਼ ਹੈ। | जब तक आप यहाँ नहीं चुनते, आवाज़ ऐप की भाषा में होती है। पंजाबी के लिए यह हिंदी है, जो सबसे पास की आवाज़ है। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | SPEED | ਰਫ਼ਤਾਰ | गति |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | A Hindi voice was found on this phone. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਿੰਦੀ ਆਵਾਜ਼ ਮਿਲ ਗਈ। | इस फ़ोन में हिंदी आवाज़ मिल गई। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | An English voice was found on this phone. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਆਵਾਜ਼ ਮਿਲ ਗਈ। | इस फ़ोन में अंग्रेज़ी आवाज़ मिल गई। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Turn on the Voice Tutor above to hear a test line. | ਪਰਖ ਲਈ ਇੱਕ ਵਾਕ ਸੁਣਨ ਵਾਸਤੇ ਉੱਪਰ ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਕਰੋ। | जाँच के लिए एक वाक्य सुनने हेतु ऊपर वॉइस ट्यूटर चालू करें। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Free and on the phone: it uses the phone's own text-to-speech voice. Nothing is downloaded, recorded, stored or sent to a server. | ਮੁਫ਼ਤ ਅਤੇ ਫ਼ੋਨ ਵਿੱਚ ਹੀ: ਇਹ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੜ੍ਹਨ ਵਾਲੀ ਆਵਾਜ਼ ਵਰਤਦਾ ਹੈ। ਕੁਝ ਵੀ ਡਾਊਨਲੋਡ, ਰਿਕਾਰਡ, ਜਮ੍ਹਾਂ ਜਾਂ ਸਰਵਰ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। | मुफ़्त और फ़ोन में ही: यह फ़ोन की अपनी पढ़ने वाली आवाज़ इस्तेमाल करता है। कुछ भी डाउनलोड, रिकॉर्ड, जमा या सर्वर को नहीं भेजा जाता। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Gurbani and sacred words are never read by the phone voice. Learn their sound from a Giani or a teacher. | ਗੁਰਬਾਣੀ ਅਤੇ ਪਵਿੱਤਰ ਸ਼ਬਦ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਕਦੇ ਨਹੀਂ ਪੜ੍ਹਦੀ। ਉਨ੍ਹਾਂ ਦਾ ਉਚਾਰਨ ਗਿਆਨੀ ਜੀ ਜਾਂ ਅਧਿਆਪਕ ਤੋਂ ਸਿੱਖੋ। | गुरबाणी और पवित्र शब्द फ़ोन की आवाज़ कभी नहीं पढ़ती। उनका उच्चारण ज्ञानी जी या शिक्षक से सीखें। |
-| app/voice.tsx (Voice Tutor settings) (NEW DRAFT) | Gurmukhi letter names and Sa Re Ga Ma are said by the Hindi voice from their Hindi spelling, so they are close but not exact. Real Punjabi sounds come only from recordings by a Punjabi speaker (Hear it), when they are added. | ਗੁਰਮੁਖੀ ਅੱਖਰਾਂ ਦੇ ਨਾਮ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਹਿੰਦੀ ਆਵਾਜ਼ ਹਿੰਦੀ ਲਿਖਤ ਤੋਂ ਬੋਲਦੀ ਹੈ, ਇਸ ਲਈ ਉਹ ਨੇੜੇ ਹਨ ਪਰ ਬਿਲਕੁਲ ਸਹੀ ਨਹੀਂ। ਅਸਲ ਪੰਜਾਬੀ ਆਵਾਜ਼ਾਂ ਸਿਰਫ਼ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ (ਸੁਣੋ) ਤੋਂ ਆਉਂਦੀਆਂ ਹਨ, ਜਦੋਂ ਉਹ ਜੋੜੀਆਂ ਜਾਣ। | गुरमुखी अक्षरों के नाम और सा रे ग म हिंदी आवाज़ हिंदी लिखावट से बोलती है, इसलिए वे पास हैं पर बिल्कुल सही नहीं। असली पंजाबी ध्वनियाँ केवल पंजाबी बोलने वाले की रिकॉर्डिंग (सुनें) से आती हैं, जब वे जोड़ी जाएँ। |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English. | ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਕਰੋ। ਇਹ ਹਰ ਕਦਮ ਹਿੰਦੀ ਜਾਂ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ। | वॉइस ट्यूटर चालू करें। यह हर कदम हिंदी या भारतीय अंग्रेज़ी में बोलकर सुनाता है। |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Pause the voice | ਆਵਾਜ਼ ਰੋਕੋ | आवाज़ रोकें |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Play: read this aloud | ਚਲਾਓ: ਇਹ ਬੋਲ ਕੇ ਸੁਣਾਓ | चलाएँ: इसे बोलकर सुनाएँ |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Read it again from the start | ਸ਼ੁਰੂ ਤੋਂ ਦੁਬਾਰਾ ਪੜ੍ਹੋ | शुरू से फिर पढ़ें |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Speed: slow. Tap for normal speed | ਰਫ਼ਤਾਰ: ਹੌਲੀ। ਆਮ ਰਫ਼ਤਾਰ ਲਈ ਦਬਾਓ | गति: धीमी। सामान्य गति के लिए दबाएँ |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Speed: normal. Tap for slow speed | ਰਫ਼ਤਾਰ: ਆਮ। ਹੌਲੀ ਰਫ਼ਤਾਰ ਲਈ ਦਬਾਓ | गति: सामान्य। धीमी गति के लिए दबाएँ |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Auto-read is on: each step is read by itself, then the voice waits for you | "ਆਪੇ ਪੜ੍ਹੋ" ਚਾਲੂ ਹੈ: ਹਰ ਕਦਮ ਆਪਣੇ-ਆਪ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ, ਫਿਰ ਆਵਾਜ਼ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦੀ ਹੈ | "अपने आप पढ़ें" चालू है: हर कदम अपने-आप पढ़ा जाता है, फिर आवाज़ आपका इंतज़ार करती है |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Auto-read is off | "ਆਪੇ ਪੜ੍ਹੋ" ਬੰਦ ਹੈ | "अपने आप पढ़ें" बंद है |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Voice Tutor settings: language and more | ਵੌਇਸ ਟਿਊਟਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ: ਭਾਸ਼ਾ ਅਤੇ ਹੋਰ | वॉइस ट्यूटर की सेटिंग्स: भाषा और अन्य |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Turn off the Voice Tutor | ਵੌਇਸ ਟਿਊਟਰ ਬੰਦ ਕਰੋ | वॉइस ट्यूटर बंद करें |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | The voice waits while Listen to me is listening. | ਜਦੋਂ "ਮੈਨੂੰ ਸੁਣੋ" ਸੁਣ ਰਿਹਾ ਹੋਵੇ, ਆਵਾਜ਼ ਉਡੀਕ ਕਰਦੀ ਹੈ। | जब "मुझे सुनें" सुन रहा हो, आवाज़ इंतज़ार करती है। |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | The voice waits while the harmonium plays. | ਜਦੋਂ ਹਾਰਮੋਨੀਅਮ ਵੱਜਦਾ ਹੈ, ਆਵਾਜ਼ ਉਡੀਕ ਕਰਦੀ ਹੈ। | जब हारमोनियम बजता है, आवाज़ इंतज़ार करती है। |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਾਲੇ ਹਿੰਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ, ਫਿਰ ਐਪ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। | इस फ़ोन में अभी हिंदी आवाज़ नहीं है। फ़ोन की सेटिंग्स में जोड़ें, फिर ऐप दोबारा खोलें। |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Or choose Indian English as the voice language. | ਜਾਂ ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ ਲਈ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਚੁਣੋ। | या आवाज़ की भाषा के लिए भारतीय अंग्रेज़ी चुनें। |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | This phone has no Indian English voice; another English voice is used. To add one: Settings > Text-to-speech (Android) or Settings > Accessibility > Spoken Content > Voices (iPhone). | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ; ਅੰਗਰੇਜ਼ੀ ਦੀ ਕੋਈ ਹੋਰ ਆਵਾਜ਼ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ। ਜੋੜਨ ਲਈ: Settings > Text-to-speech (Android) ਜਾਂ Settings > Accessibility > Spoken Content > Voices (iPhone)। | इस फ़ोन में भारतीय अंग्रेज़ी आवाज़ नहीं है; अंग्रेज़ी की कोई और आवाज़ इस्तेमाल हो रही है। जोड़ने के लिए: Settings > Text-to-speech (Android) या Settings > Accessibility > Spoken Content > Voices (iPhone)। |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Use Indian English | ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਵਰਤੋ | भारतीय अंग्रेज़ी इस्तेमाल करें |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Hear it: {word} | ਸੁਣੋ: {word} | सुनें: {word} |
-| src/voice/components.tsx (the Voice Tutor bar in each lesson step) (NEW DRAFT) | Hear it, recorded by a Punjabi speaker: {name} | ਸੁਣੋ, ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਦੀ ਰਿਕਾਰਡਿੰਗ: {name} | सुनें, पंजाबी बोलने वाले की रिकॉर्डिंग: {name} |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Hear your lessons is not switched on in this version of the app. | "ਆਪਣੇ ਸਬਕ ਸੁਣੋ" ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਚਾਲੂ ਨਹੀਂ ਹੈ। | "अपने सबक सुनें" ऐप के इस संस्करण में चालू नहीं है। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Auto-read | ਆਪੇ ਪੜ੍ਹੋ | अपने आप पढ़ें |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | A Hindi voice was found on this phone. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਿੰਦੀ ਆਵਾਜ਼ ਮਿਲ ਗਈ। | इस फ़ोन में हिंदी आवाज़ मिल गई। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | An English voice was found on this phone. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਆਵਾਜ਼ ਮਿਲ ਗਈ। | इस फ़ोन में अंग्रेज़ी आवाज़ मिल गई। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Gurbani and sacred words are never read by the phone voice. Learn their sound from a Giani or a teacher. | ਗੁਰਬਾਣੀ ਅਤੇ ਪਵਿੱਤਰ ਸ਼ਬਦ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਕਦੇ ਨਹੀਂ ਪੜ੍ਹਦੀ। ਉਨ੍ਹਾਂ ਦਾ ਉਚਾਰਨ ਗਿਆਨੀ ਜੀ ਜਾਂ ਅਧਿਆਪਕ ਤੋਂ ਸਿੱਖੋ। | गुरबाणी और पवित्र शब्द फ़ोन की आवाज़ कभी नहीं पढ़ती। उनका उच्चारण ज्ञानी जी या शिक्षक से सीखें। |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | A voice reads this aloud, in Hindi or English. | ਇੱਕ ਆਵਾਜ਼ ਇਹ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦੀ ਹੈ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ। | एक आवाज़ इसे बोलकर सुनाती है, हिंदी या अंग्रेज़ी में। |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Pause the voice | ਆਵਾਜ਼ ਰੋਕੋ | आवाज़ रोकें |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Play: read this aloud | ਚਲਾਓ: ਇਹ ਬੋਲ ਕੇ ਸੁਣਾਓ | चलाएँ: इसे बोलकर सुनाएँ |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Read it again from the start | ਸ਼ੁਰੂ ਤੋਂ ਦੁਬਾਰਾ ਪੜ੍ਹੋ | शुरू से फिर पढ़ें |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Speed: slow. Tap for normal speed | ਰਫ਼ਤਾਰ: ਹੌਲੀ। ਆਮ ਰਫ਼ਤਾਰ ਲਈ ਦਬਾਓ | गति: धीमी। सामान्य गति के लिए दबाएँ |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Speed: normal. Tap for slow speed | ਰਫ਼ਤਾਰ: ਆਮ। ਹੌਲੀ ਰਫ਼ਤਾਰ ਲਈ ਦਬਾਓ | गति: सामान्य। धीमी गति के लिए दबाएँ |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Auto-read is on: each step is read by itself, then the voice waits for you | "ਆਪੇ ਪੜ੍ਹੋ" ਚਾਲੂ ਹੈ: ਹਰ ਕਦਮ ਆਪਣੇ-ਆਪ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ, ਫਿਰ ਆਵਾਜ਼ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦੀ ਹੈ | "अपने आप पढ़ें" चालू है: हर कदम अपने-आप पढ़ा जाता है, फिर आवाज़ आपका इंतज़ार करती है |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Auto-read is off | "ਆਪੇ ਪੜ੍ਹੋ" ਬੰਦ ਹੈ | "अपने आप पढ़ें" बंद है |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Hear your lessons, settings: language and more | ਆਪਣੇ ਸਬਕ ਸੁਣੋ, ਸੈਟਿੰਗਾਂ: ਭਾਸ਼ਾ ਅਤੇ ਹੋਰ | अपने सबक सुनें, सेटिंग्स: भाषा और अन्य |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Turn off the voice that reads the lessons | ਸਬਕ ਸੁਣਾਉਣ ਵਾਲੀ ਆਵਾਜ਼ ਬੰਦ ਕਰੋ | सबक सुनाने वाली आवाज़ बंद करें |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | The voice waits while Listen to me is listening. | ਜਦੋਂ "ਮੈਨੂੰ ਸੁਣੋ" ਸੁਣ ਰਿਹਾ ਹੋਵੇ, ਆਵਾਜ਼ ਉਡੀਕ ਕਰਦੀ ਹੈ। | जब "मुझे सुनें" सुन रहा हो, आवाज़ इंतज़ार करती है। |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | The voice waits while the harmonium plays. | ਜਦੋਂ ਹਾਰਮੋਨੀਅਮ ਵੱਜਦਾ ਹੈ, ਆਵਾਜ਼ ਉਡੀਕ ਕਰਦੀ ਹੈ। | जब हारमोनियम बजता है, आवाज़ इंतज़ार करती है। |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਾਲੇ ਹਿੰਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ, ਫਿਰ ਐਪ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। | इस फ़ोन में अभी हिंदी आवाज़ नहीं है। फ़ोन की सेटिंग्स में जोड़ें, फिर ऐप दोबारा खोलें। |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Or choose Indian English as the voice language. | ਜਾਂ ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ ਲਈ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਚੁਣੋ। | या आवाज़ की भाषा के लिए भारतीय अंग्रेज़ी चुनें। |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | This phone has no Indian English voice; another English voice is used. To add one: Settings > Text-to-speech (Android) or Settings > Accessibility > Spoken Content > Voices (iPhone). | ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ; ਅੰਗਰੇਜ਼ੀ ਦੀ ਕੋਈ ਹੋਰ ਆਵਾਜ਼ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ। ਜੋੜਨ ਲਈ: Settings > Text-to-speech (Android) ਜਾਂ Settings > Accessibility > Spoken Content > Voices (iPhone)। | इस फ़ोन में भारतीय अंग्रेज़ी आवाज़ नहीं है; अंग्रेज़ी की कोई और आवाज़ इस्तेमाल हो रही है। जोड़ने के लिए: Settings > Text-to-speech (Android) या Settings > Accessibility > Spoken Content > Voices (iPhone)। |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Use Indian English | ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਵਰਤੋ | भारतीय अंग्रेज़ी इस्तेमाल करें |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Hear it: {word} | ਸੁਣੋ: {word} | सुनें: {word} |
+| src/voice/components.tsx (the Hear your lessons bar in each lesson step) (NEW DRAFT) | Hear it, recorded by a Punjabi speaker: {name} | ਸੁਣੋ, ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਦੀ ਰਿਕਾਰਡਿੰਗ: {name} | सुनें, पंजाबी बोलने वाले की रिकॉर्डिंग: {name} |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Jobs | ਨੌਕਰੀਆਂ | नौकरियाँ |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Businesses and Services | ਕਾਰੋਬਾਰ ਅਤੇ ਸੇਵਾਵਾਂ | कारोबार और सेवाएँ |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Requests | ਬੇਨਤੀਆਂ | अनुरोध |
@@ -3535,17 +3526,22 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | {n} bani | {n} ਬਾਣੀ | {n} बाणी |
 | src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | {n} banis | {n} ਬਾਣੀਆਂ | {n} बाणियाँ |
 | src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | Type the first letter of each word of a line: ਸਨਕਪ, or snkp. | ਪੰਗਤੀ ਦੇ ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਲਿਖੋ: ਸਨਕਪ, ਜਾਂ snkp। | पंक्ति के हर शब्द का पहला अक्षर लिखें: ਸਨਕਪ, या snkp। |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Your speaking teacher: it reads your Punjabi and Harmonium lessons aloud, one step at a time, in Hindi or English. | ਤੁਹਾਡਾ ਬੋਲਣ ਵਾਲਾ ਅਧਿਆਪਕ: ਇਹ ਪੰਜਾਬੀ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਦੇ ਪਾਠ, ਇੱਕ-ਇੱਕ ਕਦਮ ਕਰਕੇ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ। | आपका बोलने वाला शिक्षक: यह पंजाबी और हारमोनियम के पाठ, एक-एक कदम करके, हिंदी या अंग्रेज़ी में बोलकर सुनाता है। |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Where it helps you | ਇਹ ਕਿੱਥੇ ਕੰਮ ਆਉਂਦਾ ਹੈ | यह कहाँ काम आता है |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Tells you each letter and word lesson | ਹਰ ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ ਦਾ ਪਾਠ ਬੋਲ ਕੇ ਦੱਸਦਾ ਹੈ | हर अक्षर और शब्द का पाठ बोलकर बताता है |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Tells you each step, then you play the keys | ਹਰ ਕਦਮ ਦੱਸਦਾ ਹੈ, ਫਿਰ ਤੁਸੀਂ ਸੁਰ ਵਜਾਓ | हर कदम बताता है, फिर आप सुर बजाइए |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Punjabi speaking tutor: hear a line, say it, then answer | ਪੰਜਾਬੀ ਬੋਲਣੀ ਸਿੱਖੋ: ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਜਵਾਬ ਦਿਓ | पंजाबी बोलना सीखें: वाक्य सुनिए, बोलिए, फिर जवाब दीजिए |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Turn it on to hear the lessons. | ਪਾਠ ਸੁਣਨ ਲਈ ਇਸ ਨੂੰ ਚਾਲੂ ਕਰੋ। | पाठ सुनने के लिए इसे चालू करें। |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | Read each step by itself | ਹਰ ਕਦਮ ਆਪਣੇ ਆਪ ਪੜ੍ਹੋ | हर कदम अपने आप पढ़ें |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | It reads a step, says what to do next, then waits for you. | ਇਹ ਇੱਕ ਕਦਮ ਪੜ੍ਹਦਾ ਹੈ, ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ ਦੱਸਦਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। | यह एक कदम पढ़ता है, आगे क्या करना है बताता है, फिर आपका इंतज़ार करता है। |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | For Punjabi, choose Hindi: it is the nearest voice a phone has. | ਪੰਜਾਬੀ ਲਈ ਹਿੰਦੀ ਚੁਣੋ: ਫ਼ੋਨ ਵਿੱਚ ਇਹ ਸਭ ਤੋਂ ਨੇੜੇ ਦੀ ਆਵਾਜ਼ ਹੈ। | पंजाबी के लिए हिंदी चुनें: फ़ोन में यह सबसे पास की आवाज़ है। |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | It is your phone's own voice. It is free, and nothing is recorded or sent. | ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ। ਇਹ ਮੁਫ਼ਤ ਹੈ, ਅਤੇ ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਜਾਂ ਭੇਜਿਆ ਨਹੀਂ ਜਾਂਦਾ। | यह आपके फ़ोन की अपनी आवाज़ है। यह मुफ़्त है, और कुछ भी रिकॉर्ड या भेजा नहीं जाता। |
-| app/voice.tsx (Voice Tutor) (NEW DRAFT) | It says letter names and Sa Re Ga Ma nearly right, not exactly. For the true sound, press Hear it where a lesson has it. | ਇਹ ਅੱਖਰਾਂ ਦੇ ਨਾਂ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਲਗਭਗ ਠੀਕ ਬੋਲਦੀ ਹੈ, ਬਿਲਕੁਲ ਨਹੀਂ। ਸਹੀ ਆਵਾਜ਼ ਲਈ, ਜਿੱਥੇ ਪਾਠ ਵਿੱਚ ਹੋਵੇ, “ਸੁਣੋ” ਦਬਾਓ। | यह अक्षरों के नाम और सा रे गा मा लगभग सही बोलती है, बिल्कुल नहीं। सही आवाज़ के लिए, जहाँ पाठ में हो, “सुनें” दबाएँ। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | A voice reads your Punjabi and Harmonium lessons aloud, in Hindi or English. You learn by listening, even if reading is hard. | ਇੱਕ ਆਵਾਜ਼ ਤੁਹਾਡੇ ਪੰਜਾਬੀ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਦੇ ਸਬਕ ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦੀ ਹੈ। ਪੜ੍ਹਨਾ ਔਖਾ ਲੱਗੇ, ਤਾਂ ਵੀ ਤੁਸੀਂ ਸੁਣ ਕੇ ਸਿੱਖ ਸਕਦੇ ਹੋ। | एक आवाज़ आपके पंजाबी और हारमोनियम के सबक हिंदी या अंग्रेज़ी में बोलकर सुनाती है। पढ़ना कठिन लगे, तो भी आप सुनकर सीख सकते हैं। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Turn it on here. | ਇਸ ਨੂੰ ਇੱਥੇ ਚਾਲੂ ਕਰੋ। | इसे यहाँ चालू करें। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Open a lesson listed below and press Play. | ਹੇਠਾਂ ਦਿੱਤਾ ਕੋਈ ਸਬਕ ਖੋਲ੍ਹੋ ਅਤੇ “ਚਲਾਓ” ਦਬਾਓ। | नीचे दिया कोई सबक खोलें और “चलाएँ” दबाएँ। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Listen, follow the same words on the screen, then do the step. | ਸੁਣੋ, ਉਹੀ ਸ਼ਬਦ ਸਕਰੀਨ ਉੱਤੇ ਦੇਖੋ, ਫਿਰ ਉਹ ਕਦਮ ਆਪ ਕਰੋ। | सुनें, वही शब्द स्क्रीन पर देखें, फिर वह कदम खुद करें। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Shows a Play button in the lessons below. | ਹੇਠਾਂ ਦਿੱਤੇ ਸਬਕਾਂ ਵਿੱਚ “ਚਲਾਓ” ਬਟਨ ਦਿਖਾਉਂਦਾ ਹੈ। | नीचे दिए सबकों में “चलाएँ” बटन दिखाता है। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Each step starts by itself, without pressing Play. Then the voice waits for you. | ਹਰ ਕਦਮ “ਚਲਾਓ” ਦਬਾਏ ਬਿਨਾਂ ਆਪੇ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਫਿਰ ਆਵਾਜ਼ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦੀ ਹੈ। | हर कदम “चलाएँ” दबाए बिना अपने आप शुरू होता है। फिर आवाज़ आपका इंतज़ार करती है। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | What it reads | ਇਹ ਕੀ ਸੁਣਾਉਂਦੀ ਹੈ | यह क्या सुनाती है |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | The Step by step lessons, how to play each game, and hints after a mistake | ਕਦਮ-ਦਰ-ਕਦਮ ਸਬਕ, ਹਰ ਖੇਡ ਕਿਵੇਂ ਖੇਡਣੀ ਹੈ, ਅਤੇ ਗ਼ਲਤੀ ਤੋਂ ਬਾਅਦ ਇਸ਼ਾਰਾ | कदम-दर-कदम सबक, हर खेल कैसे खेलना है, और गलती के बाद इशारा |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | The Start here lessons, and which key to press next | “ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ” ਵਾਲੇ ਸਬਕ, ਅਤੇ ਅੱਗੇ ਕਿਹੜੀ ਕੁੰਜੀ ਦਬਾਉਣੀ ਹੈ | “यहाँ से शुरू करें” वाले सबक, और आगे कौन सी कुंजी दबानी है |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | To practise speaking | ਬੋਲਣ ਦੇ ਅਭਿਆਸ ਲਈ | बोलने के अभ्यास के लिए |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | A different page: hear a line, say it, then answer | ਇਹ ਵੱਖਰਾ ਪੰਨਾ ਹੈ: ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਜਵਾਬ ਦਿਓ | यह अलग पेज है: वाक्य सुनिए, बोलिए, फिर जवाब दीजिए |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | For Punjabi, choose Hindi: it is the nearest voice a phone has. | ਪੰਜਾਬੀ ਲਈ ਹਿੰਦੀ ਚੁਣੋ: ਫ਼ੋਨ ਵਿੱਚ ਇਹ ਸਭ ਤੋਂ ਨੇੜੇ ਦੀ ਆਵਾਜ਼ ਹੈ। | पंजाबी के लिए हिंदी चुनें: फ़ोन में यह सबसे पास की आवाज़ है। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Try the voice | ਆਵਾਜ਼ ਸੁਣ ਕੇ ਵੇਖੋ | आवाज़ सुनकर देखें |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | Turn it on above to try the voice. | ਆਵਾਜ਼ ਸੁਣ ਕੇ ਵੇਖਣ ਲਈ ਇਸ ਨੂੰ ਉੱਪਰ ਚਾਲੂ ਕਰੋ। | आवाज़ सुनकर देखने के लिए इसे ऊपर चालू करें। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | It is your phone's own voice. It is free, and nothing is recorded or sent. | ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ। ਇਹ ਮੁਫ਼ਤ ਹੈ, ਅਤੇ ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਜਾਂ ਭੇਜਿਆ ਨਹੀਂ ਜਾਂਦਾ। | यह आपके फ़ोन की अपनी आवाज़ है। यह मुफ़्त है, और कुछ भी रिकॉर्ड या भेजा नहीं जाता। |
+| app/voice.tsx (Hear your lessons) (NEW DRAFT) | It says letter names and Sa Re Ga Ma nearly right, not exactly. Learn their exact sound from a Punjabi speaker or a teacher. | ਇਹ ਅੱਖਰਾਂ ਦੇ ਨਾਂ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਲਗਭਗ ਠੀਕ ਬੋਲਦੀ ਹੈ, ਬਿਲਕੁਲ ਨਹੀਂ। ਸਹੀ ਆਵਾਜ਼ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਜਾਂ ਅਧਿਆਪਕ ਤੋਂ ਸਿੱਖੋ। | यह अक्षरों के नाम और सा रे गा मा लगभग सही बोलती है, बिल्कुल नहीं। सही आवाज़ पंजाबी बोलने वाले या शिक्षक से सीखें। |
 | src/vyakhya/logic.ts, app/vyakhya/index.tsx (Vyakhya) (NEW DRAFT) | Every bani and every part of Guru Granth Sahib, explained. Choose one to listen or read. | ਹਰ ਬਾਣੀ ਅਤੇ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਹਰ ਹਿੱਸੇ ਦੀ ਵਿਆਖਿਆ। ਸੁਣਨ ਜਾਂ ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਚੁਣੋ। | हर बाणी और गुरु ग्रंथ साहिब के हर हिस्से की व्याख्या। सुनने या पढ़ने के लिए कोई चुनें। |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Sukhmani Sahib path and live kirtan from the trust, every day. Watch it here in the app. | ਟਰੱਸਟ ਵੱਲੋਂ ਹਰ ਰੋਜ਼ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ ਅਤੇ ਸਿੱਧਾ ਕੀਰਤਨ। ਇੱਥੇ ਐਪ ਵਿੱਚ ਹੀ ਦੇਖੋ। | ट्रस्ट की ओर से हर रोज़ सुखमनी साहिब का पाठ और सीधा कीर्तन। यहीं ऐप में देखें। |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Then press play in the picture that opens. | ਫਿਰ ਖੁੱਲ੍ਹੀ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ। | फिर खुली तस्वीर में चलाने वाला बटन दबाएँ। |
@@ -5805,13 +5801,13 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/keyboard/logic.ts:65 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 | src/reading/text.ts:45 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
 
-### Voice Tutor (3)
+### Hear your lessons (3)
 
 | Where | Problem | English | Punjabi now | Hindi now |
 |---|---|---|---|---|
 | src/voice/notes.ts:7 | Punjabi missing | This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again. | (none) | इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में हिंदी आवाज़ डाउनलोड कीजिए, फिर ऐप दोबारा खोलिए। |
-| src/voice/notes.ts:15 | Punjabi missing | Hello! I am your Voice Tutor. I will read each step to you, slowly. | (none) | नमस्ते! यह आपका वॉइस ट्यूटर है। हर स्टेप आपको धीरे-धीरे पढ़कर सुनाया जाएगा। |
-| src/voice/scripts.ts:482 | Punjabi missing | Take your time. If something goes wrong, the coach will help. | (none) | आराम से खेलिए। कुछ छूट जाए तो कोच मदद करेगा। |
+| src/voice/notes.ts:15 | Punjabi missing | Hello! This voice will read your lessons to you, one step at a time. | (none) | नमस्ते! आपके सबक इसी आवाज़ में पढ़कर सुनाए जाएँगे, एक-एक स्टेप करके। |
+| src/voice/scripts.ts:516 | Punjabi missing | Take your time. If something goes wrong, the coach will help. | (none) | आराम से खेलिए। कुछ छूट जाए तो कोच मदद करेगा। |
 
 ### Gurbani reading (1)
 
@@ -5856,6 +5852,14 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/sggs/ShabadSearch.tsx:80 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
 | src/vyakhya/Panel.tsx:163 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
 | src/vyakhya/Panel.tsx:213 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
+
+### Hear your lessons (3)
+
+| Where | Kind | English |
+|---|---|---|
+| app/affirmations/voice.tsx:49 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:51 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:187 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 
 ### Learn Gurmukhi / Punjabi (2)
 
@@ -6031,12 +6035,4 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/search/SectionResults.tsx:75 | text | Promise |
 | src/store.tsx:33 | text | Partial |
 | src/ui.tsx:197 | label | Loading |
-
-### Voice Tutor (3)
-
-| Where | Kind | English |
-|---|---|---|
-| app/affirmations/voice.tsx:49 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:51 | label | ${plusLabel}: ${label} |
-| app/affirmations/voice.tsx:187 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 

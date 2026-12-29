@@ -1,4 +1,4 @@
-// Voice Tutor state kept on this phone: the saved preferences, whether Listen to me has the microphone,
+// Hear your lessons state kept on this phone: the saved preferences, whether Listen to me has the microphone,
 // and which part of the screen is speaking (only one voice at a time). Nothing is sent anywhere.
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';

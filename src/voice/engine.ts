@@ -1,4 +1,4 @@
-// The Voice Tutor's speaker: the phone's own text-to-speech (expo-speech), free and on the phone.
+// The Hear your lessons's speaker: the phone's own text-to-speech (expo-speech), free and on the phone.
 // One sentence per utterance, so the sentence on screen is lit while it is spoken. The rules (queue, when to stay
 // quiet, which voice) are in ./logic.ts; this file only connects them to expo-speech and the screen.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

@@ -21,7 +21,7 @@ const table = (kind, title, intro) => {
 const doc = [
   '# Voice recording list (for Hear it)',
   '',
-  'The Voice Tutor reads lessons with the phone\'s Hindi or Indian English voice. That voice cannot say Punjabi',
+  'Hear your lessons reads the lessons with the phone\'s Hindi or Indian English voice. That voice cannot say Punjabi',
   'correctly, so real Punjabi sounds come only from **recordings made by a Punjabi speaker for this app**. When a file',
   'below exists in `assets/voice/` and is listed in `src/voice/recordings.ts`, a **Hear it** button appears next to that',
   'letter, sign, word or note name. Until then no button shows. **None exist yet.**',

@@ -1,4 +1,4 @@
-// Page words that were still English on Learn Gurmukhi, Baby names, News, Gurdwaras, Library, Calendar, Voice Tutor, Learn
+// Page words that were still English on Learn Gurmukhi, Baby names, News, Gurdwaras, Library, Calendar, Hear your lessons, Learn
 // Harmonium, Kirat and Positive affirmations, and the "loading", "offline" and "nothing found" messages, in Punjabi (Gurmukhi)
 // and Hindi (critique H22). The English sentence is the key, as in src/chrome/strings.ts, where this table is joined to the
 // main one, so it shows only while Punjabi or Hindi is the app language and feat_chrome_i18n is on. A line with holes ({n},
@@ -618,28 +618,19 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
     },
   },
   {
-    where: 'app/voice.tsx (Voice Tutor settings)',
+    where: 'app/voice.tsx (Hear your lessons)',
     text: {
-      'The Voice Tutor is not switched on in this version of the app.': { pa: 'ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'ऐप के इस संस्करण में वॉइस ट्यूटर चालू नहीं है।' },
-      'The Voice Tutor reads each lesson step aloud in Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi, and shows the same words on screen with the sentence being spoken lit up.': { pa: 'ਵੌਇਸ ਟਿਊਟਰ "ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ" (ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ) ਅਤੇ "ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ" ਵਿੱਚ ਪਾਠ ਦਾ ਹਰ ਕਦਮ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ ਅਤੇ ਉਹੀ ਸ਼ਬਦ ਸਕਰੀਨ ਉੱਤੇ ਦਿਖਾਉਂਦਾ ਹੈ; ਜੋ ਵਾਕ ਬੋਲਿਆ ਜਾ ਰਿਹਾ ਹੋਵੇ ਉਹ ਰੌਸ਼ਨ ਹੁੰਦਾ ਹੈ।', hi: 'वॉइस ट्यूटर "हारमोनियम सीखें" (यहाँ से शुरू करें) और "गुरमुखी / पंजाबी सीखें" में पाठ का हर कदम बोलकर सुनाता है और वही शब्द स्क्रीन पर दिखाता है; जो वाक्य बोला जा रहा हो वह रोशन होता है।' },
-      'Off by default. Remembered on this phone.': { pa: 'ਪਹਿਲਾਂ ਬੰਦ ਹੁੰਦਾ ਹੈ। ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਯਾਦ ਰਹਿੰਦਾ ਹੈ।', hi: 'पहले से बंद रहता है। इस फ़ोन में याद रहता है।' },
+      'Hear your lessons is not switched on in this version of the app.': { pa: '"ਆਪਣੇ ਸਬਕ ਸੁਣੋ" ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: '"अपने सबक सुनें" ऐप के इस संस्करण में चालू नहीं है।' },
       'Auto-read': { pa: 'ਆਪੇ ਪੜ੍ਹੋ', hi: 'अपने आप पढ़ें' },
-      'Reads each step by itself, says what to do next, then waits for you.': { pa: 'ਹਰ ਕਦਮ ਆਪਣੇ-ਆਪ ਪੜ੍ਹਦਾ ਹੈ, ਦੱਸਦਾ ਹੈ ਕਿ ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦਾ ਹੈ।', hi: 'हर कदम अपने-आप पढ़ता है, बताता है कि आगे क्या करना है, फिर आपका इंतज़ार करता है।' },
-      'VOICE LANGUAGE': { pa: 'ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ', hi: 'आवाज़ की भाषा' },
-      'The voice follows the app language until you choose one here. For Punjabi it is Hindi, the nearest voice.': { pa: 'ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇੱਥੇ ਨਹੀਂ ਚੁਣਦੇ, ਆਵਾਜ਼ ਐਪ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ ਹੁੰਦੀ ਹੈ। ਪੰਜਾਬੀ ਲਈ ਇਹ ਹਿੰਦੀ ਹੈ, ਜੋ ਸਭ ਤੋਂ ਨੇੜੇ ਦੀ ਆਵਾਜ਼ ਹੈ।', hi: 'जब तक आप यहाँ नहीं चुनते, आवाज़ ऐप की भाषा में होती है। पंजाबी के लिए यह हिंदी है, जो सबसे पास की आवाज़ है।' },
-      'SPEED': { pa: 'ਰਫ਼ਤਾਰ', hi: 'गति' },
       'A Hindi voice was found on this phone.': { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਿੰਦੀ ਆਵਾਜ਼ ਮਿਲ ਗਈ।', hi: 'इस फ़ोन में हिंदी आवाज़ मिल गई।' },
       'An English voice was found on this phone.': { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਆਵਾਜ਼ ਮਿਲ ਗਈ।', hi: 'इस फ़ोन में अंग्रेज़ी आवाज़ मिल गई।' },
-      'Turn on the Voice Tutor above to hear a test line.': { pa: 'ਪਰਖ ਲਈ ਇੱਕ ਵਾਕ ਸੁਣਨ ਵਾਸਤੇ ਉੱਪਰ ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਕਰੋ।', hi: 'जाँच के लिए एक वाक्य सुनने हेतु ऊपर वॉइस ट्यूटर चालू करें।' },
-      "Free and on the phone: it uses the phone's own text-to-speech voice. Nothing is downloaded, recorded, stored or sent to a server.": { pa: 'ਮੁਫ਼ਤ ਅਤੇ ਫ਼ੋਨ ਵਿੱਚ ਹੀ: ਇਹ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੜ੍ਹਨ ਵਾਲੀ ਆਵਾਜ਼ ਵਰਤਦਾ ਹੈ। ਕੁਝ ਵੀ ਡਾਊਨਲੋਡ, ਰਿਕਾਰਡ, ਜਮ੍ਹਾਂ ਜਾਂ ਸਰਵਰ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।', hi: 'मुफ़्त और फ़ोन में ही: यह फ़ोन की अपनी पढ़ने वाली आवाज़ इस्तेमाल करता है। कुछ भी डाउनलोड, रिकॉर्ड, जमा या सर्वर को नहीं भेजा जाता।' },
       'Gurbani and sacred words are never read by the phone voice. Learn their sound from a Giani or a teacher.': { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਪਵਿੱਤਰ ਸ਼ਬਦ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਕਦੇ ਨਹੀਂ ਪੜ੍ਹਦੀ। ਉਨ੍ਹਾਂ ਦਾ ਉਚਾਰਨ ਗਿਆਨੀ ਜੀ ਜਾਂ ਅਧਿਆਪਕ ਤੋਂ ਸਿੱਖੋ।', hi: 'गुरबाणी और पवित्र शब्द फ़ोन की आवाज़ कभी नहीं पढ़ती। उनका उच्चारण ज्ञानी जी या शिक्षक से सीखें।' },
-      'Gurmukhi letter names and Sa Re Ga Ma are said by the Hindi voice from their Hindi spelling, so they are close but not exact. Real Punjabi sounds come only from recordings by a Punjabi speaker (Hear it), when they are added.': { pa: 'ਗੁਰਮੁਖੀ ਅੱਖਰਾਂ ਦੇ ਨਾਮ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਹਿੰਦੀ ਆਵਾਜ਼ ਹਿੰਦੀ ਲਿਖਤ ਤੋਂ ਬੋਲਦੀ ਹੈ, ਇਸ ਲਈ ਉਹ ਨੇੜੇ ਹਨ ਪਰ ਬਿਲਕੁਲ ਸਹੀ ਨਹੀਂ। ਅਸਲ ਪੰਜਾਬੀ ਆਵਾਜ਼ਾਂ ਸਿਰਫ਼ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ (ਸੁਣੋ) ਤੋਂ ਆਉਂਦੀਆਂ ਹਨ, ਜਦੋਂ ਉਹ ਜੋੜੀਆਂ ਜਾਣ।', hi: 'गुरमुखी अक्षरों के नाम और सा रे ग म हिंदी आवाज़ हिंदी लिखावट से बोलती है, इसलिए वे पास हैं पर बिल्कुल सही नहीं। असली पंजाबी ध्वनियाँ केवल पंजाबी बोलने वाले की रिकॉर्डिंग (सुनें) से आती हैं, जब वे जोड़ी जाएँ।' },
     },
   },
   {
-    where: 'src/voice/components.tsx (the Voice Tutor bar in each lesson step)',
+    where: 'src/voice/components.tsx (the Hear your lessons bar in each lesson step)',
     text: {
-      'Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English.': { pa: 'ਵੌਇਸ ਟਿਊਟਰ ਚਾਲੂ ਕਰੋ। ਇਹ ਹਰ ਕਦਮ ਹਿੰਦੀ ਜਾਂ ਭਾਰਤੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ।', hi: 'वॉइस ट्यूटर चालू करें। यह हर कदम हिंदी या भारतीय अंग्रेज़ी में बोलकर सुनाता है।' },
+      'A voice reads this aloud, in Hindi or English.': { pa: 'ਇੱਕ ਆਵਾਜ਼ ਇਹ ਬੋਲ ਕੇ ਸੁਣਾਉਂਦੀ ਹੈ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ।', hi: 'एक आवाज़ इसे बोलकर सुनाती है, हिंदी या अंग्रेज़ी में।' },
       'Pause the voice': { pa: 'ਆਵਾਜ਼ ਰੋਕੋ', hi: 'आवाज़ रोकें' },
       'Play: read this aloud': { pa: 'ਚਲਾਓ: ਇਹ ਬੋਲ ਕੇ ਸੁਣਾਓ', hi: 'चलाएँ: इसे बोलकर सुनाएँ' },
       'Read it again from the start': { pa: 'ਸ਼ੁਰੂ ਤੋਂ ਦੁਬਾਰਾ ਪੜ੍ਹੋ', hi: 'शुरू से फिर पढ़ें' },
@@ -647,8 +638,8 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Speed: normal. Tap for slow speed': { pa: 'ਰਫ਼ਤਾਰ: ਆਮ। ਹੌਲੀ ਰਫ਼ਤਾਰ ਲਈ ਦਬਾਓ', hi: 'गति: सामान्य। धीमी गति के लिए दबाएँ' },
       'Auto-read is on: each step is read by itself, then the voice waits for you': { pa: '"ਆਪੇ ਪੜ੍ਹੋ" ਚਾਲੂ ਹੈ: ਹਰ ਕਦਮ ਆਪਣੇ-ਆਪ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ, ਫਿਰ ਆਵਾਜ਼ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦੀ ਹੈ', hi: '"अपने आप पढ़ें" चालू है: हर कदम अपने-आप पढ़ा जाता है, फिर आवाज़ आपका इंतज़ार करती है' },
       'Auto-read is off': { pa: '"ਆਪੇ ਪੜ੍ਹੋ" ਬੰਦ ਹੈ', hi: '"अपने आप पढ़ें" बंद है' },
-      'Voice Tutor settings: language and more': { pa: 'ਵੌਇਸ ਟਿਊਟਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ: ਭਾਸ਼ਾ ਅਤੇ ਹੋਰ', hi: 'वॉइस ट्यूटर की सेटिंग्स: भाषा और अन्य' },
-      'Turn off the Voice Tutor': { pa: 'ਵੌਇਸ ਟਿਊਟਰ ਬੰਦ ਕਰੋ', hi: 'वॉइस ट्यूटर बंद करें' },
+      'Hear your lessons, settings: language and more': { pa: 'ਆਪਣੇ ਸਬਕ ਸੁਣੋ, ਸੈਟਿੰਗਾਂ: ਭਾਸ਼ਾ ਅਤੇ ਹੋਰ', hi: 'अपने सबक सुनें, सेटिंग्स: भाषा और अन्य' },
+      'Turn off the voice that reads the lessons': { pa: 'ਸਬਕ ਸੁਣਾਉਣ ਵਾਲੀ ਆਵਾਜ਼ ਬੰਦ ਕਰੋ', hi: 'सबक सुनाने वाली आवाज़ बंद करें' },
       'The voice waits while Listen to me is listening.': { pa: 'ਜਦੋਂ "ਮੈਨੂੰ ਸੁਣੋ" ਸੁਣ ਰਿਹਾ ਹੋਵੇ, ਆਵਾਜ਼ ਉਡੀਕ ਕਰਦੀ ਹੈ।', hi: 'जब "मुझे सुनें" सुन रहा हो, आवाज़ इंतज़ार करती है।' },
       'The voice waits while the harmonium plays.': { pa: 'ਜਦੋਂ ਹਾਰਮੋਨੀਅਮ ਵੱਜਦਾ ਹੈ, ਆਵਾਜ਼ ਉਡੀਕ ਕਰਦੀ ਹੈ।', hi: 'जब हारमोनियम बजता है, आवाज़ इंतज़ार करती है।' },
       "This phone has no Hindi voice yet. Add one in the phone's settings, then open the app again.": { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਾਲੇ ਹਿੰਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ, ਫਿਰ ਐਪ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।', hi: 'इस फ़ोन में अभी हिंदी आवाज़ नहीं है। फ़ोन की सेटिंग्स में जोड़ें, फिर ऐप दोबारा खोलें।' },

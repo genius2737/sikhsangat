@@ -1,6 +1,6 @@
 # Voice recording list (for Hear it)
 
-The Voice Tutor reads lessons with the phone's Hindi or Indian English voice. That voice cannot say Punjabi
+Hear your lessons reads the lessons with the phone's Hindi or Indian English voice. That voice cannot say Punjabi
 correctly, so real Punjabi sounds come only from **recordings made by a Punjabi speaker for this app**. When a file
 below exists in `assets/voice/` and is listed in `src/voice/recordings.ts`, a **Hear it** button appears next to that
 letter, sign, word or note name. Until then no button shows. **None exist yet.**
@@ -12,7 +12,7 @@ letter, sign, word or note name. Until then no button shows. **None exist yet.**
 - A quiet room, the phone 20 to 30 cm from the mouth. Mono, 44.1 kHz, AAC (`.m4a`), about 64 kbps. Keep each file under 50 KB.
 - Use the exact file name. Then add a line to `src/voice/recordings.ts`, for example
   `'letter-04-sassa.m4a': require('../../assets/voice/letter-04-sassa.m4a'),`
-- Gurbani and the words of the first lines of Gurbani are **not** on this list and are not recorded for the tutor (they have their own places in Record the letters, under Gurbani, for a respected reader):
+- Gurbani and the words of the first lines of Gurbani are **not** on this list and are not recorded for the tutor:
   learners hear them from a Giani or a teacher.
 - The names, sounds and example words come from `src/data/gurmukhi.ts` (needs review by a Punjabi speaker:
   see docs/CONTENT-REVIEW.md). If the speaker finds a mistake there, fix it first, then re-run this list.

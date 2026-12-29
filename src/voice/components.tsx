@@ -1,4 +1,4 @@
-// Voice Tutor on screen: the bar in each step (Play and Pause, Repeat, speed, Auto-read, the words being said with
+// Hear your lessons (Voice Tutor until 29 Dec 2026) on screen: the bar in each step (Play and Pause, Repeat, speed, Auto-read, the words being said with
 // the current sentence lit), the note when the phone has no Hindi voice, and Hear it for human recordings.
 // Each screen adds one small piece from here, so the shared screens change very little.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -43,40 +43,46 @@ function useTutor(key: string, build: (lang: Lang, V: Scripts) => Item[], quiet?
 }
 
 // ---------- the bar ----------
-// onSettings: the bar is on the Voice Tutor page itself, so its Settings button (which opens that page) is left out.
+// onSettings: the bar is on the Hear your lessons page itself (to try the voice), so Settings (which opens that page) and the
+// speed, Auto-read and Off that stand above it there are left out.
 export function VoiceBar({ voice, clips = [], scale = 1, onSettings }: { voice: Voice; clips?: Clip[]; scale?: number; onSettings?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
   const { feature, active, prefs, setPrefs, q, status, playPause, again, waiting } = voice;
   const heard = clips.filter((c) => hasRecording(c.file));
   if (!feature) return null;
+  const name = ct('Hear your lessons'), about = ct('A voice reads this aloud, in Hindi or English.');
   if (!active) {
     return (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
-        <Pill label={prefs.lang === 'hi-IN' ? `${ct('Voice Tutor')} (हिंदी)` : ct('Voice Tutor')} icon="volume-medium" onPress={() => setPrefs({ on: true })} accessibilityLabel={ct('Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English.')} />
+        <Pill label={name} icon="volume-medium" onPress={() => setPrefs({ on: true })} accessibilityLabel={`${name}. ${about}`} />
+        <Text style={[typo('small', about), { color: t.sub, flexGrow: 1, flexShrink: 1, flexBasis: 160 }]}>{about}</Text>
         {heard.map((c) => <HearClip key={c.file} clip={c} />)}
       </View>
     );
   }
   const lang = LANGS.find((l) => l.id === prefs.lang)!;
   const playing = q.status === 'playing';
+  const heading = onSettings ? ct('Try the voice') : name;
   return (
     <Card tone="sand" style={{ marginTop: 12 }}>
-      <Text style={[typo('overline', ct('Voice Tutor')), { color: t.ink }]}>{`${ct('Voice Tutor').toUpperCase()} · ${lang.native.toUpperCase()}`}</Text>
+      <Text style={[typo('overline', heading), { color: t.ink }]}>{`${heading.toUpperCase()} · ${lang.native.toUpperCase()}`}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
         <Pill label={ct(playing ? 'Pause' : 'Play')} icon={playing ? 'pause' : 'play'} active={playing} onPress={playPause} disabled={!voice.allowed || !q.items.length}
           accessibilityLabel={ct(playing ? 'Pause the voice' : 'Play: read this aloud')} />
         <Pill label={ct('Repeat')} icon="refresh" onPress={again} disabled={!voice.allowed || !q.items.length} accessibilityLabel={ct('Read it again from the start')} />
+        {onSettings ? null : <>
         <Pill label={ct('Slow')} icon="speedometer-outline" active={prefs.speed === 'slow'} onPress={() => setPrefs({ speed: prefs.speed === 'slow' ? 'normal' : 'slow' })}
           accessibilityLabel={ct(prefs.speed === 'slow' ? 'Speed: slow. Tap for normal speed' : 'Speed: normal. Tap for slow speed')} />
         <Pill label={ct('Auto-read')} icon="reader-outline" active={prefs.auto} onPress={() => setPrefs({ auto: !prefs.auto })}
           accessibilityLabel={ct(prefs.auto ? 'Auto-read is on: each step is read by itself, then the voice waits for you' : 'Auto-read is off')} />
-        {onSettings ? null : <Pill label={ct('Settings')} icon="settings-outline" onPress={() => router.push('/voice')} accessibilityLabel={ct('Voice Tutor settings: language and more')} />}
-        <Pill label={ct('Off')} icon="volume-mute" onPress={() => setPrefs({ on: false })} accessibilityLabel={ct('Turn off the Voice Tutor')} />
+        </>}
+        {onSettings ? null : <Pill label={ct('Settings')} icon="settings-outline" onPress={() => router.push('/voice')} accessibilityLabel={ct('Hear your lessons, settings: language and more')} />}
+        {onSettings ? null : <Pill label={ct('Off')} icon="volume-mute" onPress={() => setPrefs({ on: false })} accessibilityLabel={ct('Turn off the voice that reads the lessons')} />}
       </View>
       {status === 'missing' ? <NoVoiceNote lang={prefs.lang} onEnglish={() => setPrefs({ lang: 'en-IN' })} /> : null}
       {voice.lost ? <StateNote kind="offline" body={ct('This part could not be loaded. Check your internet and try again.')} action={ct('Try again')} onAction={voice.lost} /> : null}
-      {waiting ? <Text style={[typo('small', ct('Voice Tutor')), { color: t.sub, marginTop: 8 }]}>{ct(waiting === 'mic' ? 'The voice waits while Listen to me is listening.' : 'The voice waits while the harmonium plays.')}</Text> : null}
+      {waiting ? <Text style={[typo('small', heading), { color: t.sub, marginTop: 8 }]}>{ct(waiting === 'mic' ? 'The voice waits while Listen to me is listening.' : 'The voice waits while the harmonium plays.')}</Text> : null}
       <Transcript items={q.items} at={q.at} lit={playing} scale={scale} />
       {heard.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>{heard.map((c) => <HearClip key={c.file} clip={c} />)}</View> : null}
     </Card>

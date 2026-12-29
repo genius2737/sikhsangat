@@ -65,7 +65,7 @@ const AREA = [
   [/harmonium/, 'Learn Harmonium (another worker\'s part: listed only)'],
   [/familytree/, 'Family tree'],
   [/learn|gurmukhi/, 'Learn Gurmukhi / Punjabi'],
-  [/voice/, 'Voice Tutor'],
+  [/voice/, 'Hear your lessons'],
   [/sing|kirtan|library|listen|paath|radio|sikhnet/, 'Listen, Library and Sing'],
   [/sggs|bani|granths|gutkas|sources|pothi|reader|Reader|hukamnama|sehaj|vyakhya|sangrand/, 'Gurbani reading'],
   [/_layout/, 'Top bar screen titles'],

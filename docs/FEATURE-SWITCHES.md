@@ -64,7 +64,7 @@ Each still does nothing while its parent section is off or its data is missing (
 | `feat_reminders_fix` | on (20 Dec 2026) | `src/calendar/remindStore.ts`, `backend/remindpush.js`, `public/news-sw.js` | Calendar reminders: set, edit, delete, yearly, on the day or 1 day before, test reminder. Phone: scheduled notifications that arrive with the app closed. Web: the server sends each reminder at its time by Web Push, so it arrives with the page closed (keys from VAPID_* in the environment, else made once in DATA_DIR/remind-vapid.json). |
 | `feat_accounts` | off | `app/account.tsx`, `backend/accounts.js` | Optional accounts to save progress online. |
 | `feat_sync_saved_simran` | on | `src/accounts/mirror.ts`, `src/accounts/sync.ts`, `backend/progress.js` | Save my progress online also keeps Saved items (with folders and titles) and Simran counts per day. Needs `feat_accounts`. Settings stay on the phone. |
-| `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
+| `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Hear your lessons (before: Voice Tutor): a voice reads the lessons aloud, in Hindi or English. |
 | `feat_radio` | on (20 Dec 2026) | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
 | `feat_sikhnet_links` | always on (19 Dec 2026) | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play catalogue: each track opens our Recordings screen and plays in the app player (`src/pageaudio`). |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |

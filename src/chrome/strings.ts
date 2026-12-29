@@ -197,9 +197,9 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Pictures, fonts, text and audio sources': { pa: 'ਤਸਵੀਰਾਂ, ਫੌਂਟ, ਲਿਖਤ ਅਤੇ ਆਡੀਓ ਦੇ ਸਰੋਤ', hi: 'तस्वीरें, फ़ॉन्ट, पाठ और ऑडियो के स्रोत' },
   'Reading, appearance, reminders': { pa: 'ਪੜ੍ਹਨਾ, ਦਿੱਖ, ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'पढ़ना, रूप-रंग, रिमाइंडर' },
   'Positive affirmations': { pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ', hi: 'सकारात्मक कथन' }, // not checked by a native reader
-  'Voice Tutor': { pa: 'ਵੌਇਸ ਟਿਊਟਰ', hi: 'वॉइस ट्यूटर' },
-  'Lessons read aloud in Hindi': { pa: 'ਹਿੰਦੀ ਵਿੱਚ ਉੱਚੀ ਪੜ੍ਹੇ ਸਬਕ', hi: 'हिंदी में बोलकर सुनाए गए पाठ' },
-  'Reads your lessons aloud': { pa: 'ਤੁਹਾਡੇ ਪਾਠ ਬੋਲ ਕੇ ਸੁਣਾਏ', hi: 'आपके पाठ बोलकर सुनाए' },
+  'Hear your lessons': { pa: 'ਆਪਣੇ ਸਬਕ ਸੁਣੋ', hi: 'अपने सबक सुनें' }, // was Voice Tutor until 29 Dec 2026
+  'Punjabi and Harmonium lessons, read aloud': { pa: 'ਪੰਜਾਬੀ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਦੇ ਸਬਕ, ਬੋਲ ਕੇ ਸੁਣਾਏ', hi: 'पंजाबी और हारमोनियम के सबक, बोलकर सुनाए' },
+  'Read aloud': { pa: 'ਬੋਲ ਕੇ ਸੁਣਾਏ', hi: 'बोलकर सुनाए' },
   'Save my progress online': { pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ', hi: 'मेरी प्रगति ऑनलाइन सहेजें' },
   'Optional: take your lessons to a new phone': { pa: 'ਵਿਕਲਪਿਕ: ਆਪਣੇ ਸਬਕ ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਲੈ ਜਾਓ', hi: 'वैकल्पिक: अपने पाठ नए फ़ोन में ले जाएँ' },
   'Send feedback': { pa: 'ਸੁਝਾਅ ਭੇਜੋ', hi: 'सुझाव भेजें' },
