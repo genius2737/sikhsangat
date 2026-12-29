@@ -5848,7 +5848,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/Reader.tsx:98 | text | Promise |
 | src/Reader.tsx:727 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
-| src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
+| src/reader/SectionsPane.tsx:90 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:80 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
 | src/vyakhya/Panel.tsx:163 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
 | src/vyakhya/Panel.tsx:213 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
