@@ -1,0 +1,28 @@
+name: Affirmations for Windows
+# The Windows program of Positive affirmations (desktop/affirmations) on a real Windows with its own PowerShell 5.1: its self test, then
+# its window, with every button and choice pressed. The pictures are kept with the run.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['duet/**']
+    paths: ['desktop/affirmations/**', '.github/workflows/affirm-windows.yml']
+permissions:
+  contents: read
+jobs:
+  window:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self test
+        shell: powershell
+        run: powershell -NoProfile -Sta -ExecutionPolicy Bypass -File desktop\affirmations\Affirmations.ps1 -SelfTest; exit $LASTEXITCODE
+      - name: Every button
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          powershell -NoProfile -Sta -ExecutionPolicy Bypass -File desktop\affirmations\Affirmations.ps1 -Shots (Resolve-Path shots).Path
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: affirm-windows, path: shots, retention-days: 7 }

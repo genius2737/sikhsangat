@@ -65,13 +65,17 @@ function unzip(buf) {
   // ---------- the program, read ----------
   const ps = files[W.FOLDER + 'Affirmations.ps1'].toString('latin1').replace(/\r\n/g, '\n'), cmd = files[W.FOLDER + 'Start-Affirmations.cmd'].toString('latin1');
   ok(/^[\x09\x0a\x20-\x7e]*$/.test(ps), 'the script is plain ASCII: PowerShell 5.1 reads one without a byte mark in the computer\'s own code page');
-  ok((ps.match(/\$MyInvocation\b/g) || []).length === 2 && /^\$self = \$MyInvocation\.MyCommand\.Path$/m.test(ps) && ps.includes(`-File "' + $self + '" -Autostart'`), 'its own path is read once at the top (inside a function it is empty), so Start with Windows opens the right file');
+  ok((ps.match(/\$MyInvocation\b/g) || []).length === 2 && /^\$self = \$MyInvocation\.MyCommand\.Path$/m.test(ps) && ps.includes(`-File "' + $self + '"' + $extra`) && ps.includes("Make-Link $lnk ' -Autostart'"), 'its own path is read once at the top (inside a function it is empty), so Start with Windows opens the right file');
   ok(/MinHold = 3; MinFade = 1; MinGap = 4; MaxOpacity = 40; MinOpacity = 5; MinVoice = 5; MaxVoice = 60;/.test(ps), 'the safe limits are the ones they were');
   ok(/photosensitive epilepsy/.test(ps) && /if \(-not \$S\.Accepted\)/.test(ps), 'the notice is accepted before the first line');
   ok(/CloseReason\]::UserClosing/.test(ps), 'it never holds up Windows shutting down');
   ok(/'selftest\.json'/.test(ps), 'the self test leaves the person\'s settings alone');
   const paths = [...ps.matchAll(/^\s*(?!#).*(Set-Content|New-Item|Remove-Item|Save\(\)).*$/gm)].map((m) => m[0]);
-  ok(paths.length >= 5 && paths.every((l) => /\$settingsFile|\$dataDir|\$lnk|\$l\.Save\(\)/.test(l)) && /\$dataDir = Join-Path \$env:APPDATA/.test(ps) && /GetFolderPath\('Startup'\)/.test(ps), 'it writes only its settings folder and its own Startup shortcut');
+  ok(paths.length >= 5 && paths.every((l) => /\$settingsFile|\$dataDir|\$lnk|\$l\.Save\(\)/.test(l)) && /\$dataDir = Join-Path \$env:APPDATA/.test(ps) && /GetFolderPath\('Startup'\)/.test(ps), 'it writes only its settings folder and its own shortcuts');
+  // The voice: the same figures as the app's (src/silent/shift.ts), and no way for the ordinary voice to sound at Completely silent.
+  const cs = files[W.FOLDER + 'Silent.cs'].toString('latin1'), ts = read('src/silent/shift.ts');
+  ok(/^[\x09\x0a\x0d\x20-\x7e]*$/.test(cs) && ['BASE', 'MID', 'HALF', 'PEAK', 'EVEN_S', 'AHEAD_S', 'FADE_S'].every((k) => Number(cs.match(new RegExp(`${k} = ([\\d.]+)`))[1]) === Number(ts.match(new RegExp(`${k} = ([\\d.]+)`))[1])), 'the silent voice has the figures of the app');
+  ok(/how == "silent" \? SSShift\.Wav\(SSShift\.Silent\(/.test(cs) && !/SpeakAsync/.test(ps), 'and is never the voice aloud');
   ok(!/Invoke-WebRequest|WebClient|Invoke-Expression|\biex\b|HttpClient|Set-ExecutionPolicy/i.test(ps + cmd), 'it opens no connection and changes no setting of the computer');
   ok(/-ExecutionPolicy Bypass/.test(cmd) && /"%~dp0Affirmations\.ps1"/.test(cmd) && /Extract All/.test(cmd), 'the starter works from a folder with spaces and says what to do when opened inside the .zip');
   let depth = 0; for (const c of ps.replace(/@'[\s\S]*?\n'@/g, '').replace(/"(?:[^"`]|`.)*"|'[^']*'|#.*$/gm, ' ')) { if ('({['.includes(c)) depth++; if (')}]'.includes(c)) depth--; assert.ok(depth >= 0); }

@@ -11,7 +11,7 @@ const { zip } = require('./zipstore');
 const DIR = path.join(__dirname, '..', 'desktop', 'affirmations');
 const NAME = 'Sangat-Saathi-Affirmations-Windows.zip';
 const FOLDER = 'Sangat-Saathi-Affirmations/';
-const FILES = ['Start-Affirmations.cmd', 'Affirmations.ps1', 'lines.json'];
+const FILES = ['Start-Affirmations.cmd', 'Affirmations.ps1', 'Silent.cs', 'Reader.cs', 'lines.json'];
 const LANGS = ['en', 'pa', 'hi'];
 const crlf = (s) => s.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n');
 
