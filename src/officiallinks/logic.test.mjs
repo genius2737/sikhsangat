@@ -165,12 +165,17 @@ test('Amritvela Trust: recordings show their date or event and duration, on the 
 
 test('Meditative Gurbani: folders of recordings that play here; our own come only from the server', () => {
   const rows = bundled(seed('meditative_links'));
+  assert.deepEqual(bundled(seed('meditative_app')), rows, 'the list inside the app is the same one'); assert.match(read('./hooks.ts'), /import\('@\/data\/seed\/meditative_app\.json'\)/);
+  assert.doesNotMatch(JSON.stringify(seed('meditative_app')), /kirtan-local|workers\.dev/, 'no address of the live server inside the app');
   assert.equal(rows.length, 70); assert.ok(rows.every((r) => tapAction(r) === 'embed' && buttonText(r) === 'Plays here'));
   assert.deepEqual(groupsOf(rows, '').map((g) => g.rows.length), [8, 7, 28, 17, 10]);
   assert.match(read('./OfficialLinks.tsx'), /groups\.length > FOLD_FROM \|\| list === 'meditative_links'/, 'always folders');
   assert.match(read('../../app/meditative.tsx'), /<LinksFolder list="meditative_links"/);
   const all = cleanRows(seed('meditative_links')), own = all.filter((r) => r.stream);
   assert.deepEqual([all.length, own.length], [119, 49]); assert.ok(own.every((r) => tapAction(r) === 'play'));
+  const moved = cleanRows(seed('meditative_links'), 'https://localhost:8790/').filter((r) => r.stream);
+  assert.ok(moved.length === 49 && moved.every((r) => /^https:\/\/localhost:8790\/api\/kirtan-local\/[0-9a-f]{16}$/.test(r.stream) && r.url === r.stream && tapAction(r) === 'play'), 'our own play from the server the app talks to');
+  assert.equal(cleanRows([{ id: 'x', title: 'X', url: 'https://example.org/a.mp3', stream: 'https://example.org/a.mp3' }], 'https://s')[0].stream, 'https://example.org/a.mp3');
 });
 
 let n = 0;

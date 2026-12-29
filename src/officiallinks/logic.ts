@@ -92,8 +92,12 @@ const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
 const PEOPLE = ['Browse by artist', 'Browse by orator'];
 export const personTitle = (section: string, title: string) => (PEOPLE.includes(section) && /\b(singh|kaur|hazuri)\b/i.test(title) ? shownName(title) || title : title);
 
+// One of our own recordings plays from the server this app talks to, whatever address its row was saved with (as in src/library/logic.ts).
+const OWN = /^https:\/\/[a-z0-9.-]+(?::\d{1,5})?(\/api\/kirtan-local\/[0-9a-f]{16})$/i;
+const here = (u: string, server: string) => { const m = /^https:/i.test(server) ? OWN.exec(u) : null; return m ? server.replace(/\/+$/, '') + m[1] : u; };
+
 // The answer cleaned: rows without a name or an https link left out; a stream only when it is https.
-export function cleanRows(raw: unknown): LinkRow[] {
+export function cleanRows(raw: unknown, server = ''): LinkRow[] {
   const items = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as { items?: unknown }).items : raw;
   const out: LinkRow[] = [];
   const seen = new Set<string>();
@@ -101,13 +105,13 @@ export function cleanRows(raw: unknown): LinkRow[] {
     if (!x || typeof x !== 'object') continue;
     const r = x as Record<string, unknown>;
     if (['hidden', 'needs review'].includes(str(r.status))) continue; // the bundled list still has the owner's statuses
-    const title = str(r.title), url = str(r.url), id = str(r.id) || url;
-    if (!title || !isHttps(url) || seen.has(id)) continue;
+    const title = str(r.title), link = str(r.url), url = here(link, server), id = str(r.id) || url;
+    if (!title || !isHttps(link) || seen.has(id)) continue;
     seen.add(id);
     const stream = str(r.stream);
     const shabad = str(r.shabad);
     const year = str(r.year), event = str(r.event), duration = str(r.duration);
-    out.push({ id, title: personTitle(str(r.section), title), section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(shabad ? { shabad } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
+    out.push({ id, title: personTitle(str(r.section), title), section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream: here(stream, server) } : {}), ...(shabad ? { shabad } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
   }
   return out;
 }

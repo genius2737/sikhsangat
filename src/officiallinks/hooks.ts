@@ -18,7 +18,8 @@ const BUNDLED: Record<ListId, Lazy<unknown[]>> = {
   history_links: lazy(() => import('@/data/seed/history_links.json')),
   amritvela_links: lazy(() => import('@/data/seed/amritvela_links.json')),
   rakhya_links: lazy(() => import('@/data/seed/rakhya_links.json')),
-  meditative_links: lazy(() => import('@/data/seed/meditative_links.json')),
+  // Without our own recordings, which only the server can offer: their address on the live server must not stand in the app (phone-build.yml checks).
+  meditative_links: lazy(() => import('@/data/seed/meditative_app.json')),
 };
 const BUNDLED_AFTER_MS = 2000;
 const KEY = (list: ListId) => `sangat-saathi:links:${list}:v1`;
@@ -48,7 +49,7 @@ export function useOfficialLinks(list: ListId): { rows: LinkRow[]; state: LinksS
       const had = cache.get(list);
       if (had) { if (live) setView(had); } else {
         const raw = await AsyncStorage.getItem(KEY(list)).catch(() => null);
-        if (raw) { try { put({ rows: cleanRows(JSON.parse(raw)), state: 'saved', fetchedFor: null }); } catch { /* a bad copy is ignored */ } }
+        if (raw) { try { put({ rows: cleanRows(JSON.parse(raw), API_URL), state: 'saved', fetchedFor: null }); } catch { /* a bad copy is ignored */ } }
       }
       const now = cache.get(list) ?? first;
       if (!API_URL) { await showBundled(); return; }
@@ -62,7 +63,7 @@ export function useOfficialLinks(list: ListId): { rows: LinkRow[]; state: LinksS
         if (r.status === 404) { put({ rows: [], state: 'off', fetchedFor: content.version }); AsyncStorage.removeItem(KEY(list)).catch(() => {}); return; }
         if (!r.ok) throw new Error(String(r.status));
         const body = await r.json();
-        put({ rows: cleanRows(body), state: 'ready', fetchedFor: content.version });
+        put({ rows: cleanRows(body, API_URL), state: 'ready', fetchedFor: content.version });
         AsyncStorage.setItem(KEY(list), JSON.stringify(body)).catch(() => {});
       } catch { await showBundled(); /* or keep the saved rows; the server is asked again on the next content version */ } finally { clearTimeout(slow); }
     })();
