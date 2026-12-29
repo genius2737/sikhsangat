@@ -1,7 +1,7 @@
 // Repeating a shabad: node src/listen/rounds.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { afterLines, afterPiece, bounds, cleanSpeed, minutesFor, newRounds, ofRounds, SPEEDS, speedsFor, wordSpeed } from './rounds.ts';
+import { afterLines, afterPiece, bounds, cleanSpeed, minutesFor, newRounds, NON_STOP, ofRounds, roundsWait, SPEEDS, speedsFor, wordSpeed } from './rounds.ts';
 
 const piece = (key, from, to) => ({ item: { key }, from, to });
 test('one press plays exactly the number of times asked for', () => {
@@ -44,6 +44,14 @@ test('a recording that sings the line 108 times: every time counts', () => {
   assert.deepEqual([afterLines(r, 2, D, false).counted, afterLines(r, 2, D, false).next.sung], [0, 0], 'gone back');
   assert.equal(afterLines(newRounds('a', [piece('a', 0, 1000)], 5), 9, 10, false).counted, 0, 'any other recording: only when it ends');
   assert.equal(minutesFor([p], [D], 108, 1), 10); assert.equal(minutesFor([p], [D], 54, 1), 5);
+});
+test('any number of times, and non-stop', () => {
+  assert.equal(newRounds('a', [piece('a', 0, 1000)], 125000).total, 125000); assert.equal(newRounds('a', [piece('a', 0, 1000)], 99999999).total, 99999999);
+  let r = newRounds('a', [piece('a', 0, 1000)], NON_STOP); assert.equal(r.total, Infinity);
+  for (let i = 0; i < 200000; i++) { const x = afterPiece(r); assert.ok(x.round && !x.over); r = x.next; } assert.equal(r.done, 200000);
+  let k = newRounds('k', [{ ...piece('k', 0, 1000), sings: 108 }], NON_STOP);
+  for (let i = 0; i < 150; i++) { const x = afterLines(k, 590, 590, true); assert.ok(!x.over); k = x.next; } assert.equal(k.done, 150 * 108, 'a day of the kirtan');
+  assert.deepEqual([0, 1, 2, 3, 4, 50].map(roundsWait), [5000, 10000, 20000, 40000, 60000, 60000], 'after the internet was away it tries again, for ever');
 });
 test('nothing to play, or no times: no rounds', () => {
   assert.equal(newRounds('x', [], 5), null); assert.equal(newRounds('x', [piece('a', 0, 10)], 0), null);

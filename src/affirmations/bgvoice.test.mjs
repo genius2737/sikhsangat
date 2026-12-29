@@ -33,6 +33,9 @@ test('the interval never goes below the floor and a line stays at least 500 ms',
   assert.equal(perHour(0), Math.floor(3600 / INTERVAL_RANGE.min));
 });
 test('the voice is audible but low: never silent, never loud', () => {
+  // Very soft and Silent (owner, 29 Dec 2026): 30 and 40 dB under, whatever the slider says, and anything odd is Heard.
+  assert.deepEqual(['softer', 'silent'].map((loud) => effectiveVolume({ ...DEFAULT_BGVOICE, volume: 0.6, loud })), [0.03, 0.01]);
+  assert.equal(cleanBgVoice({ loud: 'x' }).loud, 'heard'); assert.equal(cleanBgVoice({ loud: 'silent' }).loud, 'silent');
   for (const v of [0, -1, NaN, undefined, 5]) { const c = clampVoiceVolume(v); assert.ok(c >= VOLUME.min && c <= VOLUME.max); }
   assert.ok(VOLUME.default >= 0.2 && VOLUME.default <= 0.4);
   assert.equal(effectiveVolume(DEFAULT_BGVOICE), VOLUME.default);

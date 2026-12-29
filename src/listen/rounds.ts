@@ -8,7 +8,11 @@ import type { ListenItem } from './logic.ts';
 // sings: the recording is the line sung this many times, evenly and without a break; every time counts as one round.
 export type Piece = { item: ListenItem; from: number; to: number; paath?: boolean; sings?: number };
 export type Rounds = { tag: string; total: number; done: number; at: number; pieces: Piece[]; speed: number; sung?: number };
-export const MAX_ROUNDS = 5000;
+// No limit a person would meet (owner, 29 Dec 2026: a long jaap is 1,25,000 and more). NON_STOP: on and on, day and night, until Stop.
+export const MAX_ROUNDS = 999999999;
+export const NON_STOP = Infinity;
+// A long repeat goes on by itself after the internet or the server was away: how long to wait before each new try, in ms.
+export const roundsWait = (tries: number) => Math.min(60000, 5000 * 2 ** Math.min(tries, 4));
 
 // Faster for a long count: the voice keeps its pitch (the owner, 29 Dec 2026: "keep the shabad much faster").
 // The phone's player goes no faster than 2 (expo-audio holds it there), which only a kirtan reaches; a browser plays up to 3.
@@ -18,7 +22,7 @@ export const cleanSpeed = (v: unknown) => (SPEEDS.includes(v as number) ? (v as 
 
 export function newRounds(tag: string, pieces: Piece[], total: number, speed = 1): Rounds | null {
   const ok = pieces.filter((p) => p.item && p.to > p.from);
-  const n = Math.min(MAX_ROUNDS, Math.floor(total));
+  const n = total === NON_STOP ? NON_STOP : Math.min(MAX_ROUNDS, Math.floor(total));
   return ok.length && n >= 1 ? { tag, total: n, done: 0, at: 0, pieces: ok, speed: cleanSpeed(speed) } : null;
 }
 

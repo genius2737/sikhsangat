@@ -38,6 +38,10 @@ test('the kirtan of one line: Prabh Kai Simran, 108 times in each', () => {
   for (const r of k) { assert.match(r.k[0], new RegExp(`^${r.id}k-[0-9a-f]{8}\\.mp3$`)); assert.equal(r.k[2], 108); const one = r.k[1] / 108; assert.ok(one > 5 && one < 12, `${r.id}: ${one}`); }
   assert.equal(C.lineKirtanUrl('https://x.org', k[0]), `https://x.org/api/rakhya/paath/${k[0].k[0]}`); assert.equal(C.lineKirtanUrl('https://x.org', {}), ''); assert.equal(C.lineKirtanUrl('', k[0]), '');
 });
+test('a count of any length is kept', () => {
+  const p = C.cleanPractice(JSON.stringify({ goals: { p1: 125000, g1: 99999999 }, counts: { p1: { '2026-12-29': 240000 } } }));
+  assert.deepEqual([p.goals, p.counts.p1['2026-12-29']], [{ p1: 125000, g1: 99999999 }, 240000]);
+});
 test('no need promises power over another person, harm to anyone, or a cure without a doctor', () => {
   for (const n of c.needs) assert.doesNotMatch(n.en, /control (a|the|your|some)|obey|enemy dies|destroy|punish|no medicine|without medicine|cure/i, n.en);
 });

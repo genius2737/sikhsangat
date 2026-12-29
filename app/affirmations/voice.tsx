@@ -20,7 +20,7 @@ import { EDIT } from '@/affirmations/editText';
 import { listChoices } from '@/affirmations/listChoices';
 import { Dropdown } from '@/dropdown/Dropdown';
 import {
-  BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, perHour, shownForMs,
+  BATTERY_STOPS, LOUDS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
 import { setBgVoice, useBgVoice, useSession, voiceEvent } from '@/affirmations/bgvoiceStore';
 import { A } from '@/affirmations/allDayText';
@@ -214,6 +214,9 @@ export default function BackgroundVoiceSettings() {
         return (
           <>
             <Toggle label={L(V.enableVoice)} value={vp.voiceOn} onChange={(v) => setBgVoice({ voiceOn: v })} />
+            <Label>{L(V.loud)}</Label>
+            <Choice label={L(V.loud)} value={vp.loud} options={LOUDS.map((x) => [x, L(V.louds[x])])} onChange={(x) => setBgVoice(x === 'heard' ? { loud: x } : { loud: x, voiceOn: true })} />
+            {vp.loud !== 'heard' ? <Help>{L(V.behindNote)}</Help> : null}
             <Label>{L(V.voiceSource)}</Label>
             <Choice label={L(V.voiceSource)} value={vp.source} options={[['device', L(V.sources.device)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
             <Help>{vp.source === 'device' ? L(V.computerVoiceNote) : `${L(V.mineNote)} ${ownCount}/${pool.length}`}</Help>
@@ -245,8 +248,8 @@ export default function BackgroundVoiceSettings() {
               <Stepper label={L(V.mixBg)} text={pct(vp.bgSoundVolume)} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={vp.bgSoundVolume <= 0} atMax={vp.bgSoundVolume >= 1}
                 onMinus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume - 0.1, 0.3) })} onPlus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume + 0.1, 0.3) })} />
             ) : <Help>{L(V.mixBgNone)}</Help>}
-            <Help>{L(V.duckNote)}</Help>
-            {os !== 'android' ? <Help>{L(V.otherAppsNote)}</Help> : null}
+            <Help>{L(vp.loud === 'heard' ? V.duckNote : V.behindNote)}</Help>
+            {os !== 'android' && vp.loud === 'heard' ? <Help>{L(V.otherAppsNote)}</Help> : null}
           </>
         );
       }

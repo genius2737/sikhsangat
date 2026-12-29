@@ -3,7 +3,8 @@
 // same line the faint layer shows for the same moment (see lineForSlot), at a low audible volume, and keeps going with
 // the screen off: Android through the foreground service (modules/sangat-bgvoice), iPhone through the audio background
 // mode, and the web only while the page is open (Media Session on an installed web app). Stop silences everything.
-// It is never heard over other sound (H16): when kirtan, radio or anything else plays, in this app or (Android) another, it
+// At Very soft and Silent it goes on behind everything, calls and other apps too (owner, 29 Dec 2026). Otherwise it
+// is never heard over other sound (H16): when kirtan, radio or anything else plays, in this app or (Android) another, it
 // stops and stays stopped until the person presses Play. An iPhone and a browser do not tell an app what other apps play.
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
@@ -18,7 +19,7 @@ import { ownSound } from './pages';
 import { planFor } from './everywhere';
 import { useBackgroundLines, useEverywhere, setEverywhere } from './everywhereStore';
 import { useAffirmations } from './storage';
-import { RATE, allDayMayRun, effectiveVolume, lineForSlot } from './bgvoice';
+import { RATE, allDayMayRun, effectiveVolume, isBehind, lineForSlot } from './bgvoice';
 import { getSession, stopSession, useSession, voiceEvent, waitSession, useBgVoice } from './bgvoiceStore';
 import { native, readBattery, type ServiceAction } from './bgvoiceNative';
 import { VOICE_NOTICE, notificationWords, t3 } from './notice';
@@ -60,15 +61,16 @@ export default function BackgroundVoice() {
   const now = useRef({ vp, session, pool, recordings, quiet: false });
   // Nothing sounds before the Android helper has said that nothing else is playing (its "focus-held").
   const [clear, setClear] = useState(!native);
-  const quiet = session.paused || session.waiting || otherAudio || !clear || ownSound(path);
+  const behind = isBehind(vp);
+  const quiet = session.paused || session.waiting || (!behind && (otherAudio || !clear || ownSound(path)));
   now.current = { vp, session, pool, recordings, quiet };
   const speaking = useRef(0); // the line the computer voice is in the middle of, or 0
   const lineNo = useRef(0);
 
   const voice = useAudioPlayer(null);
   const bg = useAudioPlayer(null);
-  const bgUrl = aff.bg?.url ?? '';
-  const heard = vp.voiceOn || !!bgUrl; // words alone are not sound: they need no quiet
+  const bgUrl = behind ? '' : aff.bg?.url ?? '';
+  const heard = !behind && (vp.voiceOn || !!bgUrl); // words alone are not sound: they need no quiet
 
   // Stop everything the voice started.
   const silence = () => {
@@ -180,10 +182,10 @@ export default function BackgroundVoice() {
       if (!line) return;
       let sound = 'free';
       try { sound = native?.soundState() ?? 'free'; } catch {}
-      if (sound === 'incall') return; // never talk over a phone call
+      if (sound === 'incall' && !isBehind(c.vp)) return; // never talk over a phone call
       // Sound from an app that does not announce itself to the phone: this line is left out. Our own sounds count as
       // "playing" for the phone too, so they are not taken for another app.
-      if (sound === 'other' && !bg.playing && !voice.playing && !speaking.current) return;
+      if (sound === 'other' && !isBehind(c.vp) && !bg.playing && !voice.playing && !speaking.current) return;
       const vol = effectiveVolume(c.vp);
       Speech.stop().catch(() => {});
       const mine = c.vp.source === 'mine' ? c.recordings[line.id] : '';

@@ -9,9 +9,12 @@ import { API_URL, useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { HomeButton } from '@/page/WayOn';
 import { StateNote } from '@/page/parts';
+import { useSilent } from '@/rakhya/Silent';
+import { BatteryNote } from '@/rakhya/BatteryNote';
+import { LOUDS, type Loud } from '@/rakhya/silent';
 import { useListen } from '@/listen/PlayerProvider';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { secondsFor, newRounds, speedsFor, type Piece } from '@/listen/rounds';
+import { secondsFor, newRounds, NON_STOP, wordSpeed, speedsFor, type Piece } from '@/listen/rounds';
 import { setShabadReminder, type Permission } from '@/notifications';
 import { useOfficialLinks } from '@/officiallinks/hooks';
 import { toPlayerItem } from '@/officiallinks/logic';
@@ -42,7 +45,9 @@ export default function RakhyaShabad() {
   const p = usePractice();
   const size = clampSize(usePothi().prefs.size);
   const { rows } = useOfficialLinks('rakhya_links');
-  const { rounds, playRounds, setRoundsSpeed, stop } = useListen();
+  const { rounds, playRounds, setRoundsSpeed, stop, volumeSupport } = useListen();
+  const silent = useSilent();
+  const [choseLoud, setChoseLoud] = useState<Loud>('aloud');
   const [text, setText] = useState<PothiShabad | 'failed' | null>(null);
   const [perm, setPerm] = useState<Permission>('granted');
   const [typed, setTyped] = useState<string | null>(null); // the person's own number, as it is being typed
@@ -54,7 +59,8 @@ export default function RakhyaShabad() {
   }, [r]);
   useEffect(() => { if (open) load(); }, [open, load]);
   const [voice, setVoice] = useState<'paath' | 'kirtan'>('paath'); // for this shabad only: a choice made on one page never changes another
-  useEffect(() => { setTyped(null); setVoice('paath'); }, [id]);
+  const [choseOn, setChoseOn] = useState(false); // non-stop, until Stop (owner, 29 Dec 2026)
+  useEffect(() => { setTyped(null); setVoice('paath'); setChoseOn(false); setChoseLoud('aloud'); }, [id]);
   // Only the part of a longer shabad that the reading is of: a pauri, a salok, the first part of a chhant.
   const lines = useMemo(() => (text && text !== 'failed' && r ? text.lines.filter((l) => (!r.v0 || Number(l.id) >= r.v0) && (!r.v1 || Number(l.id) <= r.v1)) : []), [text, r]);
   const reading = useReading(lines);
@@ -64,7 +70,8 @@ export default function RakhyaShabad() {
   const need = needText(C.needs[r.n], lang), name = entryName(r, ct);
   const own = sitting(r.v), goal = p.goals[id] || dayGoal(r.v), times = p.goals[id] || own;
   const today = p.counts[id]?.[localDay()] || 0, day = dayNumber(p, id), days = daysOf(r.v);
-  const setGoal = (n: number) => change((q) => { const { [id]: _, ...rest } = q.goals; return { ...q, goals: n ? { ...rest, [id]: n } : rest }; });
+  const setGoal = (n: number) => { setChoseOn(false); keepGoal(n); };
+  const keepGoal = (n: number) => change((q) => { const { [id]: _, ...rest } = q.goals; return { ...q, goals: n ? { ...rest, [id]: n } : rest }; });
   // A line with a kirtan of its own (k) has that one first; every time it is sung in it counts.
   const lineUrl = lineKirtanUrl(API_URL, r);
   const kirtan = [...(lineUrl ? [lineRow(id, r.line, r.k![1], lineUrl)] : []), ...kirtanOf(KIRTAN as Kirtan[], r.s, API_URL, rows)];
@@ -75,8 +82,10 @@ export default function RakhyaShabad() {
   const sung: Piece[] = kirtan.filter((x) => !/\b(\d+ ?x|\d+ times)\b/i.test(x.title)).slice(0, 1).map((x) => ({ item: toPlayerItem(x, 'rakhya_links'), from: 0, to: 1000, ...(x.stream === lineUrl && r.k ? { sings: r.k[2] } : {}) }));
   const withKirtan = sung.length > 0 && (voice === 'kirtan' || !whole.length);
   const pieces = withKirtan ? sung : whole, speed = withKirtan ? p.songSpeed : paathSpeed(p, r);
-  const on_ = rounds?.tag === id ? rounds : null;
+  const hush = silent.quiet?.tag === id ? silent.quiet : null; // this shabad, going on softly behind everything (src/rakhya/Silent.tsx)
+  const on_ = hush || (rounds?.tag === id ? rounds : null), loud = hush ? silent.loud : rounds?.tag === id ? 'aloud' : choseLoud;
   const left = Math.max(1, times - (today % times || 0));
+  const nonStop = on_ ? on_.total === NON_STOP : choseOn;
   const todo = today > 0 && today < times ? left : times;
   const secs = (key: string) => { if (key === `paath:${id}`) return r.a[1]; const v = kirtan.find((x) => `links:${x.id}` === key)?.duration || ''; return v.split(':').reduce((n, x) => n * 60 + (Number(x) || 0), 0); };
   // Still to do: of the repeat that is playing, else of the day.
@@ -87,13 +96,24 @@ export default function RakhyaShabad() {
     if (sec > 0 && sec < 600) return ct(TEXT.minSec, { m: Math.floor(sec / 60), s: String(sec % 60).padStart(2, '0') });
     const h = Math.floor(m / 60), rest = m % 60;
     if (!h) return ct(TEXT.min, { m });
+    const d = Math.floor(h / 24), more = h % 24;
+    if (d > 1) return ct(more ? TEXT.daysHours : TEXT.days, { d, h: more });
     return h === 1 ? ct(rest ? TEXT.hour1Min : TEXT.hour1, { m: rest }) : ct(rest ? TEXT.hoursMin : TEXT.hours, { h, m: rest });
   };
   const timeOf = (n: number, v: number) => (n && pieces.length ? secondsFor(pieces, pieces.map((x) => secs(x.item.key)), n, v) : 0);
   const tally = (n: number) => `${ct(n === 1 ? TEXT.timeOne : TEXT.timesN, { n })}${pieces.length ? ` · ${clockOf(timeOf(n, speed))}` : ''}`;
+  const toDo = nonStop ? ct(TEXT.nonStop) : tally(toGo);
   // How long the whole count takes at each speed, so the person can choose by the time there is (owner, 29 Dec 2026).
-  const speeds = speedsFor(Platform.OS === 'web', !withKirtan).map((v) => ({ v, time: clockOf(timeOf(todo, v)) }));
-  const start = () => { const x = newRounds(id, pieces, todo, speed); if (x) playRounds(x, countOne); };
+  const speeds = speedsFor(Platform.OS === 'web', !withKirtan).map((v) => ({ v, time: nonStop ? ct(TEXT.timesN, { n: Math.floor(86400 * 100 / Math.max(1, timeOf(100, v))) }) : clockOf(timeOf(todo, v)) }));
+  const run = (how: Loud, total: number) => {
+    if (rounds?.tag === id) stop();
+    if (how === 'aloud') { silent.stop(); const x = newRounds(id, pieces, total, speed); if (x) playRounds(x, countOne); return; }
+    const one = pieces[0], sings = one.sings || 1;
+    silent.begin({ tag: id, title: r.line, artist: ct(TEXT.silentOn), url: one.item.url, total, once: Math.max(1, secs(one.item.key) / sings), sings, rate: wordSpeed(one, speed), loud: how });
+  };
+  const start = () => run(loud, nonStop ? NON_STOP : todo);
+  // Chosen while it plays: it goes on at the new loudness with what is left.
+  const setLoud = (how: Loud) => { setChoseLoud(how); if (!on_) return; if (hush && how !== 'aloud') silent.tune({ loud: how }); else run(how, on_.total - on_.done); };
 
   const rem = p.remind[id] || firstReminder(r.v);
   const setRem = async (next: Remind) => {
@@ -138,11 +158,11 @@ export default function RakhyaShabad() {
           {small(days ? ct(TEXT.dayOf, { d: Math.min(day, days), total: days }) : ct(TEXT.day, { d: day }))}
         </View>
         {/* What is done stands on the left and what is left on the right, each in times and in minutes (owner, 29 Dec 2026). */}
-        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${tally(toGo)}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-          {([[TEXT.done, today, 'left'], [TEXT.left, toGo, 'right']] as const).map(([word, n, side]) => (
+        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+          {([[TEXT.done, tally(today), 'left'], [TEXT.left, toDo, 'right']] as const).map(([word, value, side]) => (
             <View key={side} style={{ flex: 1 }}>
               <Text style={[typo('small', ct(word)), { color: t.sub, textAlign: side }]}>{ct(word)}</Text>
-              <Text style={[typo('bodyStrong', tally(n)), { color: t.ink, textAlign: side }]}>{tally(n)}</Text>
+              <Text style={[typo('bodyStrong', value), { color: t.ink, textAlign: side }]}>{value}</Text>
             </View>
           ))}
         </View>
@@ -152,11 +172,13 @@ export default function RakhyaShabad() {
         {today >= goal ? small(ct(TEXT.doneToday)) : null}
         {small(ct(TEXT.times))}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <Pill label={r.v ? ct(TEXT.own, { n: dayGoal(r.v) }) : String(own)} active={!p.goals[id]} onPress={() => { setTyped(''); setGoal(0); }} />
-          <TextBox value={typed ?? (p.goals[id] ? String(p.goals[id]) : '')} onChangeText={(v: string) => { const x = v.replace(/[^0-9]/g, '').slice(0, 4); setTyped(x); setGoal(Math.min(MAX_GOAL, Number(x))); }}
+          <Pill label={r.v ? ct(TEXT.own, { n: dayGoal(r.v) }) : String(own)} active={!nonStop && !p.goals[id]} onPress={() => { setTyped(''); setGoal(0); }} />
+          <TextBox value={typed ?? (p.goals[id] ? String(p.goals[id]) : '')} onChangeText={(v: string) => { const x = v.replace(/[^0-9]/g, '').slice(0, 9); setTyped(x); setGoal(Math.min(MAX_GOAL, Number(x))); }}
             keyboardType="number-pad" inputMode="numeric" placeholder={ct(TEXT.other)} accessibilityLabel={ct(TEXT.other)} placeholderTextColor={t.sub}
-            style={[typo('body', ct(TEXT.other)), { flex: 1, minWidth: 130, maxWidth: 200, minHeight: MIN_TOUCH, paddingHorizontal: 12, color: t.ink, textAlign: 'center', borderWidth: p.goals[id] ? 2 : 1, borderColor: p.goals[id] ? t.ink : t.line, borderRadius: radius.field, backgroundColor: t.sunk }]} />
+            style={[typo('body', ct(TEXT.other)), { flex: 1, minWidth: 130, maxWidth: 200, minHeight: MIN_TOUCH, paddingHorizontal: 12, color: t.ink, textAlign: 'center', borderWidth: p.goals[id] && !nonStop ? 2 : 1, borderColor: p.goals[id] && !nonStop ? t.ink : t.line, borderRadius: radius.field, backgroundColor: t.sunk }]} />
+          {pieces.length ? <Pill label={ct(TEXT.nonStop)} active={nonStop} icon="repeat" onPress={() => setChoseOn((v) => !v)} /> : null}
         </View>
+        {nonStop ? small(ct(TEXT.nonStopNote)) : null}
         {pieces.length ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {whole.length && sung.length ? (
@@ -164,13 +186,19 @@ export default function RakhyaShabad() {
                 onChange={setVoice} />
             ) : null}
             <Dropdown style={{ flex: 1 }} label={ct(TEXT.speed)} value={speed} choices={speeds.map(({ v, time }) => ({ value: v, label: `${v}×`, detail: time }))}
-              onChange={(v) => { change((q) => ({ ...q, [withKirtan ? 'songSpeed' : 'paathSpeed']: v })); setRoundsSpeed(v); }} />
+              onChange={(v) => { change((q) => ({ ...q, [withKirtan ? 'songSpeed' : 'paathSpeed']: v })); setRoundsSpeed(v); if (hush) silent.tune({ rate: wordSpeed(pieces[0], v) }); }} />
           </View>
         ) : null}
-        {on_ ? <Button title={ct(TEXT.stop)} icon="stop" onPress={stop} /> : pieces.length ? <Button title={ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
+        {pieces.length && volumeSupport === 'full' ? (
+          <Dropdown label={ct(TEXT.sound)} value={loud} choices={LOUDS.map((v) => ({ value: v, label: ct(TEXT.louds[v]), detail: ct(TEXT.loudDetail[v]) }))} onChange={setLoud} />
+        ) : null}
+        {loud !== 'aloud' ? <>{small(ct(Platform.OS === 'web' ? TEXT.silentWeb : TEXT.silentNote))}{small(ct(TEXT.silentHonest))}</> : null}
+        {nonStop || loud !== 'aloud' || todo > 500 ? <BatteryNote /> : null}
+        {hush && silent.paused ? <>{small(ct(TEXT.silentPaused))}<Button title={ct(TEXT.goOn)} icon="play" onPress={silent.goOn} /></> : null}
+        {on_ ? <Button title={ct(TEXT.stop)} icon="stop" onPress={hush ? silent.stop : stop} /> : pieces.length ? <Button title={nonStop ? ct(TEXT.playOn) : ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
         {pieces.length ? (
           <View style={{ gap: 6 }}>
-            {small(ct(TEXT.howLong, { n: todo }))}
+            {small(nonStop ? ct(TEXT.in24) : ct(TEXT.howLong, { n: todo }))}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 6 }}>
               {speeds.map(({ v, time }) => (
                 <View key={v} accessible accessibilityLabel={`${v}×, ${time}`} style={{ flexGrow: 1, flexBasis: '30%', alignItems: 'center', paddingVertical: 4, borderRadius: radius.chip, backgroundColor: v === speed ? t.sand : 'transparent' }}>

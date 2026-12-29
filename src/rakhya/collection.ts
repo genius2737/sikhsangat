@@ -138,7 +138,7 @@ const ID = /^[pjgmdr]\d{1,3}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const int = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? v : null);
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-export const MAX_GOAL = 5000;
+export const MAX_GOAL = 999999999; // no limit anyone would meet (owner, 29 Dec 2026)
 
 export function cleanPractice(raw: string | null | undefined): Practice {
   let p: Record<string, unknown>;
@@ -146,7 +146,7 @@ export function cleanPractice(raw: string | null | undefined): Practice {
   const out: Practice = { counts: {}, goals: {}, saved: [], remind: {}, paathSpeed: p.paathSpeed ? cleanSpeed(p.paathSpeed) : 0, songSpeed: cleanSpeed(p.songSpeed) };
   for (const [id, days] of Object.entries(obj(p.counts))) {
     if (!ID.test(id)) continue;
-    const d = Object.entries(obj(days)).filter(([k, n]) => DAY.test(k) && int(n, 1, 100000) !== null);
+    const d = Object.entries(obj(days)).filter(([k, n]) => DAY.test(k) && int(n, 1, MAX_GOAL) !== null);
     if (d.length) out.counts[id] = Object.fromEntries(d) as Record<string, number>;
   }
   for (const [id, n] of Object.entries(obj(p.goals))) if (ID.test(id) && int(n, 1, MAX_GOAL) !== null) out.goals[id] = n as number;

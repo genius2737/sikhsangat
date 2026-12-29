@@ -24,7 +24,7 @@ import {
   DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
-import { afterLines, afterPiece, bounds, cleanSpeed, ofRounds, wordSpeed, type Rounds } from './rounds';
+import { afterLines, afterPiece, bounds, cleanSpeed, ofRounds, roundsWait, wordSpeed, type Rounds } from './rounds';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
 // v2: v1 had kept the old defaults with every choice (kirtan on Shuffle, or on Stop after Repeat was turned off).
@@ -315,7 +315,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // Anything of the app's own lists that failed to play here is counted once per attempt, for the dashboard (report.ts).
   const reported = useRef(0);
   useEffect(() => {
-    if (phase !== 'error' || !item || reported.current === attempt) return;
+    if (phase !== 'error' || !item || reported.current === attempt || roundsTries.current > 0) return; // a repeat that keeps trying is told once
     reported.current = attempt;
     reportFailure(reportOf(item), error);
   }, [phase, item, error, attempt]);
@@ -333,6 +333,21 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     const id = setTimeout(() => { stationTries.current = { key: it.key, n: n + 1 }; start(it, true); }, STATION_RETRY_MS);
     return () => clearTimeout(id);
   }, [phase, item, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A shabad that is being repeated is not given up when the internet or the server goes away for a while: it is tried again
+  // and again, and the count goes on from where it was (src/listen/rounds.ts). Stop ends it.
+  const roundsTries = useRef(0);
+  useEffect(() => {
+    if (!item || !roundsRef.current || !ofRounds(roundsRef.current, item.key) || !(phase === 'error' || stalled)) return;
+    setRetrying(true);
+    const it = item;
+    const id = setTimeout(() => {
+      if (!roundsRef.current || !ofRounds(roundsRef.current, it.key)) return;
+      roundsTries.current++;
+      start(it, true);
+    }, roundsWait(roundsTries.current));
+    return () => clearTimeout(id);
+  }, [phase, stalled, item, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Watchdog: a stream that never starts is an error; a long stall offers a retry.
   useEffect(() => {
@@ -588,6 +603,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   roundsStep.current = (s) => {
     const r = roundsRef.current, cur = itemRef.current;
     if (!r || !cur || r.pieces[r.at].item.key !== cur.key || !s.isLoaded || !(s.duration > 0)) return false;
+    if (s.playing && s.currentTime > 1) roundsTries.current = 0;
     const { start: from, end } = bounds(r.pieces[r.at], s.duration);
     const go = (to: number) => {
       roundsQuiet.current = Date.now() + 1500;

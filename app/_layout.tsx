@@ -19,6 +19,7 @@ import { appFonts, fonts, GURMUKHI_LINE, useA11yPass, useMotionOff, useTheme } f
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
+import { SilentProvider } from '@/rakhya/Silent';
 import { LinksBridge } from '@/links/Bridge';
 import MiniPlayer from '@/listen/MiniPlayer';
 import InPageSheet from '@/inpage/Sheet';
@@ -298,9 +299,11 @@ export default function Root() {
                 <HideSplash />
                 <ReminderEngine />
                 <ListenProvider>
-                  <LinksBridge />
-                  <Shell />
-                  <PreviewStamp />
+                  <SilentProvider>
+                    <LinksBridge />
+                    <Shell />
+                    <PreviewStamp />
+                  </SilentProvider>
                 </ListenProvider>
               </OnboardingProvider>
             </DisplayProvider>

@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Icon, type IconName } from '@/art/Icon';
-import { ArchTile, ListGroup, P, radius, Screen, SectionTitle, ArchGrid, raised, typo, useTheme } from '@/ui';
+import { ArchTile, Button, ListGroup, P, radius, Screen, SectionTitle, ArchGrid, raised, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { HomeButton } from '@/page/WayOn';
@@ -14,6 +14,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { begun, CATS, search, SETS } from '@/rakhya/collection';
 import { C, usePractice } from '@/rakhya/storage';
+import { useSilent } from '@/rakhya/Silent';
 import { EntryLine } from '@/rakhya/Row';
 import { HOME_TITLE, TEXT, TITLE, WORDS } from '@/rakhya/logic';
 
@@ -22,6 +23,7 @@ export default function SankatMochan() {
   const { on } = useContent();
   const extra = useMiniPlayerSpace();
   const p = usePractice();
+  const silent = useSilent(), quietly = silent.quiet && C.byId.get(silent.quiet.tag);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<'how' | 'words' | null>(null);
   const found = useMemo(() => search(C, q), [q]);
@@ -45,6 +47,13 @@ export default function SankatMochan() {
       <Stack.Screen options={{ title }} />
       <AppLanguage />
       <P>{ct(TEXT.home)}</P>
+      {silent.quiet && quietly ? (
+        <View style={[raised(t), { padding: 16, marginTop: 14, gap: 8 }]}>
+          <Text style={[typo('bodyStrong', ct(TEXT.silentOn)), { color: t.ink }]}>{`${ct(silent.paused ? TEXT.silentPaused : TEXT.silentOn)} ${ct(silent.quiet.done === 1 ? TEXT.timeOne : TEXT.timesN, { n: silent.quiet.done })}`}</Text>
+          <ListGroup><EntryLine r={quietly} from /></ListGroup>
+          <Button title={ct(TEXT.stop)} icon="stop" onPress={silent.stop} />
+        </View>
+      ) : null}
       <TextBox value={q} onChangeText={setQ} placeholder={ct(TEXT.search)} placeholderTextColor={t.sub} accessibilityLabel={ct(TEXT.search)} returnKeyType="search" autoCorrect={false}
         style={[typo('body', q || ct(TEXT.search)), { color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.card, minHeight: 52, paddingHorizontal: 16, marginTop: 14 }]} />
       {q.trim() ? (
