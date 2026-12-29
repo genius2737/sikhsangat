@@ -2450,8 +2450,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Search (one search for the whole app, history kept on the phone) | ਖੋਜ (ਸਾਰੀ ਐਪ ਲਈ ਇੱਕੋ ਖੋਜ, ਪਿਛਲੀਆਂ ਖੋਜਾਂ ਫ਼ੋਨ ਉੱਤੇ) |
 | Granths and Banis (every BaniDB source, each under its own name) | ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ (BaniDB ਦਾ ਹਰ ਸਰੋਤ, ਆਪਣੇ ਨਾਮ ਹੇਠ) |
 | Katha (official SikhNet and SikhLive.com links, every orator) | ਕਥਾ (SikhNet ਅਤੇ SikhLive.com ਦੇ ਅਧਿਕਾਰਤ ਲਿੰਕ, ਹਰ ਕਥਾਵਾਚਕ) |
-| Videos (official SikhLive.com links) | ਵੀਡੀਓ (SikhLive.com ਦੇ ਅਧਿਕਾਰਤ ਲਿੰਕ) |
-| Speeches (official SikhLive.com links) | ਭਾਸ਼ਣ (SikhLive.com ਦੇ ਅਧਿਕਾਰਤ ਲਿੰਕ) |
+| Videos (YouTube videos) | ਵੀਡੀਓ (YouTube ਦੀਆਂ ਵੀਡੀਓ) |
+| Speeches (official links) | ਭਾਸ਼ਣ (ਅਧਿਕਾਰਤ ਲਿੰਕ) |
 | Dhadi Vaar and SikhSong (official SikhLive.com and SikhNet Play links) | ਢਾਡੀ ਵਾਰਾਂ ਅਤੇ SikhSong (SikhLive.com ਅਤੇ SikhNet Play ਦੇ ਅਧਿਕਾਰਤ ਲਿੰਕ) |
 | Sikh History (the 10 Guru Sahib, the Gurus family and early Sikhs, early Gursikhs, chronology, the Bhagats, Sikh life) | ਸਿੱਖ ਇਤਿਹਾਸ (ਦਸ ਗੁਰੂ ਸਾਹਿਬ, ਗੁਰੂ ਪਰਿਵਾਰ ਅਤੇ ਮੁੱਢਲੇ ਸਿੱਖ, ਮੁੱਢਲੇ ਗੁਰਸਿੱਖ, ਸਮੇਂ ਅਨੁਸਾਰ ਘਟਨਾਵਾਂ, ਭਗਤ, ਸਿੱਖ ਜੀਵਨ) |
 | Paath audio (Listen on the official player, and Follow along on every bani) | ਪਾਠ ਦੀ ਆਵਾਜ਼ (ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਉੱਤੇ ਸੁਣੋ, ਅਤੇ ਹਰ ਬਾਣੀ ਉੱਤੇ ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ) |

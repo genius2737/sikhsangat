@@ -36,8 +36,8 @@ Each still does nothing while its parent section is off or its data is missing (
 | `feat_names_layout` | off | `app/names.tsx`, `src/names/Layout.tsx`, `src/names/NameDetail.tsx`, `src/names/logic.ts` | Baby names new layout: centred in the reading column; search, gender, first letter and the Hukamnama letter button in one card with labels; the count and one removable chip per filter above the list (Clear all with two or more); a raised card per first letter; the name sheet with gender and first letter as chips, the meaning in a sand card, origin and pronunciation in one card, the buttons side by side. Off keeps the old layout. |
 | `feat_kirtan_library` | on | `backend/kirtanlibrary.js`, `app/kirtan-library.tsx` | Kirtan library by raga and by ragi. |
 | `feat_katha` | on | `app/katha.tsx`, `backend/officiallinks.js` | Katha: official SikhNet and SikhLive.com links. |
-| `feat_videos` | on | `app/videos.tsx`, `backend/officiallinks.js` | Videos: official SikhLive.com links. |
 | `feat_meditative` | on (29 Dec 2026) | `app/meditative.tsx`, `backend/officiallinks.js` | Meditative Gurbani: calm simran and shabads in folders, in YouTube's own player inside the app; the owner's own recordings as plain sound. |
+| `feat_videos` | on | `app/videos.tsx`, `backend/officiallinks.js` | Videos: YouTube videos of the Golden Temple, katha and Sikh songs. |
 | `feat_history` | on | `app/history.tsx`, `backend/officiallinks.js` | Sikh History folder. |
 | `feat_amritvela` | on | `src/amritvela/logic.ts`, `backend/server.js` | Amritvela Trust channel in the official YouTube player. |
 | `feat_amritvela_routine` | on (21 Dec 2026) | `src/amritvela/routine.ts`, `app/amritvela-routine/` | Amritvela routine: the person's own morning Nitnem in order (the usual five by default) and simran minutes, walked one bani after another in the reader, resumed where stopped today; the Gurbani alarm can open it; on Home in the morning and on the Amritvela screen. Kept on the phone. See `docs/AMRITVELA.md`. |
@@ -79,7 +79,7 @@ Each still does nothing while its parent section is off or its data is missing (
 | `feat_search` | off | `app/search.tsx`, `src/search/logic.ts` | One search for the whole app. |
 | `feat_search_firstletter` | off | `src/search/firstletter.ts`, `src/sggs/ShabadSearch.tsx`, `app/sggs.tsx` | Find a shabad in Guru Granth Sahib by the first letter of each word, a word, or an Ang number; a row of Gurmukhi letters to tap. Voice search left out (no speech recognition installed). |
 | `feat_sources` | on (20 Dec 2026) | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |
-| `feat_speeches` | off | `app/speeches.tsx`, `backend/officiallinks.js` | Speeches: official SikhLive.com links. |
+| `feat_speeches` | off | `app/speeches.tsx`, `backend/officiallinks.js` | Speeches: audio (SikhLive.com) and video (YouTube). |
 | `feat_dhadi` | off | `app/dhadi.tsx`, `backend/officiallinks.js` | Dhadi Vaar and SikhSong: official links. |
 | `feat_paath_audio` | on (since 21 Dec 2026) | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
 | `feat_granths_regroup` | on (20 Dec 2026) | `backend/structure.js`, `app/granths`, `app/gutkas/index.tsx`, `backend/admin.html` | Granths only; Banis and Amrit Keertan inside Gutkas and Pothi Sahib; App structure editor. Needs `feat_sources` and `feat_gutkas_pothi`. |

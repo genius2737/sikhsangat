@@ -704,8 +704,8 @@ const CONFIG_FIELDS = [
   // Official links (backend/officiallinks.js): Katha, Videos, Speeches, Dhadi Vaar and SikhSong, and History are their
   // own folders; the kirtan and paath links follow feat_sources, inside the Kirtan library and Paath.
   { key: 'feat_katha', label: 'Feature: Katha (official SikhNet and SikhLive.com links, every orator)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_videos', label: 'Feature: Videos (official SikhLive.com links)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_speeches', label: 'Feature: Speeches (official SikhLive.com links)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_videos', label: 'Feature: Videos (YouTube videos)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_speeches', label: 'Feature: Speeches (official links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_dhadi', label: 'Feature: Dhadi Vaar and SikhSong (official SikhLive.com and SikhNet Play links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_history', label: 'Feature: Sikh History (the 10 Guru Sahib, the Gurus family and early Sikhs, early Gursikhs, chronology, the Bhagats, Sikh life)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
