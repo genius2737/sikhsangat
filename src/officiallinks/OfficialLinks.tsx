@@ -75,7 +75,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
   const recordings = useKathaFound(list === 'katha_links' && scopes ? q : ''); // the katha recordings themselves
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
-  const folded = groups.length > FOLD_FROM && !q.trim() && list !== 'history_links';
+  const folded = (groups.length > FOLD_FROM || list === 'meditative_links') && !q.trim() && list !== 'history_links'; // Meditative Gurbani is folders, however few
   const drawn = useMemo(() => plan(groups, open, !!q.trim()), [groups, open, q]);
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);

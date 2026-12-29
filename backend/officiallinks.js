@@ -10,6 +10,7 @@
 //   history_links   History: the History folder, built on the existing Gurus history       (feat_history)
 //   amritvela_links Amritvela Trust: recordings of Bhai Gurpreet Singh on the Amritvela screen (feat_amritvela)
 //   rakhya_links    Sankat Mochan Shabad: recordings by shabad (shabad: BaniDB's number); the paath is not here but on our own server, docs/RAKHYA.md (feat_rakhya)
+//   meditative_links Meditative Gurbani: calm simran and shabads, played in YouTube's own visible player (feat_meditative)
 //
 // amritvela_links (owner, 2 Dec 2026; docs/AMRITVELA.md) also keeps each recording's date or event and duration, its
 // licence note is "Amritvela Trust", and two rows are the same only when the link matches, or
@@ -63,6 +64,10 @@ const LISTS = {
   rakhya_links: { label: 'Sankat Mochan Shabad: recordings', flag: 'feat_rakhya', recordings: true,
     sections: ['All together', 'One shabad'], shabads: true,
     where: 'Sankat Mochan Shabad (More > Sankat Mochan Shabad)' },
+  // Sub-section is the folder the app shows. A YouTube row plays in YouTube's player. One of our own recordings plays as
+  // plain sound: its address and stream are https://<this app>/api/kirtan-local/<id>, and the app gets it only while the server holds that file.
+  meditative_links: { label: 'Meditative Gurbani: recordings', flag: 'feat_meditative', recordings: true, sections: ['Meditative Gurbani'],
+    sites: ['YouTube', 'Our library', 'SikhNet', 'SoundCloud', 'Spotify', 'Apple Music', 'Other'], where: 'Meditative Gurbani (More > Meditative Gurbani)' },
 };
 const NAMES = Object.keys(LISTS);
 // A list that was split: section -> the list that holds those rows now (backend/linksmove.js moves stored rows).
@@ -143,6 +148,8 @@ function counts(rows) {
 }
 
 const urlKey = (u) => s(u).toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/#?]+$/, '');
+// One of the owner's own recordings (kirtan-local.json), by its address on our own server. '' for any other row.
+const ownId = (r) => (/^https:\/\/[a-z0-9.-]+\/api\/kirtan-local\/([0-9a-f]{16})$/.exec(s(r && r.stream)) || ['', ''])[1];
 const nameKey = (n) => s(n).toLowerCase().normalize('NFC').replace(/[^a-z0-9਀-੿]+/g, '');
 const MEDIA_FILE = /\.(mp3|m4a|aac|ogg|opus|wav|m3u8?|pls|mp4|webm|flv|wmv|avi|mov)(\?|$)/i;
 
@@ -170,7 +177,7 @@ function problems(rows, list) {
       if (f.type === 'select' && v && !f.options.includes(v)) out.push(`${who}: ${f.key} "${v}" is not one of ${f.options.join(', ')}`);
     }
     for (const k of Object.keys(r)) if (k !== 'id' && !all.some((f) => f.key === k)) out.push(`${who}: unknown field ${k}`);
-    if (r.opens !== 'official page') out.push(`${who}: starter rows open the official page only`);
+    if (r.opens !== 'official page' && !ownId(r)) out.push(`${who}: starter rows open the official page only`);
     if (r.license !== (def.license || OWNER_TO_ASK)) out.push(`${who}: the license field must say "${def.license || OWNER_TO_ASK}"`);
     for (const k of ['site', 'status', 'checked', 'checkedOn']) if (!s(r[k])) out.push(`${who}: no ${k}`);
     if (r.checkedOn && !/^\d{4}-\d{2}-\d{2}$/.test(r.checkedOn)) out.push(`${who}: checkedOn must be YYYY-MM-DD`);
@@ -179,7 +186,7 @@ function problems(rows, list) {
     if (s(r.streamFrom) && !s(r.stream)) out.push(`${who}: streamFrom without a stream address`);
     // A link that failed its check stays out of the app: shown needs a live answer (HTTP 2xx or 3xx).
     if (r.year && !/^\d{4}s?$/.test(s(r.year))) out.push(`${who}: year must be like 1699 or 1740s`);
-    if (s(r.status) === 'shown' && !LIVE_CHECK.test(s(r.checked))) out.push(`${who}: shown, but its link check is "${s(r.checked)}": set it to needs review`);
+    if (s(r.status) === 'shown' && !ownId(r) && !LIVE_CHECK.test(s(r.checked))) out.push(`${who}: shown, but its link check is "${s(r.checked)}": set it to needs review`);
     const u = urlKey(r.url), n = `${s(r.site)}|${same ? same(r) : nameKey(r.title)}`; // one name per site: the same ragi may have a page on each
     if (urls.has(u)) out.push(`${who}: same link as ${urls.get(u)}`);
     if (names.has(n)) out.push(`${who}: same name as ${names.get(n)}`);
@@ -221,4 +228,4 @@ function placeRows(list, rows, seedRows) {
   return { rows: out, placed };
 }
 
-module.exports = { OWNER_TO_ASK, STATUS, OPENS, SITES, HISTORY_SECTIONS, LIVE_CHECK, LISTS, NAMES, MOVED, nameKeyOf, fields, isShown, publicRow, publicView, appView, counts, problems, splitMoved, placeRows };
+module.exports = { ownId, OWNER_TO_ASK, STATUS, OPENS, SITES, HISTORY_SECTIONS, LIVE_CHECK, LISTS, NAMES, MOVED, nameKeyOf, fields, isShown, publicRow, publicView, appView, counts, problems, splitMoved, placeRows };

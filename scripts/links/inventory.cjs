@@ -21,6 +21,7 @@ const LISTS = {
   dhadi_links: { screen: 'Dhadi Vaar and SikhSong' },
   speeches_links: { screen: 'Speeches' },
   videos_links: { screen: 'Videos' },
+  meditative_links: { screen: 'Meditative Gurbani' },
   paath_links: { screen: 'Paath audio (official links)' },
   vyakhya: { screen: 'Vyakhya' },
   sources: { screen: 'Granths and sources' },

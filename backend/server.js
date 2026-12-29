@@ -16,7 +16,7 @@
 //              GET /api/kirat, GET|POST /api/kirat/posts, GET /api/kirat/posts/:id, POST /api/kirat/posts/:id/report (Kirat: jobs, businesses, services, requests; approved posts only; feat_kirat; see backend/kirat.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
-//                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links, rakhya_links; each behind its switch;
+//                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links, rakhya_links, meditative_links; each behind its switch;
 //                see backend/officiallinks.js)
 //              GET /api/gurmukhi-sound (approved recordings of letters and words, feat_gurmukhi_sound; see backend/gurmukhisound.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
@@ -686,6 +686,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_rakhya', label: 'Feature: Sankat Mochan Shabad (shabads by need with their vidhi, repeat, count and reminder, and Rakhiya de Shabad: words and meanings from BaniDB, recordings from the list Sankat Mochan Shabad: recordings)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_meditative', label: 'Feature: Meditative Gurbani (calm simran and shabads in folders, played inside the app; the list is Meditative Gurbani: recordings, and your own recordings in it play as plain sound)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_professionals', label: 'Feature: Punjabi and Sikh Professionals (a directory of advocates, doctors, chartered accountants and others; people register with name, profession, city, experience, languages, phone and registration number; nothing shows until you approve it in the Professionals page; you can edit, hide and delete, and change the list of professions)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirat', label: 'Feature: Kirat (jobs, businesses, services, requests, seva, satsang and ardas posted by the sangat; each post is hidden until approved in the Kirat page; job, seva and ardas posts end after 45 days, a satsang after its date)', type: 'select', options: ['on', 'off'] },
@@ -811,6 +812,8 @@ const CONFIG_FIELDS = [
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
   // On since 2026-12-29 (owner: Rakhiya de Shabad as a feature of its own, with audio).
   'feat_rakhya',
+  // On since 2026-12-29 (owner: a new folder Meditative Gurbani with subfolders).
+  'feat_meditative',
   // On since 2026-12-22 (Kirat is finished): every post stays hidden until it is approved in the dashboard's Kirat page.
   'feat_kirat',
   // On since 2026-12-25 (finished): every entry stays hidden until it is approved in the dashboard's Professionals page.
@@ -2622,7 +2625,10 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const list = parts[1] === 'links' ? parts[2] : parts[1];
       const cfg = loadConfig();
       if (!officialLinks.appView(list, [], cfg)) return send(res, 404, { error: 'This list is turned off' });
-      return sendBuilt(req, res, () => ({ version: version(), ...officialLinks.appView(list, load(list), cfg) }));
+      // One of our own recordings is sent only while kirtan-local.json names it and he has not deleted it.
+      const local = localIndex(), gone = removedStore.blocked();
+      const here = (r) => { const id = officialLinks.ownId(r), it = id && local.index.byId.get(id); return !id || (!!it && !kirtanLocal.isBlocked(it, gone)); };
+      return sendBuilt(req, res, () => ({ version: version(), ...officialLinks.appView(list, load(list).filter(here), cfg) }), { key: `${req.url} ${local.at}` });
     }
     if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendBuilt(req, res, () => publicRows('events'));
     // Radio stations (shown rows only, gzip and ETag): the app asks again on every content version change (src/listen/hooks.ts).

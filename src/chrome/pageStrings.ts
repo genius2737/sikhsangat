@@ -1947,6 +1947,22 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
     },
   },
   {
+    where: 'app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026)',
+    text: {
+      'Meditative Gurbani': { pa: 'ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ', hi: 'ध्यान के लिए गुरबाणी' },
+      'Calm simran and shabads': { pa: 'ਸ਼ਾਂਤ ਸਿਮਰਨ ਅਤੇ ਸ਼ਬਦ', hi: 'शांत सिमरन और शबद' },
+      'Calm simran and shabads to sit with. Open a folder and press a name to play it.': { pa: 'ਧਿਆਨ ਵਿੱਚ ਬੈਠਣ ਲਈ ਸ਼ਾਂਤ ਸਿਮਰਨ ਅਤੇ ਸ਼ਬਦ। ਫੋਲਡਰ ਖੋਲ੍ਹੋ ਅਤੇ ਚਲਾਉਣ ਲਈ ਨਾਮ ਦਬਾਓ।', hi: 'ध्यान में बैठने के लिए शांत सिमरन और शबद। फ़ोल्डर खोलें और चलाने के लिए नाम दबाएँ।' },
+      'Meditative Gurbani is not switched on in this version of the app.': { pa: 'ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'ऐप के इस रूप में ध्यान के लिए गुरबाणी चालू नहीं है।' },
+      'Naam Simran': { pa: 'ਨਾਮ ਸਿਮਰਨ', hi: 'नाम सिमरन' },
+      'Shabads for peace': { pa: 'ਸ਼ਾਂਤੀ ਦੇ ਸ਼ਬਦ', hi: 'शांति के शबद' },
+      'Shabads of protection and praise': { pa: 'ਰੱਖਿਆ ਅਤੇ ਸਿਫ਼ਤ ਦੇ ਸ਼ਬਦ', hi: 'रक्षा और महिमा के शबद' },
+      'Simran, sound only': { pa: 'ਸਿਮਰਨ, ਸਿਰਫ਼ ਆਵਾਜ਼', hi: 'सिमरन, केवल आवाज़' },
+      'Long simran, sound only': { pa: 'ਲੰਮਾ ਸਿਮਰਨ, ਸਿਰਫ਼ ਆਵਾਜ਼', hi: 'लंबा सिमरन, केवल आवाज़' },
+      'Mool Mantar, sound only': { pa: 'ਮੂਲ ਮੰਤਰ, ਸਿਰਫ਼ ਆਵਾਜ਼', hi: 'मूल मंत्र, केवल आवाज़' },
+      'Shabads, sound only': { pa: 'ਸ਼ਬਦ, ਸਿਰਫ਼ ਆਵਾਜ਼', hi: 'शबद, केवल आवाज़' },
+    },
+  },
+  {
     where: 'src/ownrecordings/OwnRecordings.tsx (the owner\'s own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026)',
     text: {
       'Our own katha recordings': { pa: 'ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਕਥਾ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'हमारी अपनी कथा रिकॉर्डिंग' },

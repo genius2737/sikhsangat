@@ -17,7 +17,7 @@ const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-qu
   '/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/radio', '/amritvela', '/sikhnet-play', '/katha', '/videos', '/speeches', '/dhadi',
   '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
   '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback',
-  '/kirat', '/professionals', '/rakhya',
+  '/kirat', '/professionals', '/rakhya', '/meditative',
   '/library/artists']; // Nitnem and Paths, the Library's folder of paths (29 Dec 2026); Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections; Rakhiya de Shabad (feat_rakhya)
 const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'History and Gurdwaras', 'Calendar and news', 'Sangat', 'Your things', 'Settings and help'];
 
@@ -94,7 +94,7 @@ test('near copies are one tile; with the tile that took it in off, a joined one 
 test('the sections hold what their names say', () => {
   const expect = {
     gurbani: ['/paath', '/library/artists', '/rakhya', '/sggs', '/hukamnama', '/daily-hukamnama', '/gutkas'],
-    listen: ['/kirtan-library', '/kirtan-karaoke', '/radio', '/amritvela', '/library'],
+    listen: ['/meditative', '/kirtan-library', '/kirtan-karaoke', '/radio', '/amritvela', '/library'],
     katha: ['/katha', '/vyakhya', '/dhadi', '/videos'],
     learn: ['/learn', '/harmonium'],
     history: ['/history', '/sakhis', '/gurus', '/gurdwaras'],

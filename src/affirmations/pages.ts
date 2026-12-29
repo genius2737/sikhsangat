@@ -23,7 +23,7 @@ export const CLOSED_PAGES = [
   '/search', '/ask', '/favorites', '/saved-page', '/view',
   // kirtan: its players and lists (a shabad's title is its first line)
   '/listen', '/radio', '/player', '/kirtan-library', '/kirtan-karaoke', '/sing/[id]', '/library', '/library/album', '/library/artist', '/library/artists',
-  '/library/karaoke', '/library/saved', '/my-library', '/sikhnet-play', '/dhadi', '/katha', '/speeches', '/videos',
+  '/library/karaoke', '/library/saved', '/my-library', '/sikhnet-play', '/dhadi', '/katha', '/speeches', '/videos', '/meditative',
   // the Gurus, sakhis and Sikh history: they may quote Gurbani
   '/gurus', '/guru/[id]', '/sakhis', '/sakhi/[id]', '/personalities', '/topics', '/topic/[id]', '/questions', '/journeys', '/pictures', '/about-sikhism', '/history', '/terms', '/news-item',
   // lessons with Gurbani words and shabads, and with sound

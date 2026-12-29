@@ -12,7 +12,7 @@ import { HomeButton } from '@/page/WayOn';
 
 // Each folder opens with its own picture; History has the Gurus card instead.
 const PICTURE: Partial<Record<ListId, React.ComponentProps<typeof Opener>['art']>> = {
-  katha_links: OnboardRead, speeches_links: OnboardSangat, videos_links: OnboardListen, dhadi_links: SangatKirtan,
+  katha_links: OnboardRead, speeches_links: OnboardSangat, videos_links: OnboardListen, dhadi_links: SangatKirtan, meditative_links: SangatKirtan,
 };
 
 // One folder of official links (Katha, Videos, Speeches, Dhadi Vaar and SikhSong, History): its own screen in More,

@@ -16,6 +16,7 @@ export { default as librarySaved } from '../../../app/library/saved';
 export { default as myLibrary } from '../../../app/my-library';
 export { default as sikhnetPlay } from '../../../app/sikhnet-play';
 export { default as history } from '../../../app/history';
+export { default as meditative } from '../../../app/meditative';
 export { default as videos } from '../../../app/videos';
 export { default as katha } from '../../../app/katha';
 export { default as dhadi } from '../../../app/dhadi';

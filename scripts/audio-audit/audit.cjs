@@ -86,7 +86,7 @@ if (want('hukamnama')) {
   }
 }
 if (want('pages')) {
-  for (const list of ['kirtan', 'bani_audio', 'granth_audio', 'kirtan_links', 'katha_links', 'dhadi_links', 'paath_links', 'speeches_links', 'videos_links', 'history_links']) {
+  for (const list of ['kirtan', 'bani_audio', 'granth_audio', 'kirtan_links', 'katha_links', 'dhadi_links', 'paath_links', 'speeches_links', 'videos_links', 'history_links', 'meditative_links']) {
     for (const r of rows(`${list}.json`)) {
       if (r.status === 'hidden' || r.status === 'needs review') continue;
       // Paath audio and Granth audio rows reach the app only with permission approved (publicView in backend/paathaudio.js and

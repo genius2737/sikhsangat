@@ -250,11 +250,12 @@ function Listen() {
       ) : null}
       {/* More to listen: every other place with something to hear, each with what it is for in plain words.
           Paath audio, and Nitnem and Paths, are with the Granths in More, not here (owner, 29 Dec 2026). */}
-      {on('katha') || on('videos') || on('sikhnet_links') || on('library') || on('kirtan_library') ? (
+      {on('katha') || on('videos') || on('meditative') || on('sikhnet_links') || on('library') || on('kirtan_library') ? (
         <>
           <SectionTitle title={ct('More to listen')} />
           <ListGroup>
             {on('amritvela') ? <ListItem icon="sunrise" label={ct('Amritvela Trust')} detail={ct('Watch their live kirtan')} href="/amritvela" /> : null}
+            {on('meditative') ? <ListItem icon="flower" label={ct('Meditative Gurbani')} detail={ct('Calm simran and shabads')} href={'/meditative' as never} /> : null}
             {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Gurbani explained, by many speakers')} href={'/katha' as never} /> : null}
             {on('library') && API_URL ? <ListItem icon="disc" label={ct('Library')} detail={ct('Recordings by singer and album')} href="/library" /> : null}
             {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Thousands of kirtan recordings, by ragi and by kind')} href={'/sikhnet-play' as never} /> : null}

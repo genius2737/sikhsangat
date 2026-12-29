@@ -43,6 +43,10 @@ The tables below describe the first 727 links as found on 2026-11-26.
 
 **Amritvela Trust recordings** (`amritvela_links`, added 2 Dec 2026) is an eighth list with its own rules (single recordings, its own licence note and sites), shown on the Amritvela Trust screen. See docs/AMRITVELA.md.
 
+**Meditative Gurbani** (`meditative_links`, 119 rows, 29 Dec 2026; `feat_meditative`, on): `app/meditative.tsx`. The Sub-section of a row is its folder. The starter rows are of the YouTube channel
+Meditative Mind and play in YouTube's own player inside the app, always in sight; its sound alone is never taken. 49 rows are the owner's own recordings,
+chosen by name (folders ending in "sound only"): address and stream are `https://<this app>/api/kirtan-local/<id>`. The server sends such a row only while `kirtan-local.json` names it and he has not deleted it.
+
 ## What was found, and how many links (checked 2026-11-26)
 
 **SikhNet Play** (32 links): all 31 collections on the Browse page and the **Artists Directory**

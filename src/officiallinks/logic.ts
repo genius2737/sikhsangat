@@ -9,7 +9,7 @@ import { shownName } from '../../backend/ragidisplay.js';
 import { opensAsRecordings } from '../pageaudio/logic.ts';
 import { writtenDate } from '../chrome/dates.ts';
 
-export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links' | 'rakhya_links';
+export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links' | 'rakhya_links' | 'meditative_links';
 export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string; event?: string; duration?: string; shabad?: string };
 
 // Copies of LISTS in backend/officiallinks.js (the tests check they match): the switch and the sections of each list.
@@ -23,6 +23,7 @@ export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
   history_links: { flag: 'history', sections: ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'] },
   amritvela_links: { flag: 'amritvela', sections: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Other sites'] },
   rakhya_links: { flag: 'rakhya', sections: ['All together', 'One shabad'] },
+  meditative_links: { flag: 'meditative', sections: ['Meditative Gurbani'] },
 };
 
 // Our own words. OPENS is the same as PLAY_TEXT.opensSite in src/listen/logic.ts (the tests check it).
@@ -46,6 +47,9 @@ export const TEXT = {
   videosIntroWeb: 'Videos of the Golden Temple, katha and Sikh songs. Press a name to watch. Videos that cannot be shown inside a website are in the phone app.',
   videosIntro: 'Videos of the Golden Temple, katha and Sikh songs. Press a name to watch.',
   videosOff: 'Videos is not switched on in this version of the app.',
+  meditativeTitle: 'Meditative Gurbani',
+  meditativeIntro: 'Calm simran and shabads to sit with. Open a folder and press a name to play it.',
+  meditativeOff: 'Meditative Gurbani is not switched on in this version of the app.',
   speechesTitle: 'Speeches',
   speechesIntro: 'Speeches and interviews to hear or watch, by speaker. Press a name to open them.',
   speechesOff: 'Speeches is not switched on in this version of the app.',
@@ -78,6 +82,7 @@ export const PAGE_NAMES: Record<ListId, { en: string; pa: string; hi: string }> 
   history_links: { en: 'Sikh History', pa: 'ਸਿੱਖ ਇਤਿਹਾਸ', hi: 'सिख इतिहास' },
   amritvela_links: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' },
   rakhya_links: { en: 'Sankat Mochan Shabad', pa: 'ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ', hi: 'संकट मोचन शबद' },
+  meditative_links: { en: 'Meditative Gurbani', pa: 'ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ', hi: 'ध्यान के लिए गुरबाणी' },
 };
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -191,6 +196,7 @@ export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration
 export const HOME: Record<ListId, string> = {
   kirtan_links: '/kirtan-library', katha_links: '/katha', videos_links: '/videos', speeches_links: '/speeches',
   dhadi_links: '/dhadi', paath_links: '/paath', history_links: '/history', amritvela_links: '/amritvela', rakhya_links: '/rakhya',
+  meditative_links: '/meditative',
 };
 // The player's item for a row with a stream (the same shape as src/listen/logic.ts ListenItem).
 export function toPlayerItem(r: LinkRow, list?: ListId) {
@@ -213,5 +219,6 @@ export function creditLine(rows: LinkRow[]): string {
 // once the switch shows them; the bundled starter list never shows them.
 export const REVIEW_SECTIONS = ['Gatka', 'Turban tying'];
 export function bundled(rows: unknown): LinkRow[] {
-  return cleanRows(rows).filter((r) => !REVIEW_SECTIONS.includes(r.section));
+  // Our own recordings (Meditative Gurbani) come only from the server, which knows whether it holds the file.
+  return cleanRows(rows).filter((r) => !REVIEW_SECTIONS.includes(r.section) && !/\/api\/kirtan-local\//.test(r.url));
 }

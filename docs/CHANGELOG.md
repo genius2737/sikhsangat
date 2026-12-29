@@ -1,5 +1,10 @@
 # Changelog
 
+## Meditative Gurbani (29 December 2026)
+
+- **A new page, Meditative Gurbani**, in More and on Listen: 70 calm recordings in five folders (Naam Simran, Mool Mantar, Japji Sahib by pauri, Shabads for peace, Shabads of protection and praise). They
+  play inside the app in YouTube's own player. 49 of the owner's own recordings (simran, Mool Mantar, shabads) stand in four more folders as plain sound. Dashboard list: Meditative Gurbani: recordings. Switch: `feat_meditative` (on).
+
 ## Letters and meanings (29 December 2026, `work-e`)
 
 - **The Gurmukhi is back** on phones where a slip had hidden it: once, by itself, with the other choices kept. Pressing Gurmukhi no longer hides it without asking.

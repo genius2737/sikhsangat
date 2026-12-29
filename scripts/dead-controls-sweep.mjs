@@ -42,7 +42,7 @@ const ROUTES = [
   '/library/karaoke', '/library/saved', '/names', '/news', '/news-gallery', '/news-item', '/paath', '/paath/bani',
   '/paath/mynitnem', '/personalities', '/topics', '/questions', '/journeys', '/pictures', '/pothi', '/privacy', '/pothi/gutka', '/pothi/list', '/pothi/shabad', '/radio',
   `/sakhi/${first('sakhis')}`, '/sakhis', '/sangrand', '/sehaj-paath', '/seva', '/seva/board', '/sggs?ang=1',
-  '/sikhnet-play', '/speeches', '/terms', '/videos', '/view', '/voice', '/vyakhya', '/vyakhya/topic', '/no-such-page',
+  '/sikhnet-play', '/speeches', '/terms', '/videos', '/meditative', '/view', '/voice', '/vyakhya', '/vyakhya/topic', '/no-such-page',
   '/professionals', '/professionals/register', '/professionals/mine', '/kirat', '/kirat/post', '/kirat/mine', '/granths/sidhgosht',
   '/alarm', '/amritvela-routine', '/amritvela-routine/read', '/daily-quote', '/harmonium/days', '/harmonium/day', '/harmonium/drone', '/harmonium/game',
   '/harmonium/game-play', '/harmonium/shabads', '/harmonium/shabad', '/harmonium/tutor', '/harmonium/tutor-play', '/learn/barakhadi', '/learn/record',

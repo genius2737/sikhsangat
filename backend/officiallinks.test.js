@@ -9,9 +9,9 @@ const L = require('./officiallinks');
 const AP = require('./adminplay');
 const { moveStoredLinks } = require('./linksmove');
 const FOLDER_FLAGS = ['feat_katha', 'feat_videos', 'feat_speeches', 'feat_dhadi', 'feat_history'];
-const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history', 'feat_amritvela', 'feat_sources', 'feat_rakhya']; // feat_sources (Kirtan and Paath link lists) since 20 Dec 2026
+const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history', 'feat_amritvela', 'feat_sources', 'feat_rakhya', 'feat_meditative']; // feat_sources (Kirtan and Paath link lists) since 20 Dec 2026
 // The seven folders of SikhNet Play and SikhLive.com. amritvela_links (single recordings) has its own tests below.
-const FOLDERS = L.NAMES.filter((n) => n !== 'amritvela_links' && n !== 'rakhya_links');
+const FOLDERS = L.NAMES.filter((n) => !['amritvela_links', 'rakhya_links', 'meditative_links'].includes(n));
 const HISTORY = ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'];
 
 const tests = [];
@@ -21,7 +21,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const seed = (n) => JSON.parse(read(`src/data/seed/${n}.json`));
 
 test('the seven folders: one list each, its own switch and sections', () => {
-  assert.deepEqual(L.NAMES, ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links', 'rakhya_links']);
+  assert.deepEqual(L.NAMES, ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links', 'rakhya_links', 'meditative_links']);
   assert.equal(L.LISTS.kirtan_links.flag, 'feat_sources');
   assert.equal(L.LISTS.katha_links.flag, 'feat_katha');
   assert.equal(L.LISTS.videos_links.flag, 'feat_videos');
@@ -301,6 +301,19 @@ test('Sankat Mochan Shabad: every recording plays in the app from its own offici
   assert.ok(L.appView('rakhya_links', rows, { feat_rakhya: 'on' }).items.every((r) => r.stream && !('license' in r)));
 });
 
+// ---------- Meditative Gurbani (owner, 29 Dec 2026) ----------
+test('Meditative Gurbani: 70 recordings for the official player in five folders, 49 of our own in four, none twice', () => {
+  const all = seed('meditative_links'), own = all.filter(L.ownId), rows = all.filter((r) => !L.ownId(r)), media = require('./mediaresolve');
+  assert.equal(rows.length, 70);
+  assert.deepEqual([...new Set(rows.map((r) => r.group))], ['Naam Simran', 'Mool Mantar', 'Japji Sahib, pauri by pauri', 'Shabads for peace', 'Shabads of protection and praise']);
+  assert.equal(new Set(all.map((r) => r.url)).size, 119);
+  assert.deepEqual([...new Set(own.map((r) => r.group))], ['Simran, sound only', 'Long simran, sound only', 'Mool Mantar, sound only', 'Shabads, sound only']);
+  assert.ok(own.every((r) => r.url === r.stream && r.id === `med-own-${L.ownId(r)}`));
+  for (const r of rows) { assert.equal(media.resolveMedia(r.url).kind, 'official-embed', r.id); assert.match(r.duration, /^(\d+:)?\d{1,2}:\d\d$/); assert.ok(!r.stream); assert.doesNotMatch(r.title, /to be found/); }
+  assert.equal(L.appView('meditative_links', rows, { feat_meditative: 'off' }), null);
+  assert.equal(L.appView('meditative_links', rows, { feat_meditative: 'on' }).items.length, 70);
+});
+
 // ---------- Amritvela Trust recordings (owner, 2 Dec 2026) ----------
 test('Amritvela Trust: links only, licence pending, no duplicate link or name with the same duration', () => {
   const rows = seed('amritvela_links');
@@ -391,6 +404,13 @@ async function serverTests() {
     assert.equal(r.s, 200); assert.deepEqual(r.j.sections, ['Katha', 'Browse by orator', 'Kirtan with katha']);
     assert.equal(r.j.items.length, L.publicView(seed('katha_links')).length);
     assert.ok(r.j.items.every((x) => !('license' in x) && !('status' in x) && !('checked' in x)), 'owner notes stay in the dashboard');
+    // Meditative Gurbani: one of our own recordings is sent only while the server holds it (kirtan-local.json) and it is not deleted.
+    const med = async () => (await j('GET', '/api/links/meditative_links')).j.items;
+    await j('PUT', '/api/admin/config', { ...(await j('GET', '/api/admin/config', null, t)).j, feat_meditative: 'on' }, t);
+    assert.equal((await med()).length, 70, 'no list of our own: none of them');
+    const KL = require('./kirtanlocal'), [a] = seed('meditative_links').map(L.ownId).filter(Boolean);
+    fs.writeFileSync(path.join(dir, KL.FILE), JSON.stringify({ format: KL.FORMAT, root: dir, items: [], more: [{ id: a, file: 'x.mp3', kind: 'simran', by: '', series: 'Naam Simran', title: 'Simran' }] }));
+    assert.deepEqual((await med()).filter((x) => x.stream).map((x) => x.id), [`med-own-${a}`]);
     r = await j('GET', '/api/links/history_links'); assert.equal(r.j.items.length, 123, 'every History topic reaches the app');
     assert.deepEqual(r.j.sections, HISTORY);
     assert.equal(r.j.items.find((x) => x.title === 'Creation of Khalsa').group, 'Sikh life, part 1');

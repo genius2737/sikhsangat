@@ -107,6 +107,7 @@ const LISTS = [
   { name: 'Kirtan library: official links', k: 'kirtan_links' },
   { name: 'Katha: official links', k: 'katha_links' },
   { name: 'Videos: official links', k: 'videos_links' },
+  { name: 'Meditative Gurbani: recordings', k: 'meditative_links' },
   { name: 'Speeches: official links', k: 'speeches_links' },
   { name: 'Dhadi Vaar and SikhSong: official links', k: 'dhadi_links' },
   { name: 'Paath: official links', k: 'paath_links' },

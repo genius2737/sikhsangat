@@ -165,6 +165,16 @@ test('Amritvela Trust: recordings show their date or event and duration, on the 
   assert.match(read('../../app/amritvela.tsx'), /<OfficialLinks list="amritvela_links"/);
 });
 
+test('Meditative Gurbani: folders of recordings that play here; our own come only from the server', () => {
+  const rows = bundled(seed('meditative_links'));
+  assert.equal(rows.length, 70); assert.ok(rows.every((r) => tapAction(r) === 'embed' && buttonText(r) === 'Plays here'));
+  assert.deepEqual(groupsOf(rows, '').map((g) => g.rows.length), [8, 7, 28, 17, 10]);
+  assert.match(read('./OfficialLinks.tsx'), /groups\.length > FOLD_FROM \|\| list === 'meditative_links'/, 'always folders');
+  assert.match(read('../../app/meditative.tsx'), /<LinksFolder list="meditative_links"/);
+  const all = cleanRows(seed('meditative_links')), own = all.filter((r) => r.stream);
+  assert.deepEqual([all.length, own.length], [119, 49]); assert.ok(own.every((r) => tapAction(r) === 'play'));
+});
+
 let n = 0;
 for (const [name, fn] of tests) { fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} official links app tests passed`);

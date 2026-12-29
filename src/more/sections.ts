@@ -11,7 +11,7 @@
 export const MORE_SECTIONS = [
   // Paath audio, and the Library's folder Nitnem and Paths, stand with the Granths (owner, 29 Dec 2026), not in Listen.
   { id: 'gurbani', title: 'Gurbani and reading', routes: ['/hukamnama', '/daily-hukamnama', '/gutkas', '/rakhya', '/sggs', '/granths', '/paath', '/library/artists', '/daily-quote', '/status-cards'] },
-  { id: 'listen', title: 'Listen', routes: ['/radio', '/amritvela', '/kirtan-library', '/library', '/sikhnet-play', '/kirtan-karaoke'] },
+  { id: 'listen', title: 'Listen', routes: ['/radio', '/amritvela', '/meditative', '/kirtan-library', '/library', '/sikhnet-play', '/kirtan-karaoke'] },
   { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/videos', '/dhadi', '/speeches'] },
   { id: 'learn', title: 'Learn', routes: ['/learn', '/harmonium', '/voice', '/ask'] },
   // Gurdwaras and News are never in one section (owner, 29 Dec 2026).

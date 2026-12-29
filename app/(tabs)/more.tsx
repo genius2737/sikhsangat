@@ -54,6 +54,8 @@ export default function More() {
     '/speeches': on('speeches') ? <ArchTile icon="megaphone-outline" label={ct('Speeches')} detail={ct('Audio and video speeches')} href="/speeches" /> : null,
     '/videos': on('videos') ? <ArchTile icon="videocam-outline" label={ct('Videos')} detail={ct('Golden Temple, katha and Sikh song videos')} href="/videos" /> : null,
     '/amritvela': on('amritvela') ? <ArchTile icon="sunrise" label={ct('Amritvela Trust')} detail={ct('Watch their live kirtan')} href="/amritvela" /> : null,
+    // Meditative Gurbani (feat_meditative): calm simran and shabads in folders (owner, 29 Dec 2026).
+    '/meditative': on('meditative') ? <ArchTile icon="flower" label={ct('Meditative Gurbani')} detail={ct('Calm simran and shabads')} href={'/meditative' as never} /> : null,
     '/learn': learnOn(on) ? <ArchTile icon="text" label={ct(LEARN_TITLE)} detail={ct('Letters, words, reading and games')} href="/learn" /> : null,
     '/harmonium': on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} detail={ct('Keys, lessons and tunes')} href="/harmonium" /> : null,
     '/voice': on('voice') ? <ArchTile icon="ear-outline" label={ct('Hear your lessons')} detail={ct('Punjabi and Harmonium lessons, read aloud')} short={ct('Read aloud')} href="/voice" /> : null,

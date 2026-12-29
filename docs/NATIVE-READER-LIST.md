@@ -3422,6 +3422,17 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Painter not known, Punjab | ਚਿੱਤਰਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ, ਪੰਜਾਬ | चित्रकार ज्ञात नहीं, पंजाब |
 | src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Painter not known; collection of the Ram Rai Darbar, Dehradun | ਚਿੱਤਰਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ; ਰਾਮ ਰਾਇ ਦਰਬਾਰ, ਦੇਹਰਾਦੂਨ ਦੇ ਸੰਗ੍ਰਹਿ ਵਿੱਚੋਂ | चित्रकार ज्ञात नहीं; राम राय दरबार, देहरादून के संग्रह से |
 | src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Public domain (old painting) | ਪੁਰਾਣਾ ਚਿੱਤਰ, ਸਭ ਦੇ ਵਰਤਣ ਲਈ ਖੁੱਲ੍ਹਾ (public domain) | पुराना चित्र, सबके उपयोग के लिए खुला (public domain) |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Meditative Gurbani | ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ | ध्यान के लिए गुरबाणी |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Calm simran and shabads | ਸ਼ਾਂਤ ਸਿਮਰਨ ਅਤੇ ਸ਼ਬਦ | शांत सिमरन और शबद |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Calm simran and shabads to sit with. Open a folder and press a name to play it. | ਧਿਆਨ ਵਿੱਚ ਬੈਠਣ ਲਈ ਸ਼ਾਂਤ ਸਿਮਰਨ ਅਤੇ ਸ਼ਬਦ। ਫੋਲਡਰ ਖੋਲ੍ਹੋ ਅਤੇ ਚਲਾਉਣ ਲਈ ਨਾਮ ਦਬਾਓ। | ध्यान में बैठने के लिए शांत सिमरन और शबद। फ़ोल्डर खोलें और चलाने के लिए नाम दबाएँ। |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Meditative Gurbani is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस रूप में ध्यान के लिए गुरबाणी चालू नहीं है। |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Naam Simran | ਨਾਮ ਸਿਮਰਨ | नाम सिमरन |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Shabads for peace | ਸ਼ਾਂਤੀ ਦੇ ਸ਼ਬਦ | शांति के शबद |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Shabads of protection and praise | ਰੱਖਿਆ ਅਤੇ ਸਿਫ਼ਤ ਦੇ ਸ਼ਬਦ | रक्षा और महिमा के शबद |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Simran, sound only | ਸਿਮਰਨ, ਸਿਰਫ਼ ਆਵਾਜ਼ | सिमरन, केवल आवाज़ |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Long simran, sound only | ਲੰਮਾ ਸਿਮਰਨ, ਸਿਰਫ਼ ਆਵਾਜ਼ | लंबा सिमरन, केवल आवाज़ |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Mool Mantar, sound only | ਮੂਲ ਮੰਤਰ, ਸਿਰਫ਼ ਆਵਾਜ਼ | मूल मंत्र, केवल आवाज़ |
+| app/meditative.tsx, src/data/seed/meditative_links.json (Meditative Gurbani and its folders; 29 Dec 2026) (NEW DRAFT) | Shabads, sound only | ਸ਼ਬਦ, ਸਿਰਫ਼ ਆਵਾਜ਼ | शबद, केवल आवाज़ |
 | src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Our own katha recordings | ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਕਥਾ ਰਿਕਾਰਡਿੰਗਾਂ | हमारी अपनी कथा रिकॉर्डिंग |
 | src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Another Sehaj Paath | ਇੱਕ ਹੋਰ ਸਹਿਜ ਪਾਠ | एक और सहज पाठ |
 | src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Banis by Ang | ਅੰਗ ਅਨੁਸਾਰ ਬਾਣੀਆਂ | अंग के अनुसार बाणियाँ |
@@ -6006,7 +6017,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:54 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
-| src/content.tsx:182 | text | Promise |
+| src/content.tsx:183 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
 | src/favourites/FavFolders.tsx:105 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |

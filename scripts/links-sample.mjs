@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const base = (process.argv[2] || 'http://127.0.0.1:4101').replace(/\/$/, '');
 const per = Number(process.argv[3] || 5);
 const all = process.argv[4] === 'all';
-const LISTS = ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links', 'rakhya_links'];
+const LISTS = ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links', 'rakhya_links', 'meditative_links'];
 const out = [];
 for (const list of LISTS) {
   let items = [];
