@@ -43,6 +43,9 @@ when the track has just moved on by itself. No timer is used, because Android st
   recording (seen on emulators, 27 December 2026). expo-audio also gives the sound back whenever its player loads (after a
   jump, on a slow line) and does not ask again, so the app calls play once more when the sound goes on (`soundHold`). A Pause
   that falls just before that extra play is not lost: the phone's report of it stops the recording again.
+  expo-audio also gives every other player of the app (a lesson's voice, a bell) an empty media session. While a track was just
+  starting, the phone could send a headset's Pause to one of those, and the recording went on (seen on Android 14, 29 December
+  2026). The helper closes the empty ones while a recording has the lock screen (`IdleSessions.kt`).
 - **iPhone.** iOS has one command centre for the app. expo-audio never uses its Next and Previous, so the helper does,
   and turns them on and off. The helper also clears expo-audio's old handlers before each track: expo-audio adds new
   ones every time without removing the old, so (read in its code) a headset's Play / Pause would have acted twice from

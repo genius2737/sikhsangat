@@ -64,6 +64,7 @@ internal class TrackButtonsLink(private val tell: (String) -> Unit) {
       val service = w.player.serviceConnection.playbackServiceBinder?.service
       val session = service?.sessions?.firstOrNull { soundOf(it.player) === w.player.ref }
       if (service == null || session == null) { later(); return }
+      IdleSessions.close()
       var buttons = session.player as? TrackButtonsPlayer
       if (buttons == null) {
         buttons = TrackButtonsPlayer(session.player, w.player.ref, tell)

@@ -97,7 +97,10 @@ internal class TrackButtonsPlayer(
     override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) =
       to.onPlaybackSuppressionReasonChanged(playbackSuppressionReason)
     override fun onPlaybackStateChanged(playbackState: Int) = to.onPlaybackStateChanged(playbackState)
-    override fun onIsPlayingChanged(isPlaying: Boolean) = to.onIsPlayingChanged(isPlaying)
+    override fun onIsPlayingChanged(isPlaying: Boolean) {
+      to.onIsPlayingChanged(isPlaying)
+      IdleSessions.close() // of a player made since this recording started
+    }
     override fun onIsLoadingChanged(isLoading: Boolean) = to.onIsLoadingChanged(isLoading)
     override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) =
       to.onPositionDiscontinuity(oldPosition, newPosition, reason)

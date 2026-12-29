@@ -176,6 +176,8 @@ await part('A kirtan list plays', async () => {
   say(!!s && s.title === 'Test tone 1', 'the first one plays, with its title on the phone', show(kirtan()));
   say(!!s && s.next && !s.previous, 'it has Next and no Previous', show(kirtan()));
   say(shown().length === 1, 'one player, not two', sessions().map((x) => `${x.name.split(' ')[0]} ${show(x)}`).join('; '));
+  // A key of a headset can reach an empty session of another player of the app instead of this one (IdleSessions.kt).
+  say(!!(await until(() => { const l = sessions(); return !!l.length && !l.some((x) => /ExpoAudioBasicMediaSession/.test(x.name)); }, 5000)), 'no empty session that could catch a key', sessions().map((x) => x.name.split(' ')[0]).join('; '));
   say(inFront('AudioControlsService'), "expo-audio's playback service runs in front");
   say(notes().some((n) => /MediaStyle/.test(n)), 'the notification is there', String(notes().length));
 });
@@ -201,15 +203,22 @@ await part('Headset keys', async () => {
     note('the sessions', sessions().map((x) => `${x.name} ${show(x)} active=${x.active}`).join('; '));
   }
   // Pause pressed at the very start of a track, where it was once undone (29 December 2026).
+  // It stays: nothing of the app plays 2.5 seconds later, and Play goes on with that same track. Android 16 sometimes closes its
+  // own media card right after such a Pause (its log: "MediaSessionRecord:stop" from systemui); the session then says NONE
+  // instead of PAUSED, and is just as quiet.
   const early = [];
   for (let i = 0; i < 4; i++) {
     const to = i % 2 ? 'Test tone 2' : 'Test tone 3';
     if (i % 2) await back(); else key('next');
-    await until(() => { const k = kirtan(); return !!k && k.playing && k.title === to; }, 15000, 50);
-    key('pause'); await wait(2500); early.push(kirtan()?.title === to && kirtan()?.state === 'PAUSED');
-    key('play'); await until(plays);
+    const began = await until(() => { const k = kirtan(); return !!k && k.playing && k.title === to; }, 15000, 50);
+    key('pause'); await wait(2500);
+    const after = sessions().filter((x) => x.title && !x.voice), still = sessions().some((x) => x.playing);
+    key('play');
+    const again = await until(() => { const k = kirtan(); return !!k && k.playing && k.title === to; });
+    early.push({ good: !!began && !still && !!again, said: `${to}: ${began ? '' : 'did not start, '}${after.map((x) => x.state).join('+') || 'no session'}${again ? '' : ', Play did not go on'}` });
   }
-  say(early.every(Boolean), 'Pause at the very start of a track stays, four times', `${early.join()} ${show(kirtan())}`);
+  say(early.every((x) => x.good), 'Pause at the very start of a track stays, four times', `${early.map((x) => x.said).join('; ')} | ${show(kirtan())}`);
+  if (!early.every((x) => x.good)) note('who got the keys', adb('logcat', '-d').split('\n').filter((l) => /MediaSessionService: (Media button session|Sending KeyEvent \{ action=ACTION_DOWN)|SangatTrackButtons/.test(l)).slice(-45).map((l) => l.slice(6, 170)).join(' / '));
   key('pause'); await until(quiet);
   key('play');
   say(!!(await until(() => kirtan()?.playing)), 'Play plays again', show(kirtan()));

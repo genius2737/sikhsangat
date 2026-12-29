@@ -281,6 +281,16 @@ test('a Pause that falls inside the asking stays a Pause', () => {
   assert.match(src, /hold\.chosen\(\);\s*playSafely\(player\)/);
   assert.match(src, /a === 'play'\) \{ if \(itemRef\.current\) hold\.ask\(\); \}/);
 });
+// Android 14, 29 December 2026: Pause pressed just after Next went to an empty session of another player of the app.
+test('the empty media sessions of the other players are closed while a recording has the lock screen', () => {
+  const K2 = 'modules/sangat-track-buttons/android/src/main/java/expo/modules/sangattrackbuttons';
+  const idle = read(`${K2}/IdleSessions.kt`), theirs = read('node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioUtils.kt');
+  const name = theirs.match(/\.setId\("(\w+_)\$\{player\.hashCode\(\)\}"\)/)?.[1];
+  assert.ok(name && idle.includes(`"${name}"`), "expo-audio's own name for them");
+  const link = read(`${K2}/TrackButtonsLink.kt`);
+  assert.match(link, /session == null\) \{ later\(\); return \}\n\s*IdleSessions\.close\(\)/, 'only once the real session is up');
+  assert.match(read(`${K2}/TrackButtonsPlayer.kt`), /onIsPlayingChanged\(isPlaying\)\n\s*IdleSessions\.close\(\)/, 'and one made later');
+});
 test('the owner has a list to tick on a phone', () => {
   assert.ok(existsSync(join(ROOT, 'docs/LOCK-SCREEN.md')));
   assert.match(read('docs/PHONE-TEST.md'), /LOCK-SCREEN\.md/);

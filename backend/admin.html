@@ -931,6 +931,8 @@ function toast(html, bad) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), bad ? 4500 : 3200);
 }
 const toastErr = (e) => toast(esc(e.message), true);
+// The message beside the button; as a toast when the answer comes after another page was opened.
+const errAt = (sel, e) => { const box = $(sel); if (box) box.textContent = e.message; else toastErr(e); };
 
 // Promise-based confirm dialog. Body is HTML: callers must escape anything dynamic.
 function ask(title, bodyHtml, okLabel = 'OK', danger = false) {
@@ -1084,7 +1086,7 @@ function ptFormula(cfg) {
       if (!(await ask('Save the points formula?', '<p>Everybody\'s points are worked out with these numbers from now on, in the app too. You can take it back with Undo, and later under History.</p>', 'Save formula'))) return;
       const r = await api('PUT', '/admin/points/config', next);
       d.config = r.config; settingsDirty = false; ptFormula(r.config); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Formula saved. The app uses it from now.');
-    } catch (x) { $('#ptErr').textContent = x.message; }
+    } catch (x) { errAt('#ptErr', x); }
   };
   score();
 }
@@ -3604,7 +3606,7 @@ async function showAsk() {
     try {
       await putSettings(cfg, { feat_ask_ai: $('#askOn').checked ? 'on' : 'off', ask_ai_per_person: per, ask_ai_daily_cap: cap });
       sentBoxes($('#askPer').closest('.card')); await afterSave('Ask Sangat Saathi settings'); showAsk();
-    } catch (e) { $('#askErr').textContent = e.message; }
+    } catch (e) { errAt('#askErr', e); }
   };
   const out = $('#askOut');
   const sourceHtml = (s) => `<div class="fb-item"><div class="fb-meta"><b style="color:var(--ink)">[${esc(s.n)}] ${esc(s.label)}</b><span>${esc(s.ref)}</span>${s.cited ? '<span class="fb-tag new">cited</span>' : '<span class="fb-tag">not cited</span>'}</div>
@@ -4464,7 +4466,7 @@ async function showSettings() {
       }
       settingsDirty = false; await afterSave('Settings saved'); showSettings();
     } catch (e) {
-      $('#cfgErr').textContent = e.message;
+      errAt('#cfgErr', e);
       if (e.field) { const el = form.elements[e.field]; const er = $('#c-' + e.field + '-err'); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } if (er) er.textContent = e.message; }
     } finally { const b = $('#saveCfg'); if (b) b.disabled = false; }
   };

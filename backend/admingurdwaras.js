@@ -30,7 +30,7 @@ async function paintGurdwaraFinder() {
     try {
       await putSettings(cfg, { feat_gurdwara_google_map: $('#gfGoogle').checked ? 'on' : 'off', gurdwara_map_first: $('#gfFirst').value });
       sentBoxes(box); await afterSave('Gurdwara maps'); paintGurdwaraFinder();
-    } catch (e) { $('#gfErr').textContent = e.message; }
+    } catch (e) { errAt('#gfErr', e); }
   };
   $('#gfWarm').onclick = async () => {
     try { await api('POST', '/admin/gurdwara-search'); toast('Reading the common cities, about one a minute'); followGurdwaraFinder(8); } catch (e) { toastErr(e); }
