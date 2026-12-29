@@ -154,6 +154,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/debug.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/devnotes/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/layout.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/keyScroll.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/reader/sections.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/sggs/ang.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/landscape.test.mjs",

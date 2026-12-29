@@ -171,6 +171,7 @@
     "test:dropdown-web": "node scripts/dropdown-web.test.mjs",
     "test:modal": "node src/page/modal.test.mjs",
     "test:scroll-row": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/scrollRowLogic.test.mjs",
+    "test:key-scroll": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/keyScroll.test.mjs",
     "test:offline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/offline/logic.test.mjs",
     "test:offline-load": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/offline/load.test.mjs",
     "test:audit83": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-audit83.mjs",

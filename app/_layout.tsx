@@ -40,6 +40,7 @@ import { KeyboardArea } from '@/keyboard/Keyboard';
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 import { ReminderEngine } from '@/calendar/ReminderEngine';
 import { installCsp } from '@/links/csp';
+import { installKeyScroll } from '@/keyScroll';
 import { menuShown, normalOrientation, pageFrame } from '@/layout';
 import { SideNav } from '@/chrome/SideNav';
 import { useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
@@ -81,6 +82,8 @@ function Shell() {
   // Reduced motion (feat_reduced_motion): no screen transitions, no CSS animation or smooth scroll while the device asks for it.
   const still = useMotionOff();
   useEffect(() => { if (Platform.OS === 'web') setReducedMotionCss(still); }, [still]);
+  // Page Down, Home, End, space and the arrows scroll the screen on the website, before anything on it is pressed.
+  useEffect(() => (Platform.OS === 'web' ? installKeyScroll() : undefined), []);
   // Here, not in Root: Shell renders the Stack, so the navigator exists when a tapped reminder calls router.push.
   useEffect(() => listenForNotificationTaps(), []);
   // Gurbani alarm (feat_kirtan_alarm): reschedules the saved alarm; while the switch is off nothing is scheduled.

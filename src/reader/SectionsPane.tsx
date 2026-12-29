@@ -22,6 +22,10 @@ export type PaneProps = {
   onJump: (verse: number, mark: boolean) => void; onSavePlace: () => void; onClose: () => void;
 };
 
+// In a low window (a laptop, a small phone) the choices above the list took half of it, so two sections were in sight. There only
+// the search box stays above; the rest stands at the top of the list and scrolls away with it.
+const ROOMY = 720;
+
 export function SectionsPane({ verses, model, current, lang, wide, follows, placeVerse, onJump, onSavePlace, onClose }: PaneProps) {
   const t = useTheme();
   const a11y = useA11yPass();
@@ -31,6 +35,9 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
   const [join, setJoin] = useState('');
   const [bad, setBad] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Decided once, when the pane opens: a keyboard that opens later makes it lower too, and must not move the box being typed in.
+  const [low, setLow] = useState<boolean | null>(null);
+  const headH = useRef(0);
   const list = useRef<FlatList<PathSection | number>>(null);
   useEffect(() => { loadScript().then((s) => { if (s && (SCRIPTS as string[]).includes(s)) setScript(s as ScriptKey); }); }, []);
   const pick = (s: ScriptKey) => { setScript(s); saveScript(s); };
@@ -43,7 +50,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     if (hits || current < 0) return;
     const h = setTimeout(() => { try { list.current?.scrollToIndex({ index: current, viewPosition: 0.3, animated: false }); } catch {} }, 60);
     return () => clearTimeout(h);
-  }, [current, hits === null]);
+  }, [current, hits === null, low]);
   // Swipe to close: a firm swipe toward the screen edge.
   const swipe = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
@@ -115,8 +122,37 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     );
   };
 
+  const choices = (
+    <>
+      <Text style={[typo('small', L.searchHint), { color: t.sub }]}>{L.searchHint}</Text>
+      {scripts.length > 1 ? (
+        <ScrollRow compact contentContainerStyle={{ gap: 6 }}>{/* one line, so the sections themselves stay in sight */}
+          {scripts.map((s) => <Pill key={s} label={L.scripts[s]} active={s === script} onPress={() => pick(s)} />)}
+        </ScrollRow>
+      ) : null}
+      {model.list.length > 1 && !hits ? (
+        <View style={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={[typo('label', joinLabel), { color: t.ink }]}>{joinLabel}</Text>
+            <TextBox value={join} onChangeText={(v: string) => { setJoin(v.replace(/[^0-9]/g, '').slice(0, 4)); setBad(false); }} keyboardType="number-pad" inputMode="numeric" placeholder={`1–${most}`}
+              accessibilityLabel={joinLabel} placeholderTextColor={t.sub} onSubmitEditing={goJoin} returnKeyType="go"
+              style={[typo('body', '1'), { width: 84, minHeight: MIN_TOUCH, color: t.ink, textAlign: 'center', borderWidth: 1, borderColor: bad ? t.danger : t.line, borderRadius: radius.field, backgroundColor: t.sunk }]} />
+            <Pill label={L.joinGo} onPress={goJoin} />
+          </View>
+          {bad ? <Text accessibilityLiveRegion="polite" style={[typo('small', L.joinBad(most)), { color: t.danger }]}>{L.joinBad(most)}</Text> : null}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Pill label={saved ? L.placeSaved : L.savePlace} icon={saved ? 'checkmark' : 'bookmark'} onPress={() => { onSavePlace(); setSaved(true); setTimeout(() => setSaved(false), 2000); }} />
+        {placeVerse >= 0 ? <Pill label={L.continueAt(nameOf(model.list.find((s) => placeVerse >= s.index && placeVerse < s.end)) || lineIn(verses[placeVerse], script))} icon="arrow-forward" onPress={() => jump(placeVerse)} /> : null}
+      </View>
+      {!hits && model.list.length && !(model.kind === 'paragraph' && model.unit) ? <Text style={[typo('small', L.kind[model.kind]), { color: t.sub }]}>{L.kind[model.kind]}</Text> : null}
+    </>
+  );
+  const rows = model.list.length > 0 && !(hits && !hits.length);
+
   return (
-    <View {...swipe.panHandlers} accessibilityViewIsModal={!wide} style={{ flex: 1, backgroundColor: t.bg, borderRightWidth: 1, borderRightColor: t.line }}>
+    <View {...swipe.panHandlers} onLayout={(e) => { const h = e.nativeEvent.layout.height; setLow((was) => was ?? h < ROOMY); }} accessibilityViewIsModal={!wide} style={{ flex: 1, backgroundColor: t.bg, borderRightWidth: 1, borderRightColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 16, borderBottomWidth: 1, borderBottomColor: t.line }}>
         <Text accessibilityRole="header" style={[typo('label', L.title), { flex: 1, color: t.ink, fontFamily: fonts.medium }]}>{L.title}{model.unit ? ` · ${L.count[model.unit](most)}` : model.list.length ? ` · ${model.list.length}` : ''}</Text>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={L.close} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
@@ -125,40 +161,19 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
       </View>
       <View style={{ padding: 12, gap: 10 }}>
         <SearchField value={q} onChangeText={setQ} placeholder={L.search} accessibilityLabel={L.search} />
-        <Text style={[typo('small', L.searchHint), { color: t.sub }]}>{L.searchHint}</Text>
-        {scripts.length > 1 ? (
-          <ScrollRow compact contentContainerStyle={{ gap: 6 }}>{/* one line, so the sections themselves stay in sight */}
-            {scripts.map((s) => <Pill key={s} label={L.scripts[s]} active={s === script} onPress={() => pick(s)} />)}
-          </ScrollRow>
-        ) : null}
-        {model.list.length > 1 && !hits ? (
-          <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={[typo('label', joinLabel), { color: t.ink }]}>{joinLabel}</Text>
-              <TextBox value={join} onChangeText={(v: string) => { setJoin(v.replace(/[^0-9]/g, '').slice(0, 4)); setBad(false); }} keyboardType="number-pad" inputMode="numeric" placeholder={`1–${most}`}
-                accessibilityLabel={joinLabel} placeholderTextColor={t.sub} onSubmitEditing={goJoin} returnKeyType="go"
-                style={[typo('body', '1'), { width: 84, minHeight: MIN_TOUCH, color: t.ink, textAlign: 'center', borderWidth: 1, borderColor: bad ? t.danger : t.line, borderRadius: radius.field, backgroundColor: t.sunk }]} />
-              <Pill label={L.joinGo} onPress={goJoin} />
-            </View>
-            {bad ? <Text accessibilityLiveRegion="polite" style={[typo('small', L.joinBad(most)), { color: t.danger }]}>{L.joinBad(most)}</Text> : null}
-          </View>
-        ) : null}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Pill label={saved ? L.placeSaved : L.savePlace} icon={saved ? 'checkmark' : 'bookmark'} onPress={() => { onSavePlace(); setSaved(true); setTimeout(() => setSaved(false), 2000); }} />
-          {placeVerse >= 0 ? <Pill label={L.continueAt(nameOf(model.list.find((s) => placeVerse >= s.index && placeVerse < s.end)) || lineIn(verses[placeVerse], script))} icon="arrow-forward" onPress={() => jump(placeVerse)} /> : null}
-        </View>
-        {!hits && model.list.length && !(model.kind === 'paragraph' && model.unit) ? <Text style={[typo('small', L.kind[model.kind]), { color: t.sub }]}>{L.kind[model.kind]}</Text> : null}
+        {low && rows ? null : choices}
       </View>
       {!model.list.length ? <StateNote art={EmptySaved} body={L.noSections} /> : hits && !hits.length ? <StateNote art={EmptySaved} body={L.none} /> : (
         <FlatList
           ref={list}
+          ListHeaderComponent={low ? <View onLayout={(e) => { headH.current = e.nativeEvent.layout.height; }} style={{ paddingHorizontal: 12, paddingBottom: 10, gap: 10 }}>{choices}</View> : null}
           data={data}
           keyExtractor={(x) => (typeof x === 'number' ? 'v' + x : 's' + x.n)}
           renderItem={row}
           initialNumToRender={20}
           windowSize={7}
           keyboardShouldPersistTaps="handled"
-          onScrollToIndexFailed={(info) => { list.current?.scrollToOffset({ offset: Math.max(0, info.averageItemLength * info.index - 120), animated: false }); }}
+          onScrollToIndexFailed={(info) => { list.current?.scrollToOffset({ offset: Math.max(0, (low ? headH.current : 0) + info.averageItemLength * info.index - 120), animated: false }); }}
           ListFooterComponent={hits && hits.length >= SEARCH_MAX ? <Text style={[typo('small', L.capped(SEARCH_MAX)), { color: t.sub, padding: 14 }]}>{L.capped(SEARCH_MAX)}</Text> : null}
         />
       )}
