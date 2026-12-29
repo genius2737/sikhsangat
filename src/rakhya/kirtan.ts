@@ -7,6 +7,10 @@ import type { LinkRow } from '../officiallinks/logic';
 export type Kirtan = [number, 'own' | 'sik', string, string, string, number];
 const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 export const STARTER = 'rakhya-';
+// The kirtan of exactly one line (k in sankat_mochan.json), as a recording of the page's list. Bhai Gurpreet Singh Ji (Rinku Veerji).
+export const lineRow = (id: string, line: string, sec: number, stream: string) => ({
+  id: `line-${id}`, title: line, group: 'Bhai Gurpreet Singh (Amritvela Trust)', section: 'One shabad', duration: clock(sec), url: '', credit: 'Amritvela Trust', site: '', stream,
+}) as unknown as LinkRow;
 
 export function kirtanOf(all: readonly Kirtan[], shabad: number, server: string, rows: readonly LinkRow[]): LinkRow[] {
   const ours = all.filter((k) => k[0] === shabad && (k[1] === 'sik' || server)).map(([s, kind, id, title, group, sec]) => ({

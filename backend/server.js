@@ -128,7 +128,7 @@ const avLocalAudio = sehaj.audio(avLocalDir, '', () => avLocal.allowedNames(avLo
 const sehajDir = process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio');
 const sehajAudio = sehaj.audio(sehajDir, sehajCorrectedDir);
 // Sankat Mochan Shabad: the paath of each shabad by itself, cut from the owner's 98 recordings (docs/RAKHYA.md, Paath).
-const rakhyaPaath = sehaj.audio(process.env.RAKHYA_PAATH_DIR || path.join(DATA_DIR, 'sankat-paath'), '', new Set(require('../src/data/sankat_mochan.json').rows.map((r) => r.a && r.a[0])));
+const rakhyaPaath = sehaj.audio(process.env.RAKHYA_PAATH_DIR || path.join(DATA_DIR, 'sankat-paath'), '', new Set(require('../src/data/sankat_mochan.json').rows.flatMap((r) => [r.a && r.a[0], r.k && r.k[0]].filter(Boolean))));
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 // Recordings on a SikhNet Play or SikhLive.com page, for the app's own player (backend/pageaudio.js).

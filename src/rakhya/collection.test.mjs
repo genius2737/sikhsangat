@@ -32,6 +32,12 @@ test('every shabad: a need in three languages, a real Ang, and its own part of t
   assert.equal(C.paathUrl('https://x.org', { a: ['r4-0123abcd.mp3', 27] }), 'https://x.org/api/rakhya/paath/r4-0123abcd.mp3');
   assert.equal(C.paathUrl('', { a: ['r4-0123abcd.mp3', 27] }), '');
 });
+test('the kirtan of one line: Prabh Kai Simran, 108 times in each', () => {
+  const k = c.rows.filter((r) => r.k);
+  assert.deepEqual(k.map((r) => r.id), ['p1', 'p2', 'p3']);
+  for (const r of k) { assert.match(r.k[0], new RegExp(`^${r.id}k-[0-9a-f]{8}\\.mp3$`)); assert.equal(r.k[2], 108); const one = r.k[1] / 108; assert.ok(one > 5 && one < 12, `${r.id}: ${one}`); }
+  assert.equal(C.lineKirtanUrl('https://x.org', k[0]), `https://x.org/api/rakhya/paath/${k[0].k[0]}`); assert.equal(C.lineKirtanUrl('https://x.org', {}), ''); assert.equal(C.lineKirtanUrl('', k[0]), '');
+});
 test('no need promises power over another person, harm to anyone, or a cure without a doctor', () => {
   for (const n of c.needs) assert.doesNotMatch(n.en, /control (a|the|your|some)|obey|enemy dies|destroy|punish|no medicine|without medicine|cure/i, n.en);
 });

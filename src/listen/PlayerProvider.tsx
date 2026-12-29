@@ -24,7 +24,7 @@ import {
   DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
-import { afterPiece, bounds, cleanSpeed, ofRounds, wordSpeed, type Rounds } from './rounds';
+import { afterLines, afterPiece, bounds, cleanSpeed, ofRounds, wordSpeed, type Rounds } from './rounds';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
 // v2: v1 had kept the old defaults with every choice (kirtan on Shuffle, or on Stop after Repeat was turned off).
@@ -166,6 +166,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const [rounds, setRoundsState] = useState<Rounds | null>(null);
   const roundsRef = useRef<Rounds | null>(null);
   const roundsPlaced = useRef(false); // the piece now loaded has been sent to its beginning
+  const roundsMoved = useRef(0); // until when the listener's own move along the recording is still being reported
   const roundsQuiet = useRef(0); // right after a seek the player still reports the old moment
   const onRound = useRef<(tag: string) => void>(() => {});
   const setRounds = useCallback((r: Rounds | null) => { roundsRef.current = r; setRoundsState(r); }, []);
@@ -555,12 +556,14 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const seekBy = useCallback((seconds: number) => {
     if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
     armGrace();
+    roundsMoved.current = Date.now() + 1500;
     player.seekTo(seekTarget((status.currentTime || 0) + seconds, status.duration)).catch(() => {});
   }, [player, status?.isLoaded, status?.duration, status?.currentTime]);
 
   const seekTo = useCallback((seconds: number) => {
     if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
     armGrace();
+    roundsMoved.current = Date.now() + 1500;
     player.seekTo(seekTarget(seconds, status.duration)).catch(() => {});
   }, [player, status?.isLoaded, status?.duration]);
 
@@ -599,16 +602,22 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       if (from > 0) { go(from); return true; }
       return false;
     }
+    const finish = () => { setRounds(null); playToken.current++; player.pause(); setWant(false); };
+    // One recording with the line sung many times: each is counted as it is heard, and the last one asked for ends it.
+    if ((r.pieces[r.at].sings || 0) > 1) {
+      if (Date.now() < roundsQuiet.current && !s.didJustFinish) return false;
+      const { next, counted, over } = afterLines(r, s.currentTime, s.duration, s.didJustFinish, Date.now() < roundsMoved.current);
+      for (let i = 0; i < counted; i++) onRound.current(r.tag);
+      if (over) { finish(); return true; }
+      if (counted || next.sung !== (r.sung || 0)) setRounds(next);
+      if (!s.didJustFinish) return false;
+      go(from);
+      return true;
+    }
     if (!s.didJustFinish && (end === null || s.currentTime < end || Date.now() < roundsQuiet.current)) return false;
     const { next: after, round, over } = afterPiece(r);
     if (round) onRound.current(r.tag);
-    if (over) {
-      setRounds(null);
-      playToken.current++;
-      player.pause();
-      setWant(false);
-      return true;
-    }
+    if (over) { finish(); return true; }
     setRounds(after);
     if (after.pieces[after.at].item.key === cur.key) go(from);
     else start(after.pieces[after.at].item, true);

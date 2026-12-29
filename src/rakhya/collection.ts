@@ -24,9 +24,11 @@ export type Way = {
   u?: 1; // the common practice of today, not from an old gutka: the page says so
   o?: 'flow' | 'water' | 'silent'; // by flowing water; water beside you; without moving the lips
 };
-export type Entry = { id: string; s: number; ang: number; line: string; n: number; a: [string, number]; b?: 1; v?: Way; v0?: number; v1?: number };
+export type Entry = { id: string; s: number; ang: number; line: string; n: number; a: [string, number]; k?: [string, number, number]; b?: 1; v?: Way; v0?: number; v1?: number };
 // a: the paath of exactly these words, one recording of its own on our server, and its length in seconds; b: a reader whose own pace is brisk (docs/RAKHYA.md, Paath).
+// k: a kirtan of exactly this line and nothing else, on our server too: its file, its length and how many times the line is sung in it, evenly.
 export const paathUrl = (server: string, r: Pick<Entry, 'a'>) => (server ? `${server}/api/rakhya/paath/${r.a[0]}` : '');
+export const lineKirtanUrl = (server: string, r: Pick<Entry, 'k'>) => (server && r.k ? `${server}/api/rakhya/paath/${r.k[0]}` : '');
 export type Need = { cat: string; en: string; pa: string; hi: string };
 
 export type SetId = 'p' | 'j' | 'g' | 'm' | 'd' | 'r'; // r: Rakhiya de Shabad, which has a page of its own

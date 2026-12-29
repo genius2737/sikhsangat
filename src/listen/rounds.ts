@@ -5,8 +5,9 @@
 import type { ListenItem } from './logic.ts';
 
 // paath: a reading, not a kirtan (Sankat Mochan Shabad), which goes faster gently (wordSpeed).
-export type Piece = { item: ListenItem; from: number; to: number; paath?: boolean };
-export type Rounds = { tag: string; total: number; done: number; at: number; pieces: Piece[]; speed: number };
+// sings: the recording is the line sung this many times, evenly and without a break; every time counts as one round.
+export type Piece = { item: ListenItem; from: number; to: number; paath?: boolean; sings?: number };
+export type Rounds = { tag: string; total: number; done: number; at: number; pieces: Piece[]; speed: number; sung?: number };
 export const MAX_ROUNDS = 5000;
 
 // Faster for a long count: the voice keeps its pitch (the owner, 29 Dec 2026: "keep the shabad much faster").
@@ -36,7 +37,7 @@ export const wordSpeed = (p: Pick<Piece, 'paath'> | undefined, speed: number) =>
 
 // About how many minutes the whole count takes. secs: the length of each piece's recording.
 export function secondsFor(pieces: Piece[], secs: number[], times: number, speed: number): number {
-  const once = pieces.reduce((t, p, i) => { const b = bounds(p, secs[i]); return t + ((b.end ?? secs[i]) - b.start) / wordSpeed(p, speed); }, 0);
+  const once = pieces.reduce((t, p, i) => { const b = bounds(p, secs[i]); return t + ((b.end ?? secs[i]) - b.start) / (p.sings || 1) / wordSpeed(p, speed); }, 0);
   return Math.round(once * times);
 }
 export const minutesFor = (pieces: Piece[], secs: number[], times: number, speed: number) => Math.max(1, Math.round(secondsFor(pieces, secs, times, speed) / 60));
@@ -46,6 +47,17 @@ export function afterPiece(r: Rounds): { next: Rounds; round: boolean; over: boo
   if (r.at + 1 < r.pieces.length) return { next: { ...r, at: r.at + 1 }, round: false, over: false };
   const done = r.done + 1;
   return { next: { ...r, at: 0, done }, round: true, over: done >= r.total };
+}
+
+// Inside a recording that sings the line many times (sings): how many have been heard by now, and whether that was all that was asked
+// for. counted: the new ones. A listener who moves along the recording (moved) or goes back has not heard what lies between.
+export function afterLines(r: Rounds, time: number, duration: number, ended: boolean, moved = false): { next: Rounds; counted: number; over: boolean } {
+  const n = r.pieces[r.at]?.sings || 0, had = r.sung || 0;
+  if (n < 2 || !(duration > 0)) return { next: r, counted: 0, over: false };
+  const heard = ended ? n : Math.min(n - 1, Math.max(0, Math.floor((time * n) / duration)));
+  const counted = moved || heard < had ? 0 : Math.min(heard - had, r.total - r.done);
+  const next = { ...r, done: r.done + counted, sung: ended ? 0 : heard };
+  return { next, counted, over: next.done >= r.total };
 }
 
 export const ofRounds = (r: Rounds | null, key: string) => !!r && r.pieces.some((p) => p.item.key === key);

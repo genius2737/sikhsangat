@@ -1,7 +1,7 @@
 // Repeating a shabad: node src/listen/rounds.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { afterPiece, bounds, cleanSpeed, minutesFor, newRounds, ofRounds, SPEEDS, speedsFor, wordSpeed } from './rounds.ts';
+import { afterLines, afterPiece, bounds, cleanSpeed, minutesFor, newRounds, ofRounds, SPEEDS, speedsFor, wordSpeed } from './rounds.ts';
 
 const piece = (key, from, to) => ({ item: { key }, from, to });
 test('one press plays exactly the number of times asked for', () => {
@@ -32,6 +32,18 @@ test('a paath goes faster gently, so that every word is heard; a kirtan at the s
   assert.deepEqual(SPEEDS.map((v) => wordSpeed(piece('a', 0, 1000), v)), SPEEDS); assert.equal(wordSpeed(undefined, 2), 2);
   assert.equal(Math.max(...speedsFor(false, true)), 3, 'never over 2 in truth, so the phone has every button');
   assert.equal(minutesFor([p], [28], 108, 2), Math.round((28 * 108) / 1.4 / 60));
+});
+test('a recording that sings the line 108 times: every time counts', () => {
+  const p = { ...piece('k', 0, 1000), sings: 108 }, D = 590;
+  const run = (total, step) => { let r = newRounds('p1', [p], total), n = 0, secs = 0;
+    for (;;) for (let t = 0; ; t += step) { const end = t >= D, a = afterLines(r, Math.min(t, D), D, end); n += a.counted; r = a.next; secs += step; if (a.over) return [n, r.done, Math.round(secs)]; if (end) break; } };
+  assert.deepEqual(run(108, 0.5).slice(0, 2), [108, 108]); assert.deepEqual(run(250, 1.5).slice(0, 2), [250, 250]);
+  const [n, , s] = run(11, 0.5); assert.equal(n, 11); assert.ok(Math.abs(s - 60) <= 2, `stops after 11 lines, a minute: ${s}`);
+  const r = { ...newRounds('p1', [p], 108), sung: 3, done: 3 };
+  assert.equal(afterLines(r, 300, D, false, true).counted, 0, 'moved along: not counted'); assert.equal(afterLines(r, 300, D, false, true).next.sung, 54);
+  assert.deepEqual([afterLines(r, 2, D, false).counted, afterLines(r, 2, D, false).next.sung], [0, 0], 'gone back');
+  assert.equal(afterLines(newRounds('a', [piece('a', 0, 1000)], 5), 9, 10, false).counted, 0, 'any other recording: only when it ends');
+  assert.equal(minutesFor([p], [D], 108, 1), 10); assert.equal(minutesFor([p], [D], 54, 1), 5);
 });
 test('nothing to play, or no times: no rounds', () => {
   assert.equal(newRounds('x', [], 5), null); assert.equal(newRounds('x', [piece('a', 0, 10)], 0), null);

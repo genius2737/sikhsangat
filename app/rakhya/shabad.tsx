@@ -24,12 +24,12 @@ import { clampSize, type PothiShabad } from '@/pothi/logic';
 import { TimePicker, twelveHour } from '@/TimePicker';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { TextBox } from '@/keyboard/Keyboard';
-import { addCount, ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, paathUrl, sitting, toggleSaved, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
+import { addCount, ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, toggleSaved, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
 import { C, change, countOne, usePractice } from '@/rakhya/storage';
 import { entryName } from '@/rakhya/Row';
 import { Recordings } from '@/rakhya/Recordings';
 import { HOME_TITLE, TEXT } from '@/rakhya/logic';
-import { kirtanOf, type Kirtan } from '@/rakhya/kirtan';
+import { kirtanOf, lineRow, type Kirtan } from '@/rakhya/kirtan';
 import KIRTAN from '@/data/sankat_kirtan.json';
 
 
@@ -65,12 +65,14 @@ export default function RakhyaShabad() {
   const own = sitting(r.v), goal = p.goals[id] || dayGoal(r.v), times = p.goals[id] || own;
   const today = p.counts[id]?.[localDay()] || 0, day = dayNumber(p, id), days = daysOf(r.v);
   const setGoal = (n: number) => change((q) => { const { [id]: _, ...rest } = q.goals; return { ...q, goals: n ? { ...rest, [id]: n } : rest }; });
-  const kirtan = kirtanOf(KIRTAN as Kirtan[], r.s, API_URL, rows);
+  // A line with a kirtan of its own (k) has that one first; every time it is sung in it counts.
+  const lineUrl = lineKirtanUrl(API_URL, r);
+  const kirtan = [...(lineUrl ? [lineRow(id, r.line, r.k![1], lineUrl)] : []), ...kirtanOf(KIRTAN as Kirtan[], r.s, API_URL, rows)];
   // The paath of exactly the words on this page, from its first word to its last: a recording of its own.
   const url = paathUrl(API_URL, r);
   const whole: Piece[] = url ? [{ item: { key: `paath:${id}`, id, kind: 'kirtan', title: r.line, artist: '', theme: '', note: '', url, license: '', home: `/rakhya/shabad?id=${id}` }, from: 0, to: 1000, paath: true }] : [];
   // A recording that itself sings the shabad 11 or 108 times is for listening, never for the count.
-  const sung: Piece[] = kirtan.filter((x) => !/\b(\d+ ?x|\d+ times)\b/i.test(x.title)).slice(0, 1).map((x) => ({ item: toPlayerItem(x, 'rakhya_links'), from: 0, to: 1000 }));
+  const sung: Piece[] = kirtan.filter((x) => !/\b(\d+ ?x|\d+ times)\b/i.test(x.title)).slice(0, 1).map((x) => ({ item: toPlayerItem(x, 'rakhya_links'), from: 0, to: 1000, ...(x.stream === lineUrl && r.k ? { sings: r.k[2] } : {}) }));
   const withKirtan = sung.length > 0 && (voice === 'kirtan' || !whole.length);
   const pieces = withKirtan ? sung : whole, speed = withKirtan ? p.songSpeed : paathSpeed(p, r);
   const on_ = rounds?.tag === id ? rounds : null;
