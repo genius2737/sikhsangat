@@ -81,7 +81,9 @@ const srv = spawn(process.execPath, ['server.js'], {
     for (const [name, press] of [
       ['Enter', (p) => p.keyboard.press('Enter')],
       ['Space', (p) => p.keyboard.press('Space')],
-      ['a mouse click', (p) => p.click('#warnOk')],
+      // A real press of the mouse in the middle of the button: Playwright's own click() first waits for the button to stop growing
+      // (it has the focus), and in a page with no script that wait never ends.
+      ['a mouse click', async (p) => { const b = await p.locator('#warnOk').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }],
     ]) {
       const { c, p } = await noJs();
       await p.goto(`${base}/tv`);

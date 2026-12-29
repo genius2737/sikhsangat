@@ -64,6 +64,7 @@ function serveDir(dir) {
     const s = createServer((q, r) => {
       // Like the website's serve.js: a folder answers with its index.html.
       const p = decodeURIComponent(q.url.split('?')[0]);
+      if (p === '/favicon.ico') { r.writeHead(204); return r.end(); } // the browser's own question; the website has this file at its root
       let f = resolve(join(dir, p));
       if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
       if (!f.startsWith(dir) || !existsSync(f) || !statSync(f).isFile()) { r.writeHead(404); return r.end(); }

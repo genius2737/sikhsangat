@@ -109,7 +109,10 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
   });
   // The test browser forgets the pretended place once a page with a frame of another site (the map) is left, and then never
   // answers; a real one keeps asking the phone. So it is told the place again after such a page.
-  const placeAgain = () => ctx.setGeolocation({ latitude: 17.41234, longitude: 78.47654 });
+  const placeAgain = async () => {
+    for (let i = 0; i < 40 && page.frames().length > 1; i++) await page.waitForTimeout(100);
+    await ctx.setGeolocation({ latitude: 17.41234, longitude: 78.47654 });
+  };
   const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(e.message));
   const see = (t, ms = 10000) => page.getByText(t, { exact: false }).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: ms });
   const gone = async (t) => !(await page.getByText(t, { exact: false }).filter({ visible: true }).count());

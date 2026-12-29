@@ -197,8 +197,10 @@ async function main() {
       // The splash (public/index.html) stays until the app draws, which can be after the network is idle.
       await btn('Sikh History').waitFor({ timeout: 20000 });
       for (const tile of ['Guru Granth Sahib', 'Sikh History', 'Calendar', 'Gurdwaras', 'Learn Gurmukhi / Punjabi', 'Baby names', 'Learn Harmonium', 'Family tree']) assert(await btn(tile).count(), `no ${tile} tile`);
-      // One place for each thing (2f4bfad): Sakhis and the Gurus are inside Sikh History, not tiles of their own beside it.
-      for (const tile of ['Sakhis', 'The Gurus']) assert(!(await btn(tile).count()), `${tile} has a tile of its own beside Sikh History`);
+      // Sakhis and the Gurus are inside Sikh History (2f4bfad), so Explore has no second tile for them: Sakhis stands once, among
+      // the quick places at the top (src/home/places.ts), and the Gurus not at all.
+      const tiles = (name) => page.getByRole('button', { name, exact: true }).count();
+      assert(await tiles('Sakhis') === 1 && await tiles('The Gurus') === 0, `Sakhis stands ${await tiles('Sakhis')} times on Home, The Gurus ${await tiles('The Gurus')} times`);
       await fits('home');
       // The edge check itself must catch a too-wide element inside a screen (C-1 review: the old one could not fail).
       await page.evaluate(() => { const host = [...document.querySelectorAll('[role="button"]')].find((b) => /Sikh History/.test(b.getAttribute('aria-label') || b.innerText)).parentElement; const d = document.createElement('div'); d.id = 'too-wide'; d.textContent = 'too wide'; d.style.width = '900px'; d.style.minWidth = '900px'; d.style.flexShrink = '0'; host.appendChild(d); });
