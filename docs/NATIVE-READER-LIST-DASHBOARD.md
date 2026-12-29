@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4387), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4388), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -368,6 +368,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Press <1/> to search every list; the small box filters this one. | ਹਰ ਸੂਚੀ ਵਿੱਚ ਲੱਭਣ ਲਈ <1/> ਦਬਾਓ; ਛੋਟਾ ਡੱਬਾ ਸਿਰਫ਼ ਇਸ ਸੂਚੀ ਨੂੰ ਛਾਂਟਦਾ ਹੈ। |
 | Press <1/> to search. | ਲੱਭਣ ਲਈ <1/> ਦਬਾਓ। |
 | The same file people get: {n1} KB, made from the program on this server. | ਉਹੀ ਫ਼ਾਈਲ ਜੋ ਲੋਕਾਂ ਨੂੰ ਮਿਲਦੀ ਹੈ: {n1} KB, ਇਸ ਸਰਵਰ ਉੱਤੇ ਰੱਖੇ ਪ੍ਰੋਗਰਾਮ ਤੋਂ ਬਣੀ। |
+| The Android app is not on this server | ਐਂਡਰਾਇਡ ਐਪ ਇਸ ਸਰਵਰ ਉੱਤੇ ਨਹੀਂ ਹੈ |
 | The program's files (desktop/affirmations) are not on this server, so the app offers no download. | ਪ੍ਰੋਗਰਾਮ ਦੀਆਂ ਫ਼ਾਈਲਾਂ (desktop/affirmations) ਇਸ ਸਰਵਰ ਉੱਤੇ ਨਹੀਂ ਹਨ, ਇਸ ਲਈ ਐਪ ਡਾਊਨਲੋਡ ਨਹੀਂ ਦਿੰਦੀ। |
 | The Windows program is not offered now. | ਵਿੰਡੋਜ਼ ਵਾਲਾ ਪ੍ਰੋਗਰਾਮ ਹੁਣ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਰਿਹਾ। |
 | Could not check coverage: {x1} | ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ: {x1} |

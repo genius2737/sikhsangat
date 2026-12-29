@@ -435,7 +435,8 @@ if (hear(2).some((x) => x.n)) { console.log('the app still sounded: it is starte
 // The completely silent affirmation, in the phone's own voice: the test line is made and played, and Silent in the background too.
 await part('The completely silent affirmation', async () => {
   await open('affirmations/voice'); await tap('Voice');
-  const n = await look(/^Completely silent$/);
+  await tap(/^How loud: /);
+  const n = await seen(/^Completely silent/, 10000);
   if (!say(!!n, 'the choice is there', nodes().map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 280))) return;
   press(n); await wait(1500);
   const b = await look(/^Test voice$/);
@@ -444,7 +445,8 @@ await part('The completely silent affirmation', async () => {
   say(l.some((x) => x.n === 1) && l.every((x) => x.n <= 1), 'the test line is played by one player', told(l));
   const crash = sh(`logcat -d --pid=${alive()} -t 400`).split('\n').filter((x) => /ERR_SILENT|SilentVoice|TextToSpeech/.test(x)).slice(-8).map((x) => x.slice(6)).join(' / ');
   if (crash) note('the phone about the line', crash);
-  const back = await look(/^Heard, as set$/); if (back) press(back);
+  await tap(/^How loud: /, 20); const back = await seen(/^Heard, as set/, 10000); if (back) press(back);
+  await wait(1000);
   await tap(/^Back to sections/);
 });
 

@@ -132,10 +132,11 @@ background voice keeps going after the app is closed.
   /api/affirmations/windows.zip`, the same bytes each time, Windows line ends, START-HERE.txt inside. A phone sees one line that it is for a computer.
   Without a server there is no download and nothing is offered. The dashboard page Positive affirmations has the switches and the same file.
   Tests: `node backend/affirmwindows.test.js`.
-- **Windows**: `desktop/affirmations/` (Affirmations.ps1 with Start-Affirmations.cmd; see its README.md). One big Start; theme or your own
-  lines; English, Punjabi or both; position; font, size and colour; faintness; seconds between lines, each line and its fade;
-  a soft panel behind the words; a voice with its own volume; a sound file of your own with its own volume; start with Windows.
-  Soft and faint, slow fades, nothing flashes, no hidden sound. Needs nothing installed. Its lines come from this app's words
-  (`node desktop/affirmations/make-lines.mjs`). The script was read through on 26 Dec 2026 and corrected (Start with Windows pointed at no file; the last rows were below the window's edge; closing it held up Windows shutting down; a second copy could start; the self test removed the person's settings); there was no Windows computer to run the corrected script on.
+- **Windows**: `desktop/affirmations/` (Affirmations.ps1 with Silent.cs, Reader.cs and Start-Affirmations.cmd; see its README.md). Made simpler on
+  30 Dec 2026 (owner): one big Start, what is on now, the moving bars of the voice, and five choices (words, language, voice, how often, how clear);
+  the rest is under More choices. Every change is used at once. The voice: none, heard, Very soft, Whisper, Completely silent (Silent.cs, sample for
+  sample the sound of `src/silent/shift.ts`). An icon for the desktop, and start with the computer. Needs nothing installed. Its lines come from this
+  app's words (`node desktop/affirmations/make-lines.mjs`). `.github/workflows/affirm-windows.yml` runs its self test on a real Windows with
+  PowerShell 5.1, presses every button and choice, and keeps pictures.
 
 **Completely silent** (owner, 30 Dec 2026). How loud in the background voice has five steps: as set, Softly, Very soft, Whisper, Completely silent; the player of the lists has a mode of the same name (`still` in `logic.ts`). The line, in the phone's own voice or the person's recording, is made into the silent sound of `src/silent/shift.ts` on the phone (docs/RAKHYA.md, Completely silent) and moving bars show it. Only in the Android app: a browser and an iPhone do not hand over their speaking voice, so there the choice is not shown.

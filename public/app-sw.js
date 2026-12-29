@@ -57,6 +57,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || req.headers.has('range')) return;
+  if (req.mode === 'navigate' && url.pathname.startsWith('/api/')) return; // a page or a download of the server (the Android app), never kept as the app itself
   event.respondWith((async () => {
     if (!(await caches.has(CACHE))) return fetch(req); // switched off: pass straight through
     const cache = await caches.open(CACHE);
