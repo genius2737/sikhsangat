@@ -127,6 +127,8 @@ const avLocalDir = process.env.AMRITVELA_LOCAL_DIR || path.join(DATA_DIR, 'amrit
 const avLocalAudio = sehaj.audio(avLocalDir, '', () => avLocal.allowedNames(avLocalDir), avLocal.EXT);
 const sehajDir = process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio');
 const sehajAudio = sehaj.audio(sehajDir, sehajCorrectedDir);
+// Sankat Mochan Shabad: the paath of each shabad by itself, cut from the owner's 98 recordings (docs/RAKHYA.md, Paath).
+const rakhyaPaath = sehaj.audio(process.env.RAKHYA_PAATH_DIR || path.join(DATA_DIR, 'sankat-paath'), '', new Set(require('../src/data/sankat_mochan.json').rows.map((r) => r.a && r.a[0])));
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 // Recordings on a SikhNet Play or SikhLive.com page, for the app's own player (backend/pageaudio.js).
@@ -2499,6 +2501,9 @@ const server = http.createServer(guard.listener(async (req, res) => {
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
       const c = loadConfig();
       return c.feat_sehaj === 'on' ? sehajAudio(req, res, parts[3], c.feat_sehaj_speed_fix === 'on') : send(res, 404, { error: 'Sehaj Paath is turned off' });
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'rakhya' && parts[2] === 'paath' && parts.length === 4) {
+      return loadConfig().feat_rakhya === 'on' ? rakhyaPaath(req, res, parts[3]) : send(res, 404, { error: 'Sankat Mochan Shabad is turned off' });
     }
     // Which of its recordings are on this server; the app hides the rest.
     if (req.method === 'GET' && parts[1] === 'sehaj' && parts[2] === 'tracks' && parts.length === 3) {

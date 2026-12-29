@@ -169,7 +169,7 @@ await part('The app starts', async () => {
 await part('A kirtan list plays', async () => {
   await open('kirtan-library');
   await seen(/^Play: Test tone/, 60000); // the first time the list comes from the server, slowly on a new emulator
-  await tap(/^All recordings/);
+  await tap(/^See all recordings/, 20); // under the first few; before 29 Dec 2026 a tile
   await tap(/^Play: Test tone 1$/);
   const s = await until(() => { const k = kirtan(); return k && k.playing && k.next ? k : null; }, 30000);
   save('media-first.txt', sh('dumpsys media_session'));
@@ -310,7 +310,7 @@ await part('The background voice', async () => {
   say(!!(await until(() => voice()?.playing, 15000)), 'it goes on after the call', show(voice()));
 
   // Kirtan starts: the voice stops, and stays stopped when the kirtan is paused.
-  await open('kirtan-library'); await tap(/^All recordings/); await tap(/^(Play|Pause): Test tone 1$/);
+  await open('kirtan-library'); await tap(/^See all recordings/, 20); await tap(/^(Play|Pause): Test tone 1$/);
   if (!(await until(() => kirtan()?.playing, 8000))) await tap(/^(Play|Pause): Test tone 1$/);
   say(!!(await until(() => { const v = voice(); return plays() && !!v && !v.playing; }, 12000)), 'it stops when kirtan starts', `${show(kirtan())}; voice ${show(voice())}`);
   key('pause'); await wait(5000);

@@ -282,7 +282,7 @@ test('nothing is downloaded, stored, copied or proxied', () => {
 });
 
 // ---------- Sankat Mochan Shabad, with Rakhiya de Shabad (owner, 29 Dec 2026) ----------
-test('Sankat Mochan Shabad: every recording plays in the app from its own official page, and every shabad has one', () => {
+test('Sankat Mochan Shabad: every recording plays in the app from its own official page', () => {
   const rows = seed('rakhya_links');
   assert.deepEqual(L.problems(rows, 'rakhya_links'), []);
   assert.ok(rows.every((r) => /^https:\/\/play\.sikhnet\.com\/track\//.test(r.url) && /^https:\/\/www\.sikhnet\.com\/gurbani\/audio\/play\/\d+$/.test(r.stream) && r.group && r.duration));
@@ -292,11 +292,10 @@ test('Sankat Mochan Shabad: every recording plays in the app from its own offici
   const shabads = new Set([...set.map((r) => String(r.s)), ...protect.map((m) => m[1])]);
   for (const r of rows) {
     if (r.section === 'One shabad') assert.ok(shabads.has(r.shabad) && !r.ang, r.id);
-    else if (r.section === 'Paath of an Ang') assert.ok(Number(r.ang) >= 1 && Number(r.ang) <= 1430 && r.title === `Ang ${r.ang}` && !r.shabad, r.id);
     else assert.equal(r.section, 'All together');
   }
-  const angs = new Set(rows.filter((r) => r.ang).map((r) => r.ang));
-  for (const r of set) for (const [ang] of r.p) assert.ok(angs.has(String(ang)), `${r.id}: the paath of Ang ${ang}`);
+  // The paath is not in this list: each shabad has a recording of its own on our server (backend/rakhyapaath.test.js).
+  assert.ok(set.every((r) => r.a && !r.p));
   assert.doesNotMatch(read('src/rakhya/logic.ts').replace(/^\/\/.*$/gm, ''), /[\u0A00-\u0A7F]/, 'no Gurbani is typed in the code');
   assert.equal(L.appView('rakhya_links', rows, { feat_rakhya: 'off' }), null);
   assert.ok(L.appView('rakhya_links', rows, { feat_rakhya: 'on' }).items.every((r) => r.stream && !('license' in r)));

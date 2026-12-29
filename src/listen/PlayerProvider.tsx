@@ -24,7 +24,7 @@ import {
   DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
-import { afterPiece, bounds, cleanSpeed, ofRounds, type Rounds } from './rounds';
+import { afterPiece, bounds, cleanSpeed, ofRounds, wordSpeed, type Rounds } from './rounds';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
 // v2: v1 had kept the old defaults with every choice (kirtan on Shuffle, or on Stop after Repeat was turned off).
@@ -728,7 +728,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // normal speed from its first moment, with no in-between render at the old speed.
   const [speedFor, setSpeedFor] = useState<{ v: number; key: string | null }>({ v: 1, key: null });
   const chosenSpeed = speedFor.key != null && speedFor.key === (item?.key ?? null) ? speedFor.v : 1;
-  const speed = rounds ? rounds.speed : chosenSpeed; // the count of a shabad has its own speed (src/listen/rounds.ts)
+  const speed = rounds ? wordSpeed(rounds.pieces[rounds.at], rounds.speed) : chosenSpeed; // the count of a shabad has its own speed (src/listen/rounds.ts)
   const setRoundsSpeed = useCallback((v: number) => { const r = roundsRef.current; if (r) setRounds({ ...r, speed: cleanSpeed(v) }); }, [setRounds]);
   const setSpeed = useCallback((v: number) => setSpeedFor({ v: v >= 0.5 && v <= 1 ? v : 1, key: itemRef.current?.key ?? null }), []);
   // The listener's Volume, Mute and Even volume, saved between sessions (src/listen/volume.ts).

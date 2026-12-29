@@ -24,7 +24,6 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Sankat Mochan Shabad (shabads by need with their vidhi, repeat, count and reminder, and Rakhiya de Shabad: words and meanings from BaniDB, recordings from the list Sankat Mochan Shabad: recordings) | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ (ਲੋੜ ਅਨੁਸਾਰ ਸ਼ਬਦ, ਵਿਧੀ, ਦੁਹਰਾਓ, ਗਿਣਤੀ ਅਤੇ ਯਾਦ ਸਮੇਤ, ਅਤੇ ਰੱਖਿਆ ਦੇ ਸ਼ਬਦ: ਸ਼ਬਦ ਅਤੇ ਅਰਥ BaniDB ਤੋਂ, ਰਿਕਾਰਡਿੰਗਾਂ “ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ: ਰਿਕਾਰਡਿੰਗਾਂ” ਸੂਚੀ ਤੋਂ) |
 | Shabad: its BaniDB number | ਸ਼ਬਦ: BaniDB ਦਾ ਨੰਬਰ |
 | For One shabad: the page of that shabad lists the recording. | “ਇੱਕ ਸ਼ਬਦ” ਲਈ: ਉਸ ਸ਼ਬਦ ਦੇ ਪੰਨੇ ਉੱਤੇ ਇਹ ਰਿਕਾਰਡਿੰਗ ਦਿਸਦੀ ਹੈ। |
-| For Paath of an Ang: the Ang that is read. | “ਇੱਕ ਅੰਗ ਦਾ ਪਾਠ” ਲਈ: ਉਹ ਅੰਗ ਜੋ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। |
 | Opening… | ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ… |
 | This recording did not play. The site may have moved it. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲੀ। ਹੋ ਸਕਦਾ ਹੈ ਸਾਈਟ ਨੇ ਇਸ ਦੀ ਥਾਂ ਬਦਲ ਦਿੱਤੀ ਹੋਵੇ। |
 | All recordings on this page | ਇਸ ਪੰਨੇ ਦੀਆਂ ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ |
@@ -2773,6 +2772,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Local Amritvela recordings are turned off | ਅੰਮ੍ਰਿਤਵੇਲਾ ਦੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਬੰਦ ਹਨ |
 | Our own kirtan copies are turned off | ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਕੀਰਤਨ ਕਾਪੀਆਂ ਬੰਦ ਹਨ |
 | Sehaj Paath is turned off | ਸਹਿਜ ਪਾਠ ਬੰਦ ਹੈ |
+| Sankat Mochan Shabad is turned off | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ ਬੰਦ ਹੈ |
 | Titles in your language are turned off | ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸਿਰਲੇਖ ਬੰਦ ਹਨ |
 | This recording has not been measured | ਇਹ ਰਿਕਾਰਡਿੰਗ ਮਾਪੀ ਨਹੀਂ ਗਈ |
 | No loudness numbers yet | ਅਜੇ ਆਵਾਜ਼ ਦੀ ਉਚਾਈ ਦੇ ਅੰਕ ਨਹੀਂ |

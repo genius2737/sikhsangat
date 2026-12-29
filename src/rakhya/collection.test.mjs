@@ -16,14 +16,21 @@ test('every collection is complete', () => {
   for (let i = 1; i <= 201; i++) assert.ok(c.byId.has(`g${i}`), `Gur Shabad Sidhi ${i}`);
 });
 test('every shabad: a need in three languages, a real Ang, and its own part of that Ang', () => {
+  const own = new Map();
   for (const r of c.rows) {
     const need = c.needs[r.n];
     assert.ok(need && need.en && /[\u0A00-\u0A7F]/.test(need.pa) && /[\u0900-\u097F]/.test(need.hi), r.id);
     assert.ok(C.CATS.some((x) => x.id === need.cat), `${r.id}: ${need.cat}`);
     assert.ok(/[\u0A00-\u0A7F]/.test(r.line) && r.line.includes('॥'), r.id);
-    assert.ok(r.p.length >= 1 && r.p.every(([ang, a, b]) => ang >= 1 && ang <= 1430 && a >= 0 && b <= 1000 && b > a), r.id);
-    assert.ok(Math.abs(r.p[0][0] - r.ang) <= 1, `${r.id}: Ang ${r.ang}, plays ${r.p[0][0]}`);
+    // Its own recording of the paath. The same words, the same recording; other words, another.
+    assert.ok(r.ang >= 1 && r.ang <= 1430 && /^[jgmdr]\d{1,3}-[0-9a-f]{8}\.mp3$/.test(r.a[0]) && r.a[1] >= 4 && r.a[1] <= 400, `${r.id}: ${r.a}`);
+    const words = `${C.setOf(r.id) === 'd' ? 'd' : ''}${r.s}:${r.v0 || ''}:${r.v1 || ''}`; // Dukh Bhanjani Sahib has a reader of its own
+    if (C.setOf(r.id) !== 'd') assert.equal(own.get(words) ?? r.a[0], r.a[0], r.id);
+    own.set(words, r.a[0]);
   }
+  assert.ok(new Set(own.values()).size >= new Set([...own.keys()].map((k) => k.replace('d', ''))).size, 'no recording for two different readings');
+  assert.equal(C.paathUrl('https://x.org', { a: ['r4-0123abcd.mp3', 27] }), 'https://x.org/api/rakhya/paath/r4-0123abcd.mp3');
+  assert.equal(C.paathUrl('', { a: ['r4-0123abcd.mp3', 27] }), '');
 });
 test('no need promises power over another person, harm to anyone, or a cure without a doctor', () => {
   for (const n of c.needs) assert.doesNotMatch(n.en, /control (a|the|your|some)|obey|enemy dies|destroy|punish|no medicine|without medicine|cure/i, n.en);
@@ -49,7 +56,8 @@ test('counting: add, undo, the day of the reading', () => {
 test('anything can be in the phone’s storage: what does not fit is dropped', () => {
   assert.deepEqual(C.cleanPractice('nonsense'), C.EMPTY); assert.deepEqual(C.cleanPractice(null), C.EMPTY);
   const p = C.cleanPractice(JSON.stringify({ counts: { g1: { '2026-12-29': 3, x: 2 }, '../a': {} }, saved: ['g1', 'g1', 5], goals: { g1: 0, m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1, 9] }, g2: { hour: 99 } }, marks: { '12:g1': [10, 5], '12:g2': [5, 10] } }));
-  assert.deepEqual(p, { counts: { g1: { '2026-12-29': 3 } }, saved: ['g1'], goals: { m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1] } }, voice: 'paath', speed: 1, marks: { '12:g2': [5, 10] } });
+  assert.deepEqual(p, { counts: { g1: { '2026-12-29': 3 } }, saved: ['g1'], goals: { m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1] } }, voice: 'paath', paathSpeed: 0, songSpeed: 1 });
+  assert.deepEqual([C.paathSpeed(p, {}), C.paathSpeed(p, { b: 1 }), C.paathSpeed({ ...p, paathSpeed: 2 }, { b: 1 })], [1.5, 1, 2]);
 });
 test('search finds by need, first line and Ang', () => {
   assert.ok(C.search(c, 'business').length >= 5); assert.ok(C.search(c, 'ਵਪਾਰ').length >= 3); assert.ok(C.search(c, 'व्यापार').length >= 3);

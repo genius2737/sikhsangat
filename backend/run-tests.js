@@ -121,6 +121,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/savedpages/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/sehajpaath/logic.test.mjs",
   "node sehaj.test.js",
+  "node rakhyapaath.test.js",
   "node amritvelalocal.test.js",
   "node removed.test.js",
   "node kirtanremoved.test.js",

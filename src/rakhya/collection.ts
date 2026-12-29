@@ -23,7 +23,9 @@ export type Way = {
   f?: 'east' | 'north' | 'south' | 'sun'; // facing
   o?: 'flow' | 'water' | 'silent'; // by flowing water; water beside you; without moving the lips
 };
-export type Entry = { id: string; s: number; ang: number; line: string; n: number; p: number[][]; v?: Way; v0?: number; v1?: number };
+export type Entry = { id: string; s: number; ang: number; line: string; n: number; a: [string, number]; b?: 1; v?: Way; v0?: number; v1?: number };
+// a: the paath of exactly these words, one recording of its own on our server, and its length in seconds; b: a reader whose own pace is brisk (docs/RAKHYA.md, Paath).
+export const paathUrl = (server: string, r: Pick<Entry, 'a'>) => (server ? `${server}/api/rakhya/paath/${r.a[0]}` : '');
 export type Need = { cat: string; en: string; pa: string; hi: string };
 
 export type SetId = 'j' | 'g' | 'm' | 'd' | 'r'; // r: Rakhiya de Shabad, which has a page of its own
@@ -61,7 +63,6 @@ export const needText = (n: Need, lang: string) => (lang === 'pa' ? n.pa : lang 
 
 // ---------- how often ----------
 export const MALA = 108;
-export const COUNTS = [1, 5, 11, 21, 40, 51, 101, 108];
 // Times in one sitting, as its reading says; a number given for all the days together is shared out over them.
 export function sitting(v?: Way): number {
   if (!v) return 11;
@@ -124,10 +125,12 @@ export type Practice = {
   saved: string[];
   remind: Record<string, Remind>;
   voice: 'paath' | 'kirtan';
-  speed: number; // of the repeated paath (src/listen/rounds.ts SPEEDS)
-  marks: Record<string, [number, number]>; // recording piece -> the person's own beginning and end, in thousandths
+  paathSpeed: number; // of the paath (src/listen/rounds.ts SPEEDS); 0: not chosen yet (paathSpeed below)
+  songSpeed: number; // of the kirtan: as it was sung
 };
-export const EMPTY: Practice = { counts: {}, goals: {}, saved: [], remind: {}, voice: 'paath', speed: 1, marks: {} };
+export const EMPTY: Practice = { counts: {}, goals: {}, saved: [], remind: {}, voice: 'paath', paathSpeed: 0, songSpeed: 1 };
+// To begin with a little faster than it was read, not very fast (the owner, 29 Dec 2026); a brisk reading as it is.
+export const paathSpeed = (p: Practice, r: Pick<Entry, 'b'>) => p.paathSpeed || (r.b ? 1 : 1.5);
 const ID = /^[jgmdr]\d{1,3}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const int = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? v : null);
@@ -137,7 +140,7 @@ export const MAX_GOAL = 5000;
 export function cleanPractice(raw: string | null | undefined): Practice {
   let p: Record<string, unknown>;
   try { p = obj(JSON.parse(raw || 'null')); } catch { return EMPTY; }
-  const out: Practice = { counts: {}, goals: {}, saved: [], remind: {}, voice: p.voice === 'kirtan' ? 'kirtan' : 'paath', speed: cleanSpeed(p.speed), marks: {} };
+  const out: Practice = { counts: {}, goals: {}, saved: [], remind: {}, voice: p.voice === 'kirtan' ? 'kirtan' : 'paath', paathSpeed: p.paathSpeed ? cleanSpeed(p.paathSpeed) : 0, songSpeed: cleanSpeed(p.songSpeed) };
   for (const [id, days] of Object.entries(obj(p.counts))) {
     if (!ID.test(id)) continue;
     const d = Object.entries(obj(days)).filter(([k, n]) => DAY.test(k) && int(n, 1, 100000) !== null);
@@ -149,11 +152,6 @@ export function cleanPractice(raw: string | null | undefined): Practice {
     const x = obj(r), hour = int(x.hour, 0, 23), minute = int(x.minute, 0, 59);
     const days = Array.isArray(x.days) ? x.days.filter((d): d is number => int(d, 1, 7) !== null) : [];
     if (ID.test(id) && hour !== null && minute !== null && days.length) out.remind[id] = { enabled: x.enabled === true, hour, minute, days };
-  }
-  for (const [k, m] of Object.entries(obj(p.marks))) {
-    if (!/^\d{1,4}:[jgmdr]\d{1,3}$/.test(k) || !Array.isArray(m)) continue;
-    const a = int(m[0], 0, 999), b = int(m[1], 1, 1000);
-    if (a !== null && b !== null && b > a) out.marks[k] = [a, b];
   }
   return out;
 }

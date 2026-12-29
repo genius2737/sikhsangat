@@ -17,7 +17,7 @@ export const SHABADS: RakhyaShabad[] = [
 export const TITLE = 'Rakhiya de Shabad';
 export const HOME_TITLE = 'Sankat Mochan Shabad';
 export const HOME_DETAIL = 'Shabads for every need, with vidhi and audio';
-export const ONE = 'One shabad', PAGE = 'Paath of an Ang'; // the other two sections of the recordings list
+export const ONE = 'One shabad'; // the other section of the recordings list
 export const TEXT = {
   detail: 'Shabads for protection, with audio',
   intro: 'Shabads that ask Waheguru for protection. Read them at any time; many people read them at night with Kirtan Sohila.',
@@ -53,15 +53,12 @@ export const TEXT = {
   undo: 'Undo',
   times: 'How many times',
   own: 'Its vidhi: {n}',
+  other: 'Or your number',
   hear: 'Repeat with',
   paath: 'Paath',
   kirtan: 'Kirtan',
   speed: 'Speed',
   about: 'All {n} take about {m} minutes',
-  paathNote: 'A reader reads this Ang, and only the part with this shabad is played. If it begins or ends in the wrong place, set it here.',
-  startHere: 'It begins here',
-  endHere: 'It ends here',
-  reset: 'Put back',
   recordings: 'Kirtan of this shabad',
   noSound: 'No recording can play here just now. You can still read and count.',
   vidhi: 'Vidhi, as the old gutka gives it',
