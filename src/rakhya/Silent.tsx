@@ -7,13 +7,14 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState, Platform } from 'react-native';
 import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer, type AudioStatus } from 'expo-audio';
 import { useListen } from '@/listen/PlayerProvider';
+import { lockScreenTaken } from '@/listen/trackButtonsNative';
 import { roundsWait } from '@/listen/rounds';
 import { LEVEL, played, type Loud, type Quiet } from './silent';
 import { countOne } from './storage';
 
-export type Ask = { tag: string; title: string; artist: string; url: string; total: number; once: number; sings: number; rate: number; loud: Exclude<Loud, 'aloud'> };
-type Api = { quiet: Quiet | null; loud: Loud; paused: boolean; begin: (a: Ask) => void; tune: (o: { rate?: number; loud?: Exclude<Loud, 'aloud'> }) => void; goOn: () => void; stop: () => void };
-const Ctx = createContext<Api>({ quiet: null, loud: 'aloud', paused: false, begin: () => {}, tune: () => {}, goOn: () => {}, stop: () => {} });
+export type Ask = { tag: string; title: string; artist: string; url: string; total: number; once: number; sings: number; rate: number; loud: Exclude<Loud, 'aloud'>; at?: number };
+type Api = { quiet: Quiet | null; loud: Loud; paused: boolean; begin: (a: Ask) => void; tune: (o: { rate?: number; loud?: Exclude<Loud, 'aloud'> }) => void; goOn: () => void; stop: () => Promise<void>; where: () => number };
+const Ctx = createContext<Api>({ quiet: null, loud: 'aloud', paused: false, begin: () => {}, tune: () => {}, goOn: () => {}, stop: async () => {}, where: () => 0 });
 export const useSilent = () => useContext(Ctx);
 
 const MIX = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'mixWithOthers', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
@@ -28,15 +29,21 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
   const [paused, setPaused] = useState(false);
   const now = useRef<{ q: Quiet; ask: Ask } | null>(null);
   const seen = useRef(0); // when it was last known to be playing; 0: not playing
+  const placeAt = useRef(0); // seconds to go to once the recording has loaded: it goes on where it was heard aloud
+  const loads = useRef(0), loadedAt = useRef(0);
   const tries = useRef(0), again = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const mix = () => setAudioModeAsync(MIX).catch(() => {});
   const load = useCallback(() => {
-    const a = now.current?.ask;
-    if (!a) return;
+    if (!now.current) return;
     seen.current = 0;
+    loadedAt.current = Date.now();
+    const turn = ++loads.current;
     mix().then(() => {
-      if (now.current?.ask !== a) return;
+      // The newest wish: the loudness or the speed may have been changed while the phone answered. (It once gave up here, and
+      // a second quick choice left the page silent until the person went back and started again; owner, 29 Dec 2026.)
+      const a = now.current?.ask;
+      if (!a || turn !== loads.current) return;
       try {
         player.replace({ uri: a.url, name: a.title });
         player.loop = true;
@@ -52,12 +59,14 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
     seen.current = 0;
     if (again.current) { clearTimeout(again.current); again.current = null; }
     try { player.pause(); player.clearLockScreenControls(); } catch {}
+    placeAt.current = 0;
     setQuiet(null); setPaused(false); setLoud('aloud');
-    setAudioModeAsync(ALONE).catch(() => {});
+    return setAudioModeAsync(ALONE).catch(() => {});
   }, [player]);
 
   const begin = useCallback((a: Ask) => {
-    now.current = { ask: a, q: { tag: a.tag, title: a.title, total: a.total, done: 0, heard: 0, once: a.once, rate: a.rate } };
+    now.current = { ask: a, q: { tag: a.tag, title: a.title, total: a.total, done: 0, heard: (a.at || 0) % Math.max(1, a.once), once: a.once, rate: a.rate } };
+    placeAt.current = a.at || 0;
     tries.current = 0;
     setQuiet(now.current.q); setLoud(a.loud); setPaused(false);
     load();
@@ -85,6 +94,7 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
         if (!again.current) again.current = setTimeout(() => { again.current = null; tries.current++; load(); }, roundsWait(tries.current));
         return;
       }
+      if (placeAt.current > 0 && s.isLoaded) { const to = placeAt.current; placeAt.current = 0; if (!(s.duration > 0) || to < s.duration - 1) player.seekTo(to).catch(() => {}); }
       // The true length, once it is known: the list has whole seconds only.
       if (s.duration > 0 && Number.isFinite(s.duration)) n.q = { ...n.q, once: s.duration / n.ask.sings };
       const at = Date.now(), on = s.playing && s.isLoaded && !s.isBuffering;
@@ -109,7 +119,12 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
     if (!running) return;
     let behind = AppState.currentState !== 'active';
     const look = () => {
-      if (!now.current || player.playing || again.current || !player.isLoaded) return;
+      if (!now.current || player.playing || again.current) return;
+      // Nothing loaded for a while: the phone let the player go. It is loaded anew, at the place where it was.
+      if (!player.isLoaded) {
+        if (Date.now() - loadedAt.current > 20000) { const { q } = now.current; placeAt.current = q.heard % Math.max(1, q.once); load(); }
+        return;
+      }
       if (behind) { setPaused(true); return; }
       mix().then(() => { if (now.current && !behind) try { player.play(); } catch {} });
     };
@@ -120,7 +135,7 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
       behind = st !== 'active' || (behind && !player.playing);
     });
     return () => { clearInterval(id); app.remove(); };
-  }, [running, player]);
+  }, [running, player, load]);
 
   // The other player sets its own sound mode when it starts; ours is put back, or the next app to play would end this one. The
   // notice on the phone belongs to what is heard; when nothing else is open it is ours, which keeps this alive with the screen off.
@@ -129,9 +144,9 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const a = now.current?.ask;
     if (!running || !free || !a) return;
-    try { player.setActiveForLockScreen(true, { title: a.title, artist: a.artist, albumTitle: 'Sangat Saathi' }); } catch {}
+    try { lockScreenTaken(); player.setActiveForLockScreen(true, { title: a.title, artist: a.artist, albumTitle: 'Sangat Saathi' }); } catch {}
   }, [running, free, player, quiet?.tag]);
 
-  const api = useMemo(() => ({ quiet, loud, paused, begin, tune, goOn, stop: end }), [quiet, loud, paused, begin, tune, goOn, end]);
+  const api = useMemo(() => ({ quiet, loud, paused, begin, tune, goOn, stop: end, where: () => { try { return now.current ? player.currentTime || 0 : 0; } catch { return 0; } } }), [quiet, loud, paused, begin, tune, goOn, end, player]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cleanLoud, LEVEL, LOUDS, played } from './silent.ts';
 const q = (o = {}) => ({ tag: 'p1', title: '', total: 108, done: 0, heard: 0, once: 5.46, rate: 1, ...o });
-test('20, 30 and 40 dB under the normal sound, never nothing', () => {
-  assert.deepEqual(LOUDS.map((l) => Math.round(20 * Math.log10(LEVEL[l]))), [0, -20, -30, -40]); assert.equal(cleanLoud('x'), 'aloud');
+test('12, 24 and 40 dB under the normal sound, never nothing', () => {
+  assert.deepEqual(LOUDS.map((l) => Math.round(20 * Math.log10(LEVEL[l]))), [0, -12, -24, -40]); assert.equal(cleanLoud('x'), 'aloud');
 });
 test('every time through counts, by the time it has really played', () => {
   let x = q(), n = 0, ms = 0;

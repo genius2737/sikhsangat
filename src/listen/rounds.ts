@@ -64,4 +64,10 @@ export function afterLines(r: Rounds, time: number, duration: number, ended: boo
   return { next, counted, over: next.done >= r.total };
 }
 
+// Started in the middle: the lines before that place were heard already, and are not counted again.
+export const placedAt = (r: Rounds, time: number, duration: number): Rounds => {
+  const n = r.pieces[r.at]?.sings || 0;
+  return n > 1 && duration > 0 ? { ...r, sung: Math.min(n - 1, Math.max(0, Math.floor((time * n) / duration))) } : r;
+};
+
 export const ofRounds = (r: Rounds | null, key: string) => !!r && r.pieces.some((p) => p.item.key === key);

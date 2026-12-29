@@ -25,10 +25,10 @@ import { linesFor } from '@/scripts/logic';
 import { joinClosingMarks, keepMark } from '@/reader/closing';
 import { keepText, loadShabad, usePothi } from '@/pothi/storage';
 import { clampSize, type PothiShabad } from '@/pothi/logic';
-import { TimePicker, twelveHour } from '@/TimePicker';
+import { twelveHour } from '@/TimePicker';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { TextBox } from '@/keyboard/Keyboard';
-import { addCount, ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, toggleSaved, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
+import { ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, toggleSaved, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
 import { C, change, countOne, usePractice } from '@/rakhya/storage';
 import { entryName } from '@/rakhya/Row';
 import { Recordings } from '@/rakhya/Recordings';
@@ -36,6 +36,10 @@ import { HOME_TITLE, TEXT } from '@/rakhya/logic';
 import { kirtanOf, lineRow, type Kirtan } from '@/rakhya/kirtan';
 import KIRTAN from '@/data/sankat_kirtan.json';
 
+
+const NON = -1, OTHER = -2; // in the list of times: non-stop, and a number of one's own
+const COUNTS = [1, 11, 21, 51, 108];
+const QUARTERS = Array.from({ length: 96 }, (_, i) => i * 15); // the times of day of the reminder, in minutes
 
 export default function RakhyaShabad() {
   const t = useTheme(), ct = useChrome(), lang = useAppLang();
@@ -46,12 +50,12 @@ export default function RakhyaShabad() {
   const p = usePractice();
   const size = clampSize(usePothi().prefs.size);
   const { rows } = useOfficialLinks('rakhya_links');
-  const { rounds, playRounds, setRoundsSpeed, stop, volumeSupport } = useListen();
+  const { rounds, playRounds, setRoundsSpeed, stop, volumeSupport, currentTime } = useListen();
   const silent = useSilent();
   const [choseLoud, setChoseLoud] = useState<Loud>('aloud');
   const [text, setText] = useState<PothiShabad | 'failed' | null>(null);
   const [perm, setPerm] = useState<Permission>('granted');
-  const [typed, setTyped] = useState<string | null>(null); // the person's own number, as it is being typed
+  const [typed, setTyped] = useState<string | null>(null); // the person's own number, as it is being typed; null: the box is closed
   const open = on('rakhya') && !!r;
   const load = useCallback(() => {
     if (!r) return;
@@ -71,7 +75,6 @@ export default function RakhyaShabad() {
   const need = needText(C.needs[r.n], lang), name = entryName(r, ct);
   const own = sitting(r.v), goal = p.goals[id] || dayGoal(r.v), times = p.goals[id] || own;
   const today = p.counts[id]?.[localDay()] || 0, day = dayNumber(p, id), days = daysOf(r.v);
-  const setGoal = (n: number) => { setChoseOn(false); keepGoal(n); };
   const keepGoal = (n: number) => change((q) => { const { [id]: _, ...rest } = q.goals; return { ...q, goals: n ? { ...rest, [id]: n } : rest }; });
   // A line with a kirtan of its own (k) has that one first; every time it is sung in it counts.
   const lineUrl = lineKirtanUrl(API_URL, r);
@@ -106,15 +109,44 @@ export default function RakhyaShabad() {
   const toDo = nonStop ? ct(TEXT.nonStop) : tally(toGo);
   // How long the whole count takes at each speed, so the person can choose by the time there is (owner, 29 Dec 2026).
   const speeds = speedsFor(Platform.OS === 'web', !withKirtan).map((v) => ({ v, time: nonStop ? ct(TEXT.timesN, { n: Math.floor(86400 * 100 / Math.max(1, timeOf(100, v))) }) : clockOf(timeOf(todo, v)) }));
-  const run = (how: Loud, total: number) => {
+  // at: seconds into the recording, so that a change of loudness goes on at the same word and does not start over.
+  const run = async (how: Loud, total: number, parts = pieces, v = speed, at = 0) => {
+    const one = parts[0], sings = one?.sings || 1;
+    if (!one) return;
     if (rounds?.tag === id) stop();
-    if (how === 'aloud') { silent.stop(); const x = newRounds(id, pieces, total, speed); if (x) playRounds(x, countOne); return; }
-    const one = pieces[0], sings = one.sings || 1;
-    silent.begin({ tag: id, title: r.line, artist: ct(TEXT.silentOn), url: one.item.url, total, once: Math.max(1, secs(one.item.key) / sings), sings, rate: wordSpeed(one, speed), loud: how });
+    if (how === 'aloud') {
+      if (hush) await silent.stop(); // the phone's sound mode is set back first, or a call would not stop the shabad
+      const x = newRounds(id, parts, total, v);
+      if (x) playRounds(x, countOne, at);
+      return;
+    }
+    silent.begin({ tag: id, title: r.line, artist: ct(TEXT.silentOn), url: one.item.url, total, once: Math.max(1, secs(one.item.key) / sings), sings, rate: wordSpeed(one, v), loud: how, at });
   };
+  const todoOf = (n: number) => (n === NON_STOP ? NON_STOP : Math.max(1, today > 0 && today < n ? n - today : n));
   const start = () => run(loud, nonStop ? NON_STOP : todo);
-  // Chosen while it plays: it goes on at the new loudness with what is left.
-  const setLoud = (how: Loud) => { setChoseLoud(how); if (!on_) return; if (hush && how !== 'aloud') silent.tune({ loud: how }); else run(how, on_.total - on_.done); };
+  const place = () => (hush ? silent.where() : currentTime), rest = () => (on_ ? Math.max(1, on_.total - on_.done) : todo);
+  // Whatever is chosen while it plays, it goes on playing: with what is left, at the same place when it is the same recording.
+  const setLoud = (how: Loud) => { setChoseLoud(how); if (!on_ || how === loud) return; if (hush && how !== 'aloud') silent.tune({ loud: how }); else run(how, rest(), pieces, speed, place()); };
+  const changeVoice = (v: 'paath' | 'kirtan') => {
+    if (v === (withKirtan ? 'kirtan' : 'paath')) return;
+    setVoice(v);
+    if (on_) run(loud, rest(), v === 'kirtan' ? sung : whole, v === 'kirtan' ? p.songSpeed : paathSpeed(p, r));
+  };
+  const setTimes = (n: number) => {
+    setTyped(n === OTHER ? String(p.goals[id] || '') : null);
+    if (n === OTHER) { setChoseOn(false); return; }
+    const on = n === NON;
+    setChoseOn(on);
+    if (!on) keepGoal(n === own ? 0 : n);
+    if (on_) run(loud, on ? NON_STOP : todoOf(n), pieces, speed, place());
+  };
+  const timeText = (n: number) => (pieces.length ? clockOf(timeOf(n, speed)) : '');
+  const counts = [...new Set([own, ...COUNTS, ...(p.goals[id] ? [p.goals[id]] : [])])].sort((x, y) => x - y);
+  const timesChoices = [
+    ...counts.map((n) => ({ value: n, label: ct(n === 1 ? TEXT.timeOne : TEXT.timesN, { n }), detail: r.v && n === own ? ct(TEXT.own) : timeText(n) })),
+    ...(pieces.length ? [{ value: NON, label: ct(TEXT.nonStop), detail: ct(TEXT.dayNight) }] : []),
+    { value: OTHER, label: ct(TEXT.other), detail: '' },
+  ];
 
   const rem = p.remind[id] || firstReminder(r.v);
   const setRem = async (next: Remind) => {
@@ -126,6 +158,11 @@ export default function RakhyaShabad() {
   const clock = twelveHour(ct, rem.hour, rem.minute);
   const isSaved = p.saved.includes(id);
   const card = [raised(t), { padding: 16, marginTop: 16, gap: 10 }];
+  const at = rem.hour * 60 + rem.minute;
+  const clocks = [...new Set([...QUARTERS, at])].sort((x, y) => x - y).map((m) => ({ value: m, label: twelveHour(ct, Math.floor(m / 60), m % 60) }));
+  // One day of the week or every day; several days, chosen before this list came, stay as they are until another is picked.
+  const dayValue = rem.days.length === 7 ? 0 : rem.days.length === 1 ? rem.days[0] : -1;
+  const dayChoices = [{ value: 0, label: ct(TEXT.everyDay) }, ...ALL_DAYS.map((d) => ({ value: d, label: ct(WEEKDAYS[d - 1]) })), ...(dayValue < 0 ? [{ value: -1, label: rem.days.map((d) => ct(WEEKDAYS[d - 1])).join(', ') }] : [])];
   const small = (s: string) => <Text style={[typo('small', s), { color: t.sub }]}>{s}</Text>;
 
   return (
@@ -133,8 +170,8 @@ export default function RakhyaShabad() {
       <Stack.Screen options={{ title: name }} />
       <Text accessibilityRole="header" style={[typo('title', need), { color: t.ink }]}>{need}</Text>
       <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size), marginTop: 6 }}>{keepMark(joinClosingMarks(r.line))}</Text>
-      {small(`${name} · ${ct('Ang {n}', { n: r.ang })}`)}
-      <View style={{ alignSelf: 'flex-start', marginTop: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
+        <Text style={[typo('small', name), { color: t.sub, flex: 1 }]}>{`${name} · ${ct('Ang {n}', { n: r.ang })}`}</Text>
         <Pill label={ct(isSaved ? TEXT.isSaved : TEXT.save)} active={isSaved} icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => change((q) => toggleSaved(q, id))} />
       </View>
 
@@ -171,58 +208,42 @@ export default function RakhyaShabad() {
           <View style={{ width: `${Math.min(100, (today / goal) * 100)}%`, height: 10, backgroundColor: t.accent }} />
         </View>
         {today >= goal ? small(ct(TEXT.doneToday)) : null}
-        {small(ct(TEXT.times))}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <Pill label={r.v ? ct(TEXT.own, { n: dayGoal(r.v) }) : String(own)} active={!nonStop && !p.goals[id]} onPress={() => { setTyped(''); setGoal(0); }} />
-          <TextBox value={typed ?? (p.goals[id] ? String(p.goals[id]) : '')} onChangeText={(v: string) => { const x = v.replace(/[^0-9]/g, '').slice(0, 9); setTyped(x); setGoal(Math.min(MAX_GOAL, Number(x))); }}
-            keyboardType="number-pad" inputMode="numeric" placeholder={ct(TEXT.other)} accessibilityLabel={ct(TEXT.other)} placeholderTextColor={t.sub}
-            style={[typo('body', ct(TEXT.other)), { flex: 1, minWidth: 130, maxWidth: 200, minHeight: MIN_TOUCH, paddingHorizontal: 12, color: t.ink, textAlign: 'center', borderWidth: p.goals[id] && !nonStop ? 2 : 1, borderColor: p.goals[id] && !nonStop ? t.ink : t.line, borderRadius: radius.field, backgroundColor: t.sunk }]} />
-          {pieces.length ? <Pill label={ct(TEXT.nonStop)} active={nonStop} icon="repeat" onPress={() => setChoseOn((v) => !v)} /> : null}
+        {/* What is chosen stands in two even rows; each opens its own list, with the time it takes (owner, 29 Dec 2026: it was crowded). */}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Dropdown style={{ flex: 1 }} label={ct(TEXT.times)} value={typed !== null ? OTHER : nonStop ? NON : times} choices={timesChoices} onChange={setTimes} searchable={false} />
+          {whole.length && sung.length ? (
+            <Dropdown style={{ flex: 1 }} label={ct(TEXT.hear)} value={withKirtan ? 'kirtan' : 'paath'} choices={[{ value: 'paath' as const, label: ct(TEXT.paath) }, { value: 'kirtan' as const, label: ct(TEXT.kirtan) }]} onChange={changeVoice} />
+          ) : null}
         </View>
-        {nonStop ? small(ct(TEXT.nonStopNote)) : null}
+        {typed !== null ? (
+          <TextBox value={typed} onChangeText={(v: string) => { const x = v.replace(/[^0-9]/g, '').slice(0, 9); setTyped(x); keepGoal(Math.min(MAX_GOAL, Number(x))); }}
+            keyboardType="number-pad" inputMode="numeric" placeholder={ct(TEXT.other)} accessibilityLabel={ct(TEXT.other)} placeholderTextColor={t.sub} autoFocus
+            style={[typo('body', ct(TEXT.other)), { minHeight: MIN_TOUCH, paddingHorizontal: 14, color: t.ink, borderWidth: 1, borderColor: t.primary, borderRadius: radius.field, backgroundColor: t.bg }]} />
+        ) : null}
         {pieces.length ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {whole.length && sung.length ? (
-              <Dropdown style={{ flex: 1 }} label={ct(TEXT.hear)} value={withKirtan ? 'kirtan' : 'paath'} choices={[{ value: 'paath' as const, label: ct(TEXT.paath) }, { value: 'kirtan' as const, label: ct(TEXT.kirtan) }]}
-                onChange={setVoice} />
-            ) : null}
             <Dropdown style={{ flex: 1 }} label={ct(TEXT.speed)} value={speed} choices={speeds.map(({ v, time }) => ({ value: v, label: `${v}×`, detail: time }))}
               onChange={(v) => { change((q) => ({ ...q, [withKirtan ? 'songSpeed' : 'paathSpeed']: v })); setRoundsSpeed(v); if (hush) silent.tune({ rate: wordSpeed(pieces[0], v) }); }} />
+            {volumeSupport === 'full' ? (
+              <Dropdown style={{ flex: 1 }} label={ct(TEXT.sound)} value={loud} choices={LOUDS.map((v) => ({ value: v, label: ct(TEXT.louds[v]), detail: ct(TEXT.loudDetail[v]) }))} onChange={setLoud} />
+            ) : null}
           </View>
         ) : null}
-        {pieces.length && volumeSupport === 'full' ? (
-          <Dropdown label={ct(TEXT.sound)} value={loud} choices={LOUDS.map((v) => ({ value: v, label: ct(TEXT.louds[v]), detail: ct(TEXT.loudDetail[v]) }))} onChange={setLoud} />
-        ) : null}
-        {loud !== 'aloud' ? <>{small(ct(Platform.OS === 'web' ? TEXT.silentWeb : TEXT.silentNote))}{small(ct(TEXT.silentHonest))}</> : null}
-        {nonStop || loud !== 'aloud' || todo > 500 ? <BatteryNote /> : null}
         {hush && silent.paused ? <>{small(ct(TEXT.silentPaused))}<Button title={ct(TEXT.goOn)} icon="play" onPress={silent.goOn} /></> : null}
         {on_ ? <Button title={ct(TEXT.stop)} icon="stop" onPress={hush ? silent.stop : stop} /> : pieces.length ? <Button title={nonStop ? ct(TEXT.playOn) : ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
-        {pieces.length ? (
-          <View style={{ gap: 6 }}>
-            {small(nonStop ? ct(TEXT.in24) : ct(TEXT.howLong, { n: todo }))}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 6 }}>
-              {speeds.map(({ v, time }) => (
-                <View key={v} accessible accessibilityLabel={`${v}×, ${time}`} style={{ flexGrow: 1, flexBasis: '30%', alignItems: 'center', paddingVertical: 4, borderRadius: radius.chip, backgroundColor: v === speed ? t.sand : 'transparent' }}>
-                  <Text style={[typo('bodyStrong', `${v}×`), { color: t.ink }]}>{`${v}×`}</Text>
-                  <Text style={[typo('small', time), { color: v === speed ? t.ink : t.sub }]}>{time}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        ) : null}
-        <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-          <Button title={ct(TEXT.one)} icon="add" tone="ghost" onPress={() => countOne(id)} />
-          {today ? <Button title={ct(TEXT.undo)} icon="return-down-back" tone="ghost" onPress={() => change((q) => addCount(q, id, -1))} /> : null}
-        </View>
+        {nonStop && loud === 'aloud' ? small(ct(TEXT.nonStopNote)) : null}
+        {loud !== 'aloud' ? small(ct(Platform.OS === 'web' ? TEXT.silentWeb : TEXT.silentNote)) : null}
+        {loud === 'silent' ? small(ct(TEXT.silentHonest)) : null}
+        {nonStop || loud !== 'aloud' || todo > 500 ? <BatteryNote /> : null}
       </View>
 
       <View style={card}>
         <SwitchRow label={ct(TEXT.remind)} value={rem.enabled} disabled={Platform.OS === 'web'} onChange={(v) => setRem({ ...rem, enabled: v })}
           detail={Platform.OS === 'web' ? ct(TEXT.remindWeb) : rem.days.length === 7 ? ct(TEXT.remindOn, { time: clock }) : ct(TEXT.remindDay, { day: rem.days.map((d) => ct(WEEKDAYS[d - 1])).join(', '), time: clock })} />
-        {Platform.OS !== 'web' ? <TimePicker label={ct(TEXT.remind)} hour={rem.hour} minute={rem.minute} onChange={(hour, minute) => setRem({ ...rem, hour, minute })} /> : null}
-        {Platform.OS !== 'web' ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {ALL_DAYS.map((d) => <Pill key={d} label={ct(WEEKDAYS[d - 1])} active={rem.days.includes(d)} onPress={() => { const next = rem.days.includes(d) ? rem.days.filter((x) => x !== d) : [...rem.days, d].sort(); if (next.length) setRem({ ...rem, days: next }); }} />)}
+        {Platform.OS !== 'web' && rem.enabled ? (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Dropdown style={{ flex: 1 }} label={ct(TEXT.time)} value={at} choices={clocks} searchable={false} onChange={(m) => setRem({ ...rem, hour: Math.floor(m / 60), minute: m % 60 })} />
+            <Dropdown style={{ flex: 1 }} label={ct(TEXT.dayField)} value={dayValue} choices={dayChoices} searchable={false} onChange={(d) => { if (d >= 0) setRem({ ...rem, days: d ? [d] : ALL_DAYS }); }} />
           </View>
         ) : null}
         {perm !== 'granted' ? <P>{ct(TEXT.remindNo)}</P> : null}

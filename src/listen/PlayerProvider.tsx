@@ -24,7 +24,7 @@ import {
   DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
-import { afterLines, afterPiece, bounds, cleanSpeed, ofRounds, roundsWait, wordSpeed, type Rounds } from './rounds';
+import { afterLines, afterPiece, bounds, cleanSpeed, ofRounds, placedAt, roundsWait, wordSpeed, type Rounds } from './rounds';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
 // v2: v1 had kept the old defaults with every choice (kirtan on Shuffle, or on Stop after Repeat was turned off).
@@ -67,7 +67,7 @@ type Listen = {
   playAt: (key: string) => void; // pick a track from the queue directly
   // One shabad again and again, a set number of times (src/listen/rounds.ts). onRound is called after each time through.
   rounds: Rounds | null;
-  playRounds: (r: Rounds, onRound: (tag: string) => void) => void;
+  playRounds: (r: Rounds, onRound: (tag: string) => void, at?: number) => void; // at: seconds, to go on from there
   setRoundsSpeed: (v: number) => void;
   next: () => void;
   prev: () => void;
@@ -338,7 +338,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   // A shabad that is being repeated is not given up when the internet or the server goes away for a while: it is tried again
   // and again, and the count goes on from where it was (src/listen/rounds.ts). Stop ends it.
-  const roundsTries = useRef(0);
+  const roundsTries = useRef(0), roundsAt = useRef(0);
   useEffect(() => {
     if (!item || !roundsRef.current || !ofRounds(roundsRef.current, item.key) || !(phase === 'error' || stalled)) return;
     setRetrying(true);
@@ -617,6 +617,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     };
     if (!roundsPlaced.current) {
       roundsPlaced.current = true;
+      // It goes on where another player of the app had it (Sankat Mochan: the loudness changed while it played).
+      const at = roundsAt.current; roundsAt.current = 0;
+      if (at > from + 1 && at < (end ?? s.duration) - 1) { setRounds(placedAt(r, at, s.duration)); go(at); return true; }
       if (from > 0) { go(from); return true; }
       return false;
     }
@@ -641,8 +644,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     else start(after.pieces[after.at].item, true);
     return true;
   };
-  const playRounds = useCallback((r: Rounds, done: (tag: string) => void) => {
+  const playRounds = useCallback((r: Rounds, done: (tag: string) => void, at = 0) => {
     onRound.current = done;
+    roundsAt.current = at;
     const first = r.pieces[r.at].item;
     queueRef.current = [first]; setQueue([first]);
     collectionRef.current = 'other'; setCollection('other');
