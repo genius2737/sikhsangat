@@ -35,7 +35,7 @@ export function factsOf(rows: unknown, guruId: string): { facts: Fact[]; sources
 
 // ---------- pictures ----------
 export type Crop = { x: number; y: number; w: number; h: number; ratio: number };
-export type Picture = { id: string; kind: string; guru: string; gurdwara: string; title: Three; crop: Crop | null; page: string; maker: string; date: string; licence: string; note: string };
+export type Picture = { id: string; kind: string; guru: string; gurdwara: string; title: Three; crop: Crop | null; file: string; page: string; maker: string; date: string; licence: string; note: string };
 // "left,top,width,height" as parts of the whole picture, and the whole picture's size: the part, and its own shape.
 export function cropOf(crop: unknown, size: unknown): Crop | null {
   const n = str(crop).split(',').map((x) => (x.trim() ? Number(x) : NaN)), s = /^(\d+)x(\d+)$/.exec(str(size));
@@ -44,16 +44,26 @@ export function cropOf(crop: unknown, size: unknown): Crop | null {
   if (!w || !h || x + w > 1.001 || y + h > 1.001) return null;
   return { x, y, w, h, ratio: (w * Number(s[1])) / (h * Number(s[2])) };
 }
+// `file`: the row the picture file is asked for by. Rows cut from one sheet (nine of the Gurus' paintings) name the same one,
+// so a phone fetches the sheet once, not nine times.
 export function toPictures(rows: unknown): Picture[] {
+  const first = new Map<string, string>();
+  const fileOf = (id: string, image: string) => { if (!image) return id; if (!first.has(image)) first.set(image, id); return first.get(image)!; };
   return clean(rows).map((o) => ({
-    id: str(o.id), kind: str(o.kind), guru: str(o.guru), gurdwara: str(o.gurdwara), title: three(o, 'title'), crop: cropOf(o.crop, o.size),
+    id: str(o.id), file: fileOf(str(o.id), str(o.image)), kind: str(o.kind), guru: str(o.guru), gurdwara: str(o.gurdwara), title: three(o, 'title'), crop: cropOf(o.crop, o.size),
     page: str(o.page), maker: str(o.maker), date: str(o.date), licence: str(o.licence), note: str(o.note),
   })).filter((p) => p.title.en && p.maker && p.licence); // no picture without who made it and its licence
 }
 export const pictureOfGuru = (list: Picture[], guruId: string): Picture | undefined => list.find((p) => p.guru === guruId);
 export const pictureOfPlace = (list: Picture[], id: string): Picture | undefined => list.find((p) => p.gurdwara === id);
 /** Where the server sends the picture from (backend/pictures.js). */
-export const pictureSrc = (api: string, id: string): string => `${api}/api/pictures/${encodeURIComponent(id)}`;
+export const pictureSrc = (api: string, id: string, small = false): string => `${api}/api/pictures/${encodeURIComponent(id)}${small ? '?size=small' : ''}`;
+/** The largest box of a shape (width / height) that fits inside another, whole. */
+export const fitIn = (ratio: number, width: number, height: number) => (width / height > ratio ? { width: height * ratio, height } : { width, height: width / ratio });
+/** Where the whole sheet lies behind a window of this size, so that only the part named by the crop is seen. */
+export const sheetBehind = (c: Crop, width: number, height: number) => ({ width: width / c.w, height: height / c.h, left: -(c.x / c.w) * width, top: -(c.y / c.h) * height });
+/** One frame for all ten Gurus: its shape, and its width in the list (phone, wide window) and on his own page. */
+export const GURU_FRAME = { ratio: 5 / 6, list: 76, listWide: 104, page: 240 };
 /** Who made it, when and under which licence, as one line. */
 export const pictureCredit = (p: Picture): string => [p.maker, p.date, p.licence].filter(Boolean).join(' · ');
 

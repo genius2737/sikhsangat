@@ -60,6 +60,30 @@ test('pictures: none without its maker and licence; the part of a sheet has its 
   assert.equal(D.cropOf('', '10x10'), null); assert.equal(D.cropOf('0,0,2,1', '10x10'), null); assert.equal(D.cropOf('0,0,1,1', ''), null);
   assert.deepEqual(D.cropOf('0.5,0,0.5,1', '200x100'), { x: 0.5, y: 0, w: 0.5, h: 1, ratio: 1 });
   assert.equal(D.pictureSrc('https://a.b', 'x y'), 'https://a.b/api/pictures/x%20y');
+  assert.equal(D.pictureSrc('https://a.b', 'x', true), 'https://a.b/api/pictures/x?size=small');
+  // Nine paintings are parts of one sheet: a phone asks for it once, by the first of them that is approved.
+  assert.deepEqual([...new Set(list.filter((p) => p.guru).map((p) => p.file))], ['pic-g1', 'pic-g2']);
+  assert.equal(D.pictureOfGuru(D.toPictures(seed('pictures').slice(2)), 'g4').file, 'pic-g3');
+});
+
+test('the Gurus: one frame for all ten, each painting whole in it', () => {
+  const f = { width: 60, height: 72 };
+  for (const p of D.toPictures(seed('pictures')).filter((x) => x.guru && x.crop)) {
+    const b = D.fitIn(p.crop.ratio, f.width, f.height), s = D.sheetBehind(p.crop, b.width, b.height);
+    assert.ok(b.width <= f.width + 1e-9 && b.height <= f.height + 1e-9 && Math.abs(b.width / b.height - p.crop.ratio) < 1e-9, `${p.id}: not cut and not stretched`);
+    // The window shows exactly the part the crop names.
+    assert.ok(Math.abs(-s.left / s.width - p.crop.x) < 1e-9 && Math.abs(-s.top / s.height - p.crop.y) < 1e-9 && Math.abs(b.width / s.width - p.crop.w) < 1e-9 && Math.abs(b.height / s.height - p.crop.h) < 1e-9, p.id);
+  }
+});
+
+test('the Gurus pages: only an approved painting, no empty frame, one source', () => {
+  const portrait = read('../gurus/GuruPortrait.tsx'), frame = read('./Picture.tsx').split('export function GuruFrame')[1];
+  assert.match(portrait, /if \(!picture\) return <>\{number\}<\/>;/, 'none approved: the number, as before');
+  assert.match(portrait, /return row \? <Portrait/); assert.match(portrait, /if \(gone\) return null;/, 'not to be had: the page as before');
+  assert.match(frame, /shown \? null : \{ position: 'absolute', opacity: 0 \}/, 'the frame is seen only with its painting');
+  assert.match(frame, /\{shown \? null : instead\}/); assert.doesNotMatch(frame, /<Text|filter|tintColor|blurRadius/, 'nothing over it, no filter');
+  assert.match(portrait, /Nobody painted the Gurus from life/); assert.match(read('../../app/gurus.tsx'), /<GuruSeat picture=\{pictureOf\(g\.id\)\}/);
+  assert.doesNotMatch(read('../credits/records.ts'), /GURU_IMAGES|guruImageFor/); assert.doesNotMatch(read('../content.tsx'), /feat_guru_images/);
 });
 
 test('questions: under their topics, found in any language', () => {

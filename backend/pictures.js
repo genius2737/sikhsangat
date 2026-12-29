@@ -1,5 +1,6 @@
 // The pictures of the Gurus and the Gurdwaras (feat_pictures, waiting for the owner: backend/review.js), sent from this server.
-//   GET /api/pictures/<id>   the picture file of one approved row
+//   GET /api/pictures/<id>              the picture file of one approved row
+//   GET /api/pictures/<id>?size=small   a smaller copy of it, for a list (the full one when the small one cannot be had)
 // The file is read once from Wikimedia Commons (only from there) and kept in DATA_DIR/pictures, so a phone never asks another
 // site for it and the picture is there when that site is slow. A row that is not approved has no address: 404. The owner
 // sees a waiting one in the Review queue (GET /api/admin/picture/<id>, with the dashboard sign-in).
@@ -57,10 +58,19 @@ async function bytes(image, dir, fetcher = fetch) {
   return asking.get(f);
 }
 
-async function serve(req, res, { row, dir, send, more, fetcher }) {
+// The same picture in a smaller width, which Commons makes itself (its own widths: 330, 960). A sheet of several paintings
+// stays wide enough for one of them. No change where the address has no width, or a smaller one already.
+function smallOf(row) {
+  const u = new URL(row.image), w = row.crop ? 960 : 330;
+  if (!(Number(u.searchParams.get('width')) > w)) return row.image;
+  return row.image.replace(/([?&]width=)\d+/, `$1${w}`);
+}
+
+async function serve(req, res, { row, dir, send, more, size, fetcher }) {
   if (req.method !== 'GET' || more || !row || !imageOk(row.image)) return send(res, 404, { error: 'not found' });
   let buf;
-  try { buf = await bytes(row.image, dir, fetcher); } catch (e) {
+  const small = size === 'small' ? smallOf(row) : row.image;
+  try { buf = small === row.image ? await bytes(row.image, dir, fetcher) : await bytes(small, dir, fetcher).catch(() => bytes(row.image, dir, fetcher)); } catch (e) {
     console.error('Picture not read:', String(row.id), e.message);
     return send(res, 502, { error: 'The picture could not be read just now. Please try again later.' }, { 'Cache-Control': 'no-store' });
   }
@@ -68,4 +78,4 @@ async function serve(req, res, { row, dir, send, more, fetcher }) {
   return res.end(buf);
 }
 
-module.exports = { imageOk, kindOf, bytes, serve, fileOf, HOSTS };
+module.exports = { smallOf, imageOk, kindOf, bytes, serve, fileOf, HOSTS };

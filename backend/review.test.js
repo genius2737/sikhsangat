@@ -92,6 +92,16 @@ ok(() => {
 }, 'queue: counts per section; waiting, approved and hidden');
 
 ok(() => {
+  const rows = seed('pictures'), q = R.queue((c) => (c === 'pictures' ? rows : []), {}, [], PUBLIC).sections.find((s) => s.collection === 'pictures');
+  assert.deepEqual(q.items.filter((i) => i.guru).map((i) => i.guru), Array.from({ length: 10 }, (_, i) => `g${i + 1}`));
+  assert.deepEqual([...new Set(q.items.filter((i) => i.guru).map((i) => i.file))], ['pic-g1', 'pic-g2'], 'nine come from one sheet, fetched once');
+  // The dashboard's one window for them: the button that approves sleeps until every painting is there to be seen, and only a press of it approves.
+  const page = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8'), win = page.slice(page.indexOf("if ($('#rqGurus'))"), page.indexOf("$$('[data-one]')"));
+  assert.match(win, /askYes'\)\.disabled = true;[^]*if \(all\) \$\('#askYes'\)\.disabled = false;[^]*if \(!\(await answer\)\) return;[^]*action: 'approve'[^]*flag: 'feat_pictures', value: 'on'/);
+  assert.match(page, /function ask\([^]{0,120}\$\('#askYes'\)\.disabled = false/, 'the next question starts with its button awake');
+}, 'the paintings of the Gurus: seen together, approved with one press, never by themselves');
+
+ok(() => {
   const rows = [{ id: 'a', review: 'needs review' }, { id: 'b', review: 'needs review' }, { id: 'c', review: 'checked' }];
   const r = R.applyAction('personalities', rows, ['a', 'b'], 'approve');
   assert.deepEqual(r.rows.map((x) => x.review), ['checked', 'checked', 'checked']); assert.equal(r.changed, 2);

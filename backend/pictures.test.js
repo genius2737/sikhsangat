@@ -29,6 +29,11 @@ const ask = async (o) => {
   assert.equal(a.status, 200); assert.equal(a.head['Content-Type'], 'image/jpeg'); assert.ok(b.body.equals(JPG)); assert.equal(asked, 2, 'one download, with its redirect');
   await ask({ row: ROW, dir, fetcher }); assert.equal(asked, 2, 'kept: not asked again'); ok('read once, kept, and sent from here');
 
+  // The smaller copy for a list: a sheet of several paintings 960 wide, a single painting 330; the full one when it cannot be had.
+  assert.equal(P.smallOf({ image: ROW.image, crop: '' }), ROW.image.replace('960', '330')); assert.equal(P.smallOf({ image: ROW.image, crop: '0,0,1,1' }), ROW.image, 'no larger than it is');
+  const small = await ask({ row: { ...ROW, image: ROW.image + '&b=1' }, dir, size: 'small', fetcher: async (url) => (url.includes('width=330') ? answer(404) : answer(200, JPG)) });
+  assert.equal(small.status, 200); assert.ok(small.body.equals(JPG)); fs.rmSync(P.fileOf(dir, ROW.image + '&b=1')); ok('a small copy for lists, else the full one');
+
   assert.equal((await ask({ row: undefined, dir, fetcher })).status, 404);
   assert.equal((await ask({ row: { id: 'x', image: 'https://evil.com/a.jpg' }, dir, fetcher })).status, 404);
   assert.equal((await ask({ row: ROW, dir, fetcher, more: 'x' })).status, 404); ok('a row that is not shown, or another address: not found');

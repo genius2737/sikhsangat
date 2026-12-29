@@ -3425,6 +3425,11 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | Read and listen, from Sri Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ | श्री हरमंदिर साहिब से पढ़ें और सुनें |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | within about 2 km | ਲਗਭਗ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | लगभग 2 कि.मी. के भीतर |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | about {km} km | ਲਗਭਗ {km} ਕਿ.ਮੀ. | लगभग {km} कि.मी. |
+| src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | late 19th century | 19ਵੀਂ ਸਦੀ ਦਾ ਅਖ਼ੀਰ | 19वीं सदी का अंत |
+| src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | about 1685 | ਲਗਭਗ 1685 | लगभग 1685 |
+| src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Painter not known, Punjab | ਚਿੱਤਰਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ, ਪੰਜਾਬ | चित्रकार ज्ञात नहीं, पंजाब |
+| src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Painter not known; collection of the Ram Rai Darbar, Dehradun | ਚਿੱਤਰਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ; ਰਾਮ ਰਾਇ ਦਰਬਾਰ, ਦੇਹਰਾਦੂਨ ਦੇ ਸੰਗ੍ਰਹਿ ਵਿੱਚੋਂ | चित्रकार ज्ञात नहीं; राम राय दरबार, देहरादून के संग्रह से |
+| src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Public domain (old painting) | ਪੁਰਾਣਾ ਚਿੱਤਰ, ਸਭ ਦੇ ਵਰਤਣ ਲਈ ਖੁੱਲ੍ਹਾ (public domain) | पुराना चित्र, सबके उपयोग के लिए खुला (public domain) |
 | app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker or by bani | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਜਾਂ ਬਾਣੀ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक या बाणी के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Kirtan recordings, by ragi or by raga | ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਅਨੁਸਾਰ | कीर्तन की रिकॉर्डिंग, रागी या राग के अनुसार |
@@ -5944,7 +5949,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/gurdwaras.tsx:305 | text | SEARCH_FROM \|\| find.query) ? |
 | app/guru/[id].tsx:79 | title | The Gurus |
 | app/guru/[id].tsx:185 | label | ${s.title}, ${readingTime(s.body, ct)} |
-| app/gurus.tsx:23 | title | The Gurus |
+| app/gurus.tsx:24 | title | The Gurus |
 | app/history.tsx:20 | label | About Sikhism |
 | app/history.tsx:21 | label | Know Sikhi |
 | app/history.tsx:21 | detail | People, places and ideas, each with a picture |
@@ -5985,7 +5990,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
-| src/content.tsx:183 | text | Promise |
+| src/content.tsx:182 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:37 | text | Choice |
 | src/favourites/FavFolders.tsx:104 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |

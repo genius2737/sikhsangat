@@ -28,14 +28,9 @@ export const PHOTOS: ImageRecord[] = [
   },
 ];
 
-// Guru pictures the owner has approved by eye, each with a clear licence. Empty: no safely licensed picture has been
-// approved yet, so no Guru page shows one. Shown only when feat_guru_images is on. Never edit a face,
-// never put one behind text, a button, an advert or anything stepped on, never in the affirmation overlay.
-export type GuruImage = ImageRecord & { guruId: string; approvedBy: string; approvedOn: string };
-export const GURU_IMAGES: GuruImage[] = [];
-
-export const allRecords = (): ImageRecord[] => [...PHOTOS, ...GURU_IMAGES];
-export const guruImageFor = (guruId: string) => GURU_IMAGES.find((g) => g.guruId === guruId);
+// The old paintings of the Gurus are not listed here: they come from the dashboard's Pictures list, each approved by the
+// owner by eye, and the Credits page adds the approved ones from there (toPictures). Never edit a face, never put one
+// behind text, a button, an advert or anything stepped on, never in the affirmation overlay.
 
 // ---------- Credits page rows (job 122, feat_credits_page) ----------
 // Everything the Credits page lists comes from here, so adding a row to a list adds a line on the page. A row with an
@@ -96,4 +91,4 @@ export function cleanRows<T extends SourceRow>(rows: T[]): T[] {
 }
 export const audioShown = () => cleanRows(AUDIO_SOURCES.filter((a) => a.writtenYes));
 export const fontsShown = () => cleanRows(FONTS);
-export const photosShown = (): ImageRecord[] => allRecords().filter((r) => [r.title, r.author, r.licence, r.source, r.checked].every((v) => typeof v === 'string' && v.trim()));
+export const photosShown = (): ImageRecord[] => PHOTOS.filter((r) => [r.title, r.author, r.licence, r.source, r.checked].every((v) => typeof v === 'string' && v.trim()));

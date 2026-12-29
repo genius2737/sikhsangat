@@ -1945,6 +1945,16 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'about {km} km': { pa: 'ਲਗਭਗ {km} ਕਿ.ਮੀ.', hi: 'लगभग {km} कि.मी.' },
     },
   },
+  {
+    where: 'src/gurus/GuruPortrait.tsx (the line under a Guru\'s old painting: when, by whom, its licence; 29 Dec 2026)',
+    text: {
+      'late 19th century': { pa: '19ਵੀਂ ਸਦੀ ਦਾ ਅਖ਼ੀਰ', hi: '19वीं सदी का अंत' },
+      'about 1685': { pa: 'ਲਗਭਗ 1685', hi: 'लगभग 1685' },
+      'Painter not known, Punjab': { pa: 'ਚਿੱਤਰਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ, ਪੰਜਾਬ', hi: 'चित्रकार ज्ञात नहीं, पंजाब' },
+      'Painter not known; collection of the Ram Rai Darbar, Dehradun': { pa: 'ਚਿੱਤਰਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ; ਰਾਮ ਰਾਇ ਦਰਬਾਰ, ਦੇਹਰਾਦੂਨ ਦੇ ਸੰਗ੍ਰਹਿ ਵਿੱਚੋਂ', hi: 'चित्रकार ज्ञात नहीं; राम राय दरबार, देहरादून के संग्रह से' },
+      'Public domain (old painting)': { pa: 'ਪੁਰਾਣਾ ਚਿੱਤਰ, ਸਭ ਦੇ ਵਰਤਣ ਲਈ ਖੁੱਲ੍ਹਾ (public domain)', hi: 'पुराना चित्र, सबके उपयोग के लिए खुला (public domain)' },
+    },
+  },
 ];
 
 export const PAGE_TEXT: DraftGroup['text'] = Object.assign({}, ...PAGE_GROUPS.map((g) => g.text));

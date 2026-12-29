@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { AppLanguage } from '@/page/AppLanguage';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ListGroup, ListItem, P, Screen, type, typo, useTheme } from '@/ui';
+import { Cols, ListGroup, ListItem, P, Screen, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useGurus } from '@/gurus/hooks';
 import { guruNumber } from '@/gurus/logic';
@@ -17,6 +17,7 @@ import { TEXT_OF } from '@/search/scopes';
 import { FeatureGate } from '@/page/WayOn';
 import { GuruListCard, TimelineCard } from '@/gurus/GuruCards';
 import { GURUS_LAYOUT_FLAG } from '@/gurus/cards';
+import { GuruSeat, useGuruPictures } from '@/gurus/GuruPortrait';
 
 // Behind feat_gurus, like its tiles: an address, a saved item or a reminder cannot open it while it is off.
 export default function GurusGated() {
@@ -33,6 +34,9 @@ function Gurus() {
   const { on } = useContent();
   const scoped = useScoped('gurus', gurus, TEXT_OF.guru);
   const cards = on(GURUS_LAYOUT_FLAG);
+  // Each Guru's approved painting stands where his number stood, with the number under it (src/gurus/GuruPortrait.tsx).
+  const pictureOf = useGuruPictures();
+  const small = (n: number) => <Text style={[type.small, { color: t.sub, textAlign: 'center', marginTop: 2 }]}>{n}</Text>;
   return (
     <Screen grid>
       <Stack.Screen options={{ title: ct('The Ten Gurus') }} />
@@ -42,7 +46,7 @@ function Gurus() {
       {cards ? (
         <View>
           {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
-          <GuruListCard gurus={scoped.shown} number={(g) => guruNumber(g, every)} />
+          <GuruListCard gurus={scoped.shown} number={(g) => guruNumber(g, every)} seat={(g, n, seat) => <GuruSeat picture={pictureOf(g.id)} number={seat} under={small(n)} />} />
           <View style={{ height: 16 }} />
           <TimelineCard gurus={gurus} legend />
         </View>
@@ -50,10 +54,10 @@ function Gurus() {
       <TimelineStrip gurus={gurus} />
       <View style={{ marginTop: 16 }}>
         {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
-        {scoped.shown.map((g) => { const n = guruNumber(g, every); return (
+        <Cols gap={32}>{scoped.shown.map((g) => { const n = guruNumber(g, every); return (
           <EntryRow key={g.id} label={`${n}. ${ct(g.name)}, ${g.years}. ${g.essence}`} onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
-              <Text style={[type.title, { color: t.icon, width: 32, textAlign: 'center' }]}>{n}</Text>
+              <GuruSeat picture={pictureOf(g.id)} under={small(n)} number={<Text style={[type.title, { color: t.icon, width: 32, textAlign: 'center' }]}>{n}</Text>} />
               <View style={{ flex: 1 }}>
                 <Text style={[typo('heading', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
                 {g.years ? <Text style={[typo('small', g.years), { color: t.sub }]}>{g.years}</Text> : null}
@@ -62,7 +66,7 @@ function Gurus() {
               </View>
             </View>
           </EntryRow>
-        ); })}
+        ); })}</Cols>
       </View>
       </>)}
       {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>{ct('No Gurus to show yet.')}</P> : null}

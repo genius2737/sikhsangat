@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4362), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4360), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -4370,8 +4370,6 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Story read aloud in Punjabi (https address of the recording) | ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੀ ਸਾਖੀ (ਰਿਕਾਰਡਿੰਗ ਦਾ https ਪਤਾ) |
 | Story read aloud in Hindi (https address of the recording) | ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹੀ ਸਾਖੀ (ਰਿਕਾਰਡਿੰਗ ਦਾ https ਪਤਾ) |
 | Who reads it (shown in the app; without a name nothing plays) | ਕੌਣ ਪੜ੍ਹਦਾ ਹੈ (ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ; ਨਾਮ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ) |
-| Guru pictures, the old switch (not used any more: each picture is now approved in the Review queue) | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ, ਪੁਰਾਣਾ ਸਵਿੱਚ (ਹੁਣ ਨਹੀਂ ਵਰਤਿਆ ਜਾਂਦਾ: ਹਰ ਤਸਵੀਰ ਜਾਂਚ ਦੀ ਕਤਾਰ ਵਿੱਚ ਮਨਜ਼ੂਰ ਹੁੰਦੀ ਹੈ) |
-| The old switch for Guru pictures. It does nothing any more: pictures now wait in the Review queue, each with its maker and licence, and show only when you approve them. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ ਦਾ ਪੁਰਾਣਾ ਸਵਿੱਚ। ਇਹ ਹੁਣ ਕੁਝ ਨਹੀਂ ਕਰਦਾ: ਤਸਵੀਰਾਂ ਹੁਣ ਜਾਂਚ ਦੀ ਕਤਾਰ ਵਿੱਚ ਉਡੀਕਦੀਆਂ ਹਨ, ਹਰ ਇੱਕ ਨਾਲ ਬਣਾਉਣ ਵਾਲਾ ਅਤੇ ਲਾਇਸੈਂਸ, ਅਤੇ ਤੁਹਾਡੇ ਮਨਜ਼ੂਰ ਕਰਨ ਤੇ ਹੀ ਦਿਸਦੀਆਂ ਹਨ। |
 
 ## Short words: menu, headings, buttons, boxes (515), backend/adminwordspage.js
 

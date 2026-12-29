@@ -104,7 +104,7 @@ It preloads the first screen's three fonts. The app waits at most 2 seconds for 
 - **No emoji**, anywhere: in the app, notifications, the dashboard, the store listing or the docs.
 - **Never use a sacred symbol as decoration**: no Khanda, no Ik Onkar (ੴ) and no Gurmukhi Gurbani as a logo, icon,
   watermark, bullet, background or loading sign. Gurbani appears only as Gurbani, to be read, with respect.
-- No figurative images of the Gurus or of any Sikh historical figure. Illustrations of architecture, objects and the
+- No figurative images of the Gurus or of any Sikh historical figure, with one exception: the ten old public-domain paintings of the Gurus in `src/data/seed/pictures.json` (pic-g1 to pic-g10) may show on the Gurus pages and the Pictures page, by the owner's word of 29 December 2026, each only after he approves it in the Review queue. Illustrations of architecture, objects and the
   sangat (faceless, heads covered, shown with respect) are allowed, only from `src/art` in its one style. Guru Granth
   Sahib Ji is never drawn as a decorative object.
 - **Streaks, gently (owner, 9 December 2026).** Gentle streaks and points are allowed on the Seva and streak screens, Simran and Learn. A streak is shown as a lit diya,

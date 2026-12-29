@@ -771,7 +771,6 @@ const CONFIG_FIELDS = [
   { key: 'feat_design_polish', label: 'Feature: Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_credits_page', label: 'Feature: Credits page (pictures, fonts, text and audio sources, each with its licence)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurus_layout', label: 'Feature: Gurus layout in cards (the timeline in a card with a key, the Gurus in one card with number seats; a Guru\'s page opens with a card of facts at a glance; no pictures; needs Gurus on)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_guru_images', label: 'Feature: Guru pictures, the old switch (not used any more: each picture is now approved in the Review queue)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reduced_motion', label: 'Feature: Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keep_awake', label: 'Feature: Keep screen on while reading (the screen does not sleep while a bani, Ang or Hukamnama is open; each person can turn it off in Settings)', type: 'select', options: ['on', 'off'] },
   // Preview only: the line is sent only by a server that was also given PREVIEW_BUILD_INFO (the PC's preview scripts).
@@ -884,7 +883,7 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: new features on by default): the 14 Dec screen jobs. Sections pane in every bani reader
   // (job 112); every BaniDB bani in Granths and in Gutkas and Pothi Sahib, grouped in folders (job 114); design polish and
   // the Credits page (jobs 121 and 122); Pangti of the day (135); Learn Gurmukhi with its Barakhadi chart (136); Gurdwara
-  // details (137). feat_guru_images stays off: no Guru picture has a clear licence.
+  // details (137).
   'feat_path_side_pane', 'feat_sources', 'feat_gutkas_pothi', 'feat_granths_regroup', 'feat_design_polish', 'feat_credits_page',
   'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details',
   // On since 2026-12-27 (owner: anyone can ask their own question, free): answers from the approved pages, found on the phone.
@@ -2332,7 +2331,7 @@ async function adminRoute(req, res, parts, url, by) {
       //   GET  /api/admin/review-queue
       //   POST /api/admin/review-queue { collection, ids: [...] | 'all', action: approve | hide | wait }
       //   POST /api/admin/review-queue { flag, value: on | off | review }   (a section's switch)
-      if (parts[2] === 'picture' && parts[3]) return pictures.serve(req, res, { row: load('pictures').find((p) => String(p.id) === parts[3]), dir: DATA_DIR, send, more: parts[4] });
+      if (parts[2] === 'picture' && parts[3]) return pictures.serve(req, res, { row: load('pictures').find((p) => String(p.id) === parts[3]), dir: DATA_DIR, send, more: parts[4], size: url.searchParams.get('size') });
       if (parts[2] === 'review-queue' && !parts[3]) {
         if (req.method === 'POST') {
           const b = await body(req);
@@ -2618,7 +2617,7 @@ const server = http.createServer(guard.listener(async (req, res) => {
       return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names };
       });
     }
-    if (parts[1] === 'pictures' && parts[2]) return pictures.serve(req, res, { row: publicRows('pictures').find((p) => String(p.id) === parts[2]), dir: DATA_DIR, send, more: parts[3] });
+    if (parts[1] === 'pictures' && parts[2]) return pictures.serve(req, res, { row: publicRows('pictures').find((p) => String(p.id) === parts[2]), dir: DATA_DIR, send, more: parts[3], size: url.searchParams.get('size') });
     if (req.method === 'GET' && isCollection(parts[1])) return sendBuilt(req, res, () => publicRows(parts[1]), { cache: 'no-cache' });
 
     // admin

@@ -4423,6 +4423,4 @@ module.exports = {
   'Story read aloud in Punjabi (https address of the recording)': 'ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੀ ਸਾਖੀ (ਰਿਕਾਰਡਿੰਗ ਦਾ https ਪਤਾ)',
   'Story read aloud in Hindi (https address of the recording)': 'ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹੀ ਸਾਖੀ (ਰਿਕਾਰਡਿੰਗ ਦਾ https ਪਤਾ)',
   'Who reads it (shown in the app; without a name nothing plays)': 'ਕੌਣ ਪੜ੍ਹਦਾ ਹੈ (ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ; ਨਾਮ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ)',
-  'Guru pictures, the old switch (not used any more: each picture is now approved in the Review queue)': 'ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ, ਪੁਰਾਣਾ ਸਵਿੱਚ (ਹੁਣ ਨਹੀਂ ਵਰਤਿਆ ਜਾਂਦਾ: ਹਰ ਤਸਵੀਰ ਜਾਂਚ ਦੀ ਕਤਾਰ ਵਿੱਚ ਮਨਜ਼ੂਰ ਹੁੰਦੀ ਹੈ)',
-  'The old switch for Guru pictures. It does nothing any more: pictures now wait in the Review queue, each with its maker and licence, and show only when you approve them.': 'ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ ਦਾ ਪੁਰਾਣਾ ਸਵਿੱਚ। ਇਹ ਹੁਣ ਕੁਝ ਨਹੀਂ ਕਰਦਾ: ਤਸਵੀਰਾਂ ਹੁਣ ਜਾਂਚ ਦੀ ਕਤਾਰ ਵਿੱਚ ਉਡੀਕਦੀਆਂ ਹਨ, ਹਰ ਇੱਕ ਨਾਲ ਬਣਾਉਣ ਵਾਲਾ ਅਤੇ ਲਾਇਸੈਂਸ, ਅਤੇ ਤੁਹਾਡੇ ਮਨਜ਼ੂਰ ਕਰਨ ਤੇ ਹੀ ਦਿਸਦੀਆਂ ਹਨ।',
 };

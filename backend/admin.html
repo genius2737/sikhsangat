@@ -853,7 +853,6 @@ const FEATURE_INFO = {
   feat_names_layout: 'Baby names new layout: needs Baby names on. Search, gender, first letter and the Hukamnama letter button in one card; the count and a chip for each filter in force above the list (tap a chip to remove it); each first letter in its own card; a clearer name sheet with the meaning in its own card. Same names and shortlist. Off keeps the earlier look.',
   feat_credits_page: 'Credits page: a Credits screen reached from More and Settings listing every picture, font, text source and audio source with its licence. Off hides the screen and both links.',
   feat_gurus_layout: 'Gurus layout: the timeline in a card with a key, the Gurus in one card with their numbers in round seats, and each Guru\'s page opening with a card of facts at a glance. Uses only the Guru rows you keep here; no pictures. Off keeps the earlier layout.',
-  feat_guru_images: 'The old switch for Guru pictures. It does nothing any more: pictures now wait in the Review queue, each with its maker and licence, and show only when you approve them.',
   feat_reduced_motion: 'Reduced motion: when the phone or browser asks for reduced motion, screen transitions, animated scrolling (reader auto-scroll, follow-along) and CSS pulsing are turned off. Gurbani text is never changed. Does nothing while off or when the device has not asked for it.',
   feat_web_offline: 'Website works offline: the website keeps its app shell so it opens with no network, shows an offline banner, and answers in 5 seconds with Retry when the network is blocked. Websites only; the phone app is unchanged. Off removes the saved copy.',
   feat_keypads: 'Three keypads: a Punjabi, English and Hindi switcher on the Pothi letter keypad and on every in-app keyboard (app and this dashboard). Punjabi comes first, the last choice is remembered on the device, and Hindi typing finds Gurbani. The full typing keyboards also need In-app keyboard on.',
@@ -934,7 +933,7 @@ const toastErr = (e) => toast(esc(e.message), true);
 
 // Promise-based confirm dialog. Body is HTML: callers must escape anything dynamic.
 function ask(title, bodyHtml, okLabel = 'OK', danger = false) {
-  const d = $('#askDlg');
+  const d = $('#askDlg'); $('#askYes').disabled = false;
   $('#askTitle').textContent = title; $('#askBody').innerHTML = bodyHtml;
   const yes = $('#askYes'); yes.textContent = okLabel; yes.className = danger ? 'danger solid' : 'primary';
   return new Promise((resolve) => {
@@ -4487,6 +4486,9 @@ async function showReviewQueue() {
     <td class="rq-acts"><button type="button" data-one="approve" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'checked' || i.permission === false ? 'disabled' : ''}>${w('Approve')}</button>
       <button type="button" data-one="hide" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'hidden' ? 'disabled' : ''}>${w('Hide')}</button>
       ${i.review !== 'needs review' ? `<button type="button" data-one="wait" data-col="${esc(s.collection)}" data-id="${esc(i.id)}">${w('Back to waiting')}</button>` : ''}</td></tr>`;
+  // The paintings of the Gurus not yet seen by everyone: the waiting ones, or the approved ones while the section is not on.
+  const pics = q.sections.find((x) => x.collection === 'pictures'), gurus = pics ? pics.items.filter((i) => i.guru && i.review !== 'hidden') : [], waiting = gurus.filter((i) => i.review === 'needs review');
+  const toShow = waiting.length ? waiting : pics && pics.value !== 'on' ? gurus : [];
   const section = (s) => `<div class="card section"><div class="bar" style="margin:0 0 8px"><div><h2 style="margin:0">${esc(nameOf(s))}</h2>
       <div class="sub">${w('{total} items · {waiting} waiting · {approved} approved · {hidden} hidden', s)} · ${w('section switch:')} <b>${esc(SW[s.value] || s.value)}</b></div></div>
       <div class="rq-acts"><label class="sr" for="sw-${esc(s.key)}">${w('Switch for {name}', { name: nameOf(s) })}</label><select id="sw-${esc(s.key)}" data-flag="${esc(s.key)}" style="width:auto">${['review', 'on', 'off'].map((v) => `<option value="${v}" ${s.value === v ? 'selected' : ''}>${esc(SW[v])}</option>`).join('')}</select>
@@ -4494,7 +4496,7 @@ async function showReviewQueue() {
       ${s.collection ? `<button type="button" data-picked="approve" data-col="${esc(s.collection)}">${w('Approve picked')}</button><button type="button" data-picked="hide" data-col="${esc(s.collection)}">${w('Hide picked')}</button>` : ""}</div></div>
     ${s.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">${w('Pick')}</span></th><th scope="col">${w('Item')}</th><th scope="col">${w('Review')}</th><th scope="col"><span class="sr">${w('Actions')}</span></th></tr></thead><tbody>${s.items.map((i) => row(s, i)).join('')}</tbody></table></div>` : `<p class="hint">${w('Nothing in this section yet.')}</p>`}</div>`;
   $('#main').innerHTML = `<div${inPunjabi() ? ' lang="pa"' : ''}><div class="bar"><div><h1>${w('Review queue')}</h1><div class="sub">${w('{total} new items · {waiting} waiting · {approved} approved · {hidden} hidden.', q)} ${w('The public sees an item only when it is approved and its section is switched on for everyone.')}${q.reviewServer ? ' ' + w('This server is the preview build: it shows waiting items too.') : ''}</div></div>
-      <div class="tools"><button type="button" id="rqLang" lang="${pickLang() === 'pa' ? 'en' : 'pa'}">${pickLang() === 'pa' ? 'English' : 'ਪੰਜਾਬੀ'}</button></div></div>${draftNote()}
+      <div class="tools">${toShow.length ? `<button type="button" class="primary" id="rqGurus">${w('See and approve the {n} paintings of the Gurus', { n: toShow.length })}</button> ` : ''}<button type="button" id="rqLang" lang="${pickLang() === 'pa' ? 'en' : 'pa'}">${pickLang() === 'pa' ? 'English' : 'ਪੰਜਾਬੀ'}</button></div></div>${draftNote()}
     ${q.sections.map(section).join('')}</div>`;
   $('#rqLang').onclick = () => $('#navLang').click();
   $$('#main .card table').forEach((t, i) => tableSearch(t, `reviewq-${i}`, aw('Search this section')));
@@ -4506,17 +4508,53 @@ async function showReviewQueue() {
     } catch (e) { toastErr(e); }
   };
   // A picture is approved by eye: the part the app shows, as the app shows it (fetched with the sign-in, shown as data).
+  const rqFile = async (id) => {
+    const r = await fetch('/api/admin/picture/' + encodeURIComponent(id), { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || aw('The picture could not be read just now.'));
+    const blob = await r.blob();
+    return new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
+  };
   $$('[data-rqpic]').forEach((b) => { b.onclick = async () => {
     b.disabled = true;
     try {
-      const r = await fetch('/api/admin/picture/' + encodeURIComponent(b.dataset.rqpic), { headers: { Authorization: 'Bearer ' + token } });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || aw('The picture could not be read just now.'));
-      const blob = await r.blob(), src = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
+      const src = await rqFile(b.dataset.rqpic);
       const item = q.sections.find((x) => x.collection === 'pictures').items.find((x) => x.id === b.dataset.rqpic), c = item.crop;
       const box = c ? `<div style="position:relative;overflow:hidden;width:260px;aspect-ratio:${c.ratio};margin:0 auto"><img src="${src}" alt="" style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"></div>` : `<img src="${src}" alt="" style="display:block;max-width:100%;max-height:60vh;margin:0 auto">`;
       await ask(item.title, `${box}<p class="hint">${esc([item.maker, item.date, item.licence].filter(Boolean).join(' · '))}</p>${item.note ? `<p class="hint">${esc(item.note)}</p>` : ''}`, 'OK');
     } catch (e) { toastErr(e); } finally { b.disabled = false; }
   }; });
+  // The paintings of the Gurus in one window, each whole as the app frames it (owner, 29 December 2026). The button that
+  // approves them and shows them to everyone wakes only when every one of them is there to be seen.
+  if ($('#rqGurus')) $('#rqGurus').onclick = async () => {
+    const list = toShow, files = new Map();
+    const answer = ask(aw('Show these {n} paintings to everyone?', { n: list.length }), `<p>${w('Look at each one first. When you press the button, they are approved and everyone sees them on the pages of the Gurus and on the Pictures page. Hide takes any of them away again.')}</p>
+      <p id="rqgSay" role="status">${w('Fetching the paintings…')}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px">${list.map((i) => `<figure style="margin:0;text-align:center"><div data-rqg="${esc(i.id)}" style="aspect-ratio:5/6;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;padding:4px"></div><figcaption style="font-size:13px;line-height:1.35;margin-top:4px">${esc(i.title)}</figcaption></figure>`).join('')}</div>
+      ${[...new Set(list.map((i) => [i.date, i.maker, i.licence].filter(Boolean).join(' · ')))].map((x) => `<p class="hint">${esc(x)}</p>`).join('')}`, aw('Approve and show'));
+    $('#askYes').disabled = true;
+    const seen = await Promise.race([answer.then(() => null), Promise.all(list.map(async (i) => {
+      try {
+        if (!files.has(i.file)) files.set(i.file, rqFile(i.file));
+        const src = await files.get(i.file), c = i.crop, box = $(`[data-rqg="${i.id}"]`); if (!box) return false;
+        const wide = c && c.ratio > 5 / 6;
+        box.innerHTML = c ? `<div style="position:relative;overflow:hidden;aspect-ratio:${c.ratio};${wide ? 'width:100%' : 'height:100%'}"><img alt="" style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"></div>` : '<img alt="" style="width:100%;height:100%;object-fit:contain">';
+        const img = $('img', box); img.src = src; await img.decode(); return true;
+      } catch { return false; }
+    }))]);
+    if (seen) {
+      const all = seen.every(Boolean), say = $('#rqgSay');
+      if (say) { say.textContent = all ? '' : aw('Some paintings could not be fetched, so they cannot be approved from here yet. Close this and try again in a while.'); say.hidden = all; say.style.color = 'var(--danger)'; }
+      if (all) $('#askYes').disabled = false;
+    }
+    if (!(await answer)) return;
+    try {
+      const ids = list.filter((i) => i.review === 'needs review').map((i) => i.id);
+      if (ids.length) await api('POST', '/admin/review-queue', { collection: 'pictures', ids, action: 'approve' });
+      if (pics.value !== 'on') await api('POST', '/admin/review-queue', { flag: 'feat_pictures', value: 'on' });
+      toast(w('Everyone sees the paintings now'));
+    } catch (e) { toastErr(e); }
+    showReviewQueue();
+  };
   $$('[data-one]').forEach((b) => { b.onclick = () => act(b.dataset.col, [b.dataset.id], b.dataset.one); });
   $$('[data-all]').forEach((b) => { b.onclick = async () => {
     if (!(await ask(aw('Approve all waiting items?'), `<p>${w('Every waiting item in this section becomes approved. The public sees them once the section is switched on for everyone. Items without a permission note are left waiting.')}</p>`, aw('Approve all')))) return;

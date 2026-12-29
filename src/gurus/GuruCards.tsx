@@ -1,6 +1,6 @@
 // The calmer Gurus layout (feat_gurus_layout, off by default), built only from the design system: raised paper cards,
-// round number seats in the gold wash, hairline dividers, theme colours and type. No picture of any Guru and no sacred
-// symbol: a Guru is shown by his number and name. All words come from the Guru rows (src/gurus/cards.ts).
+// round number seats in the gold wash, hairline dividers, theme colours and type. It draws no picture and no sacred
+// symbol itself: a Guru is shown by his number and name, and the page may put his approved painting in the seat. All words come from the Guru rows (src/gurus/cards.ts).
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -56,8 +56,9 @@ function Key({ color, faint, label }: { color: string; faint?: boolean; label: s
 }
 
 // All the Gurus in one raised card, a hairline between rows: number seat, name, years as Guru, essence and life bar.
-// `number(g)` is the Guru's own place (1 to 10), kept when the owner hides or reorders rows.
-export function GuruListCard({ gurus, number }: { gurus: Guru[]; number: (g: Guru) => number }) {
+// `number(g)` is the Guru's own place (1 to 10), kept when the owner hides or reorders rows. `seat` may stand something else
+// where the number stands (app/gurus.tsx).
+export function GuruListCard({ gurus, number, seat }: { gurus: Guru[]; number: (g: Guru) => number; seat?: (g: Guru, n: number, plain: React.ReactElement) => React.ReactNode }) {
   const t = useTheme();
   const ct = useChrome();
   if (!gurus.length) return null;
@@ -70,7 +71,7 @@ export function GuruListCard({ gurus, number }: { gurus: Guru[]; number: (g: Gur
           <ListBlock key={g.id}><Pressable accessibilityRole="button" accessibilityLabel={rowLabel({ ...g, name: ct(g.name) }, n, ct)}
             onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}
             style={({ pressed }) => [styles.row, pressed && { backgroundColor: t.sand }]}>
-            <GuruNumber n={n} />
+            {seat ? seat(g, n, <GuruNumber n={n} />) : <GuruNumber n={n} />}
             <View style={{ flex: 1 }}>
               <Text style={[typo('heading', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
               {line ? <Text style={[typo('small', line), { color: t.sub }]}>{line}</Text> : null}

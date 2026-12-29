@@ -139,7 +139,7 @@ function queue(load, config, videoRows = [], env = process.env) {
         if (col === 'sakhis' && v === 'checked' && !r.titlePa && !r.titleHi) continue;
         count(out, v);
         // A picture is approved by eye: its own page (the picture large, who made it, the licence) opens from the queue.
-        if (col === 'pictures') out.items.push({ id: String(r.id), title: titleOf(r), review: v, sources: !!r.licence, page: /^https:\/\//.test(r.page || '') ? r.page : '', licence: String(r.licence || ''), maker: String(r.maker || ''), date: String(r.date || ''), note: String(r.note || ''), crop: cropOf(r) });
+        if (col === 'pictures') out.items.push({ id: String(r.id), title: titleOf(r), review: v, sources: !!r.licence, page: /^https:\/\//.test(r.page || '') ? r.page : '', licence: String(r.licence || ''), maker: String(r.maker || ''), date: String(r.date || ''), note: String(r.note || ''), crop: cropOf(r), guru: String(r.guru || ''), file: String((load(col).find((x) => x.image && x.image === r.image) || r).id) });
         else out.items.push({ id: String(r.id), title: titleOf(r), review: v, sources: !!String(r.sources || '').trim() });
       }
     }

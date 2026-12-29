@@ -124,12 +124,12 @@ function Guru() {
       {header}
       {/* feat_gurus_layout (off by default): a hero card with the facts at a glance, the timeline is at the end. */}
       {cards ? (<>
+        <GuruPortrait id={g.id} />
         <GuruHero guru={g} index={index} />
-        <GuruPortrait name={g.name} id={g.id} />
       </>) : (<>
+      <GuruPortrait id={g.id} />
       <Text accessibilityRole="header" style={[typo('display', ct(g.name)), { color: t.ink }]}>{ct(g.name)}</Text>
       <Text style={[typo('body', order), { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
-      <GuruPortrait name={g.name} id={g.id} />
       <TimelineStrip gurus={gurus} active={g.id} />
       <View style={{ marginTop: 20 }}><InLangs quiet gap={6} texts={g.texts.essence}>{(x) => <Text style={[typo('heading', x), latinText(x) && { fontFamily: fonts.serifItalic }, { color: t.sub }]}>{x}</Text>}</InLangs></View>
       <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line }}>

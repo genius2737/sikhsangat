@@ -161,7 +161,7 @@ Granth Sahib Ji.
 
 - Do put the text first and controls at the edge.
 - Do use whitespace and hairlines before boxes, and give a box that earns its place rounded corners and a bottom edge.
-- Don't draw a Guru or any Sikh historical figure, or Guru Granth Sahib Ji as ornament.
+- Don't draw a Guru or any Sikh historical figure (the ten old paintings the owner allowed are named in docs/DESIGN-RULES.md), or Guru Granth Sahib Ji as ornament.
 - Don't use a Khanda, Ik Onkar or Gurbani as decoration, a logo or a loading sign.
 - Don't add emoji, a mascot, gradients, or a small label above a heading.
 - Gentle streaks and points are allowed on the Seva and streak screens, Simran and Learn. A streak is shown as a lit diya,

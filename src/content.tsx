@@ -121,7 +121,6 @@ const DEFAULT_CONFIG: Config = {
   feat_design_polish: 'on', // Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar (job 121)
   feat_credits_page: 'on', // the Credits page and its rows in More and Settings (job 122)
   feat_gurus_layout: 'off', // Gurus list and Guru pages in raised cards (src/gurus/GuruCards.tsx); words from the Guru rows only, no pictures
-  feat_guru_images: 'off', // approved, licensed Guru pictures only; the owner approves each by eye (src/credits)
   feat_reduced_motion: 'off',
   feat_keep_awake: 'off', // Keep screen on while reading (the screen does not sleep while a bani, Ang or Hukamnama is open; each person can turn it off in Settings)
   feat_titles_i18n: 'off', // track, album, folder, ragi and raag titles in Punjabi or Hindi (src/titles); needs a native reader

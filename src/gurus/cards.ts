@@ -1,6 +1,6 @@
 // The calmer Gurus layout (feat_gurus_layout, off by default): what the cards on the Gurus list and a Guru's page show.
 // Pure helpers, no React Native imports, so Node can test them. Every word shown comes from the Guru rows the owner
-// keeps in the dashboard (or the bundled seed); nothing about the Gurus is written here. No picture of any Guru.
+// keeps in the dashboard (or the bundled seed); nothing about the Gurus is written here.
 import { type Guru, type Tr, bornText, guruship, gurushipLabel, lifeYears, plain } from './logic.ts';
 import { placeIn } from '../review/names.ts';
 
