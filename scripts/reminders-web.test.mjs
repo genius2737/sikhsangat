@@ -122,6 +122,8 @@ for (const [width, height] of [[390, 800], [1280, 800]]) {
     await page.getByText(/already passed/).first().waitFor({ timeout: 5000 });
     // A day that is not there cannot be chosen: February has no 30.
     await pick('Month', 'February'); await box('Day').click(); await tick();
+    // The list opens at the chosen day and draws the rows around it a moment later, by the real clock, not the test's.
+    for (let i = 0; i < 25 && !(await page.getByRole('option', { name: /^28(,|$)/ }).count()); i++) { await page.waitForTimeout(200); await tick(); }
     assert(await page.getByRole('option', { name: /^28(,|$)/ }).count() === 1 && await page.getByRole('option', { name: /^30(,|$)/ }).count() === 0, 'February offers a 30th day');
     // Escape closes the list, not the form under it.
     await page.keyboard.press('Escape'); await tick(); await page.waitForTimeout(400); await tick();

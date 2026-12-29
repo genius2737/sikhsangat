@@ -65,8 +65,13 @@ async function check(name, fn) {
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
+// BaniDB's own answer. Where api.banidb.com cannot be reached, BaniDB's text as src/reader/sections.fixture.json keeps it
+// (scripts/sections/make-fixture.mjs) is given to this script and to the page, in BaniDB's own shape. A text is never written here.
+const SAVED = JSON.parse(readFileSync(join(ROOT, 'src', 'reader', 'sections.fixture.json'), 'utf8'));
+const savedBani = (id) => ({ baniInfo: { baniID: Number(id) }, verses: SAVED[id].rows.map(([header, paragraph, pageNo, unicode, en], i) => ({ header, paragraph, verse: { verseId: i + 1, pageNo, verse: { unicode }, transliteration: { en } } })) });
+let live = true;
 async function bani(id) {
-  const j = await (await fetch(`https://api.banidb.com/v2/banis/${id}?length=s`)).json();
+  const j = live ? await (await fetch(`https://api.banidb.com/v2/banis/${id}?length=s`)).json() : savedBani(id);
   return j.verses.map((x) => ({ header: x.header, paragraph: x.paragraph, gurmukhi: x.verse.verse.unicode, translit: x.verse.transliteration?.en ?? '' }));
 }
 
@@ -92,6 +97,8 @@ async function main() {
     await context.addInitScript(() => { if (!localStorage.getItem('sangat-saathi:onboarding:v1')) localStorage.setItem('sangat-saathi:onboarding:v1', JSON.stringify({ done: true, lang: 'en', permissions: {} })); });
     await context.route('**/*', async (r) => {
       const u = r.request().url();
+      const asked = !live && /^https:\/\/api\.banidb\.com\/v2\/banis\/(\d+)/.exec(u);
+      if (asked && SAVED[asked[1]]) return r.fulfill({ status: 200, body: JSON.stringify(savedBani(asked[1])), headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
       if (!u.startsWith(API)) return r.fallback();
       try {
         const res = await fetch(backend.url + u.slice(API.length), { method: r.request().method(), headers: { 'content-type': 'application/json' } });
@@ -111,6 +118,8 @@ async function main() {
     return boxes.some((b) => b.x >= minX && b.y >= -2 && b.y + b.h <= vh + 2);
   };
 
+  live = await fetch('https://api.banidb.com/v2/banis/31?length=s', { signal: AbortSignal.timeout(20000) }).then((r) => r.ok, () => false);
+  console.log(live ? 'Text: BaniDB, live' : 'Text: the saved copy of BaniDB (api.banidb.com cannot be reached)');
   const suk = await bani(31), sm = buildSections(suk);
   const ash = sm.list.filter((x) => suk[x.title].gurmukhi.includes('ਅਸਟਪਦੀ'));
   const anand = await bani(10), an = buildSections(anand, 10);

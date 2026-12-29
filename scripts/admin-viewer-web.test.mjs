@@ -40,6 +40,7 @@ try {
   assert.equal(await page.locator('#viewBody audio').getAttribute('src'), 'https://www.sikhnet.com/gurbani/audio/play/1');
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('viewDlg').open && !document.getElementById('viewBody').innerHTML, null, { timeout: 2000 }).catch(() => {}); // the browser says "closed" a moment after the key
   assert.equal(await page.locator('#viewBody').innerHTML(), '', 'closing with Esc stops what was playing');
 
   await open('https://sikhlive.com/kirtan.htm');

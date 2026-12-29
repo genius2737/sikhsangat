@@ -134,9 +134,16 @@ await check('1280px: side menu with every section; How loud: volumes never reach
 });
 for (const width of [390, 1280]) await check(width + 'px: everywhere settings with job 117 lists: size and faintness choices save inside the caps', { width, edit: 'on', prefs: ON }, async ({ page }) => {
   await page.goto(origin + '/affirmations/background');
-  await page.getByRole('button', { name: 'Text size: Large' }).click({ timeout: 20000 });
-  await page.getByRole('button', { name: 'How faint: Clearer' }).click();
-  await page.getByRole('button', { name: /^Where on the screen: / }).last().click();
+  // More than two choices are a drop-down (src/affirmations/components.tsx Choice).
+  const choose = async (label, option) => {
+    await page.getByRole('button', { name: new RegExp(`^${label}: `) }).click({ timeout: 20000 });
+    await page.getByRole('option', { name: option, exact: true }).click();
+    await page.getByRole('button', { name: `${label}: ${option}`, exact: true }).waitFor();
+  };
+  await choose('Text size', 'Large');
+  await choose('How faint', 'Clearer');
+  await page.getByRole('button', { name: /^Where on the screen: / }).click();
+  await page.getByRole('option').last().click();
   const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
   assert.deepEqual([saved.size, saved.opacity, saved.place], [28, 0.22, 'low']);
 });

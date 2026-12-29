@@ -91,7 +91,8 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         await go('/listen');
         await page.getByText('SikhNet Play', { exact: true }).first().click();
         await page.waitForURL(/sikhnet-play/);
-        await page.getByText('From SikhNet Play. Audio belongs to its owners and streams from SikhNet in the app’s own player.').waitFor({ timeout: 20000 });
+        await page.getByText('Thousands of kirtan, katha and paath recordings from SikhNet.', { exact: false }).waitFor({ timeout: 20000 });
+        assert(!(await page.getByText('Audio belongs to its owners', { exact: false }).count()), 'a credit line: they stand on the Credits page only (2f4bfad)');
         await page.screenshot({ path: join(WEB, `home-${label}.png`), fullPage: false });
         // The first category the screen shows: SikhNet's own menu rows are left out (critique M20).
         const cat = data.categories.findIndex((name, i) => !isMenuLeftover(name) && data.tracks.some((t) => t[4].includes(i)));
@@ -122,9 +123,11 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         await page.getByRole('button', { name: new RegExp(`^${who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\. `) }).first().click();
         await page.waitForURL(/artist=/);
         await page.getByRole('button', { name: /Plays in the app’s player$/ }).first().waitFor();
-        await page.getByRole('button', { name: 'ਪੰਜਾਬੀ' }).last().click();
+        // The page's own language is a drop-down at its end (src/listen/PageLanguage.tsx).
+        const language = async (to) => { await page.getByRole('button', { name: /: (English|ਪੰਜਾਬੀ|हिन्दी)$/ }).last().click(); await page.getByRole('option', { name: new RegExp(`^${to}(,|$)`) }).click(); };
+        await language('ਪੰਜਾਬੀ');
         await page.getByRole('button', { name: /ਚੱਲਦਾ ਹੈ$/ }).first().waitFor();
-        await page.getByRole('button', { name: 'हिन्दी' }).last().click();
+        await language('हिन्दी');
         await page.getByRole('button', { name: /चलता है$/ }).first().waitFor();
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the page is wider than the screen');
       });

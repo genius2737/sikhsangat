@@ -136,7 +136,6 @@ async function main() {
     await page.waitForTimeout(1500);
     await page.getByRole('tab', { name: /Kirtan/ }).click();
     await page.waitForTimeout(800);
-    await page.getByText('English', { exact: true }).first().click();
     await page.getByRole('button', { name: 'Play: Quiet Tone' }).click({ timeout: 10000 });
     await page.waitForTimeout(1200);
 

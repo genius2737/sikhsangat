@@ -76,8 +76,9 @@ await context.route(`${API}/**`, async (r) => {
   const res = await fetch(base + u.slice(API.length), { method: m, headers: { 'content-type': 'application/json', ...(headers.authorization ? { authorization: headers.authorization } : {}) }, body: m === 'GET' || m === 'HEAD' ? undefined : r.request().postDataBuffer() });
   return r.fulfill({ status: res.status, body: Buffer.from(await res.arrayBuffer()), headers: { 'Content-Type': res.headers.get('content-type') || 'application/json', ...cors } });
 });
-// POINTS_SAMPLE_BANI=1: no internet here, so the stored BaniDB answer of scripts/samples stands in for the bani's text.
-if (process.env.POINTS_SAMPLE_BANI === '1') {
+// POINTS_SAMPLE_BANI=1, or BaniDB cannot be reached: so the stored BaniDB answer of scripts/samples stands in for the bani's text.
+if (process.env.POINTS_SAMPLE_BANI === '1' || !(await fetch('https://api.banidb.com/v2/banis/9?length=s', { signal: AbortSignal.timeout(20000) }).then((r) => r.ok, () => false))) {
+  console.log('Text: the saved BaniDB answer of scripts/samples');
   const sample = readFileSync(join(ROOT, 'scripts', 'samples', 'banis-27.json'));
   await context.route('https://api.banidb.com/**', (r) => (/\/banis\/9(\?|$)/.test(r.request().url()) ? r.fulfill({ status: 200, body: sample, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }) : r.abort()));
 }
@@ -96,6 +97,10 @@ const go = async (p) => { await page.goto(origin + p, { waitUntil: 'networkidle'
 // Only what is on screen: earlier screens of the stack stay in the page, hidden.
 const see = (t) => page.getByText(t, { exact: false }).filter({ visible: true }).first().waitFor({ timeout: 20000 });
 const btn = (name) => page.getByRole('button', { name }).filter({ visible: true }).first();
+// The page's own language is a drop-down (src/listen/PageLanguage.tsx); its caption is in the language chosen now.
+const language = async (name) => { await btn(/: (English|ਪੰਜਾਬੀ|हिन्दी|हिंदी)$/).click(); await page.getByRole('option', { name: new RegExp(`^${name}(,|$)`) }).click(); };
+// The bani's own lines are on the screen (the credit stands on the Credits page only, 2f4bfad).
+const textIsHere = () => page.waitForFunction(() => (document.body.innerText.match(/[\u0A00-\u0A7F]{2,}[^\n]*॥/g) || []).length > 10, null, { timeout: 20000 });
 const body = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 const noSideways = async (label) => {
   const w = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -118,10 +123,10 @@ try {
 
   await check('the app language first (English); a chip tapped on Seva holds there and never changes Home', async () => {
     await go('/seva'); await see('Light your diya today');
-    await btn('ਪੰਜਾਬੀ').click(); await see('ਅੱਜ ਆਪਣਾ ਦੀਵਾ ਜਗਾਓ');
+    await language('ਪੰਜਾਬੀ'); await see('ਅੱਜ ਆਪਣਾ ਦੀਵਾ ਜਗਾਓ');
     await go('/seva'); await see('ਅੱਜ ਆਪਣਾ ਦੀਵਾ ਜਗਾਓ');
     await go('/'); assert(/Seva and streak/.test(await body()) && !/ਸੇਵਾ/.test(await body()), 'Home left the app language');
-    await go('/seva'); await btn('English').click(); await see('Light your diya today');
+    await go('/seva'); await language('English'); await see('Light your diya today');
   });
   await check('guest: Home and More lead there; an unlit diya, an empty calendar and no scolding words', async () => {
     await go('/');
@@ -135,9 +140,9 @@ try {
   await check('guest: every button on the screen (tabs, months, languages, Nitnem, Simran, board, account)', async () => {
     for (const tab of ['This month', 'All time', 'This week']) await btn(tab).click();
     assert(await btn('Earlier month').isDisabled() && await btn('Later month').isDisabled(), 'months with nothing in them can be opened');
-    await btn('ਪੰਜਾਬੀ').click(); await see('ਅੱਜ ਆਪਣਾ ਦੀਵਾ ਜਗਾਓ'); await shot(page, 'app-390-seva-punjabi');
-    await btn('हिन्दी').click(); await see('आज अपना दीया जलाएँ');
-    await btn('English').click(); await see('Light your diya today');
+    await language('ਪੰਜਾਬੀ'); await see('ਅੱਜ ਆਪਣਾ ਦੀਵਾ ਜਗਾਓ'); await shot(page, 'app-390-seva-punjabi');
+    await language('हिन्दी'); await see('आज अपना दीया जलाएँ');
+    await language('English'); await see('Light your diya today');
     await btn('Open Nitnem').click(); await page.waitForURL(/nitnem/);
     await go('/seva'); await btn('Open Simran').click(); await page.waitForURL(/simran/);
     await go('/seva'); await btn('Save them online').click(); await page.waitForURL(/account/);
@@ -154,10 +159,10 @@ try {
     assert(!/day streak/i.test(await body()), 'the old goal streak words still show');
   });
   await check('a paath counts when read to the end, not when opened', async () => {
-    await go('/bani/9'); await see('Text courtesy of BaniDB');
+    await go('/bani/9'); await textIsHere();
     await page.waitForTimeout(16500);
     await go('/seva'); await see('Paaths: 0');
-    await go('/bani/9'); await see('Text courtesy of BaniDB');
+    await go('/bani/9'); await textIsHere();
     // Read through, screen by screen: a jump to the last line is not a paath (H3: most of the lines must have been on screen).
     for (let left = 1, k = 0; left > 0 && k < 200; k++) {
       left = await page.evaluate(() => { let l = 0; for (const e of document.querySelectorAll('div')) if (e.scrollHeight > e.clientHeight + 100 && getComputedStyle(e).overflowY === 'auto') { e.scrollTop += e.clientHeight * 0.6; l = Math.max(l, e.scrollHeight - e.clientHeight - e.scrollTop - 2); } return l; });

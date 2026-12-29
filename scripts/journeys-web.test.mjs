@@ -196,10 +196,12 @@ async function main() {
       await go('/');
       // The splash (public/index.html) stays until the app draws, which can be after the network is idle.
       await btn('Sikh History').waitFor({ timeout: 20000 });
-      for (const tile of ['Guru Granth Sahib', 'Sakhis', 'The Gurus', 'Sikh History', 'Calendar', 'Gurdwaras', 'Learn Gurmukhi / Punjabi', 'Baby names', 'Learn Harmonium', 'Family tree']) assert(await btn(tile).count(), `no ${tile} tile`);
+      for (const tile of ['Guru Granth Sahib', 'Sikh History', 'Calendar', 'Gurdwaras', 'Learn Gurmukhi / Punjabi', 'Baby names', 'Learn Harmonium', 'Family tree']) assert(await btn(tile).count(), `no ${tile} tile`);
+      // One place for each thing (2f4bfad): Sakhis and the Gurus are inside Sikh History, not tiles of their own beside it.
+      for (const tile of ['Sakhis', 'The Gurus']) assert(!(await btn(tile).count()), `${tile} has a tile of its own beside Sikh History`);
       await fits('home');
       // The edge check itself must catch a too-wide element inside a screen (C-1 review: the old one could not fail).
-      await page.evaluate(() => { const host = [...document.querySelectorAll('[role="button"]')].find((b) => /Sakhis/.test(b.getAttribute('aria-label') || b.innerText)).parentElement; const d = document.createElement('div'); d.id = 'too-wide'; d.textContent = 'too wide'; d.style.width = '900px'; d.style.minWidth = '900px'; d.style.flexShrink = '0'; host.appendChild(d); });
+      await page.evaluate(() => { const host = [...document.querySelectorAll('[role="button"]')].find((b) => /Sikh History/.test(b.getAttribute('aria-label') || b.innerText)).parentElement; const d = document.createElement('div'); d.id = 'too-wide'; d.textContent = 'too wide'; d.style.width = '900px'; d.style.minWidth = '900px'; d.style.flexShrink = '0'; host.appendChild(d); });
       let caught = false;
       try { await fits('self-test'); } catch { caught = true; }
       await page.evaluate(() => document.getElementById('too-wide').remove());
@@ -356,6 +358,7 @@ async function main() {
       await go('/');
       await btn('Sikh History').click();
       await page.waitForURL(/\/history/, { timeout: 10000 });
+      for (const inside of [/^The Ten Gurus\./, /^Sakhis\./]) await btn(inside).waitFor({ timeout: 15000 });
       // On the website only rows with a saved copy are listed (the one saved above); they open the app's own reader.
       const row = page.getByRole('link', { name: new RegExp(`^${HISTORY_PAGE.title}\\..*Read the page here$`) }).first();
       await row.waitFor({ timeout: 15000 }).catch(() => {});

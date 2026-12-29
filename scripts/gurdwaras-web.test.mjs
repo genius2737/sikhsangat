@@ -107,6 +107,9 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
       return await r.fulfill({ status: res.status, headers: { 'Content-Type': res.headers.get('content-type') || 'application/json', 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(await res.arrayBuffer()) });
     } catch { return r.abort().catch(() => {}); }
   });
+  // The test browser forgets the pretended place once a page with a frame of another site (the map) is left, and then never
+  // answers; a real one keeps asking the phone. So it is told the place again after such a page.
+  const placeAgain = () => ctx.setGeolocation({ latitude: 17.41234, longitude: 78.47654 });
   const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(e.message));
   const see = (t, ms = 10000) => page.getByText(t, { exact: false }).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: ms });
   const gone = async (t) => !(await page.getByText(t, { exact: false }).filter({ visible: true }).count());
@@ -172,7 +175,7 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
     // Location allowed: Directions shows the way at once, rounded in the same way, with the start to change.
     await page.goBack(); await btn(/^Directions to Gurdwara Stand-in One/).click(); await see('From: your location'); assert((await q()).saddr === '17.41,78.48' && (await q()).dirflg === 'd', JSON.stringify(await q())); assert(!page.url().includes('17.41'), 'the address bar');
     // Loaded again, or opened from an address somebody sent: no press asked for the way, so nothing is read and Google gets no start.
-    net.out.length = 0; await page.reload({ waitUntil: 'load' }); await see('Where do you start?'); await page.waitForTimeout(600); assert(await gone('From: your location') && !asks(/google.*saddr/).length, 'the place was read with no press');
+    net.out.length = 0; await page.reload({ waitUntil: 'load' }); await placeAgain(); await see('Where do you start?'); await page.waitForTimeout(600); assert(await gone('From: your location') && !asks(/google.*saddr/).length, 'the place was read with no press');
     await btn(/^From where I am/).click(); await see('From: your location');
   });
   await check(`${label}: Google cannot be reached: a plain message, OpenStreetMap's map, and Try again that works`, async () => {
@@ -183,10 +186,10 @@ for (const [label, viewport] of [['phone 390', { width: 390, height: 844 }], ['d
   await check(`${label}: the area of a search on Google's map, for a town and for where I am`, async () => {
     await page.goto(origin + '/gurdwaras', { waitUntil: 'load' }); world.delay = 0; await search('Hyderabad'); await see('Stand-in Two');
     await btn(/^See this area on the map/).click(); await see('Gurdwaras near Hyderabad, India');
-    assert((await frame('[data-testid="google-map"]').getAttribute('src')).includes('q=gurdwara%20near%20Hyderabad%2C%20India&z=12'), 'the town'); await shot('10-area'); await page.goBack();
+    assert((await frame('[data-testid="google-map"]').getAttribute('src')).includes('q=gurdwara%20near%20Hyderabad%2C%20India&z=12'), 'the town'); await shot('10-area'); await page.goBack(); await placeAgain();
     await btn(/^Gurdwaras near me/).click(); await see('within 15 km of your location'); await btn(/^See this area on the map/).click(); await see('Gurdwaras near you');
     assert((await frame('[data-testid="google-map"]').getAttribute('src')).includes('q=gurdwara&ll=17.41%2C78.48&z=12'), await frame('[data-testid="google-map"]').getAttribute('src'));
-    assert(/near=%40me|near=@me/.test(page.url()) && !/17\.4/.test(page.url()), page.url()); await page.reload({ waitUntil: 'load' }); await see('No place was given for the map'); await btn(/^Find a Gurdwara/).click(); await btn(/^Gurdwaras near me/).waitFor(); await see('within 15 km of your location');
+    assert(/near=%40me|near=@me/.test(page.url()) && !/17\.4/.test(page.url()), page.url()); await page.reload({ waitUntil: 'load' }); await placeAgain(); await see('No place was given for the map'); await btn(/^Find a Gurdwara/).click(); await btn(/^Gurdwaras near me/).waitFor(); await see('within 15 km of your location');
   });
   await check(`${label}: a historical Gurdwara shows at once in its city, and History opens it`, async () => {
     await page.goto(origin + '/gurdwaras', { waitUntil: 'load' }); world.delay = 3000; await search('ਅੰਮ੍ਰਿਤਸਰ'); await see('Sri Harmandir Sahib', 1500);

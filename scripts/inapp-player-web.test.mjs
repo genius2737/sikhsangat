@@ -165,7 +165,7 @@ async function main() {
           const b = await page.getByRole('button', { name: n }).first().boundingBox();
           assert(b && b.width >= 44 && b.height >= 44, `${n} is smaller than 44 px: ${JSON.stringify(b)}`);
         }
-        assert(/Not made by Sangat Saathi/.test(await page.locator('body').innerText()), 'no credit line');
+        assert(!/Not made by Sangat Saathi/.test(await page.locator('body').innerText()), 'a credit line: they stand on the Credits page only (owner, 29 Dec 2026)');
         assert(await page.locator('[data-testid="inapp-player"]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'sideways scroll');
         stayed('player opened');
       });

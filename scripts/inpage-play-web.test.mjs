@@ -105,17 +105,26 @@ async function main() {
         continue;
       }
 
-      await check(`${tag}: SikhNet rows say they play in the app's player; Show all and search still work`, async () => {
+      await check(`${tag}: SikhNet rows say they play in the app's player; groups open and close, and search still works`, async () => {
         const body = await page.locator('body').innerText();
         // Said in each row's own name (screen readers); it is no longer printed under every title (27 Dec 2026). 'Simran' alone is the side menu.
+        // More than four groups stand as rows that open (owner, 29 Dec 2026: less space): a group's rows show after a press, all of them.
+        const links = async () => (await page.getByRole('link').count());
+        const before = await links();
+        const fold = (name) => page.getByRole('button', { name: new RegExp(`^${name}, \\d+`) }).first();
+        let opened = 0;
+        for (const name of ['CHALIYA2020 album', 'Simran']) {
+          const n = Number((await fold(name).getAttribute('aria-label')).match(/, (\d+)/)[1]);
+          assert(await fold(name).getAttribute('aria-expanded') === 'false', `${name} stands open`);
+          await fold(name).click(); opened += n;
+          assert(await fold(name).getAttribute('aria-expanded') === 'true' && await links() === before + opened, `${name}: ${await links() - before} rows of ${opened}`);
+        }
         const rows = await page.getByRole('link').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || '').filter((n) => /CHALIYA|SIMRAN/i.test(n) && n !== 'Simran'));
         assert(rows.length && rows.every((n) => /Plays in the app’s player/.test(n)), `no honest note on a SikhNet row: ${rows.find((n) => !/Plays in the app’s player/.test(n)) || 'no rows'}`);
         assert(!/website is linked|Open the website/.test(body), 'a way out is still offered');
         assert(!/Read the page here/.test(body), 'the old words remain');
-        const all = page.getByRole('button', { name: /^Show all \(\d+\)/ }).first();
-        const before = await page.getByRole('link').count();
-        await all.click();
-        assert(await page.getByRole('link').count() > before, 'Show all shows no more rows');
+        await fold('Simran').click(); await fold('CHALIYA2020 album').click();
+        assert(await links() === before, 'a second press does not close the groups');
         const box = page.getByRole('textbox').first();
         await box.fill('simran');
         await page.waitForTimeout(400);
