@@ -3662,9 +3662,10 @@ function wireAlerts(what, again) {
   if ($('#alHk')) $('#alHk').onchange = (e) => save({ feat_hukamnama_alert: e.target.checked ? 'on' : 'off' });
   if ($('#alDayForm')) $('#alDayForm').onsubmit = (e) => { e.preventDefault(); const v = $('#alDay').value; sentBoxes(e.target); save({ news_alerts_per_day: v }); };
   $('#alTest').onclick = async () => {
-    const said = $('#alTestSaid'); $('#alTest').disabled = true; said.textContent = 'Sending…';
+    // Both are kept: another page may be open when the answer comes.
+    const said = $('#alTestSaid'), b = $('#alTest'); b.disabled = true; said.textContent = 'Sending…';
     try { const r = await alertTest(what); said.textContent = r.sent ? 'Sent. The browser\'s push service took it, so it should show in a few seconds. If it does not, check that the computer itself allows notifications from this browser.' : `Not sent: the browser's push service answered ${r.status || 'nothing'}. Please try again in a while.`; } catch (e) { said.textContent = e.message || 'The test could not be sent.'; }
-    $('#alTest').disabled = false;
+    b.disabled = false;
   };
 }
 // ---------- Daily Hukamnama (backend/dailyhukamnama.js, feat_daily_hukamnama) ----------
@@ -4650,8 +4651,8 @@ async function showTitles() {
   let finding = 0;
   $('#tiFind').oninput = async (e) => { const mine = ++finding; q.q = e.target.value; try { const found = await load(); if (mine !== finding) return; d = found; draw(); } catch (x) { toastErr(x); } };
   $('#tiSuggest').onclick = async () => {
-    const roman = $('#tiEn').value.trim() || $('#tiId').value.trim();
-    try { const r = await api('GET', '/admin/titles?suggest=' + encodeURIComponent(roman)); $('#tiSug').textContent = r.suggest && (r.suggest.pa || r.suggest.hi) ? 'Machine suggestion (not checked by a native reader): Punjabi ' + r.suggest.pa + ' · Hindi ' + r.suggest.hi + '. Type your own above to replace it.' : 'No suggestion for this text.'; } catch (x) { toastErr(x); }
+    const roman = $('#tiEn').value.trim() || $('#tiId').value.trim(), said = $('#tiSug'); // kept: another page may be open when the answer comes
+    try { const r = await api('GET', '/admin/titles?suggest=' + encodeURIComponent(roman)); said.textContent = r.suggest && (r.suggest.pa || r.suggest.hi) ? 'Machine suggestion (not checked by a native reader): Punjabi ' + r.suggest.pa + ' · Hindi ' + r.suggest.hi + '. Type your own above to replace it.' : 'No suggestion for this text.'; } catch (x) { toastErr(x); }
   };
   $('#tiSave').onclick = async () => {
     const body = { kind: $('#tiKind').value, id: $('#tiId').value, en: $('#tiEn').value, pa: $('#tiPa').value, hi: $('#tiHi').value };
