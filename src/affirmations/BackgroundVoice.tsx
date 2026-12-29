@@ -3,7 +3,7 @@
 // same line the faint layer shows for the same moment (see lineForSlot), at a low audible volume, and keeps going with
 // the screen off: Android through the foreground service (modules/sangat-bgvoice), iPhone through the audio background
 // mode, and the web only while the page is open (Media Session on an installed web app). Stop silences everything.
-// At Very soft and Silent it goes on behind everything, calls and other apps too (owner, 29 Dec 2026). Otherwise it
+// At Very soft, Whisper and Completely silent it goes on behind everything, calls and other apps too (owner, 29 Dec 2026). Otherwise it
 // is never heard over other sound (H16): when kirtan, radio or anything else plays, in this app or (Android) another, it
 // stops and stays stopped until the person presses Play. An iPhone and a browser do not tell an app what other apps play.
 import React, { useEffect, useRef, useState } from 'react';
@@ -19,8 +19,9 @@ import { ownSound } from './pages';
 import { planFor } from './everywhere';
 import { useBackgroundLines, useEverywhere, setEverywhere } from './everywhereStore';
 import { useAffirmations } from './storage';
-import { RATE, allDayMayRun, effectiveVolume, isBehind, lineForSlot } from './bgvoice';
-import { getSession, stopSession, useSession, voiceEvent, waitSession, useBgVoice } from './bgvoiceStore';
+import { CAN_SILENT_LINE, silentLine, silentOf } from '@/silent/make';
+import { RATE, allDayMayRun, effectiveVolume, isBehind, lineForSlot, loudHere } from './bgvoice';
+import { getSession, setSilentNow, stopSession, useSession, voiceEvent, waitSession, useBgVoice } from './bgvoiceStore';
 import { native, readBattery, type ServiceAction } from './bgvoiceNative';
 import { VOICE_NOTICE, notificationWords, t3 } from './notice';
 
@@ -43,7 +44,8 @@ export default function BackgroundVoice() {
   const { on } = useContent();
   const lang = useOnboarding().saved.lang;
   const ev = useEverywhere();
-  const vp = useBgVoice();
+  const kept = useBgVoice();
+  const vp = { ...kept, loud: loudHere(kept.loud, CAN_SILENT_LINE) };
   const session = useSession();
   const { prefs: aff, recordings } = useAffirmations();
   const phase = useListen().phase;
@@ -66,6 +68,7 @@ export default function BackgroundVoice() {
   now.current = { vp, session, pool, recordings, quiet };
   const speaking = useRef(0); // the line the computer voice is in the middle of, or 0
   const lineNo = useRef(0);
+  const turn = useRef(0); // a silent line takes a moment to make: one that is no longer wanted is not played
 
   const voice = useAudioPlayer(null);
   const bg = useAudioPlayer(null);
@@ -75,6 +78,8 @@ export default function BackgroundVoice() {
   // Stop everything the voice started.
   const silence = () => {
     speaking.current = 0;
+    turn.current++;
+    setSilentNow(null);
     Speech.stop().catch(() => {});
     try { voice.pause(); } catch {}
     try { bg.pause(); } catch {}
@@ -189,6 +194,19 @@ export default function BackgroundVoice() {
       const vol = effectiveVolume(c.vp);
       Speech.stop().catch(() => {});
       const mine = c.vp.source === 'mine' ? c.recordings[line.id] : '';
+      if (c.vp.loud === 'silent') {
+        // Never the ordinary voice in its place: a line that cannot be made is left out.
+        const my = ++turn.current;
+        try { voice.pause(); } catch {}
+        Promise.all([mine ? silentOf(mine) : silentLine(line.text, c.vp.voiceId, RATE[c.vp.speed]), setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {})]).then(([s]) => {
+          if (my !== turn.current || now.current.quiet || now.current.vp.loud !== 'silent' || !getSession().running) return;
+          voice.replace({ uri: s.uri }); voice.volume = vol; voice.play();
+          setSilentNow({ levels: s.levels, startedAt: Date.now(), seconds: s.seconds });
+        }).catch(() => {});
+        return;
+      }
+      turn.current++;
+      setSilentNow(null);
       if (mine) {
         setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}).then(() => {
           if (now.current.quiet || !getSession().running) return; // other sound started, or Stop was pressed, in between
@@ -202,7 +220,7 @@ export default function BackgroundVoice() {
       }
     };
     const off = onBeat(speak);
-    return () => { off(); Speech.stop().catch(() => {}); try { voice.pause(); } catch {} };
+    return () => { off(); turn.current++; setSilentNow(null); Speech.stop().catch(() => {}); try { voice.pause(); } catch {} };
   }, [live, vp.voiceOn, plan.gap, session.startedAt]);
 
   return null;

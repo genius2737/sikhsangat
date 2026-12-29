@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CAPS, clampInterval, cleanPrefs, DEFAULT_PREFS, planFor, linesFor, clampOpacity, INTERVAL_RANGE } from './everywhere.ts';
 import {
+  LOUDS, isBehind, loudHere,
   DEFAULT_BGVOICE, VOLUME, allDayMayRun, batteryStops, capsFor, cleanBgVoice, clampVoiceVolume, effectiveVolume, inSchedule, lineForSlot, mayStart, nextPause,
   perHour, shownForMs, slotOf,
 } from './bgvoice.ts';
@@ -34,7 +35,9 @@ test('the interval never goes below the floor and a line stays at least 500 ms',
 });
 test('the voice is audible but low: never silent, never loud', () => {
   // Very soft and Silent (owner, 29 Dec 2026): 30 and 40 dB under, whatever the slider says, and anything odd is Heard.
-  assert.deepEqual(['softer', 'silent'].map((loud) => effectiveVolume({ ...DEFAULT_BGVOICE, volume: 0.6, loud })), [0.03, 0.01]);
+  assert.deepEqual(['soft', 'softer', 'whisper', 'silent'].map((loud) => effectiveVolume({ ...DEFAULT_BGVOICE, volume: 0.6, loud })), [0.12, 0.03, 0.01, 1]);
+  assert.deepEqual(LOUDS.map((loud) => isBehind({ loud })), [false, false, true, true, true], 'a voice that is well heard waits for kirtan');
+  assert.equal(loudHere('silent', false), 'whisper'); assert.equal(loudHere('silent', true), 'silent'); assert.equal(loudHere('soft', false), 'soft');
   assert.equal(cleanBgVoice({ loud: 'x' }).loud, 'heard'); assert.equal(cleanBgVoice({ loud: 'silent' }).loud, 'silent');
   for (const v of [0, -1, NaN, undefined, 5]) { const c = clampVoiceVolume(v); assert.ok(c >= VOLUME.min && c <= VOLUME.max); }
   assert.ok(VOLUME.default >= 0.2 && VOLUME.default <= 0.4);
@@ -160,7 +163,7 @@ test('all text has English, Punjabi and Hindi, and makes no claim about the mind
   walk(V);
   assert.ok(all.length > 100);
   const bad = /subliminal|subconscious|reprogram|hypno|ultrasonic.*(play|use)|cure|heal|rewire/i;
-  for (const s of helpLines('en')) assert.ok(!bad.test(s.replace(/no hidden or ultrasonic sound/i, '')), s);
+  for (const s of helpLines('en')) assert.ok(!bad.test(s), s);
   for (const s of all.filter((x) => /[A-Za-z]{4}/.test(x))) assert.ok(!/subconscious|reprogram|hypno|rewire|cure/i.test(s), s);
 });
 test('L15: the buttons for size and faintness say so to a screen reader', () => {
@@ -171,9 +174,10 @@ test('L15: the buttons for size and faintness say so to a screen reader', () => 
   assert.match(stepper('mixVoice'), /V\.quieter/, 'a volume is still quieter and louder');
   assert.equal(V.fainter.en, 'Fainter'); assert.equal(V.smaller.en, 'Smaller');
 });
-test('no hidden sound, no millisecond flashes, no test-encoding in the code', () => {
+test('the silent voice is made in one place only, and said plainly to the person', () => {
   const src = ['BackgroundVoice.tsx', 'bgvoice.ts', 'bgvoiceStore.ts'].map((f) => fs.readFileSync('src/affirmations/' + f, 'utf8')).join('\n') + fs.readFileSync('app/affirmations/voice.tsx', 'utf8');
-  assert.ok(!/ultrasonic[^\n]*(frequency|hz)|19000|20000|encod/i.test(src.replace(/NO hidden, ultrasonic[^\n]*/i, '')), 'no hidden-audio code');
+  assert.ok(!/ultrasonic[^\n]*(frequency|hz)|19000|20000|encod/i.test(src), 'no other hidden-audio code');
+  assert.match(V.silentWhat.en, /pitch that grown-up ears do not hear.*Children, dogs and cats may hear.*stop/); assert.match(V.behindNote.en, /not proven/);
 });
 test('Android helper: no boot receiver, foreground service of media type, wake lock bounded', () => {
   const plugin = fs.readFileSync('plugins/withBgVoice.js', 'utf8');

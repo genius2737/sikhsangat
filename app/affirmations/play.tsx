@@ -20,6 +20,8 @@ import {
 import { WORDS } from '@/affirmations/words';
 import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { useAffirmationPlayer, type Player } from '@/affirmations/player';
+import { silentAt } from '@/affirmations/bgvoiceStore';
+import { SoundBars } from '@/silent/Bars';
 import { AffOff, FirstNote, FlashNote } from '@/affirmations/components';
 import { S as EN, THEME_TEXT as THEME_EN } from '@/affirmations/strings';
 import { useAffText } from '@/affirmations/useText';
@@ -123,6 +125,8 @@ export default function Play() {
             </Animated.View>
           ) : <Text style={[typo('body', S.empty), { color: ink.fg, textAlign: 'center' }]}>{S.empty}</Text>}
         </View>
+
+        {p.playing && p.volumes.mode === 'still' ? <View style={{ marginBottom: 12 }}><SoundBars levels={p.silentNow?.levels ?? ''} at={() => silentAt(p.silentNow)} label={S.bars} colour={ink.fg} /></View> : null}
 
         <Text style={[typo('small', under || S.play), { color: ink.sub, textAlign: 'center' }]}>
           {under}
@@ -230,7 +234,7 @@ function NowPlaying({ visible, onClose, p, name, lines, ink, onEdit }: { visible
         {row(S.playingLabel, `${name} · ${S.lines(lines.length)}`)}
         {row(S.showingNow, p.line ? `${S.line(p.index + 1, lines.length)}: ${p.line.text}` : '—')}
         {row(S.mode, MODE_TEXT[mode].label)}
-        {row(S.voice, voiceIn(mode, prefs.voice) === 'off' ? VOICE_TEXT.off.label : `${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)}`)}
+        {row(S.voice, voiceIn(mode, prefs.voice) === 'off' ? VOICE_TEXT.off.label : `${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : ` · ${percent(p.volumes.voice)}`}`)}
         {row(S.bgSound, prefs.bg ? `${prefs.bg.title} · ${percent(p.volumes.bg)}` : p.volumes.noise > 0 ? `${S.noiseBed} · ${percent(p.volumes.noise)}` : S.bgNone)}
         {row(S.sleepTimer, p.sleepLeftMs != null ? S.sleepLeft(remaining(p.sleepLeftMs)) : S.sleepOff)}
         {mode === 'silent' ? <Text style={[typo('small', S.silentLabel), { color: ink.fg, marginTop: 12 }]}>{S.silentLabel}</Text> : null}

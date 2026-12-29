@@ -26,7 +26,7 @@ anywhere. No text, images or audio were copied from that app.
 | How fast / how long a message shows | Often very short flashes (milliseconds) and short intervals | **Deliberately not matched.** Safety caps that cannot be changed: at most 2 a second and at least 500 ms apart (in practice one line every 4 s or more), fades of at least 180 ms, opacity 0.22 or less, no saturated red, one short line, no millisecond flashes. |
 | Text size, colour, transparency, position | Usually adjustable | Yes, inside the caps: size 16 to 40 sp, automatic / cream / navy / gold, transparency up to 22%, position band (anywhere, top, middle, low). Gurmukhi line height 1.9. |
 | Photosensitivity | Not known | The notice must be accepted once before the first On. Its wording is unchanged and checked by tests. |
-| Voice | Not known | Optional quiet voice (off by default), audible and low (5 to 60%). No hidden, ultrasonic or sped-up sound. Never during a phone call. |
+| Voice | Not known | Optional quiet voice (off by default), low (5 to 60%), or softer. Since 30 Dec 2026 also "Completely silent": the line moved up above hearing, only when chosen, and said plainly. No sped-up sound. |
 | Claims | Apps of this kind often promise subconscious effects | **No claim** about the mind or health anywhere. Evidence for subliminal affirmations is weak. |
 | Ads, Pro upgrade | Lite builds usually have ads and a paid version | No ads, no paid tier. |
 | iPhone and web | Android only | They say plainly that all day and over other apps needs the Android app. Words show only inside the app while it is open. |

@@ -16,6 +16,7 @@ export const MODE_TEXT: Record<Mode, { label: string; detail: string }> = {
   normal: { label: 'Normal', detail: 'The voice at the volume you choose.' },
   whisper: { label: 'Whisper', detail: 'The voice sits quietly under the background sound. It never goes below a level you can hear if you listen for it.' },
   silent: { label: 'Silent (Experimental)', detail: 'Each line flashes softly on screen while a very quiet voice reads the same line, over a low background: your background sound, or else a soft noise made by the app.' },
+  still: { label: 'Completely silent', detail: 'No voice is heard. Each line is played moved up to a pitch that grown-up ears do not hear, and moving bars show its voice. Children, dogs and cats may hear a faint high sound; stop if anyone feels uneasy. Whether a voice that is not heard helps is not proven.' },
 };
 
 export const VOICE_TEXT: Record<Voice, { label: string; detail: string }> = {
@@ -80,6 +81,7 @@ export const S = {
   mode: 'Mode',
   silentSwitch: 'Show the Experimental Silent mode',
   silentLabel: 'Experimental: the voice is very quiet, so you may barely hear it, and its effects are not scientifically proven.',
+  bars: 'The voice that is playing now, as moving bars',
   noiseBed: 'Soft noise (made by the app)',
   silentNoiseBed:'No background sound chosen: a soft noise made by the app plays under the quiet voice.',
   flashWarningTitle: 'Flashing words',

@@ -46,23 +46,27 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   const A = await app('src/affirmations/logic.ts');
   const S = await app('src/affirmations/strings.ts');
+  // Completely silent ('still') is made by the phone itself from its own voice, which a browser does not hand over: the dashboard's
+  // preview has every other mode of the app, and must not offer that one.
+  const MODES = A.MODES.filter((m) => m !== 'still');
+  ok(MODES.length === A.MODES.length - 1 && !V.PHONE.MODES.includes('still') && !('still' in V.MODE_TEXT.phone), 'the preview does not offer the mode it cannot play');
   ok(same(V.PHONE.SPEEDS, A.SPEEDS) && V.PHONE.FADE_MS === A.FADE_MS && V.PHONE.FLASH_MS === A.FLASH_MS && V.PHONE.MIN_FLASH_GAP_MS === A.MIN_FLASH_GAP_MS
     && V.PHONE.SAFE_MAX === A.SAFE_MAX && V.PHONE.SILENT_VOICE === A.SILENT_VOICE && V.PHONE.NOISE_BED === A.NOISE_BED && V.PHONE.WHISPER_MIN === A.WHISPER_MIN
-    && V.PHONE.WHISPER_RATIO === A.WHISPER_RATIO && V.PHONE.VOICE_VOLUME === A.DEFAULT_PREFS.voiceVolume && same(V.PHONE.MODES, [...A.MODES]) && same(V.PHONE.THEMES, [...A.THEMES]),
+    && V.PHONE.WHISPER_RATIO === A.WHISPER_RATIO && V.PHONE.VOICE_VOLUME === A.DEFAULT_PREFS.voiceVolume && same(V.PHONE.MODES, MODES) && same(V.PHONE.THEMES, [...A.THEMES]),
   'phone affirmation timing and volume values match src/affirmations/logic.ts');
   const sample = ['Calm.', 'My breath is slow and steady.', 'I keep going, one small step at a time, and I rest when I need to rest today.'];
   let timingOk = true;
   for (const speed of Object.keys(A.SPEEDS)) for (const t of sample) {
     const d = A.durationFor(t, speed); if (V.durationFor(t, speed) !== d) timingOk = false;
-    for (const mode of A.MODES) for (const still of [false, true]) for (let into = -10; into < d + 10; into += 97) if (V.flashOpacity(mode, into, d, still) !== A.flashOpacity(mode, into, d, still)) timingOk = false;
+    for (const mode of MODES) for (const still of [false, true]) for (let into = -10; into < d + 10; into += 97) if (V.flashOpacity(mode, into, d, still) !== A.flashOpacity(mode, into, d, still)) timingOk = false;
   }
   ok(timingOk, 'phone line times and fades are the app\'s (durationFor, flashOpacity)');
   const appMix = (mode, voice) => { const m = A.mix({ mode, silentUnlocked: true, bg: null, voice, voiceVolume: A.DEFAULT_PREFS.voiceVolume, bgVolume: A.DEFAULT_PREFS.bgVolume }); return { voice: m.voice, noise: m.noise }; };
-  ok(A.MODES.every((m) => same(V.phoneMix(m, true), appMix(m, 'phone')) && same(V.phoneMix(m, false), appMix(m, A.voiceIn(m, 'off')) )),
+  ok(MODES.every((m) => same(V.phoneMix(m, true), appMix(m, 'phone')) && same(V.phoneMix(m, false), appMix(m, A.voiceIn(m, 'off')) )),
     'phone volumes match the app mix (no background track), Silent always has its quiet voice');
   const wav = A.noiseBedWav(2, 11025, 1), bed = V.noiseBed(2, 11025, 1), dv = new DataView(wav.buffer);
   ok(bed.length === (wav.length - 44) / 2 && bed.every((v, i) => Math.round(v * 32767) === dv.getInt16(44 + i * 2, true)), 'the Silent noise bed is the app\'s own (noiseBedWav)');
-  ok(same(V.MODE_TEXT.phone, S.MODE_TEXT), 'phone mode names and notes match src/affirmations/strings.ts');
+  ok(same(V.MODE_TEXT.phone, Object.fromEntries(MODES.map((m) => [m, S.MODE_TEXT[m]]))), 'phone mode names and notes match src/affirmations/strings.ts');
 
   const T = require('../tv/app/js/logic.js');
   ok(same(V.TV.SPEEDS, T.SPEEDS) && V.TV.MIN_INTERVAL_MS === T.MIN_INTERVAL_MS && V.TV.FADE_MS === T.FADE_MS && V.TV.HOLD_MS === T.HOLD_MS && V.TV.MAX_OPACITY === T.MAX_OPACITY && V.TV.SAFE_MAX === T.SAFE_MAX

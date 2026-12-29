@@ -1,10 +1,11 @@
 // The silent paath (owner, 29 Dec 2026): the same recording, so soft that it is felt more than heard or not heard at all, going on
-// behind everything else. Pure, no React: run by src/rakhya/silent.test.mjs. The player: src/rakhya/Silent.tsx; why these levels: docs/RAKHYA.md.
-export type Loud = 'aloud' | 'soft' | 'softer' | 'silent';
-// The level under the app's normal sound: 12, 24 and 40 dB lower. An ordinary recording, turned down: nothing hidden in it.
+// behind everything else. Five steps since 30 Dec 2026 (owner): what was called Silent is the Whisper, for on a phone it was still
+// heard; Silent is a sound of its own, moved up above what people hear (src/silent/shift.ts), and never the ordinary recording. Pure, no React: run by src/rakhya/silent.test.mjs. The player: src/rakhya/Silent.tsx; why these levels: docs/RAKHYA.md.
+export type Loud = 'aloud' | 'soft' | 'softer' | 'whisper' | 'silent';
+// The level under the app's normal sound: 12, 24 and 40 dB lower. An ordinary recording, turned down. The silent sound has its level in itself.
 // Softly was 20 dB lower at first: from a phone's own small speaker that was as good as gone (owner, 29 Dec 2026, on his phone).
-export const LEVEL: Record<Loud, number> = { aloud: 1, soft: 0.25, softer: 0.063, silent: 0.01 };
-export const LOUDS: Loud[] = ['aloud', 'soft', 'softer', 'silent'];
+export const LEVEL: Record<Loud, number> = { aloud: 1, soft: 0.25, softer: 0.063, whisper: 0.01, silent: 1 };
+export const LOUDS: Loud[] = ['aloud', 'soft', 'softer', 'whisper', 'silent'];
 export const cleanLoud = (v: unknown): Loud => (LOUDS.includes(v as Loud) ? (v as Loud) : 'aloud');
 
 // The recording loops by itself (no gap, and no need for the app to be awake at each end). So the times are counted by how long

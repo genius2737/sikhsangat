@@ -378,14 +378,17 @@ await part('Sankat Mochan', async () => {
     say(s.good, `${name}: Stop ends it within 3 seconds`, s.said);
     say(!!(await look(PLAY)), `${name}: the page shows Play again`, words());
   };
-  const LOUD = { Softly: /^Softly, /, 'Very soft': /^Very soft, /, Silent: /^Silent, /, Aloud: /^Aloud, / };
+  const LOUD = { Softly: /^Softly, /, 'Very soft': /^Very soft, /, Whisper: /^Whisper, /, Silent: /^Completely silent, /, Aloud: /^Aloud, / }, BARS = /^The voice that is playing now/;
 
   if (kirtan()?.playing) key('pause');
   await open('rakhya/shabad?id=p1');
   await seen(/^How loud: /, 30000);
   if (await start('Paath')) {
     say(!!(await until(plays, 8000)), 'and the phone has its title', show(kirtan()));
-    for (const how of ['Softly', 'Very soft', 'Silent', 'Aloud', 'Silent', 'Very soft', 'Softly', 'Aloud']) await choose('How loud', LOUD[how], how);
+    for (const how of ['Softly', 'Very soft', 'Whisper', 'Silent', 'Aloud', 'Silent', 'Whisper', 'Softly', 'Aloud']) {
+      await choose('How loud', LOUD[how], how);
+      if (how === 'Silent') { say(!!(await look(BARS)) && !find(/^Getting the silent sound ready$/), 'Silent: the moving bars are there, and it is made', words()); shot('silent-bars'); }
+    }
     await choose('Repeat with', /^Kirtan(,|$)/, 'Kirtan in place of Paath');
     await choose('Speed', /^1\.25×, /, 'Another speed');
     await stop('Kirtan');
@@ -399,6 +402,14 @@ await part('Sankat Mochan', async () => {
     const off = sounding();
     say(off.good, 'Silent goes on with the app left and the screen off', off.said);
     sh('svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard'); await wait(1500);
+    // A call, ringing and then answered: it goes on (owner, 30 Dec 2026), for it never asked the phone for the sound.
+    if (await ring()) {
+      const rung = sounding(); say(rung.good, 'Silent goes on while the phone rings', rung.said);
+      sh('input keyevent KEYCODE_CALL'); await wait(3000);
+      const talk = sounding(); say(talk.good, 'and during the call', talk.said);
+    }
+    adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);
+    const after = sounding(); say(after.good, 'and after it', after.said);
     await open('kirtan-library'); await tap(/^See all recordings/, 20);
     const tone = await look(/^(Play|Pause): Test tone 1$/);
     if (say(!!tone, 'the kirtan list opens', words())) {
@@ -420,6 +431,22 @@ await part('Sankat Mochan', async () => {
 });
 // Whatever failed there, nothing of it may sound in the parts that follow.
 if (hear(2).some((x) => x.n)) { console.log('the app still sounded: it is started anew'); sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(8000); }
+
+// The completely silent affirmation, in the phone's own voice: the test line is made and played, and Silent in the background too.
+await part('The completely silent affirmation', async () => {
+  await open('affirmations/voice'); await tap('Voice');
+  const n = await look(/^Completely silent$/);
+  if (!say(!!n, 'the choice is there', nodes().map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 280))) return;
+  press(n); await wait(1500);
+  const b = await look(/^Test voice$/);
+  if (!say(!!b, 'there is Test voice')) return;
+  const l = hear(12, b); shot('silent-line');
+  say(l.some((x) => x.n === 1) && l.every((x) => x.n <= 1), 'the test line is played by one player', told(l));
+  const crash = sh(`logcat -d --pid=${alive()} -t 400`).split('\n').filter((x) => /ERR_SILENT|SilentVoice|TextToSpeech/.test(x)).slice(-8).map((x) => x.slice(6)).join(' / ');
+  if (crash) note('the phone about the line', crash);
+  const back = await look(/^Heard, as set$/); if (back) press(back);
+  await tap(/^Back to sections/);
+});
 
 const SWITCH = /^Positive affirmations/;
 await part('The background voice', async () => {

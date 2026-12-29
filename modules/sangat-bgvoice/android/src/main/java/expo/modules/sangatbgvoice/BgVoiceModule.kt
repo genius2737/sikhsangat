@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -119,8 +120,19 @@ class BgVoiceModule : Module() {
     OnActivityEntersBackground { BgVoiceService.appForeground = false }
     OnActivityDestroys { BgVoiceService.appForeground = false }
 
+    // Completely silent (SilentVoice.kt): a recording on the phone, or a line in the phone's own voice, as { uri, levels, seconds }.
+    AsyncFunction("silentFile") { path: String, promise: Promise -> silently(promise) { SilentVoice.ofFile(it, path) } }
+    AsyncFunction("silentLine") { text: String, voice: String, rate: Double, promise: Promise -> silently(promise) { SilentVoice.ofLine(it, text, voice, rate) } }
+
     // "Minimise when started": send the app to the back, like pressing Home.
     Function("minimise") { appContext.currentActivity?.moveTaskToBack(true) ?: false }
+  }
+
+  private fun silently(promise: Promise, make: (Context) -> Map<String, Any>) {
+    val c = context
+    SilentVoice.work.execute {
+      try { promise.resolve(make(c)) } catch (e: Throwable) { promise.reject("ERR_SILENT", e.message ?: "the silent sound could not be made", e) }
+    }
   }
 
   private fun open(i: Intent): Boolean {

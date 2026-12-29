@@ -13,6 +13,8 @@ import { useListen } from '@/listen/PlayerProvider';
 import { lockScreenTaken } from '@/listen/trackButtonsNative';
 import { flashAllowed, locate, mix, sleepDue, voiceFor, voiceIn, type Line, type Prefs } from './logic';
 import { noiseBedUri } from './noise';
+import { CAN_SILENT_LINE, silentLine, silentOf } from '@/silent/make';
+import type { SilentNow } from './bgvoiceStore';
 
 const TICK_MS = 250;
 
@@ -20,6 +22,7 @@ export type Player = {
   playing: boolean; done: boolean; slept: boolean;
   line: Line | null; index: number; order: Line[]; into: number; duration: number;
   volumes: ReturnType<typeof mix>;
+  silentNow: SilentNow | null; // the completely silent line that is playing, for its bars
   sleepLeftMs: number | null;
   play: () => void; pause: () => void; stop: () => void; toggle: () => void; next: () => void; previous: () => void; restart: () => void;
 };
@@ -40,7 +43,7 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
   const elapsed = () => clock.current.base + (playingRef.current ? Date.now() - clock.current.since : 0);
   const opts = { speed: prefs.speed, shuffle: prefs.shuffle, loop: prefs.loop, seed: seed.current };
   const pos = locate(lines, opts, elapsed());
-  const volumes = useMemo(() => mix(prefs), [prefs.mode, prefs.silentUnlocked, prefs.bg, prefs.voice, prefs.voiceVolume, prefs.bgVolume]);
+  const volumes = useMemo(() => mix(prefs.mode === 'still' && !CAN_SILENT_LINE ? { ...prefs, mode: 'whisper' } : prefs), [prefs.mode, prefs.silentUnlocked, prefs.bg, prefs.voice, prefs.voiceVolume, prefs.bgVolume]);
 
   const setElapsed = useCallback((ms: number) => {
     clock.current.base = Math.max(0, ms);
@@ -48,7 +51,11 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
     setNow(Date.now());
   }, []);
 
+  const [silentNow, setSilentNow] = useState<SilentNow | null>(null);
+  const turn = useRef(0);
   const stopVoice = useCallback(() => {
+    turn.current++;
+    setSilentNow(null);
     Speech.stop().catch(() => {});
     try { voice.pause(); } catch {}
   }, [voice]);
@@ -128,12 +135,22 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
     stopVoice();
     const how = voiceFor(voiceIn(volumes.mode, prefs.voice), pos.line.id, recordings);
     if (!how || volumes.voice <= 0) return;
+    if (volumes.mode === 'still') {
+      // Never the ordinary voice in its place: a line that cannot be made is left out.
+      const my = turn.current, volume = volumes.voice;
+      (how.kind === 'file' ? silentOf(how.uri) : silentLine(pos.line.text, '', prefs.speed === 'slow' ? 0.85 : 0.95)).then((s) => {
+        if (my !== turn.current) return;
+        voice.replace({ uri: s.uri }); voice.volume = volume; voice.play();
+        setSilentNow({ levels: s.levels, startedAt: Date.now(), seconds: s.seconds });
+      }).catch(() => {});
+      return;
+    }
     if (how.kind === 'file') {
       try { voice.replace({ uri: how.uri }); voice.volume = volumes.voice; voice.play(); } catch {}
     } else {
       Speech.speak(pos.line.text, { volume: volumes.voice, rate: prefs.speed === 'slow' ? 0.85 : 0.95 });
     }
-  }, [lineKey]);
+  }, [lineKey, volumes.mode === 'still']);
   useEffect(() => { try { voice.volume = volumes.voice; } catch {} }, [voice, volumes.voice]);
 
   // The background sound: streamed from its link, looping, while playing. In Silent mode without a track, the noise
@@ -163,6 +180,7 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
 
   // Leaving the player stops everything it started.
   useEffect(() => () => {
+    turn.current++;
     Speech.stop().catch(() => {});
     try { bg.pause(); bg.clearLockScreenControls(); } catch {}
     try { voice.pause(); } catch {}
@@ -171,7 +189,7 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
   return {
     playing, done: pos.done && !playing, slept,
     line: pos.line, index: pos.index, order: pos.order, into: pos.into, duration: pos.duration,
-    volumes,
+    volumes, silentNow,
     sleepLeftMs: prefs.sleepMinutes > 0 ? Math.max(0, prefs.sleepMinutes * 60000 - played) : null,
     play, pause, stop, toggle, next, previous, restart,
   };

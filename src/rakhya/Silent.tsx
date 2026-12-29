@@ -9,17 +9,22 @@ import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer,
 import { useListen } from '@/listen/PlayerProvider';
 import { lockScreenTaken } from '@/listen/trackButtonsNative';
 import { roundsWait } from '@/listen/rounds';
+import { onPhone, silentOf } from '@/silent/make';
 import { LEVEL, played, type Loud, type Quiet } from './silent';
 import { countOne } from './storage';
 
 export type Ask = { tag: string; title: string; artist: string; url: string; total: number; once: number; sings: number; rate: number; loud: Exclude<Loud, 'aloud'>; at?: number };
-type Api = { quiet: Quiet | null; loud: Loud; paused: boolean; begin: (a: Ask) => void; tune: (o: { rate?: number; loud?: Exclude<Loud, 'aloud'>; total?: number }) => void; goOn: () => void; stop: () => Promise<void>; where: () => number };
-const Ctx = createContext<Api>({ quiet: null, loud: 'aloud', paused: false, begin: () => {}, tune: () => {}, goOn: () => {}, stop: async () => {}, where: () => 0 });
+type Api = { quiet: Quiet | null; loud: Loud; paused: boolean; levels: string; sounding: () => boolean; begin: (a: Ask) => void; tune: (o: { rate?: number; loud?: Exclude<Loud, 'aloud'>; total?: number }) => void; goOn: () => void; stop: () => Promise<void>; where: () => number };
+const Ctx = createContext<Api>({ quiet: null, loud: 'aloud', paused: false, levels: '', sounding: () => false, begin: () => {}, tune: () => {}, goOn: () => {}, stop: async () => {}, where: () => 0 });
 export const useSilent = () => useContext(Ctx);
 
 const MIX = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'mixWithOthers', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
 const ALONE = { ...MIX, interruptionMode: 'doNotMix' } as const; // the app's other players (src/listen/PlayerProvider.tsx)
 const LOOK_MS = 5000;
+// The recording from the phone itself, when it is one of our short ones: a day of it needs no internet. Slow to come: from the server meanwhile.
+const HOME_MS = 12000;
+const near = (url: string, once: number) => (Platform.OS === 'web' || once > 600 || !url.includes('/api/rakhya/paath/') ? Promise.resolve(url)
+  : Promise.race([onPhone(url).catch(() => url), new Promise<string>((r) => setTimeout(() => r(url), HOME_MS))]));
 
 export function SilentProvider({ children }: { children: React.ReactNode }) {
   const player = useAudioPlayer(null, { updateInterval: 1000 });
@@ -27,10 +32,12 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
   const [quiet, setQuiet] = useState<Quiet | null>(null);
   const [loud, setLoud] = useState<Loud>('aloud');
   const [paused, setPaused] = useState(false);
+  const [levels, setLevels] = useState(''); // of the silent sound, for its moving bars; '' while it is not ready
   const now = useRef<{ q: Quiet; ask: Ask } | null>(null);
   const seen = useRef(0); // when it was last known to be playing; 0: not playing
   const placeAt = useRef(0); // seconds to go to once the recording has loaded: it goes on where it was heard aloud
   const loads = useRef(0), loadedAt = useRef(0);
+  const busy = useRef(false); // the next sound is being fetched or made: what the player still holds is the old one, and is left alone
   const tries = useRef(0), again = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const mix = () => setAudioModeAsync(MIX).catch(() => {});
@@ -39,28 +46,39 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
     seen.current = 0;
     loadedAt.current = Date.now();
     const turn = ++loads.current;
-    mix().then(() => {
+    busy.current = true;
+    setLevels('');
+    const { url, loud: how, once, sings } = now.current.ask;
+    const later = () => { if (turn !== loads.current) return; busy.current = false; if (now.current && !again.current) again.current = setTimeout(() => { again.current = null; tries.current++; load(); }, roundsWait(tries.current)); };
+    // Silent: never the ordinary recording in its place, not even for a moment. When it cannot be made now, it is tried again.
+    if (how === 'silent') { try { player.pause(); } catch {} }
+    Promise.all([how === 'silent' ? silentOf(url) : near(url, once * sings).then((uri) => ({ uri, levels: '' })), mix()]).then(([sound]) => {
       // The newest wish: the loudness or the speed may have been changed while the phone answered. (It once gave up here, and
       // a second quick choice left the page silent until the person went back and started again; owner, 29 Dec 2026.)
       const a = now.current?.ask;
       if (!a || turn !== loads.current) return;
+      busy.current = false;
+      loadedAt.current = Date.now();
+      setLevels(sound.levels);
       try {
-        player.replace({ uri: a.url, name: a.title });
+        player.replace({ uri: sound.uri, name: a.title });
         player.loop = true;
         player.volume = LEVEL[a.loud];
         player.setPlaybackRate(a.rate, 'high');
         player.play();
       } catch {}
-    });
+    }, later);
   }, [player]);
 
   const end = useCallback(() => {
     now.current = null;
+    loads.current++; // what is still being fetched or made is not played any more
+    busy.current = false;
     seen.current = 0;
     if (again.current) { clearTimeout(again.current); again.current = null; }
     try { player.pause(); player.clearLockScreenControls(); } catch {}
     placeAt.current = 0;
-    setQuiet(null); setPaused(false); setLoud('aloud');
+    setQuiet(null); setPaused(false); setLoud('aloud'); setLevels('');
     return setAudioModeAsync(ALONE).catch(() => {});
   }, [player]);
 
@@ -76,18 +94,21 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
   const tune = useCallback((o: { rate?: number; loud?: Exclude<Loud, 'aloud'>; total?: number }) => {
     const n = now.current;
     if (!n) return;
+    const other = !!o.loud && (o.loud === 'silent') !== (n.ask.loud === 'silent'); // another sound, at the same place
+    if (other) { try { placeAt.current = player.currentTime || placeAt.current; } catch {} tries.current = 0; }
     n.ask = { ...n.ask, ...o };
     n.q = { ...n.q, rate: n.ask.rate, total: n.ask.total };
     setQuiet(n.q); setLoud(n.ask.loud);
+    if (other) { load(); return; }
     try { player.volume = LEVEL[n.ask.loud]; player.setPlaybackRate(n.ask.rate, 'high'); } catch {}
-  }, [player]);
+  }, [player, load]);
 
-  const goOn = useCallback(() => { if (now.current) { setPaused(false); mix().then(() => { try { player.play(); } catch {} }); } }, [player]);
+  const goOn = useCallback(() => { if (now.current) { setPaused(false); if (busy.current) return; mix().then(() => { try { if (!busy.current) player.play(); } catch {} }); } }, [player]);
 
   useEffect(() => {
     const sub = player.addListener('playbackStatusUpdate', (s: AudioStatus) => {
       const n = now.current;
-      if (!n) return;
+      if (!n || busy.current) return;
       if (s.error) {
         // The internet or the server is away: again and again, and the count goes on from where it was.
         seen.current = 0;
@@ -119,14 +140,16 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
     if (!running) return;
     let behind = AppState.currentState !== 'active';
     const look = () => {
-      if (!now.current || player.playing || again.current) return;
+      if (!now.current || again.current) return;
+      if (busy.current) { if (Date.now() - loadedAt.current > 90000) load(); return; } // no answer came at all
+      if (player.playing) return;
       // Nothing loaded for a while: the phone let the player go. It is loaded anew, at the place where it was.
       if (!player.isLoaded) {
         if (Date.now() - loadedAt.current > 20000) { const { q } = now.current; placeAt.current = q.heard % Math.max(1, q.once); load(); }
         return;
       }
       if (behind) { setPaused(true); return; }
-      mix().then(() => { if (now.current && !behind) try { player.play(); } catch {} });
+      mix().then(() => { if (now.current && !behind && !busy.current) try { player.play(); } catch {} });
     };
     const id = setInterval(look, LOOK_MS);
     const app = AppState.addEventListener('change', (st) => {
@@ -147,6 +170,6 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
     try { lockScreenTaken(); player.setActiveForLockScreen(true, { title: a.title, artist: a.artist, albumTitle: 'Sangat Saathi' }); } catch {}
   }, [running, free, player, quiet?.tag]);
 
-  const api = useMemo(() => ({ quiet, loud, paused, begin, tune, goOn, stop: end, where: () => { try { return now.current ? player.currentTime || 0 : 0; } catch { return 0; } } }), [quiet, loud, paused, begin, tune, goOn, end, player]);
+  const api = useMemo(() => ({ quiet, loud, paused, levels, sounding: () => { try { return !!now.current && player.playing && player.isLoaded; } catch { return false; } }, begin, tune, goOn, stop: end, where: () => { try { return now.current ? player.currentTime || 0 : 0; } catch { return 0; } } }), [quiet, loud, paused, levels, begin, tune, goOn, end, player]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

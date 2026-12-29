@@ -6,7 +6,7 @@
 // late timer, a locked screen or the app going to the background never puts the words and the voice out of step.
 //
 // Sound is optional. The voice reads the same words that are on screen; a background sound is a Library track streamed
-// from its own link. The three modes only change volumes (mix): nothing here makes tones, and every volume is capped.
+// from its own link. The modes only change volumes (mix), and every volume is capped.
 
 import { readsLikeGurbani } from './gurbani.ts';
 
@@ -32,7 +32,7 @@ export type Line = { id: string; text: string; pa: string };
 
 export const SPEEDS = { slow: 10000, normal: 7000, quick: 4500 } as const;
 export type Speed = keyof typeof SPEEDS;
-export const MODES = ['normal', 'whisper', 'silent'] as const;
+export const MODES = ['normal', 'whisper', 'silent', 'still'] as const;
 export type Mode = (typeof MODES)[number];
 export const VOICES = ['off', 'phone', 'mine'] as const;
 export type Voice = (typeof VOICES)[number];
@@ -54,7 +54,9 @@ export const WHISPER_MIN = 0.15;
 export const WHISPER_RATIO = 0.4;
 // Silent (experimental, chosen deliberately): each line flashes softly on screen while the same line is spoken very
 // quietly (barely audible) on top of a low background: the chosen track, or else a soft noise bed made in code
-// (noiseBedWav). It is ordinary speech at a low volume: no ultrasonic or other special tones, ever.
+// (noiseBedWav). It is ordinary speech at a low volume.
+// Still (owner, 30 Dec 2026: shown as "Completely silent"): the words stay on screen as in Normal, and the same line is played moved
+// up above what people hear (src/silent/shift.ts, which has its level in itself). Only where the phone can make it.
 export const SILENT_VOICE = 0.06;
 export const SILENT_BG_MAX = 0.5;
 export const NOISE_BED = 0.12;
@@ -87,7 +89,7 @@ export function effectiveMode(p: Pick<Prefs, 'mode' | 'silentUnlocked'>): Mode {
 
 // Which voice reads the lines. Silent mode always has its quiet spoken layer: with "No voice" chosen, the phone's
 // voice reads the same line (recordings are still used when "My own voice" is chosen).
-export const voiceIn = (mode: Mode, voice: Voice): Voice => (mode === 'silent' && voice === 'off' ? 'phone' : voice);
+export const voiceIn = (mode: Mode, voice: Voice): Voice => ((mode === 'silent' || mode === 'still') && voice === 'off' ? 'phone' : voice);
 
 // The volumes the players get. voice is 0 when the voice is off; bg is 0 without a background track; noise is the
 // generated noise bed, used only in Silent mode without a track.
@@ -106,6 +108,7 @@ export function mix(p: Pick<Prefs, 'mode' | 'silentUnlocked' | 'bg' | 'voice' | 
     voice = SILENT_VOICE;
     noise = p.bg ? 0 : NOISE_BED;
   }
+  if (mode === 'still') voice = SAFE_MAX;
   return { voice: round2(voice), bg: round2(bg), noise: round2(clamp(noise, 0, SAFE_MAX)), mode };
 }
 

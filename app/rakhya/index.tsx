@@ -15,6 +15,7 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { begun, CATS, search, SETS } from '@/rakhya/collection';
 import { C, usePractice } from '@/rakhya/storage';
 import { useSilent } from '@/rakhya/Silent';
+import { SoundBars } from '@/silent/Bars';
 import { EntryLine } from '@/rakhya/Row';
 import { HOME_TITLE, TEXT, TITLE, WORDS } from '@/rakhya/logic';
 
@@ -53,6 +54,7 @@ export default function SankatMochan() {
       {silent.quiet && quietly ? (
         <View style={[raised(t), { padding: 16, marginTop: 14, gap: 8 }]}>
           <Text style={[typo('bodyStrong', ct(TEXT.silentOn)), { color: t.ink }]}>{`${ct(silent.paused ? TEXT.silentPaused : TEXT.silentOn)} ${ct(silent.quiet.done === 1 ? TEXT.timeOne : TEXT.timesN, { n: silent.quiet.done })}`}</Text>
+          {silent.loud === 'silent' ? <SoundBars levels={silent.levels} at={() => (silent.sounding() ? silent.where() : -1)} label={ct(TEXT.bars)} /> : null}
           <ListGroup><EntryLine r={quietly} from /></ListGroup>
           <Button title={ct(TEXT.stop)} icon="stop" onPress={silent.stop} />
         </View>
@@ -71,7 +73,7 @@ export default function SankatMochan() {
           {saved.length ? <><SectionTitle title={ct(TEXT.saved)} /><ListGroup>{saved.map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup></> : null}
           <SectionTitle title={ct(TEXT.needs)} />
           <ArchGrid>
-            {CATS.map((c) => <ArchTile key={c.id} icon={c.icon as IconName} label={ct(c.name)} detail={ct(TEXT.count, { n: count[c.id] })} onPress={() => go({ need: c.id })} />)}
+            {CATS.map((c) => <ArchTile key={c.id} icon={c.icon as IconName} label={ct(c.name)} detail={ct(TEXT.count, { n: count[c.id] })} mark={String(count[c.id])} onPress={() => go({ need: c.id })} />)}
           </ArchGrid>
           <SectionTitle title={ct(TEXT.sets)} />
           <ListGroup>

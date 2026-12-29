@@ -20,10 +20,13 @@ import { EDIT } from '@/affirmations/editText';
 import { listChoices } from '@/affirmations/listChoices';
 import { Dropdown } from '@/dropdown/Dropdown';
 import {
-  BATTERY_STOPS, LOUDS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, perHour, shownForMs,
+  BATTERY_STOPS, LOUDS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, isBehind, loudHere, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
-import { setBgVoice, useBgVoice, useSession, voiceEvent } from '@/affirmations/bgvoiceStore';
+import { setBgVoice, silentAt, useBgVoice, useSession, useSilentNow, voiceEvent } from '@/affirmations/bgvoiceStore';
 import { A } from '@/affirmations/allDayText';
+import { CAN_SILENT_LINE } from '@/silent/make';
+import { useSilentTest } from '@/silent/useSilentTest';
+import { SoundBars } from '@/silent/Bars';
 import { ASK_BATTERY, native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
@@ -60,7 +63,9 @@ export default function BackgroundVoiceSettings() {
   const lang = useOnboarding().saved.lang;
   const L = (x: Parameters<typeof t3>[0]) => t3(x, lang);
   const ev = useEverywhere();
-  const vp = useBgVoice();
+  const kept = useBgVoice();
+  const vp = { ...kept, loud: loudHere(kept.loud, CAN_SILENT_LINE) };
+  const silentNow = useSilentNow();
   const session = useSession();
   const { prefs: aff, recordings } = useAffirmations();
   const wide = useWindowDimensions().width >= WIDE;
@@ -68,6 +73,7 @@ export default function BackgroundVoiceSettings() {
   const [search, setSearch] = useState('');
   const [voices, setVoices] = useState<{ identifier: string; name: string; language: string }[] | null>(null);
   const [testing, setTesting] = useState(false);
+  const test = useSilentTest();
   const [perms, setPerms] = useState<PermState | null>(null);
 
   const enabled = on('bg_voice') && on('affirm_everywhere');
@@ -97,6 +103,11 @@ export default function BackgroundVoiceSettings() {
   const testVoice = () => {
     Speech.stop().catch(() => {});
     setTesting(true);
+    if (vp.loud === 'silent') {
+      // The silent sound itself, with its bars; never the voice aloud.
+      test.say(L(V.sampleLine), vp.voiceId, RATE[vp.speed], () => setTesting(false));
+      return;
+    }
     Speech.speak(L(V.sampleLine), {
       volume: effectiveVolume(vp), rate: RATE[vp.speed], voice: vp.voiceId || undefined,
       onDone: () => setTesting(false), onStopped: () => setTesting(false), onError: () => setTesting(false),
@@ -114,6 +125,7 @@ export default function BackgroundVoiceSettings() {
   const runState = (
     <View style={{ gap: 8 }}>
       <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', running), { color: t.ink }]}>{running}</Text>
+      {session.running && vp.voiceOn && vp.loud === 'silent' ? <SoundBars levels={silentNow?.levels ?? ''} at={() => silentAt(silentNow)} label={L(V.bars)} /> : null}
       {session.paused ? (
         <>
           <Text accessibilityLiveRegion="polite" style={[typo('body', why), { color: t.ink }]}>{why}</Text>
@@ -215,8 +227,9 @@ export default function BackgroundVoiceSettings() {
           <>
             <Toggle label={L(V.enableVoice)} value={vp.voiceOn} onChange={(v) => setBgVoice({ voiceOn: v })} />
             <Label>{L(V.loud)}</Label>
-            <Choice label={L(V.loud)} value={vp.loud} options={LOUDS.map((x) => [x, L(V.louds[x])])} onChange={(x) => setBgVoice(x === 'heard' ? { loud: x } : { loud: x, voiceOn: true })} />
-            {vp.loud !== 'heard' ? <Help>{L(V.behindNote)}</Help> : null}
+            <Choice label={L(V.loud)} value={vp.loud} options={LOUDS.filter((x) => x !== 'silent' || CAN_SILENT_LINE).map((x) => [x, L(V.louds[x])])} onChange={(x) => setBgVoice(x === 'heard' ? { loud: x } : { loud: x, voiceOn: true })} />
+            {isBehind(vp) ? <Help>{L(V.behindNote)}</Help> : null}
+            {vp.loud === 'silent' ? <Help>{L(V.silentWhat)}</Help> : null}
             <Label>{L(V.voiceSource)}</Label>
             <Choice label={L(V.voiceSource)} value={vp.source} options={[['device', L(V.sources.device)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
             <Help>{vp.source === 'device' ? L(V.computerVoiceNote) : `${L(V.mineNote)} ${ownCount}/${pool.length}`}</Help>
@@ -230,6 +243,7 @@ export default function BackgroundVoiceSettings() {
             ) : null}
             <Label>{L(V.voiceSpeed)}</Label>
             <Choice label={L(V.voiceSpeed)} value={vp.speed} options={VOICE_SPEEDS.map((s) => [s, L(V.speeds[s])])} onChange={(s) => setBgVoice({ speed: s })} />
+            {testing && vp.loud === 'silent' ? <SoundBars levels={test.levels} at={test.at} label={L(V.bars)} /> : null}
             <Button title={testing ? L(V.testing) : L(V.testVoice)} tone="ghost" onPress={testVoice} disabled={testing || (voices !== null && !voices.length)} />
           </>
         );
@@ -248,8 +262,8 @@ export default function BackgroundVoiceSettings() {
               <Stepper label={L(V.mixBg)} text={pct(vp.bgSoundVolume)} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={vp.bgSoundVolume <= 0} atMax={vp.bgSoundVolume >= 1}
                 onMinus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume - 0.1, 0.3) })} onPlus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume + 0.1, 0.3) })} />
             ) : <Help>{L(V.mixBgNone)}</Help>}
-            <Help>{L(vp.loud === 'heard' ? V.duckNote : V.behindNote)}</Help>
-            {os !== 'android' && vp.loud === 'heard' ? <Help>{L(V.otherAppsNote)}</Help> : null}
+            <Help>{L(isBehind(vp) ? V.behindNote : V.duckNote)}</Help>
+            {os !== 'android' && !isBehind(vp) ? <Help>{L(V.otherAppsNote)}</Help> : null}
           </>
         );
       }

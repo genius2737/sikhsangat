@@ -41,7 +41,7 @@ export default function Granths() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
         <Stack.Screen options={{ title: nameOf(tree.nodes.granths, lang) }} />
-        <ArchGrid>
+        <ArchGrid flat>
           {entries.map((n) => <TreeTile key={n.id} tree={tree} node={n} lang={lang} detail={detail[n.id]} />)}
         </ArchGrid>
         {!entries.length ? <StateNote art={EmptySaved} body={L.filterNone} /> : null}
@@ -60,7 +60,7 @@ export default function Granths() {
 
       {/* Two groups, so nine rows are not one long list: the Granths themselves, then the Vaaran and other writings. */}
       <SectionTitle title={L.groupGranths} />
-      <ArchGrid>
+      <ArchGrid flat>
         <ArchTile icon="library" label={L.sggs} detail={last('G') ?? L.sggsDetail} onPress={() => router.push('/sggs')} />
         <ArchTile icon="book" label={L.dasam} detail={last('D') ?? L.dasamDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'D' } })} />
         <ArchTile icon="flame" label={L.chandi} detail={L.chandiDetail} onPress={() => openTarget({ kind: 'bani', n: CHANDI_DI_VAAR, len: 's' })} />
@@ -69,7 +69,7 @@ export default function Granths() {
       </ArchGrid>
 
       <SectionTitle title={L.groupOther} />
-      <ArchGrid>
+      <ArchGrid flat>
         <ArchTile icon="reader" label={L.bhaiGurdas} detail={last('B') ?? L.bhaiGurdasDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'B' } })} />
         <ArchTile icon="reader" label={L.bhaiGurdasSingh} detail={last('S') ?? L.bhaiGurdasSinghDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'S' } })} />
         <ArchTile icon="document-text" label={L.nandLal} detail={last('N')} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'N' } })} />

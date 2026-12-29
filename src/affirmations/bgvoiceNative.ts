@@ -36,6 +36,9 @@ type NativeBgVoice = {
   allDaySetup(json: string): boolean;
   // Whether this build has the restart helper (plugins/withAllDay.js).
   restartInBuild(): boolean;
+  // Completely silent (src/silent/make.ts); an older build has neither.
+  silentFile?(path: string): Promise<{ uri: string; levels: string; seconds: number }>;
+  silentLine?(text: string, voice: string, rate: number): Promise<{ uri: string; levels: string; seconds: number }>;
   addListener(event: 'onAction', listener: (e: { action: ServiceAction }) => void): { remove(): void };
 };
 export const native = Platform.OS === 'android' ? requireOptionalNativeModule<NativeBgVoice>('SangatBgVoice') : null;

@@ -1,7 +1,8 @@
 // Background voice (feat_bg_voice, off by default): pure rules, no React and no native modules, so Node tests can run them.
 // A calm voice reads the person's active lines quietly while background affirmations run. It is an ordinary voice at a
-// low volume, or, where the person chooses Very soft or Silent (owner, 29 Dec 2026), turned down so far that it is barely heard
-// or not heard, and then it goes on behind everything else: NO hidden, ultrasonic or sped-up sound, NO millisecond flashes, and no claim about the mind.
+// low volume, or, where the person chooses it (owner, 29 and 30 Dec 2026), Softly, or Very soft or a Whisper, and then it goes on
+// behind everything else, or Completely silent: the same words, moved up above what people hear (src/silent/shift.ts). The page
+// says plainly what each one is. NO sped-up sound, NO millisecond flashes, and no claim about the mind.
 // The on-screen safety caps stay in ./everywhere (500 ms, 180 ms fades, 2 a second, opacity 0.22, notice).
 import { CAPS, INTERVAL_RANGE, clampInterval, planFor } from './everywhere.ts';
 import { shuffled } from './logic.ts';
@@ -19,13 +20,18 @@ const finite = (v: unknown, d: number) => (typeof v === 'number' && Number.isFin
 const round2 = (n: number) => Math.round(n * 100) / 100;
 export const clampVoiceVolume = (v: unknown) => round2(Math.min(VOLUME.max, Math.max(VOLUME.min, finite(v, VOLUME.default))));
 export const clampMix = (v: unknown, d: number) => round2(Math.min(MIX_MAX, Math.max(0, finite(v, d))));
-// How loud: as set, or 30 or 40 dB under the normal sound. The last two are behind: they never wait for other sound.
-export const LOUDS = ['heard', 'softer', 'silent'] as const;
+// How loud: as set, softly, or 30 or 40 dB under the normal sound, or completely silent (that sound has its level in itself). The last
+// three are behind: they never wait for other sound.
+export const LOUDS = ['heard', 'soft', 'softer', 'whisper', 'silent'] as const;
 export type Loud = (typeof LOUDS)[number];
-export const BEHIND: Record<Exclude<Loud, 'heard'>, number> = { softer: 0.03, silent: 0.01 };
-export const isBehind = (p: { loud?: Loud }) => p.loud === 'softer' || p.loud === 'silent';
+export const SOFT = 0.12;
+export const BEHIND: Record<Exclude<Loud, 'heard' | 'soft'>, number> = { softer: 0.03, whisper: 0.01, silent: 1 };
+export const isBehind = (p: { loud?: Loud }) => !!p.loud && p.loud in BEHIND;
+// Where the silent sound cannot be made (a browser, an iPhone, an older build) that choice is not shown, and one kept from before is
+// the Whisper it used to be.
+export const loudHere = (loud: Loud, canSilent: boolean): Loud => (loud === 'silent' && !canSilent ? 'whisper' : loud);
 export const effectiveVolume = (p: Pick<BgVoicePrefs, 'source' | 'volume' | 'ownVolume'> & { loud?: Loud }) =>
-  p.loud === 'softer' || p.loud === 'silent' ? BEHIND[p.loud] : round2(Math.min(VOLUME.max, clampVoiceVolume(p.volume) * (p.source === 'mine' ? clampMix(p.ownVolume, 1) : 1)));
+  p.loud === 'softer' || p.loud === 'whisper' || p.loud === 'silent' ? BEHIND[p.loud] : p.loud === 'soft' ? SOFT : round2(Math.min(VOLUME.max, clampVoiceVolume(p.volume) * (p.source === 'mine' ? clampMix(p.ownVolume, 1) : 1)));
 
 // ---------- other sound ----------
 // The voice is never heard over kirtan, paath or any other sound (H16): it stops. For a phone call or a spoken direction it

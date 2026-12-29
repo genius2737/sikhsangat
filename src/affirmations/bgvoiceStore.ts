@@ -52,4 +52,13 @@ export const voiceEvent = (e: VoiceEvent) => {
 };
 export const waitSession = (waiting: boolean) => { if (session.running && session.waiting !== waiting) set({ ...session, waiting }); };
 export const getSession = () => session;
+
+// ---------- the silent line that is playing now, for its moving bars ----------
+export type SilentNow = { levels: string; startedAt: number; seconds: number };
+let line: SilentNow | null = null;
+const sub3 = new Set<() => void>();
+export const setSilentNow = (v: SilentNow | null) => { if (v !== line) { line = v; sub3.forEach((l) => l()); } };
+export const useSilentNow = () => useSyncExternalStore((l) => { sub3.add(l); return () => { sub3.delete(l); }; }, () => line, () => line);
+// Seconds into it, or -1 when it is over: between two lines the bars rest.
+export const silentAt = (v: SilentNow | null) => { const s = v ? (Date.now() - v.startedAt) / 1000 : -1; return v && s <= v.seconds ? s : -1; };
 export const useSession = (): Session => useSyncExternalStore(subscribeSession, () => session, () => session);

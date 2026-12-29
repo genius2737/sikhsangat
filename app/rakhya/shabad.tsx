@@ -12,6 +12,8 @@ import { StateNote } from '@/page/parts';
 import { useSilent } from '@/rakhya/Silent';
 import { BatteryNote } from '@/rakhya/BatteryNote';
 import { LOUDS, type Loud } from '@/rakhya/silent';
+import { CAN_SILENT } from '@/silent/make';
+import { SoundBars } from '@/silent/Bars';
 import { useListen } from '@/listen/PlayerProvider';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { secondsFor, newRounds, NON_STOP, totalFor, voiceOf, wordSpeed, speedsFor, type Piece } from '@/listen/rounds';
@@ -90,7 +92,8 @@ export default function RakhyaShabad() {
   const mine = rounds?.tag === id ? rounds : null;
   // What is really heard while it plays, also after the page was left and opened again; else what is chosen.
   const heard = hush ? (hush.url && hush.url === sung[0]?.item.url ? 'kirtan' : 'paath') : mine ? voiceOf(mine) : voice;
-  const withKirtan = sung.length > 0 && (heard === 'kirtan' || !whole.length);
+  // Completely silent is always the paath: it is short, and nobody hears which of the two it is.
+  const withKirtan = sung.length > 0 && !(whole.length && !mine && (hush ? silent.loud : choseLoud) === 'silent') && (heard === 'kirtan' || !whole.length);
   const pieces = withKirtan ? sung : whole, speed = withKirtan ? p.songSpeed : paathSpeed(p, r);
   const on_ = hush || mine, loud = hush ? silent.loud : mine ? 'aloud' : choseLoud;
   const nonStop = on_ ? on_.total === NON_STOP : choseOn;
@@ -129,7 +132,12 @@ export default function RakhyaShabad() {
   const start = () => run(loud, nonStop ? NON_STOP : todo);
   const place = () => (hush ? silent.where() : currentTime), rest = () => (on_ ? Math.max(1, on_.total - on_.done) : todo);
   // Whatever is chosen while it plays, it goes on playing: with what is left, at the same place when it is the same recording.
-  const setLoud = (how: Loud) => { setChoseLoud(how); if (!on_ || how === loud) return; if (hush && how !== 'aloud') silent.tune({ loud: how }); else run(how, rest(), pieces, speed, place()); };
+  const setLoud = (how: Loud) => {
+    setChoseLoud(how);
+    if (!on_ || how === loud) return;
+    if (how === 'silent' && withKirtan && whole.length) { setVoice('paath'); run(how, rest(), whole, paathSpeed(p, r)); return; }
+    if (hush && how !== 'aloud') silent.tune({ loud: how }); else run(how, rest(), pieces, speed, place());
+  };
   const changeVoice = (v: 'paath' | 'kirtan') => {
     if (v === (withKirtan ? 'kirtan' : 'paath')) return;
     setVoice(v);
@@ -174,6 +182,13 @@ export default function RakhyaShabad() {
   const dayValue = rem.days.length === 7 ? 0 : rem.days.length === 1 ? rem.days[0] : -1;
   const dayChoices = [{ value: 0, label: ct(TEXT.everyDay) }, ...ALL_DAYS.map((d) => ({ value: d, label: ct(WEEKDAYS[d - 1]) })), ...(dayValue < 0 ? [{ value: -1, label: rem.days.map((d) => ct(WEEKDAYS[d - 1])).join(', ') }] : [])];
   const small = (s: string) => <Text style={[typo('small', s), { color: t.sub }]}>{s}</Text>;
+
+  // Four choices stand two and two; three leave How loud a row of its own.
+  const both = whole.length > 0 && sung.length > 0 && loud !== 'silent';
+  const speedBox = pieces.length ? (
+    <Dropdown style={{ flex: 1 }} label={ct(TEXT.speed)} value={speed} choices={speeds.map(({ v, time }) => ({ value: v, label: `${v}×`, detail: time }))}
+      onChange={(v) => { change((q) => ({ ...q, [withKirtan ? 'songSpeed' : 'paathSpeed']: v })); changeRounds(id, { speed: v }); if (hush) silent.tune({ rate: wordSpeed(pieces[0], v) }); }} />
+  ) : null;
 
   return (
     <Screen>
@@ -221,9 +236,9 @@ export default function RakhyaShabad() {
         {/* What is chosen stands in two even rows; each opens its own list, with the time it takes (owner, 29 Dec 2026: it was crowded). */}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Dropdown style={{ flex: 1 }} label={ct(TEXT.times)} value={typed !== null ? OTHER : nonStop ? NON : times} choices={timesChoices} onChange={setTimes} searchable={false} />
-          {whole.length && sung.length ? (
+          {both ? (
             <Dropdown style={{ flex: 1 }} label={ct(TEXT.hear)} value={withKirtan ? 'kirtan' : 'paath'} choices={[{ value: 'paath' as const, label: ct(TEXT.paath) }, { value: 'kirtan' as const, label: ct(TEXT.kirtan) }]} onChange={changeVoice} />
-          ) : null}
+          ) : speedBox}
         </View>
         {typed !== null ? (
           <TextBox value={typed} onChangeText={(v: string) => { const x = typedCount(v), n = Math.min(MAX_GOAL, Number(x)); setTyped(x); keepGoal(n); waitTyped(n || own); }}
@@ -232,18 +247,24 @@ export default function RakhyaShabad() {
         ) : null}
         {pieces.length ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Dropdown style={{ flex: 1 }} label={ct(TEXT.speed)} value={speed} choices={speeds.map(({ v, time }) => ({ value: v, label: `${v}×`, detail: time }))}
-              onChange={(v) => { change((q) => ({ ...q, [withKirtan ? 'songSpeed' : 'paathSpeed']: v })); changeRounds(id, { speed: v }); if (hush) silent.tune({ rate: wordSpeed(pieces[0], v) }); }} />
-            {volumeSupport === 'full' ? (
-              <Dropdown style={{ flex: 1 }} label={ct(TEXT.sound)} value={loud} choices={LOUDS.map((v) => ({ value: v, label: ct(TEXT.louds[v]), detail: ct(TEXT.loudDetail[v]) }))} onChange={setLoud} />
+            {both ? speedBox : null}
+            {volumeSupport === 'full' || CAN_SILENT ? (
+              <Dropdown style={{ flex: 1 }} label={ct(TEXT.sound)} value={loud} choices={LOUDS.filter((v) => v === 'aloud' || (v === 'silent' ? CAN_SILENT && whole.length > 0 : volumeSupport === 'full')).map((v) => ({ value: v, label: ct(TEXT.louds[v]), detail: ct(TEXT.loudDetail[v]) }))} onChange={setLoud} />
             ) : null}
+          </View>
+        ) : null}
+        {hush && loud === 'silent' ? (
+          <View style={{ gap: 6 }}>
+            <SoundBars levels={silent.levels} at={() => (silent.sounding() ? silent.where() : -1)} label={ct(TEXT.bars)} />
+            {silent.levels || silent.paused ? null : small(ct(TEXT.making))}
           </View>
         ) : null}
         {hush && silent.paused ? <>{small(ct(TEXT.silentPaused))}<Button title={ct(TEXT.goOn)} icon="play" onPress={silent.goOn} /></> : null}
         {on_ ? <Button title={ct(TEXT.stop)} icon="stop" onPress={hush ? silent.stop : stop} /> : pieces.length ? <Button title={nonStop ? ct(TEXT.playOn) : todo === 1 ? ct(TEXT.playOne) : ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
         {nonStop && loud === 'aloud' ? small(ct(TEXT.nonStopNote)) : null}
         {loud !== 'aloud' ? small(ct(Platform.OS === 'web' ? TEXT.silentWeb : TEXT.silentNote)) : null}
-        {loud === 'silent' ? small(ct(TEXT.silentHonest)) : null}
+        {loud === 'silent' ? small(ct(TEXT.silentWhat)) : null}
+        {loud === 'whisper' || loud === 'silent' ? small(ct(TEXT.silentHonest)) : null}
         {nonStop || loud !== 'aloud' || todo > 500 ? <BatteryNote /> : null}
       </View>
 

@@ -3005,11 +3005,16 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Aloud | ਉੱਚੀ | सुनाई देती |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Softly | ਹੌਲੀ | धीमी |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Very soft | ਬਹੁਤ ਹੌਲੀ | बहुत धीमी |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Silent | ਚੁੱਪ | मौन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Completely silent | ਬਿਲਕੁਲ ਚੁੱਪ | बिल्कुल मौन |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Hardly heard (40 dB lower) | ਬਹੁਤ ਮੁਸ਼ਕਲ ਨਾਲ ਸੁਣਦੀ (40 dB ਘੱਟ) | बहुत मुश्किल से सुनाई दे (40 dB कम) |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | No voice is heard | ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣਦੀ | कोई आवाज़ सुनाई नहीं देती |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The voice that is playing now, as moving bars | ਹੁਣ ਚੱਲ ਰਹੀ ਆਵਾਜ਼, ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਵਿੱਚ | अभी चल रही आवाज़, हिलती पट्टियों में |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Getting the silent sound ready | ਚੁੱਪ ਆਵਾਜ਼ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ | मौन आवाज़ तैयार हो रही है |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The paath itself is playing, moved up to a pitch that grown-up ears do not hear. The bars show its voice at this moment. Children, dogs and cats may hear a faint high sound: keep the phone away from them and not close to your ear, and stop if anyone feels uneasy. Many Bluetooth speakers leave this pitch out, so use the phone's own speaker. | ਪਾਠ ਹੀ ਚੱਲ ਰਿਹਾ ਹੈ, ਇੰਨੀ ਉੱਚੀ ਸੁਰ ਵਿੱਚ ਕਿ ਵੱਡਿਆਂ ਦੇ ਕੰਨ ਨਹੀਂ ਸੁਣਦੇ। ਪੱਟੀਆਂ ਇਸ ਵੇਲੇ ਦੀ ਆਵਾਜ਼ ਦਿਖਾਉਂਦੀਆਂ ਹਨ। ਬੱਚਿਆਂ, ਕੁੱਤਿਆਂ ਅਤੇ ਬਿੱਲੀਆਂ ਨੂੰ ਹਲਕੀ ਤਿੱਖੀ ਆਵਾਜ਼ ਸੁਣ ਸਕਦੀ ਹੈ: ਫ਼ੋਨ ਉਨ੍ਹਾਂ ਤੋਂ ਦੂਰ ਰੱਖੋ, ਆਪਣੇ ਕੰਨ ਦੇ ਨੇੜੇ ਨਹੀਂ, ਅਤੇ ਕਿਸੇ ਨੂੰ ਬੇਚੈਨੀ ਹੋਵੇ ਤਾਂ ਰੋਕ ਦਿਓ। ਕਈ ਬਲੂਟੁੱਥ ਸਪੀਕਰ ਇਹ ਸੁਰ ਛੱਡ ਦਿੰਦੇ ਹਨ, ਇਸ ਲਈ ਫ਼ੋਨ ਦਾ ਆਪਣਾ ਸਪੀਕਰ ਵਰਤੋ। | पाठ ही चल रहा है, इतने ऊँचे सुर में कि बड़ों के कान नहीं सुनते। पट्टियाँ इस समय की आवाज़ दिखाती हैं। बच्चों, कुत्तों और बिल्लियों को हल्की तीखी आवाज़ सुनाई दे सकती है: फ़ोन उनसे दूर रखें, अपने कान के पास नहीं, और किसी को बेचैनी हो तो रोक दें। कई ब्लूटूथ स्पीकर यह सुर छोड़ देते हैं, इसलिए फ़ोन का अपना स्पीकर इस्तेमाल करें। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | No voice is heard. Each line is played moved up to a pitch that grown-up ears do not hear, and moving bars show its voice. Children, dogs and cats may hear a faint high sound; stop if anyone feels uneasy. Whether a voice that is not heard helps is not proven. | ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣਦੀ। ਹਰ ਸਤਰ ਇੰਨੀ ਉੱਚੀ ਸੁਰ ਵਿੱਚ ਚੱਲਦੀ ਹੈ ਕਿ ਵੱਡਿਆਂ ਦੇ ਕੰਨ ਨਹੀਂ ਸੁਣਦੇ, ਅਤੇ ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਉਸਦੀ ਆਵਾਜ਼ ਦਿਖਾਉਂਦੀਆਂ ਹਨ। ਬੱਚਿਆਂ, ਕੁੱਤਿਆਂ ਅਤੇ ਬਿੱਲੀਆਂ ਨੂੰ ਹਲਕੀ ਤਿੱਖੀ ਆਵਾਜ਼ ਸੁਣ ਸਕਦੀ ਹੈ; ਕਿਸੇ ਨੂੰ ਬੇਚੈਨੀ ਹੋਵੇ ਤਾਂ ਰੋਕ ਦਿਓ। ਜੋ ਆਵਾਜ਼ ਸੁਣਦੀ ਨਹੀਂ ਉਸਦਾ ਲਾਭ ਸਾਬਤ ਨਹੀਂ ਹੋਇਆ। | कोई आवाज़ सुनाई नहीं देती। हर पंक्ति इतने ऊँचे सुर में चलती है कि बड़ों के कान नहीं सुनते, और हिलती पट्टियाँ उसकी आवाज़ दिखाती हैं। बच्चों, कुत्तों और बिल्लियों को हल्की तीखी आवाज़ सुनाई दे सकती है; किसी को बेचैनी हो तो रोक दें। जो आवाज़ सुनाई नहीं देती उसका लाभ सिद्ध नहीं हुआ है। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The normal sound | ਆਮ ਆਵਾਜ਼ | सामान्य आवाज़ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Like a low voice in the room (12 dB lower) | ਕਮਰੇ ਵਿੱਚ ਹੌਲੀ ਆਵਾਜ਼ ਵਾਂਗ (12 dB ਘੱਟ) | कमरे में धीमी आवाज़ जैसी (12 dB कम) |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Barely heard (24 dB lower) | ਮਸਾਂ ਸੁਣਦੀ (24 dB ਘੱਟ) | मुश्किल से सुनाई दे (24 dB कम) |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Not heard (40 dB lower) | ਸੁਣਾਈ ਨਹੀਂ ਦਿੰਦੀ (40 dB ਘੱਟ) | सुनाई नहीं देती (40 dB कम) |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It goes on softly while you use the rest of the app, other apps, or with the screen off, and every time counts. Set the phone's media volume to about half. An iPhone holds it during a call and goes on after it. | ਇਹ ਹੌਲੀ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਐਪ ਦੇ ਬਾਕੀ ਪੰਨੇ ਜਾਂ ਹੋਰ ਐਪ ਵਰਤਦੇ ਹੋ, ਜਾਂ ਸਕਰੀਨ ਬੰਦ ਹੈ, ਅਤੇ ਹਰ ਵਾਰ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਫ਼ੋਨ ਦੀ ਮੀਡੀਆ ਆਵਾਜ਼ ਅੱਧੀ ਕੁ ਰੱਖੋ। ਆਈਫ਼ੋਨ ਕਾਲ ਵੇਲੇ ਇਸਨੂੰ ਰੋਕਦਾ ਹੈ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਚਲਾਉਂਦਾ ਹੈ। | यह धीमे चलता रहता है जब आप ऐप के बाकी पन्ने या दूसरे ऐप इस्तेमाल करते हैं, या स्क्रीन बंद है, और हर बार गिनी जाती है। फ़ोन की मीडिया आवाज़ लगभग आधी रखें। आईफ़ोन कॉल के समय इसे रोकता है और बाद में फिर चलाता है। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It goes on softly while you use other pages, and every time counts. Keep the app open in the browser, and set the volume to about half. | ਇਹ ਹੌਲੀ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਹੋਰ ਪੰਨੇ ਵਰਤਦੇ ਹੋ, ਅਤੇ ਹਰ ਵਾਰ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਐਪ ਖੁੱਲ੍ਹੀ ਰੱਖੋ, ਅਤੇ ਆਵਾਜ਼ ਅੱਧੀ ਕੁ ਰੱਖੋ। | यह धीमे चलता रहता है जब आप दूसरे पन्ने इस्तेमाल करते हैं, और हर बार गिनी जाती है। ब्राउज़र में ऐप खुला रखें, और आवाज़ लगभग आधी रखें। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Whether a sound that is not heard helps is not proven. Reading or listening with attention is the paath itself. | ਜੋ ਆਵਾਜ਼ ਸੁਣਦੀ ਨਹੀਂ ਉਸਦਾ ਲਾਭ ਸਾਬਤ ਨਹੀਂ ਹੋਇਆ। ਧਿਆਨ ਨਾਲ ਪੜ੍ਹਨਾ ਜਾਂ ਸੁਣਨਾ ਹੀ ਅਸਲ ਪਾਠ ਹੈ। | जो आवाज़ सुनाई नहीं देती उसका लाभ सिद्ध नहीं हुआ है। ध्यान से पढ़ना या सुनना ही असली पाठ है। |
@@ -5873,9 +5878,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/affirmations/voice.tsx:49 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:51 | label | ${plusLabel}: ${label} |
-| app/affirmations/voice.tsx:187 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
+| app/affirmations/voice.tsx:52 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:54 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:199 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 
 ### Learn Gurmukhi / Punjabi (2)
 
@@ -5959,9 +5964,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/list.tsx:234 | label | ${S.moveDown}: ${l.text} |
 | app/affirmations/lists.tsx:57 | label | ${S.moveUp}: ${l.name} |
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
-| app/affirmations/play.tsx:145 | accessibilityLabel | ${S.textSize} ${size} |
-| app/affirmations/play.tsx:233 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
-| app/affirmations/settings.tsx:146 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/play.tsx:149 | accessibilityLabel | ${S.textSize} ${size} |
+| app/affirmations/play.tsx:237 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
+| app/affirmations/settings.tsx:147 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
@@ -6004,7 +6009,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:209 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:224 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:73 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
@@ -6047,7 +6052,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:127 | title | ${words('videos', lang)} · ${videos.length} |
 | src/pageaudio/Recordings.tsx:159 | title | ${words('more', lang)} · ${a.folders.length} |
 | src/pageaudio/Recordings.tsx:163 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
-| src/rakhya/Silent.tsx:16 | text | Promise |
+| src/rakhya/Silent.tsx:17 | text | Promise |
 | src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
 | src/search/SectionResults.tsx:75 | text | Promise |
 | src/store.tsx:33 | text | Partial |

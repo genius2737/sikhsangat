@@ -116,7 +116,7 @@ export default function SikhnetPlay() {
               ) : <StateNote art={EmptySearch} body={L.noResults} />
             ) : !found.length ? <StateNote art={EmptySearch} body={L.noResults} />
               : by === 'category' ? (
-                <ArchGrid>
+                <ArchGrid flat>
                   {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name} detail={recordingCount(n, lang)} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
                 </ArchGrid>
               ) : (

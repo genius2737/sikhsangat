@@ -14,6 +14,7 @@ import {
 import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { AffOff, BgPicker, Choice, Help, Label, Toggle, Volume, useBgAvailable } from '@/affirmations/components';
 import { S as EN } from '@/affirmations/strings';
+import { CAN_SILENT_LINE } from '@/silent/make';
 import { useAffText } from '@/affirmations/useText';
 import { pressedState } from '@/a11y';
 import { AffSection } from '@/affirmations/layout';
@@ -77,7 +78,7 @@ export default function AffirmationSettings() {
         </AffSection>
 
         <AffSection title={S.mode}>
-        <Choice<Mode> label={S.mode} value={prefs.mode} options={MODES.filter((m) => m !== 'silent' || prefs.silentUnlocked).map((m) => [m, MODE_TEXT[m].label])} onChange={pickMode} />
+        <Choice<Mode> label={S.mode} value={prefs.mode} options={MODES.filter((m) => (m === 'still' ? CAN_SILENT_LINE : m !== 'silent' || prefs.silentUnlocked)).map((m) => [m, MODE_TEXT[m].label])} onChange={pickMode} />
         <Help>{MODE_TEXT[prefs.mode].detail}</Help>
         {mode === 'silent' && !prefs.bg ? <Help>{S.silentNoiseBed}</Help> : null}
         {prefs.silentUnlocked || prefs.mode === 'silent' ? <Text style={[typo('small', S.silentLabel), { color: t.ink, marginTop: 6 }]}>{S.silentLabel}</Text> : null}
