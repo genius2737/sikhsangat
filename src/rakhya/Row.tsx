@@ -7,12 +7,14 @@ import { fonts, GURMUKHI_LINE, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useAppLang } from '@/onboarding/store';
 import { needText, numberOf, setOf, SETS, type Entry } from './collection';
+import { TITLE } from './logic';
 import { C } from './storage';
 
 // Numbers as the granth has them: the Mool Mantar and the first Salok stand before pauri 1.
 export const entryName = (r: Entry, ct: ReturnType<typeof useChrome>) => {
   const s = setOf(r.id), n = numberOf(r.id);
   if (s === 'j') return r.id === 'j0' ? ct('Mool Mantar') : r.id === 'j00' || r.id === 'j39' ? ct('Salok') : ct('Pauri {n}', { n });
+  if (s === 'r') return `${ct(TITLE)} ${n}`;
   return `${ct(SETS.find((x) => x.id === s)!.name)} ${n}`;
 };
 

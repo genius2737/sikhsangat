@@ -1662,7 +1662,6 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Listen to all together': { pa: 'ਸਾਰੇ ਇਕੱਠੇ ਸੁਣੋ', hi: 'सभी एक साथ सुनें' },
       'Read and listen': { pa: 'ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ', hi: 'पढ़ें और सुनें' },
       'Read first in the longer set': { pa: 'ਲੰਮੇ ਪਾਠ ਵਿੱਚ ਪਹਿਲਾਂ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ', hi: 'लंबे पाठ में पहले पढ़ा जाता है' },
-      'There is no recording of this one alone yet.': { pa: 'ਸਿਰਫ਼ ਇਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਨਹੀਂ ਹੈ।', hi: 'सिर्फ़ इसकी रिकॉर्डिंग अभी नहीं है।' },
       'Could not load this Shabad. Check your connection and try again.': { pa: 'ਇਹ ਸ਼ਬਦ ਖੁੱਲ੍ਹ ਨਹੀਂ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'यह शबद नहीं खुल सका। इंटरनेट देखें और फिर कोशिश करें।' },
       'Open in the Shabad reader': { pa: 'ਸ਼ਬਦ ਰੀਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ', hi: 'शबद रीडर में खोलें' },
       'Sankat Mochan Shabad': { pa: 'ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ', hi: 'संकट मोचन शबद' },

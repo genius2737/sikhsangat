@@ -8,7 +8,10 @@ const c = C.collection(raw);
 
 test('every collection is complete', () => {
   const n = (s) => c.rows.filter((r) => C.setOf(r.id) === s).length;
-  assert.deepEqual([n('j'), n('g'), n('m'), n('d')], [41, 201, 105, 34]);
+  assert.deepEqual([n('j'), n('g'), n('m'), n('d'), n('r')], [41, 201, 105, 34, 6]);
+  // The buttons of the Rakhiya page open r1 to r6, in the order of its own list.
+  const page = [...readFileSync(new URL('./logic.ts', import.meta.url), 'utf8').matchAll(/\{ id: (\d+), ang: (\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.deepEqual(page, [1, 2, 3, 4, 5, 6].map((i) => [c.byId.get(`r${i}`).s, c.byId.get(`r${i}`).ang]));
   assert.equal(c.byId.size, c.rows.length, 'no number twice');
   for (let i = 1; i <= 201; i++) assert.ok(c.byId.has(`g${i}`), `Gur Shabad Sidhi ${i}`);
 });

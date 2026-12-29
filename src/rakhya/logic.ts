@@ -24,7 +24,6 @@ export const TEXT = {
   all: 'Listen to all together',
   read: 'Read and listen',
   longer: 'Read first in the longer set',
-  none: 'There is no recording of this one alone yet.',
   failed: 'Could not load this Shabad. Check your connection and try again.',
   open: 'Open in the Shabad reader',
   off: 'Sankat Mochan Shabad is not switched on in this version of the app.',

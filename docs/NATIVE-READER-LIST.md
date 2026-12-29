@@ -2998,7 +2998,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Listen to all together | ਸਾਰੇ ਇਕੱਠੇ ਸੁਣੋ | सभी एक साथ सुनें |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Read and listen | ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ | पढ़ें और सुनें |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Read first in the longer set | ਲੰਮੇ ਪਾਠ ਵਿੱਚ ਪਹਿਲਾਂ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ | लंबे पाठ में पहले पढ़ा जाता है |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | There is no recording of this one alone yet. | ਸਿਰਫ਼ ਇਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਨਹੀਂ ਹੈ। | सिर्फ़ इसकी रिकॉर्डिंग अभी नहीं है। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Could not load this Shabad. Check your connection and try again. | ਇਹ ਸ਼ਬਦ ਖੁੱਲ੍ਹ ਨਹੀਂ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह शबद नहीं खुल सका। इंटरनेट देखें और फिर कोशिश करें। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Open in the Shabad reader | ਸ਼ਬਦ ਰੀਡਰ ਵਿੱਚ ਖੋਲ੍ਹੋ | शबद रीडर में खोलें |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ | संकट मोचन शबद |

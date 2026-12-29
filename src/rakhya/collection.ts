@@ -26,7 +26,7 @@ export type Way = {
 export type Entry = { id: string; s: number; ang: number; line: string; n: number; p: number[][]; v?: Way; v0?: number; v1?: number };
 export type Need = { cat: string; en: string; pa: string; hi: string };
 
-export type SetId = 'j' | 'g' | 'm' | 'd';
+export type SetId = 'j' | 'g' | 'm' | 'd' | 'r'; // r: Rakhiya de Shabad, which has a page of its own
 export const SETS: { id: SetId; name: string; detail: string }[] = [
   { id: 'm', name: 'Sankat Mochan', detail: '105 shabads for the needs of life' },
   { id: 'g', name: 'Gur Shabad Sidhi', detail: 'Shardha Puran Granth, 201 shabads' },

@@ -72,9 +72,8 @@ export default function Rakhya() {
                 })}
               </View>
             )}
-            <View style={{ marginTop: 14 }}>
-              {recs.length ? <Recordings rows={recs} /> : <Text style={[typo('small', ct(TEXT.none)), { color: t.sub }]}>{ct(TEXT.none)}</Text>}
-            </View>
+            <Button title={ct(TEXT.practice)} icon="repeat" style={{ marginTop: 14 }} onPress={() => router.push({ pathname: '/rakhya/shabad', params: { id: `r${i + 1}` } } as never)} />
+            {recs.length ? <View style={{ marginTop: 14 }}><Recordings rows={recs} /></View> : null}
             {on('pothi') ? <Button title={ct(TEXT.open)} tone="ghost" icon="book" style={{ marginTop: 10 }} onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(s.id) } })} /> : null}
           </View>
         );
