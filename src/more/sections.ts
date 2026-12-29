@@ -9,8 +9,9 @@
 // Order (27 December 2026, streamlined: what is opened every day first, then one kind of thing in each section): nothing was
 // removed and no switch changed, tiles only moved. The old and the new order are side by side in docs/SIKH-WORLD-GAPS.md.
 export const MORE_SECTIONS = [
-  { id: 'gurbani', title: 'Gurbani and reading', routes: ['/hukamnama', '/daily-hukamnama', '/gutkas', '/rakhya', '/sggs', '/granths', '/daily-quote', '/status-cards'] },
-  { id: 'listen', title: 'Listen', routes: ['/radio', '/amritvela', '/paath', '/kirtan-library', '/library', '/sikhnet-play', '/kirtan-karaoke'] },
+  // Paath audio, and the Library's folder Nitnem and Paths, stand with the Granths (owner, 29 Dec 2026), not in Listen.
+  { id: 'gurbani', title: 'Gurbani and reading', routes: ['/hukamnama', '/daily-hukamnama', '/gutkas', '/rakhya', '/sggs', '/granths', '/paath', '/library/artists', '/daily-quote', '/status-cards'] },
+  { id: 'listen', title: 'Listen', routes: ['/radio', '/amritvela', '/kirtan-library', '/library', '/sikhnet-play', '/kirtan-karaoke'] },
   { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/videos', '/dhadi', '/speeches'] },
   { id: 'learn', title: 'Learn', routes: ['/learn', '/harmonium', '/voice', '/ask'] },
   // Gurdwaras and News are never in one section (owner, 29 Dec 2026).
@@ -36,9 +37,11 @@ export const MORE_ROUTES: readonly MoreRoute[] = MORE_SECTIONS.flatMap((s) => [.
 //   Gurus: the first thing in Sikh History (app/history.tsx).
 //   Guru Granth Sahib: the first of the Granths (app/granths/index.tsx), and Sakhis: a row of Sikh History (owner, 29 Dec 2026).
 //   SikhNet Play: a row of the Kirtan library, where the same words can be looked for in it already.
+//   Library: katha, dhadi and Sikh songs, a row of the Kirtan library and of the Listen tab; its paths have their own tile (owner, 29 Dec 2026).
 export const JOINED: Partial<Record<MoreRoute, MoreRoute>> = {
   '/daily-hukamnama': '/hukamnama', '/daily-quote': '/hukamnama', '/vyakhya': '/katha', '/gurus': '/history',
   '/sggs': '/granths', '/sakhis': '/history', '/sikhnet-play': '/kirtan-library',
+  '/library': '/kirtan-library',
 };
 
 // Which section a place is in (null for a place More does not show).

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { useSheet } from '@/page/sheet';
 import { Button, MIN_TOUCH, fonts, radius, space, type, typo, useTheme } from '@/ui';
 import { useLines } from '@/display/lines';

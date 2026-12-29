@@ -2,7 +2,8 @@
 // bani's own sections, marks the one being read, and jumps to the one chosen. Text size and translations stay in the
 // reader's existing Text panel. The section names come from the reader's data, never typed here.
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { Icon } from '@/art/Icon';
 import { IkOnkar } from '@/art/Symbols';
 import { modalAnimation } from '@/a11y';

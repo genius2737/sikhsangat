@@ -35,14 +35,18 @@ export function moveLit(lit: number, key: string, count: number): number {
   return lit;
 }
 
-// Where the open list goes: directly under the box when it fits, above it when there is clearly more room there.
+// Where the open list goes: directly under the box when it fits, above it when there is clearly more room there. It is never
+// taller than the window (`windowHeight`: what can be seen, less a keyboard); its rows scroll inside it. With too little room on
+// both sides for a few rows (a short window, a keyboard open) it lies over the box instead of past the window's edge.
 export function placeList(box: { y: number; height: number }, windowHeight: number, rowsHeight: number, searchHeight: number, margin = 12) {
   const want = rowsHeight + searchHeight + 8;
-  const below = windowHeight - (box.y + box.height) - margin;
-  const above = box.y - margin;
-  if (want <= below || below >= above) return { side: 'below' as const, top: box.y + box.height + 4, maxHeight: Math.max(ROW_HEIGHT * 3, Math.min(want, below - 4)) };
-  const h = Math.max(ROW_HEIGHT * 3, Math.min(want, above - 4));
-  return { side: 'above' as const, top: Math.max(margin, box.y - 4 - h), maxHeight: h };
+  const below = windowHeight - (box.y + box.height) - margin - 4;
+  const above = box.y - margin - 4;
+  const side = want <= below || below >= above ? ('below' as const) : ('above' as const);
+  const least = Math.min(want, searchHeight + ROW_HEIGHT * 3);
+  const h = Math.min(Math.max(least, Math.min(want, side === 'below' ? below : above)), windowHeight - 2 * margin);
+  const top = side === 'below' ? box.y + box.height + 4 : box.y - 4 - h;
+  return { side, top: Math.max(margin, Math.min(top, windowHeight - margin - h)), maxHeight: h };
 }
 
 // The label shown in the closed box.

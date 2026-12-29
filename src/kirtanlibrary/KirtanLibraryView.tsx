@@ -279,8 +279,15 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       ) : null}
       {state === 'loading' && (!page || (picked && !fresh)) ? <StateNote kind="loading" body={L.loading} /> : null}
       {portalSection}
-      {/* SikhNet Play has its door here, not a tile of its own in More (src/more/sections.ts). */}
-      {!picked && !embedded && on('sikhnet_links') ? <View style={{ marginTop: 16 }}><ListGroup><ListItem icon="musical-notes" label={chromeText(lang, 'More kirtan: SikhNet Play')} detail={chromeText(lang, 'Thousands of kirtan recordings, by ragi and by kind')} href={'/sikhnet-play' as never} /></ListGroup></View> : null}
+      {/* SikhNet Play and the Library (katha, dhadi, Sikh songs) have their doors here, not tiles of their own in More (src/more/sections.ts). */}
+      {!picked && !embedded && (on('sikhnet_links') || on('library')) ? (
+        <View style={{ marginTop: 16 }}>
+          <ListGroup>
+            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={chromeText(lang, 'More kirtan: SikhNet Play')} detail={chromeText(lang, 'Thousands of kirtan recordings, by ragi and by kind')} href={'/sikhnet-play' as never} /> : null}
+            {on('library') ? <ListItem icon="disc" label={chromeText(lang, 'Library')} detail={chromeText(lang, 'Katha, dhadi, Sikh songs')} href="/library" /> : null}
+          </ListGroup>
+        </View>
+      ) : null}
       {/* Official SikhNet Play and SikhLive.com kirtan collections and artists A to Z (feat_sources; src/officiallinks). */}
       {!picked && on('sources') ? <OfficialLinks list="kirtan_links" heading={LINKS.kirtanHeading} /> : null}
       <PageLanguage lang={lang} setLang={setLang} />

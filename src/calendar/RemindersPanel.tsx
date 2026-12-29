@@ -1,7 +1,8 @@
 // "My reminders" on the Calendar screen (feat_reminders_fix): list, add, edit, delete, a test reminder, and the honest note
 // about what this device can and cannot do. Drawn only while the switch is on.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmAction } from '@/ask';
 import { TextBox, KeyboardArea } from '@/keyboard/Keyboard';

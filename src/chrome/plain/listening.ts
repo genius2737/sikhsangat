@@ -8,7 +8,6 @@ export const LISTENING_GROUPS: DraftGroup[] = [
     where: "app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page)",
     text: {
       'Show all {n} stations': { pa: 'ਸਾਰੇ {n} ਸਟੇਸ਼ਨ ਦਿਖਾਓ', hi: 'सभी {n} स्टेशन दिखाएँ' },
-      'Japji Sahib, Sukhmani Sahib and other banis, read aloud': { pa: 'ਜਪੁਜੀ ਸਾਹਿਬ, ਸੁਖਮਨੀ ਸਾਹਿਬ ਅਤੇ ਹੋਰ ਬਾਣੀਆਂ ਦਾ ਪਾਠ', hi: 'जपुजी साहिब, सुखमनी साहिब और दूसरी बाणियों का पाठ' },
       'Thousands of kirtan recordings, by ragi and by kind': { pa: 'ਕੀਰਤਨ ਦੀਆਂ ਹਜ਼ਾਰਾਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਅਤੇ ਕਿਸਮ ਅਨੁਸਾਰ', hi: 'कीर्तन की हज़ारों रिकॉर्डिंग, रागी और किस्म के अनुसार' },
       'Gurbani explained, by many speakers': { pa: 'ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਈ ਕਥਾਵਾਚਕਾਂ ਵੱਲੋਂ', hi: 'गुरबाणी की व्याख्या, कई कथावाचकों से' },
       'Sing along: the words fill as the ragi sings': { pa: 'ਨਾਲ ਗਾਓ: ਰਾਗੀ ਦੇ ਗਾਉਂਦਿਆਂ ਸ਼ਬਦ ਰੰਗੇ ਜਾਂਦੇ ਹਨ', hi: 'साथ गाएँ: रागी के गाते हुए शब्द रंगते जाते हैं' },

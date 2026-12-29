@@ -1,7 +1,8 @@
 // One list (Favourites or one of My Gutka's): open a Shabad (its screen then offers the next one in this list),
 // reorder, remove, rename or delete the list.
 import React, { useState } from 'react';
-import { Modal, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, radius, typo, useTheme } from '@/ui';

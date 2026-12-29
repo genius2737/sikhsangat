@@ -1,7 +1,8 @@
 // The Subliminal Affirmation player: one line at a time with a gentle fade, the full list of words always on screen below,
 // and a What's playing view with everything that is playing and how loud.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeKeepAwake } from '@/safeKeepAwake';

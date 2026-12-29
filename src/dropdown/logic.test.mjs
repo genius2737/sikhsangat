@@ -28,6 +28,14 @@ const above = placeList({ y: 700, height: 48 }, 800, 12 * ROW_HEIGHT, 52);
 assert.equal(above.side, 'above'); assert.ok(above.top + above.maxHeight <= 700);
 console.log('ok  : the list opens under the box, or above it when there is no room');
 
+// Owner, 29 Dec 2026: the open list ran past the bottom of a short window. Whatever the box, the window and the rows, it is inside.
+for (const h of [300, 360, 480, 640, 915]) for (let y = 0; y < h; y += 20) for (const rows of [1, 3, 9, 23, 400]) for (const search of [0, 56, 104]) {
+  const p = placeList({ y, height: 48 }, h, rows * ROW_HEIGHT, search), at = JSON.stringify({ h, y, rows, search, p });
+  assert.ok(p.top >= 12 && p.top + p.maxHeight <= h - 12, 'inside the window ' + at);
+  assert.ok(p.maxHeight >= Math.min(h - 24, search + Math.min(rows, 3) * ROW_HEIGHT), 'room for a few rows ' + at);
+}
+console.log('ok  : the open list is always inside the window');
+
 assert.equal(shownLabel(cs, 'v2', 'Choose'), 'Name 2'); assert.equal(shownLabel(cs, null, 'Choose'), 'Choose');
 
 // The component is wired for taps outside, keys, screen readers and 44 px rows.

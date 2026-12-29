@@ -1,7 +1,8 @@
 // Pieces shared by the Subliminal Affirmation screens: the off message, the first-use note, small controls, the background
 // sound picker and the voice recorder.
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { useSheet } from '@/page/sheet';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';

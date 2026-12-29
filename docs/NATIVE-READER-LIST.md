@@ -3561,7 +3561,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Albums (a short part of each, unless you use Apple Music) | ਐਲਬਮਾਂ (ਜੇ ਤੁਸੀਂ Apple Music ਨਹੀਂ ਵਰਤਦੇ ਤਾਂ ਹਰ ਇੱਕ ਦਾ ਛੋਟਾ ਹਿੱਸਾ) | एल्बम (अगर आप Apple Music नहीं इस्तेमाल करते तो हर एक का छोटा हिस्सा) |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Recordings of Bhai Gurpreet Singh (Rinku Veer Ji). Press a name to hear it. | ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ (ਰਿੰਕੂ ਵੀਰ ਜੀ) ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਸੁਣਨ ਲਈ ਨਾਂ ਦਬਾਓ। | भाई गुरप्रीत सिंह (रिंकू वीर जी) की रिकॉर्डिंग। सुनने के लिए नाम दबाएँ। |
 | app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Show all {n} stations | ਸਾਰੇ {n} ਸਟੇਸ਼ਨ ਦਿਖਾਓ | सभी {n} स्टेशन दिखाएँ |
-| app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Japji Sahib, Sukhmani Sahib and other banis, read aloud | ਜਪੁਜੀ ਸਾਹਿਬ, ਸੁਖਮਨੀ ਸਾਹਿਬ ਅਤੇ ਹੋਰ ਬਾਣੀਆਂ ਦਾ ਪਾਠ | जपुजी साहिब, सुखमनी साहिब और दूसरी बाणियों का पाठ |
 | app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Thousands of kirtan recordings, by ragi and by kind | ਕੀਰਤਨ ਦੀਆਂ ਹਜ਼ਾਰਾਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਅਤੇ ਕਿਸਮ ਅਨੁਸਾਰ | कीर्तन की हज़ारों रिकॉर्डिंग, रागी और किस्म के अनुसार |
 | app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Gurbani explained, by many speakers | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਈ ਕਥਾਵਾਚਕਾਂ ਵੱਲੋਂ | गुरबाणी की व्याख्या, कई कथावाचकों से |
 | app/(tabs)/listen.tsx, app/player.tsx, src/listen/PageLanguage.tsx (Listen, the player's page, the language of one page) (NEW DRAFT) | Sing along: the words fill as the ragi sings | ਨਾਲ ਗਾਓ: ਰਾਗੀ ਦੇ ਗਾਉਂਦਿਆਂ ਸ਼ਬਦ ਰੰਗੇ ਜਾਂਦੇ ਹਨ | साथ गाएँ: रागी के गाते हुए शब्द रंगते जाते हैं |
@@ -5820,7 +5819,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (181)
+## B. English written straight into a screen, with no Punjabi or Hindi (182)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5852,7 +5851,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:98 | text | Promise |
 | src/Reader.tsx:727 | label | ${along.paceLabel}: ${along.paceName(p)} |
-| src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
+| src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:80 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
 | src/vyakhya/Panel.tsx:163 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
@@ -5881,7 +5880,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/pages/practice.tsx:23 | title | Singing and chords |
 | src/harmonium/pages/practice.tsx:40 | title | Practice melodies |
 
-### Listen, Library and Sing (29)
+### Listen, Library and Sing (30)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5890,9 +5889,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/listen.tsx:54 | title | Listen |
 | app/(tabs)/listen.tsx:143 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
 | app/library/artist.tsx:48 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'recording')} |
+| app/library/artists.tsx:59 | accessibilityLabel | ${name}, ${detailOf(a)} |
 | app/paath/bani.tsx:52 | title | ${r.name} · ${versionsText(r.versions.length, lang)} |
-| app/paath/index.tsx:73 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
-| app/paath/index.tsx:96 | title | Banis by Ang |
+| app/paath/index.tsx:68 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
+| app/paath/index.tsx:91 | title | Banis by Ang |
 | app/sehaj-paath.tsx:77 | title | Another Sehaj Paath |
 | app/sikhnet-play.tsx:72 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
 | app/sikhnet-play.tsx:126 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
@@ -5939,8 +5939,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/list.tsx:234 | label | ${S.moveDown}: ${l.text} |
 | app/affirmations/lists.tsx:57 | label | ${S.moveUp}: ${l.name} |
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
-| app/affirmations/play.tsx:144 | accessibilityLabel | ${S.textSize} ${size} |
-| app/affirmations/play.tsx:232 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
+| app/affirmations/play.tsx:145 | accessibilityLabel | ${S.textSize} ${size} |
+| app/affirmations/play.tsx:233 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)} |
 | app/affirmations/settings.tsx:146 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
@@ -5996,30 +5996,30 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:40 | label | ${x.term}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
-| src/affirmations/components.tsx:96 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
-| src/affirmations/components.tsx:97 | label | ${S.volumeDown}: ${label} |
-| src/affirmations/components.tsx:99 | label | ${S.volumeUp}: ${label} |
+| src/affirmations/components.tsx:97 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
+| src/affirmations/components.tsx:98 | label | ${S.volumeDown}: ${label} |
+| src/affirmations/components.tsx:100 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
-| src/calendar/RemindersPanel.tsx:53 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
+| src/calendar/RemindersPanel.tsx:54 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
 | src/content.tsx:182 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
-| src/dropdown/Dropdown.tsx:37 | text | Choice |
-| src/favourites/FavFolders.tsx:104 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:156 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
-| src/favourites/FavFolders.tsx:161 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/dropdown/Dropdown.tsx:38 | text | Choice |
+| src/favourites/FavFolders.tsx:105 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:157 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
+| src/favourites/FavFolders.tsx:162 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:73 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/home/NextUp.tsx:46 | accessibilityLabel | ${head}: ${title}, ${category}, ${day}${spokenCaution} |
 | src/home/TodayBlock.tsx:93 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:57 | label | SoundCloud: ${shown} |
-| src/kirat/Picker.tsx:56 | accessibilityLabel | ${label}: ${value \|\| empty} |
-| src/kirat/Picker.tsx:110 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
+| src/kirat/Picker.tsx:57 | accessibilityLabel | ${label}: ${value \|\| empty} |
+| src/kirat/Picker.tsx:111 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/names/NameRow.tsx:40 | accessibilityLabel | ${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''} |
 | src/nitnem/PolishRows.tsx:43 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
-| src/onboarding/store.tsx:34 | text | Promise |
+| src/onboarding/store.tsx:35 | text | Promise |
 | src/ownrecordings/OwnRecordings.tsx:58 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
 | src/page/LazyPage.tsx:16 | text | React.ComponentType |
 | src/pageaudio/Recordings.tsx:95 | title | ${words('playAll', lang)} (${items.length}) |

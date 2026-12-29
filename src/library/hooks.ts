@@ -91,7 +91,7 @@ const NO_HEADINGS: LibraryHeading[] = [];
 const NO_ARTISTS: LibraryArtist[] = [];
 const NO_ALBUMS = { artist: '', gurmukhi: '', albums: [] as LibraryAlbum[] };
 
-export const useHeadings = () => useGet('headings', parseHeadings, NO_HEADINGS);
+export const useHeadings = (wanted = true) => useGet(wanted ? 'headings' : null, parseHeadings, NO_HEADINGS);
 const NO_BANIS: Record<number, LibraryTrack[]> = {};
 const ourBanis = (raw: unknown) => parseLibraryBanis(raw, API_URL);
 export const useLibraryBanis = (enabled: boolean) => useGet(enabled ? 'banis' : null, ourBanis, NO_BANIS);

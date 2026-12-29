@@ -4,6 +4,10 @@
 import { isRemovedTrack } from '../../backend/removed.js';
 import type { ListenItem } from '../listen/logic';
 
+// Two headings of the Library have a place of their own (owner, 29 Dec 2026), so the Library does not list them again: kirtan is
+// the Kirtan library, and the paths are the "Nitnem and Paths" tile beside Paath audio in More (src/more/sections.ts).
+export const KIRTAN = 'Kirtan and Shabads';
+export const NITNEM_PATHS = 'Nitnem and Paths';
 export const MIN_SEARCH = 2;
 export const PAGE_SIZE = 50; // the backend's maximum
 export const DEFAULT_CREDIT = 'Source: SikhLive.com';

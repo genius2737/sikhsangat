@@ -11,6 +11,8 @@ import { useRegroup } from '@/structure/regroup';
 import { SING_TITLE } from '@/kirtanlibrary/singTitle';
 import { NAME_GURMUKHI, SUBTITLE } from '@/kirat/name';
 import { ownWord } from '@/words/own';
+import { useHeadings } from '@/library/hooks';
+import { NITNEM_PATHS } from '@/library/logic';
 import { useNewsReady } from '@/news/feed';
 import { shownSections, type MoreRoute } from '@/more/sections';
 
@@ -21,6 +23,9 @@ export default function More() {
   const proLang = (useAppLang() as ProLang) || 'en';
   const regroup = useRegroup();
   useNewsReady(); // the News list is on the phone before News is opened
+  // The tile of the paths goes only when the Library says that it holds none (it stays without internet).
+  const headings = useHeadings(on('library') && !!API_URL);
+  const hasPaths = headings.load !== 'ready' || headings.data.some((h) => h.name === NITNEM_PATHS);
   // Every tile, by the place it opens (typed by MoreRoute, so none can be missing from or added past src/more/sections.ts).
   // Each keeps its own switch; Saved and Settings are always there. A tile that opens a page with a joined one in it
   // (JOINED in src/more/sections.ts) says so while both are on.
@@ -39,7 +44,9 @@ export default function More() {
     // Sing Kirtan (owner request 20 Dec 2026): the kirtan karaoke and its sing-along tools, StarMaker-style.
     '/kirtan-karaoke': on('kirtan_library') && API_URL ? <ArchTile icon="recording" label={ct(SING_TITLE)} detail={ct('Sing along with the ragi, karaoke style')} href="/kirtan-karaoke" /> : null,
     '/paath': on('paath_audio') ? <ArchTile icon="paath-audio" label={ct('Paath audio')} detail={ct('Listen, and follow along on every bani')} href="/paath" /> : null,
-    '/library': on('library') && API_URL ? <ArchTile icon="disc" label={ct('Library')} detail={ct('Paath, katha, dhadi, Sikh songs')} href="/library" /> : null,
+    '/library': on('library') && API_URL ? <ArchTile icon="disc" label={ct('Library')} detail={ct('Katha, dhadi, Sikh songs')} href="/library" /> : null,
+    // The Library's folder of paths, beside Paath audio (owner, 29 Dec 2026).
+    '/library/artists': on('library') && API_URL && hasPaths ? <ArchTile icon="bookmarks" label={ct(NITNEM_PATHS)} detail={ct('Recordings by reciter')} href={{ pathname: '/library/artists', params: { heading: NITNEM_PATHS } }} /> : null,
     '/sikhnet-play': on('sikhnet_links') ? <ArchTile icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Kirtan from SikhNet')} href={'/sikhnet-play' as never} /> : null,
     '/radio': on('radio') ? <ArchTile icon="radio" label={ct('Radio')} detail={ct('Live kirtan, day and night')} href="/radio" /> : null,
     '/katha': on('katha') ? <ArchTile icon="mic-outline" label={ct('Katha')} detail={ct(on('vyakhya') ? 'Gurbani explained, by speaker or by bani' : 'Gurbani explained, by speaker')} href="/katha" /> : null,

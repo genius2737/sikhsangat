@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { shareWords } from '@/share';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, GText, MIN_TOUCH, P, column, type, typo, useTheme } from '@/ui';

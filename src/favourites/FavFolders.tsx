@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { useSheet } from '@/page/sheet';
 import { ScrollRow } from '@/ScrollRow';
 import { Cols, Button, MIN_TOUCH, Pill, fonts, radius, space, typo, useTheme, type IconName } from '@/ui';

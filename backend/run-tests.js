@@ -169,6 +169,8 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/amritvela/routine.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/more/sections.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/dropdown/logic.test.mjs",
+  "node ../src/page/modal.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/names/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurdwaras/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/links/embed.test.mjs",

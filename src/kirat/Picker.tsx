@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { useSheet } from '@/page/sheet';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { Button, MIN_TOUCH, radius, space, type, typo, useTheme } from '@/ui';

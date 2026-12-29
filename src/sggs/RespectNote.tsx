@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { useChrome } from '@/chrome/useChrome';
 import { Button, GText, radius, typo, useIconText, useTheme } from '@/ui';
 import { Divider } from '@/art/ornament';

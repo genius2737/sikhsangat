@@ -1,7 +1,8 @@
 // A text of our own with its names as links. A press opens a small card over the page (a picture, a line or two, "Open the full page"), so the
 // reader keeps the place; closing it leaves the page as it was. Never used on Gurbani (src/topics/logic.ts).
 import React, { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions, type TextStyle } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions, type TextStyle } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, GText, MIN_TOUCH, P, space, typo, useTheme } from '@/ui';

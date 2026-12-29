@@ -80,6 +80,9 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
   with larger text, at the top of the page. The language of one page is a `Dropdown` at its end.
 - A title that already stands in the top bar is not written again on the page. A word like "Open" on a row that has an arrow is left out.
 - A list of links with more than four groups shows each group as one row with its count that opens (`OfficialLinks`); Rakhiya de Shabad opens one shabad at a time.
+- A page whose whole purpose is a list shows the list (two or three across on a computer), with a search box above when there are more than eight; a
+  `Dropdown` is for a choice on a page that shows something else (`app/library/artists.tsx`).
+- `Modal` comes from `@/page/Modal`, never from React Native: only then does a list in it scroll on the website (`npm run test:modal`, `test:dropdown-web`).
 - Space is never saved by hiding what a control does: touch targets stay 48 px and Gurmukhi keeps its 1.9 line height.
 
 ## Language (job 74)

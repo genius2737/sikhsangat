@@ -248,12 +248,12 @@ function Listen() {
           {tab === 'radio' && stations.length > FIRST_STATIONS + 1 ? <Button title={allStations ? ct('Show less') : ct('Show all {n} stations', { n: stations.length })} tone="ghost" onPress={() => setAllStations(!allStations)} style={{ marginTop: 8 }} /> : null}
         </>
       ) : null}
-      {/* More to listen: every other place with something to hear, each with what it is for in plain words. All are in More too. */}
-      {on('katha') || on('videos') || on('sikhnet_links') || on('paath_audio') || on('library') || on('kirtan_library') ? (
+      {/* More to listen: every other place with something to hear, each with what it is for in plain words.
+          Paath audio, and Nitnem and Paths, are with the Granths in More, not here (owner, 29 Dec 2026). */}
+      {on('katha') || on('videos') || on('sikhnet_links') || on('library') || on('kirtan_library') ? (
         <>
           <SectionTitle title={ct('More to listen')} />
           <ListGroup>
-            {on('paath_audio') ? <ListItem icon="paath-audio" label={ct('Paath audio')} detail={ct('Japji Sahib, Sukhmani Sahib and other banis, read aloud')} href="/paath" /> : null}
             {on('amritvela') ? <ListItem icon="sunrise" label={ct('Amritvela Trust')} detail={ct('Watch their live kirtan')} href="/amritvela" /> : null}
             {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Gurbani explained, by many speakers')} href={'/katha' as never} /> : null}
             {on('library') && API_URL ? <ListItem icon="disc" label={ct('Library')} detail={ct('Recordings by singer and album')} href="/library" /> : null}

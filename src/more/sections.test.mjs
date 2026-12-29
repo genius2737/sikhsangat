@@ -17,11 +17,12 @@ const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-qu
   '/kirtan-library', '/kirtan-karaoke', '/paath', '/library', '/radio', '/amritvela', '/sikhnet-play', '/katha', '/videos', '/speeches', '/dhadi',
   '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
   '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback',
-  '/kirat', '/professionals', '/rakhya']; // Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections; Rakhiya de Shabad (feat_rakhya)
+  '/kirat', '/professionals', '/rakhya',
+  '/library/artists']; // Nitnem and Paths, the Library's folder of paths (29 Dec 2026); Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections; Rakhiya de Shabad (feat_rakhya)
 const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'History and Gurdwaras', 'Calendar and news', 'Sangat', 'Your things', 'Settings and help'];
 
 // The tiles as written in the screen: "'/route': <switch> ? <ArchTile ... href=...> : null," one per line.
-const tileLines = [...more.matchAll(/^\s*'(\/[a-z-]+)': (.*)$/gm)].map((m) => ({ route: m[1], code: m[2] }));
+const tileLines = [...more.matchAll(/^\s*'(\/[a-z/-]+)': (.*)$/gm)].map((m) => ({ route: m[1], code: m[2] }));
 
 test('nine sections, in order, each with a Punjabi and Hindi draft', () => {
   assert.deepEqual(MORE_SECTIONS.map((s) => s.title), TITLES);
@@ -35,7 +36,7 @@ test('every tile lands in exactly one section, and none is lost', () => {
   assert.equal(new Set(MORE_ROUTES).size, MORE_ROUTES.length, 'no tile twice');
   for (const r of EVERY) assert.ok(sectionOf(r), r);
   assert.equal(sectionOf('/nowhere'), null);
-  for (const s of MORE_SECTIONS) assert.ok(s.routes.length >= 2 && s.routes.length <= 8, `${s.title} has ${s.routes.length} tiles: a section stays short`);
+  for (const s of MORE_SECTIONS) assert.ok(s.routes.length >= 2 && shownSections(() => true).find((x) => x.id === s.id).routes.length <= 8, `${s.title} has ${s.routes.length} tiles: a section stays short`);
 });
 
 test('the screen draws one tile for each place in the sections, and every tile opens the place it is listed under', () => {
@@ -69,9 +70,9 @@ test('shownSections: only tiles that are on, and a section with none is hidden',
 });
 
 test('near copies are one tile; with the tile that took it in off, a joined one is back (owner, 26 Dec 2026)', () => {
-  assert.deepEqual(JOINED, { '/daily-hukamnama': '/hukamnama', '/daily-quote': '/hukamnama', '/vyakhya': '/katha', '/gurus': '/history', '/sggs': '/granths', '/sakhis': '/history', '/sikhnet-play': '/kirtan-library' });
+  assert.deepEqual(JOINED, { '/daily-hukamnama': '/hukamnama', '/daily-quote': '/hukamnama', '/vyakhya': '/katha', '/gurus': '/history', '/sggs': '/granths', '/sakhis': '/history', '/sikhnet-play': '/kirtan-library', '/library': '/kirtan-library' });
   const all = shownSections(() => true).flatMap((s) => s.routes);
-  assert.equal(all.length, MORE_ROUTES.length - 7);
+  assert.equal(all.length, MORE_ROUTES.length - 8);
   for (const [gone, into] of Object.entries(JOINED)) {
     assert.ok(all.includes(into) && !all.includes(gone), gone);
     assert.equal(sectionOf(gone), sectionOf(into), `${gone} was beside ${into}`);
@@ -85,14 +86,15 @@ test('near copies are one tile; with the tile that took it in off, a joined one 
   assert.match(read('../../app/history.tsx'), /on\('sakhis'\) \?[^\n]*router\.push\('\/sakhis'\)/);
   assert.match(read('../../app/granths/index.tsx'), /router\.push\('\/sggs'\)/);
   assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /href=\{'\/sikhnet-play' as never\}/);
+  assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /on\('library'\) \?[^\n]*href="\/library"/);
   assert.match(read('../../app/hukamnama.tsx'), /on\('daily_quote'\)[\s\S]*router\.push\('\/daily-quote'\)/); assert.ok(CHROME_TEXT['One line of this Hukamnama as a picture, to save or send']?.pa);
   for (const w of ['Gurbani explained, by speaker or by bani', 'Read and listen, from Sri Harmandir Sahib']) assert.ok(more.includes(`'${w}'`) && CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
 });
 
 test('the sections hold what their names say', () => {
   const expect = {
-    gurbani: ['/rakhya', '/sggs', '/hukamnama', '/daily-hukamnama', '/gutkas'],
-    listen: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/radio', '/amritvela'],
+    gurbani: ['/paath', '/library/artists', '/rakhya', '/sggs', '/hukamnama', '/daily-hukamnama', '/gutkas'],
+    listen: ['/kirtan-library', '/kirtan-karaoke', '/radio', '/amritvela', '/library'],
     katha: ['/katha', '/vyakhya', '/dhadi', '/videos'],
     learn: ['/learn', '/harmonium'],
     history: ['/history', '/sakhis', '/gurus', '/gurdwaras'],
@@ -103,6 +105,17 @@ test('the sections hold what their names say', () => {
   };
   for (const [s, routes] of Object.entries(expect)) for (const r of routes) assert.equal(sectionOf(r), s, `${r} belongs in ${s}`);
   assert.notEqual(sectionOf('/gurdwaras'), sectionOf('/news'), 'Gurdwaras and News are kept apart (owner, 29 Dec 2026)');
+});
+
+test('paath audio stands once, with the Granths (owner, 29 Dec 2026)', () => {
+  const all = shownSections(() => true), at = (r) => all.filter((s) => s.routes.includes(r)).map((s) => s.id);
+  assert.deepEqual(at('/paath'), ['gurbani']); assert.deepEqual(at('/library/artists'), ['gurbani']); assert.deepEqual(at('/library'), []);
+  assert.match(more, /href=\{\{ pathname: '\/library\/artists', params: \{ heading: NITNEM_PATHS \} \}\}/);
+  assert.match(read('../library/logic.ts'), /NITNEM_PATHS = 'Nitnem and Paths'/);
+  assert.match(read('../../app/library/index.tsx'), /h\.name !== NITNEM_PATHS/, 'the Library does not list it again');
+  for (const f of ['../../app/(tabs)/listen.tsx', '../../app/library/index.tsx']) assert.doesNotMatch(read(f), /['"]\/paath['"]/, f);
+  assert.doesNotMatch(read('../../app/paath/index.tsx'), /library\/artists/);
+  for (const w of ['Recordings by reciter', 'Katha, dhadi, Sikh songs', 'Nitnem and Paths']) assert.ok(CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
 });
 
 test('Positive affirmations: the tile uses the name the affirmations screens use, not "Subliminal Affirmation"', () => {

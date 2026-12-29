@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ArchGrid, ArchTile, ListGroup, ListItem, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, ListGroup, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { EmptyListen } from '@/art/objects';
@@ -12,8 +12,6 @@ import { ByReciter, LibraryRows, ListenRow, RecordingsState, useLibraryRecording
 import { OwnRecordings } from '@/ownrecordings/OwnRecordings';
 import { GranthList } from '@/readaudio/GranthList';
 import { useGranthAudio } from '@/readaudio/granthHooks';
-import { useHeadings } from '@/library/hooks';
-import { trCount } from '@/listen/say';
 import { PageLanguage } from '@/listen/PageLanguage';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
@@ -21,9 +19,6 @@ import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { HomeButton } from '@/page/WayOn';
 import { baniIn } from '@/nitnem/baniIn';
-
-// The Library's own name for its folder of paths.
-const LIBRARY_PATHS = 'Nitnem and Paths';
 
 // Paath audio (feat_paath_audio, on by default since 21 Dec 2026): every approved recording, in the same folders and order as the banis
 // (Nitnem, Sukhmani Sahib, Dasam Bani, ...). Listen opens the official player; Read opens the bani with Follow along.
@@ -35,12 +30,12 @@ export default function PaathAudio() {
   const { lang, setLang } = usePaathPrefs();
   const { on } = useContent();
   const title = tr('paathAudio', lang);
-  // What the Library has for each bani (what the reader plays), and its whole folder of paths, most not tied to one bani.
+  // What the Library has for each bani (what the reader plays). Its whole folder of paths, most not tied to one bani, is the tile
+  // beside this page's own in More (Nitnem and Paths, src/more/sections.ts).
   // Until that answer is in, no bani is said to have "0 recordings" and the empty note waits (RecordingsState says why).
   const rec = useLibraryRecordings();
   const library = rec.data;
   const settled = rec.load === 'ready';
-  const paths = useHeadings().data.find((h) => h.name === LIBRARY_PATHS);
   if (!enabled) return <Screen grid><Stack.Screen options={{ title }} /><StateNote art={EmptySaved} body={ct('Paath audio is not switched on.')}><HomeButton /></StateNote></Screen>;
   // feat_bani_folders: one folder per bani (Nitnem always, any other bani once it has a recording), each opening to every reciter version.
   const folders = on('bani_folders');
@@ -95,11 +90,6 @@ export default function PaathAudio() {
       ))}
       <OwnRecordings kind="paath" title="Banis by Ang" />
       <GranthList items={granth.items} lang={lang} />
-      {on('library') && paths ? (
-        <View style={{ marginTop: 16 }}>
-          <ListGroup><ListItem icon="library" label={ct(paths.name)} detail={trCount(ct, paths.count, 'recording')} onPress={() => router.push({ pathname: '/library/artists', params: { heading: paths.name } })} /></ListGroup>
-        </View>
-      ) : null}
       {/* The remaining paath pages from SikhNet Play and SikhLive.com, as official links (feat_sources; src/officiallinks). */}
       {on('sources') ? <OfficialLinks list="paath_links" heading={LINKS.paathHeading} /> : null}
       <PageLanguage lang={lang} setLang={setLang} />

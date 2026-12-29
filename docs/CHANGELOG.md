@@ -5,6 +5,13 @@
 - **The Gurmukhi is back** on phones where a slip had hidden it: once, by itself, with the other choices kept. Pressing Gurmukhi no longer hides it without asking.
 - **Shahmukhi is taken out**; the letters are Gurmukhi, Hindi letters and **English letters** (called Roman before). The buttons **All three** and **None** are gone.
 
+## Lists that scroll, and paath audio with the Granths (29 December 2026, `work-a`)
+
+- **An open drop-down list always fits in the window and scrolls to its last row**, by wheel, scrollbar, finger and keys, also while a search is typed. On a page that is itself
+  a long list, it had no scroller on the website (`src/page/Modal.web.tsx`). The arrow keys, End and Enter work from its search box too.
+- **Library artists** stand on their page, with a search box above when there are many, in place of one closed box.
+- **More**: Paath audio, and Nitnem and Paths, are in Gurbani and reading. The Library (katha, dhadi, Sikh songs) is a row of the Kirtan library and of Listen. No switch or address changed.
+
 ## Android 1.0.9, build 12 (28 December 2026, `duet/apk`): more sakhis, the raags, Share
 
 - **20 more sakhis of Guru Nanak Dev Ji** (s37 to s56, 56 in all), in English, Punjabi and Hindi, in our own words, each with its source. All wait for the owner in the Review queue.

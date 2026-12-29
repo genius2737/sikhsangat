@@ -5,7 +5,8 @@
 // as a collapsed or expanded button and each row as selected or not. Text goes in a TextBox (the app's keyboard).
 // Screens pass the same choices they showed as chips; what a choice does stays in the screen's onChange.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Modal, Platform, Pressable, StyleProp, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { FlatList, Platform, Pressable, StyleProp, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { Icon } from '@/art/Icon';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useAppLang } from '@/onboarding/store';
@@ -56,6 +57,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   const [rect, setRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const [query, setQuery] = useState('');
   const [lit, setLit] = useState(-1);
+  const [room, setRoom] = useState(0); // the height left over the app's own keyboard, once measured
   const rows = useRef(new Map<number, any>());
   const list = useRef<FlatList<Choice<V>>>(null);
   const open = rect !== null;
@@ -83,7 +85,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   const startAt = useMemo(() => Math.max(0, shown.findIndex((c) => c.value === value)), [shown, value]);
   useEffect(() => {
     if (!open) return;
-    if (!withSearch && isWeb && lit >= 0) setTimeout(() => rows.current.get(lit)?.focus?.(), 30);
+    if (!withSearch && isWeb) setTimeout(() => rows.current.get(Math.max(0, lit))?.focus?.(), 30); // the arrow keys work from the first press
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -101,11 +103,20 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
     }
     return false;
   };
+  // On the way down: the search box (react-native-web) lets no key come up from it, so the arrows did nothing while it had the focus.
+  // Enter is the list's only from the search box; on a row, or on a button of `bar`, it presses what has the focus.
   const webKeys = isWeb ? {
-    onKeyDown: (e: any) => { if (e.nativeEvent?.key && press(e.nativeEvent.key)) { e.preventDefault?.(); e.stopPropagation?.(); } },
+    onKeyDownCapture: (e: any) => {
+      const key = e.nativeEvent?.key;
+      if (!key || e.nativeEvent.isComposing || (key === 'Enter' && e.target?.tagName !== 'INPUT')) return;
+      if (press(key)) { e.preventDefault?.(); e.stopPropagation?.(); }
+    },
   } : {};
 
-  const place = rect ? placeList(rect, win.height, Math.max(1, shown.length) * ROW_HEIGHT, (withSearch ? SEARCH_BOX : 0) + (bar ? BAR : 0)) : null;
+  // Typing starts at the first match, wherever the list was scrolled to.
+  useEffect(() => { if (open && query) list.current?.scrollToOffset({ offset: 0, animated: false }); }, [open, query]);
+
+  const place = rect ? placeList(rect, room ? Math.min(room, win.height) : win.height, Math.max(1, shown.length) * ROW_HEIGHT, (withSearch ? SEARCH_BOX : 0) + (bar ? BAR : 0)) : null;
   const width = rect ? Math.min(win.width - 24, Math.max(rect.width, bare ? 180 : 240)) : 0;
   const left = rect ? Math.max(12, Math.min(rect.x, win.width - 12 - width)) : 0;
   const boxProps: any = isWeb
@@ -141,6 +152,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
           <KeyboardArea style={{ flex: 1 }}>
             <Pressable
               onPress={() => close()}
+              onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
               accessibilityRole="button"
               accessibilityLabel={WORDS.close[lang] ?? WORDS.close.en}
               style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
@@ -180,6 +192,7 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
                   data={shown}
                   keyExtractor={(c) => String(c.value)}
                   keyboardShouldPersistTaps="handled"
+                  keyboardDismissMode={isWeb ? 'none' : 'on-drag'}
                   getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
                   initialScrollIndex={query ? undefined : Math.min(startAt, Math.max(0, shown.length - 1))}
                   onScrollToIndexFailed={() => {}}

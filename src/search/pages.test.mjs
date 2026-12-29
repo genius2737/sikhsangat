@@ -49,7 +49,7 @@ test("one Hukamnama page, one row: it answers to the names of both pages it was;
 test('the everyday words of the critique open the right page', () => {
   const want = { alarm: 'go:alarm', 'ਅਲਾਰਮ': 'go:alarm', 'अलार्म': 'go:alarm', keyboard: 'go:keyboard', 'ਕੀਬੋਰਡ': 'go:keyboard', 'कीबोर्ड': 'go:keyboard',
     jobs: 'go:kirat', 'नौकरी': 'go:kirat', news: 'go:news', 'ਖ਼ਬਰਾਂ': 'go:news', katha: 'go:katha', kirtan: 'go:kirtanlibrary', karaoke: 'go:singkirtan', 'dark mode': 'go:display', reminders: 'go:reminders',
-    history: 'go:history', 'ਇਤਿਹਾਸ': 'go:history', video: 'go:videos', seva: 'go:seva' };
+    history: 'go:history', 'paath audio': 'go:paath', 'nitnem and paths': 'go:nitnempaths', 'ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ': 'go:nitnempaths', library: 'go:library', 'ਇਤਿਹਾਸ': 'go:history', video: 'go:videos', seva: 'go:seva' };
   for (const [q, id] of Object.entries(want)) assert.equal(run(q).jump?.item.id, id, q);
   assert.notEqual(run('keyboard').groups[0].hits[0].item.id, 'go:harmonium');
 });

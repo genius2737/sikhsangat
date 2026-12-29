@@ -1,7 +1,8 @@
 // Welcome tour state (feat_onboarding, off by default): saved on this phone, the words (built-in plus the dashboard's
 // edits), the redirect to the tour and Welcome screen, and the permission explainer shown before a phone prompt.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname, useRouter } from 'expo-router';
 import { useSheet } from '@/page/sheet';

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/page/Modal';
 import { Button, GText, P, typo, useTheme, column, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { ArchCrown } from '@/art';
