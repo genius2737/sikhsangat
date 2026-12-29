@@ -3,7 +3,7 @@
     "name": "Sangat Saathi",
     "slug": "sangat-saathi",
     "scheme": "sangatsaathi",
-    "version": "1.0.15",
+    "version": "1.0.16",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -25,7 +25,7 @@
         "backgroundColor": "#F5EFE4"
       },
       "package": "com.sangatsaathi.app",
-      "versionCode": 18,
+      "versionCode": 19,
       "scheme": "com.sangatsaathi.app",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
