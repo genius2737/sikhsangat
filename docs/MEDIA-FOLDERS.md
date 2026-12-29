@@ -10,8 +10,8 @@ and Play or Open visible without scrolling. This builds on the official SikhNet 
 |---|---|---|---|---|---|---|
 | 1 | **Kirtan library** (Official collections) | Kirtan library: official links (`kirtan_links`) | 1250 | 1250 | Listen 23, Simran 2, Browse by artist 1225 | `feat_sources` (and `feat_kirtan_library`) |
 | 2 | **Katha** | Katha: official links (`katha_links`) | 83 | 83 | Katha 5, Browse by orator 70, Kirtan with katha 8 | `feat_katha` |
-| 3 | **Videos** | Videos: official links (`videos_links`) | 23 | 23 | Videos 23 | `feat_videos` |
-| 4 | **Speeches** | Speeches: official links (`speeches_links`) | 22 | 22 | Speeches 22 | `feat_speeches` (new) |
+| 3 | **Videos** | Videos: official links (`videos_links`) | 48 | 42 | Videos 48 (YouTube; the 6 turban videos wait for approval) | `feat_videos` |
+| 4 | **Speeches** | Speeches: official links (`speeches_links`) | 19 | 19 | Speeches 19 (5 audio pages of SikhLive.com, 14 YouTube videos) | `feat_speeches` (new) |
 | 5 | **Dhadi Vaar and SikhSong** | Dhadi Vaar and SikhSong: official links (`dhadi_links`) | 401 | 401 | Dhadi Vaar 351, SikhSong 50 | `feat_dhadi` (new) |
 | 6 | **Paath** (Paath audio, Official paath pages) | Paath: official links (`paath_links`) | 113 | 113 | Paath 113 | `feat_sources` (and `feat_paath_audio`) |
 | 7 | **Sikh History** | Sikh History: official links (`history_links`) | 123 | 123 | The 10 Guru Sahib 12, Gurus family and early Sikhs 10, Early Gursikhs 23, Chronology 37, Bhakti movement and Bhagats 6, Sikh life 12, Warriors and martyrs 23 | `feat_history` (on) |
@@ -25,6 +25,8 @@ why the owner saw only the 10 Gurus before.
 
 - **Videos and more** (`media_links`, one screen with four sections) was **split**: Videos 23 to `videos_links`, Speeches 22
   to `speeches_links`, Dhadi Vaar 320 and SikhSong 50 to `dhadi_links`. Same ids, same fields; 415 in, 415 out.
+  On 29 December 2026 the 23 Videos rows and 17 of the 22 Speeches rows were taken out, because nothing plays on them any
+  more, and YouTube videos came in their place (docs/links-still-not-opening.md, `backend/deadlinks.js`).
   `feat_videos` now switches Videos only; Speeches and Dhadi Vaar and SikhSong have their own switches.
 - **Sikh history** left the Gurus screen for its own **History** folder. History is built from the existing Sikh Gurus
   history: its first card opens the Gurus timeline already in the app (no second Gurus history was made), and the Gurus

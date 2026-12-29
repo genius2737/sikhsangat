@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { personTitle, PAGE_NAMES, LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, videosIntroFor } from './logic.ts';
+import { personTitle, PAGE_NAMES, LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem } from './logic.ts';
 import { PLAY_TEXT } from '../listen/logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -144,13 +144,11 @@ test('the screens: one folder each, behind its own switch; kirtan and paath insi
   assert.doesNotMatch(comp, /\bTextInput\b/);
 });
 
-test('the Videos page text on the website does not say other pages open inside the app (they are hidden there)', () => {
-  assert.equal(videosIntroFor('web'), TEXT.videosIntroWeb);
-  assert.equal(videosIntroFor('android'), TEXT.videosIntro);
-  assert.equal(videosIntroFor('ios'), TEXT.videosIntro);
-  assert.doesNotMatch(TEXT.videosIntroWeb, /shows the official page inside the app/);
-  assert.match(TEXT.videosIntroWeb, /cannot be shown inside a website/);
-  assert.ok(read('../../app/videos.tsx').includes('videosIntroFor(Platform.OS)'));
+test('Videos: every row is a YouTube video that plays inside the app, and one opening line serves phone and website', () => {
+  const rows = bundled(seed('videos_links'));
+  assert.ok(rows.length >= 20 && rows.every((r) => tapAction(r) === 'embed' && buttonText(r) === TEXT.plays));
+  assert.ok(!('videosIntroWeb' in TEXT), 'nothing on this page is for the phone app only any more');
+  assert.ok(read('../../app/videos.tsx').includes('intro={TEXT.videosIntro}'));
 });
 
 test('Amritvela Trust: recordings show their date or event and duration, on the Amritvela screen', () => {

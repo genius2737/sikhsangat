@@ -6,7 +6,7 @@ import { LISTEN_TEXT, LISTEN_IN_CONTEXT, sameTr } from './words.ts';
 import { CHROME_TEXT, chromeText } from '../chrome/strings.ts';
 import { PLAY_TEXT, phaseLabel, linkSubtitle, stationTitle, subtitle } from './logic.ts';
 import { trDetail, trSpoken, trCredit, trLinks } from './words.ts';
-import { TEXT as LINKS, videosIntroFor, creditLine } from '../officiallinks/logic.ts';
+import { TEXT as LINKS, creditLine } from '../officiallinks/logic.ts';
 import { TEXT as RADIO, REGION_TEXT, REGIONS, WORLDWIDE, KINDS, SIKHNET_GROUPS, creditText } from '../radio/logic.ts';
 
 const GURMUKHI = /[਀-੿]/, DEVA = /[ऀ-ॿ]/;
@@ -59,7 +59,7 @@ const all4 = ['sgpc', 'sikhnet', 'amritvela', 'other'].map((id) => ({ id, title:
 assert.equal(trCredit(creditText(all4), sameTr), creditText(all4), 'English stays as written');
 assert.ok(GURMUKHI.test(trCredit(creditText(all4), pa)) && trCredit(creditText(all4), pa).includes('SikhNet'));
 assert.equal(trCredit(creditText([]), pa), pa(RADIO.credit));
-for (const s of [LINKS.kathaTitle, LINKS.kathaIntro, LINKS.kathaOff, LINKS.videosTitle, videosIntroFor('web'), videosIntroFor('ios'), LINKS.videosOff, LINKS.search, LINKS.none, LINKS.showAll, LINKS.showLess, LINKS.failed, LINKS.reviewEmpty, LINKS.opens, LINKS.plays]) assert.ok(CHROME_TEXT[s], `no draft: ${s}`);
+for (const s of [LINKS.kathaTitle, LINKS.kathaIntro, LINKS.kathaOff, LINKS.videosTitle, LINKS.videosIntro, LINKS.videosOff, LINKS.search, LINKS.none, LINKS.showAll, LINKS.showLess, LINKS.failed, LINKS.reviewEmpty, LINKS.opens, LINKS.plays]) assert.ok(CHROME_TEXT[s], `no draft: ${s}`);
 const two = [{ credit: 'SikhNet Play' }, { credit: 'SikhLive.com' }];
 assert.equal(trLinks(creditLine(two), sameTr), creditLine(two), 'English stays as written');
 assert.ok(GURMUKHI.test(trLinks(creditLine(two), pa)) && trLinks(creditLine(two), pa).includes('SikhNet Play'));

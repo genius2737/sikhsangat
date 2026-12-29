@@ -31,8 +31,8 @@ ragi, jatha and orator of the official artist indexes became a browse entry.
 |---|---|---|---|
 | Kirtan library: official links (`kirtan_links`) | 1250 | Kirtan library, under **Official collections** (sections Listen, Simran, Browse by artist) | `feat_sources` (and the Kirtan library's own `feat_kirtan_library`) |
 | Katha: official links (`katha_links`) | 84 (1 in needs review) | **Katha** in More (sections Katha, Browse by orator, Kirtan with katha) | `feat_katha` (off) |
-| Videos: official links (`videos_links`) | 23 | **Videos** in More | `feat_videos` (off) |
-| Speeches: official links (`speeches_links`) | 22 | **Speeches** in More | `feat_speeches` (off) |
+| Videos: official links (`videos_links`) | 48 | **Videos** in More | `feat_videos` (off) |
+| Speeches: official links (`speeches_links`) | 19 | **Speeches** in More | `feat_speeches` (off) |
 | Dhadi Vaar and SikhSong: official links (`dhadi_links`) | 401 | **Dhadi Vaar and SikhSong** in More (two sections) | `feat_dhadi` (off) |
 | Paath: official links (`paath_links`) | 113 | The existing Paath audio screen, under **Official paath pages** | `feat_sources` (and `feat_paath_audio`) |
 | Sikh History: official links (`history_links`) | 123 | **Sikh History** on Home and in More, built on the existing Gurus history (seven sections, docs/SIKH-HISTORY.md) | `feat_history` (on) |
@@ -71,8 +71,8 @@ Dhadi Vaara, SikhSong, Paath, History, Contact. Each section's own page is a row
 | Kirtan | 18 | The Kirtan page, the artist index A to Z (the 16 letters with a page: A B C D G H I J K L M N P R S T; the other letters lead to an empty page), Single Tracks & All Albums |
 | Katha | 27 | The Katha page, the katha artist index A to Z (10 letters with a page: B C D G H J K L P S), 12 katha vachaks (each linking an album page) and SikhNet's 4 katha collections |
 | Kirtan with katha | 8 | The artists the Katha page marks "Kirtan with katha": Baba Baljit Singh Khalsa, Baba Hardev Singh Ji (Lulo Wale), Chamanjit Singh Lal, Davinder Singh Sodhi, Bhai Guriqbal Singh Ji, Harbans Singh (Jagadhari Wale), Jasbir Singh Khalsa (Khanne Wale), Professor Zorawar Singh Jee |
-| Videos | 23 | The Videos page, The Golden Temple (short, full), Watch Katha Videos, katha video series of Sant Singh Ji Maskeen (14) and Bhai Pinderpal Singh Ji (3), Sikh song videos (2) |
-| Speeches | 22 | The Speeches page, audio speeches (Dharam Yudh Morcha vol 1 to 5), video speeches (Sant Jarnail Singh Ji, Shaheed Jaswant Singh Khalra, other speakers) and human rights interviews |
+| Videos | 0 | Taken out on 29 December 2026: all 23 pages played only in the old Flash player. YouTube videos of the same people and subjects took their place |
+| Speeches | 5 | Audio speeches (Dharam Yudh Morcha vol 1 to 5). The other 17 were taken out on 29 December 2026 (3 Flash pages, 13 whose YouTube video is gone, the menu page); 14 working YouTube videos took their place |
 | Dhadi Vaar | 320 | The Dhadi Vaaran page and every vaar page, grouped by its 26 dhadi jathas and kavishars |
 | SikhSong | 50 | The SikhSong page, Single Tracks, Remix Albums, and the 47 names of its artist list A to Z (each linking that artist's page) |
 | Paath | 108 | The Paath page and every paath page, grouped by its 23 readers. The page has no "Sikh life" part |

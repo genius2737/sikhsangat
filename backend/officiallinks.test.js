@@ -88,7 +88,7 @@ test('every row opens an official page of SikhNet Play, SikhLive.com or the Hist
   for (const n of FOLDERS) {
     for (const r of seed(n)) {
       // Turban tying (owner request v4, part 2h): SikhNet's own YouTube videos, which play in YouTube's official embed.
-      if (r.section === 'Turban tying') assert.match(r.url, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/, `${n} ${r.id}`);
+      if (r.section === 'Turban tying' || r.site === 'YouTube') assert.match(r.url, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/, `${n} ${r.id}`);
       else assert.match(r.url, /^https:\/\/(play\.sikhnet\.com|sikhlive\.com|www\.sikh-history\.com)\//, `${n} ${r.id}`);
       assert.doesNotMatch(r.url, /\.(mp3|m4a|wav|mp4|flv|wmv|m3u8?)(\?|$)/i);
       assert.equal(r.opens, 'official page'); assert.equal(r.license, 'owner to ask');
@@ -119,12 +119,13 @@ test('SikhLive.com: every main menu section is covered, each in its own place', 
   assert.equal(seed('kirtan_links').filter((r) => /A%20TO%20Z%20Kirtan%20PAGES/.test(r.url)).length, 16, 'the kirtan artist index: 16 letters with a page');
   assert.ok(urls('katha_links').includes('https://sikhlive.com/katha1.html'));
   assert.equal(seed('katha_links').filter((r) => r.section === 'Kirtan with katha').length, 8);
-  for (const [list, sec, page] of [['videos_links', 'Videos', 'Videos.html'], ['speeches_links', 'Speeches', 'Speaches.html'], ['dhadi_links', 'Dhadi Vaar', 'Dhadi%20Wara.html'], ['dhadi_links', 'SikhSong', 'Sikh%20Song.html']]) {
+  for (const [list, sec, page] of [['dhadi_links', 'Dhadi Vaar', 'Dhadi%20Wara.html'], ['dhadi_links', 'SikhSong', 'Sikh%20Song.html']]) {
     assert.ok(seed(list).some((r) => r.section === sec && r.url === `https://sikhlive.com/${page}`), sec);
   }
   assert.ok(seed('dhadi_links').filter((r) => r.section === 'Dhadi Vaar' && r.site === 'SikhLive.com').length > 300, 'every dhadi vaar page');
-  assert.equal(seed('videos_links').filter((r) => r.section === 'Videos').length + seed('speeches_links').length + seed('dhadi_links').filter((r) => r.site === 'SikhLive.com').length, 415,
-    'the 415 rows of the old combined list, moved: none lost or doubled');
+  const D = require('./deadlinks').DEAD;
+  assert.equal(D.videos_links.length + D.speeches_links.length + seed('speeches_links').filter((r) => r.site === 'SikhLive.com').length + seed('dhadi_links').filter((r) => r.site === 'SikhLive.com').length, 415,
+    'the 415 rows of the old combined list: moved, or taken out because nothing plays on them any more (backend/deadlinks.js)');
   assert.ok(urls('paath_links').includes('https://sikhlive.com/Path.html'));
   assert.ok(urls('history_links').includes('https://sikhlive.com/History%20Menu.html'));
   // History: early Gursikhs, chronology, the Bhakti movement and Bhagat Jaidev and the other Bhagats.

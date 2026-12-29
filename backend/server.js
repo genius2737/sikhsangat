@@ -184,6 +184,8 @@ const GROUP_CHANGES = limiter(600, 3600000, { group: 10 }); // changes an hour: 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 // Official links: rows stored before the media folders were split move to their own folder lists (backend/linksmove.js).
 { const m = require('./linksmove').moveStoredLinks(DATA_DIR, SEED_DIR); if (m.changed) console.log('Official links moved to their folders:', JSON.stringify({ moved: m.moved, placed: m.placed })); }
+// The dead Flash video pages go, and the working videos come once (backend/deadlinks.js, owner 29 Dec 2026).
+{ const r = require('./deadlinks').takeOutDead(DATA_DIR, SEED_DIR); if (Object.keys(r).length) console.log('Dead video pages replaced:', JSON.stringify(r)); }
 // New starter rows of the Review queue's lists and of the recordings reach a server that already has data, waiting for the owner (backend/startersync.js).
 { const r = require('./startersync').syncStarters(DATA_DIR, SEED_DIR); if (Object.keys(r).length) console.log('New starter rows, waiting for the owner:', JSON.stringify(r)); }
 

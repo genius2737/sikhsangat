@@ -194,6 +194,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/pages.test.mjs",
   "node startersync.test.js",
+  "node deadlinks.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/scopes.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/listFilter.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/onboarding/reminder.test.mjs",

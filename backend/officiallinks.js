@@ -31,7 +31,7 @@ const review = require('./review');
 const OWNER_TO_ASK = 'owner to ask';
 const STATUS = ['shown', 'needs review', 'hidden'];
 const OPENS = ['official page', 'in-app player'];
-const SITES = ['SikhNet', 'SikhLive.com', 'Sikh-History.com', 'Other'];
+const SITES = ['SikhNet', 'SikhLive.com', 'Sikh-History.com', 'YouTube', 'Other'];
 
 // The one Sikh History folder (docs/SIKH-HISTORY.md), in the order the owner asked for: the 10 Guru Sahib (the app's own
 // Gurus timeline, then the official pages), the Gurus' family and early Sikhs, early Gursikhs, the chronology by date,

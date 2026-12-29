@@ -48,7 +48,7 @@ The short lists come from the data and the server:
 | 11 News items (sgpc.net) | Website | SGPC now sends X-Frame-Options, so it refuses to be shown inside other websites (it allowed it on 1 Dec). The website shows the paper's headline card. The phone app opens the page in its own viewer. |
 | 4 News items (unitedsikhs.org) | Website | The site refuses framing. Headline card on the website; phone viewer. |
 | 122 History pages (sikh-history.com) | Website (and held back) | The site answers automated checks with HTTP 403, so its framing headers cannot be read. The app's saved copies (docs/SAVED-PAGES.md) are its route in. The rows are "needs review". |
-| 24 SikhLive video and speech pages (21 Videos, 3 Speeches) | Everywhere | The page's only player is the old Flash player (.swf/.flv). Nothing plays it any more, including the site itself. The app says so. |
+| **Solved 29 Dec 2026, see the end.** 24 SikhLive video and speech pages (21 Videos, 3 Speeches) | Everywhere | The page's only player is the old Flash player (.swf/.flv). Nothing plays it any more, including the site itself. The app says so. |
 | JioSaavn, Deezer, Amazon Music (1 Amritvela row each) | Website (and held back) | Each site refuses framing and has no player on the app's allowed list. Phone viewer only. |
 | akj.org, redfm.ca (station sites) | Website | Refuse framing (X-Frame-Options). Not listed: neither station has an https stream. |
 | punjabiradiousa.com, sikhradio.com | Website | One returned 403 and the other's certificate failed, so neither could be checked. Both are held back. |
@@ -72,3 +72,14 @@ The short lists come from the data and the server:
   website preview test, `npm run test:links-web`, needs a web build and was not run here). A site can still break out of
   a frame with its own script; the sandbox stops it from navigating our page or opening windows.
 - No phone was used.
+
+## 29 Dec 2026: the dead video pages are out
+
+- Every SikhLive.com row of Speeches, Katha, Dhadi, Kirtan and Paath was read again with the app's own reader
+  (`backend/pageaudio.js`), and the first recording of each was asked for: 555 answered. Katha, Dhadi, Kirtan and Paath have
+  no dead page. In Speeches, 13 more pages were dead: their player is a YouTube video that YouTube has taken away.
+- The 27 shown YouTube videos of Amritvela all answer and may be embedded. SikhNet Play pages were not asked that day.
+- Out: 23 Videos rows and 17 Speeches rows. In: 42 and 14 YouTube videos. `backend/deadlinks.js` does the same on a server
+  that already has its own list, once, and keeps what it took out in `<list>-dead.json`.
+- To check the YouTube rows again: `node scripts/links/youtube-check.mjs videos_links speeches_links` (`--write` sets a
+  dead one to "needs review").
