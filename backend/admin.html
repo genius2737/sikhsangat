@@ -3112,7 +3112,7 @@ function renderTable(flashId) {
     const c = { playable: 0, official: 0, none: 0 };
     infos.forEach((x) => { const w = AP.playWhere(x); c[w === 'bar' ? 'playable' : w]++; });
     c.notPlayable = c.official + c.none;
-    $('#playPills').innerHTML = `${noAudioBtn(view.noAudio, c.none, AUDIO_KINDS.has(pk) ? undefined : 'Nothing to play')}${playCountLine(c)}${checkAllBtn(pk)}${k === 'granth_audio' && filtering ? approveShownBtns(all) : ''}`;
+    $('#playPills').innerHTML = `${noAudioBtn(view.noAudio, c.none, AUDIO_KINDS.has(pk) ? undefined : 'Nothing to play')}${playCountLine(c)}${checkAllBtn(pk)}${(k === 'granth_audio' || k === 'bani_audio') && filtering ? approveShownBtns(all) : ''}`;
     $('#noAudio').onclick = () => { view.noAudio = !view.noAudio; view.shown = PAGE_ROWS; renderTable(); $('#noAudio').focus(); };
     $$('#playPills [data-approve-shown]').forEach((b) => b.onclick = () => approveShown(b.dataset.approveShown, all.map(({ r }) => r)));
   }
@@ -3171,12 +3171,12 @@ async function toggleApprove(id) {
   try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, next); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); renderTable(id); afterSave(next.permission === 'approved' ? 'Approved' : 'Set to pending'); }
   catch (e) { toastErr(e); }
 }
-// Vaaran and Granth audio: a set is one voice over many rows, so the rows a filter or a search shows can be approved (or set
+// Paath audio, and Vaaran and Granth audio: a set is one voice over many rows, so the rows a filter or a search shows can be approved (or set
 // back to pending) together: one save, one Undo. Never offered for the whole list at once.
 const approveShownBtns = (all) => ['approved', 'pending'].map((p) => { const n = all.filter(({ r }) => (r.permission === 'approved') !== (p === 'approved')).length; return n ? `<button type="button" class="sm" data-approve-shown="${p}">${p === 'approved' ? `Approve these ${n}` : `Set these ${n} back to pending`}</button>` : ''; }).join('');
 async function approveShown(permission, rows) {
   const on = permission === 'approved', list = rows.filter((r) => (r.permission === 'approved') !== on), open = list.filter((r) => r.covers === 'not checked').length;
-  if (!list.length || current !== 'granth_audio') return;
+  if (!list.length || (current !== 'granth_audio' && current !== 'bani_audio')) return;
   const by = [...new Set(list.map((r) => r.artist))];
   if (on && !(await ask(`Approve these ${list.length}?`, `<p><b>${list.length}</b> recording${list.length === 1 ? '' : 's'} by <b>${esc(by.slice(0, 4).join(', ') + (by.length > 4 ? ', …' : ''))}</b> will show in the app.</p>${open ? `<p>Marked <b>not checked</b>: ${open}. Listen to these first (filter "How much: not checked").</p>` : ''}<p>Approve only once the owner has listened and has the permission, and note it in the permission notes.</p>`, 'Approve'))) return;
   try { view.rows = await api('PUT', `/admin/${current}/permission`, { ids: list.map((r) => r.id), permission }); renderTable(); afterSave(on ? `${list.length} approved` : `${list.length} set to pending`); }

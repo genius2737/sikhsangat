@@ -2403,9 +2403,9 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'import' && req.method === 'POST') return send(res, 200, importAll(await body(req, 20_000_000)));
       const c = parts[2]; if (!isCollection(c)) return send(res, 404, { error: 'unknown collection' });
       if (parts[3] === 'order' && req.method === 'PUT') return send(res, 200, reorder(c, await body(req)));
-      // Vaaran and Granth audio: Approve (or set back to pending) every row shown, in one save (backend/granthaudio.js).
-      if (c === 'granth_audio' && parts[3] === 'permission' && req.method === 'PUT') {
-        const b = await body(req), r = granthaudio.setPermission(load(c), b && b.ids, b && b.permission);
+      // Paath audio, and Vaaran and Granth audio: Approve (or set back to pending) every row shown, in one save (backend/granthaudio.js).
+      if ((c === 'granth_audio' || c === 'bani_audio') && parts[3] === 'permission' && req.method === 'PUT') {
+        const b = await body(req), r = granthaudio.setPermission(load(c), b && b.ids, b && b.permission, c === 'bani_audio' ? paathaudio.publicView : granthaudio.publicView);
         if (r.error) return send(res, 400, { error: r.error });
         if (r.changed) save(c, r.rows);
         return send(res, 200, r.rows);

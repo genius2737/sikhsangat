@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AppLanguage } from '@/page/AppLanguage';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { ListGroup, ListItem, P, Screen, type, typo, useTheme } from '@/ui';
@@ -36,6 +37,7 @@ function Gurus() {
   return (
     <Screen grid>
       <Stack.Screen options={{ title: ct('The Ten Gurus') }} />
+      <AppLanguage />
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <Text accessibilityRole="header" style={[typo('display', ct('The Ten Gurus')), { color: t.ink, textAlign: 'center' }]}>{ct('The Ten Gurus')}</Text>
       <Text style={[typo('body', ct('Ten lives, one light, passed from Guru to Guru.')), { color: t.sub, textAlign: 'center', marginTop: 4, marginBottom: 24 }]}>{ct('Ten lives, one light, passed from Guru to Guru.')}</Text>

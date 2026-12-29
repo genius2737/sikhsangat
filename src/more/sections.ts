@@ -13,7 +13,9 @@ export const MORE_SECTIONS = [
   { id: 'listen', title: 'Listen', routes: ['/radio', '/amritvela', '/paath', '/kirtan-library', '/library', '/sikhnet-play', '/kirtan-karaoke'] },
   { id: 'katha', title: 'Katha and videos', routes: ['/katha', '/vyakhya', '/videos', '/dhadi', '/speeches'] },
   { id: 'learn', title: 'Learn', routes: ['/learn', '/harmonium', '/voice', '/ask'] },
-  { id: 'history', title: 'History, days and places', routes: ['/history', '/sakhis', '/gurus', '/calendar', '/gurdwaras', '/news'] },
+  // Gurdwaras and News are never in one section (owner, 29 Dec 2026).
+  { id: 'history', title: 'History and Gurdwaras', routes: ['/history', '/sakhis', '/gurus', '/gurdwaras'] },
+  { id: 'news', title: 'Calendar and news', routes: ['/calendar', '/news'] },
   { id: 'sangat', title: 'Sangat', routes: ['/kirat', '/professionals', '/names'] },
   { id: 'yours', title: 'Your things', routes: ['/favorites', '/seva', '/affirmations', '/familytree', '/account'] },
   { id: 'about', title: 'Settings and help', routes: ['/settings', '/feedback', '/credits'] },

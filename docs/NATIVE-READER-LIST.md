@@ -2866,6 +2866,129 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/data/seed/history_links.json (Sikh History: the groups of pages) (NEW DRAFT) | Sikh life, part {n} | ਸਿੱਖ ਜੀਵਨ, ਭਾਗ {n} | सिख जीवन, भाग {n} |
 | src/data/seed/history_links.json (Sikh History: the groups of pages) (NEW DRAFT) | Great Sikh Warriors | ਮਹਾਨ ਸਿੱਖ ਯੋਧੇ | महान सिख योद्धा |
 | src/data/seed/history_links.json (Sikh History: the groups of pages) (NEW DRAFT) | Martyrs | ਸ਼ਹੀਦ | शहीद |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Nanak Dev ji | ਸ੍ਰੀ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ | श्री गुरु नानक देव जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Angad Dev ji | ਸ੍ਰੀ ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ | श्री गुरु अंगद देव जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Amardas ji | ਸ੍ਰੀ ਗੁਰੂ ਅਮਰਦਾਸ ਜੀ | श्री गुरु अमरदास जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Ramdas ji | ਸ੍ਰੀ ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ | श्री गुरु रामदास जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Arjan Dev ji | ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ | श्री गुरु अर्जन देव जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Hargobind ji | ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ | श्री गुरु हरगोबिंद जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Harrai ji | ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਰਾਇ ਜੀ | श्री गुरु हरराय जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Har kishen ji | ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਜੀ | श्री गुरु हरकृष्ण जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Tegh Bahadur ji | ਸ੍ਰੀ ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਜੀ | श्री गुरु तेग बहादुर जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Gobind Singh ji | ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ | श्री गुरु गोबिंद सिंह जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sri Guru Granth Sahib ji | ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ | श्री गुरु ग्रंथ साहिब जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | SikhLive History menu | SikhLive ਇਤਿਹਾਸ ਸੂਚੀ | SikhLive इतिहास सूची |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Mata Tripta ji | ਮਾਤਾ ਤ੍ਰਿਪਤਾ ਜੀ | माता तृप्ता जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bebe Nanaki ji | ਬੇਬੇ ਨਾਨਕੀ ਜੀ | बेबे नानकी जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Sullakhni ji | ਬੀਬੀ ਸੁਲੱਖਣੀ ਜੀ | बीबी सुलक्खनी जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Daya kaur ji | ਬੀਬੀ ਦਇਆ ਕੌਰ ਜੀ | बीबी दया कौर जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Khivi ji | ਬੀਬੀ ਖੀਵੀ ਜੀ | बीबी खीवी जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Amro ji | ਬੀਬੀ ਅਮਰੋ ਜੀ | बीबी अमरो जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Bhani ji | ਬੀਬੀ ਭਾਨੀ ਜੀ | बीबी भानी जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Baba Atal Rai ji | ਬਾਬਾ ਅਟੱਲ ਰਾਇ ਜੀ | बाबा अटल राय जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Viro ji | ਬੀਬੀ ਵੀਰੋ ਜੀ | बीबी वीरो जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Mata Jito ji | ਮਾਤਾ ਜੀਤੋ ਜੀ | माता जीतो जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Sachansach ji | ਬੀਬੀ ਸੱਚਨ ਸੱਚ ਜੀ | बीबी सच्चन सच जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Suhag bai ji | ਬੀਬੀ ਸੁਹਾਗ ਬਾਈ ਜੀ | बीबी सुहाग बाई जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Bhagbhari ji | ਬੀਬੀ ਭਾਗਭਰੀ ਜੀ | बीबी भागभरी जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Matho Murari ji | ਬੀਬੀ ਮੱਥੋ ਮੁਰਾਰੀ ਜੀ | बीबी मत्थो मुरारी जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Baba Buddha ji | ਬਾਬਾ ਬੁੱਢਾ ਜੀ | बाबा बुड्ढा जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Kaulan ji | ਬੀਬੀ ਕੌਲਾਂ ਜੀ | बीबी कौलां जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Gurdas ji | ਭਾਈ ਗੁਰਦਾਸ ਜੀ | भाई गुरदास जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Mardana ji | ਭਾਈ ਮਰਦਾਨਾ ਜੀ | भाई मरदाना जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Bala ji | ਭਾਈ ਬਾਲਾ ਜੀ | भाई बाला जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Langah ji | ਭਾਈ ਲੰਗਾਹ ਜੀ | भाई लंगाह जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bibi Rajni ji | ਬੀਬੀ ਰਜਨੀ ਜੀ | बीबी रजनी जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Kabul wali Mai | ਕਾਬਲ ਵਾਲੀ ਮਾਈ | काबुल वाली माई |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Bhagatu ji | ਭਾਈ ਭਗਤੂ ਜੀ | भाई भगतू जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Kanhaiya ji | ਭਾਈ ਕਨ੍ਹਈਆ ਜੀ | भाई कन्हैया जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Makhan Shah | ਭਾਈ ਮੱਖਣ ਸ਼ਾਹ | भाई मक्खन शाह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Nand Lal | ਭਾਈ ਨੰਦ ਲਾਲ | भाई नंद लाल |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Daya Singh | ਭਾਈ ਦਇਆ ਸਿੰਘ | भाई दया सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Dharam Singh | ਭਾਈ ਧਰਮ ਸਿੰਘ | भाई धर्म सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Himmat Singh | ਭਾਈ ਹਿੰਮਤ ਸਿੰਘ | भाई हिम्मत सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Sahib Singh | ਭਾਈ ਸਾਹਿਬ ਸਿੰਘ | भाई साहिब सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Kirpa Singh Dutt | ਕਿਰਪਾ ਸਿੰਘ ਦੱਤ | कृपा सिंह दत्त |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Dala Singh | ਭਾਈ ਡੱਲਾ ਸਿੰਘ | भाई डल्ला सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Dan Singh | ਭਾਈ ਦਾਨ ਸਿੰਘ | भाई दान सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Invasion of Babar | ਬਾਬਰ ਦਾ ਹਮਲਾ | बाबर का हमला |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | First Battle of Sikhs | ਸਿੱਖਾਂ ਦੀ ਪਹਿਲੀ ਜੰਗ | सिखों की पहली जंग |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Siege of Anandpur Sahib | ਅਨੰਦਪੁਰ ਸਾਹਿਬ ਦਾ ਘੇਰਾ | आनंदपुर साहिब का घेरा |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Tyrant Wazir Khan | ਜ਼ਾਲਮ ਵਜ਼ੀਰ ਖ਼ਾਨ | ज़ालिम वज़ीर ख़ान |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Last Stand at Gurdas Nangal | ਗੁਰਦਾਸ ਨੰਗਲ ਦੀ ਆਖ਼ਰੀ ਲੜਾਈ | गुरदास नंगल की आख़िरी लड़ाई |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Atrocities of Zakriya Khan | ਜ਼ਕਰੀਆ ਖ਼ਾਨ ਦੇ ਜ਼ੁਲਮ | ज़करिया ख़ान के ज़ुल्म |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Invasion of Nadir Shah | ਨਾਦਰ ਸ਼ਾਹ ਦਾ ਹਮਲਾ | नादिर शाह का हमला |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | War Strategies of Sikhs | ਸਿੱਖਾਂ ਦੀ ਯੁੱਧ ਨੀਤੀ | सिखों की युद्ध नीति |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Tyrant Lakhpat Rai | ਜ਼ਾਲਮ ਲਖਪਤ ਰਾਇ | ज़ालिम लखपत राय |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Lesser Holocaust | ਛੋਟਾ ਘੱਲੂਘਾਰਾ | छोटा घल्लूघारा |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Dal Khalsa | ਦਲ ਖ਼ਾਲਸਾ | दल ख़ालसा |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Invasion of Abdali | ਅਬਦਾਲੀ ਦਾ ਹਮਲਾ | अब्दाली का हमला |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Atrocities of Mannu | ਮੀਰ ਮੰਨੂ ਦੇ ਜ਼ੁਲਮ | मीर मन्नू के ज़ुल्म |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Sikh Misls | ਸਿੱਖ ਮਿਸਲਾਂ | सिख मिसलें |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Bhangi Misl | ਭੰਗੀ ਮਿਸਲ | भंगी मिसल |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Greater Holocaust | ਵੱਡਾ ਘੱਲੂਘਾਰਾ | बड़ा घल्लूघारा |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Khalsa Kingdom | ਖ਼ਾਲਸਾ ਰਾਜ | ख़ालसा राज |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Battle of Naushera | ਨੌਸ਼ਹਿਰੇ ਦੀ ਲੜਾਈ | नौशहरा की लड़ाई |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Nalua and Afghanis | ਨਲੂਆ ਅਤੇ ਅਫ਼ਗਾਨ | नलवा और अफ़ग़ान |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | After Maharaja Ranjit Singh | ਮਹਾਰਾਜਾ ਰਣਜੀਤ ਸਿੰਘ ਤੋਂ ਬਾਅਦ | महाराजा रणजीत सिंह के बाद |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The First Anglo Sikh War | ਪਹਿਲੀ ਐਂਗਲੋ-ਸਿੱਖ ਜੰਗ | पहला आंग्ल-सिख युद्ध |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Second Anglo Sikh War | ਦੂਜੀ ਐਂਗਲੋ-ਸਿੱਖ ਜੰਗ | दूसरा आंग्ल-सिख युद्ध |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Mutiny of 1857 | 1857 ਦਾ ਗ਼ਦਰ | 1857 का ग़दर |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Ghadr Movement | ਗ਼ਦਰ ਲਹਿਰ | ग़दर आंदोलन |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Kamagata Maru Massacre | ਕਾਮਾਗਾਟਾ ਮਾਰੂ ਕਤਲੇਆਮ | कामागाटा मारू हत्याकांड |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Massacre of Jalianwala Bagh | ਜਲ੍ਹਿਆਂਵਾਲਾ ਬਾਗ਼ ਦਾ ਕਤਲੇਆਮ | जलियाँवाला बाग़ हत्याकांड |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Saka TarnTaran Sahib | ਸਾਕਾ ਤਰਨ ਤਾਰਨ ਸਾਹਿਬ | साका तरन तारन साहिब |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Massacre at Nankana Sahib | ਨਨਕਾਣਾ ਸਾਹਿਬ ਦਾ ਕਤਲੇਆਮ | ननकाना साहिब का हत्याकांड |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Saka Punja Sahib | ਸਾਕਾ ਪੰਜਾ ਸਾਹਿਬ | साका पंजा साहिब |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Massacre at Guru ka Bagh | ਗੁਰੂ ਕਾ ਬਾਗ਼ ਦਾ ਕਤਲੇਆਮ | गुरु का बाग़ का हत्याकांड |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Massacre at Gangsar | ਗੰਗਸਰ ਦਾ ਕਤਲੇਆਮ | गंगसर का हत्याकांड |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The partition of India | ਭਾਰਤ ਦੀ ਵੰਡ | भारत का विभाजन |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Partition and Women | ਵੰਡ ਅਤੇ ਔਰਤਾਂ | विभाजन और महिलाएँ |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Massacre at Thoa Khalsa | ਥੋਹਾ ਖ਼ਾਲਸਾ ਦਾ ਕਤਲੇਆਮ | थोहा ख़ालसा का हत्याकांड |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Struggle for State of Punjab | ਪੰਜਾਬੀ ਸੂਬੇ ਲਈ ਸੰਘਰਸ਼ | पंजाबी सूबे के लिए संघर्ष |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Attack on Golden Temple | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਉੱਤੇ ਹਮਲਾ | श्री हरिमंदर साहिब पर हमला |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Massacre at Delhi(1984) | ਦਿੱਲੀ ਦਾ ਕਤਲੇਆਮ (1984) | दिल्ली का हत्याकांड (1984) |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhakti Movement | ਭਗਤੀ ਲਹਿਰ | भक्ति आंदोलन |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Saint Jaidev | ਭਗਤ ਜੈਦੇਵ | भगत जयदेव |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Baba Sheikh Farid Shakarganj | ਬਾਬਾ ਸ਼ੇਖ਼ ਫ਼ਰੀਦ ਸ਼ਕਰਗੰਜ | बाबा शेख़ फ़रीद शकरगंज |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhagat Namdev ji | ਭਗਤ ਨਾਮਦੇਵ ਜੀ | भगत नामदेव जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhagat Kabir Ji | ਭਗਤ ਕਬੀਰ ਜੀ | भगत कबीर जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhagat Ravidass ji | ਭਗਤ ਰਵਿਦਾਸ ਜੀ | भगत रविदास जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Gurmukhi Script | ਗੁਰਮੁਖੀ ਲਿਪੀ | गुरमुखी लिपि |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | City of Ramdaspur/Amritsar | ਰਾਮਦਾਸਪੁਰ (ਅੰਮ੍ਰਿਤਸਰ) ਸ਼ਹਿਰ | रामदासपुर (अमृतसर) शहर |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Golden Temple | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ | श्री हरिमंदर साहिब |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Compilation of Adi Granth | ਆਦਿ ਗ੍ਰੰਥ ਦੀ ਸੰਪਾਦਨਾ | आदि ग्रंथ का संपादन |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Establishment of Akal Takht | ਅਕਾਲ ਤਖ਼ਤ ਦੀ ਸਥਾਪਨਾ | अकाल तख़्त की स्थापना |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Festival of Diwali | ਦੀਵਾਲੀ ਦਾ ਤਿਉਹਾਰ | दीवाली का त्योहार |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Prohibition of Tobacco | ਤੰਬਾਕੂ ਦੀ ਮਨਾਹੀ | तंबाकू की मनाही |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Creation of Khalsa | ਖ਼ਾਲਸੇ ਦੀ ਸਾਜਨਾ | ख़ालसा की साजना |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Affirmation of Sikh Values | ਸਿੱਖ ਕਦਰਾਂ-ਕੀਮਤਾਂ ਦੀ ਪੁਸ਼ਟੀ | सिख मूल्यों की पुष्टि |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Nirankari Movement | ਨਿਰੰਕਾਰੀ ਲਹਿਰ | निरंकारी आंदोलन |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Namdhari Movement | ਨਾਮਧਾਰੀ ਲਹਿਰ | नामधारी आंदोलन |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Singh Sabha Movement | ਸਿੰਘ ਸਭਾ ਲਹਿਰ | सिंह सभा आंदोलन |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Guru Hargobind ji | ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਜੀ | गुरु हरगोबिंद जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Bidhi Chand Chhina | ਭਾਈ ਬਿਧੀ ਚੰਦ ਛੀਨਾ | भाई बिधी चंद छीना |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Jivan Singh | ਭਾਈ ਜੀਵਨ ਸਿੰਘ | भाई जीवन सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sahibzada Ajit Singh | ਸਾਹਿਬਜ਼ਾਦਾ ਅਜੀਤ ਸਿੰਘ | साहिबज़ादा अजीत सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Sahibzada Jujhar Singh | ਸਾਹਿਬਜ਼ਾਦਾ ਜੁਝਾਰ ਸਿੰਘ | साहिबज़ादा जुझार सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Bachchittar Singh | ਭਾਈ ਬਚਿੱਤਰ ਸਿੰਘ | भाई बचित्तर सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Chali Mukte | ਚਾਲੀ ਮੁਕਤੇ | चालीस मुक्ते |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Mai Bhago ji | ਮਾਈ ਭਾਗੋ ਜੀ | माई भागो जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Banda Singh Bahadur | ਬੰਦਾ ਸਿੰਘ ਬਹਾਦਰ | बंदा सिंह बहादुर |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Binod Singh | ਭਾਈ ਬਿਨੋਦ ਸਿੰਘ | भाई बिनोद सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Nawaab Kapur Singh | ਨਵਾਬ ਕਪੂਰ ਸਿੰਘ | नवाब कपूर सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Tara Singh 'Wan' | ਭਾਈ ਤਾਰਾ ਸਿੰਘ 'ਵਾਂ' | भाई तारा सिंह 'वां' |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Guru Arjan Dev ji | ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ | गुरु अर्जन देव जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Guru Tegh Bahadur ji | ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਜੀ | गुरु तेग बहादुर जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Satidass ji | ਭਾਈ ਸਤੀ ਦਾਸ ਜੀ | भाई सती दास जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Dyaldass ji | ਭਾਈ ਦਿਆਲ ਦਾਸ ਜੀ | भाई दयाल दास जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Young Sahibzade | ਛੋਟੇ ਸਾਹਿਬਜ਼ਾਦੇ | छोटे साहिबज़ादे |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Mata Gujari ji | ਮਾਤਾ ਗੁਜਰੀ ਜੀ | माता गुजरी जी |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Haqiqat Rai | ਭਾਈ ਹਕੀਕਤ ਰਾਇ | भाई हक़ीक़त राय |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Mani Singh | ਭਾਈ ਮਨੀ ਸਿੰਘ | भाई मनी सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Taru Singh | ਭਾਈ ਤਾਰੂ ਸਿੰਘ | भाई तारू सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Subeg Singh Shahbaz Singh | ਭਾਈ ਸੁਬੇਗ ਸਿੰਘ, ਸ਼ਾਹਬਾਜ਼ ਸਿੰਘ | भाई सुबेग सिंह, शाहबाज़ सिंह |
+| src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Khalsa Women | ਖ਼ਾਲਸਾ ਔਰਤਾਂ | ख़ालसा महिलाएँ |
 | src/locallibrary/logic.ts (My private library: the owner’s own page, and its row in Settings) (NEW DRAFT) | My private library | ਮੇਰੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ | मेरी निजी लाइब्रेरी |
 | src/locallibrary/logic.ts (My private library: the owner’s own page, and its row in Settings) (NEW DRAFT) | Owner | ਮਾਲਕ | मालिक |
 | src/locallibrary/logic.ts (My private library: the owner’s own page, and its row in Settings) (NEW DRAFT) | Nitnem and paath | ਨਿਤਨੇਮ ਅਤੇ ਪਾਠ | नितनेम और पाठ |
@@ -3470,7 +3593,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | When you speak, your phone’s own voice typing writes your words down. | ਜਦੋਂ ਤੁਸੀਂ ਬੋਲਦੇ ਹੋ, ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਬੋਲ ਕੇ ਲਿਖਣ ਦੀ ਸਹੂਲਤ ਸ਼ਬਦ ਲਿਖਦੀ ਹੈ। | जब आप बोलते हैं, आपके फ़ोन की अपनी बोलकर लिखने की सुविधा शब्द लिखती है। |
 | src/ask/Pages.tsx (Ask Sangat Saathi, answers from the pages of the app, 27 December 2026) (NEW DRAFT) | If you are thinking of ending your life, please talk to someone now. In India call Tele MANAS on 14416, free, day and night. Anywhere else, call your local emergency number. Please also tell a person you trust. | ਜੇ ਤੁਹਾਡੇ ਮਨ ਵਿੱਚ ਆਪਣੀ ਜਾਨ ਲੈਣ ਦਾ ਖ਼ਿਆਲ ਆ ਰਿਹਾ ਹੈ, ਤਾਂ ਹੁਣੇ ਕਿਸੇ ਨਾਲ ਗੱਲ ਕਰੋ। ਭਾਰਤ ਵਿੱਚ ਟੈਲੀ ਮਾਨਸ ਨੂੰ 14416 ਉੱਤੇ ਫ਼ੋਨ ਕਰੋ, ਮੁਫ਼ਤ, ਦਿਨ ਰਾਤ। ਹੋਰ ਥਾਂ ਆਪਣੇ ਦੇਸ਼ ਦੇ ਐਮਰਜੈਂਸੀ ਨੰਬਰ ਉੱਤੇ ਫ਼ੋਨ ਕਰੋ। ਕਿਸੇ ਭਰੋਸੇ ਵਾਲੇ ਨੂੰ ਵੀ ਦੱਸੋ। | अगर आपके मन में अपनी जान लेने का ख़याल आ रहा है, तो अभी किसी से बात करें। भारत में टेली मानस को 14416 पर फ़ोन करें, मुफ़्त, दिन-रात। कहीं और हों तो अपने देश के आपातकालीन नंबर पर फ़ोन करें। किसी भरोसेमंद व्यक्ति को भी बताएँ। |
 | app/(tabs)/more.tsx (NEW DRAFT) | Days and places | ਦਿਨ ਅਤੇ ਅਸਥਾਨ | दिन और स्थान |
-| app/(tabs)/more.tsx (NEW DRAFT) | History, days and places | ਇਤਿਹਾਸ, ਦਿਨ ਅਤੇ ਅਸਥਾਨ | इतिहास, दिन और स्थान |
+| app/(tabs)/more.tsx (NEW DRAFT) | History and Gurdwaras | ਇਤਿਹਾਸ ਅਤੇ ਗੁਰਦੁਆਰੇ | इतिहास और गुरुद्वारे |
+| app/(tabs)/more.tsx (NEW DRAFT) | Calendar and news | ਕੈਲੰਡਰ ਅਤੇ ਖ਼ਬਰਾਂ | कैलेंडर और समाचार |
 | app/(tabs)/more.tsx (NEW DRAFT) | History and stories | ਇਤਿਹਾਸ ਅਤੇ ਸਾਖੀਆਂ | इतिहास और साखियाँ |
 | app/(tabs)/more.tsx (NEW DRAFT) | Sangat | ਸੰਗਤ | संगत |
 | app/(tabs)/more.tsx (NEW DRAFT) | Settings and help | ਸੈਟਿੰਗਾਂ ਅਤੇ ਮਦਦ | सेटिंग और मदद |
@@ -5656,27 +5780,27 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/gurdwaras.tsx:305 | text | SEARCH_FROM \|\| find.query) ? |
 | app/guru/[id].tsx:79 | title | The Gurus |
 | app/guru/[id].tsx:185 | label | ${s.title}, ${readingTime(s.body, ct)} |
-| app/gurus.tsx:23 | title | The Gurus |
-| app/history.tsx:19 | label | About Sikhism |
-| app/history.tsx:20 | label | Know Sikhi |
-| app/history.tsx:20 | detail | People, places and ideas, each with a picture |
-| app/history.tsx:21 | label | Common questions |
-| app/history.tsx:21 | detail | Short answers about Sikhi |
-| app/history.tsx:22 | label | Journeys of Guru Nanak Dev Ji |
-| app/history.tsx:22 | detail | Every stop, with its map |
-| app/history.tsx:23 | label | Pictures |
-| app/history.tsx:23 | detail | Old paintings of the Gurus and photos of Gurdwaras |
-| app/history.tsx:24 | label | Sikh personalities and martyrs |
-| app/history.tsx:24 | detail | Who they were, in a few lines each |
-| app/history.tsx:25 | label | Historical Gurdwaras |
-| app/history.tsx:25 | detail | In India and Pakistan, with their history |
-| app/history.tsx:26 | label | Sikh terms and meanings |
-| app/history.tsx:26 | detail | Words you hear at the gurdwara, explained |
+| app/gurus.tsx:24 | title | The Gurus |
+| app/history.tsx:20 | label | About Sikhism |
+| app/history.tsx:21 | label | Know Sikhi |
+| app/history.tsx:21 | detail | People, places and ideas, each with a picture |
+| app/history.tsx:22 | label | Common questions |
+| app/history.tsx:22 | detail | Short answers about Sikhi |
+| app/history.tsx:23 | label | Journeys of Guru Nanak Dev Ji |
+| app/history.tsx:23 | detail | Every stop, with its map |
+| app/history.tsx:24 | label | Pictures |
+| app/history.tsx:24 | detail | Old paintings of the Gurus and photos of Gurdwaras |
+| app/history.tsx:25 | label | Sikh personalities and martyrs |
+| app/history.tsx:25 | detail | Who they were, in a few lines each |
+| app/history.tsx:26 | label | Historical Gurdwaras |
+| app/history.tsx:26 | detail | In India and Pakistan, with their history |
+| app/history.tsx:27 | label | Sikh terms and meanings |
+| app/history.tsx:27 | detail | Words you hear at the gurdwara, explained |
 | app/names.tsx:33 | title | Baby names |
 | app/news.tsx:157 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
-| app/pictures.tsx:25 | title | Paintings of the Gurus |
-| app/pictures.tsx:25 | note | Nobody painted the Gurus from life. These are how painters of long ago pictured them. |
-| app/pictures.tsx:26 | title | Gurdwaras |
+| app/pictures.tsx:26 | title | Paintings of the Gurus |
+| app/pictures.tsx:26 | note | Nobody painted the Gurus from life. These are how painters of long ago pictured them. |
+| app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
 | app/sakhi/[id].tsx:73 | title | Sakhi |

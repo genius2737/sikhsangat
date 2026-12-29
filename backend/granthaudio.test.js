@@ -106,7 +106,10 @@ test('Preview: says what the row is, that a pending one is not shown, and escape
 test('dashboard page: the list is in the menu, and "Approve these" stands only over filtered rows', () => {
   const admin = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
   assert.match(admin, /'bani_audio', 'granth_audio', 'navBaniGaps'/);
-  assert.match(admin, /k === 'granth_audio' && filtering \? approveShownBtns\(all\) : ''/);
+  assert.match(admin, /\(k === 'granth_audio' \|\| k === 'bani_audio'\) && filtering \? approveShownBtns\(all\) : ''/);
+  const bani = require('../src/data/seed/bani_audio.json'), P = require('./paathaudio');
+  const done = G.setPermission(bani, bani.map((r) => r.id), 'approved', P.publicView);
+  assert.equal(done.changed, bani.length, 'every Paath audio row can be approved the same way');
   assert.match(admin, /granth_audio: audioExtra\('granth_audio'\)/);
 });
 

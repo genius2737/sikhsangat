@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import { Button, P, column, typo, useTheme } from '@/ui';
+import { AppLanguage } from '@/page/AppLanguage';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { NothingYet, ReviewGate } from '@/review/components';
@@ -30,6 +31,7 @@ export default function Pictures() {
       <Stack.Screen options={{ title: ct('Pictures') }} />
       <View onLayout={(e) => setWide(Math.floor(e.nativeEvent.layout.width))}>
         <ReviewGate flag={FLAG.pictures} name={ct('Pictures')}>
+          <AppLanguage />
           {groups.length ? groups.map((g) => (
             <View key={g.title} style={{ marginBottom: 28 }}>
               <Text accessibilityRole="header" style={[typo('title', ct(g.title)), { color: t.ink, marginBottom: 6 }]}>{ct(g.title)}</Text>

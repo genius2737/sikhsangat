@@ -93,10 +93,13 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       return;
     }
     // History rows are reading pages: they open as the page itself, never as a list of recordings.
-    if (!openLink(r.url, { title: r.title, source: r.credit, asPage: reading })) setFailed(`${ct(TEXT.failed)} ${r.url}`);
+    if (!openLink(r.url, { title: nameOf(r), source: r.credit, asPage: reading })) setFailed(`${ct(TEXT.failed)} ${r.url}`);
   };
 
+  // The names of the History pages are written in the three languages (src/chrome/pageStrings.ts); a row the owner adds keeps his own words.
+  const nameOf = (r: LinkRow) => (reading ? ct(r.title) : r.title);
   const linkRow = (r: LinkRow) => {
+    const name = nameOf(r);
     const plays = tapAction(r) === 'play';
     const playing = plays && !!current && current.key === toPlayerItem(r).key;
     const detail = detailOf({ ...r, group: '', site: reading ? r.site : '', event: eventIn(r.event, ct, chromeLang) }); // the group is the heading above the row, and every site is named at the end of the list
@@ -106,10 +109,10 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     const under = [detail, reading || (!plays && !here?.play && !listens) ? words : ''].filter(Boolean).join(' · '); // the mark says the rest
     return (
       <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays || here?.play ? 'button' : 'link'}
-        accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
+        accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${name}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
-          <Text style={[typo('label', r.title, 16), { color: th.ink }]}>{r.title}</Text>
+          <Text style={[typo('label', name, 16), { color: th.ink }]}>{name}</Text>
           {under ? <Text style={[typo('small', under), { color: th.sub }]}>{under}</Text> : null}
         </View>
         {here?.play ? <InPageMark current={inPage?.url === r.url} />

@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { P, column, typo, useTheme } from '@/ui';
+import { AppLanguage } from '@/page/AppLanguage';
 import { EntryRow } from '@/page/parts';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useContent } from '@/content';
@@ -23,6 +24,7 @@ export default function Topics() {
       <Stack.Screen options={{ title: ct('Know Sikhi') }} />
       <ReviewGate flag={FLAG.topics} name={ct('Know Sikhi')}>
         {all.length ? <>
+          <AppLanguage />
           <P muted>{ct('Short pages about people, places and ideas. Press an underlined word to learn what it is.')}</P>
           {byKind(all).map((g) => (
             <View key={g.kind} style={{ marginTop: 24 }}>

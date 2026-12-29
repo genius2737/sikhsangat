@@ -65,12 +65,12 @@ function publicView(rows) {
 
 // The dashboard's "Approve these": the same change its Approve button makes, for many rows in one save (so one Undo).
 // Pure: { rows, changed } or { error }. A row whose place or link the app could not use is refused, not skipped.
-function setPermission(rows, ids, permission) {
+function setPermission(rows, ids, permission, view = publicView) {
   if (!paath.PERMISSIONS.includes(permission)) return { error: 'Permission is pending or approved' };
   if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length) return { error: 'Say which rows, each once' };
   const want = new Set(ids);
   if (rows.filter((r) => want.has(r.id)).length !== want.size) return { error: 'The list has changed since this page was opened. Open it again, then try once more.' };
-  const bad = permission === 'approved' ? rows.find((r) => want.has(r.id) && !publicView([{ ...r, permission }]).length) : null;
+  const bad = permission === 'approved' ? rows.find((r) => want.has(r.id) && !view([{ ...r, permission }]).length) : null;
   if (bad) return { error: `"${bad.title}" cannot be shown yet: check its place and its link` };
   let changed = 0;
   const out = rows.map((r) => { if (!want.has(r.id) || r.permission === permission) return r; changed++; return { ...r, permission }; });

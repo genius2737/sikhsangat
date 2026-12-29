@@ -58,7 +58,8 @@ export const DISCOVER_GROUPS: DraftGroup[] = [
   {
     where: 'app/(tabs)/more.tsx', text: {
       'Days and places': { pa: 'ਦਿਨ ਅਤੇ ਅਸਥਾਨ', hi: 'दिन और स्थान' },
-      'History, days and places': { pa: 'ਇਤਿਹਾਸ, ਦਿਨ ਅਤੇ ਅਸਥਾਨ', hi: 'इतिहास, दिन और स्थान' },
+      'History and Gurdwaras': { pa: 'ਇਤਿਹਾਸ ਅਤੇ ਗੁਰਦੁਆਰੇ', hi: 'इतिहास और गुरुद्वारे' },
+      'Calendar and news': { pa: 'ਕੈਲੰਡਰ ਅਤੇ ਖ਼ਬਰਾਂ', hi: 'कैलेंडर और समाचार' },
       'History and stories': { pa: 'ਇਤਿਹਾਸ ਅਤੇ ਸਾਖੀਆਂ', hi: 'इतिहास और साखियाँ' },
       'Sangat': { pa: 'ਸੰਗਤ', hi: 'संगत' },
       'Settings and help': { pa: 'ਸੈਟਿੰਗਾਂ ਅਤੇ ਮਦਦ', hi: 'सेटिंग और मदद' },

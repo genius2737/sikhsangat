@@ -18,12 +18,12 @@ const EVERY = ['/sggs', '/granths', '/hukamnama', '/daily-hukamnama', '/daily-qu
   '/sakhis', '/gurus', '/history', '/calendar', '/gurdwaras', '/news', '/learn', '/harmonium', '/names', '/familytree', '/affirmations', '/ask',
   '/seva', '/favorites', '/settings', '/credits', '/voice', '/account', '/feedback',
   '/kirat', '/professionals']; // Kirat (feat_kirat) and Professionals (feat_professionals), added with their sections
-const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'History, days and places', 'Sangat', 'Your things', 'Settings and help'];
+const TITLES = ['Gurbani and reading', 'Listen', 'Katha and videos', 'Learn', 'History and Gurdwaras', 'Calendar and news', 'Sangat', 'Your things', 'Settings and help'];
 
 // The tiles as written in the screen: "'/route': <switch> ? <ArchTile ... href=...> : null," one per line.
 const tileLines = [...more.matchAll(/^\s*'(\/[a-z-]+)': (.*)$/gm)].map((m) => ({ route: m[1], code: m[2] }));
 
-test('eight sections, in order, each with a Punjabi and Hindi draft', () => {
+test('nine sections, in order, each with a Punjabi and Hindi draft', () => {
   assert.deepEqual(MORE_SECTIONS.map((s) => s.title), TITLES);
   for (const s of TITLES) assert.ok(CHROME_TEXT[s] && CHROME_TEXT[s].pa && CHROME_TEXT[s].hi, `no draft for ${s}`);
   assert.equal(new Set(MORE_SECTIONS.map((s) => s.id)).size, MORE_SECTIONS.length, 'section ids are unique');
@@ -95,12 +95,14 @@ test('the sections hold what their names say', () => {
     listen: ['/kirtan-library', '/kirtan-karaoke', '/paath', '/radio', '/amritvela'],
     katha: ['/katha', '/vyakhya', '/dhadi', '/videos'],
     learn: ['/learn', '/harmonium'],
-    history: ['/history', '/sakhis', '/gurus', '/calendar', '/gurdwaras', '/news'],
+    history: ['/history', '/sakhis', '/gurus', '/gurdwaras'],
+    news: ['/calendar', '/news'],
     sangat: ['/kirat', '/professionals', '/names'],
     yours: ['/favorites', '/account', '/affirmations'],
     about: ['/settings', '/feedback', '/credits'],
   };
   for (const [s, routes] of Object.entries(expect)) for (const r of routes) assert.equal(sectionOf(r), s, `${r} belongs in ${s}`);
+  assert.notEqual(sectionOf('/gurdwaras'), sectionOf('/news'), 'Gurdwaras and News are kept apart (owner, 29 Dec 2026)');
 });
 
 test('Positive affirmations: the tile uses the name the affirmations screens use, not "Subliminal Affirmation"', () => {

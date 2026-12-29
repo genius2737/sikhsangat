@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Cols, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
+import { AppLanguage } from '@/page/AppLanguage';
 import { EntryRow } from '@/page/parts';
 import { useGurus } from '@/gurus/hooks';
 import { LinksFolder } from '@/officiallinks/LinksFolder';
@@ -55,5 +56,5 @@ export default function History() {
   // Sakhis (owner, 29 Dec 2026): the same pages as before, opened from here.
   const sakhisCard = on('sakhis') ? row('sakhis', 'chatbubbles', ct('Sakhis'), ct('Stories to learn from'), ct('Stories to learn from'), () => router.push('/sakhis')) : null;
   const ownCards = gurusCard || sakhisCard || own.length ? <View style={{ marginBottom: 16 }}><Cols gap={24}>{[...(gurusCard ? [gurusCard] : []), ...(sakhisCard ? [sakhisCard] : []), ...own.map((p) => row(p.href, p.icon, ct(p.label), ct(p.detail), ct(p.detail), () => router.push(p.href as never)))]}</Cols></View> : null;
-  return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS !== 'web' ? TEXT.historyIntro : saved.ready && anySaved('sikh-history.com') ? TEXT.historyIntroSaved : TEXT.historyIntroWeb} off={TEXT.historyOff} top={ownCards} />;
+  return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS !== 'web' ? TEXT.historyIntro : saved.ready && anySaved('sikh-history.com') ? TEXT.historyIntroSaved : TEXT.historyIntroWeb} off={TEXT.historyOff} top={<><AppLanguage />{ownCards}</>} />;
 }
