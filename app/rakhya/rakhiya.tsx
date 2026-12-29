@@ -18,7 +18,7 @@ import { useReading } from '@/reading/useReading';
 import { linesFor } from '@/scripts/logic';
 import { joinClosingMarks, keepMark } from '@/reader/closing';
 import { keepText, loadShabad, usePothi } from '@/pothi/storage';
-import { clampSize, type PothiShabad } from '@/pothi/logic';
+import { clampSize, withAids, type PothiShabad } from '@/pothi/logic';
 import { kirtanOf, type Kirtan } from '@/rakhya/kirtan';
 import KIRTAN from '@/data/sankat_kirtan.json';
 import { ALL, SHABADS, TEXT, TITLE } from '@/rakhya/logic';
@@ -42,7 +42,7 @@ export default function Rakhya() {
       .catch(() => setGot((g) => ({ ...g, [id]: 'failed' })));
   }, []);
   useEffect(() => { if (open) SHABADS.forEach((s) => load(s.id)); }, [open, load]);
-  const lines = useMemo(() => SHABADS.flatMap((s) => { const x = got[s.id]; return x && x !== 'failed' ? x.lines : []; }), [got]);
+  const lines = useMemo(() => SHABADS.flatMap((s) => { const x = got[s.id]; return x && x !== 'failed' ? x.lines.map(withAids) : []; }), [got]);
   const reading = useReading(lines);
   const all = rows.filter((r) => r.section === ALL);
   const of = (id: number) => kirtanOf(KIRTAN as Kirtan[], id, API_URL, rows);
@@ -76,7 +76,7 @@ export default function Rakhya() {
               <View style={{ marginVertical: 12, gap: 10 }}><P>{ct(TEXT.failed)}</P><Button title={ct('Try again')} icon="refresh" tone="ghost" onPress={() => load(s.id)} /></View>
             ) : (
               <View style={{ marginTop: 10, gap: 14 }}>
-                {x.lines.map((l) => {
+                {x.lines.map(withAids).map((l) => {
                   const g = keepMark(joinClosingMarks(l.gurmukhi));
                   return (
                     <View key={l.id}>

@@ -111,6 +111,8 @@ export const parseAngShabads = (raw: unknown) => shabadsOf(lineList(obj(raw).pag
 // A search hit is a line; it opens its Shabad. raag comes from the line itself.
 export type SearchHit = ShabadRef & { line: string; lineRoman: string; aids?: AidLine };
 export const aidsOfLine = (l: PothiLine): AidLine => ({ translit: l.roman, hindiTranslit: l.hindiLetters, punjabi: l.punjabi, hindi: l.hindi, english: l.english });
+// A line for a page that draws it and its letters and meanings: without these names the English and Hindi letters never show.
+export const withAids = (l: PothiLine) => ({ ...l, ...aidsOfLine(l) });
 export function parseSearch(raw: unknown): { hits: SearchHit[]; total: number; pages: number } {
   const r = obj(raw);
   const hits = (Array.isArray(r.verses) ? r.verses : []).map((v: any) => {

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as C from './collection.ts';
+import { parseLine, withAids } from '../pothi/logic.ts';
+import { haveOf } from '../reading/choice.ts';
 const raw = JSON.parse(readFileSync(new URL('../data/sankat_mochan.json', import.meta.url), 'utf8'));
 const c = C.collection(raw);
 
@@ -76,4 +78,9 @@ test('search finds by need, first line and Ang', () => {
 });
 test('the number box: digits of any keyboard, nine at most, never letters', () => {
   assert.deepEqual(['108', '੧੦੮', '१०८', '1,25,000', 'abc', '', '12345678901'].map(C.typedCount), ['108', '108', '108', '125000', '', '', '123456789']);
+});
+test('the English and Hindi letters of a line are found by the letters chooser', () => {
+  const l = parseLine({ verseId: 1, shabadId: 1, verse: { unicode: 'ਸਤਿ' }, transliteration: { en: 'sat', hi: 'सति' }, translation: { en: { bdb: 'True' } } });
+  const h = haveOf([withAids(l)]); assert.ok(h.roman && h.devanagari && h.en, JSON.stringify(h));
+  assert.match(readFileSync(new URL('../../app/rakhya/rakhiya.tsx', import.meta.url), 'utf8'), /lines\.map\(withAids\)/);
 });
