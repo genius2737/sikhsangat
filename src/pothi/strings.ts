@@ -85,7 +85,7 @@ export const S = {
   larivaar: 'Larivaar',
   larivaarHelp: 'Larivaar joins the words, as in a hand-written Saroop. Padched shows them apart.',
   padched: 'Padched',
-  roman: 'Roman',
+  roman: 'English letters',
   english: 'English',
   punjabi: 'Punjabi',
   hindi: 'Hindi',

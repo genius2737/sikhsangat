@@ -345,7 +345,7 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
         <Text accessibilityRole="header" style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 28 * x.textScale, lineHeight: GURMUKHI_LINE(28 * x.textScale) }}>{passage.title}</Text>
         <LText x={x} muted>{titleLine}</LText>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-          <GameButton title={say(roman ? 'Hide roman' : 'Show roman')} onPress={() => setRoman(!roman)} x={x} />
+          <GameButton title={say(roman ? 'Hide English letters' : 'Show English letters')} onPress={() => setRoman(!roman)} x={x} />
           <GameButton title={say(english ? 'Hide English' : 'Show English')} onPress={() => setEnglish(!english)} x={x} />
         </View>
       </View>

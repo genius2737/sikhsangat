@@ -21,7 +21,7 @@ export const SECTION_TEXT: Record<Lang, T> = {
     joinUnit: { ashtpadi: 'Go to ashtpadi', pauri: 'Go to pauri', salok: 'Go to salok', verse: 'Go to number' },
     count: { ashtpadi: (n) => `${n} ashtpadis`, pauri: (n) => `${n} pauris`, salok: (n) => `${n} saloks`, verse: (n) => `1 to ${n}` },
     playing: 'Following the recording', noSections: 'No sections to show for this bani.', opened: (n) => `Section ${n}`,
-    scripts: { gurmukhi: 'Gurmukhi', roman: 'Roman', devanagari: 'Devanagari', english: 'English' },
+    scripts: { gurmukhi: 'Gurmukhi', roman: 'English letters', devanagari: 'Devanagari', english: 'English' },
     kind: { heading: 'Press a part to go to it', paragraph: 'Press a part to go to it', page: 'Press a page to go to it', lines: 'Press a part to go to it' },
   },
   pa: {
@@ -33,7 +33,7 @@ export const SECTION_TEXT: Record<Lang, T> = {
     joinUnit: { ashtpadi: 'ਇਸ ਅਸਟਪਦੀ ਤੇ ਜਾਓ', pauri: 'ਇਸ ਪਉੜੀ ਤੇ ਜਾਓ', salok: 'ਇਸ ਸਲੋਕ ਤੇ ਜਾਓ', verse: 'ਇਸ ਨੰਬਰ ਤੇ ਜਾਓ' },
     count: { ashtpadi: (n) => `${n} ਅਸਟਪਦੀਆਂ`, pauri: (n) => `${n} ਪਉੜੀਆਂ`, salok: (n) => `${n} ਸਲੋਕ`, verse: (n) => `1 ਤੋਂ ${n}` },
     playing: 'ਰਿਕਾਰਡਿੰਗ ਦੇ ਨਾਲ ਚੱਲ ਰਿਹਾ ਹੈ', noSections: 'ਇਸ ਬਾਣੀ ਲਈ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਭਾਗ ਨਹੀਂ।', opened: (n) => `ਭਾਗ ${n}`,
-    scripts: { gurmukhi: 'ਗੁਰਮੁਖੀ', roman: 'ਰੋਮਨ', devanagari: 'ਦੇਵਨਾਗਰੀ', english: 'ਅੰਗਰੇਜ਼ੀ' },
+    scripts: { gurmukhi: 'ਗੁਰਮੁਖੀ', roman: 'ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ', devanagari: 'ਦੇਵਨਾਗਰੀ', english: 'ਅੰਗਰੇਜ਼ੀ' },
     kind: { heading: 'ਜਿਸ ਭਾਗ ਤੇ ਜਾਣਾ ਹੈ ਉਹ ਦਬਾਓ', paragraph: 'ਜਿਸ ਭਾਗ ਤੇ ਜਾਣਾ ਹੈ ਉਹ ਦਬਾਓ', page: 'ਜਿਸ ਪੰਨੇ ਤੇ ਜਾਣਾ ਹੈ ਉਹ ਦਬਾਓ', lines: 'ਜਿਸ ਭਾਗ ਤੇ ਜਾਣਾ ਹੈ ਉਹ ਦਬਾਓ' },
   },
   hi: {
@@ -45,7 +45,7 @@ export const SECTION_TEXT: Record<Lang, T> = {
     joinUnit: { ashtpadi: 'इस अष्टपदी पर जाएँ', pauri: 'इस पउड़ी पर जाएँ', salok: 'इस सलोक पर जाएँ', verse: 'इस संख्या पर जाएँ' },
     count: { ashtpadi: (n) => `${n} अष्टपदियाँ`, pauri: (n) => `${n} पउड़ियाँ`, salok: (n) => `${n} सलोक`, verse: (n) => `1 से ${n}` },
     playing: 'रिकॉर्डिंग के साथ चल रहा है', noSections: 'इस बाणी के लिए दिखाने को कोई भाग नहीं।', opened: (n) => `भाग ${n}`,
-    scripts: { gurmukhi: 'गुरमुखी', roman: 'रोमन', devanagari: 'देवनागरी', english: 'अंग्रेज़ी' },
+    scripts: { gurmukhi: 'गुरमुखी', roman: 'अंग्रेज़ी अक्षर', devanagari: 'देवनागरी', english: 'अंग्रेज़ी' },
     kind: { heading: 'जिस भाग पर जाना है उसे दबाएँ', paragraph: 'जिस भाग पर जाना है उसे दबाएँ', page: 'जिस पृष्ठ पर जाना है उसे दबाएँ', lines: 'जिस भाग पर जाना है उसे दबाएँ' },
   },
 };

@@ -20,24 +20,26 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Read the Gurbani in | ਗੁਰਬਾਣੀ ਪੜ੍ਹੋ | गुरबाणी पढ़ें |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Meaning under each line | ਹਰ ਪੰਗਤੀ ਹੇਠ ਅਰਥ | हर पंक्ति के नीचे अर्थ |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Gurmukhi | ਗੁਰਮੁਖੀ | गुरमुखी |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Roman | ਰੋਮਨ | रोमन |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | English letters | ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ | अंग्रेज़ी अक्षर |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hindi letters | ਹਿੰਦੀ ਅੱਖਰ | हिंदी अक्षर |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Shahmukhi | ਸ਼ਾਹਮੁਖੀ | शाहमुखी |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | No meaning | ਅਰਥ ਨਹੀਂ | अर्थ नहीं |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hide the Gurmukhi on every Gurbani page? Only the other letters you chose will show. | ਕੀ ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਤੋਂ ਗੁਰਮੁਖੀ ਲੁਕਾ ਦੇਈਏ? ਸਿਰਫ਼ ਤੁਹਾਡੇ ਚੁਣੇ ਹੋਰ ਅੱਖਰ ਦਿਖਣਗੇ। | क्या गुरबाणी के हर पेज से गुरमुखी छिपा दें? केवल आपके चुने हुए दूसरे अक्षर दिखेंगे। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Yes, hide it | ਹਾਂ, ਲੁਕਾਓ | हाँ, छिपाएँ |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | No | ਨਹੀਂ | नहीं |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | The Gurmukhi is hidden. | ਗੁਰਮੁਖੀ ਲੁਕੀ ਹੋਈ ਹੈ। | गुरमुखी छिपी हुई है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Back to the usual reading | ਆਮ ਪਾਠ ਤੇ ਵਾਪਸ | सामान्य पाठ पर वापस |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Gurmukhi, with the meaning in your app language. | ਗੁਰਮੁਖੀ, ਐਪ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ ਅਰਥ ਨਾਲ। | गुरमुखी, ऐप की भाषा में अर्थ के साथ। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Punjabi | ਪੰਜਾਬੀ | पंजाबी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | All three | ਤਿੰਨੇ | तीनों |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | None | ਕੋਈ ਨਹੀਂ | कोई नहीं |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | One of these always stays on. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਇੱਕ ਹਮੇਸ਼ਾ ਚਾਲੂ ਰਹਿੰਦਾ ਹੈ। | इनमें से एक हमेशा चालू रहता है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Your choice is kept and used on every Gurbani page. | ਤੁਹਾਡੀ ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਤੇ ਲੱਗਦੀ ਹੈ। | आपका चुनाव याद रहता है और गुरबाणी के हर पेज पर लागू होता है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | {letters}. Meaning: {meanings} | {letters}। ਅਰਥ: {meanings} | {letters}। अर्थ: {meanings} |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Punjabi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਪੰਜਾਬੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का पंजाबी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਅੰਗਰੇਜ਼ੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का अंग्रेज़ी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. The words are shown in Hindi letters instead. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਥਾਂ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਹਨ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। उसकी जगह शब्द हिंदी अक्षरों में दिखाए गए हैं। |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Roman letters for this text. | ਇਸ ਪਾਠ ਦੇ ਰੋਮਨ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के रोमन अक्षर बानीडीबी के पास नहीं हैं। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English letters for this text. | ਇਸ ਪਾਠ ਦੇ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के अंग्रेज़ी अक्षर बानीडीबी के पास नहीं हैं। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi letters for this text. | ਇਸ ਪਾਠ ਦੇ ਹਿੰਦੀ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के हिंदी अक्षर बानीडीबी के पास नहीं हैं। |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | This text is not here in Shahmukhi letters. | ਇਹ ਪਾਠ ਇੱਥੇ ਸ਼ਾਹਮੁਖੀ ਅੱਖਰਾਂ ਵਿੱਚ ਨਹੀਂ ਹੈ। | यह पाठ यहाँ शाहमुखी अक्षरों में नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Read in | ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਪੜ੍ਹੋ | इस भाषा में पढ़ें |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Choose one, two or all three. | ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ ਚੁਣੋ। | एक, दो या तीनों चुनें। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Not written in Punjabi yet. | ਅਜੇ ਪੰਜਾਬੀ ਵਿੱਚ ਨਹੀਂ ਲਿਖਿਆ ਗਿਆ। | अभी पंजाबी में नहीं लिखा गया। |
@@ -243,7 +245,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Larivaar | ਲੜੀਵਾਰ | लड़ीवार |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Larivaar joins the words, as in a hand-written Saroop. Padched shows them apart. | ਲੜੀਵਾਰ ਵਿੱਚ ਲਫ਼ਜ਼ ਜੁੜੇ ਹੁੰਦੇ ਹਨ, ਜਿਵੇਂ ਹੱਥ-ਲਿਖਤ ਸਰੂਪ ਵਿੱਚ। ਪਦਛੇਦ ਵਿੱਚ ਉਹ ਵੱਖ-ਵੱਖ ਦਿਸਦੇ ਹਨ। | लड़ीवार में शब्द जुड़े होते हैं, जैसे हस्तलिखित सरूप में। पदछेद में वे अलग-अलग दिखते हैं। |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Padched | ਪਦਛੇਦ | पदछेद |
-| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Roman | ਰੋਮਨ | रोमन |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | English letters | ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ | अंग्रेज़ी अक्षर |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Punjabi | ਪੰਜਾਬੀ | पंजाबी |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
@@ -261,7 +263,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Add to a list | ਸੂਚੀ ਵਿੱਚ ਜੋੜੋ | सूची में जोड़ें |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | About this Shabad | ਇਸ ਸ਼ਬਦ ਬਾਰੇ | इस शबद के बारे में |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Shabad number 3 (BaniDB) | ਸ਼ਬਦ ਨੰਬਰ 3 (BaniDB) | शबद नंबर 3 (BaniDB) |
-| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Gurbani and transliteration from BaniDB (banidb.com) | ਗੁਰਬਾਣੀ ਅਤੇ ਉਸ ਦਾ ਰੋਮਨ ਅੱਖਰਾਂ ਵਾਲਾ ਰੂਪ BaniDB (banidb.com) ਤੋਂ | गुरबाणी और उसका रोमन अक्षरों वाला रूप BaniDB (banidb.com) से |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Gurbani and transliteration from BaniDB (banidb.com) | ਗੁਰਬਾਣੀ ਅਤੇ ਉਸ ਦਾ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਾਲਾ ਰੂਪ BaniDB (banidb.com) ਤੋਂ | गुरबाणी और उसका अंग्रेज़ी अक्षरों वाला रूप BaniDB (banidb.com) से |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | English translation: 3 | ਅੰਗਰੇਜ਼ੀ ਅਰਥ: 3 | अंग्रेज़ी अर्थ: 3 |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Punjabi translation: 3 | ਪੰਜਾਬੀ ਅਰਥ: 3 | पंजाबी अर्थ: 3 |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Hindi translation: 3 | ਹਿੰਦੀ ਅਰਥ: 3 | हिंदी अर्थ: 3 |
@@ -1447,7 +1449,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Verse copied | ਪੰਗਤੀ ਕਾਪੀ ਹੋ ਗਈ | पंक्ति कॉपी हो गई |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Gurmukhi | ਗੁਰਮੁਖੀ | गुरमुखी |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
-| Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Roman | ਰੋਮਨ | रोमन |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Hindi meaning | ਹਿੰਦੀ ਅਰਥ | हिंदी अर्थ |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Devanagari | ਦੇਵਨਾਗਰੀ | देवनागरी |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Hindi script | ਹਿੰਦੀ ਲਿਪੀ | हिंदी लिपि |
@@ -1602,8 +1603,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | Your phone has no Punjabi voice, so read the spelling above out loud. | ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਉੱਪਰ ਲਿਖੇ ਸ਼ਬਦ-ਜੋੜ ਉੱਚੀ ਪੜ੍ਹੋ। | आपके फ़ोन में पंजाबी आवाज़ नहीं है, इसलिए ऊपर लिखी वर्तनी ज़ोर से पढ़ें। |
 | src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | The app does not listen, so this card is not marked. | ਐਪ ਸੁਣਦੀ ਨਹੀਂ, ਇਸ ਲਈ ਇਸ ਦੇ ਅੰਕ ਨਹੀਂ ਹਨ। | ऐप सुनता नहीं, इसलिए इसके अंक नहीं हैं। |
 | src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | Tap any word to see what it means. | ਅਰਥ ਵੇਖਣ ਲਈ ਕੋਈ ਵੀ ਸ਼ਬਦ ਦਬਾਓ। | अर्थ देखने के लिए कोई भी शब्द दबाएँ। |
-| src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | Hide roman | ਰੋਮਨ ਲੁਕਾਓ | रोमन छिपाएँ |
-| src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | Show roman | ਰੋਮਨ ਦਿਖਾਓ | रोमन दिखाएँ |
+| src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | Hide English letters | ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਲੁਕਾਓ | अंग्रेज़ी अक्षर छिपाएँ |
+| src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | Show English letters | ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਦਿਖਾਓ | अंग्रेज़ी अक्षर दिखाएँ |
 | src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | Hide English | ਅਰਥ ਲੁਕਾਓ | अर्थ छिपाएँ |
 | src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | Show English | ਅਰਥ ਦਿਖਾਓ | अर्थ दिखाएँ |
 | src/learn/games.tsx (the games of Learn Gurmukhi: buttons and notes) (NEW DRAFT) | {word}, show meaning | {word}, ਅਰਥ ਦਿਖਾਓ | {word}, अर्थ दिखाएँ |
@@ -4528,7 +4529,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Hikayatan | ਹਿਕਾਇਤਾਂ | हिकायतां |
 
-## Listening screens: drafts for a native reader (516)
+## Listening screens: drafts for a native reader (515)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -4824,13 +4825,12 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | No meanings | ਕੋਈ ਅਰਥ ਨਹੀਂ | कोई अर्थ नहीं | draft, needs a native reader |
 | At least one reading script stays on | ਘੱਟੋ-ਘੱਟ ਇੱਕ ਪੜ੍ਹਨ ਦੀ ਲਿਪੀ ਚਾਲੂ ਰਹਿੰਦੀ ਹੈ | कम से कम एक पढ़ने की लिपि चालू रहती है | draft, needs a native reader |
 | Gurmukhi, the original | ਗੁਰਮੁਖੀ, ਅਸਲ | गुरमुखी, मूल | draft, needs a native reader |
-| English transliteration in Roman letters | ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਲਿਪੀਅੰਤਰ | रोमन अक्षरों में अंग्रेज़ी लिप्यंतरण | draft, needs a native reader |
 | Hindi transliteration in Devanagari | ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਲਿਪੀਅੰਤਰ | देवनागरी में हिन्दी लिप्यंतरण | draft, needs a native reader |
 | Punjabi meaning | ਪੰਜਾਬੀ ਅਰਥ | पंजाबी अर्थ | draft, needs a native reader |
 | English meaning | ਅੰਗਰੇਜ਼ੀ ਅਰਥ | अंग्रेज़ी अर्थ | draft, needs a native reader |
 | Gurmukhi, always shown | ਗੁਰਮੁਖੀ, ਹਮੇਸ਼ਾ ਦਿਖਾਈ ਜਾਂਦੀ | गुरमुखी, हमेशा दिखाई जाती है | draft, needs a native reader |
 | Hindi words in Devanagari | ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਸ਼ਬਦ | देवनागरी में हिन्दी शब्द | draft, needs a native reader |
-| Words in Roman letters | ਰੋਮਨ ਅੱਖਰਾਂ ਵਿੱਚ ਸ਼ਬਦ | रोमन अक्षरों में शब्द | draft, needs a native reader |
+| Words in English letters | ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਸ਼ਬਦ | अंग्रेज़ी अक्षरों में शब्द | draft, needs a native reader |
 | {label}, shown | {label}, ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ | {label}, दिखाया जा रहा है | draft, needs a native reader |
 | {label}, hidden | {label}, ਲੁਕਾਇਆ ਹੋਇਆ | {label}, छिपा हुआ | draft, needs a native reader |
 | not available | ਉਪਲਬਧ ਨਹੀਂ | उपलब्ध नहीं | draft, needs a native reader |
@@ -5796,7 +5796,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | Where | Problem | English | Punjabi now | Hindi now |
 |---|---|---|---|---|
 | src/keyboard/logic.ts:65 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
-| src/reading/text.ts:42 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
+| src/reading/text.ts:45 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
 
 ### Voice Tutor (3)
 
@@ -5843,7 +5843,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sggs.tsx:51 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:98 | text | Promise |
-| src/Reader.tsx:728 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:727 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:51 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:83 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:80 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
@@ -5972,7 +5972,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:161 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:162 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:73 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |

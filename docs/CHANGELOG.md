@@ -1,5 +1,10 @@
 # Changelog
 
+## Letters and meanings (29 December 2026, `work-e`)
+
+- **The Gurmukhi is back** on phones where a slip had hidden it: once, by itself, with the other choices kept. Pressing Gurmukhi no longer hides it without asking.
+- **Shahmukhi is taken out**; the letters are Gurmukhi, Hindi letters and **English letters** (called Roman before). The buttons **All three** and **None** are gone.
+
 ## Android 1.0.9, build 12 (28 December 2026, `duet/apk`): more sakhis, the raags, Share
 
 - **20 more sakhis of Guru Nanak Dev Ji** (s37 to s56, 56 in all), in English, Punjabi and Hindi, in our own words, each with its source. All wait for the owner in the Review queue.

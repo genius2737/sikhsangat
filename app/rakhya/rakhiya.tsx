@@ -15,6 +15,7 @@ import { useOfficialLinks } from '@/officiallinks/hooks';
 import { AidLines } from '@/reading/AidLines';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { useReading } from '@/reading/useReading';
+import { linesFor } from '@/scripts/logic';
 import { joinClosingMarks, keepMark } from '@/reader/closing';
 import { keepText, loadShabad, usePothi } from '@/pothi/storage';
 import { clampSize, type PothiShabad } from '@/pothi/logic';
@@ -79,7 +80,7 @@ export default function Rakhya() {
                   const g = keepMark(joinClosingMarks(l.gurmukhi));
                   return (
                     <View key={l.id}>
-                      {reading.letters.gurmukhi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{g}</Text> : null}
+                      {linesFor(l, reading.letters).gurmukhi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{g}</Text> : null}
                       <AidLines line={l} reading={reading} raw />
                     </View>
                   );

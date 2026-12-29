@@ -18,7 +18,7 @@ export const MEANINGS: Meaning[] = ['pa', 'hi', 'en'];
 
 export const SCRIPT_TEXT: Record<Script, { label: string; a11y: string }> = {
   gurmukhi: { label: 'ਗੁਰਮੁਖੀ', a11y: 'Gurmukhi, the original' },
-  roman: { label: 'Roman', a11y: 'English transliteration in Roman letters' },
+  roman: { label: 'English letters', a11y: 'Words in English letters' },
   devanagari: { label: 'देवनागरी', a11y: 'Hindi transliteration in Devanagari' },
 };
 export const MEANING_TEXT: Record<Meaning, { label: string; a11y: string }> = {

@@ -1,5 +1,5 @@
 // Letters and meanings, chosen on the page itself: one quiet row that says what is on, and under it, when pressed, the
-// letters (Gurmukhi, Roman, Hindi letters, Shahmukhi) and the meanings (Punjabi, Hindi, English, any one, two or all three). The
+// letters (Gurmukhi, Hindi letters, English letters) and the meanings (Punjabi, Hindi, English, any one, two or all three). The
 // same control on every screen that shows Gurbani, and one shared choice (./choice.ts). What was chosen and BaniDB does
 // not have for this text is said here in plain words, also while the row is closed.
 import React, { useState } from 'react';
@@ -9,8 +9,8 @@ import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { setMeaningPrefs, useMeaningChoice } from '@/library/kirtanPrefs';
-import { MEANING_ORDER, readerMeaningOrder, scriptsViewOn, toggleMeaningRow, type MeaningChoice, type MeaningPrefs } from '@/library/rowsLogic';
-import { LETTER_ORDER, missingFrom, onlyLetter, toggleLetter, type Have, type Missing } from './choice';
+import { MEANING_ORDER, defaultMeanings, readerMeaningOrder, scriptsViewOn, toggleMeaningRow, type MeaningChoice, type MeaningKey, type MeaningPrefs } from '@/library/rowsLogic';
+import { DEFAULT_LETTERS, LETTER_ORDER, missingFrom, onlyLetter, toggleLetter, type Have, type LetterKey, type Missing } from './choice';
 import { setLetters, useLetters, useWordLangs } from './letters';
 import { missingLines, rt } from './text';
 
@@ -21,40 +21,60 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-// The chips alone, for a panel that is already open (a reader's Text panel).
+// While the Gurmukhi is hidden, one press brings back the usual reading: Gurmukhi, with the meaning in the app's language.
+function UsualPill({ own, onPress }: { own: Props['own']; onPress?: () => void }) {
+  const lang = useAppLang();
+  const back = () => { onPress?.(); setLetters(DEFAULT_LETTERS); if (own) own.set(defaultMeanings(lang as MeaningKey)); else setMeaningPrefs(null); };
+  return <Pill label={rt('usual', lang)} icon="refresh" accessibilityLabel={`${rt('usual', lang)}. ${rt('usualIs', lang)}`} onPress={back} />;
+}
+
+// The chips alone, for a panel that is already open (a reader's Text panel). Pressing one turns it on or off; the last meaning
+// turned off leaves none. The Gurmukhi is not turned off by a press alone (people press it to come back to it): it is asked first.
 export function LanguageChips({ navy, own }: Pick<Props, 'navy' | 'own'>) {
   const t = useTheme();
   const { on } = useContent();
   const lang = useAppLang();
   const letters = useLetters();
   const shared = useMeaningChoice();
+  const [ask, setAsk] = useState(false);
   const { prefs } = own?.choice ?? shared;
   const set = own?.set ?? setMeaningPrefs;
-  const sub = navy ? t.onNavySub : t.sub;
-  const all = MEANING_ORDER.every((k) => prefs[k]);
-  const none = MEANING_ORDER.every((k) => !prefs[k]);
-  // Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Hindi letters are on.
+  // Three scripts (feat_three_scripts): Gurmukhi can be hidden while other letters are on.
   const canHide = scriptsViewOn(on('three_scripts'), on('karaoke_scripts'));
-  const head = (k: 'letters' | 'meanings') => <Text style={[typo('small', rt(k, lang)), { color: sub }]}>{rt(k, lang)}</Text>;
+  const flip = (k: LetterKey) => { setAsk(false); setLetters(toggleLetter(letters, k)); };
+  const head = (k: 'letters' | 'meanings') => <Text style={[typo('small', rt(k, lang)), { color: navy ? t.onNavySub : t.sub }]}>{rt(k, lang)}</Text>;
   return (
     <RowContext.Provider value={{ navy }}>
       <View style={{ gap: 8, width: '100%' }}>
         {head('letters')}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {LETTER_ORDER.map((k) => {
-            const locked = onlyLetter(letters, k) || (k === 'gurmukhi' && !canHide);
-            return <Pill key={k} label={rt(k, lang)} active={letters[k]} icon={letters[k] ? 'checkmark' : undefined} disabled={locked} accessibilityLabel={rt(k, lang)} onPress={() => setLetters(toggleLetter(letters, k))} />;
+            const locked = k === 'gurmukhi' && (onlyLetter(letters, k) || !canHide);
+            return <Pill key={k} label={rt(k, lang)} active={letters[k]} icon={letters[k] ? 'checkmark' : undefined} disabled={locked} accessibilityLabel={rt(k, lang)} onPress={() => (k === 'gurmukhi' && letters[k] ? setAsk(true) : flip(k))} />;
           })}
         </View>
-        {canHide && LETTER_ORDER.some((k) => onlyLetter(letters, k)) ? <Text style={[typo('small', rt('lastLetter', lang)), { color: sub }]}>{rt('lastLetter', lang)}</Text> : null}
+        {ask && letters.gurmukhi && !onlyLetter(letters, 'gurmukhi') ? <Ask text={rt('askHide', lang)} yes={rt('yesHide', lang)} no={rt('no', lang)} navy={navy} onYes={() => flip('gurmukhi')} onNo={() => setAsk(false)} /> : null}
+        {letters.gurmukhi ? null : <View style={{ flexDirection: 'row' }}><UsualPill own={own} onPress={() => setAsk(false)} /></View>}
         {head('meanings')}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {readerMeaningOrder(on('meanings_punjabi')).map((k) => <Pill key={k} label={rt(k, lang)} active={prefs[k]} icon={prefs[k] ? 'checkmark' : undefined} accessibilityLabel={`${rt('meanings', lang)}: ${rt(k, lang)}`} onPress={() => set(toggleMeaningRow(prefs, k))} />)}
-          <Pill label={rt('all', lang)} active={all} icon={all ? 'checkmark' : undefined} accessibilityLabel={`${rt('meanings', lang)}: ${rt('all', lang)}`} onPress={() => set({ pa: true, hi: true, en: true })} />
-          <Pill label={rt('none', lang)} active={none} icon={none ? 'checkmark' : undefined} accessibilityLabel={`${rt('meanings', lang)}: ${rt('none', lang)}`} onPress={() => set({ pa: false, hi: false, en: false })} />
         </View>
       </View>
     </RowContext.Provider>
+  );
+}
+
+// A short question on the page itself, with its two answers.
+function Ask({ text, yes, no, navy, onYes, onNo }: { text: string; yes: string; no: string; navy?: boolean; onYes: () => void; onNo: () => void }) {
+  const t = useTheme();
+  return (
+    <View accessibilityLiveRegion="polite" style={{ gap: 8, padding: 12, borderWidth: 1, borderColor: navy ? t.onNavySub : t.line, borderRadius: radius.field, backgroundColor: navy ? 'transparent' : t.sunk }}>
+      <Text style={[typo('body', text), { color: navy ? t.onNavy : t.ink }]}>{text}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Pill label={yes} onPress={onYes} />
+        <Pill label={no} onPress={onNo} />
+      </View>
+    </View>
   );
 }
 
@@ -97,9 +117,10 @@ export function LanguageChooser({ have, navy, own, style }: Props) {
   const [open, setOpen] = useState(false);
   const { on } = useContent();
   const box = useBox(navy);
-  const names = (ks: readonly ('pa' | 'hi' | 'en' | 'gurmukhi' | 'roman' | 'devanagari' | 'shahmukhi')[]) => ks.map((k) => rt(k, lang)).join(', ');
+  const names = (ks: readonly ('pa' | 'hi' | 'en' | 'gurmukhi' | 'roman' | 'devanagari')[]) => ks.map((k) => rt(k, lang)).join(', ');
   const meant = readerMeaningOrder(on('meanings_punjabi')).filter((k) => choice.prefs[k]);
-  const now = rt('summary', lang, { letters: names(LETTER_ORDER.filter((k) => letters[k])), meanings: meant.length ? names(meant) : rt('none', lang) });
+  const letterNames = names(LETTER_ORDER.filter((k) => letters[k]));
+  const now = meant.length ? rt('summary', lang, { letters: letterNames, meanings: names(meant) }) : `${letterNames}${lang === 'en' ? '.' : '।'} ${rt('noMeaning', lang)}`;
   return (
     <View style={[{ marginBottom: 16 }, style]}>
       <View style={box}>
@@ -109,6 +130,14 @@ export function LanguageChooser({ have, navy, own, style }: Props) {
             <LanguageChips navy={navy} own={own} />
             {own ? null : <Hint text={rt('same', lang)} navy={navy} />}
           </View>
+        ) : !letters.gurmukhi ? (
+          // Closed, and the Gurmukhi is hidden: the page says so and the way back stands in sight.
+          <RowContext.Provider value={{ navy }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 12 }}>
+              <Hint text={rt('hidden', lang)} navy={navy} />
+              <UsualPill own={own} />
+            </View>
+          </RowContext.Provider>
         ) : null}
       </View>
       {have ? <MissingNote missing={missingFrom(choice, letters, have)} navy={navy} style={{ marginTop: 8 }} /> : null}
@@ -125,16 +154,14 @@ function Hint({ text, navy }: { text: string; navy?: boolean }) {
 // all three. `langs` are those the page is written in at all; with one there is nothing to choose.
 export function WordLangChooser({ langs: given, style }: { langs?: readonly ('pa' | 'hi' | 'en')[]; style?: StyleProp<ViewStyle> }) {
   const lang = useAppLang();
-  const [now, toggle, all] = useWordLangs();
+  const [now, toggle] = useWordLangs();
   const langs = (['pa', 'hi', 'en'] as const).filter((l) => !given || given.includes(l)); // in one order on every page
   if (langs.length < 2) return null;
-  const every = langs.every((l) => now.includes(l));
   return (
     <View style={[{ gap: 8 }, style]} accessibilityRole="toolbar" accessibilityLabel={rt('readIn', lang)}>
       <Hint text={`${rt('readIn', lang)}${lang === 'en' ? '.' : '।'} ${rt('readInHint', lang)}`} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {langs.map((l) => <Pill key={l} label={LANG_OWN[l]} active={now.includes(l)} icon={now.includes(l) ? 'checkmark' : undefined} accessibilityLabel={`${rt('readIn', lang)}: ${rt(l, lang)}`} onPress={() => toggle(l)} />)}
-        {langs.length === 3 ? <Pill label={rt('all', lang)} active={every} icon={every ? 'checkmark' : undefined} accessibilityLabel={`${rt('readIn', lang)}: ${rt('all', lang)}`} onPress={all} /> : null}
       </View>
     </View>
   );

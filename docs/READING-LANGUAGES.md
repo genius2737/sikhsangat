@@ -2,8 +2,9 @@
 
 One choice for the whole app, made on the page itself and remembered on the phone (`src/reading`):
 
-- **Letters:** Gurmukhi, Roman, Hindi letters. Any one, two or all three. One always stays on.
-- **Meanings:** Punjabi, Hindi, English. None, one, two or all three ("All three" is one press).
+- **Letters:** Gurmukhi (on), Hindi letters, English letters (`roman` in the code). Gurmukhi alone stays on, hiding it is asked about first, and it comes back by itself when the last other one goes. While it is hidden every page says so, with one press back to the usual reading.
+- **Shahmukhi was taken out on 29 December 2026** (owner: only Hindi, English and Punjabi). Letters saved before that day are mended once (`openLetters` in `choice.ts`): Gurmukhi on, Shahmukhi gone, the rest as it was. A choice saved since carries `v: 2` and is not touched.
+- **Meanings:** Punjabi, Hindi, English, each pressed on or off. With the last one off there is none.
 - Until the person chooses, the page shows Gurmukhi and one meaning, the one in the app's language.
 - Everything comes from BaniDB as it is. What BaniDB does not have for a text is said once above it in plain words; for a missing Hindi meaning the words show in Hindi letters instead, and the page says that too. Nothing is translated here.
 
@@ -47,8 +48,8 @@ These are written in English, Punjabi and Hindi. "Read in" on the page lets the 
 
 ## Switches
 
-- `feat_three_scripts` (on): the Gurmukhi line can be hidden while Roman or Hindi letters are on.
+- `feat_three_scripts` (on): the Gurmukhi line can be hidden while other letters are on.
 - `feat_karaoke_scripts` (on): the letters and meanings under the recordings lit word by word.
 - `feat_quote_meaning_toggle` (on): the choice on the Pangti page.
-- `feat_meanings_punjabi` (off): meanings right under the Gurmukhi, Punjabi first; the letters after them.
+- `feat_meanings_punjabi` (off): meanings right under the Gurmukhi, Punjabi first; the Hindi and English letters after them, or above them while the Gurmukhi is hidden.
 - `feat_meaning_by_section` (off): Settings can hold a separate meaning choice for the Pangti and for Nitnem.

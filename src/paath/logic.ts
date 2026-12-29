@@ -135,7 +135,7 @@ export const TEXT = {
   meaningHi: { pa: 'ਹਿੰਦੀ', en: 'Hindi', hi: 'हिन्दी' },
   rowGurmukhi: { pa: 'ਗੁਰਮੁਖੀ', en: 'Gurmukhi', hi: 'गुरमुखी' },
   rowDevanagari: { pa: 'ਹਿੰਦੀ ਸ਼ਬਦ', en: 'Hindi words', hi: 'हिन्दी शब्द' },
-  rowRoman: { pa: 'ਰੋਮਨ', en: 'Roman', hi: 'रोमन' },
+  rowRoman: { pa: 'ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ', en: 'English letters', hi: 'अंग्रेज़ी अक्षर' },
   rowPa: { pa: 'ਪੰਜਾਬੀ ਅਰਥ', en: 'Punjabi meaning', hi: 'पंजाबी अर्थ' },
   rowEn: { pa: 'ਅੰਗਰੇਜ਼ੀ ਅਰਥ', en: 'English meaning', hi: 'अंग्रेज़ी अर्थ' },
   rowHi: { pa: 'ਹਿੰਦੀ ਅਰਥ', en: 'Hindi meaning', hi: 'हिन्दी अर्थ' },

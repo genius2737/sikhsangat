@@ -120,7 +120,6 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'Verse copied': { pa: 'ਪੰਗਤੀ ਕਾਪੀ ਹੋ ਗਈ', hi: 'पंक्ति कॉपी हो गई' },
       'Gurmukhi': { pa: 'ਗੁਰਮੁਖੀ', hi: 'गुरमुखी' },
       'English': { pa: 'ਅੰਗਰੇਜ਼ੀ', hi: 'अंग्रेज़ी' },
-      'Roman': { pa: 'ਰੋਮਨ', hi: 'रोमन' },
       'Hindi meaning': { pa: 'ਹਿੰਦੀ ਅਰਥ', hi: 'हिंदी अर्थ' },
       'Devanagari': { pa: 'ਦੇਵਨਾਗਰੀ', hi: 'देवनागरी' },
       'Hindi script': { pa: 'ਹਿੰਦੀ ਲਿਪੀ', hi: 'हिंदी लिपि' },

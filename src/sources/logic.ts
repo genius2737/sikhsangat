@@ -11,7 +11,6 @@
 // where line = { verseId, shabadId, verse: { unicode }, larivaar: { unicode }, translation: { en: { bdb, ms, ssk }, pu: { ss|ft|bdb: { unicode } },
 //   hi: { ss, sts } }, transliteration: { en, hi }, pageNo, lineNo, source: { sourceId } }
 
-import { shahmukhiOf } from '../reading/choice.ts';
 import { DASAM_IDS, DASAM_REVIEW_IDS, NITNEM_IDS, folderGroups } from '../../backend/structure.js';
 import { liveBani } from '../words/own.ts';
 
@@ -102,7 +101,7 @@ export const DASAM_FEATURED = [13, 12, 25, 26, 4, 8, 29, 3, 5];
 
 export type SourceVerse = {
   id: string; gurmukhi: string; english: string; translit: string;
-  punjabi?: string; hindi?: string; hindiTranslit?: string; shahmukhi?: string;
+  punjabi?: string; hindi?: string; hindiTranslit?: string;
   ang?: number; line?: number; source?: SourceId; shabadId?: number; header?: number; paragraph?: number;
 };
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -130,8 +129,6 @@ export function parseLine(raw: any, i = 0): SourceVerse | null {
   if (punjabi) v.punjabi = punjabi;
   if (hindi) v.hindi = hindi;
   if (hindiTranslit && /[ऀ-ॿ]/.test(hindiTranslit)) v.hindiTranslit = hindiTranslit;
-  const shahmukhi = shahmukhiOf(tl.ur);
-  if (shahmukhi) v.shahmukhi = shahmukhi;
   if (Number.isInteger(line?.pageNo)) v.ang = line.pageNo;
   if (Number.isInteger(line?.lineNo)) v.line = line.lineNo;
   if (Number.isInteger(line?.shabadId)) v.shabadId = line.shabadId;

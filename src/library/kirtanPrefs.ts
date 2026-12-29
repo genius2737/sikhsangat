@@ -30,7 +30,8 @@ export function setKirtanPrefs(change: Partial<KirtanPrefs>) {
 export function useTextPrefs(): TextPrefs {
   const letters = useLetters();
   const { prefs } = useMeaningChoice();
-  return { scripts: SCRIPTS.filter((k) => letters[k]), meanings: MEANINGS.filter((k) => prefs[k]) };
+  const scripts = SCRIPTS.filter((k) => letters[k]);
+  return { scripts: scripts.length ? scripts : ['gurmukhi'], meanings: MEANINGS.filter((k) => prefs[k]) };
 }
 
 export function useKirtanPrefs(): KirtanPrefs {
@@ -60,8 +61,9 @@ const SOURCES_KEY = 'sangat-saathi:sources:v1';
 let meanings: MeaningPrefs | null = null; // null until chosen: the app language's meaning
 const meaningListeners = new Set<() => void>();
 let meaningsLoaded = false;
-export function setMeaningPrefs(next: MeaningPrefs) {
-  meanings = cleanMeaningPrefs(next);
+// null: back to not chosen, the app language's meaning. It is written down as such, so the older choices are not read again.
+export function setMeaningPrefs(next: MeaningPrefs | null) {
+  meanings = next && cleanMeaningPrefs(next);
   meaningListeners.forEach((l) => l());
   AsyncStorage.setItem(MEANINGS_KEY, JSON.stringify(meanings)).catch(() => {});
 }
@@ -74,6 +76,7 @@ export function useMeaningChoice(): MeaningChoice {
     if (!meaningsLoaded) {
       meaningsLoaded = true;
       Promise.all([MEANINGS_KEY, APP_KEY, SOURCES_KEY].map((k) => AsyncStorage.getItem(k).catch(() => null))).then(([raw, app, sources]) => {
+        if (raw === 'null') return;
         if (raw) meanings = cleanMeaningPrefs(raw, defaultMeanings(lang));
         else {
           // First time with the shared store: keep the meanings chosen earlier in Settings or the Granths reader.

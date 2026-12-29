@@ -81,7 +81,7 @@ Every page of the web app was opened and compared (feature ideas only; no text, 
 | Pictures | `feat_pictures` | `pictures.json` (17) | `app/pictures.tsx`, `src/discover/Picture.tsx`, `backend/pictures.js` |
 | Common questions | `feat_questions` | `questions.json` (23) | `app/questions.tsx` |
 | Journeys of Guru Nanak Dev Ji | `feat_journeys` | `journeys.json` (18) | `app/journeys.tsx` |
-| Shahmukhi letters | none, a reading choice | BaniDB `transliteration.ur` | `src/reading/choice.ts`, `src/Reader.tsx` |
+| Shahmukhi letters (taken out on 29 December 2026, owner) | none, a reading choice | BaniDB `transliteration.ur` | `src/reading/choice.ts`, `src/Reader.tsx` |
 | Dasam Bani list, 3 to 16 | `feat_sources` | page numbers read on BaniDB | `src/sources/logic.ts`, `backend/structuremore.js` |
 | Simran to listen to | `feat_radio` | the station `sikhnet-simran` | `src/simran/Sound.tsx` |
 

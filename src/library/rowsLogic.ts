@@ -18,7 +18,7 @@ export const ROW_KIND: Record<RowKey, 'script' | 'meaning'> = { gurmukhi: 'scrip
 export const ROW_LABEL: Record<RowKey, { text: TextKey; a11y: string }> = {
   gurmukhi: { text: 'rowGurmukhi', a11y: 'Gurmukhi, always shown' },
   devanagari: { text: 'rowDevanagari', a11y: 'Hindi words in Devanagari' },
-  roman: { text: 'rowRoman', a11y: 'Words in Roman letters' },
+  roman: { text: 'rowRoman', a11y: 'Words in English letters' },
   pa: { text: 'rowPa', a11y: 'Punjabi meaning' },
   en: { text: 'rowEn', a11y: 'English meaning' },
   hi: { text: 'rowHi', a11y: 'Hindi meaning' },
