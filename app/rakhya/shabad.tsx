@@ -1,6 +1,6 @@
 // Sankat Mochan Shabad: one shabad. What it is read for, its vidhi, the paath with the audio repeated as many times as wanted, today's
 // count, a reminder, the kirtan of it, and its words and meanings from BaniDB.
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, fonts, GURMUKHI_LINE, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, SwitchRow, raised, typo, useTheme } from '@/ui';
@@ -14,7 +14,7 @@ import { BatteryNote } from '@/rakhya/BatteryNote';
 import { LOUDS, type Loud } from '@/rakhya/silent';
 import { useListen } from '@/listen/PlayerProvider';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { secondsFor, newRounds, NON_STOP, wordSpeed, speedsFor, type Piece } from '@/listen/rounds';
+import { secondsFor, newRounds, NON_STOP, totalFor, voiceOf, wordSpeed, speedsFor, type Piece } from '@/listen/rounds';
 import { setShabadReminder, type Permission } from '@/notifications';
 import { useOfficialLinks } from '@/officiallinks/hooks';
 import { toPlayerItem } from '@/officiallinks/logic';
@@ -24,11 +24,11 @@ import { useReading } from '@/reading/useReading';
 import { linesFor } from '@/scripts/logic';
 import { joinClosingMarks, keepMark } from '@/reader/closing';
 import { keepText, loadShabad, usePothi } from '@/pothi/storage';
-import { clampSize, type PothiShabad } from '@/pothi/logic';
+import { clampSize, withAids, type PothiShabad } from '@/pothi/logic';
 import { twelveHour } from '@/TimePicker';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { TextBox } from '@/keyboard/Keyboard';
-import { ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, toggleSaved, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
+import { ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, toggleSaved, typedCount, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
 import { C, change, countOne, usePractice } from '@/rakhya/storage';
 import { entryName } from '@/rakhya/Row';
 import { Recordings } from '@/rakhya/Recordings';
@@ -50,11 +50,12 @@ export default function RakhyaShabad() {
   const p = usePractice();
   const size = clampSize(usePothi().prefs.size);
   const { rows } = useOfficialLinks('rakhya_links');
-  const { rounds, playRounds, setRoundsSpeed, stop, volumeSupport, currentTime } = useListen();
+  const { rounds, playRounds, changeRounds, stop, volumeSupport, currentTime } = useListen();
   const silent = useSilent();
   const [choseLoud, setChoseLoud] = useState<Loud>('aloud');
   const [text, setText] = useState<PothiShabad | 'failed' | null>(null);
   const [perm, setPerm] = useState<Permission>('granted');
+  const typing = useRef<ReturnType<typeof setTimeout> | null>(null), latest = useRef<(n: number) => void>(() => {});
   const [typed, setTyped] = useState<string | null>(null); // the person's own number, as it is being typed; null: the box is closed
   const open = on('rakhya') && !!r;
   const load = useCallback(() => {
@@ -65,9 +66,10 @@ export default function RakhyaShabad() {
   useEffect(() => { if (open) load(); }, [open, load]);
   const [voice, setVoice] = useState<'paath' | 'kirtan'>('paath'); // for this shabad only: a choice made on one page never changes another
   const [choseOn, setChoseOn] = useState(false); // non-stop, until Stop (owner, 29 Dec 2026)
-  useEffect(() => { setTyped(null); setVoice('paath'); setChoseOn(false); setChoseLoud('aloud'); }, [id]);
+  useEffect(() => () => { if (typing.current) clearTimeout(typing.current); }, [id]);
+  useEffect(() => { setTyped(null); setVoice(rounds?.tag === id ? voiceOf(rounds) : 'paath'); setChoseOn((rounds?.tag === id ? rounds.total : silent.quiet?.tag === id ? silent.quiet.total : 0) === NON_STOP); setChoseLoud('aloud'); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Only the part of a longer shabad that the reading is of: a pauri, a salok, the first part of a chhant.
-  const lines = useMemo(() => (text && text !== 'failed' && r ? text.lines.filter((l) => (!r.v0 || Number(l.id) >= r.v0) && (!r.v1 || Number(l.id) <= r.v1)) : []), [text, r]);
+  const lines = useMemo(() => (text && text !== 'failed' && r ? text.lines.map(withAids).filter((l) => (!r.v0 || Number(l.id) >= r.v0) && (!r.v1 || Number(l.id) <= r.v1)) : []), [text, r]);
   const reading = useReading(lines);
 
   if (!open || !r) return <Screen><Stack.Screen options={{ title: ct(HOME_TITLE) }} /><StateNote body={ct(on('rakhya') ? TEXT.nothing : TEXT.off)}><HomeButton /></StateNote></Screen>;
@@ -84,13 +86,15 @@ export default function RakhyaShabad() {
   const whole: Piece[] = url ? [{ item: { key: `paath:${id}`, id, kind: 'kirtan', title: r.line, artist: '', theme: '', note: '', url, license: '', home: `/rakhya/shabad?id=${id}` }, from: 0, to: 1000, paath: true }] : [];
   // A recording that itself sings the shabad 11 or 108 times is for listening, never for the count.
   const sung: Piece[] = kirtan.filter((x) => !/\b(\d+ ?x|\d+ times)\b/i.test(x.title)).slice(0, 1).map((x) => ({ item: toPlayerItem(x, 'rakhya_links'), from: 0, to: 1000, ...(x.stream === lineUrl && r.k ? { sings: r.k[2] } : {}) }));
-  const withKirtan = sung.length > 0 && (voice === 'kirtan' || !whole.length);
-  const pieces = withKirtan ? sung : whole, speed = withKirtan ? p.songSpeed : paathSpeed(p, r);
   const hush = silent.quiet?.tag === id ? silent.quiet : null; // this shabad, going on softly behind everything (src/rakhya/Silent.tsx)
-  const on_ = hush || (rounds?.tag === id ? rounds : null), loud = hush ? silent.loud : rounds?.tag === id ? 'aloud' : choseLoud;
-  const left = Math.max(1, times - (today % times || 0));
+  const mine = rounds?.tag === id ? rounds : null;
+  // What is really heard while it plays, also after the page was left and opened again; else what is chosen.
+  const heard = hush ? (hush.url && hush.url === sung[0]?.item.url ? 'kirtan' : 'paath') : mine ? voiceOf(mine) : voice;
+  const withKirtan = sung.length > 0 && (heard === 'kirtan' || !whole.length);
+  const pieces = withKirtan ? sung : whole, speed = withKirtan ? p.songSpeed : paathSpeed(p, r);
+  const on_ = hush || mine, loud = hush ? silent.loud : mine ? 'aloud' : choseLoud;
   const nonStop = on_ ? on_.total === NON_STOP : choseOn;
-  const todo = today > 0 && today < times ? left : times;
+  const todo = totalFor(times, today);
   const secs = (key: string) => { if (key === `paath:${id}`) return r.a[1]; const v = kirtan.find((x) => `links:${x.id}` === key)?.duration || ''; return v.split(':').reduce((n, x) => n * 60 + (Number(x) || 0), 0); };
   // Still to do: of the repeat that is playing, else of the day.
   const toGo = on_ ? on_.total - on_.done : Math.max(0, goal - today);
@@ -113,7 +117,7 @@ export default function RakhyaShabad() {
   const run = async (how: Loud, total: number, parts = pieces, v = speed, at = 0) => {
     const one = parts[0], sings = one?.sings || 1;
     if (!one) return;
-    if (rounds?.tag === id) stop();
+    if (mine) stop();
     if (how === 'aloud') {
       if (hush) await silent.stop(); // the phone's sound mode is set back first, or a call would not stop the shabad
       const x = newRounds(id, parts, total, v);
@@ -122,7 +126,6 @@ export default function RakhyaShabad() {
     }
     silent.begin({ tag: id, title: r.line, artist: ct(TEXT.silentOn), url: one.item.url, total, once: Math.max(1, secs(one.item.key) / sings), sings, rate: wordSpeed(one, v), loud: how, at });
   };
-  const todoOf = (n: number) => (n === NON_STOP ? NON_STOP : Math.max(1, today > 0 && today < n ? n - today : n));
   const start = () => run(loud, nonStop ? NON_STOP : todo);
   const place = () => (hush ? silent.where() : currentTime), rest = () => (on_ ? Math.max(1, on_.total - on_.done) : todo);
   // Whatever is chosen while it plays, it goes on playing: with what is left, at the same place when it is the same recording.
@@ -130,15 +133,22 @@ export default function RakhyaShabad() {
   const changeVoice = (v: 'paath' | 'kirtan') => {
     if (v === (withKirtan ? 'kirtan' : 'paath')) return;
     setVoice(v);
-    if (on_) run(loud, rest(), v === 'kirtan' ? sung : whole, v === 'kirtan' ? p.songSpeed : paathSpeed(p, r));
+    const parts = v === 'kirtan' ? sung : whole, fast = v === 'kirtan' ? p.songSpeed : paathSpeed(p, r);
+    if (mine) changeRounds(id, { pieces: parts, speed: fast }); else if (hush) run(loud, rest(), parts, fast);
   };
+  // The number while it plays: as if it had been chosen before it began; the sound is not touched.
+  const retotal = (n: number) => { const total = n === NON_STOP ? n : totalFor(n, today, on_?.done || 0); if (mine) changeRounds(id, { total }); else if (hush) silent.tune({ total }); };
+  // While a number is typed, the 1 of 125 must not end what plays: it counts when the typing has rested for two seconds.
+  latest.current = retotal;
+  const waitTyped = (n: number) => { if (typing.current) clearTimeout(typing.current); typing.current = setTimeout(() => latest.current(n), 2000); };
   const setTimes = (n: number) => {
+    if (typing.current) clearTimeout(typing.current);
     setTyped(n === OTHER ? String(p.goals[id] || '') : null);
-    if (n === OTHER) { setChoseOn(false); return; }
+    if (n === OTHER) { setChoseOn(false); if (nonStop) retotal(times); return; }
     const on = n === NON;
     setChoseOn(on);
     if (!on) keepGoal(n === own ? 0 : n);
-    if (on_) run(loud, on ? NON_STOP : todoOf(n), pieces, speed, place());
+    retotal(on ? NON_STOP : n);
   };
   const timeText = (n: number) => (pieces.length ? clockOf(timeOf(n, speed)) : '');
   const counts = [...new Set([own, ...COUNTS, ...(p.goals[id] ? [p.goals[id]] : [])])].sort((x, y) => x - y);
@@ -216,21 +226,21 @@ export default function RakhyaShabad() {
           ) : null}
         </View>
         {typed !== null ? (
-          <TextBox value={typed} onChangeText={(v: string) => { const x = v.replace(/[^0-9]/g, '').slice(0, 9); setTyped(x); keepGoal(Math.min(MAX_GOAL, Number(x))); }}
+          <TextBox value={typed} onChangeText={(v: string) => { const x = typedCount(v), n = Math.min(MAX_GOAL, Number(x)); setTyped(x); keepGoal(n); waitTyped(n || own); }}
             keyboardType="number-pad" inputMode="numeric" placeholder={ct(TEXT.other)} accessibilityLabel={ct(TEXT.other)} placeholderTextColor={t.sub} autoFocus
             style={[typo('body', ct(TEXT.other)), { minHeight: MIN_TOUCH, paddingHorizontal: 14, color: t.ink, borderWidth: 1, borderColor: t.primary, borderRadius: radius.field, backgroundColor: t.bg }]} />
         ) : null}
         {pieces.length ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Dropdown style={{ flex: 1 }} label={ct(TEXT.speed)} value={speed} choices={speeds.map(({ v, time }) => ({ value: v, label: `${v}×`, detail: time }))}
-              onChange={(v) => { change((q) => ({ ...q, [withKirtan ? 'songSpeed' : 'paathSpeed']: v })); setRoundsSpeed(v); if (hush) silent.tune({ rate: wordSpeed(pieces[0], v) }); }} />
+              onChange={(v) => { change((q) => ({ ...q, [withKirtan ? 'songSpeed' : 'paathSpeed']: v })); changeRounds(id, { speed: v }); if (hush) silent.tune({ rate: wordSpeed(pieces[0], v) }); }} />
             {volumeSupport === 'full' ? (
               <Dropdown style={{ flex: 1 }} label={ct(TEXT.sound)} value={loud} choices={LOUDS.map((v) => ({ value: v, label: ct(TEXT.louds[v]), detail: ct(TEXT.loudDetail[v]) }))} onChange={setLoud} />
             ) : null}
           </View>
         ) : null}
         {hush && silent.paused ? <>{small(ct(TEXT.silentPaused))}<Button title={ct(TEXT.goOn)} icon="play" onPress={silent.goOn} /></> : null}
-        {on_ ? <Button title={ct(TEXT.stop)} icon="stop" onPress={hush ? silent.stop : stop} /> : pieces.length ? <Button title={nonStop ? ct(TEXT.playOn) : ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
+        {on_ ? <Button title={ct(TEXT.stop)} icon="stop" onPress={hush ? silent.stop : stop} /> : pieces.length ? <Button title={nonStop ? ct(TEXT.playOn) : todo === 1 ? ct(TEXT.playOne) : ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
         {nonStop && loud === 'aloud' ? small(ct(TEXT.nonStopNote)) : null}
         {loud !== 'aloud' ? small(ct(Platform.OS === 'web' ? TEXT.silentWeb : TEXT.silentNote)) : null}
         {loud === 'silent' ? small(ct(TEXT.silentHonest)) : null}

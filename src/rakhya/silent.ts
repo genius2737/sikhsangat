@@ -9,7 +9,7 @@ export const cleanLoud = (v: unknown): Loud => (LOUDS.includes(v as Loud) ? (v a
 
 // The recording loops by itself (no gap, and no need for the app to be awake at each end). So the times are counted by how long
 // it has really been playing. once: seconds of one time through at normal speed; rate: how fast it plays.
-export type Quiet = { tag: string; title: string; total: number; done: number; heard: number; once: number; rate: number };
+export type Quiet = { tag: string; title: string; url?: string; total: number; done: number; heard: number; once: number; rate: number };
 export function played(q: Quiet, ms: number): { next: Quiet; counted: number; over: boolean } {
   const heard = q.heard + (Math.max(0, ms) / 1000) * q.rate;
   const all = Math.floor(heard / q.once + 1e-6);

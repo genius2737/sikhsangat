@@ -51,6 +51,7 @@ export const TEXT = {
   day: 'Day {d}',
   doneToday: 'Today is complete',
   play: 'Repeat {n} times',
+  playOne: 'Play once',
   stop: 'Stop',
   times: 'Times',
   own: 'Its vidhi',

@@ -13,7 +13,7 @@ import { LEVEL, played, type Loud, type Quiet } from './silent';
 import { countOne } from './storage';
 
 export type Ask = { tag: string; title: string; artist: string; url: string; total: number; once: number; sings: number; rate: number; loud: Exclude<Loud, 'aloud'>; at?: number };
-type Api = { quiet: Quiet | null; loud: Loud; paused: boolean; begin: (a: Ask) => void; tune: (o: { rate?: number; loud?: Exclude<Loud, 'aloud'> }) => void; goOn: () => void; stop: () => Promise<void>; where: () => number };
+type Api = { quiet: Quiet | null; loud: Loud; paused: boolean; begin: (a: Ask) => void; tune: (o: { rate?: number; loud?: Exclude<Loud, 'aloud'>; total?: number }) => void; goOn: () => void; stop: () => Promise<void>; where: () => number };
 const Ctx = createContext<Api>({ quiet: null, loud: 'aloud', paused: false, begin: () => {}, tune: () => {}, goOn: () => {}, stop: async () => {}, where: () => 0 });
 export const useSilent = () => useContext(Ctx);
 
@@ -65,7 +65,7 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
   }, [player]);
 
   const begin = useCallback((a: Ask) => {
-    now.current = { ask: a, q: { tag: a.tag, title: a.title, total: a.total, done: 0, heard: (a.at || 0) % Math.max(1, a.once), once: a.once, rate: a.rate } };
+    now.current = { ask: a, q: { tag: a.tag, title: a.title, url: a.url, total: a.total, done: 0, heard: (a.at || 0) % Math.max(1, a.once), once: a.once, rate: a.rate } };
     placeAt.current = a.at || 0;
     tries.current = 0;
     setQuiet(now.current.q); setLoud(a.loud); setPaused(false);
@@ -73,11 +73,11 @@ export function SilentProvider({ children }: { children: React.ReactNode }) {
     if (Platform.OS === 'android') requestNotificationPermissionsAsync().catch(() => {});
   }, [load]);
 
-  const tune = useCallback((o: { rate?: number; loud?: Exclude<Loud, 'aloud'> }) => {
+  const tune = useCallback((o: { rate?: number; loud?: Exclude<Loud, 'aloud'>; total?: number }) => {
     const n = now.current;
     if (!n) return;
     n.ask = { ...n.ask, ...o };
-    n.q = { ...n.q, rate: n.ask.rate };
+    n.q = { ...n.q, rate: n.ask.rate, total: n.ask.total };
     setQuiet(n.q); setLoud(n.ask.loud);
     try { player.volume = LEVEL[n.ask.loud]; player.setPlaybackRate(n.ask.rate, 'high'); } catch {}
   }, [player]);

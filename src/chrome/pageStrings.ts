@@ -1714,6 +1714,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Day {d} of {total}': { pa: '{total} ਵਿੱਚੋਂ ਦਿਨ {d}', hi: '{total} में से दिन {d}' },
       'Day {d}': { pa: 'ਦਿਨ {d}', hi: 'दिन {d}' },
       'Today is complete': { pa: 'ਅੱਜ ਦਾ ਪਾਠ ਪੂਰਾ ਹੋਇਆ', hi: 'आज का पाठ पूरा हुआ' },
+      'Play once': { pa: 'ਇੱਕ ਵਾਰ ਚਲਾਓ', hi: 'एक बार चलाएँ' },
       'Repeat {n} times': { pa: '{n} ਵਾਰ ਦੁਹਰਾਓ', hi: '{n} बार दोहराएँ' },
       'Times': { pa: 'ਕਿੰਨੀ ਵਾਰ', hi: 'कितनी बार' },
       'Its vidhi': { pa: 'ਇਸ ਦੀ ਵਿਧੀ', hi: 'इसकी विधि' },
