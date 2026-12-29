@@ -47,7 +47,7 @@ export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick
             accessibilityState={{ checked: on }} aria-checked={on}
             accessibilityLabel={`${label}, ${range}. ${blurb}`}
             style={({ pressed }) => ({
-              flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 20, paddingVertical: 12, paddingHorizontal: 8,
+              flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 8, paddingVertical: 8, paddingHorizontal: 8,
               borderBottomWidth: look.border, borderBottomColor: look.line, backgroundColor: on || pressed ? t.sand : 'transparent',
             })}
           >

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import Constants from 'expo-constants';
-import { Button, MIN_TOUCH, P, Pill, radius, Row, Screen, type, typo, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, radius, Row, Screen, type, typo, useTheme } from '@/ui';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
@@ -79,10 +80,7 @@ export default function Feedback() {
       {title}
       <P>{TEXT.intro}</P>
 
-      <Text accessibilityRole="header" style={[typo('label', TEXT.category), { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{TEXT.category}</Text>
-      <Row gap={8}>
-        {CATEGORIES.map((c) => <Pill key={c.id} label={TEXT.categories[c.id] ?? c.label} active={draft.category === c.id} onPress={() => set('category')(c.id)} />)}
-      </Row>
+      <Dropdown style={{ marginTop: 14 }} label={TEXT.category} value={draft.category || null} placeholder={draft.category ? undefined : TEXT.category} choices={CATEGORIES.map((c) => ({ value: c.id as string, label: TEXT.categories[c.id] ?? c.label }))} onChange={(v) => set('category')(v)} />
       {fieldError('category')}
 
       <Text style={[typo('label', TEXT.text), { color: t.ink, marginTop: 20, marginBottom: 6 }]}>{TEXT.text}</Text>

@@ -79,6 +79,7 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 - The language of the app stands in the top bar beside Search (`src/page/AppLanguage.tsx`); on a phone narrower than 400 px, or
   with larger text, at the top of the page. The language of one page is a `Dropdown` at its end.
 - A title that already stands in the top bar is not written again on the page. A word like "Open" on a row that has an arrow is left out.
+- A list of links with more than four groups shows each group as one row with its count that opens (`OfficialLinks`); Rakhiya de Shabad opens one shabad at a time.
 - Space is never saved by hiding what a control does: touch targets stay 48 px and Gurmukhi keeps its 1.9 line height.
 
 ## Language (job 74)

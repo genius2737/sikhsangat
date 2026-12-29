@@ -53,14 +53,17 @@ function cleanSubscription(v) {
 
 // ---------- VAPID ----------
 // The key pair as base64url: public = the 65-byte uncompressed point, private = the 32-byte scalar.
+// Node leaves out the zeros a private key begins with (one key in 256), and a key is 32 bytes: they are put back, also on a key
+// that was stored without them, or a server could make itself a key it then refuses, with web alerts off for good.
+const full = (d) => (d.length > 0 && d.length < 32 && d.length >= 28 ? Buffer.concat([Buffer.alloc(32 - d.length), d]) : d);
 function makeVapidKeys() {
   const ecdh = crypto.createECDH('prime256v1'); ecdh.generateKeys();
-  return { publicKey: b64u(ecdh.getPublicKey()), privateKey: b64u(ecdh.getPrivateKey()) };
+  return { publicKey: b64u(ecdh.getPublicKey()), privateKey: b64u(full(ecdh.getPrivateKey())) };
 }
 function vapidFromEnv(env) {
   const pub = String(env.VAPID_PUBLIC_KEY || '').trim(), priv = String(env.VAPID_PRIVATE_KEY || '').trim(), subject = String(env.VAPID_SUBJECT || '').trim();
   if (!pub || !priv || !/^(mailto:|https:\/\/)/.test(subject)) return null;
-  const p = fromB64u(pub), d = fromB64u(priv);
+  const p = fromB64u(pub), d = full(fromB64u(priv));
   if (p.length !== 65 || p[0] !== 4 || d.length !== 32) { console.error('News: VAPID keys are not valid; web alerts are off'); return null; }
   try {
     const key = crypto.createPrivateKey({ key: { kty: 'EC', crv: 'P-256', d: b64u(d), x: b64u(p.subarray(1, 33)), y: b64u(p.subarray(33)) }, format: 'jwk' });

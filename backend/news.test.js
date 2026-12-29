@@ -98,6 +98,12 @@ const VAPID = P.makeVapidKeys();
   const pubKey = crypto.createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: pub.subarray(1, 33).toString('base64url'), y: pub.subarray(33).toString('base64url') }, format: 'jwk' });
   const claims = JSON.parse(Buffer.from(c, 'base64url'));
   ok(crypto.verify('sha256', Buffer.from(`${h}.${c}`), { key: pubKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url')) && claims.aud === 'https://fcm.googleapis.com' && claims.sub === 'mailto:owner@example.com' && claims.exp - Date.UTC(2026, 10, 25, 7) / 1000 <= 24 * 3600, 'vapidToken: an ES256 token the push service can check, for its own origin, within 24 hours');
+  // One private key in 256 begins with a zero byte, which Node leaves out: such a key is as good as any other.
+  let refused = 0, short = 0;
+  const sub = 'mailto:owner@example.com';
+  for (let i = 0; i < 3000; i++) { const k = P.makeVapidKeys(); if (!P.vapidFromEnv({ VAPID_PUBLIC_KEY: k.publicKey, VAPID_PRIVATE_KEY: k.privateKey, VAPID_SUBJECT: sub })) refused++;
+    const d = Buffer.from(k.privateKey, 'base64url'); if (d[0] === 0) { short++; if (!P.vapidFromEnv({ VAPID_PUBLIC_KEY: k.publicKey, VAPID_PRIVATE_KEY: d.subarray(1).toString('base64url'), VAPID_SUBJECT: sub })) refused++; } }
+  ok(refused === 0, `every key the server makes for itself works (3000 tried, ${short} beginning with a zero, also as stored before)`);
   ok(P.vapidFromEnv({}) === null && P.vapidFromEnv({ VAPID_PUBLIC_KEY: 'x', VAPID_PRIVATE_KEY: 'y', VAPID_SUBJECT: 'mailto:a@b.c' }) === null, 'vapidFromEnv: no keys or bad keys, no web delivery');
 }
 

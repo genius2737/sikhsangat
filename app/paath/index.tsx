@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import { ArchGrid, ArchTile, ListGroup, ListItem, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
-import { EmptyListen, OnboardListen } from '@/art/objects';
+import { EmptyListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, shownFolders, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
@@ -52,7 +52,6 @@ export default function PaathAudio() {
     <Screen grid>
       <Stack.Screen options={{ title }} />
       <View style={{ alignItems: 'center', gap: 12 }}>
-        {empty ? null : <OnboardListen style={{ maxWidth: 150 }} />}
         {on('my_nitnem') ? <Pill label={MY_TEXT.title[lang]} icon="list" onPress={() => router.push('/paath/mynitnem')} /> : null}
         {items.length || granth.items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text> : null}
       </View>

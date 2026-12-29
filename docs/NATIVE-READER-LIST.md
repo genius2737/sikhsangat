@@ -5805,11 +5805,11 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/gutka.tsx:41 | accessibilityLabel | ${listName(l, S)}, ${S.shabads(l.items.length)} |
 | app/pothi/gutka.tsx:49 | label | ${S.moveUp}: ${l.name} |
 | app/pothi/gutka.tsx:50 | label | ${S.moveDown}: ${l.name} |
-| app/pothi/index.tsx:89 | label | ${S.inRaag(raagIn(lang, chosenRaag))} × |
-| app/pothi/index.tsx:240 | label | ${S.allSources} (${state.list.shabads.length}) |
-| app/pothi/index.tsx:240 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
-| app/pothi/index.tsx:245 | label | ${S.allSources} (${state.list.shabads.length}) |
-| app/pothi/index.tsx:246 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
+| app/pothi/index.tsx:88 | label | ${S.inRaag(raagIn(lang, chosenRaag))} × |
+| app/pothi/index.tsx:239 | label | ${S.allSources} (${state.list.shabads.length}) |
+| app/pothi/index.tsx:239 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
+| app/pothi/index.tsx:244 | label | ${S.allSources} (${state.list.shabads.length}) |
+| app/pothi/index.tsx:245 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/sggs.tsx:51 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:98 | text | Promise |
@@ -5853,7 +5853,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/listen.tsx:143 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
 | app/library/artist.tsx:48 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'recording')} |
 | app/paath/bani.tsx:52 | title | ${r.name} · ${versionsText(r.versions.length, lang)} |
-| app/paath/index.tsx:73 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
+| app/paath/index.tsx:72 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
 | app/sikhnet-play.tsx:72 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
 | app/sikhnet-play.tsx:126 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:60 | label | Soft |

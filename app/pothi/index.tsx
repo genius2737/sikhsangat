@@ -9,7 +9,6 @@ import { useKeypadPrefs } from '@/keyboard/prefs';
 import { toGurmukhi } from '@/keyboard/logic';
 import { router, Stack } from 'expo-router';
 import { Button, GText, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, radius, typo, useTheme } from '@/ui';
-import { Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, restoreRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
@@ -74,10 +73,10 @@ export default function Pothi() {
   return (
     <>
       <Stack.Screen options={{ title: S.title }} />
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingBottom: 48 + extra }]}>
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingTop: 8, paddingBottom: 48 + extra }]}>
         {lang === 'en' ? <GText size={28} bold style={{ textAlign: 'center' }}>{PA.title}</GText> : null}
         <Text style={[typo('body', S.intro), { color: t.sub, textAlign: 'center' }]}>{S.intro}</Text>
-        <Divider style={{ marginVertical: 16 }} />
+        <View style={{ height: 12 }} />
         <ListGroup>
           <ListItem icon="heart" label={S.favourites} detail={lang === 'en' ? `${PA.favourites} · ${S.shabads(fav?.items.length ?? 0)}` : S.shabads(fav?.items.length ?? 0)} onPress={() => router.push({ pathname: '/pothi/list', params: { id: FAV_ID } })} />
           <ListItem icon="albums" label={S.myGutka} detail={lang === 'en' ? `${PA.myGutka} · ${S.myGutkaDetail}` : S.myGutkaDetail} onPress={() => router.push('/pothi/gutka')} />

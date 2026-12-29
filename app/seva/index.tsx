@@ -51,7 +51,7 @@ export default function Seva() {
     <Screen style={column}>
       {title}
       <View style={{ alignItems: 'center' }}>
-        <Diya lit={lit} style={{ width: 128 }} />
+        <Diya lit={lit} style={{ width: 88 }} />
         <Text accessibilityRole="header" style={[typo('title', head), { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{head}</Text>
         {say(w.what, 'body')}
         {!lit && !n ? say(w.freshDetail, 'body') : null}

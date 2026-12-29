@@ -5,7 +5,7 @@ import { Button, ListGroup, P, radius, SectionTitle, type, typo, useTheme } from
 import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art';
 import { PlayMark, Tabs } from '@/listen/page';
-import { StateNote } from '@/page/parts';
+import { EntryRow, StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
@@ -27,6 +27,8 @@ import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { KathaFound, useKathaFound } from './KathaFound';
+
+const FOLD_FROM = 4; // more groups than this stand as rows that open
 
 // One list of official links (SikhNet Play, SikhLive.com), grouped by sub-section, with section tabs when the list has
 // more than one, a search box for longer lists, and the credit line. Used inside the Kirtan library, Katha, Videos and
@@ -73,6 +75,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
   const recordings = useKathaFound(list === 'katha_links' && scopes ? q : ''); // the katha recordings themselves
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
+  const folded = groups.length > FOLD_FROM && !q.trim() && list !== 'history_links';
   const drawn = useMemo(() => plan(groups, open, !!q.trim()), [groups, open, q]);
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
@@ -137,6 +140,15 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={ct(TEXT.none)} /> : null}
       {groups.map((g, k) => {
         const opened = !!open[g.name];
+        // Many names on one page (Dhadi Vaar has a jatha per group): each is one row that opens (owner, 29 Dec 2026: less space).
+        if (folded) return (
+          <View key={g.name} style={{ marginTop: k ? 0 : 12 }}>
+            <EntryRow label={`${say(g.name)}, ${g.rows.length}`} expanded={opened} mark={opened ? 'chevron-up' : 'chevron-down'} onPress={() => setOpen({ ...open, [g.name]: !opened })}>
+              <Text style={[typo('label', say(g.name), 16), { color: th.ink }]}>{`${say(g.name)}\u00a0· ${g.rows.length}`}</Text>
+            </EntryRow>
+            {opened ? <View style={{ marginVertical: 8 }}><ListGroup>{g.rows.map(linkRow)}</ListGroup></View> : null}
+          </View>
+        );
         const { shown, more } = drawn[k];
         const groupName = say(g.name);
         return (
