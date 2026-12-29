@@ -44,7 +44,9 @@ const files = readdirSync(new URL('routes', ROOT), { recursive: true }).map((f) 
 
 const plain = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
 let said = ''; // what the phone answered when it was asked to read the screen
-let ownStuck = 0;
+let ownStuck = 0, launcherStuck = 0;
+// The phone's own home screen can hang for a whole run (378 messages once). After 20 of them it is ended once, and the phone starts it anew.
+const HOME_APP = () => (sh('cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME').match(/^([\w.]+)\/\S+\s*$/m) || [])[1];
 function words(again = 0) {
   said = sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml').trim();
   const xml = sh('cat /sdcard/ui.xml');
@@ -53,6 +55,7 @@ function words(again = 0) {
   if (who && again < 3) {
     console.log(`the phone says: ${who} does not answer`);
     if (/Sangat Saathi/.test(who)) ownStuck++;
+    else if (/Launcher/i.test(who) && ++launcherStuck === 21) { const app = HOME_APP(); console.log(`the home screen is started anew: ${app}`); if (app && app !== PKG) sh(`am force-stop ${app}`); }
     if (b) sh(`input tap ${(b[0] + b[2]) / 2} ${(b[1] + b[3]) / 2}`); else sh('input keyevent KEYCODE_BACK');
     sh('sleep 2');
     return words(again + 1);

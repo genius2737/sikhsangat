@@ -1,7 +1,8 @@
 // The Android app on an emulator, driven the way a person uses it (.github/workflows/phone-build.yml): does it start, are
-// Next and Previous on the lock screen and in the notification, does the background voice start, give way and stop, and
-// does the Gurbani alarm warn when the phone does not allow exact alarms. Needs adb, one running emulator and the
-// server of scripts/phone/standin.mjs. Run: node scripts/phone/emulator-check.mjs <apk> <folder for screenshots and logs>
+// Next and Previous on the lock screen and in the notification, does Sankat Mochan go on sounding when How loud is changed,
+// does the background voice start, give way and stop, and does the Gurbani alarm warn when the phone does not allow exact
+// alarms. Needs adb, one running emulator and the server of scripts/phone/standin.mjs.
+// Run: node scripts/phone/emulator-check.mjs <apk> <folder for screenshots and logs>
 // Each check prints ok or FAIL; one FAIL makes the run red, and the rest still runs.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -39,10 +40,18 @@ async function until(test, ms = 15000, step = 700) {
 const plain = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
 // "Pixel Launcher isn't responding": the slow emulator's own programs, whose message stands over the app. Wait is pressed, as a
 // person would. The same message about the app itself is a fault.
-let waits = 0, ownStuck = 0;
+let waits = 0, ownStuck = 0, renewed = false;
+// The phone's own home screen can hang for a whole run. After 20 messages it is ended once, and the phone starts it anew.
+function renewHome() {
+  renewed = true; waits = 0;
+  const app = (sh('cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME').match(/^([\w.]+)\/\S+\s*$/m) || [])[1];
+  console.log(`the home screen is started anew: ${app}`);
+  if (app && app !== PKG) sh(`am force-stop ${app}`);
+}
 function stuck(xml) {
   const who = xml.match(/text="([^"]*) (?:isn(?:'|&apos;|’)t responding|keeps stopping|has stopped)/)?.[1], b = xml.match(/text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number);
-  if (!who || ++waits > 20) return false;
+  if (!who) return false;
+  if (++waits > 20) { if (renewed || !/Launcher/i.test(who)) return false; renewHome(); }
   console.log(`the phone says: ${who} does not answer`);
   if (/Sangat Saathi/.test(who)) ownStuck++;
   if (b) sh(`input tap ${(b[0] + b[2]) / 2} ${(b[1] + b[3]) / 2}`); else sh('input keyevent KEYCODE_BACK');
@@ -304,6 +313,113 @@ await part('One recording on its own', async () => {
   adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);
   key('pause'); await wait(1000);
 });
+
+// How many of the app's own players sound, again and again for so many seconds; `at` is pressed first. Read on the phone itself, in
+// one go: a call from here for every look is too slow. A look that the phone did not answer is left out. A dumpsys is read to its end
+// first: one cut off can hold up the next.
+function hear(seconds, at) {
+  const f = '/data/local/tmp/audio.txt', pid = alive();
+  if (!pid) return [];
+  const t = sh(`${at ? `input tap ${Math.round(at.x)} ${Math.round(at.y)}; ` : ''}date +%s.%N; e=$(($(date +%s) + ${seconds})); while [ $(date +%s) -le $e ]; do dumpsys audio > ${f}; n=$(grep 'state:started' ${f} | grep '/${pid} ' | grep -o 'piid:[0-9]*' | sort -u | wc -l); grep -q 'Audio Focus stack' ${f} && echo "$(date +%s.%N) n=$n"; sleep 0.4; done`);
+  const began = parseFloat((t.match(/^\d+\S*/m) || ['0'])[0]);
+  return [...t.matchAll(/^(\d+\S*) n=\s*(\d+)/gm)].map((m) => ({ t: parseFloat(m[1]) - began, n: Number(m[2]) }));
+}
+const told = (l) => l.map((x) => `${x.t.toFixed(1)}s:${x.n}`).join(' ') || 'the phone did not answer';
+// The stretches of looks for which `is` holds. A break of up to `join` seconds, or of one slow look, is the recording starting over
+// or one source giving way to the next, and does not end a stretch when `join` is given.
+function runs(l, is, join = 0) {
+  const all = [];
+  l.forEach((x, i) => {
+    if (!is(x)) return;
+    const r = all.at(-1);
+    if (r && (i - r.end === 1 || (join && (i - r.end === 2 || x.t - r.to <= join)))) { r.to = x.t; r.end = i; } else all.push({ from: x.t, to: x.t, end: i });
+  });
+  return all;
+}
+// The app sounds within 6 seconds and goes on for 4 more, and two of its players never sound together for longer than 2.
+function sounding(at, players = 1) {
+  let l = hear(11, at);
+  // A look in the short break at the end of the recording: is it back?
+  if (l.length && l.at(-1).n < players) { const end = l.at(-1).t, more = hear(4); l = l.concat(more.map((x) => ({ ...x, t: x.t + end + 0.5 }))); }
+  const r = runs(l, (x) => x.n >= players, 2).at(-1), extra = runs(l, (x) => x.n > players).some((x) => x.to - x.from > 2);
+  return { good: !!r && r.end === l.length - 1 && r.from <= 6 && r.to - r.from >= 4 && !extra, said: told(l) };
+}
+// Within 3 seconds `left` players sound, and it stays so.
+function silenced(at, left = 0) {
+  const l = hear(8, at), r = runs(l, (x) => x.n === left).at(-1);
+  return { good: !!r && r.end === l.length - 1 && r.from <= 3 && r.to - r.from >= 2, said: told(l) };
+}
+
+// Sankat Mochan Shabad (docs/RAKHYA.md). The owner's phone, 29 December 2026: the sound stopped when How loud was changed, and the
+// person had to go back and start again. Only sound and buttons are checked, not the place in the recording.
+await part('Sankat Mochan', async () => {
+  const PLAY = /^Repeat \d+ times$/, STOP = /^Stop$/;
+  const words = () => nodes().filter((n) => n.pkg === PKG).map((n) => n.text || n.desc).filter(Boolean).join(' | ').slice(0, 280);
+  // One row of a dropdown: the box is opened, and the row is pressed at the moment the listening begins.
+  const choose = async (box, row, name) => {
+    if (!(await tap(new RegExp(`^${box}: `)))) return false;
+    const n = await seen(row, 10000);
+    if (!n) { say(false, `${name}: the list has it`, words()); sh('input keyevent KEYCODE_BACK'); await wait(1000); return false; }
+    const s = sounding(n), good = say(s.good, `${name}: it goes on sounding, one player at a time`, s.said);
+    if (!good) { note('its log', sh(`logcat -d --pid=${alive()} -t 300`).split('\n').filter((l) => /ReactNativeJS|Exo|AudioTrack|MediaSession|expo|Exception/i.test(l)).slice(-20).map((l) => l.slice(6)).join(' / ')); note('the sessions', sessions().map((x) => `${x.name.split(' ')[0]} ${show(x)}`).join('; ')); }
+    say(!!(await look(STOP)), `${name}: the page still shows Stop`, words());
+    return good;
+  };
+  const start = async (name) => {
+    const n = await look(PLAY);
+    if (!say(!!n, `${name}: there is Play`, words())) return false;
+    const s = sounding(n);
+    return say(s.good, `${name}: Play is heard`, s.said);
+  };
+  const stop = async (name, left = 0) => {
+    const n = await look(STOP);
+    if (!say(!!n, `${name}: there is Stop`, words())) return;
+    const s = silenced(n, left);
+    say(s.good, `${name}: Stop ends it within 3 seconds`, s.said);
+    say(!!(await look(PLAY)), `${name}: the page shows Play again`, words());
+  };
+  const LOUD = { Softly: /^Softly, /, 'Very soft': /^Very soft, /, Silent: /^Silent, /, Aloud: /^Aloud, / };
+
+  if (kirtan()?.playing) key('pause');
+  await open('rakhya/shabad?id=p1');
+  await seen(/^How loud: /, 30000);
+  if (await start('Paath')) {
+    say(!!(await until(plays, 8000)), 'and the phone has its title', show(kirtan()));
+    for (const how of ['Softly', 'Very soft', 'Silent', 'Aloud', 'Silent', 'Very soft', 'Softly', 'Aloud']) await choose('How loud', LOUD[how], how);
+    await choose('Repeat with', /^Kirtan(,|$)/, 'Kirtan in place of Paath');
+    await choose('Speed', /^1\.25×, /, 'Another speed');
+    await stop('Kirtan');
+    if (await start('Kirtan, after Stop')) await stop('Kirtan, the second time');
+    // Back to the paath, which repeats for longer than all that follows.
+    await tap(/^Repeat with: /); const paath = await seen(/^Paath(,|$)/, 10000); if (paath) { press(paath); await wait(1500); }
+  }
+  if (await start('Paath, before Silent') && await choose('How loud', LOUD.Silent, 'Silent, to leave the app')) {
+    await home();
+    sh('svc power stayon false; input keyevent KEYCODE_SLEEP'); await wait(15000);
+    const off = sounding();
+    say(off.good, 'Silent goes on with the app left and the screen off', off.said);
+    sh('svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard'); await wait(1500);
+    await open('kirtan-library'); await tap(/^See all recordings/, 20);
+    const tone = await look(/^(Play|Pause): Test tone 1$/);
+    if (say(!!tone, 'the kirtan list opens', words())) {
+      const both = sounding(tone, 2);
+      say(both.good && kirtan()?.title === 'Test tone 1', 'a kirtan of the list and Silent sound together', `${both.said}; ${show(kirtan())}`);
+      await open('rakhya/shabad?id=p1');
+      await stop('Silent, under the kirtan', 1);
+      key('pause');
+      const none = silenced();
+      say(none.good, 'and nothing sounds once the kirtan is paused', none.said);
+    }
+  }
+  await open('rakhya/shabad?id=m5');
+  await seen(/^How loud: /, 30000);
+  if (await start('A shabad of the Sankat Mochan set')) {
+    await choose('How loud', LOUD.Softly, 'Softly, in that shabad');
+    await stop('That shabad');
+  }
+});
+// Whatever failed there, nothing of it may sound in the parts that follow.
+if (hear(2).some((x) => x.n)) { console.log('the app still sounded: it is started anew'); sh(`am force-stop ${PKG}`); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(8000); }
 
 const SWITCH = /^Positive affirmations/;
 await part('The background voice', async () => {

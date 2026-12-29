@@ -1,5 +1,5 @@
 // The server for the phone build's emulator test (.github/workflows/phone-build.yml): the app's own backend with a fresh, empty
-// data folder, behind https on this machine, and three test tones in its Kirtan library (made here, not recordings). The
+// data folder, behind https on this machine, and test tones in its Kirtan library and for Sankat Mochan (made here, not recordings). The
 // live server is never asked. Run: node scripts/phone/standin.mjs <folder with server.key and server.crt> [port]
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:https';
@@ -41,6 +41,12 @@ function wav({ seconds, hz }) {
   return b;
 }
 const sounds = new Map([...TONES, ALONE].map((t) => [`/test-tone/${t.n}.mp3`, wav(t)]));
+// Sankat Mochan Shabad: tones under the names of the paath and the kirtan of p1 and the paath of m5 (the recordings are not in the
+// repo). The kirtan is longer: its 108 times are all in one recording, and the count would be over in the middle of a check. The
+// words of a shabad come from BaniDB, over the emulator's own internet; the page plays without them.
+const { rows } = JSON.parse(readFileSync(new URL('../../src/data/sankat_mochan.json', import.meta.url), 'utf8'));
+const row = (id) => rows.find((r) => r.id === id);
+for (const [file, tone] of [[row('p1').a[0], { seconds: 25, hz: 440 }], [row('p1').k[0], { seconds: 300, hz: 520 }], [row('m5').a[0], { seconds: 25, hz: 600 }]]) sounds.set(`/api/rakhya/paath/${file}`, wav(tone));
 
 const child = spawn(process.execPath, ['server.js'], {
   cwd: backend, stdio: 'inherit',
