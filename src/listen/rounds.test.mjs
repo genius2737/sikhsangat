@@ -1,7 +1,7 @@
 // Repeating a shabad: node src/listen/rounds.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { afterLines, afterPiece, bounds, cleanSpeed, minutesFor, newRounds, NON_STOP, ofRounds, roundsWait, SPEEDS, speedsFor, wordSpeed } from './rounds.ts';
+import { afterLines, afterPiece, bounds, changed, cleanSpeed, minutesFor, newRounds, NON_STOP, ofRounds, roundsWait, SPEEDS, speedsFor, totalFor, voiceOf, wordSpeed } from './rounds.ts';
 
 const piece = (key, from, to) => ({ item: { key }, from, to });
 test('one press plays exactly the number of times asked for', () => {
@@ -56,4 +56,23 @@ test('any number of times, and non-stop', () => {
 test('nothing to play, or no times: no rounds', () => {
   assert.equal(newRounds('x', [], 5), null); assert.equal(newRounds('x', [piece('a', 0, 10)], 0), null);
   assert.equal(ofRounds(null, 'a'), false); assert.equal(ofRounds(newRounds('x', [piece('a', 0, 10)], 1), 'a'), true);
+});
+test('changed while it plays: what is done stays done, what is left goes on', () => {
+  const paath = { item: { key: 'paath:p1', url: 'a' }, from: 0, to: 1000, paath: true }, song = { item: { key: 'links:line-p1', url: 'b' }, from: 0, to: 1000, sings: 108 };
+  const r = { ...newRounds('p1', [paath], 108, 1.5), done: 40 };
+  const k = changed(r, { pieces: [song], speed: 1 });
+  assert.deepEqual([k.total, k.done, k.at, k.sung, k.speed, voiceOf(k)], [108, 40, 0, 0, 1, 'kirtan']);
+  const back = changed({ ...k, done: 60, sung: 20 }, { pieces: [paath], speed: 2 });
+  assert.deepEqual([back.total, back.done, back.sung, back.speed, voiceOf(back)], [108, 60, 0, 2, 'paath']);
+  assert.equal(changed({ ...k, sung: 7 }, { pieces: [{ ...song, item: { ...song.item } }] }).sung, 7, 'the same voice again: nothing starts over');
+  assert.equal(changed(r, { speed: 2 }).pieces, r.pieces, 'another speed only: the sound goes on');
+  assert.equal(changed(r, { pieces: [] }), null, 'no such voice: it stays as it is');
+  assert.equal(changed(r, { total: NON_STOP }).total, Infinity); assert.equal(changed(r, { total: 51 }).total, 51);
+  assert.equal(changed(r, { total: 1 }).total, 41, 'the paath being read is finished, never cut');
+  assert.equal(changed({ ...r, total: NON_STOP }, { total: 108 }).total, 108, 'non-stop taken back');
+});
+test('how many a repeat is for: what is left of the day, or all of it again', () => {
+  assert.deepEqual([totalFor(108, 0), totalFor(108, 8), totalFor(108, 108), totalFor(108, 130)], [108, 100, 108, 108]);
+  assert.equal(totalFor(108, 40, 40), 108, 'begun today, 40 done: 108 in all'); assert.equal(totalFor(108, 45, 40), 103, '5 were done before it began');
+  assert.equal(totalFor(11, 40, 40), 41, 'more is done already: after this one it ends'); assert.equal(totalFor(108, 118, 10), 108, 'a second time through the day');
 });

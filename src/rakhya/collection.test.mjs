@@ -74,3 +74,6 @@ test('search finds by need, first line and Ang', () => {
   assert.ok(C.search(c, 'ਤਾਤੀ ਵਾਉ').some((r) => r.s === 3085)); assert.ok(C.search(c, '819').every((r) => r.ang === 819));
   assert.deepEqual(C.search(c, '  '), []);
 });
+test('the number box: digits of any keyboard, nine at most, never letters', () => {
+  assert.deepEqual(['108', '੧੦੮', '१०८', '1,25,000', 'abc', '', '12345678901'].map(C.typedCount), ['108', '108', '108', '125000', '', '', '123456789']);
+});

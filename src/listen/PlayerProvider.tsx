@@ -24,7 +24,7 @@ import {
   DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
-import { afterLines, afterPiece, bounds, cleanSpeed, ofRounds, placedAt, roundsWait, wordSpeed, type Rounds } from './rounds';
+import { afterLines, afterPiece, bounds, changed, cleanSpeed, ofRounds, placedAt, roundsWait, wordSpeed, type Piece, type Rounds } from './rounds';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
 // v2: v1 had kept the old defaults with every choice (kirtan on Shuffle, or on Stop after Repeat was turned off).
@@ -69,6 +69,9 @@ type Listen = {
   rounds: Rounds | null;
   playRounds: (r: Rounds, onRound: (tag: string) => void, at?: number) => void; // at: seconds, to go on from there
   setRoundsSpeed: (v: number) => void;
+  // Another voice, speed or number while the repeat of this shabad (tag) plays: it goes on with what is left. Nothing happens to
+  // the repeat of any other shabad.
+  changeRounds: (tag: string, to: { pieces?: Piece[]; speed?: number; total?: number }) => void;
   next: () => void;
   prev: () => void;
   setSleep: (minutes: number | null) => void;
@@ -623,7 +626,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       if (from > 0) { go(from); return true; }
       return false;
     }
-    const finish = () => { setRounds(null); playToken.current++; player.pause(); setWant(false); };
+    const finish = () => {
+      setRounds(null); playToken.current++; player.pause(); setWant(false);
+      if (s.didJustFinish) player.seekTo(0).catch(() => {}); // so that Play in the small player is heard again (as after any recording)
+    };
     // One recording with the line sung many times: each is counted as it is heard, and the last one asked for ends it.
     if ((r.pieces[r.at].sings || 0) > 1) {
       if (Date.now() < roundsQuiet.current && !s.didJustFinish) return false;
@@ -653,6 +659,18 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setRounds(r);
     start(first);
   }, [start, setRounds]);
+
+  const changeRounds = useCallback((tag: string, to: { pieces?: Piece[]; speed?: number; total?: number }) => {
+    const r = roundsRef.current, n = r && r.tag === tag ? changed(r, to) : null;
+    if (!r || !n) return;
+    if (n.pieces === r.pieces) { setRounds(n); return; }
+    const first = n.pieces[0].item, held = phase === 'paused';
+    queueRef.current = [first]; setQueue([first]);
+    roundsTries.current = 0;
+    setRounds(n);
+    start(first);
+    if (held) pause(); // it was paused: the new voice waits for Play too
+  }, [start, pause, setRounds, phase]);
 
   const modeNow = () => effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
   const pickArgs = () => ({ queue: queueRef.current, current: itemRef.current, history: historyRef.current, failed: failedRef.current });
@@ -951,11 +969,11 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     duration: status?.duration ?? 0,
     sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
-    seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, setRoundsSpeed, next, prev,
+    seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, setRoundsSpeed, changeRounds, next, prev,
     volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, setRoundsSpeed, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, setRoundsSpeed, changeRounds, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

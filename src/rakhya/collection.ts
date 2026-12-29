@@ -158,6 +158,9 @@ export function cleanPractice(raw: string | null | undefined): Practice {
   }
   return out;
 }
+// The person's own number as it is typed: nine digits at most. The digits of a Punjabi or Hindi keyboard count too.
+export const typedCount = (s: string) => s.replace(/[੦-੯]/g, (c) => String(c.charCodeAt(0) - 0x0a66)).replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 0x0966))
+  .replace(/[^0-9]/g, '').slice(0, 9);
 export const localDay = (d: Date = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export function addCount(p: Practice, id: string, by: number, day = localDay()): Practice {
   const days = p.counts[id] || {}, n = Math.max(0, (days[day] || 0) + by);

@@ -70,4 +70,25 @@ export const placedAt = (r: Rounds, time: number, duration: number): Rounds => {
   return n > 1 && duration > 0 ? { ...r, sung: Math.min(n - 1, Math.max(0, Math.floor((time * n) / duration))) } : r;
 };
 
+// Chosen while it plays: another voice, speed or number. What has been done stays done and what is left goes on; another voice begins
+// at its own beginning. A smaller number never cuts a paath short: the one being read is the last. null: nothing in it to play.
+export function changed(r: Rounds, to: { pieces?: Piece[]; speed?: number; total?: number }): Rounds | null {
+  const n = to.total === undefined ? r.total : newRounds(r.tag, r.pieces, Math.max(r.done + 1, to.total))?.total;
+  if (!n) return null;
+  const next = { ...r, total: n, speed: to.speed === undefined ? r.speed : cleanSpeed(to.speed) };
+  if (!to.pieces) return next;
+  const fresh = newRounds(r.tag, to.pieces, 1);
+  if (!fresh) return null;
+  const same = fresh.pieces.length === r.pieces.length && fresh.pieces.every((p, i) => p.item.key === r.pieces[i].item.key && p.item.url === r.pieces[i].item.url);
+  return same ? next : { ...next, pieces: fresh.pieces, at: 0, sung: 0 };
+}
+// How many a repeat is for when the number for the day is times: what is still to do today, or, when that is done, all of it again.
+// While it plays (done): as if the number had been chosen before it began.
+export function totalFor(times: number, today: number, done = 0): number {
+  const before = Math.max(0, today - done);
+  return Math.max(done + (done ? 1 : 0), before < times ? times - before : times);
+}
+// The voice that is really heard: the page shows this one while a repeat plays, also after it was left and opened again.
+export const voiceOf = (r: Pick<Rounds, 'pieces'>): 'paath' | 'kirtan' => (r.pieces[0]?.paath ? 'paath' : 'kirtan');
+
 export const ofRounds = (r: Rounds | null, key: string) => !!r && r.pieces.some((p) => p.item.key === key);
