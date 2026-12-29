@@ -132,6 +132,7 @@
     "raag:list": "node backend/scripts/raag-list.js",
     "kirtan:sort": "node backend/scripts/kirtan-sort.js",
     "own:recordings": "node backend/scripts/own-recordings.js",
+    "test:own-recordings": "node backend/own-recordings.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ownrecordings/logic.test.mjs",
     "test:familytree": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/familytree/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/familytree/saved.test.mjs",
     "test:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/content.test.mjs",
     "test:player": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/player.test.mjs",

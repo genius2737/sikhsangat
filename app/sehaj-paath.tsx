@@ -10,6 +10,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { TrackRow } from '@/sehajpaath/components';
 import { useSehajTracks } from '@/sehajpaath/lazyTracks';
 import { LICENCE, SOURCE_FOLDER, RECITER, TEXT, TITLE_WORDS, angWords, onServer } from '@/sehajpaath/logic';
+import { OwnRecordings } from '@/ownrecordings/OwnRecordings';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { useSehajHave } from '@/sehajpaath/have';
 import { SearchBox } from '@/library/components';
@@ -73,6 +74,7 @@ export default function SehajPaath() {
           </ListGroup>
         </View>
       ))}
+      <OwnRecordings kind="sehaj" title="Another Sehaj Paath" />
       <Text style={[typo('small', licence), { color: t.sub, marginTop: 28 }]}>{licence}</Text>
     </Screen>
   );

@@ -1955,6 +1955,19 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Public domain (old painting)': { pa: 'ਪੁਰਾਣਾ ਚਿੱਤਰ, ਸਭ ਦੇ ਵਰਤਣ ਲਈ ਖੁੱਲ੍ਹਾ (public domain)', hi: 'पुराना चित्र, सबके उपयोग के लिए खुला (public domain)' },
     },
   },
+  {
+    where: 'src/ownrecordings/OwnRecordings.tsx (the owner\'s own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026)',
+    text: {
+      'Our own katha recordings': { pa: 'ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਕਥਾ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'हमारी अपनी कथा रिकॉर्डिंग' },
+      'Another Sehaj Paath': { pa: 'ਇੱਕ ਹੋਰ ਸਹਿਜ ਪਾਠ', hi: 'एक और सहज पाठ' },
+      'Banis by Ang': { pa: 'ਅੰਗ ਅਨੁਸਾਰ ਬਾਣੀਆਂ', hi: 'अंग के अनुसार बाणियाँ' },
+      'Simran to listen to': { pa: 'ਸੁਣਨ ਲਈ ਸਿਮਰਨ', hi: 'सुनने के लिए सिमरन' },
+      'Name not known': { pa: 'ਨਾਮ ਪਤਾ ਨਹੀਂ', hi: 'नाम पता नहीं' },
+      'Orator': { pa: 'ਕਥਾਵਾਚਕ', hi: 'कथावाचक' },
+      'By': { pa: 'ਕਿਸ ਦੀ ਆਵਾਜ਼', hi: 'किसकी आवाज़' },
+      'Series': { pa: 'ਲੜੀ', hi: 'शृंखला' },
+    },
+  },
 ];
 
 export const PAGE_TEXT: DraftGroup['text'] = Object.assign({}, ...PAGE_GROUPS.map((g) => g.text));

@@ -9,6 +9,7 @@ import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, shownFolders, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { ByReciter, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
+import { OwnRecordings } from '@/ownrecordings/OwnRecordings';
 import { GranthList } from '@/readaudio/GranthList';
 import { useGranthAudio } from '@/readaudio/granthHooks';
 import { useHeadings } from '@/library/hooks';
@@ -92,6 +93,7 @@ export default function PaathAudio() {
           ))}
         </View>
       ))}
+      <OwnRecordings kind="paath" title="Banis by Ang" />
       <GranthList items={granth.items} lang={lang} />
       {on('library') && paths ? (
         <View style={{ marginTop: 16 }}>

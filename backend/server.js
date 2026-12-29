@@ -1087,7 +1087,7 @@ function baniTracks(index, baniId) {
 // owner's own attached recordings (Approved with proof kept). Untimed ones say timed:false so the reader keeps auto-scroll.
 function baniTracksFixed(index, baniId, base = '') {
   const shown = ((lib.listed && lib.listed.tracks) || []).filter((t) => index.track(t.id));
-  return baniaudio.mergeTracks(baniTracks(index, baniId), [...kirtanLocal.paathFor(localIndex().index, baniId, base, removedStore.blocked()), ...baniaudio.titleTracks(shown, baniId)], baniaudio.ownedFor(ownedAudio(), baniId));
+  return baniaudio.mergeTracks(baniTracks(index, baniId), [...kirtanLocal.paathFor(localIndex().index, baniId, base, removedStore.blocked()).map((x) => (x.artist ? { ...x, artist: rename.nameOf(x.id, x.artist) } : x)), ...baniaudio.titleTracks(shown, baniId)], baniaudio.ownedFor(ownedAudio(), baniId));
 }
 // Recordings the owner attached in the dashboard (own or with permission): DATA_DIR/bani-owned-audio.json.
 const ownedFile = path.join(DATA_DIR, 'bani-owned-audio.json');
@@ -2492,6 +2492,10 @@ const server = http.createServer(guard.listener(async (req, res) => {
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'kirtan-local' && parts.length === 3) {
       const local = localIndex();
       return local.at ? kirtanLocal.serve(req, res, local.index, parts[2], removedStore.blocked()) : send(res, 404, { error: 'Our own kirtan copies are turned off' });
+    }
+    // His own katha, second Sehaj Paath, simran and banis by Ang (kirtan-local.json, "more"): by person and series. An empty list when off.
+    if (req.method === 'GET' && parts[1] === 'own-recordings' && parts.length === 3 && kirtanLocal.KINDS.includes(parts[2])) {
+      return sendCached(req, res, { people: kirtanLocal.moreOf(localIndex().index, parts[2], removedStore.blocked()).map((x) => (x.name ? { ...x, name: rename.nameOf('', x.name) } : x)) });
     }
     // Positive affirmations: the Windows program as a .zip (backend/affirmwindows.js).
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'affirmations' && parts.length === 3) return affirmWindowsApi(req, res, parts[2]);

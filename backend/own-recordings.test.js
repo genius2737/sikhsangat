@@ -46,6 +46,25 @@ test('every paath rule names a bani BaniDB has, and a playable file', () => {
   for (const p of RULES.PAATH) { assert.ok(KL.safeRel(p.file), p.file); for (const b of p.bani) assert.ok(ids.has(b), `${p.file}: ${b}`); }
 });
 
+test('katha, a second Sehaj Paath and banis by Ang go in their own list, by person and series, in order', () => {
+  const more = { ...rules, NOT_WANTED: /bibi test kaur/i, MORE: [
+    { kind: 'katha', by: 'Giani Test Singh', dir: 'App/K', series: 'Bani Katha', title: 'part' },
+    { kind: 'katha', by: 'Giani Test Singh', dir: 'App/A', series: 'Talks', only: /Talk/, title: (n) => n.replace(/^\d+ /, '') },
+    { kind: 'sehaj', by: '', dir: 'App/S', series: 'Paath', title: (n) => n.replace(/^\d+\((\d+)-(\d+)\)$/, 'Ang $1 to $2') }] };
+  const r = O.build([f('App/K/31-Bani.mp3'), f('App/K/40-Bani.mp3'), f('App/K/32-Bani.mp3', 2 * MB), f('App/K/33-Bani.mp3', 9000), f('App/A/2 Talk Ten.mp3'), f('App/A/Bibi Test Kaur Shabad.mp3'), f('App/A/Real Shabad Words.mp3', 6 * MB), f('App/S/01(1-23).mp3')], { library, removed }, more);
+  assert.deepEqual(r.more.map((x) => [x.kind, x.by, x.series, x.title]), [['katha', 'Giani Test Singh', 'Bani Katha', 'Part 1'], ['katha', 'Giani Test Singh', 'Bani Katha', 'Part 2'], ['katha', 'Giani Test Singh', 'Bani Katha', 'Part 10'], ['katha', 'Giani Test Singh', 'Talks', 'Talk Ten'], ['sehaj', '', 'Paath', 'Ang 1 to 23']]);
+  assert.deepEqual(r.items.map((x) => x.title), ['Real Shabad Words'], 'a talk is not a Shabad, and a name he does not want is not listed');
+  assert.equal(r.left.deleted.length, 1); assert.equal(r.left.broken.length, 1);
+  const idx = KL.cleanFile({ format: KL.FORMAT, root: os.tmpdir(), items: r.items, paath: r.paath, more: [...r.more, { ...r.more[0], id: 'c'.repeat(16), kind: 'song' }, { ...r.more[0], id: 'd'.repeat(16), file: '../x.mp3' }] });
+  assert.equal(idx.more.length, 5, 'another kind or a path outside the folder is refused');
+  const [p] = KL.moreOf(idx, 'katha', new Set([`local:${r.more[0].id}`]));
+  assert.deepEqual([p.name, p.count, p.series.map((x) => [x.name, x.items.length])], ['Giani Test Singh', 3, [['Bani Katha', 2], ['Talks', 1]]], 'one he deleted is not shown');
+});
+test('one of his own that he deleted is not listed when the list is made again', () => {
+  const [x] = O.build([f('App/A/Tu Mera Pita.mp3')], { library, removed }, rules).items;
+  assert.equal(O.build([f('App/A/Tu Mera Pita.mp3')], { library, removed: { removed: [{ id: `local:${x.id}` }] } }, rules).items.length, 0);
+});
+
 async function serverTest() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'own-')), root = path.join(dir, 'rec'), data = path.join(dir, 'data');
   fs.mkdirSync(root); fs.mkdirSync(data);
@@ -53,7 +72,7 @@ async function serverTest() {
   const A = 'a'.repeat(16), B = 'b'.repeat(16), C = 'c'.repeat(16);
   fs.writeFileSync(path.join(data, 'library.json'), JSON.stringify({ format: 'sangat-saathi-library', importedAt: '2026-01-01T00:00:00Z', source: 'SikhLive.com', count: 1, tracks: [{ ...track('a00000000001', 'Mera Man Lochai', 'Bhai Test Singh'), album: '', url: 'https://sikhlive.com/k/1.mp3', page: 'https://sikhlive.com/k/1.htm', credit: 'Source: SikhLive.com', license: 'Permission given to owner (keep reply as proof)', approved: true }] }));
   fs.writeFileSync(path.join(data, KL.FILE), JSON.stringify({ format: KL.FORMAT, root, items: [{ id: A, file: 'one.mp3', ragi: 'Bhai New Singh', title: 'A New Shabad' }, { id: C, file: 'one.mp3', ragi: 'Bhai Test Singh', title: 'Mera Man Lochai', replaces: ['library:a00000000001'] }],
-    paath: [{ id: B, file: 'japji.mp3', baniId: 2, title: 'Japji Sahib, Part 1', reciter: 'Bhai New Singh' }] }));
+    paath: [{ id: B, file: 'japji.mp3', baniId: 2, title: 'Japji Sahib, Part 1', reciter: 'Bhai New Singh' }], more: [{ id: 'e'.repeat(16), file: 'one.mp3', kind: 'katha', by: 'Giani New Singh', series: 'Talks', title: 'Part 1' }] }));
   const port = pickPort(6700, 90), base = `http://localhost:${port}`, https = { 'X-Forwarded-Proto': 'https' };
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: data, ADMIN_PASSWORD: 'testpw-own' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
@@ -66,6 +85,8 @@ async function serverTest() {
     assert.deepEqual([p.title, p.artist, p.audioUrl, p.timed, p.follow], ['Japji Sahib, Part 1', 'Bhai New Singh', `https://localhost:${port}/api/kirtan-local/${B}`, false, false]);
     assert.ok((await get('/api/library/banis')).banis.find((b) => b.baniId === 2).tracks.some((t) => t.id === `local:${B}`), 'Paath audio lists it');
     assert.equal((await fetch(`${base}/api/kirtan-local/${B}`, { headers: { Range: 'bytes=0-9' } })).status, 206, 'it plays');
+    assert.deepEqual((await get('/api/own-recordings/katha')).people, [{ name: 'Giani New Singh', count: 1, series: [{ name: 'Talks', items: [{ id: 'e'.repeat(16), title: 'Part 1' }] }] }]);
+    assert.equal((await fetch(`${base}/api/kirtan-local/${'e'.repeat(16)}`)).status, 200, 'a katha plays'); assert.equal((await fetch(`${base}/api/own-recordings/song`)).status, 404);
     let list = (await get('/api/kirtan-library?limit=100')).items;
     assert.ok(list.some((e) => e.id === `local:${A}` && e.ragi === 'Bhai New Singh')); assert.ok(!list.some((e) => e.id === `local:${B}`), 'a paath is not a Shabad');
     // Delete works on our own recordings too, and a deleted link does not come back as our copy.

@@ -67,7 +67,7 @@ const read = (data, name) => { try { return JSON.parse(fs.readFileSync(path.join
 // files: [{ file, bytes }] relative to the root. data: { library, removed, scanned } (library.json, kirtan-removed.json, local-library.json).
 function build(files, { library = null, removed = null, scanned = null } = {}, rules = RULES) {
   const size = new Map(files.map((f) => [f.file, f.bytes]));
-  const out = { items: [], paath: [], left: { deleted: [], copies: [], broken: [], notKirtan: [], missing: [] } };
+  const out = { items: [], paath: [], more: [], left: { deleted: [], copies: [], broken: [], notKirtan: [], missing: [] } };
   const gone = new Set([...((removed && removed.removed) || []).map((r) => r.id), ...((removed && removed.gone) || [])]);
   // What he deleted: ragis with nothing left, and the Shabads he deleted of the others.
   const kirtan = ((library && library.tracks) || []).filter((t) => t.heading === 'Kirtan and Shabads');
@@ -80,6 +80,9 @@ function build(files, { library = null, removed = null, scanned = null } = {}, r
   }
   const wasDeleted = (ragi, title) => { const k = nameKey(ragi), s = off.get(k), t = KL.titleKey(title, ragi); return !!s && s.size > 0 && (!stays.has(k) || (!!t && !DATED.test(title) && s.has(t) && !listed.has(`${k}|${t}`))); };
 
+  // A file he deleted as one of his own (local:<id>), or a name he does not want: never listed again, whatever it is.
+  const refused = (file) => (rules.NOT_WANTED && rules.NOT_WANTED.test(file)) || gone.has(`local:${id('kirtan', file)}`);
+  const inDir = (file, dir) => file.startsWith(`${dir}/`);
   const used = new Map(); // file -> true, and the second-copy check: title words with a size that differs by a tag only
   const seen = [];
   // titleKey leaves numbers out, so they are added back: two days, or two parts, are never one recording.
@@ -89,6 +92,7 @@ function build(files, { library = null, removed = null, scanned = null } = {}, r
   function add(file, ragi, title) {
     if (used.has(file) || !size.has(file)) return;
     used.set(file, true);
+    if (refused(file) || (rules.NOT_WANTED && rules.NOT_WANTED.test(ragi))) return void out.left.deleted.push(file);
     const bytes = size.get(file);
     if (bytes < LEAST) return void out.left.broken.push(file);
     if (rules.SKIP.some((re) => re.test(file))) return void out.left.copies.push(file);
@@ -109,7 +113,7 @@ function build(files, { library = null, removed = null, scanned = null } = {}, r
     if (!size.has(p.file)) { out.left.missing.push(p.file); continue; }
     paathFiles.add(p.file);
     const bytes = size.get(p.file);
-    if (bytes < LEAST) { out.left.broken.push(p.file); continue; }
+    if (bytes < LEAST && !(rules.WHOLE || []).some((re) => re.test(p.file))) { out.left.broken.push(p.file); continue; }
     for (const b of p.bani) {
       if ((paathSizes.get(bytes) || []).includes(b)) { out.left.copies.push(p.file); continue; }
       paathSizes.set(bytes, [...(paathSizes.get(bytes) || []), b]);
@@ -119,10 +123,12 @@ function build(files, { library = null, removed = null, scanned = null } = {}, r
   const sung = (file) => /asa di va+r/i.test(file) && /Darshan Singh/.test(file); // his Asa di Vaar stays with his kirtan too
   for (const f of paathFiles) if (!sung(f)) used.set(f, true);
 
+  // A talk inside a ragi's folder that step 5 lists (Bhai Guriqbal Singh's katha) is left for it.
+  const inMore = (file) => (rules.MORE || []).some((r) => inDir(file, r.dir) && r.only && r.only.test(file));
+
   // 2. One folder, one ragi. A folder inside another has its own row before it.
-  const inDir = (file, dir) => file.startsWith(`${dir}/`);
   for (const r of rules.RAGIS) for (const f of files) {
-    if (used.has(f.file) || !inDir(f.file, r.dir)) continue;
+    if (used.has(f.file) || !inDir(f.file, r.dir) || inMore(f.file)) continue;
     if (r.least && f.bytes < r.least && f.bytes >= LEAST) { used.set(f.file, true); out.left.notKirtan.push(f.file); continue; }
     add(f.file, r.ragi, TITLES[r.kind || 'plain'](stem(f.file)));
   }
@@ -142,6 +148,31 @@ function build(files, { library = null, removed = null, scanned = null } = {}, r
   for (const x of rest.filter((r) => r.ragi !== rules.NOT_KNOWN)) add(x.file, x.ragi, x.title);
   for (const x of rest.filter((r) => r.ragi === rules.NOT_KNOWN)) add(x.file, x.ragi, x.title);
 
+  // 5. The other kinds (katha, a second Sehaj Paath, simran, banis with no number): one folder of the rules, one series of one person.
+  const num = (f) => Number((/\d+/.exec(stem(f)) || [NaN])[0]);
+  const heard = new Map(); // the same file name with the same size (a tag apart) in another folder is one recording
+  const natural = (a, b) => a.file.localeCompare(b.file, 'en', { numeric: true });
+  for (const r of rules.MORE || []) {
+    const here = files.filter((f) => inDir(f.file, r.dir) && !used.has(f.file) && (!r.only || r.only.test(f.file.slice(r.dir.length + 1))) && !(r.not && r.not.test(f.file.slice(r.dir.length + 1)))).sort(natural);
+    const batch = [];
+    const from = Math.min(...here.map((f) => num(f.file)).filter(Number.isFinite));
+    for (const f of here) {
+      used.set(f.file, true);
+      if (refused(f.file)) { out.left.deleted.push(f.file); continue; }
+      if (f.bytes < (r.least || LEAST)) { out.left.broken.push(f.file); continue; }
+      const key = `${r.by}|${r.kind}|${stem(f.file).toLowerCase()}`, same = heard.get(key) || [];
+      if (same.some((b) => Math.abs(b - f.bytes) < 8192) || (r.kind === 'simran' && batch.some((x) => x.bytes === f.bytes))) { out.left.copies.push(f.file); continue; }
+      heard.set(key, [...same, f.bytes]);
+      const name = stem(f.file), ang = /^\d{4}(\d{4})-Pankti-(\d+)-?\s*(.*?)\s*Z?$/.exec(name);
+      const title = r.title === 'part' ? `Part ${num(f.file) - from + 1}` : r.title === 'ang' && ang ? [`Ang ${Number(ang[1])}`, Number(ang[2]) ? `line ${Number(ang[2])}` : '', ang[3].replace(/-0*/, ' ').replace(/-/g, ' ')].filter(Boolean).join(', ')
+        : typeof r.title === 'function' ? squash(r.title(name)).replace(/^[a-z]/, (c) => c.toUpperCase()) : plain(name.replace(/_\d$/, ''));
+      batch.push({ id: id(r.kind, f.file), file: f.file, kind: r.kind, by: r.by, series: r.series, title: title.slice(0, 200), bytes: f.bytes });
+    }
+    // A title made by the rule says the order (Pauri 2 before Pauri 10, Part 1 before Part 2); the others keep the order of their files.
+    if (typeof r.title === 'function') batch.sort((a, b) => a.title.localeCompare(b.title, 'en', { numeric: true }));
+    out.more.push(...batch);
+  }
+
   // Two recordings of one ragi with the same title: told apart by a number, as on a tape.
   const n = new Map();
   for (const it of out.items) { const k = `${it.ragi}|${it.title.toLowerCase()}`, c = (n.get(k) || 0) + 1; n.set(k, c); if (c > 1) it.title = `${it.title} (${c})`; }
@@ -159,17 +190,19 @@ function main(argv) {
   console.log(`Kirtan: ${r.items.length}, by ${by(r.items, 'ragi').length} ragis (${r.items.filter((x) => x.replaces.length).length} take the place of an outside link of the same Shabad)`);
   for (const [name, c] of by(r.items, 'ragi')) console.log(`  ${String(c).padStart(4)}  ${name}`);
   console.log(`Paath: ${r.paath.length}, of ${by(r.paath, 'baniId').length} banis`);
+  console.log(`Other kinds: ${r.more.length}`);
+  for (const [name, c] of by(r.more.map((x) => ({ who: `${x.kind}: ${x.by || 'not named'}` })), 'who')) console.log(`  ${String(c).padStart(4)}  ${name}`);
   console.log(`Left out: deleted by you ${r.left.deleted.length}, second copies ${r.left.copies.length}, broken downloads ${r.left.broken.length}, talks and songs ${r.left.notKirtan.length}, not found ${r.left.missing.length}`);
   if (!argv.includes('--write')) { console.log('Nothing written (add --write).'); return 0; }
   if (!r.items.length) { console.error('No recording found, so nothing was written.'); return 1; }
   // As the server will look for them: a list whose files it would refuse is never written (29 Dec 2026: every one was refused).
-  const made = KL.cleanFile({ format: KL.FORMAT, root, items: r.items, paath: r.paath }), all = [...made.items, ...made.paath];
+  const made = KL.cleanFile({ format: KL.FORMAT, root, items: r.items, paath: r.paath, more: r.more }), all = [...made.items, ...made.paath, ...made.more];
   const cannot = all.filter((x) => { const file = KL.fileOf(made.root, x.file); return !file || !fs.existsSync(file); });
   console.log(`Can be played by the server: ${all.length - cannot.length} of ${all.length}`);
   if (cannot.length > all.length / 10) { console.error(`The server could not play ${cannot.length} of them, so nothing was written. First: ${cannot[0].file}`); return 1; }
   const out = path.join(data, KL.FILE);
   if (fs.existsSync(out)) fs.copyFileSync(out, `${out}.bak`);
-  writeAtomic(out, JSON.stringify({ format: KL.FORMAT, root, madeAt: new Date().toISOString(), items: r.items, paath: r.paath }));
+  writeAtomic(out, JSON.stringify({ format: KL.FORMAT, root, madeAt: new Date().toISOString(), items: r.items, paath: r.paath, more: r.more }));
   console.log(`Written: ${out}`);
   return 0;
 }

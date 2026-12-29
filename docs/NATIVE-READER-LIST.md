@@ -3431,6 +3431,14 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Painter not known, Punjab | ਚਿੱਤਰਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ, ਪੰਜਾਬ | चित्रकार ज्ञात नहीं, पंजाब |
 | src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Painter not known; collection of the Ram Rai Darbar, Dehradun | ਚਿੱਤਰਕਾਰ ਦਾ ਪਤਾ ਨਹੀਂ; ਰਾਮ ਰਾਇ ਦਰਬਾਰ, ਦੇਹਰਾਦੂਨ ਦੇ ਸੰਗ੍ਰਹਿ ਵਿੱਚੋਂ | चित्रकार ज्ञात नहीं; राम राय दरबार, देहरादून के संग्रह से |
 | src/gurus/GuruPortrait.tsx (the line under a Guru's old painting: when, by whom, its licence; 29 Dec 2026) (NEW DRAFT) | Public domain (old painting) | ਪੁਰਾਣਾ ਚਿੱਤਰ, ਸਭ ਦੇ ਵਰਤਣ ਲਈ ਖੁੱਲ੍ਹਾ (public domain) | पुराना चित्र, सबके उपयोग के लिए खुला (public domain) |
+| src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Our own katha recordings | ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਕਥਾ ਰਿਕਾਰਡਿੰਗਾਂ | हमारी अपनी कथा रिकॉर्डिंग |
+| src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Another Sehaj Paath | ਇੱਕ ਹੋਰ ਸਹਿਜ ਪਾਠ | एक और सहज पाठ |
+| src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Banis by Ang | ਅੰਗ ਅਨੁਸਾਰ ਬਾਣੀਆਂ | अंग के अनुसार बाणियाँ |
+| src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Simran to listen to | ਸੁਣਨ ਲਈ ਸਿਮਰਨ | सुनने के लिए सिमरन |
+| src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Name not known | ਨਾਮ ਪਤਾ ਨਹੀਂ | नाम पता नहीं |
+| src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Orator | ਕਥਾਵਾਚਕ | कथावाचक |
+| src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | By | ਕਿਸ ਦੀ ਆਵਾਜ਼ | किसकी आवाज़ |
+| src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Series | ਲੜੀ | शृंखला |
 | app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker or by bani | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਜਾਂ ਬਾਣੀ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक या बाणी के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Kirtan recordings, by ragi or by raga | ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਅਨੁਸਾਰ | कीर्तन की रिकॉर्डिंग, रागी या राग के अनुसार |
@@ -5812,7 +5820,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (176)
+## B. English written straight into a screen, with no Punjabi or Hindi (181)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5873,7 +5881,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/pages/practice.tsx:23 | title | Singing and chords |
 | src/harmonium/pages/practice.tsx:40 | title | Practice melodies |
 
-### Listen, Library and Sing (27)
+### Listen, Library and Sing (29)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5883,7 +5891,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/listen.tsx:143 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
 | app/library/artist.tsx:48 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'recording')} |
 | app/paath/bani.tsx:52 | title | ${r.name} · ${versionsText(r.versions.length, lang)} |
-| app/paath/index.tsx:72 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
+| app/paath/index.tsx:73 | accessibilityLabel | ${baniIn(lang, f.baniId, nameOf(f.baniId))}, ${versionsText(f.count, lang)} |
+| app/paath/index.tsx:96 | title | Banis by Ang |
+| app/sehaj-paath.tsx:77 | title | Another Sehaj Paath |
 | app/sikhnet-play.tsx:72 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
 | app/sikhnet-play.tsx:126 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:60 | label | Soft |
@@ -5905,7 +5915,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:149 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:52 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
 
-### Other screens (109)
+### Other screens (112)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5918,7 +5928,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/(tabs)/index.tsx:40 | label | Sakhis |
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
 | app/(tabs)/nitnem.tsx:107 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
-| app/(tabs)/simran.tsx:29 | title | Simran |
+| app/(tabs)/simran.tsx:30 | title | Simran |
+| app/(tabs)/simran.tsx:150 | title | Simran to listen to |
 | app/account.tsx:105 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
 | app/affirmations/index.tsx:77 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
@@ -5965,6 +5976,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/history.tsx:26 | detail | In India and Pakistan, with their history |
 | app/history.tsx:27 | label | Sikh terms and meanings |
 | app/history.tsx:27 | detail | Words you hear at the gurdwara, explained |
+| app/katha.tsx:26 | title | Our own katha recordings |
 | app/names.tsx:31 | title | Baby names |
 | app/news.tsx:157 | accessibilityLabel | ${i.title}. ${i.sourceName}. ${when} |
 | app/pictures.tsx:26 | title | Paintings of the Gurus |
@@ -6008,6 +6020,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
 | src/onboarding/store.tsx:34 | text | Promise |
+| src/ownrecordings/OwnRecordings.tsx:58 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
 | src/page/LazyPage.tsx:16 | text | React.ComponentType |
 | src/pageaudio/Recordings.tsx:95 | title | ${words('playAll', lang)} (${items.length}) |
 | src/pageaudio/Recordings.tsx:102 | title | ${words('recordings', lang)} · ${audio.length} |

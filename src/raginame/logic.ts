@@ -37,7 +37,7 @@ const SUFFIXES = new Set(['ji', 'jee', 'sahib', 'saheb', 'ਜੀ', 'ਸਾਹਿ
 const PLACE_WORDS = new Set(['wale', 'wala', 'vale', 'vala', 'waale', 'walay', 'waley', 'ਵਾਲੇ', 'ਵਾਲਾ', 'वाले', 'वाला']);
 const GROUP_WORDS = new Set(['and', 'party', 'jatha', 'jathe', 'ragi', 'ragis', 'raagi', 'ਜਥਾ', 'ਰਾਗੀ', 'जत्था', 'रागी']);
 
-const UNKNOWN_WORDS = new Set(['', 'unknown', 'unknown artist', 'unknown ragi', 'other', 'others', 'various', 'various artists', 'many ragis', 'n a', 'na', 'none', 'not known', 'anonymous', 'artist',
+const UNKNOWN_WORDS = new Set(['', 'unknown', 'unknown artist', 'unknown ragi', 'other', 'others', 'various', 'various artists', 'many ragis', 'n a', 'na', 'none', 'not known', 'ragi not known', 'anonymous', 'artist',
   'ਅਣਜਾਣ', 'ਹੋਰ', 'ਕੋਈ ਨਹੀਂ', 'अज्ञात', 'अन्य', 'अनजान']);
 export const UNKNOWN_RAGI: Record<Lang, string> = { en: 'Unknown ragi', pa: 'ਅਣਜਾਣ ਰਾਗੀ', hi: 'अज्ञात रागी' };
 

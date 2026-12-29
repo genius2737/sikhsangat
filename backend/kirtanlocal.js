@@ -9,6 +9,8 @@
 //   - every other copy is a new entry under its ragi.
 // The file may also name whole paaths of a bani and their parts (paath: [{ id, file, baniId, title, reciter }]): those play on the
 // bani's own page and in Paath audio, by reciter, never as a Shabad of the Kirtan library.
+// Other kinds have their own list (more: [{ id, file, kind, by, series, title }], kind: katha, sehaj, paath or simran): GET
+// /api/own-recordings/<kind>, shown by src/ownrecordings on Katha, Sehaj Paath, Paath audio and Simran.
 // What the owner deleted never comes back through one of our copies (blocked, from kirtan-removed.json).
 // Every other link stays as it is. Files are only read, never changed or moved. Zero dependencies; kirtanlocal.test.js.
 const fs = require('fs');
@@ -27,6 +29,7 @@ const ITEM_ID = /^[0-9a-f]{16}$/;
 const ENTRY_ID = /^(library|list):[^\s"\\]{1,100}$/;
 const MAX_ITEMS = 50000;
 const BANI_ID = /^[1-9]\d{0,2}$/;
+const KINDS = ['katha', 'sehaj', 'paath', 'simran'];
 
 const s = (v) => (v == null ? '' : String(v)).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -51,7 +54,7 @@ function fileOf(root, rel) {
 
 // The index as the server keeps it: { root, items, byId }. Anything malformed is left out; a bad file gives no items.
 function cleanFile(j) {
-  const out = { root: '', items: [], paath: [], byId: new Map() };
+  const out = { root: '', items: [], paath: [], more: [], byId: new Map() };
   if (!j || typeof j !== 'object' || j.format !== FORMAT || typeof j.root !== 'string' || !path.isAbsolute(j.root)) return out;
   out.root = j.root;
   const taken = new Set();
@@ -72,6 +75,13 @@ function cleanFile(j) {
     if (!file || !title) continue;
     const item = { id: x.id, file, baniId: Number(x.baniId), title, reciter: s(x.reciter).slice(0, 160), bytes: Number(x.bytes) > 0 ? Math.round(Number(x.bytes)) : 0 };
     out.paath.push(item); out.byId.set(item.id, item);
+  }
+  for (const x of Array.isArray(j.more) ? j.more.slice(0, MAX_ITEMS) : []) {
+    if (!x || typeof x !== 'object' || !ITEM_ID.test(String(x.id)) || out.byId.has(x.id) || !KINDS.includes(x.kind)) continue;
+    const file = safeRel(x.file), title = s(x.title).slice(0, 200), series = s(x.series).slice(0, 160);
+    if (!file || !title || !series) continue;
+    const item = { id: x.id, file, kind: x.kind, by: s(x.by).slice(0, 160), series, title, bytes: Number(x.bytes) > 0 ? Math.round(Number(x.bytes)) : 0 };
+    out.more.push(item); out.byId.set(item.id, item);
   }
   return out;
 }
@@ -137,6 +147,21 @@ const paathFor = (index, baniId, base, blocked = new Set()) => (!index || !base 
   .filter((p) => p.baniId === baniId && !isBlocked(p, blocked))
   .map((p) => ({ id: `local:${p.id}`, title: p.title, artist: p.reciter, album: '', audioUrl: base + audioPath(p.id), credit: CREDIT, timed: false, follow: false })));
 const paathBanis = (index) => [...new Set((index ? index.paath : []).map((p) => p.baniId))];
+
+// The recordings of one kind as the app lists them, by person and series, each in the order of the file; people with a name first, then
+// by how many they have. blocked: what the owner deleted. Every address is a path on this server.
+function moreOf(index, kind, blocked = new Set()) {
+  const people = new Map();
+  for (const x of index ? index.more : []) {
+    if (x.kind !== kind || isBlocked(x, blocked)) continue;
+    const p = people.get(x.by) || { name: x.by, count: 0, series: new Map() };
+    p.count++;
+    p.series.set(x.series, [...(p.series.get(x.series) || []), { id: x.id, title: x.title }]);
+    people.set(x.by, p);
+  }
+  return [...people.values()].sort((a, b) => !a.name - !b.name || b.count - a.count || a.name.localeCompare(b.name))
+    .map((p) => ({ ...p, series: [...p.series].map(([name, items]) => ({ name, items })) }));
+}
 
 const HEAD = { 'Access-Control-Allow-Origin': '*' };
 function refuse(res, code, error, extra = {}) {
@@ -291,4 +316,4 @@ function plan(files, entries, { canon = (x) => x } = {}) {
   return rows;
 }
 
-module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, inside, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan, isBlocked, paathFor, paathBanis };
+module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, inside, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan, isBlocked, paathFor, paathBanis, moreOf, KINDS };

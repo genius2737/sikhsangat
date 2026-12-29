@@ -12,6 +12,7 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { useKeepAwakeWhileFocused, useReducedMotion, useToday } from '@/simran/hooks';
 import { WeekBars } from '@/simran/WeekBars';
 import { Timer } from '@/simran/Timer';
+import { OwnRecordings } from '@/ownrecordings/OwnRecordings';
 import { SimranSound } from '@/simran/Sound';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
@@ -146,6 +147,7 @@ function Simran() {
       ) : null}
       <View style={{ width: '100%', maxWidth: 420 }}>{backBar}</View>
       <SimranSound />
+      <View style={{ alignSelf: 'stretch' }}><OwnRecordings kind="simran" title="Simran to listen to" /></View>
 
       <View style={{ alignSelf: 'stretch' }}>
         <SectionTitle title={ct('Goal for each day')} />

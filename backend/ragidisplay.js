@@ -79,7 +79,7 @@ const NAMES = {
   'Jaswant Singh Parwana': 'Jaswant Singh Parwana',
   'Joga Singh Jogi': 'Joga Singh Jogi',
   'Joginder Singh Riar': 'Joginder Singh Riar',
-  'Joginder Singh Riar (Ludhiane Wale)': 'Joginder Singh Riar (Ludhiane Wale)',
+  'Joginder Singh Riar (Ludhiane Wale)': 'Joginder Singh Riar',
   'Karam Singh Jee Banoor Valeh': 'Karam Singh (Banoor Wale)',
   'Kavishr Baldev Singh Sabhra': 'Kavishar Baldev Singh Sabhra',
   'Kavishr Bhai Dalbir Singh Gil': 'Kavishar Bhai Dalbir Singh Gil',
@@ -110,6 +110,13 @@ const NAMES = {
   'Sarabjit Singh': 'Sarabjit Singh',
   'Saroop Singh Kadiana': 'Saroop Singh Kadiana',
   'Surinder Singh JodhPuri': 'Surinder Singh Jodhpuri',
+  // One person under two names, certain from the files (29 Dec 2026): the reciters of the owner's own paath recordings and the library's ragis.
+  // Joginder Singh Riar above: the owner's own choice of name, and both sit in one SikhLive.com folder. Not joined, for the owner to say:
+  // Bhai Lakhwinder Singh, Manpreet Singh, Bhai Jarnail Singh, Bhai Ravinder Singh, Bhai Satvinder Singh.
+  'Bhai Harbans Singh Jagadhri': 'Harbans Singh (Jagadhari Wale)',
+  'Bhai Niranjan Singh Jawaddi Kalan': 'Bhai Niranjan Singh (Jawaddi Kalan Wale)',
+  'Bhai Guriqbal Singh': 'Bhai Guriqbal Singh (Mata Kaulan Ji, Amritsar)',
+  'Bhai Nirmal Singh Khalsa': `Nirmal Singh Khalsa (${HAZOORI})`,
   'Tarlochan Singh Bhumadhi Dhadi Jatha': 'Tarlochan Singh Bhumadhi Dhadi Jatha',
   'Tarsem Singh Moranwali Dhadi Jatha': 'Tarsem Singh Moranwali Dhadi Jatha',
 };
