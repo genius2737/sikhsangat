@@ -196,7 +196,21 @@ await part('Headset keys', async () => {
   s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone 2' ? k : null; });
   say(!!s, 'Previous goes back to the second', show(kirtan()));
   key('pause');
-  say(!!(await until(() => { const k = kirtan(); return !!k?.state && !k.playing; })), 'Pause pauses', show(kirtan()));
+  if (!say(!!(await until(() => { const k = kirtan(); return !!k?.state && !k.playing; })), 'Pause pauses', show(kirtan()))) {
+    note('after the Pause', adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /MediaSession|SangatTrack|MediaButton|MediaFocusControl/i.test(l)).slice(-25).map((l) => l.slice(6)).join(' / '));
+    note('the sessions', sessions().map((x) => `${x.name} ${show(x)} active=${x.active}`).join('; '));
+  }
+  // Pause pressed at the very start of a track, where it was once undone (29 December 2026).
+  const early = [];
+  for (let i = 0; i < 4; i++) {
+    const to = i % 2 ? 'Test tone 2' : 'Test tone 3';
+    if (i % 2) await back(); else key('next');
+    await until(() => { const k = kirtan(); return !!k && k.playing && k.title === to; }, 15000, 50);
+    key('pause'); await wait(2500); early.push(kirtan()?.title === to && kirtan()?.state === 'PAUSED');
+    key('play'); await until(plays);
+  }
+  say(early.every(Boolean), 'Pause at the very start of a track stays, four times', `${early.join()} ${show(kirtan())}`);
+  key('pause'); await until(quiet);
   key('play');
   say(!!(await until(() => kirtan()?.playing)), 'Play plays again', show(kirtan()));
 });

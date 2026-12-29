@@ -180,6 +180,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const [gate] = useState(() => pressGate());
   // Android: a call must stop the recording also after a jump or a slow moment (soundHold in ./trackButtons).
   const hold = useMemo(() => soundHold(player, Platform.OS === 'android'), [player]);
+  // Every play that the app itself decides on goes through here.
+  const playNow = useCallback(() => { hold.chosen(); playSafely(player); }, [player, hold]);
   // Which of Next and Previous the list has for this item right now (the same rule as hasNext and hasPrev below).
   const lockButtons = (it: ListenItem) => {
     const mode = effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
@@ -265,7 +267,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     const sub = player.addListener('playbackStatusUpdate', (s: AudioStatus) => {
       setStatus(s);
       lastStatus.current = s;
-      if (itemRef.current) hold(s);
+      if (itemRef.current) hold.heard(s);
       if (s.playing) { seekGrace.current = 0; heldBack.current = false; }
       if (s.error) {
         setError(s.error);
@@ -450,7 +452,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       player.replace({ uri: it.url, name: it.title });
       try { player.volume = gainRef.current; player.muted = mutedRef.current; } catch {}
       lock.show(it, lockButtons(it));
-      playSafely(player);
+      playNow();
       setWant(true);
     } catch (e) {
       setWant(false);
@@ -463,7 +465,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       askedNotify.current = true;
       requestNotificationPermissionsAsync().catch(() => {});
     }
-  }, [player, lock, gate]); // lockButtons reads refs only
+  }, [player, lock, gate, playNow]); // lockButtons reads refs only
 
   const play = useCallback((it: ListenItem) => {
     const cur = itemRef.current;
@@ -478,12 +480,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (cur && cur.key === it.key && sameSource && isRecording(it.kind) && !error && status?.isLoaded) {
       setSleptAt(null);
       lock.back(cur, lockButtons(cur));
-      playSafely(player);
+      playNow();
       setWant(true);
       return;
     }
     start(it);
-  }, [player, lock, start, error, status?.isLoaded]);
+  }, [playNow, lock, start, error, status?.isLoaded]);
 
   useEffect(() => onResumeCleared(() => { resumeRef.current = null; pendingFrom.current = 0; setResume(null); }), []);
   const playResume = useCallback((it: ListenItem) => {
@@ -529,12 +531,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       try { player.pause(); } catch {}
       player.replace({ uri: url, name: it.title });
       try { player.volume = gainRef.current; player.muted = mutedRef.current; } catch {}
-      if (keepPlaying) { playSafely(player); setWant(true); } else setWant(false);
+      if (keepPlaying) { playNow(); setWant(true); } else setWant(false);
     } catch (e) {
       setWant(false);
       setError(String((e as { message?: unknown } | null)?.message || e || 'error'));
     }
-  }, [player, want, armGrace]);
+  }, [player, want, armGrace, playNow]);
 
   const stop = useCallback(() => {
     playToken.current++;
@@ -610,7 +612,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       setWant(true);
       armGrace();
       const tok = ++playToken.current;
-      const on = () => { if (playToken.current === tok) playSafely(player); };
+      const on = () => { if (playToken.current === tok) playNow(); };
       player.seekTo(Math.max(RESTART_AT, to)).then(on, on);
     };
     if (!roundsPlaced.current) {
@@ -701,7 +703,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       // Play only once the seek to the start has finished (on iOS play during a seek can start from the end).
       armGrace();
       const tok = ++playToken.current;
-      const go = () => { if (playToken.current === tok) playSafely(player); };
+      const go = () => { if (playToken.current === tok) playNow(); };
       player.seekTo(RESTART_AT).then(go, go);
     } else if (it) { setNote(null); start(it, true); }
     else if (mode !== 'stop' && queueRef.current.length > 1) setNote(END_OF_LIST);
@@ -898,12 +900,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       if (a === 'unavailable') lock.unavailable();
       // The sound has started already. expo-audio asks the phone for it (audio focus) only in its own play, so that a call or
       // another player stops it.
-      else if (a === 'play') { if (itemRef.current) playSafely(player); }
+      else if (a === 'play') { if (itemRef.current) hold.ask(); }
       else if (itemRef.current && gate.allow(a, at)) { try { if (a === 'next') ctl.current.next(); else ctl.current.prev(); } finally { gate.done(); } }
     });
     const offTaken = onLockScreenTaken(lock.lost);
     return () => { offPress(); offTaken(); };
-  }, [lock, gate, player]);
+  }, [lock, gate, hold]);
   // Web lock screen / notification controls (feat_lockscreen_controls): the browser Media Session. Title, ragi and state
   // update with the track; the position is refreshed on the 500 ms status, not on every render.
   const lockOn = useContent().on('lockscreen_controls');
@@ -935,9 +937,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     armGrace();
     setWant(true);
     const tok = ++playToken.current;
-    const go = () => { if (playToken.current === tok) playSafely(player); };
+    const go = () => { if (playToken.current === tok) playNow(); };
     player.seekTo(Math.max(RESTART_AT, seconds)).then(go, go);
-  }, [player, armGrace]);
+  }, [player, armGrace, playNow]);
 
   const value = useMemo<Listen>(() => ({
     item, phase, error, stalled, retrying,

@@ -54,14 +54,35 @@ export function pressGate(now: () => number = Date.now) {
 
 // Android: expo-audio gives the phone's sound (audio focus) back each time its player stops for a moment, also while it loads
 // after a jump or on a slow line, and then goes on without asking again: a call or another player did not stop the recording.
-// Its play asks again when that is needed, and changes nothing else while the sound is on. Called with every status.
-export function soundHold(player: { readonly playing: boolean; play: () => void }, android: boolean) {
-  let heard = false;
-  return (s: { playing: boolean; isBuffering: boolean }) => {
-    const now = s.playing && !s.isBuffering;
-    // player.playing: not after a Pause that came in between.
-    if (android && now && !heard && player.playing) player.play();
-    heard = now;
+// Its play asks again when that is needed, and changes nothing else while the sound is on.
+// "Is it still playing?" and that play are two calls to the phone, and the listener's Pause (or a call) can fall between them:
+// the play then undid it, and the recording went on (Android 16, 29 December 2026: Pause pressed just as a track started). The
+// phone's report of that Pause arrives after the asking, so a report of a Pause while the player plays only because of the
+// asking stops it again.
+//   heard    every report of the player
+//   ask      Play was pressed on the lock screen, in the notification or on a headset: the sound has started already
+//   chosen   the app itself is about to play: a late report of an older Pause no longer counts
+export function soundHold(player: { readonly playing: boolean; play: () => void; pause: () => void }, android: boolean) {
+  let on = false;
+  let asked = false; // the last play from here was only the asking
+  let stopped = false; // paused here, for a Pause that the asking had undone
+  const ask = () => { if (player.playing) { asked = true; player.play(); } };
+  return {
+    heard(s: { playing: boolean; isBuffering: boolean; isLoaded: boolean }) {
+      if (!android) return;
+      const now = s.playing && !s.isBuffering;
+      if (asked && s.isLoaded && !s.playing && !s.isBuffering) {
+        asked = false;
+        if (player.playing) { stopped = true; player.pause(); }
+      } else if (now && !on) ask();
+      on = now;
+    },
+    ask() {
+      if (!android) return;
+      // Pause and then Play, faster than their reports: the pause from here came after that Play, which counts.
+      if (stopped) { stopped = false; asked = true; player.play(); } else ask();
+    },
+    chosen() { asked = false; stopped = false; },
   };
 }
 

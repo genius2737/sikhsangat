@@ -217,31 +217,69 @@ test('Play from the lock screen, the notification or a headset asks the phone fo
   assert.match(buttons, /override fun play\(\) \{ super\.play\(\); pressed\("play"\) \}/);
   assert.match(buttons, /override fun setPlayWhenReady\(playWhenReady: Boolean\) \{ super\.setPlayWhenReady\(playWhenReady\); if \(playWhenReady\) pressed\("play"\) \}/);
   assert.ok(link.indexOf('session.player = buttons') < link.indexOf('if (!w.next && !w.previous)'), 'radio and a recording on its own too');
-  assert.match(read('src/listen/PlayerProvider.tsx'), /else if \(a === 'play'\) \{ if \(itemRef\.current\) playSafely\(player\); \}/);
+  assert.match(read('src/listen/PlayerProvider.tsx'), /else if \(a === 'play'\) \{ if \(itemRef\.current\) hold\.ask\(\); \}/);
 });
 test('after a jump or a slow moment the phone is asked for the sound again, so a call still stops it (27 Dec 2026)', () => {
   // expo-audio gives the sound back whenever its player is not playing, loading included, and goes on by itself without it.
   const theirs = read('node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioModule.kt');
   assert.match(theirs, /onPlaybackStateChange = \{ isPlaying ->\n\s*if \(!isPlaying && shouldReleaseFocus\(\)\) \{\n\s*releaseAudioFocus\(\)/);
-  const phone = { playing: false, focus: false, asked: 0, play() { if (!this.focus) this.asked++; this.focus = true; this.playing = true; } };
-  const now = (playing, isBuffering) => ({ playing, isBuffering });
+  const phone = { playing: false, focus: false, asked: 0, play() { if (!this.focus) this.asked++; this.focus = true; this.playing = true; }, pause() { this.playing = false; } };
+  const now = (playing, isBuffering) => ({ playing, isBuffering, isLoaded: !isBuffering });
   const hold = T.soundHold(phone, true);
-  phone.play(); hold(now(true, false));
+  phone.play(); hold.heard(now(true, false));
   assert.ok(phone.focus); assert.equal(phone.asked, 1, 'asked once at the start');
-  hold(now(true, false)); hold(now(true, false));
+  hold.heard(now(true, false)); hold.heard(now(true, false));
   // A jump: it loads (the sound is given back), then goes on by itself.
-  phone.playing = false; phone.focus = false; hold(now(true, true));
+  phone.playing = false; phone.focus = false; hold.heard(now(true, true));
   assert.ok(!phone.focus, 'not while it loads');
-  phone.playing = true; hold(now(true, false));
+  phone.playing = true; hold.heard(now(true, false));
   assert.ok(phone.focus, 'it holds the sound again'); assert.equal(phone.asked, 2);
   // Pause pressed just before that status arrives: it stays paused.
-  phone.playing = false; phone.focus = false; hold(now(true, true)); hold(now(true, false));
+  phone.playing = false; phone.focus = false; hold.heard(now(true, true)); hold.heard(now(true, false));
   assert.ok(!phone.playing && !phone.focus);
   // Not on the web or on an iPhone.
-  const web = { playing: true, play() { throw new Error('not here'); } };
-  T.soundHold(web, false)(now(true, false));
-  assert.match(read('src/listen/PlayerProvider.tsx'), /lastStatus\.current = s;\n\s*if \(itemRef\.current\) hold\(s\);/);
+  const web = { playing: true, play() { throw new Error('not here'); }, pause() { throw new Error('not here'); } };
+  T.soundHold(web, false).heard(now(true, false));
+  assert.match(read('src/listen/PlayerProvider.tsx'), /lastStatus\.current = s;\n\s*if \(itemRef\.current\) hold\.heard\(s\);/);
   assert.match(read('src/listen/PlayerProvider.tsx'), /soundHold\(player, Platform\.OS === 'android'\)/);
+});
+// Android 16, 29 December 2026: Pause pressed the moment a track had started did nothing. The question "still playing?" and
+// the play that asks for the sound are two calls to the phone, and the Pause came in between.
+test('a Pause that falls inside the asking stays a Pause', () => {
+  const now = (playing, isBuffering = false, isLoaded = true) => ({ playing, isBuffering, isLoaded });
+  const make = () => {
+    const p = { on: true, slip: false, plays: 0, pauses: 0,
+      get playing() { const was = this.on; if (this.slip) { this.slip = false; this.on = false; } return was; },
+      play() { this.on = true; this.plays++; }, pause() { this.on = false; this.pauses++; } };
+    return { p, hold: T.soundHold(p, true) };
+  };
+  // At the start of a track: the phone's reports arrive in the order they happened.
+  let { p, hold } = make();
+  p.slip = true; hold.heard(now(true)); assert.ok(p.on, 'the asking undid the Pause');
+  hold.heard(now(false)); assert.ok(!p.on, 'and the report of the Pause puts it right');
+  hold.heard(now(true)); hold.heard(now(false)); assert.ok(!p.on); assert.equal(p.plays, 1); assert.equal(p.pauses, 1);
+  // Play and then Pause at once on the lock screen: the app hears of the Play after the Pause.
+  ({ p, hold } = make());
+  p.on = false; hold.ask(); assert.ok(!p.on, 'already paused: the asking starts nothing'); assert.equal(p.plays, 0);
+  p.on = true; p.slip = true; hold.ask(); hold.heard(now(false)); assert.ok(!p.on);
+  // Pause and then Play at once on the lock screen: it goes on.
+  ({ p, hold } = make());
+  hold.heard(now(true)); hold.heard(now(false)); hold.heard(now(true)); hold.ask(); assert.ok(p.on);
+  // Pause and then Play in the app itself: the late report of that Pause stops nothing.
+  ({ p, hold } = make());
+  hold.heard(now(true)); p.pause(); hold.chosen(); p.play(); p.pauses = 0;
+  hold.heard(now(false)); assert.ok(p.on); assert.equal(p.pauses, 0);
+  // A new track (not loaded yet) and a jump (loading) are not a Pause.
+  ({ p, hold } = make());
+  hold.heard(now(true)); hold.heard(now(false, false, false)); hold.heard(now(true, true)); assert.ok(p.on); assert.equal(p.pauses, 0);
+  // An ordinary Pause: nothing is pressed a second time.
+  ({ p, hold } = make());
+  hold.heard(now(true)); p.on = false; hold.heard(now(false)); assert.equal(p.pauses, 0);
+  // Every play of the app itself says so first; the only other ones are the asking.
+  const src = read('src/listen/PlayerProvider.tsx');
+  assert.equal((src.match(/playSafely\(player\)/g) || []).length, 1, 'only inside playNow');
+  assert.match(src, /hold\.chosen\(\);\s*playSafely\(player\)/);
+  assert.match(src, /a === 'play'\) \{ if \(itemRef\.current\) hold\.ask\(\); \}/);
 });
 test('the owner has a list to tick on a phone', () => {
   assert.ok(existsSync(join(ROOT, 'docs/LOCK-SCREEN.md')));
