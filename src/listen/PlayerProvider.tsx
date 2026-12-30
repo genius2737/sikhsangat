@@ -14,6 +14,7 @@ import {
 } from './logic';
 import { reportFailure } from './report';
 import { attach as attachSession, metaOf, sessionOf, setPositionState } from './mediaSession';
+import { sound } from './oneSound';
 import { buttonsFor, lockScreen, pressGate, soundHold } from './trackButtons';
 import { nativeButtons, onLockScreenTaken, onTrackButton } from './trackButtonsNative';
 import type { BoostState } from './boost';
@@ -182,8 +183,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const [gate] = useState(() => pressGate());
   // Android: a call must stop the recording also after a jump or a slow moment (soundHold in ./trackButtons).
   const hold = useMemo(() => soundHold(player, Platform.OS === 'android'), [player]);
+  // One sound at a time (./oneSound): this player pauses when any other sound of the app starts, and stops them when it does.
+  const quiet = useRef(() => {});
+  const [turn] = useState(() => sound(() => quiet.current()));
+  useEffect(() => turn.off, [turn]);
   // Every play that the app itself decides on goes through here.
-  const playNow = useCallback(() => { hold.chosen(); playSafely(player); }, [player, hold]);
+  const playNow = useCallback(() => { turn.starts(); hold.chosen(); playSafely(player); }, [player, hold, turn]);
   // Which of Next and Previous the list has for this item right now (the same rule as hasNext and hasPrev below).
   const lockButtons = (it: ListenItem) => {
     const mode = effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
@@ -255,6 +260,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     sleepRef.current = null;
     setSleepEndsAt(null);
     setSleepMinutes(null);
+    playToken.current++; // also a station that is about to be tried again stays quiet
     player.pause();
     setWant(false);
     setSleptAt(Date.now());
@@ -281,7 +287,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       // reports playing as soon as play() is called, before a dead source fails, which once reset it on every track.
       if (s.playing && s.isLoaded && s.currentTime > 1) skipsRef.current = 0;
       if (s.playing !== wasPlaying.current) {
-        if (s.playing) setWant(true);
+        if (s.playing) { setWant(true); turn.starts(); } // also Play on the lock screen or a headset
         // Inside the window after an app seek: held back and checked again when it ends (armGrace).
         else if (s.isLoaded && !s.isBuffering) {
           if (Date.now() > seekGrace.current) setWant(false);
@@ -298,7 +304,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       checkSleep();
     });
     return () => sub.remove();
-  }, [player, checkSleep, hold]);
+  }, [player, checkSleep, hold, turn]);
 
   useEffect(() => {
     if (sleepEndsAt == null) return;
@@ -333,8 +339,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     const n = triesOf(stationTries.current, item.key);
     if (!autoRetry(item.kind, n)) { setRetrying(false); return; }
     setRetrying(true);
-    const it = item;
-    const id = setTimeout(() => { stationTries.current = { key: it.key, n: n + 1 }; start(it, true); }, STATION_RETRY_MS);
+    const it = item, tok = playToken.current;
+    const id = setTimeout(() => {
+      // Paused meanwhile, by the sleep timer or because another sound of the app started: it does not come back by itself.
+      if (playToken.current !== tok) { setRetrying(false); return; }
+      stationTries.current = { key: it.key, n: n + 1 };
+      start(it, true);
+    }, STATION_RETRY_MS);
     return () => clearTimeout(id);
   }, [phase, item, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -344,8 +355,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!item || !roundsRef.current || !ofRounds(roundsRef.current, item.key) || !(phase === 'error' || stalled)) return;
     setRetrying(true);
-    const it = item;
+    const it = item, tok = playToken.current;
     const id = setTimeout(() => {
+      if (playToken.current !== tok) { setRetrying(false); return; } // paused meanwhile, as above
       if (!roundsRef.current || !ofRounds(roundsRef.current, it.key)) return;
       roundsTries.current++;
       start(it, true);
@@ -499,6 +511,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   }, [resumeOn, play, error, status?.isLoaded]);
 
   const pause = useCallback(() => { playToken.current++; player.pause(); setWant(false); }, [player]);
+  quiet.current = () => { if (itemRef.current) pause(); };
 
   const playAs = useCallback((it: ListenItem, url: string) => {
     if (url && url !== it.url) sources.current.set(it.key, { original: it.url, url }); else sources.current.delete(it.key);

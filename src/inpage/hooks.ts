@@ -1,13 +1,27 @@
 // Job 209: what a screen needs from the in-page player.
-import { useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Platform } from 'react-native';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
+import { sound } from '@/listen/oneSound';
 import { useAppLang } from '@/onboarding/store';
 import { noPlayerNote, playLabel, playsHereText, rowPlay } from './logic';
 import { inPageNow, onInPage } from './store';
 
 export const useInPage = () => useSyncExternalStore(onInPage, inPageNow, inPageNow);
+
+// A screen's own player (a station's frame, YouTube, a video, a recording of the learner). While `open` it is the one sound of
+// the app: whatever sounded before stops, and `close` is called when any other sound starts and when another page opens over
+// this screen, so nothing plays on behind a page. It only ever stops, never starts. `family`: see src/listen/oneSound.ts.
+export function useOwnPlayer(open: boolean, close: () => void, family?: string) {
+  const shut = useRef(close);
+  shut.current = close;
+  const [me] = useState(() => sound(() => shut.current(), family));
+  useEffect(() => me.off, [me]);
+  useEffect(() => { if (open) me.starts(); }, [open, me]);
+  useFocusEffect(useCallback(() => () => shut.current(), []));
+}
 
 // One player at a time: stop a screen's own player when a row's player opens. It only ever stops, never starts.
 export function useStopForInPage(stop: () => void) {

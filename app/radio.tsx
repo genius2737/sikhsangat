@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router, Stack, useFocusEffect } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { Card, fonts, GURMUKHI_LINE, ListGroup, P, radius, Screen, SectionTitle, type, typo, useA11yPass, useTheme } from '@/ui';
 import { decorative, gurmukhiLang, pressedState } from '@/a11y';
 import { Icon } from '@/art/Icon';
@@ -19,9 +19,8 @@ import { useQualities } from '@/radio/quality';
 import { useApp } from '@/store';
 import { FavButton, useFavFolders } from '@/favourites/FavSheet';
 import { useListen } from '@/listen/PlayerProvider';
-import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
+import { useInPage, useOwnPlayer, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
-import { closeInPage } from '@/inpage/store';
 import { useRadioRows } from '@/listen/hooks';
 import { useAnswering, useUnavailable } from '@/listen/useUnavailable';
 import { UNAVAILABLE_TEXT, isHidden } from '@/listen/unavailable';
@@ -49,7 +48,7 @@ export default function Radio() {
   const { on, content } = useContent();
   const radioRows = useRadioRows();
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
-  const { item: current, phase, play, toggle, pause } = useListen();
+  const { item: current, phase, play, toggle } = useListen();
   const [showVolume, setShowVolume] = useState(false);
   const folders = useFavFolders();
   const regionsOn = content.config.feat_radio_regions === 'on'; // off by default
@@ -57,12 +56,10 @@ export default function Radio() {
   const recent = useRecentStations(regionsOn);
   const [kind, setKind] = useState<RadioKind | 'all'>('all');
   const qualities = useQualities(); // a station's name -> the sound quality chosen for it
-  // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
-  const inPage = useStopForInPage(() => setEmbedFor(null));
-  useStopForPlayer(() => setEmbedFor(null));
-  // Leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
-  useFocusEffect(useCallback(() => () => setEmbedFor(null), []));
+  const inPage = useInPage();
+  // One sound at a time, and leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
+  useOwnPlayer(!!embedFor, () => setEmbedFor(null));
   const unavailable = useUnavailable();
   const answering = useAnswering(radioRows, embedFor?.id);
   const all = stationGroups(answering, AMRITVELA, on('amritvela'))
@@ -116,8 +113,7 @@ export default function Radio() {
         if (regionsOn && row.target !== 'amritvela') recent.add(st.id);
         if ('screen' in act) router.push(act.screen as never);
         else if ('play' in act) { setEmbedFor(null); if (current?.key === act.play.key) toggle(); else play(act.play); }
-        // The station's own player in a frame: the player bar pauses, so two sounds never play at once.
-        else if ('embed' in act) { pause(); closeInPage(); setEmbedFor({ list: 'radio', id: row.id, title: row.label, credit: row.credit || '', embed: act.embed, url: row.url || '' }); }
+        else if ('embed' in act) { setEmbedFor({ list: 'radio', id: row.id, title: row.label, credit: row.credit || '', embed: act.embed, url: row.url || '' }); }
       }}
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}

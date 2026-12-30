@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { Button, ListBlock, ListGroup, ListItem, Pill, Screen, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
@@ -27,9 +27,8 @@ import { lazyPiece } from '@/page/LazyPage';
 import { listening } from '@/page/areas';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, isDarbarSahib, linkToItem, plainNote, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openInApp } from '@/links/open';
-import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
+import { useInPage, useOwnPlayer, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
-import { closeInPage } from '@/inpage/store';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -63,7 +62,7 @@ function Listen() {
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems(true, embedFor?.id);
   const { on } = useContent();
-  const { item: current, phase, saved, play, playList, toggle, pause, setTab } = useListen();
+  const { item: current, phase, saved, play, playList, toggle, setTab } = useListen();
   // Radio (feat_radio) on: official https streams play here, official embed players show in a frame (linkPlay).
   const radioOn = on('radio');
   // Kirtan library (feat_kirtan_library) on: the Kirtan tab IS the Kirtan library (3,208 recordings by raga and ragi,
@@ -75,12 +74,10 @@ function Listen() {
   const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
   // Rows set to open the official page: the source's own page in the browser (the Amritvela row: the in-app screen).
   const [linkFailed, setLinkFailed] = useState<string | null>(null);
-  // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
-  const inPage = useStopForInPage(() => setEmbedFor(null));
-  useStopForPlayer(() => setEmbedFor(null));
-  // Leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
-  useFocusEffect(useCallback(() => () => setEmbedFor(null), []));
+  const inPage = useInPage();
+  // One sound at a time, and leaving the screen closes the station's player, so it never plays on behind another page (critique M18).
+  useOwnPlayer(!!embedFor, () => setEmbedFor(null));
   const unavailable = useUnavailable();
   const qualities = useQualities(); // a station's name -> the sound quality chosen for it
   const [allStations, setAllStations] = useState(false);
@@ -89,8 +86,7 @@ function Listen() {
     const how = linkPlay(l, radioOn);
     const it = how === 'stream' ? linkToItem(l) : null;
     if (it) { setEmbedFor(null); return current?.key === it.key ? toggle() : play(it); }
-    // The station's own player in a frame: our player bar pauses, so two sounds never play at once.
-    if (how === 'embed') { closeInPage(); pause(); return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url }); }
+    if (how === 'embed') return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url });
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
     if (!openInApp(l.url, { title: l.title, source: l.credit })) setLinkFailed(ct('This link could not be opened in the app. You can visit {host} yourself.', { host: linkHost(l.url) }));
   };

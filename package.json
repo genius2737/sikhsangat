@@ -44,6 +44,7 @@
     "test:export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/exportTag.test.mjs",
     "test:workflow": "node scripts/workflow/workflow.test.cjs",
     "timing:audit": "node scripts/timing-audit/audit.cjs",
+    "test:one-sound": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/oneSound.test.mjs",
     "test:queue": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/queue.test.mjs",
     "test:lock-screen": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/trackButtons.test.mjs",
     "test:links": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/embed.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/webFrame.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/plan.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/links/no-direct-open.test.mjs && node backend/framecheck.test.js",
