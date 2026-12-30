@@ -111,6 +111,8 @@ test('the screens: each behind its own switch, with the review note; text boxes 
     assert.match(src, /<ReviewGate /, `${file} uses the review gate`);
     assert.doesNotMatch(src, /\bTextInput\b/, `${file}: TextBox only`);
   }
+  // The bar at the top is in the app language, whose letters it is drawn in; a page read in another language does not change it.
+  assert.match(read('../../app/about-sikhism.tsx'), /title: ct\('About Sikhism'\)/);
   assert.match(read('../../app/history.tsx'), /about-sikhism[\s\S]*personalities[\s\S]*terms/);
   assert.match(read('../../app/gurdwaras.tsx'), /historic-gurdwaras/);
   assert.match(read('../../app/hukamnama.tsx'), /sangrand/);
