@@ -9,6 +9,7 @@ import { dateIn } from '@/chrome/dates';
 import { ArchCrown } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
+import { useToday } from '@/simran/hooks';
 import OfficialEmbed from '@/listen/OfficialEmbed';
 import { isAllowedEmbed } from '@/links/embed';
 import { ReviewGate, useSection } from '@/review/components';
@@ -35,7 +36,8 @@ export default function Sangrand() {
   const words = useChromeLang();
   const title = useHeaderTitle();
   const { shown } = useSection(FLAG.sangrand);
-  const now = useMemo(() => sangrandNow(), []);
+  const today = useToday(); // a page left open overnight turns to the new month on the Sangrand itself
+  const now = useMemo(() => sangrandNow(), [today]); // eslint-disable-line react-hooks/exhaustive-deps
   const load = useCallback(async () => {
     const verses = await getBani(BARAH_MAHA_BANI);
     const r = pauriRange(verses.map((v) => v.gurmukhi), pauriOfMonth(now.month));
@@ -66,7 +68,7 @@ export default function Sangrand() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: title('Sangrand') }} />
-      {gate(<View style={{ flex: 1 }}><Reader place={SANGRAND_PLACE} id={'sangrand:' + now.sangrandKey} load={load} header={header} /></View>)}
+      {gate(<View style={{ flex: 1 }}><Reader key={now.sangrandKey} place={SANGRAND_PLACE} id={'sangrand:' + now.sangrandKey} load={load} header={header} /></View>)}
     </View>
   );
 }
