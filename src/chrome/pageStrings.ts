@@ -1646,7 +1646,6 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
     where: 'src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026)',
     text: {
       'A newer Sangat Saathi is ready on your phone.': { pa: 'ਤੁਹਾਡੇ ਫ਼ੋਨ ਉੱਤੇ ਨਵੀਂ ਸੰਗਤ ਸਾਥੀ ਤਿਆਰ ਹੈ।', hi: 'आपके फ़ोन पर नई संगत साथी तैयार है।' },
-      'Later': { pa: 'ਬਾਅਦ ਵਿੱਚ', hi: 'बाद में' },
       'Use it now': { pa: 'ਹੁਣੇ ਵਰਤੋ', hi: 'अभी इस्तेमाल करें' },
       'Version {v}': { pa: 'ਵਰਜਨ {v}', hi: 'संस्करण {v}' },
       'Version {v}, updated {d}': { pa: 'ਵਰਜਨ {v}, ਨਵਾਂ ਕੀਤਾ {d}', hi: 'संस्करण {v}, अपडेट {d}' },

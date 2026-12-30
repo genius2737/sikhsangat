@@ -449,6 +449,8 @@ await part('The completely silent affirmation', async () => {
   await open('affirmations/voice'); if (!(await seen(/^How loud: /, 6000))) await tap('Voice');
   await tap(/^How loud: /, 20); const back = await seen(/^Heard, as set/, 10000); if (back) press(back);
   await wait(1500); say(!!(await seen(/^How loud: Heard, as set/, 10000)), 'and it is heard again');
+  // Choosing Completely silent also turned Enable voice on; off again, as it was, for the next part turns it on itself.
+  await tap(/^Enable voice/); await wait(800);
   await tap(/^Back to sections/);
 });
 

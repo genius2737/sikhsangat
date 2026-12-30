@@ -22,7 +22,7 @@ jobs:
   android:
     if: ${{ !endsWith(github.ref, '-ios') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # An APK already built from exactly these files is used again.
@@ -45,19 +45,35 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('package-lock.json', 'app.json', 'modules/**', 'plugins/**') }}
           restore-keys: gradle-
-      - name: Build
+      # In steps of their own, so that the run's page tells which one is slow.
+      - name: Packages and the Android project
         if: steps.apk.outputs.cache-hit != 'true'
+        timeout-minutes: 8
         run: |
-          export JAVA_HOME="$JAVA_HOME_17_X64"
           npm ci --no-audit --no-fund
           npx expo prebuild --platform android --no-install
-          mkdir -p apk
-          cd android
-          # The kept APK is for phones, new (arm64) and older (armeabi-v7a); the emulator's copy is for the emulator (x86_64).
-          build() { ./gradlew :app:assembleRelease --build-cache --console=plain "$@"; }
-          EXPO_PUBLIC_API_URL="$PUBLIC_API" build -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          mkdir -p apk/update
+          # Expo's own setting leaves Gradle too little room for this app's many packages: it ran out of Metaspace after ten minutes and hung.
+          mkdir -p ~/.gradle; echo 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
+      # An update of the same code for the emulator's copy (scripts/phone/players-check.mjs); its date is set after that copy is built.
+      - name: An update of the app, for the emulator
+        if: steps.apk.outputs.cache-hit != 'true'
+        timeout-minutes: 12
+        run: UPDATE_FIRST=now EXPO_PUBLIC_API_URL=https://localhost:8790 node scripts/updates/make-update.mjs apk/update https://localhost:8790 < /dev/null
+      # The kept APK is for phones, new (arm64) and older (armeabi-v7a); the emulator's copy is for the emulator (x86_64).
+      - name: The APK for phones
+        if: steps.apk.outputs.cache-hit != 'true'
+        timeout-minutes: 30
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"; cd android
+          EXPO_PUBLIC_API_URL="$PUBLIC_API" ./gradlew :app:assembleRelease --build-cache --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
           cp app/build/outputs/apk/release/app-release.apk ../apk/sangat-saathi-test.apk
-          # The emulator's copy: the same app, its server on the emulator's own machine, and that server's certificate trusted.
+      # The emulator's copy: the same app, its server on the emulator's own machine, and that server's certificate trusted.
+      - name: The APK for the emulator
+        if: steps.apk.outputs.cache-hit != 'true'
+        timeout-minutes: 25
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"; cd android
           sh ../scripts/phone/certs.sh ../apk/server
           cp ../apk/server/ca.crt app/src/main/res/raw/test_server.crt
           sed -i 's|</network-security-config>|<domain-config><domain includeSubdomains="false">localhost</domain><trust-anchors><certificates src="@raw/test_server" /></trust-anchors></domain-config></network-security-config>|' app/src/main/res/xml/network_security_config.xml
@@ -65,12 +81,11 @@ jobs:
           # It looks for updates of itself there too (backend/appupdates.js).
           sed -i 's|https://sangat-saathi.genius2737.workers.dev/api/updates|https://localhost:8790/api/updates|' app/src/main/AndroidManifest.xml
           grep -q 'localhost:8790/api/updates' app/src/main/AndroidManifest.xml
-          EXPO_PUBLIC_API_URL=https://localhost:8790 build -PreactNativeArchitectures=x86_64
+          EXPO_PUBLIC_API_URL=https://localhost:8790 ./gradlew :app:assembleRelease --build-cache --console=plain -PreactNativeArchitectures=x86_64
           cp app/build/outputs/apk/release/app-release.apk ../apk/emulator.apk
-          # An update made after it, of the same code, for scripts/phone/players-check.mjs.
-          mkdir -p ../apk/update
-          UPDATE_FIRST=now EXPO_PUBLIC_API_URL=https://localhost:8790 node ../scripts/updates/make-update.mjs ../apk/update https://localhost:8790
-          has() { unzip -p "../apk/$1" assets/index.android.bundle | grep -ac "$2" || true; }
+          cd ..
+          node -e "const f='apk/update/app-updates/n1/current.json',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));m.createdAt=new Date().toISOString();fs.writeFileSync(f,JSON.stringify(m))"
+          has() { unzip -p "apk/$1" assets/index.android.bundle | grep -ac "$2" || true; }
           [ "$(has emulator.apk localhost:8790)" != 0 ] && [ "$(has emulator.apk sangat-saathi.genius2737.workers.dev)" = 0 ] || { echo "::error::the emulator's app has the wrong server address"; exit 1; }
           [ "$(has sangat-saathi-test.apk sangat-saathi.genius2737.workers.dev)" != 0 ] || { echo "::error::the kept APK has the wrong server address"; exit 1; }
       # What is really inside the kept APK, read from the file itself and shown on the run's page.

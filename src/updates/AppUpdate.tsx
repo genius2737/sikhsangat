@@ -5,7 +5,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import * as Updates from 'expo-updates';
-import { Button, P, useTheme } from '@/ui';
+import { Button, P, radius, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useMiniPlayerPlacement } from '@/listen/placement';
 import { UPDATE } from './words';
@@ -29,7 +29,7 @@ export function AppUpdate() {
   }, []);
   if (!isUpdatePending || later || playing) return null;
   return (
-    <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 12, right: 12, bottom, padding: 12, gap: 8, borderWidth: 1, borderRadius: 14, borderColor: t.line, backgroundColor: t.card }}>
+    <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 12, right: 12, bottom, padding: 12, gap: 8, borderWidth: 1, borderRadius: radius.card, borderColor: t.line, backgroundColor: t.card }}>
       <P>{ct(UPDATE.ready)}</P>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button title={ct(UPDATE.now)} onPress={() => { Updates.reloadAsync().catch(() => setLater(true)); }} />
