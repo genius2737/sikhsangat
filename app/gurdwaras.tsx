@@ -281,7 +281,7 @@ function Gurdwaras() {
       {checked.length ? (
         <View style={{ marginTop: 8 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('Checked by us')), { color: t.sub }]}>{ct('Checked by us')}</Text>
-          <Cols gap={12}>
+          <Cols gap={28}>
           {checked.map((p) => <PlaceCard key={p.id} p={p} about={search.current?.label === MINE} />)}
           </Cols>
         </View>
@@ -290,7 +290,7 @@ function Gurdwaras() {
       {historic.length ? (
         <View style={{ marginTop: 8 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('Historical Gurdwaras')), { color: t.sub }]}>{ct('Historical Gurdwaras')}</Text>
-          <Cols gap={12}>
+          <Cols gap={28}>
           {historic.map((p) => <PlaceCard key={p.id} p={p} about={search.current?.label === MINE} />)}
           </Cols>
         </View>
@@ -305,7 +305,7 @@ function Gurdwaras() {
             </Card>
           ) : already ? <Text accessibilityRole="header" style={[typo('label', ct('More Gurdwaras')), { color: t.sub, marginBottom: 2 }]}>{ct('More Gurdwaras')}</Text> : null}
           {find.on && (list.length > SEARCH_FROM || find.query) ? <ScopedBox scope="gurdwaras" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
-          <Cols gap={12}>
+          <Cols gap={28}>
           {shown.map((p) => <PlaceCard key={p.id} p={p} about={(showingSaved ? saved?.label : shownFor?.label) === MINE} />)}
           </Cols>
           {shown.length < find.shown.length ? <Button title={ct('Show {n} more', { n: find.shown.length - shown.length })} tone="ghost" icon="chevron-down" onPress={() => setAll(true)} style={{ marginTop: 12 }} /> : null}
