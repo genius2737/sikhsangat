@@ -241,13 +241,13 @@ the limit in its heading, and checks this table. `node backend/storelisting.test
 |---|---|---|
 | App name | 30 | 13 |
 | Short description | 80 | 79 |
-| Full description | 4000 | 2234 |
+| Full description | 4000 | 2237 |
 | Release notes | 500 | 228 |
 | App name, pa | 30 | 25 |
 | Short description, pa | 80 | 57 |
-| Full description, pa | 4000 | 2005 |
+| Full description, pa | 4000 | 2009 |
 | Release notes, pa | 500 | 221 |
 | App name, hi | 30 | 25 |
 | Short description, hi | 80 | 58 |
-| Full description, hi | 4000 | 1997 |
+| Full description, hi | 4000 | 1999 |
 | Release notes, hi | 500 | 229 |
