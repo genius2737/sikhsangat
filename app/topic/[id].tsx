@@ -4,6 +4,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, Card, GText, P, column, radius, typo, useTheme } from '@/ui';
 import { EntryRow } from '@/page/parts';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { useLines } from '@/display/lines';
 import { useContent } from '@/content';
 import { ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
@@ -20,7 +21,7 @@ import { shareWords } from '@/share';
 // under Read more), what it leads to, its sources and the next topic. A name in the text opens a card over the page.
 const FIRST = 3;
 export default function TopicPage() {
-  const t = useTheme(), ct = useChrome(), lang = useChromeLang();
+  const t = useTheme(), ct = useChrome(), lang = useChromeLang(), lines = useLines();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { content, on } = useContent();
   const all = useTopics(), x = all.find((a) => a.id === id), list = useGlossary();
@@ -55,7 +56,7 @@ export default function TopicPage() {
                   return (
                     <EntryRow key={e.key} label={`${n}. ${line}`} onPress={() => router.push(e.href as never)}>
                       <Text style={[typo('heading', n), { color: t.ink }]}>{n}</Text>
-                      <Text numberOfLines={2} style={[typo('small', line), { color: t.sub, marginTop: 2 }]}>{line}</Text>
+                      <Text numberOfLines={lines(2)} style={[typo('small', line), { color: t.sub, marginTop: 2 }]}>{line}</Text>
                     </EntryRow>
                   );
                 })}

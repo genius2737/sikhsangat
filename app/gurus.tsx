@@ -43,7 +43,7 @@ function Gurus() {
       <AppLanguage />
       <Text style={[typo('body', ct('Ten lives, one light, passed from Guru to Guru.')), { color: t.sub, textAlign: 'center', marginBottom: 12 }]}>{ct('Ten lives, one light, passed from Guru to Guru.')}</Text>
       {/* feat_gurus_layout (off by default): the Gurus in one raised card first, then the timeline in a card with its key. */}
-      {cards ? (
+      {!gurus.length ? null : cards ? (
         <View>
           {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
           <GuruListCard gurus={scoped.shown} number={(g) => guruNumber(g, every)} seat={(g, n, seat) => <GuruSeat picture={pictureOf(g.id)} number={seat} under={small(n)} />} />

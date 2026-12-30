@@ -160,9 +160,9 @@ export function NeighbourCards({ prev, next, number }: { prev: Guru | null; next
 
 function Neighbour({ guru, dir, number }: { guru: Guru | null; dir: 'prev' | 'next'; number: (g: Guru) => number }) {
   const t = useTheme();
+  const ct = useChrome();
   if (!guru) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
-  const ct = useChrome();
   const word = ct(next ? 'Next Guru' : 'Previous Guru');
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${word}: ${ct(guru.name)}`}
