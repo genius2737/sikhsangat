@@ -48,7 +48,8 @@ test('folders follow the bani sources: Nitnem, Sukhmani Sahib, Dasam Bani, Vaara
   assert.equal(folderOf(2), 'nitnem'); assert.equal(folderOf(4), 'nitnem'); // Jaap: Nitnem wins over Dasam Bani
   assert.equal(folderOf(31), 'sukhmani');
   assert.equal(folderOf(13), 'dasam'); // Chandi di Vaar
-  assert.equal(folderOf(3), 'dasam'); assert.equal(folderOf(5), 'dasam'); // Shabad Hazare
+  assert.equal(folderOf(5), 'dasam'); // Shabad Hazare Patshahi 10
+  assert.equal(folderOf(3), 'other', 'Shabad Hazare is from Sri Guru Granth Sahib Ji');
   assert.equal(folderOf(36), 'other'); // Dukh Bhanjani
   assert.equal(folderOf(90), 'vaaran'); assert.equal(folderOf(27), 'baarahmaha'); assert.equal(folderOf(30), 'saloks');
   assert.equal(folderOf(57), 'raags'); assert.equal(folderOf(81), 'savaiye'); assert.equal(folderOf(999), 'other');

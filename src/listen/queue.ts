@@ -83,6 +83,28 @@ function shuffled({ queue, current, history = [], failed, rand = Math.random }: 
   return from[Math.floor(r * from.length)];
 }
 
+// A long list comes page by page (50 at a time). Without the rest, Next, Shuffle and Repeat all stayed inside the first
+// page for good. A list given with a QueueMore gets its next page when it nears its end, with Shuffle at every recording.
+export const MORE_AT = 5;
+export type QueueMore = () => Promise<{ items: ListenItem[]; done: boolean }>;
+export const nearEnd = (mode: EndMode, at: number, size: number): boolean => at >= 0 && (mode === 'shuffle' || at >= size - MORE_AT);
+// The pages after `next`. A list that began in the middle (start, a random page of a ragi) goes on with its beginning after
+// its end. count: how many rows the server sent, also the ones that cannot play. A page that fails is asked for again.
+export function pagesAfter(load: (offset: number) => Promise<{ items: ListenItem[]; count: number; total: number }>, next: number, start = 0): QueueMore {
+  let at = next, round = next < start;
+  return async () => {
+    const p = await load(at);
+    at += p.count;
+    if (!round && start > 0 && (at >= p.total || !p.count)) { at = 0; round = true; return { items: p.items, done: false }; }
+    return { items: p.items, done: !p.count || at >= (round ? start : p.total) };
+  };
+}
+export function joined(queue: ListenItem[], items: ListenItem[]): ListenItem[] {
+  const have = new Set(queue.map((x) => x.key));
+  const add = items.filter((x) => !have.has(x.key));
+  return add.length ? [...queue, ...add] : queue;
+}
+
 // What plays when the current one ends by itself.
 export function onEnd(mode: EndMode, p: Pick): ListenItem | null {
   if (mode === 'stop') return null;

@@ -10,7 +10,7 @@ const NITNEM_IDS = [2, 4, 6, 9, 10, 21, 23];
 // The banis whose BaniDB source (baniInfo.source.sourceId of GET /banis/:id, asked with no ?length as the Granths
 // screen asks) is D, checked by scripts/banidb/verify.mjs on 2026-12-22.
 const DASAM_IDS = [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53];
-const DASAM_REVIEW_IDS = [3, 5]; // BaniDB gives them no single source
+const DASAM_REVIEW_IDS = [5]; // Shabad Hazare Patshahi 10: BaniDB gives it no single source. Shabad Hazare (3) is from Sri Guru Granth Sahib Ji, so not here.
 const PRAYER_IDS = [22, 24, 11]; // Aaratee, Aradhaas, Laavaan
 const CHANDI = 13;
 const RULES = [
@@ -72,7 +72,7 @@ const LINKS = [
   ['x:rehit', n('Rehitnamas and other Panthic writings', 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', 'रहितनामे और अन्य पंथक लिखतें'), src('R')],
   ['x:kirtanpothi', n('Kirtan Pothi', 'ਕੀਰਤਨ ਪੋਥੀ', 'कीर्तन पोथी'), { pathname: '/pothi' }],
   ['x:mygutka', n('My Gutka', 'ਮੇਰਾ ਗੁਟਕਾ', 'मेरा गुटका'), { pathname: '/pothi/gutka' }],
-  ['x:favorites', n('Saved', 'ਸਾਂਭੇ ਹੋਏ', 'सहेजे हुए'), { pathname: '/favorites' }],
+  ['x:favorites', n('Saved', 'ਸੰਭਾਲੇ ਹੋਏ', 'सहेजे गए'), { pathname: '/favorites' }],
   ['x:paath', n('Paath audio', 'ਪਾਠ ਆਡੀਓ', 'पाठ ऑडियो'), { pathname: '/paath' }],
   ['x:sehaj', n('Sehaj Paath', 'ਸਹਿਜ ਪਾਠ', 'सहज पाठ'), { pathname: '/sehaj-paath' }],
   ['x:kirtanlib', n('Kirtan library', 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', 'कीर्तन लाइब्रेरी'), { pathname: '/kirtan-library' }],

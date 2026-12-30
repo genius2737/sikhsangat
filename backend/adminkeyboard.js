@@ -78,8 +78,10 @@
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) { globe.style.display = 'none'; return; }
     globe.style.display = 'flex';
-    globe.style.left = `${Math.round(r.right - 40)}px`;
-    globe.style.top = `${Math.round(r.top + Math.min(r.height, 44) / 2 - 18)}px`;
+    // Text size: the button is drawn in the enlarged page, so its place is told in that page's own measure.
+    const z = globe.currentCSSZoom || Number(win.getComputedStyle(doc.body).zoom) || 1;
+    globe.style.left = `${Math.round(r.right / z - globe.offsetWidth)}px`;
+    globe.style.top = `${Math.round((r.top + Math.min(r.height, 44 * z) / 2) / z - globe.offsetHeight / 2)}px`;
     globe.setAttribute('aria-pressed', panel && target === el ? 'true' : 'false');
     hoverEl = el;
   }

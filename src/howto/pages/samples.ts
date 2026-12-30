@@ -28,7 +28,7 @@ export default [
       'सुबह के समय यह कार्ड इस पेज पर रहता है। शुरू दबाएँ, सुबह की बाणियाँ एक के बाद एक खुलेंगी। बाणियाँ आप ख़ुद भी चुन सकते हैं।'), { at: 'middle', on: ['amritvela_routine', 'nitnem'] }),
     s('Live kirtan', { k: 'rows', items: ['Radio', 'Amritvela Trust'], icon: 'radio' }, w(
       'Live kirtan is one press away: Radio, or Amritvela Trust to watch.',
-      'ਲਾਈਵ ਕੀਰਤਨ ਇੱਕ ਵਾਰ ਦਬਾਉਣ ’ਤੇ: ਸੁਣਨ ਲਈ ਰੇਡੀਓ, ਵੇਖਣ ਲਈ ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ।',
+      'ਲਾਈਵ ਕੀਰਤਨ ਇੱਕ ਵਾਰ ਦਬਾਉਣ ’ਤੇ: ਸੁਣਨ ਲਈ ਰੇਡੀਓ, ਵੇਖਣ ਲਈ ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ।',
       'लाइव कीर्तन एक बार दबाने पर: सुनने के लिए रेडियो, देखने के लिए अमृतवेला ट्रस्ट।'), { at: 'middle', on: ['home_live_kirtan'] }),
     s('Search', { k: 'icon', icon: 'search', bar: 'Home' }, w(
       'Looking for something? Press Search at the top and type its name in Punjabi, Hindi or English.',

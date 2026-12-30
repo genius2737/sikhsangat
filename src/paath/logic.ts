@@ -26,7 +26,7 @@ export const findReciters = (all: Choice<string>[], query: string): Choice<strin
 // The ids are BaniDB's (GET https://api.banidb.com/v2/banis, checked there on 2026-11-20).
 export type FolderId = 'nitnem' | 'sukhmani' | 'dasam' | 'vaaran' | 'baarahmaha' | 'other' | 'saloks' | 'raags' | 'savaiye';
 export const NITNEM_IDS = [2, 4, 6, 9, 10, 21, 23];
-export const DASAM_IDS = [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53, 3, 5];
+export const DASAM_IDS = [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53, 5];
 export const SUKHMANI = 31;
 export const FIXED_ORDER: FolderId[] = ['nitnem', 'sukhmani', 'dasam', 'vaaran', 'baarahmaha'];
 

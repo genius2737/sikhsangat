@@ -92,7 +92,7 @@
       : out('none', { note: url ? NOTE.badLink : NOTE.noLink, ...extra }));
     // The official stream address the station's own page publishes (the dashboard-only `stream` field, with where it was
     // published in `streamFrom`): it streams in the bar, and Open source still goes to the official page (row.url).
-    // Without one, the row plays exactly as the app opens it: its official page, in a new tab.
+    // Without one, the row plays exactly as the app opens it: its official page, inside the page viewer.
     const viaStream = (pageUrl, extra) => {
       const st = s(r.stream);
       if (!st || !isPlayableUrl(st)) return null;
@@ -115,7 +115,7 @@
       }
       case 'links': {
         // Official links (backend/officiallinks.js): an official https stream the source's page publishes plays in the
-        // bar; every other row opens the source's own page in a new tab, as the app does (Opens official site).
+        // bar; every other row opens the source's own page in the page viewer, as the app does (Read the page here).
         const base = { title: s(r.title), by: [s(r.group), s(r.site)].filter(Boolean).join(' · '), credit: s(r.credit) };
         const st = viaStream(s(r.url), base);
         if (st) return st;
@@ -169,7 +169,7 @@
   // Playable = something plays inside the dashboard (stream, official embed, or sound made in the browser).
   const playable = (info) => info.mode === 'audio' || info.mode === 'embed' || info.mode === 'synth' || info.mode === 'flash';
   // Where a row's Play goes: 'bar' (plays in the player bar), 'official' (opens the source's own page or official player
-  // in a new tab) or 'none' (no usable link: what the "No audio link" filter finds).
+  // in the page viewer) or 'none' (no usable link: what the "No audio link" filter finds).
   const playWhere = (info) => (playable(info) ? 'bar' : info && info.mode === 'link' ? 'official' : 'none');
   // The row's Play button, right beside Preview. A row with nothing to play gets no button. A row that can only open the
   // source's own page says so on the button: it shows that official page in the dashboard's own viewer (never a new
@@ -207,7 +207,7 @@
     harmonium: "The app's own harmonium sound, made in the browser from the notation: no sound file.",
     tv: "The TV app's affirmation flashes in the player bar, with its limits and a warning before the first run.",
     search: 'Each result plays by the rule of its own list.',
-    links: 'Opens the source\'s own page (SikhNet Play, SikhLive.com) in a new tab, as the app does: Opens official site. A row with an official stream address plays it in the bar.',
+    links: 'Shows the source\'s own page (SikhNet Play, SikhLive.com) inside the dashboard, as the app shows it inside the app. A row with an official stream address plays it in the bar.',
   };
   // playable: in the bar; official: opens the official player; none: no link. notPlayable (official + none) is kept for
   // older callers.
