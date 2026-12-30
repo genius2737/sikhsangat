@@ -145,6 +145,8 @@ const mine = b.ownedFor([shownRow], 4);
 assert.strictEqual(mine.length, 1);
 assert.ok(!('licenceNote' in mine[0]), 'licence note never reaches the app');
 assert.deepStrictEqual(b.mergeTracks([{ id: 'a' }], [{ id: 'a', timed: false }, { id: 'z', timed: false }], []).map((t) => t.id + t.timed), ['atrue', 'zfalse']);
+// The reader opens on the first recording: one the text moves with comes before one that only plays (Jaap Sahib, Rehras Sahib).
+assert.deepStrictEqual(b.mergeTracks([{ id: 'a' }], [{ id: 'local:p', timed: false, follow: false }, { id: 'whole', timed: false }, { id: 'sung', timed: false, follow: false }], [{ id: 'own', timed: false }]).map((t) => t.id), ['a', 'whole', 'own', 'local:p', 'sung']);
 
 const banis = JSON.parse(fs.readFileSync(path.join(__dirname, 'banis-names.json'), 'utf8')).slice(0, 5);
 const rows = b.audit({ banis, all: [T('a', 'Jaap Sahib')], shownIds: new Set(['a']), timedByBani: new Map(), owned: [] });
