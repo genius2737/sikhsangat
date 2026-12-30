@@ -95,6 +95,9 @@ ok(i.mode === 'audio' && i.src === 'https://media.example/play/5404' && i.open =
 ok(P.playInfo('kirtan', { id: 'k', title: 'T', opens: 'official page', url: 'https://kirtan.example/', stream: 'https://kirtan.example/a.mp3' }).mode === 'audio', 'Kirtan library: a stream plays in the bar too');
 
 // ---------- the starter lists: every stream comes with where it was published; the app gets https ones only ----------
+// The dashboard and the app never open another website or tab (owner, 30 Nov 2026): no text in the dashboard says they do.
+for (const [what, t] of [['the notes under a list', Object.values(P.PLAY_HOW).join(' ')], ['the page', fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8').replace(/^\s*\/\/.*$/gm, '')], ['its Punjabi', Object.entries(require('./adminwordslong')).flat().join(' ')]])
+  ok(!/in a new tab|opens official site|keeps opening its own site|ਨਵੀਂ ਟੈਬ ਵਿੱਚ/i.test(t), `${what}: nothing speaks of a new tab, or of an official site that opens outside`);
 const LS = require('./listenseed');
 const PA = require('./paathaudio');
 const radioSeed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'seed', 'radio.json'), 'utf8'));

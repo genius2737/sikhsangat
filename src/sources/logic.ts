@@ -43,7 +43,7 @@ export type Unit = 'page' | 'vaar' | 'pauri';
 export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit: Unit }>> = {
   G: { first: 1, last: 1430, unit: 'page' },
   D: { first: 1, last: 1428, unit: 'page' },
-  B: { first: 0, last: 40, unit: 'vaar' },
+  B: { first: 1, last: 40, unit: 'vaar' },
   // One Vaar of 28 pauris, one on each page: BaniDB's own text ends "॥੨੮॥੪੧॥", the 28th pauri of the 41st Vaar (read 30 Dec 2026).
   S: { first: 1, last: 28, unit: 'pauri' },
 };
@@ -258,7 +258,7 @@ export function pageOf(j: any): { verses: SourceVerse[]; nav: Nav } {
   const num = (v: unknown) => (Number.isInteger(v) ? (v as number) : null);
   return { verses: parseLines(j?.page), nav: { previous: num(nav.previous), next: num(nav.next) } };
 }
-export const inPages = (src: SourceId, n: number) => { const p = PAGES[src]; return !!p && Number.isInteger(n) && n >= Math.max(1, p.first) && n <= p.last; };
+export const inPages = (src: SourceId, n: number) => { const p = PAGES[src]; return !!p && Number.isInteger(n) && n >= p.first && n <= p.last; };
 
 export type KeertanHeader = { id: number; gurmukhi: string; translit: string };
 export const keertanHeaders = (j: any): KeertanHeader[] =>

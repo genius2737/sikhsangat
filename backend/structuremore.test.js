@@ -45,11 +45,12 @@ const kids = (t, f) => S.childrenOf(t, f).map((x) => x.id);
   });
   await test("the labels are the screens' words in English, Punjabi and Hindi (src/sources/strings.ts)", () => {
     for (const l of ['en', 'pa', 'hi']) {
-      assert.equal(M.OPENING[l], STR[l].opening);
       assert.equal(M.MARYADAS[l], STR[l].maryadas);
       for (const k of [1, 7, 40]) assert.equal(S.nameOf(base.nodes[M.ID.vaar('B', k)], l), STR[l].vaarN(k));
+      // Bhai Gurdas Singh Ji's is one Vaar: its 28 pages are its pauris, and the screen calls them so.
+      for (const k of [1, 28]) assert.equal(S.nameOf(base.nodes[M.ID.vaar('S', k)], l), STR[l].pauriN(k));
     }
-    assert.equal(S.nameOf(base.nodes[M.ID.vaar('B', 0)], 'pa'), STR.pa.opening);
+    assert.ok(!base.nodes[M.ID.vaar('B', 0)], 'the Vaaran begin with Vaar 1, as in the app');
   });
   await test("the Learn games and tiles are the app's own (src/learn/logic.ts, src/learn/pages/index.tsx)", () => {
     assert.deepEqual(M.GAMES, learn.GAMES.map((g) => [g.id, g.title]));
@@ -64,7 +65,7 @@ const kids = (t, f) => S.childrenOf(t, f).map((x) => x.id);
     assert.deepEqual(t.roots, ['granths', 'pothi', 'audio', 'more']);
     assert.deepEqual(kids(t, 'more'), ['s:dasam', 's:vaar-b', 's:vaar-s', 's:nandlal', 's:rehit', 's:sakhis', 's:gurus', 's:learn']);
     assert.deepEqual(kids(t, 's:dasam'), src.DASAM_STARTS.map((s) => `p:d-${s.key}`));
-    assert.equal(kids(t, 's:vaar-b').length, 41); assert.equal(kids(t, 's:vaar-s').length, 28);
+    assert.equal(kids(t, 's:vaar-b').length, 40); assert.equal(kids(t, 's:vaar-s').length, 28);
     assert.deepEqual(kids(t, 's:rehit'), [...src.SHABAD_RUNS.R.map((r) => `p:r-${r.from}`), 'p:r-maryadas']);
     assert.deepEqual(kids(t, 's:sakhis'), sakhis.map((x) => `r:sk-${x.id}`));
     assert.deepEqual(kids(t, 's:gurus'), gurus.map((x) => `r:gu-${x.id}`));
