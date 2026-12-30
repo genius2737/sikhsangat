@@ -111,7 +111,7 @@ export default function Seva() {
       ) : null}
       {!p.username ? (
         <View style={{ alignItems: 'center', marginTop: 8, gap: 8 }}>
-          {say(w.onPhone)}
+          {say(diary ? w.daysOnPhone : w.onPhone)}
           {on('accounts') && API_URL ? <Button title={w.makeAccount} tone="ghost" icon="cloud-upload" onPress={() => router.push('/account')} /> : null}
         </View>
       ) : null}

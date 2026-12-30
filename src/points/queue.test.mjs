@@ -114,4 +114,8 @@ test('what is wrong with a nickname is said in the page\'s language', () => {
   assert.equal(nickProblem('pa', 'That nickname is taken. Try another.'), WORDS.pa.taken);
   assert.equal(nickProblem('hi', 'Cannot reach the server'), WORDS.hi.couldNot);
 });
+test('the private diary never speaks of points', () => {
+  assert.match(readFileSync(new URL('../../app/seva/index.tsx', import.meta.url), 'utf8'), /say\(diary \? w\.daysOnPhone : w\.onPhone\)/);
+  for (const [l, point] of [['en', /point/i], ['pa', /ਅੰਕ/], ['hi', /अंक/]]) { assert.match(WORDS[l].onPhone, point); assert.doesNotMatch(WORDS[l].daysOnPhone, point); }
+});
 console.log(n + ' tests passed');

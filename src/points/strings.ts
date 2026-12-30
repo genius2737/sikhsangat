@@ -34,6 +34,7 @@ const en = {
   weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   onPhone: 'Your points are kept on this phone.',
+  daysOnPhone: 'Your days are kept on this phone.', // the private diary shows no points
   makeAccount: 'Save them online',
   offline: 'The server cannot be reached. This shows what is saved on this phone.',
   willSend: (n: number) => `${n} waiting to be sent. They go when the phone is online.`,
@@ -100,6 +101,7 @@ const pa: Words = {
   weekdays: ['ਸੋਮ', 'ਮੰਗਲ', 'ਬੁੱਧ', 'ਵੀਰ', 'ਸ਼ੁੱਕਰ', 'ਸ਼ਨੀ', 'ਐਤ'],
   months: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'],
   onPhone: 'ਤੁਹਾਡੇ ਅੰਕ ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੇ ਹਨ।',
+  daysOnPhone: 'ਤੁਹਾਡੇ ਦਿਨ ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੇ ਹਨ।',
   makeAccount: 'ਆਨਲਾਈਨ ਸੰਭਾਲੋ',
   offline: 'ਸਰਵਰ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਇਸ ਫ਼ੋਨ ਤੇ ਸੰਭਾਲਿਆ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।',
   willSend: (n) => `${n} ਭੇਜਣੇ ਬਾਕੀ ਹਨ। ਫ਼ੋਨ ਆਨਲਾਈਨ ਹੋਣ ਤੇ ਚਲੇ ਜਾਣਗੇ।`,
@@ -164,6 +166,7 @@ const hi: Words = {
   weekdays: ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'],
   months: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्तूबर', 'नवंबर', 'दिसंबर'],
   onPhone: 'आपके अंक इसी फ़ोन पर रखे हैं।',
+  daysOnPhone: 'आपके दिन इसी फ़ोन पर रखे हैं।',
   makeAccount: 'ऑनलाइन सहेजें',
   offline: 'सर्वर से संपर्क नहीं हो सका। इस फ़ोन पर सहेजा हुआ दिखाया जा रहा है।',
   willSend: (n) => `${n} भेजने बाक़ी हैं। फ़ोन ऑनलाइन होते ही चले जाएँगे।`,
