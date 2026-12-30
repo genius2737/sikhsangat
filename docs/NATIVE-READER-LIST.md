@@ -3482,6 +3482,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/gurdwaras.tsx (NEW DRAFT) | How your location is used | ਤੁਹਾਡੀ ਥਾਂ ਕਿਵੇਂ ਵਰਤੀ ਜਾਂਦੀ ਹੈ | आपकी जगह का इस्तेमाल कैसे होता है |
 | app/gurdwaras.tsx (NEW DRAFT) | To allow location later: press the sign beside the address at the top of your browser, and allow Location for this website. | ਬਾਅਦ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਉੱਪਰ ਪਤੇ ਦੇ ਕੋਲ ਵਾਲਾ ਨਿਸ਼ਾਨ ਦਬਾਓ, ਅਤੇ ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਲੋਕੇਸ਼ਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। | बाद में अनुमति देने के लिए: ब्राउज़र में ऊपर पते के पास वाला निशान दबाएँ, और इस वेबसाइट के लिए लोकेशन की अनुमति दें। |
 | app/gurdwaras.tsx (NEW DRAFT) | More Gurdwaras | ਹੋਰ ਗੁਰਦੁਆਰੇ | और गुरुद्वारे |
+| app/gurdwaras.tsx (NEW DRAFT) | Nearest {n} Gurdwaras | ਸਭ ਤੋਂ ਨੇੜੇ ਦੇ {n} ਗੁਰਦੁਆਰੇ | सबसे पास के {n} गुरुद्वारे |
 | app/gurdwaras.tsx (NEW DRAFT) | Show {n} more | {n} ਹੋਰ ਦਿਖਾਓ | {n} और दिखाएँ |
 | app/gurdwaras.tsx (NEW DRAFT) | No Gurdwaras were found in your last search. | ਤੁਹਾਡੀ ਪਿਛਲੀ ਖੋਜ ਵਿੱਚ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | आपकी पिछली खोज में कोई गुरुद्वारा नहीं मिला। |
 | app/gurdwaras.tsx (NEW DRAFT) | No Gurdwaras found within {km} km of {label}. | {label} ਤੋਂ {km} ਕਿਲੋਮੀਟਰ ਦੇ ਅੰਦਰ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | {label} से {km} किलोमीटर के अंदर कोई गुरुद्वारा नहीं मिला। |

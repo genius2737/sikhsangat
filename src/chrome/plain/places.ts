@@ -12,6 +12,7 @@ export const PLACES_GROUPS: DraftGroup[] = [
       'How your location is used': { pa: 'ਤੁਹਾਡੀ ਥਾਂ ਕਿਵੇਂ ਵਰਤੀ ਜਾਂਦੀ ਹੈ', hi: 'आपकी जगह का इस्तेमाल कैसे होता है' },
       'To allow location later: press the sign beside the address at the top of your browser, and allow Location for this website.': { pa: 'ਬਾਅਦ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਉੱਪਰ ਪਤੇ ਦੇ ਕੋਲ ਵਾਲਾ ਨਿਸ਼ਾਨ ਦਬਾਓ, ਅਤੇ ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਲੋਕੇਸ਼ਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।', hi: 'बाद में अनुमति देने के लिए: ब्राउज़र में ऊपर पते के पास वाला निशान दबाएँ, और इस वेबसाइट के लिए लोकेशन की अनुमति दें।' },
       'More Gurdwaras': { pa: 'ਹੋਰ ਗੁਰਦੁਆਰੇ', hi: 'और गुरुद्वारे' },
+      'Nearest {n} Gurdwaras': { pa: 'ਸਭ ਤੋਂ ਨੇੜੇ ਦੇ {n} ਗੁਰਦੁਆਰੇ', hi: 'सबसे पास के {n} गुरुद्वारे' },
       'Show {n} more': { pa: '{n} ਹੋਰ ਦਿਖਾਓ', hi: '{n} और दिखाएँ' },
       'No Gurdwaras were found in your last search.': { pa: 'ਤੁਹਾਡੀ ਪਿਛਲੀ ਖੋਜ ਵਿੱਚ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ।', hi: 'आपकी पिछली खोज में कोई गुरुद्वारा नहीं मिला।' },
       'No Gurdwaras found within {km} km of {label}.': { pa: '{label} ਤੋਂ {km} ਕਿਲੋਮੀਟਰ ਦੇ ਅੰਦਰ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ।', hi: '{label} से {km} किलोमीटर के अंदर कोई गुरुद्वारा नहीं मिला।' },
