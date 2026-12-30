@@ -16,7 +16,7 @@ const KINDS = ['paath', 'sung', 'santhya'];
 const COVERS = ['whole', 'part', 'not checked'];
 // The numbers each source has (src/sources/logic.ts PAGES and SHABAD_RUNS; N and R by BaniDB's shabad number). Sri Guru Granth
 // Sahib is not one of them: its Angs have the Sehaj Paath, and the reading page of an Ang does not ask this list.
-const SOURCES = { D: [1, 1428], B: [0, 40], S: [1, 28], N: [30000, 32999], R: [31000, 43999], bani: [1, 999] };
+const SOURCES = { D: [1, 1428], B: [1, 40], S: [1, 28], N: [30000, 32999], R: [31000, 43999], bani: [1, 999] };
 
 const NOTICE = 'Recordings of the Vaaran, Dasam Bani, Bhai Nand Lal Ji and the Rehatname. Links only: nothing is uploaded, downloaded or copied. A row stays "pending" (not shown in the app) until you have listened and have the permission; then press Approve. "Why it is this text" says what to listen for.';
 

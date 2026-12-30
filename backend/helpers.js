@@ -64,7 +64,7 @@ function create(dataDir, { isOwnerPassword = () => false } = {}) {
     async change(id, { name, password, on }) {
       const h = list.find((x) => x.id === id); if (!h) return null;
       const n = name === undefined ? h.name : cleanName(name); checkFree(n, id);
-      const pw = password === undefined || password === '' ? '' : await accounts.hash(checkPassword(password, n));
+      const pw = password === undefined ? '' : await accounts.hash(checkPassword(password, n));
       if (!list.includes(h)) return null;
       h.name = n; h.key = keyOf(n); if (pw) { h.pw = pw; h.ver = newVer(); }
       if (typeof on === 'boolean' && on !== (h.on !== false)) { h.on = on; h.ver = newVer(); }

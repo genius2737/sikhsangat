@@ -156,6 +156,7 @@ export default function Radio() {
   return (
     <Screen grid>
       <Stack.Screen options={{ title: ct(TEXT.title) }} />
+      {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} volumeOn={volumeOn} onClose={() => setEmbedFor(null)} /> : null}
       {current?.report ? <NowPlaying /> : null}
       {/* The player card above has its own Volume. */}
       {volumeOn && current?.kind === 'radio' && !current.report && !embedFor ? (
@@ -167,7 +168,6 @@ export default function Radio() {
           </View>
         </Card>
       ) : null}
-      {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} volumeOn={volumeOn} onClose={() => setEmbedFor(null)} /> : null}
       {darbar ? <LiveKirtan onPlay={playDarbar} /> : current || embedFor ? null : <Opener art={OnboardListen} width={220}>{ct(TEXT.intro)}</Opener>}
       {find.on ? <ScopedBox scope="radio" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
       {regionsOn ? (
@@ -189,7 +189,7 @@ export default function Radio() {
       ) : null}
       {favRows.length ? <View><SectionTitle title={ct(REGION_TEXT.favourites)} /><ListGroup>{favRows.map(station)}</ListGroup></View> : null}
       {recentList.length ? <View><SectionTitle title={ct(REGION_TEXT.recent)} /><ListGroup>{recentList.map(station)}</ListGroup></View> : null}
-      {regionsOn && shown.length === 0 ? <Card><P muted>{ct(REGION_TEXT.empty)}</P></Card> : null}
+      {regionsOn && shown.length === 0 && groups.length > 0 ? <Card><P muted>{ct(REGION_TEXT.empty)}</P></Card> : null}
       {shown.map((g) => (
         <View key={g.id}>
           <SectionTitle title={ct(g.title === WORLDWIDE && !shown.some((x) => x.id.startsWith('region-') && x.title !== WORLDWIDE) ? 'Radio stations' : g.title)} />

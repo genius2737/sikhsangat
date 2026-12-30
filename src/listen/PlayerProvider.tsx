@@ -9,7 +9,7 @@ import { makeResume, resumeAt, shouldWrite, type Resume } from './resume';
 import { loadResume, onResumeCleared, saveResume } from './resumeStore';
 import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer, type AudioStatus } from 'expo-audio';
 import {
-  EMPTY_SAVED, LOAD_TIMEOUT_MS, NO_TRIES, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, reportOf, subtitle, triesAfterStart, triesOf,
+  EMPTY_SAVED, LOAD_TIMEOUT_MS, NO_TRIES, STATION_RETRIES, afterDrop, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, reportOf, subtitle, triesAfterStart, triesOf, webReport,
   type ListenItem, type ListenKind, type Phase, type Saved, type StationTries,
 } from './logic';
 import { reportFailure } from './report';
@@ -22,8 +22,8 @@ import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
 import { API_URL, useContent } from '@/content';
 import {
-  DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
-  type Collection, type EndMode, type EndModes,
+  DEFAULT_END, END_OF_LIST, effectiveMode, joined, MAX_SKIPS, nearEnd, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
+  type Collection, type EndMode, type EndModes, type QueueMore,
 } from './queue';
 import { afterLines, afterPiece, bounds, changed, cleanSpeed, ofRounds, placedAt, roundsWait, wordSpeed, type Piece, type Rounds } from './rounds';
 
@@ -64,7 +64,8 @@ type Listen = {
   endMode: EndMode; // what happens when the current recording ends, for this collection
   setEndMode: (m: EndMode) => void;
   note: string | null; // "Skipped a recording that would not play", "End of the list.", the stop message after MAX_SKIPS
-  playList: (items: ListenItem[], index: number, opts?: { collection?: Collection; auto?: boolean }) => void;
+  // more: the pages after these, for a list longer than what is loaded (queue.ts pagesAfter).
+  playList: (items: ListenItem[], index: number, opts?: { collection?: Collection; auto?: boolean; more?: QueueMore }) => void;
   playAt: (key: string) => void; // pick a track from the queue directly
   // One shabad again and again, a set number of times (src/listen/rounds.ts). onRound is called after each time through.
   rounds: Rounds | null;
@@ -160,8 +161,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const askedNotify = useRef(false);
   const [queue, setQueue] = useState<ListenItem[]>([]);
   const queueRef = useRef<ListenItem[]>([]);
+  const moreRef = useRef<QueueMore | null>(null); // the pages of this list that are not loaded yet
+  const asking = useRef<QueueMore | null>(null);
+  const shuffleAsked = useRef(-1);
   // Called when a track ends; set below once `start` exists. A ref so the status listener never holds a stale queue.
   const onFinish = useRef<() => void>(() => {});
+  const startRef = useRef<(it: ListenItem, auto?: boolean) => void>(() => {});
   const [collection, setCollection] = useState<Collection>('other');
   const collectionRef = useRef<Collection>('other');
   const [modes, setModes] = useState<EndModes>(DEFAULT_END);
@@ -279,8 +284,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   }, [sleepNow]);
 
   const stationTries = useRef<StationTries>(NO_TRIES);
+  const drops = useRef<StationTries>(NO_TRIES); // how often this station's stream closed by itself soon after it began
   useEffect(() => {
-    const sub = player.addListener('playbackStatusUpdate', (s: AudioStatus) => {
+    const sub = player.addListener('playbackStatusUpdate', (told: AudioStatus) => {
+      const s = Platform.OS === 'web' ? webReport(told, (player as { media?: HTMLMediaElement }).media) : told;
       setStatus(s);
       lastStatus.current = s;
       if (itemRef.current) hold.heard(s);
@@ -309,6 +316,18 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
         wasPlaying.current = s.playing;
       }
       if (roundsRef.current && roundsStep.current(s)) { checkSleep(); return; }
+      if (s.didJustFinish && itemRef.current?.kind === 'radio') {
+        const it = itemRef.current, quiet = hushed.current;
+        setWant(false);
+        checkSleep(); // the sleep timer may end at this very moment
+        if (quiet || hushed.current) return;
+        const { again, n } = afterDrop(s.currentTime, triesOf(drops.current, it.key));
+        drops.current = { key: it.key, n };
+        if (again) { startRef.current(it, true); return; }
+        stationTries.current = { key: it.key, n: STATION_RETRIES }; // it was tried again already: the plain message now
+        setError('ended');
+        return;
+      }
       if (s.didJustFinish) {
         setWant(false);
         player.seekTo(0).catch(() => {});
@@ -459,7 +478,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     stationTries.current = triesAfterStart(stationTries.current, auto);
     playToken.current++;
     hushed.current = false;
-    if (!auto) { skipsRef.current = 0; setNote(null); }
+    if (!auto) { skipsRef.current = 0; drops.current = NO_TRIES; setNote(null); }
     historyRef.current = pushHistory(historyRef.current, it.key);
     itemRef.current = it;
     if (roundsRef.current && !ofRounds(roundsRef.current, it.key)) setRounds(null); // something else was chosen
@@ -493,12 +512,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       requestNotificationPermissionsAsync().catch(() => {});
     }
   }, [player, lock, gate, playNow]); // lockButtons reads refs only
+  startRef.current = start;
 
   const play = useCallback((it: ListenItem) => {
     const cur = itemRef.current;
     // Something outside the current list (a radio station, a search result) ends the album queue.
     if (!queueRef.current.some((q) => q.key === it.key)) {
-      queueRef.current = []; setQueue([]);
+      queueRef.current = []; setQueue([]); moreRef.current = null;
       collectionRef.current = 'other'; setCollection('other');
     }
     // Resume a paused recording where it was. Radio always reconnects, so it plays live and not stale buffer.
@@ -528,7 +548,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   const playAs = useCallback((it: ListenItem, url: string) => {
     if (url && url !== it.url) sources.current.set(it.key, { original: it.url, url }); else sources.current.delete(it.key);
-    queueRef.current = [it]; setQueue([it]);
+    queueRef.current = [it]; setQueue([it]); moreRef.current = null;
     collectionRef.current = 'kirtan'; setCollection('kirtan');
     start(it);
   }, [start]);
@@ -575,6 +595,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     itemRef.current = null;
     sleepRef.current = null;
     queueRef.current = [];
+    moreRef.current = null;
     setQueue([]);
     failedRef.current = new Set();
     skipsRef.current = 0;
@@ -614,7 +635,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   // auto: the list was started by the player's own choice (Next Ragi), not a tap on that track, so a first one that will
   // not play is skipped by the bounded rule (afterFailure) instead of showing its error.
-  const playList = useCallback((items: ListenItem[], index: number, opts?: { collection?: Collection; auto?: boolean }) => {
+  const playList = useCallback((items: ListenItem[], index: number, opts?: { collection?: Collection; auto?: boolean; more?: QueueMore }) => {
     const it = items[index];
     if (!it) return;
     // The same list again (a tap on another row of it) keeps what failed; a new list starts clean.
@@ -622,6 +643,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (!same) failedRef.current = new Set();
     queueRef.current = items;
     setQueue(items);
+    moreRef.current = opts?.more ?? null;
     const c = opts?.collection ?? 'other';
     collectionRef.current = c;
     setCollection(c);
@@ -678,6 +700,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const playRounds = useCallback((r: Rounds, done: (tag: string) => void, at = 0) => {
     onRound.current = done;
     roundsAt.current = at;
+    moreRef.current = null;
     const first = r.pieces[r.at].item;
     queueRef.current = [first]; setQueue([first]);
     collectionRef.current = 'other'; setCollection('other');
@@ -784,6 +807,21 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const probe = { queue, current: item, history: historyRef.current, failed: failedRef.current, rand: () => 0 };
   const hasNext = !!nextOf(endMode, probe);
   const hasPrev = !!prevOf(endMode, probe);
+
+  // The list's next page, before it runs out. A page that does not come is asked for again at the next recording.
+  useEffect(() => {
+    const more = moreRef.current;
+    if (!item || !more || asking.current === more || !nearEnd(endMode, queueRef.current.findIndex((x) => x.key === item.key), queueRef.current.length)) return;
+    if (endMode === 'shuffle') { if (shuffleAsked.current === attempt) return; shuffleAsked.current = attempt; } // one page for each recording
+    asking.current = more;
+    more().then((p) => {
+      if (asking.current === more) asking.current = null;
+      if (moreRef.current !== more) return; // another list was started meanwhile
+      if (p.done) moreRef.current = null;
+      queueRef.current = joined(queueRef.current, p.items);
+      setQueue([...queueRef.current]); // always a new list: a page with nothing to play leads on to the one after it
+    }, () => { if (asking.current === more) asking.current = null; });
+  }, [item, endMode, attempt, queue]);
 
   const setSleep = useCallback((minutes: number | null) => {
     const at = minutes ? Date.now() + minutes * 60000 : null;

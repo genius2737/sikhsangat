@@ -91,6 +91,7 @@ async function server() {
     step('settings: only what changed is saved, and a newer change by someone else is never written over');
 
     r = await j(owner, 'PUT', 'helpers/' + hid, { password: 'new words 9090' }); assert.equal(r.s, 200); assert.equal((await j(helper, 'GET', 'me')).s, 401, 'a new password ends the old sign-in'); assert.equal((await j('', 'POST', 'login', { name: 'Harpreet', password: PW1 })).s, 401);
+    r = await j(owner, 'PUT', 'helpers/' + hid, { password: '' }); assert.equal(r.s, 400, 'an empty box is no new password: the dashboard said "New password set" and nothing was set'); assert.equal(r.j.field, 'password');
     const again = (await j('', 'POST', 'login', { name: 'Harpreet', password: 'new words 9090' })).j.token; assert.ok(again); await j(owner, 'PUT', 'helpers/' + hid, { on: false }); assert.equal((await j(again, 'GET', 'me')).s, 401); assert.equal((await j('', 'POST', 'login', { name: 'Harpreet', password: 'new words 9090' })).s, 401);
     assert.equal((await j(owner, 'DELETE', 'helpers/' + hid)).s, 200); assert.equal((await j(owner, 'DELETE', 'helpers/' + hid)).s, 404); assert.equal((await j(simran, 'GET', 'me')).s, 200, 'the others stay signed in');
     // A change whose body is still on its way when the helper is removed is not made.
