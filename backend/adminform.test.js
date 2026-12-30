@@ -34,5 +34,15 @@ function chosen(html) {
   // The whole way: the picture of a Gurdwara is opened, its note changed and saved.
   const pic = (await call('GET', '/api/admin/pictures', null, t)).j.find((r) => !r.guru), sent = Object.fromEntries(collections.pictures.fields.map((f) => [f.key, f.type === 'select' ? chosen(fieldHtml(f, pic[f.key], 'x', true)) : pic[f.key] || '']));
   const r = await call('PUT', `/api/admin/pictures/${pic.id}`, { ...sent, note: 'Checked again.', _was: pic }, t);
+  // Saved with nothing changed: the row stays as it was (no empty boxes added to it) and Changes gets no line.
+  const lines = async () => (await call('GET', '/api/admin/changes', null, t)).j.total, n = await lines(), sakhi = (await call('GET', '/api/admin/sakhis', null, t)).j[0];
+  const again = await call('PUT', `/api/admin/sakhis/${sakhi.id}`, { ...Object.fromEntries(collections.sakhis.fields.map((f) => [f.key, sakhi[f.key] || ''])), _was: sakhi }, t);
+  ok(again.s === 200 && JSON.stringify(again.j) === JSON.stringify(sakhi) && (await lines()) === n, 'an item saved with nothing changed stays as it was, with no line in Changes');
+  // Export and Import: every row comes back with its own id (the links have ids of up to 92 letters), and Undo is there.
+  const file = (await call('GET', '/api/admin/export', null, t)).j, back = await call('POST', '/api/admin/import', file, t), now = (await call('GET', '/api/admin/export', null, t)).j;
+  const moved = Object.keys(file.collections).filter((c) => file.collections[c].some((x, i) => x.id !== now.collections[c][i].id || (c !== 'names' && JSON.stringify(x) !== JSON.stringify(now.collections[c][i]))));
+  ok(back.s === 200 && file.collections.kirtan_links.some((x) => x.id.length > 40) && !moved.length, `an exported file read in again changes no id and no row${moved.length ? ': ' + moved.join(', ') : ''}`);
+  const last = (await call('GET', '/api/admin/changes?limit=1', null, t)).j.items[0];
+  ok(!/changed \(\)/.test(last.what), 'Changes names only what the import changed');
   ok(r.s === 200 && r.j.note === 'Checked again.' && !r.j.guru, 'the note of a Gurdwara picture is changed and nothing else');
 })().catch((e) => { console.error('FAIL:', e); fail = true; }).finally(() => { srv.kill(); setTimeout(() => { fs.rmSync(dir, { recursive: true, force: true }); process.exit(fail ? 1 : 0); }, 300); });

@@ -1386,6 +1386,10 @@ function publicRows(c) {
   return review.gateRows(c, load(c), loadConfig());
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
+// A saved row that says the same as the one that was there keeps it as it was: a box left empty is no change.
+const keptIfSame = (was, row) => (was && [...new Set([...Object.keys(was), ...Object.keys(row)])].every((k) => (typeof was[k] === 'object' && was[k] ? JSON.stringify(was[k]) === JSON.stringify(row[k]) : String(was[k] ?? '') === String(row[k] ?? ''))) ? was : row);
+// An id comes back as it was: the official links have long ones, and favourites, counts and the starter lists go by it.
+const ROW_ID = /^[A-Za-z0-9_-]{1,120}$/;
 // Collections with a `unique` field (harmonium lesson codes) may hold each value once.
 function checkUnique(c, rows, row, id) {
   const k = SCHEMA[c].unique;
@@ -1417,12 +1421,12 @@ function importAll(input) {
   for (const [c, rows] of Object.entries(input.collections)) {
     if (!isCollection(c)) throw new Error(`Unknown collection "${c}"`);
     if (!Array.isArray(rows)) throw new Error(`${SCHEMA[c].label} must be a list`);
-    const seen = new Set();
+    const seen = new Set(); let was = new Map(); try { was = new Map(load(c).map((x) => [x.id, x])); } catch { /* a damaged list: the file takes its place */ }
     staged[c] = rows.map((r, i) => {
       let row; try { row = clean(c, r); } catch (e) { throw new Error(`${SCHEMA[c].label} #${i + 1}: ${e.message}`); }
-      let id = typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) ? r.id : newId();
+      let id = typeof r.id === 'string' && ROW_ID.test(r.id) ? r.id : newId();
       if (seen.has(id)) throw new Error(`${SCHEMA[c].label} #${i + 1}: duplicate id "${id}"`);
-      seen.add(id); return { id, ...row };
+      seen.add(id); return keptIfSame(was.get(id), { id, ...row });
     });
     staged[c].forEach((row, i) => { try { checkUnique(c, staged[c].slice(0, i), row, row.id); } catch (e) { throw new Error(`${SCHEMA[c].label} #${i + 1}: ${e.message}`); } });
   }
@@ -1988,7 +1992,7 @@ function writeDownWhenDone(req, res, parts, by) {
     if (!done && code < 400) {
       done = true;
       try {
-        const steps = changes.steps(), nothing = steps.length === 0 && (parts[2] === 'config' || parts[2] === 'review-queue');
+        const steps = changes.steps(), nothing = steps.length === 0 && (parts[2] === 'config' || parts[2] === 'review-queue' || (isCollection(parts[2]) && !changes.said().what));
         if (!nothing) {
           const said = changes.said(), area = res.logArea || changelog.areaFor(parts), ownArea = ['points', 'kirat', 'professionals', 'news', 'feedback', 'onboarding', 'import', 'paste'].includes(area);
           const x = changes.add({ by, what: res.logAs || said.what || changelog.describe({ method: req.method, parts, body: req.given, steps, labels: LOG_LABELS }), undo: steps, undoes: res.undoes,
@@ -2461,7 +2465,7 @@ async function adminRoute(req, res, parts, url, by) {
       if (i < 0) return send(res, 404, { error: 'not found' });
       // The dashboard sends the row as it was opened (_was): a row somebody else saved since is not written over without a word.
       if (req.method === 'PUT' && input && input._was && typeof input._was === 'object' && SCHEMA[c].fields.some((f) => String(rows[i][f.key] ?? '') !== String(input._was[f.key] ?? ''))) return send(res, 409, { error: 'Somebody else changed this item after this page was opened. Nothing was saved. Open the list again to see it as it is now.', now: rows[i] });
-      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); const was = rows[i]; rows[i] = row; save(c, rows); if (c === 'radio') radioCheckApi.ownerSaved(was, row); return send(res, 200, rows[i]); }
+      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); const was = rows[i]; rows[i] = keptIfSame(was, row); save(c, rows); if (c === 'radio') radioCheckApi.ownerSaved(was, row); return send(res, 200, rows[i]); }
       if (req.method === 'DELETE') { rows.splice(i, 1); save(c, rows); return send(res, 200, { ok: true }); }
   return send(res, 404, { error: 'not found' });
 }
