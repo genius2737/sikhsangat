@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4488), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4490), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -225,7 +225,9 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Open the Calendar list | ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ |
 | before then | ਉਸ ਤੋਂ ਪਹਿਲਾਂ |
 | No changes saved yet | ਅਜੇ ਕੋਈ ਤਬਦੀਲੀ ਨਹੀਂ ਸੰਭਾਲੀ |
-| {x1} · Published to app | {x1} · ਐਪ ਵਿੱਚ ਭੇਜਿਆ |
+| App folders and banis | ਐਪ ਦੇ ਫੋਲਡਰ ਅਤੇ ਬਾਣੀਆਂ |
+| Banis (BaniDB) | ਬਾਣੀਆਂ (BaniDB) |
+| Granths and sources (BaniDB) | ਗ੍ਰੰਥ ਅਤੇ ਸਰੋਤ (BaniDB) |
 | {x1} · could not confirm publish, check the server | {x1} · ਐਪ ਵਿੱਚ ਪਹੁੰਚਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ, ਸਰਵਰ ਵੇਖੋ |
 | Showing | ਦਿਸਦੇ ਹਨ |
 | No audio | ਆਵਾਜ਼ ਨਹੀਂ |
@@ -1206,7 +1208,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Library artist and author edits will be replaced too ({n1} tracks). | ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਲਾਕਾਰ ਅਤੇ ਰਚਣਹਾਰ ਦੀਆਂ ਸੋਧਾਂ ਵੀ ਬਦਲ ਜਾਣਗੀਆਂ ({n1} ਰਿਕਾਰਡਿੰਗਾਂ)। |
 | Library artist and author edits stay as they are. | ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਲਾਕਾਰ ਅਤੇ ਰਚਣਹਾਰ ਦੀਆਂ ਸੋਧਾਂ ਜਿਵੇਂ ਹਨ ਉਵੇਂ ਰਹਿਣਗੀਆਂ। |
 | Replace content | ਸਮੱਗਰੀ ਬਦਲ ਦਿਓ |
-| Imported {x1} items | {x1} ਚੀਜ਼ਾਂ ਅੰਦਰ ਆ ਗਈਆਂ |
+| Imported {n1} items | {n1} ਚੀਜ਼ਾਂ ਅੰਦਰ ਆ ਗਈਆਂ |
 | Import failed, nothing was changed: {x1} | ਅੰਦਰ ਨਹੀਂ ਆ ਸਕਿਆ, ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ: {x1} |
 | {n1} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here. | {n1} ਸਿਰਲੇਖ ਲਿਖੇ ਗਏ। ਕੋਈ ਭਾਸ਼ਾ ਖ਼ਾਲੀ ਛੱਡੋ ਤਾਂ ਐਪ ਸਿਰਲੇਖ ਜਿਵੇਂ ਆਇਆ ਉਵੇਂ ਦਿਖਾਉਂਦੀ ਹੈ; ਸਿਰਫ਼ ਅਜ਼ਮਾਇਸ਼ ਵਾਲੀ ਐਪ ਮਸ਼ੀਨ ਦਾ ਸੁਝਾਅ ਦਿਖਾਉਂਦੀ ਹੈ, ਜਾਣਕਾਰ ਦੀ ਜਾਂਚ ਬਾਕੀ ਲਿਖ ਕੇ। ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ ਇੱਥੇ ਕਦੇ ਨਹੀਂ ਬਦਲਦਾ। |
 | Id: for a track its id; for an album its exact name as the app shows it; for a ragi the name in small letters with dashes (bhai-harjinder-singh-sri-nagar-wale), as in the address of the ragi's page | Id: ਰਿਕਾਰਡਿੰਗ ਲਈ ਉਸ ਦਾ id; ਐਲਬਮ ਲਈ ਉਸ ਦਾ ਪੂਰਾ ਨਾਮ ਜਿਵੇਂ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ; ਰਾਗੀ ਲਈ ਨਾਮ ਛੋਟੇ ਅੱਖਰਾਂ ਵਿੱਚ ਡੈਸ਼ਾਂ ਨਾਲ (bhai-harjinder-singh-sri-nagar-wale), ਜਿਵੇਂ ਰਾਗੀ ਦੇ ਪੰਨੇ ਦੇ ਪਤੇ ਵਿੱਚ ਹੈ |
@@ -1389,7 +1391,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Today's Hukamnama loads from BaniDB, with translation | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ BaniDB ਤੋਂ ਅਰਥਾਂ ਸਮੇਤ ਆਉਂਦਾ ਹੈ |
 | Pull to refresh; the last copy is kept for offline | ਤਾਜ਼ਾ ਕਰਨ ਲਈ ਹੇਠਾਂ ਖਿੱਚੋ; ਪਿਛਲੀ ਕਾਪੀ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਲਈ ਰਹਿੰਦੀ ਹੈ |
 | Banis listed | ਬਾਣੀਆਂ ਦੀ ਸੂਚੀ |
-| The seven banis open from BaniDB | ਸੱਤੇ ਬਾਣੀਆਂ BaniDB ਤੋਂ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ |
+| Every bani of the list opens from BaniDB | ਸੂਚੀ ਦੀ ਹਰ ਬਾਣੀ BaniDB ਤੋਂ ਖੁੱਲ੍ਹਦੀ ਹੈ |
 | Your place in each bani is remembered | ਹਰ ਬਾਣੀ ਵਿੱਚ ਤੁਹਾਡੀ ਥਾਂ ਯਾਦ ਰਹਿੰਦੀ ਹੈ |
 | Saved banis show in Saved | ਸੰਭਾਲੀਆਂ ਬਾਣੀਆਂ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਦਿਸਦੀਆਂ ਹਨ |
 | Any Ang from 1 to 1430 opens | 1 ਤੋਂ 1430 ਤੱਕ ਕੋਈ ਵੀ ਅੰਗ ਖੁੱਲ੍ਹਦਾ ਹੈ |
@@ -4499,7 +4501,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Station check: Not checked. {x1} | ਸਟੇਸ਼ਨ ਦੀ ਜਾਂਚ: ਨਹੀਂ ਜਾਂਚਿਆ। {x1} |
 | Raag {x1} (Ang {n1} to {n2}) | ਰਾਗ {x1} (ਅੰਗ {n1} ਤੋਂ {n2}) |
 
-## Short words: menu, headings, buttons, boxes (516), backend/adminwordspage.js
+## Short words: menu, headings, buttons, boxes (519), backend/adminwordspage.js
 
 | English | Punjabi draft |
 |---|---|
@@ -4761,7 +4763,10 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Banis | ਬਾਣੀਆਂ |
 | Nitnem | ਨਿਤਨੇਮ |
 | Granths | ਗ੍ਰੰਥ |
-| History | ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ |
+| History | ਇਤਿਹਾਸ |
+| button History | ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ |
+| Term | ਸ਼ਬਦ |
+| The text | ਪਾਠ |
 | Numbers | ਗਿਣਤੀਆਂ |
 | Counts | ਗਿਣਤੀ |
 | Feature | ਸਹੂਲਤ |

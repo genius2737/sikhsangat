@@ -525,7 +525,7 @@
     { flag: 'feat_hukamnama', open: 'hukamnama', api: { url: `${BANIDB}/hukamnamas/today`, external: 'BaniDB', count: (j) => hukamVerses(j).length },
       works: ["Today's Hukamnama loads from BaniDB, with translation", 'Pull to refresh; the last copy is kept for offline'] },
     { flag: 'feat_nitnem', open: '(tabs)', api: { url: `${BANIDB}/banis/2`, external: 'BaniDB', count: (j) => baniVerses(j).length }, extra: { label: 'Banis listed', n: nitnemList().length },
-      works: ['The seven banis open from BaniDB', 'Your place in each bani is remembered', 'Saved banis show in Saved'] },
+      works: ['Every bani of the list opens from BaniDB', 'Your place in each bani is remembered', 'Saved banis show in Saved'] },
     { flag: 'feat_sggs', open: 'sggs', api: { url: `${BANIDB}/angs/1/G`, external: 'BaniDB', count: (j) => (Array.isArray(j && j.page) ? j.page.length : 0) },
       works: ['Any Ang from 1 to 1430 opens', 'First-letter search', 'Bookmarks and recent Angs offline'] },
     { flag: 'feat_sehaj', open: 'sehaj-paath', note: 'The 143 entries are built into the app. The server plays their audio from the folder named in SEHAJ_AUDIO_DIR.',
