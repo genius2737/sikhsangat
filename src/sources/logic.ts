@@ -49,6 +49,7 @@ export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit
 };
 // BaniDB keeps Bhai Gurdas Ji's Kabit Savaiye in source B too, one shabad each and with no page: a search finds their lines.
 export const KABIT = { en: 'Bhai Gurdas Ji, Kabit Savaiye', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ, ਕਬਿੱਤ ਸਵੱਯੇ', hi: 'भाई गुरदास जी, कबित्त सवैये' };
+export const FIRST_KABIT = 41028; // the shabad before it is the last pauri of Bhai Gurdas Singh Ji's Vaar (asked 30 Dec 2026)
 export const isKabit = (v: { source?: SourceId | null; ang?: number | null }) => v.source === 'B' && !(Number(v.ang) >= 1);
 export const unitOf = (src: SourceId) => PAGES[src]?.unit ?? null;
 // Shabad-numbered sources (N and R have no page numbers in BaniDB): read one shabad at a time, in BaniDB's own order,

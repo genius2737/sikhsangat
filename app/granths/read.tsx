@@ -13,7 +13,7 @@ import { useContent } from '@/content';
 import { savePosition } from '@/readerState';
 import { baniText, getBani, getKeertanShabad, getPage, getShabad, setLast } from '@/sources/api';
 import {
-  KABIT, PAGES, SHABAD_RUNS, SOURCES, inPages, isKabit, parseTarget, readerKey, sectionsOf, targetParams,
+  FIRST_KABIT, KABIT, PAGES, SHABAD_RUNS, SOURCES, inPages, isKabit, parseTarget, readerKey, sectionsOf, targetParams,
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
@@ -82,7 +82,7 @@ export default function Read() {
       out = u.verses;
       if (!isKabit({ source: 'B', ang: out[0]?.ang })) throw Object.assign(new Error('Not a Kabit'), { status: 404 });
       const [by, work] = KABIT[lang].split(', ');
-      next = { ...EMPTY, title: by, sub: work, fromCache: u.fromCache, prev: u.previous ? { ...target, n: u.previous } : null, next: u.next ? { ...target, n: u.next } : null };
+      next = { ...EMPTY, title: by, sub: work, fromCache: u.fromCache, prev: u.previous && target.n > FIRST_KABIT ? { ...target, n: u.previous } : null, next: u.next ? { ...target, n: u.next } : null };
     } else if (target.kind === 'shabad') {
       const u = await getShabad(target.n, target.src);
       const ids = shabadList(target.src as 'N' | 'R');
