@@ -4,10 +4,10 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Reader, type ReaderFollow } from '@/Reader';
 import type { Verse } from '@/api/banidb';
-import { dateOfKey, dropSaved, hukamKey, justUnsaved, keepSaved } from '@/favourites/savedHukam';
+import { dropSaved, hukamKey, justUnsaved, keepSaved } from '@/favourites/savedHukam';
 import { NotYet, loadArchive } from '@/dailyhukamnama/api';
 import { openDate, openToday, type Opened } from '@/dailyhukamnama/current';
-import { dayLabel, indiaDate, isStale, nextDate, previousDate, reminderTime, titleDate, tr, type ArchiveItem } from '@/dailyhukamnama/logic';
+import { askedDay, dayLabel, indiaDate, isStale, nextDate, previousDate, reminderTime, titleDate, tr, type ArchiveItem } from '@/dailyhukamnama/logic';
 import { DayAudioRow, EarlierDays } from '@/dailyhukamnama/parts';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useDayAudio } from '@/dailyhukamnama/useDayAudio';
@@ -58,7 +58,7 @@ function Hukamnama() {
   const locale = pageLocale(lang);
   const pageWords = (en: string, v?: Record<string, string | number>) => chromeText(lang, en, v);
   const { date } = useLocalSearchParams<{ date?: string }>();
-  const want = typeof date === 'string' ? dateOfKey(hukamKey(date)) : null; // an earlier day; null: today's
+  const want = askedDay(date); // an earlier day; null: today's
   const serverOn = on('daily_hukamnama');
   const withServer = serverOn && !!API_URL;
 
