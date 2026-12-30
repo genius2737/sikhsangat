@@ -7,6 +7,7 @@
 //   2. the listing name, when it is a person's name (Singh, Kaur, Bhai, Giani, Ragi, Jatha ...).
 //   3. a name the recording itself states, only when it is certain:
 //        the file name "01 - Harjinder Singh - Title.mp3", when that name is also an artist in the library or a folder in the link;
+//        the file name "01 - Title - Bhai Joginder Singh.mp3" in the folder "Joginder Singh Riar";
 //        a name after the last dash in the title ("Shabad - Harjinder Singh"), when it is an artist in the library
 //          and the listing names nobody ("Various");
 //        a "Bhai Sahib ... Singh Ji" prefix in the title;
@@ -59,6 +60,14 @@ function fileArtist(url) {
   const m = /^\d{1,3}\s*-\s*([^-]+?)\s+-\s+\S/.exec(stripSite(file.replace(/\.[a-z0-9]{2,4}$/i, '')));
   return m ? squash(m[1]) : '';
 }
+// "Kirtan/Joginder Singh Riar/Gur ka Darshan/01 - Gur Ka Darshan - Bhai Joginder Singh.mp3" -> "Joginder Singh Riar": the name comes
+// last in the file, and the folder says the same person's name.
+function folderArtist(url) {
+  const parts = linkParts(url), file = stripSite((parts.pop() || '').replace(/\.[a-z0-9]{2,4}$/i, ''));
+  const m = /^\d{1,3}\s*-\s*\S.*?\s+-\s+([^-]+)$/.exec(file);
+  const who = m && /\b(?:singh|kaur)\b/i.test(m[1]) ? key(m[1].replace(/^\s*bhai\s+/i, '')) : '';
+  return (who.length > 5 && parts.find((p) => /\b(?:singh|kaur)\b/i.test(p) && key(p).startsWith(who))) || '';
+}
 // "Dharmik song/artist/d/daler mehndi/Album/01.mp3" -> "daler mehndi".
 function linkArtist(url) {
   const parts = linkParts(url);
@@ -94,6 +103,8 @@ function autoArtist(t, known, tidy = (s) => s) {
     if (known.has(k)) return { artist: known.get(k), source: SOURCES.file };
     if (linkParts(t.url).slice(0, -1).some((p) => key(p) === k)) return { artist: tidy(fromFile), source: SOURCES.file };
   }
+  const fromFolder = isPlaceholder(listed) ? folderArtist(t.url) : '';
+  if (fromFolder) return { artist: known.get(key(fromFolder)) || tidy(squash(fromFolder)), source: SOURCES.file };
   // A name after a dash can be the original singer of a remix ("Khande Di Dhar - Kuldeep Manak" on Lil Sikhsta's
   // album), so it fills only a placeholder listing. The "Bhai Sahib" prefix always names the one singing.
   const fromTitle = titleArtist(t.title);
@@ -241,6 +252,6 @@ function summary(rows) {
 
 module.exports = {
   FORMAT, UNKNOWN_ID, SOURCES, SGGS_WRITERS, LIMIT,
-  isPlaceholder, looksLikePerson, fileArtist, linkArtist, titleArtist, knownArtists, autoArtist,
+  isPlaceholder, looksLikePerson, fileArtist, folderArtist, linkArtist, titleArtist, knownArtists, autoArtist,
   cleanCredits, setCredit, parseBulk, applyBulk, resolveAll, summary, checkName,
 };

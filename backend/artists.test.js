@@ -46,6 +46,19 @@ ok(auto[9].artist === 'Bhai Gurdev Singh Ji' && auto[9].source === A.SOURCES.tit
 ok(auto[10].artist === '', 'an unknown name after a dash is not trusted');
 ok(auto[11].artist === 'Hans Raj Hans', 'a listing name that is not a placeholder is kept as listed');
 ok(A.fileArtist(url('a/01 - Harjinder Singh - Dhan Guru - SikhLive.Com.mp3')) === 'Harjinder Singh' && A.fileArtist(url('a/01.mp3')) === '' && A.fileArtist('nope') === '', 'file name rule reads only "number - name - title"');
+// The name last in the file, and the same person's folder (30 Dec 2026: 13 recordings of Joginder Singh Riar stood under Unknown ragi).
+const last = (folder, file) => A.autoArtist(track(`Kirtan/${folder}/Album/${file}`, { artist: 'Various', title: 'x' }), known, tidy).artist;
+ok(last('Joginder Singh Riar', '03 - Poota Mata Ki Asees - Bhai Joginder Singh Riar - SikhLive.Com.mp3') === 'Joginder Singh Riar' && last('Joginder Singh Riar', '01 - Gur Ka Darshan - Bhai Joginder Singh - SikhLive.Com.mp3') === 'Joginder Singh Riar', 'the name at the end of the file counts when its folder is the same person');
+ok(last('Favourites', '01 - Gur Ka Darshan - Bhai Somebody Singh.mp3') === '' && last('Joginder Singh Riar', '01 - Gur Ka Darshan - Sandhu Singh.mp3') === '', 'another name, or no such folder: still unknown');
+// The title shown: whole albums had the ragi's name as every title (30 Dec 2026); the file name holds the Shabad's.
+const shownAs = (title, p) => L.titleShown({ title, url: url(p) });
+ok(shownAs('Bhai Jasbir Singh', 'Kirtan/J/Bhai Jasbir Singh (Paonta Sahib)/Holi Kini Sant Sev/02 - Ram Rang Kade Utar Na Jaai - Bhai Jasbir Singh - SikhLive.Com.mp3') === 'Ram Rang Kade Utar Na Jaai', 'a title that is only the ragi gives way to the title in the file name');
+ok(shownAs('Bhai Nirmal Singh Khalsa - GurmatChanan.com', 'Kirtan/N/Nirmal Singh Khalsa (Hazoori Ragi Amritsar)/EK NOOR/05 - Baajigar Dank Bajayee - Bhai Nirmal Singh Khalsa - GurmatChanan.com.mp3') === 'Baajigar Dank Bajayee' && shownAs('Sakhi Aao Sakhi - SikhSangeet.Com', 'Kirtan/a.mp3') === 'Sakhi Aao Sakhi', "another site's mark leaves the title");
+for (const [title, p] of [['Gobind Singh Aayo Hai', 'Kirtan/A/Amarjit Singh Taan/Gobind Singh Aayo Hai/01 - Amarjeet Singh Taan - Gobind Singh Aayo Hai - SikhLive.Com.mp3'], ['Badshah Darvesh Gur Govind Singh', 'Kirtan/H/Harbans Singh (Jagadhari Wale)/Badshah Darvesh Gur Govind Singh/01 - Bhai Harbans Singh - Badshah Darvesh Gur Govind Singh - SikhLive.Com.mp3'],
+  ['Dhur Ki Baani Aai - Ravinder Singh', 'Kirtan/Hazoori Ragis/01 - Hazoori Ragis - Dhur Ki Baani Aai - Ravinder Singh.mp3'], ['Part 02', 'Kirtan/P/Professor X Singh/Divan 1/Part 02.mp3'], ['Bhai Jasbir Singh', 'Kirtan/J/Bhai Jasbir Singh/01 - Bhai Jasbir Singh.mp3']])
+  ok(shownAs(title, p) === title, `the title "${title}" stays as it is`);
+{ const t = track('Kirtan/J/Bhai Jasbir Singh (Paonta Sahib)/Holi/02 - Ram Rang Kade Utar Na Jaai - Bhai Jasbir Singh - SikhLive.Com.mp3', { artist: 'Bhai Jasbir Singh', title: 'Bhai Jasbir Singh' }), ix = L.buildIndex(L.makeLibrary([t]));
+  ok(ix.track(t.id).title === 'Ram Rang Kade Utar Na Jaai' && ix.tracks({ q: 'ram rang' }).total === 1 && ix.track(t.id).artist === 'Bhai Jasbir Singh', 'the app is given that title, and the search finds it'); }
 ok(A.linkArtist(url('Dharmik song/artist/h/hans raj hans/x/01.mp3')) === 'hans raj hans' && A.linkArtist(url('Kirtan/H/Y/01.mp3')) === '', 'link rule needs the artist/<letter>/ folders');
 ok(A.isPlaceholder('Various') && A.isPlaceholder('Path sahib') && A.isPlaceholder('') && !A.isPlaceholder('Harjinder Singh'), 'placeholders recognised');
 ok(A.SGGS_WRITERS.length === 35 && A.SGGS_WRITERS.includes('Guru Arjan Dev Ji') && A.SGGS_WRITERS.includes('Bhagat Kabir Ji') && !A.SGGS_WRITERS.some((w) => /Gobind/.test(w)), 'author list: the writers of Guru Granth Sahib only');
