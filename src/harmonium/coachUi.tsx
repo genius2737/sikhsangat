@@ -223,11 +223,13 @@ export function CoachLine({ say, showMe, onShowMe, showing, x }: { say: string |
 // The finish line, with one Punjabi word of praise (marked for review).
 export function Shabaash({ x }: { x: Experience }) {
   const lang = useChromeLang(); // how it is said and what it means is for a reader of English only
+  const ct = useChrome();
   const hideDev = useHideDevNotes();
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-      <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: GURMUKHI_LINE(big(x, 20)) }}>{CHEER_PA.pa}</Text>
+      {lang === 'hi' ? <Text style={[typo('body', ct('Well done!'), big(x, 20)), { color: t.ink }]}>{ct('Well done!')}</Text>
+        : <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: GURMUKHI_LINE(big(x, 20)) }}>{CHEER_PA.pa}</Text>}
       {lang === 'en' ? <Text style={[type.small, { color: t.ink, fontSize: big(x, 14) }]}>{`(${CHEER_PA.say}: ${CHEER_PA.means})`}</Text> : null}
       {(DEBUG && !hideDev) ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${CHEER_PA.review}`}</Text> : null}
     </View>

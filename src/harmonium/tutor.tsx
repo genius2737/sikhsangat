@@ -10,6 +10,7 @@ import * as audio from './audio';
 import { PA_REVIEW, PARTS, type PartId, type Term } from './course';
 import { useHarmonium } from './hooks';
 import { KEY_COLORS } from './Keyboard';
+import { webSlideProps } from './webKeys';
 import { blackKeyNames, drawnName, drawRange, isBlack, MIDDLE_SA, midiOf, parseSargam, schedule } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 import { keyFace, useKeyLabel, useSur } from './useSay';
@@ -192,28 +193,29 @@ export function PumpPad({ count, total, onStroke, x }: { count: number; total: n
   const strokes = ct('{n} of {total} strokes', { n: Math.min(count, total), total });
   const t = useTheme();
   const start = useRef(0);
+  const last = useRef(0);
   const [pos, setPos] = useState(0);
   const width = useRef(1);
+  const web = Platform.OS === 'web' ? webSlideProps(onStroke, onStroke) : null;
+  // A slide of a fifth of the pad or more is a stroke; a tap is not, so the hint can say to slide.
+  const end = () => { if (Math.abs(last.current - start.current) / width.current >= 0.2) onStroke(); setPos(0); };
   return (
     <View>
       <View
+        {...web}
         onLayout={(e) => { width.current = Math.max(1, e.nativeEvent.layout.width); }}
         onStartShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
-        onResponderGrant={(e) => { start.current = e.nativeEvent.locationX; setPos(e.nativeEvent.locationX / width.current); }}
-        onResponderMove={(e) => setPos(Math.max(0, Math.min(1, e.nativeEvent.locationX / width.current)))}
-        onResponderRelease={(e) => {
-          // A slide of a fifth of the pad or more is a stroke; a tap is not, so the hint can say to slide.
-          const moved = Math.abs(e.nativeEvent.locationX - start.current) / width.current;
-          if (moved >= 0.2) onStroke();
-          setPos(0);
-        }}
+        onResponderGrant={(e) => { start.current = last.current = e.nativeEvent.locationX; setPos(last.current / width.current); }}
+        onResponderMove={(e) => { last.current = e.nativeEvent.locationX; setPos(Math.max(0, Math.min(1, last.current / width.current))); }}
+        onResponderRelease={end}
+        onResponderTerminate={end}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={ct('Bellows pad. Stroke {n} of {total}. Slide across to pump.', { n: Math.min(count + 1, total), total })}
         accessibilityActions={[{ name: 'increment' }, { name: 'activate' }]}
         onAccessibilityAction={() => onStroke()}
-        style={{ height: 96, borderRadius: radius.card, borderWidth: 4, borderColor: count < total ? t.accent : t.line, backgroundColor: t.sand, overflow: 'hidden', justifyContent: 'center' }}
+        style={[{ height: 96, borderRadius: radius.card, borderWidth: 4, borderColor: count < total ? t.accent : t.line, backgroundColor: t.sand, overflow: 'hidden', justifyContent: 'center' }, web?.style]}
       >
         <View pointerEvents="none" style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
           {Array.from({ length: 12 }, (_, i) => <View key={i} style={{ width: 3, height: 56, backgroundColor: t.ink, opacity: 0.25 }} />)}

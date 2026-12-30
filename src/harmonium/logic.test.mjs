@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { experience } from '../learn/logic.ts';
-import { keyStep, webKeyProps } from './webKeys.ts';
+import { keyStep, webKeyProps, webSlideProps } from './webKeys.ts';
 import {
   BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MAX_RECORD_MS, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
   airAfter, beatMs, blackKeyNames, cleanEvents, drawnName, finishTake, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
@@ -19,6 +19,16 @@ const pieces = [...exercises, ...melodies];
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 const T = '2026-10-24';
+
+test('a slide pad on the web: arrow keys move it, Space is one stroke however long it is held, other keys are left alone', () => {
+  const got = [], pad = webSlideProps((up) => got.push(up ? 'up' : 'down'), () => got.push('press')), bar = webSlideProps((up) => got.push(up));
+  let kept = 0; const e = (key, repeat = false) => ({ key, repeat, preventDefault: () => { kept++; } });
+  for (const k of ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', ' ', 'Enter']) pad.onKeyDown(e(k));
+  pad.onKeyDown(e(' ', true)); pad.onKeyDown(e('Tab')); pad.onKeyDown(e('Home'));
+  assert.deepEqual(got, ['up', 'up', 'down', 'down', 'press', 'press']); assert.equal(kept, 7);
+  bar.onKeyDown(e(' ')); assert.equal(kept, 7, 'Space still scrolls the page where it does nothing');
+  assert.equal(pad.style.userSelect, 'none'); assert.equal(pad.style.touchAction, 'pan-y');
+});
 
 // ---------- keys, notes and the Sa selector ----------
 test('key 0 is low Sa (C3 when Sa is C); middle Sa is key 12; the keyboard has 37 keys', () => {
