@@ -68,6 +68,9 @@ export function glossary(lists: Lists, word: (lang: Lang, en: string) => string 
 export type Piece = { text: string; entry?: Entry };
 const LETTER = /[A-Za-z0-9\u00C0-\u024F\u0900-\u0963\u0966-\u097F\u0A00-\u0A7F]/;
 const whole = (s: string, at: number, n: number) => !LETTER.test(s[at - 1] ?? ' ') && !LETTER.test(s[at + n] ?? ' ');
+// The same word where it means something else: ਅੰਮ੍ਰਿਤ ਵੇਲਾ is the hour before dawn, not the Amrit of the Khalsa; the order a governor gave is not the Hukam.
+const OTHERWISE: Record<string, RegExp> = { 'term:Amrit': /_\s*(ਵੇਲ|वेल|vela)/i, 'term:Hukam': /(ਖ਼ਾਨ|ਬਾਦਸ਼ਾਹ|ख़ान|बादशाह) (ਦੇ|ਦਾ|के|का) _/ };
+const otherwise = (key: string, s: string, at: number, n: number) => !!OTHERWISE[key]?.test(`${s.slice(Math.max(0, at - 24), at)}_${s.slice(at + n, at + n + 12)}`);
 /** Cuts a text at the names of the glossary: the longest name at the earliest place, each thing once (`used`), at most `most` in one text, and
  *  never the page's own name (`self`). The pieces put together are the text, letter for letter. */
 export function linked(text: string, lang: Lang, list: Entry[], used: Set<string> = new Set(), self = '', most = 3): Piece[] {
@@ -81,7 +84,7 @@ export function linked(text: string, lang: Lang, list: Entry[], used: Set<string
     if (entry.key === self || used.has(entry.key)) continue;
     for (const name of entry.names[lang]) {
       const word = name.toLowerCase();
-      for (let at = low.indexOf(word); at >= 0; at = low.indexOf(word, at + 1)) if (whole(low, at, word.length) && !inMine(at)) { found.push({ at, n: name.length, entry }); break; }
+      for (let at = low.indexOf(word); at >= 0; at = low.indexOf(word, at + 1)) if (whole(low, at, word.length) && !inMine(at) && !otherwise(entry.key, text, at, word.length)) { found.push({ at, n: name.length, entry }); break; }
     }
   }
   found.sort((a, b) => a.at - b.at || b.n - a.n);

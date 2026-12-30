@@ -90,6 +90,15 @@ test('a Guru is a link in every spelling our texts have for him, in the three la
   }
 });
 
+test('a word that means something else where it stands is no link', () => {
+  const to = (s, l) => T.linked(s, l, all).filter((x) => x.entry).map((x) => x.entry.key);
+  assert.deepEqual(to('ਸਿੱਖ ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਉੱਠਦਾ ਹੈ', 'pa'), [], 'the hour before dawn');
+  assert.deepEqual(to('सिख अमृत वेले उठता है', 'hi'), []);
+  assert.deepEqual(to('ਗੁਰੂ ਜੀ ਨੇ ਉਨ੍ਹਾਂ ਨੂੰ ਅੰਮ੍ਰਿਤ ਛਕਾਇਆ', 'pa'), ['term:Amrit']);
+  assert.deepEqual(to('ਵਜ਼ੀਰ ਖ਼ਾਨ ਦੇ ਹੁਕਮ ਨਾਲ', 'pa'), [], 'the order of a governor');
+  assert.deepEqual(to('ਜਾਣਾ ਪ੍ਰਭੂ ਦੇ ਹੁਕਮ ਵਿੱਚ ਹੈ', 'pa'), ['term:Hukam']);
+});
+
 test('the pages stay behind their switch, Gurbani is never linked, and their words are written in three languages', () => {
   for (const f of ['topics', 'topic/[id]']) assert.match(read(`../../app/${f}.tsx`), /<ReviewGate flag=\{FLAG\.topics\}/, f);
   assert.match(read('./hooks.ts'), /if \(!topics\) return NONE;/);
