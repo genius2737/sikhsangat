@@ -68,9 +68,9 @@ export default function ListScreen() {
             onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id), list: list.id } })}
             right={(
               <View style={{ flexDirection: 'row' }}>
-                {find.active ? null : <IconButton icon="arrow-up" label={S.moveUp} disabled={i === 0} onPress={() => (isFav ? saved.move(r.id, -1) : update((s) => moveItem(s, list.id, i, i - 1)))} />}
-                {find.active ? null : <IconButton icon="arrow-down" label={S.moveDown} disabled={i === list.items.length - 1} onPress={() => (isFav ? saved.move(r.id, 1) : update((s) => moveItem(s, list.id, i, i + 1)))} />}
-                <IconButton icon="close" label={S.remove} onPress={() => takeOut(r, i)} />
+                {find.active ? null : <IconButton icon="arrow-up" label={`${S.moveUp}: ${r.first}`} disabled={i === 0} onPress={() => (isFav ? saved.move(r.id, -1) : update((s) => moveItem(s, list.id, i, i - 1)))} />}
+                {find.active ? null : <IconButton icon="arrow-down" label={`${S.moveDown}: ${r.first}`} disabled={i === list.items.length - 1} onPress={() => (isFav ? saved.move(r.id, 1) : update((s) => moveItem(s, list.id, i, i + 1)))} />}
+                <IconButton icon="close" label={`${S.remove}: ${r.first}`} onPress={() => takeOut(r, i)} />
               </View>
             )}
           />

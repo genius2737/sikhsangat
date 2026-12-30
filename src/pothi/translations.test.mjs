@@ -128,6 +128,10 @@ test('night reading colours the Back arrow and the question mark too, and the ba
   assert.match(page, /headerLeft: [^\n]*<StackBack color=\{t\.ink\} \/>/); assert.match(page, /headerRight: [^\n]*<HowButton color=\{t\.ink\} \/>/);
   assert.match(read('src/pothi/PlayAlong.tsx'), /\{mine \? ` · \$\{track\.title\}` : ''\}/);
 });
+test('in a list the arrows and Remove name their shabad, for someone who hears the page', () => {
+  const page = read('app/pothi/list.tsx');
+  for (const k of ['moveUp', 'moveDown', 'remove']) assert.ok(page.includes('label={`${S.' + k + '}: ${r.first}`}'), k);
+});
 test('every line is marked as a draft and given to the native reader', () => {
   assert.match(read('src/pothi/translations.ts'), /EVERY line is a NEW DRAFT/);
   assert.match(read('scripts/audit/native-list.mjs'), /POTHI_EN, POTHI_PA, POTHI_HI/);
