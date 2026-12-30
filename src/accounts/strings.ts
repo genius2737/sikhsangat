@@ -11,6 +11,7 @@ export const S = {
   guestBodyMore: 'Add them to your account? The two are joined: the furthest step and the best score for each item are kept, saved items from both are kept, and Simran counted on this phone is added to the counts from your other phones. Until you add them, nothing is saved online and nothing on this phone changes.',
   tooBig: (what: string) => `Your ${what} could not be saved online this time: there are too many to keep in the account. Everything else was saved, and nothing on this phone changed.`,
   tooBigSaved: 'saved items',
+  tooBigAnd: ' and ',
   tooBigSimran: 'Simran counts',
   privacySavedSimran: 'We also keep your Saved items (what you saved, your folders and their titles) and your Simran count for each day. Your settings and reading positions stay on this phone.',
   noServer: 'This app is not connected to a server, so progress can only be kept on this phone.',
@@ -107,6 +108,19 @@ export const S = {
   off: 'Saving progress online has been switched off. You can still download or delete your data.',
   failed: 'Something went wrong. Please try again.',
   shareError: 'The file could not be shared from this phone.',
+  // The server's own lines, word for word as backend/accounts.js sends them, so that they are shown in the app language too (keyOfLine in ./logic.ts).
+  taken: 'That username is taken. Please choose another one.',
+  wrong: 'That username and password do not match.',
+  wrongPw: 'That password is not right. Please try again.',
+  wrongCode: 'That username and recovery code do not match.',
+  locked: 'Too many wrong tries. Please wait 15 minutes and try again.',
+  tooMany: 'Too many new accounts from this network. Please try again later.',
+  signInFirst: 'Please sign in.',
+  tooLarge: 'This progress is too large to save.',
+  socialNew: 'Making new accounts this way is switched off.',
+  socialUsed: 'That sign-in already belongs to another account.',
+  socialHas: 'This account already has that sign-in.',
+  socialOnly: 'This is your only way in. To remove it, delete the account.',
   justNow: 'just now',
 };
 

@@ -12,7 +12,7 @@ import { useContent } from '@/content';
 import type { Provider, SocialCredential } from '@/accounts/logic';
 import { useSocial } from '@/accounts/social';
 import { SocialButton } from '@/accounts/SocialButtons';
-import { AccountError, socialSignIn } from '@/accounts/sync';
+import { AccountError, errorText, socialSignIn } from '@/accounts/sync';
 import { accountWords } from '@/accounts/useAccountWords';
 
 export default function Welcome() {
@@ -42,7 +42,7 @@ export default function Welcome() {
         <Button title={t('welcome_username')} tone="ghost" icon="person" onPress={username} />
         {providers.map((p) => (
           <SocialButton key={p} provider={p} title={t(p === 'google' ? 'welcome_google' : 'welcome_apple')} start={social.start[p]!} onCredential={signedIn} onDone={social.refresh}
-            onError={(e) => setErr(e instanceof AccountError ? e.message : S.socialFailed)} />
+            onError={(e) => setErr(e instanceof AccountError ? errorText(S, e) : S.socialFailed)} />
         ))}
         {err ? <P style={{ textAlign: 'center' }}>{err}</P> : null}
         {providers.length ? <P muted style={{ fontSize: 13 }}>{S.socialNote}</P> : null}

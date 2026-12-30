@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  NEVER_SYNCED, SYNC_KEYS, afterSync, checkCode, checkPassword, checkUsername, cleanCode, collect, endsSession, parseBase, parseSession, problem, signedIn, when, writes, appRedirect, hasProgress, mustAsk } from './logic.ts';
+  NEVER_SYNCED, SYNC_KEYS, afterSync, checkCode, checkPassword, checkUsername, cleanCode, collect, endsSession, keyOfLine, parseBase, parseSession, problem, signedIn, when, writes, appRedirect, hasProgress, mustAsk } from './logic.ts';
 import { PA, PA_REVIEW, S } from './strings.ts';
 import { ACCOUNT_HI, ACCOUNT_PA, accountWords, whenIn } from './translated.ts';
 const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1', RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
@@ -106,6 +106,19 @@ test('only a bad or expired token ends the sign-in; a mistyped password does not
   assert.equal(endsSession(401, { error: 'x', field: 'password' }), false);
   assert.equal(endsSession(429, { error: 'x', field: 'password' }), false);
   assert.equal(endsSession(0, null), false, 'offline keeps the sign-in');
+});
+
+test('every line the server sends about an account has a name here, so it is shown in the app language', () => {
+  const src = readFileSync(new URL('../../backend/accounts.js', import.meta.url), 'utf8'), min = /PW_MIN = (\d+)/.exec(src)[1], max = /PW_MAX = (\d+)/.exec(src)[1];
+  const lines = [...src.slice(src.indexOf('const M = {'), src.indexOf('};', src.indexOf('const M = {'))).matchAll(/^  (\w+): (['`])(.*)\2,$/gm)].map((m) => [m[1], m[3].replace('${PW_MIN}', min).replace('${PW_MAX}', max)]);
+  assert.ok(lines.length >= 18);
+  for (const [name, line] of lines) {
+    if (name === 'off') { assert.equal(problem(403, { off: true, error: line }), 'off'); continue; }
+    const key = keyOfLine(line, S);
+    assert.ok(key, `${name}: "${line}" is in src/accounts/strings.ts`);
+    assert.match(ACCOUNT_PA[key], /[\u0A00-\u0A7F]/, name); assert.match(ACCOUNT_HI[key], /[\u0900-\u097F]/, name);
+  }
+  assert.equal(keyOfLine('A line nobody knows', S), undefined);
 });
 
 test('plain words for times and problems', () => {

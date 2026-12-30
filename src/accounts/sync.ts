@@ -8,7 +8,7 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { API_URL, useContent } from '@/content';
 import type { Section, Summary } from '../../backend/progress.js';
-import { afterSync, allowedSections, baseFor, SECTION_NAMES, cleanCode, collect, endsSession, hasProgress, keysFor, MIRRORED, mustAsk, only, oversized, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential } from './logic';
+import { afterSync, allowedSections, baseFor, SECTION_NAMES, cleanCode, collect, endsSession, hasProgress, keyOfLine, keysFor, MIRRORED, mustAsk, only, oversized, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential } from './logic';
 import { accountChanged, flushAll, hasFlusher, holdCopies, synced } from './registry';
 import { migrateLettersProgress } from '@/learn/lettersMigrate';
 import { S } from './strings';
@@ -48,7 +48,9 @@ export class AccountError extends Error {
   key?: string; // the name of the English line in strings.ts, so the screen can show the same line in the app language
   constructor(message: string, key?: string) { super(message); this.key = key; }
 }
-const say = (status: number, body: any) => { const m = problem(status, body); return new AccountError(m in S ? (S as any)[m] : m, m in S ? m : undefined); };
+const say = (status: number, body: any) => { const m = problem(status, body), key = m in S ? m : keyOfLine(m, S); return new AccountError(key ? (S as any)[key] : m, key); };
+// A line the app made, or one the server sent that the app knows, in the app language (its `key` names it in strings.ts); any other line from the server as it was sent.
+export const errorText = (words: typeof S, e: unknown): string => (!(e instanceof AccountError) ? words.failed : (e.key && typeof words[e.key as keyof typeof S] === 'string' ? (words[e.key as keyof typeof S] as string) : e.message));
 export async function call(method: string, path: string, body?: unknown, token?: string, base = '/api/account'): Promise<any> {
   let status = 0, json: any = null;
   try {
