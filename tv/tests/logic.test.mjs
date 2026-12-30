@@ -435,7 +435,19 @@ test('the app is static files only: no audio files, nothing loaded from the inte
   const html = readFileSync(join(APP, 'index.html'), 'utf8'), css = readFileSync(join(APP, 'style.css'), 'utf8');
   const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]).concat([...css.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]));
   for (const ref of refs) { assert.ok(!/^(https?:)?\/\//.test(ref), `external: ${ref}`); assert.ok(existsSync(join(APP, ref)), `missing: ${ref}`); }
-  for (const f of ['icon-80.png', 'icon-130.png', 'fonts/OFL-Fraunces.txt', 'fonts/OFL-DMSans.txt']) assert.ok(files.includes(f), f);
+  for (const f of ['icon-80.png', 'icon-130.png', 'fonts/OFL-Fraunces.txt', 'fonts/OFL-DMSans.txt', 'fonts/LICENSE-mukta-mahee.txt', 'fonts/LICENSE-mukta.txt']) assert.ok(files.includes(f), f);
+});
+
+test('the page served by our own server asks that same server for lists, so the TV code works with nothing built in', () => {
+  const app = readFileSync(join(APP, 'js/app.js'), 'utf8');
+  assert.match(app, /function pageApi\(\) \{ return document\.documentElement\.getAttribute\('data-gate'\) === 'server' \?/);
+  assert.match(app, /return S\.apiUrl \|\| L\.cleanApiUrl\(CFG\.apiUrl \|\| ''\) \|\| pageApi\(\);/);
+  assert.equal(L.cleanApiUrl('https://app.example.org'), 'https://app.example.org'); assert.equal(L.cleanApiUrl('http://192.168.1.5:8080'), 'http://192.168.1.5:8080');
+});
+test('Punjabi and Hindi letters are drawn with fonts the TV app brings along', () => {
+  const css = readFileSync(join(APP, 'style.css'), 'utf8');
+  assert.match(css, /MuktaMahee_600SemiBold\.ttf[^}]*U\+0A00-0A7F/); assert.match(css, /Mukta_400Regular\.ttf[^}]*U\+0900-097F/);
+  for (const m of css.matchAll(/font-family: ('(?:Fraunces|DM Sans)',[^;]*);/g)) assert.match(m[1], /'Mukta Mahee', 'Mukta'/, m[1]);
 });
 
 test('the scripts are plain ES5, so older TV browsers can run them', () => {

@@ -229,12 +229,13 @@ export function shownHeadline(title: string, locale: string | undefined, say: (s
 
 export const hasGurmukhi = (v: string) => /[਀-੿]/.test(v);
 
-// The date and time on a story card: "1 December 2026, 14:05" in the phone's own language and time zone.
+// The date and time on a story card: "1 December 2026, 14:05", in the app language and the phone's time zone. With Punjabi or
+// Hindi (a locale is given) always the 24-hour clock, so no English "am" stands beside it.
 export function storyTime(iso: string, locale?: string): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const d = new Date(t);
-  return `${localDate(d, locale, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  return `${localDate(d, locale, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', ...(locale ? { hourCycle: 'h23' as const } : {}) })}`;
 }
 
 // The gallery list from the server: only photos with a credit and our own server's image address.

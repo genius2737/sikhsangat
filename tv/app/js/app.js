@@ -32,7 +32,10 @@
     var u = ''; try { u = L.cleanApiUrl(decodeURIComponent(m[1])); } catch (e) { u = ''; }
     if (u) { S.apiUrl = u; save(); }
   })();
-  function apiUrl() { return S.apiUrl || L.cleanApiUrl(CFG.apiUrl || ''); }
+  // Served by the backend at /tv (data-gate, set by backend/tvgate.js) with no address built in: the lists come from the same
+  // place as the page. Without this the TV code led nowhere and the dashboard's TV lists never came.
+  function pageApi() { return document.documentElement.getAttribute('data-gate') === 'server' ? L.cleanApiUrl(window.location.protocol + '//' + window.location.host) : ''; }
+  function apiUrl() { return S.apiUrl || L.cleanApiUrl(CFG.apiUrl || '') || pageApi(); }
 
   // ---------- the "Before you start" notice ----------
   // Its OK is a native form submit (index.html): the browser presses it by itself, with or without this script, and the
@@ -455,7 +458,7 @@
   function renderSettings() {
     var api = apiUrl();
     $('apiShown').textContent = api || 'none (built-in lists only)';
-    $('apiHelp').textContent = 'To change the server without typing on the TV, open this app once with ?api=https://your-server at the end of its address, or edit js/config.js before packaging (see docs/TV.md).';
+    $('apiHelp').textContent = GATE ? '' : 'To change the server without typing on the TV, open this app once with ?api=https://your-server at the end of its address, or edit js/config.js before packaging (see docs/TV.md).';
     $('codeShown').textContent = L.spacedCode(S.code);
     $('apiResetBtn').hidden = !S.apiUrl;
     $('deleteBtn').textContent = confirmAct === 'deleteMine' ? 'Press OK again to delete' : "Delete this TV's lists from the server";

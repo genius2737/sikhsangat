@@ -245,6 +245,7 @@ test('own items, the gallery and the story card time (owner request v4, part 3)'
   assert.deepEqual(g.map((p) => p.id), ['abcdef0123456789'], 'only photos with a credit, from our own server');
   assert.deepEqual(L.parseGallery(null), []);
   assert.match(L.storyTime('2026-12-01T08:30:00Z'), /2026/);
+  assert.match(L.storyTime('2026-12-01T08:30:00Z', 'pa-IN'), /^\d+ ਦਸੰਬਰ 2026, \d\d:\d\d$/, 'no English am or pm on a Punjabi page');
   assert.equal(L.storyTime('nope'), '');
   const screen = read('../../app/news.tsx');
   assert.ok(screen.includes("pathname: '/news-item'") && screen.includes('snippet: i.snippet, published: i.published') && screen.includes("'/news-gallery'"), 'own items open our card; papers carry their snippet and time; the gallery is under News');
