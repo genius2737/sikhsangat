@@ -120,7 +120,7 @@ p { font-size: 1.25rem; line-height: 1.5; margin: 0.7rem 0; }
 #preview { position: relative; height: 6rem; margin-top: 0.8rem; border-radius: 0.8rem; background: #12303F; border: 0.1rem solid #2F5A6E; overflow: hidden; }
 #previewWord { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); white-space: nowrap;
   font-family: 'Fraunces', 'Mukta Mahee', 'Mukta', serif; font-weight: 600; color: #F5EFE4; }
-.tag { display: inline-block; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; padding: 0.1rem 0.5rem; margin-left: 0.4rem; border-radius: 0.5rem; background: #F2B134; color: #12303F; vertical-align: middle; }
+.tag { display: inline-block; font-family: 'DM Sans', 'Mukta Mahee', 'Mukta', sans-serif; font-size: 0.85rem; padding: 0.1rem 0.5rem; margin-left: 0.4rem; border-radius: 0.5rem; background: #F2B134; color: #12303F; vertical-align: middle; }
 .btn.stop { background: #5A2A2A; border-color: #E0524A; }
 
 /* My affirmations and the list editor */
