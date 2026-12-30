@@ -320,6 +320,16 @@ export function entryDetail(e: KirtanEntry, lang: Lang, clean = false) {
   const who = ragiName(e, lang, clean);
   return [who === UNKNOWN_RAGI[lang] ? '' : who, sung, raga].filter(Boolean).join(' · ');
 }
+// A ragi can have ten recordings called "Part 02", or the same Shabad on three albums: such a row says its album too.
+const BARE = /^(?:part|track|side|cd)?[ .-]*\d{1,3}$/i;
+const twinKey = (e: KirtanEntry) => `${e.title.toLowerCase()}|${e.ragi}`;
+export function twinTitles(entries: KirtanEntry[]): Set<string> {
+  const seen = new Set<string>(), twins = new Set<string>();
+  for (const e of entries) { const k = twinKey(e); if (seen.has(k)) twins.add(k); seen.add(k); }
+  return twins;
+}
+export const albumToSay = (e: KirtanEntry, twins?: ReadonlySet<string>) =>
+  (e.album && e.album.toLowerCase() !== e.title.toLowerCase() && (BARE.test(e.title) || !!twins?.has(twinKey(e))) ? e.album : '');
 // Every credit of the rows on screen, each once and as the source asks to be named ("SikhNet Play (play.sikhnet.com)"), for the
 // line at the end of the page. A row with no credit of its own is named by its source.
 export const creditNames = (entries: Pick<KirtanEntry, 'credit' | 'source'>[]): string[] =>
@@ -341,7 +351,7 @@ export function toPlayerItem(e: KirtanEntry) {
   const library = e.from === 'library' && !!e.trackId;
   return {
     key: library ? `library:${e.trackId}` : `kirtan:${e.id}`, id: library ? String(e.trackId) : e.id, kind: (library ? 'library' : 'kirtan') as 'library' | 'kirtan',
-    title: e.title, artist: e.ragi, theme: e.raga ? ragaName(e.raga, 'en') : '', note: '', url: String(e.audio || ''), license: '',
+    title: e.title, artist: e.ragi, theme: e.raga ? ragaName(e.raga, 'en') : albumToSay(e), note: '', url: String(e.audio || ''), license: '',
     page: e.url, credit: e.credit, ...(e.ragiGurmukhi ? { artistGurmukhi: e.ragiGurmukhi } : {}),
   };
 }

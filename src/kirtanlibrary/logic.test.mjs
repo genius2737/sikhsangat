@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { ORDERS, orderLabel, recordingCount, KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, creditNames, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
+import { albumToSay, twinTitles, ORDERS, orderLabel, recordingCount, KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, creditNames, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -179,15 +179,29 @@ test('a list can be put A to Z or by ragi: the server knows each order, and rows
   }
 });
 
+test('a row called Part 02, or one of two with the same title, says its album too', () => {
+  const e = (title, album, ragi = 'A Singh') => ({ title, album, ragi });
+  assert.equal(albumToSay(e('Part 02', 'Divan 10')), 'Divan 10');
+  assert.equal(albumToSay(e('Simran', 'Rakhwala')), '');
+  const list = [e('Simran', 'Rakhwala'), e('simran', 'Sunho Mere Meeta'), e('Simran', 'X', 'B Singh')], twins = twinTitles(list);
+  assert.deepEqual(list.map((x) => albumToSay(x, twins)), ['Rakhwala', 'Sunho Mere Meeta', '']);
+  assert.equal(albumToSay(e('Track 01', 'track 01')), '');
+});
+
 test('Back goes up one level everywhere, Karaoke only with no match says so, and one source is no choice', () => {
   const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
-  assert.match(view, /headerLeft: .*inside \? <StackBack onPress=\{\(\) => backRef\.current\(\)\}/, 'the arrow in the top bar');
+  // On its own page each level is an address (30 Dec 2026: the browser's Back left the whole library from inside a ragi).
+  assert.match(view, /headerLeft: .*canGoBack \? <StackBack \/> : inside \? <StackBack onPress=\{up\} \/>/, 'the arrow in the top bar');
+  assert.match(view, /router\.canGoBack\(\)\) router\.back\(\); else router\.replace\('\/kirtan-library'\)/, 'an address opened on its own goes up to the library');
+  for (const x of ['open({ ragi: names, name: shown })', 'open({ raga: id })', 'open({ source: name })', "open({ list: 'all' })", "open({ list: 'sing' })"]) assert.ok(view.includes(x), x);
+  for (const x of ["useState(given(at.raga))", "useState(given(at.ragi))", "useState(given(at.source))"]) assert.ok(view.includes(x), x);
+  assert.match(view, /if \(!inside \|\| !embedded\) return;/, 'in Listen, Android Back goes one level up inside the tab');
   assert.match(view, /hardwareBackPress', \(\) => \{ if \(!navigation\.isFocused\(\)\) return false; backRef\.current\(\); return true;/, 'Android Back');
   assert.match(view, /inside && embedded \? <Pill label=\{L\.back\} icon="arrow-back" onPress=\{back\}/, 'the button on the page, only where the top bar has no arrow (the Kirtan tab of Listen)');
   assert.equal(view.split("pickMode('all')").length - 1, 1, 'one way to all the recordings');
   assert.doesNotMatch(view, /key: 'all'/, 'no tab that does the same as See all recordings');
   assert.match(view, /none=\{karaoke \? noKaraoke : undefined\}/);
-  assert.match(view, /action=\{L\.showAllKirtan\} onAction=\{\(\) => setKaraoke\(false\)\}/);
+  assert.match(view, /action=\{L\.showAllKirtan\} onAction=\{\(\) => pickSing\(false\)\}/);
   assert.match(view, /page\.sources\.length > 1/);
 });
 
