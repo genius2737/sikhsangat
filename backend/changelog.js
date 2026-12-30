@@ -208,4 +208,4 @@ function describe({ method, parts, body, steps, labels }) {
   return `${A}${id}: ${n ? `${n} item${n === 1 ? '' : 's'} ` : ''}${didIt}`;
 }
 
-module.exports = { create, diff, rowSteps, revert, describe, isChange, areaFor, itemFor, MAX_UNDO_BYTES, NOTHING, NO_LOG: { noteSteps() {}, note() {}, say() {}, final() {}, warn() {}, forget() {}, copies: () => [] } };
+module.exports = { create, diff, rowSteps, revert, describe, isChange, areaFor, itemFor, AREAS, ACTIONS, MAX_UNDO_BYTES, NOTHING, NO_LOG: { noteSteps() {}, note() {}, say() {}, final() {}, warn() {}, forget() {}, copies: () => [] } };

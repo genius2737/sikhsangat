@@ -93,10 +93,12 @@ test('inside every folder banis keep BaniDB order (never re-sorted alphabeticall
     assert.deepEqual(p, [...p].sort((a, b) => a - b), f.id);
   }
 });
-test('Dasam Bani folder: the banis BaniDB gives source D, with Shabad Hazare marked to be confirmed', () => {
+test('Dasam Bani folder: the banis BaniDB gives source D, with Shabad Hazare Patshahi 10 (5) marked to be confirmed', () => {
   const d = buildFolders(BANIS).find((x) => x.id === 'dasam');
   for (const id of [...DASAM_IDS, ...DASAM_REVIEW_IDS, ...DASAM_FEATURED]) assert.ok(d.banis.some((b) => b.id === id), `bani ${id}`);
   assert.ok(d.banis.filter((b) => b.needsReview).every((b) => DASAM_REVIEW_IDS.includes(b.id)));
+  // Shabad Hazare (3) is Gurbani of Sri Guru Granth Sahib Ji (Angs 96, 660, 721, 730, 795): never under Dasam Bani.
+  assert.deepEqual(buildFolders(BANIS).filter((x) => x.banis.some((b) => b.id === 3)).map((x) => x.id), ['other']);
   assert.equal(CHANDI_DI_VAAR, 13);
 });
 test('Sukhmani Sahib has its own folder; placements BaniDB does not give are marked', () => {
@@ -123,7 +125,7 @@ test('sections: a bani\'s header-2 lines, and each pauri of a Bhai Gurdas Ji Vaa
 });
 
 test('pages: D 1 to 1428 (Bachittar Natak and Zafarnama inside), B 1 to 40 (its page 0 is not shown), S 1 to 28', () => {
-  assert.deepEqual([PAGES.D.first, PAGES.D.last, PAGES.B.first, PAGES.B.last, PAGES.S.last], [1, 1428, 0, 40, 28]);
+  assert.deepEqual([PAGES.D.first, PAGES.D.last, PAGES.B.first, PAGES.B.last, PAGES.S.last], [1, 1428, 1, 40, 28]);
   assert.ok(!inPages('B', 0), 'BaniDB\'s page 0 is two lines of two Kabits, not an opening of the Vaaran');
   assert.ok(DASAM_STARTS.every((s) => inPages('D', s.page)));
   assert.ok(!inPages('D', 1429) && !inPages('A', 1));

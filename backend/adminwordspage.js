@@ -19,16 +19,16 @@
     'Somebody else changed this word after you opened it. Nothing was saved.': 'ਤੁਹਾਡੇ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਇਹ ਸ਼ਬਦ ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ ਗਿਆ।', 'It is now:': 'ਹੁਣ ਇਹ ਹੈ:', 'Press Save again to put yours in its place.': 'ਆਪਣਾ ਸ਼ਬਦ ਰੱਖਣ ਲਈ ਮੁੜ ਸੰਭਾਲੋ ਦਬਾਓ।',
     // Menu
     Overview: 'ਇੱਕ ਨਜ਼ਰ', Changes: 'ਤਬਦੀਲੀਆਂ', Content: 'ਸਮੱਗਰੀ', App: 'ਐਪ', 'Admin dashboard': 'ਪ੍ਰਬੰਧ ਡੈਸ਼ਬੋਰਡ', 'Library (SikhLive)': 'ਲਾਇਬ੍ਰੇਰੀ (SikhLive)', 'Kirtan Pothi tracks': 'ਕੀਰਤਨ ਪੋਥੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ',
-    'Kirtan library': 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', 'Amritvela (local files)': 'ਅੰਮ੍ਰਿਤਵੇਲਾ (ਆਪਣੀਆਂ ਫ਼ਾਈਲਾਂ)', 'My private library': 'ਮੇਰੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ', 'Amritvela (YouTube)': 'ਅੰਮ੍ਰਿਤਵੇਲਾ (YouTube)', 'App screens (Preview)': 'ਐਪ ਦੇ ਪੰਨੇ (ਝਲਕ)',
+    'Kirtan library': 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', 'Amritvela (local files)': 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ (ਆਪਣੀਆਂ ਫ਼ਾਈਲਾਂ)', 'My private library': 'ਮੇਰੀ ਨਿੱਜੀ ਲਾਇਬ੍ਰੇਰੀ', 'Amritvela (YouTube)': 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ (YouTube)', 'App screens (Preview)': 'ਐਪ ਦੇ ਪੰਨੇ (ਝਲਕ)',
     Accounts: 'ਖਾਤੇ', 'TV codes': 'ਟੀਵੀ ਕੋਡ', 'Seva points': 'ਸੇਵਾ ਅੰਕ', Feedback: 'ਸੁਝਾਅ', Kirat: 'ਕਿਰਤ', 'Welcome texts': 'ਸੁਆਗਤ ਦੇ ਸ਼ਬਦ', 'Gurmukhi sounds': 'ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ', 'Harmonium shabads': 'ਹਾਰਮੋਨੀਅਮ ਸ਼ਬਦ',
     'Ask Sangat Saathi': 'ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ', 'Daily Hukamnama': 'ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ', 'News and alerts': 'ਖ਼ਬਰਾਂ ਅਤੇ ਸੂਚਨਾਵਾਂ', 'Review queue': 'ਜਾਂਚ ਦੀ ਕਤਾਰ', 'Cannot play inside': 'ਐਪ ਵਿੱਚ ਨਹੀਂ ਚੱਲਦਾ', 'Titles in Punjabi and Hindi': 'ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਸਿਰਲੇਖ',
     'Bani audio gaps': 'ਜਿਨ੍ਹਾਂ ਬਾਣੀਆਂ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ', 'Structure editor': 'ਤਰਤੀਬ ਬਦਲੋ', 'App structure': 'ਐਪ ਦੀ ਤਰਤੀਬ', 'Parity check': 'ਬਰਾਬਰੀ ਦੀ ਜਾਂਚ', 'Audio clean (A/B)': 'ਆਵਾਜ਼ ਦੀ ਸਫ਼ਾਈ (A/B)', 'Audio clean': 'ਆਵਾਜ਼ ਦੀ ਸਫ਼ਾਈ',
     'App settings': 'ਐਪ ਸੈਟਿੰਗਾਂ', Helpers: 'ਸਹਾਇਕ', 'Feature check': 'ਸਹੂਲਤਾਂ ਦੀ ਜਾਂਚ', 'Export all content': 'ਸਾਰੀ ਸਮੱਗਰੀ ਡਾਊਨਲੋਡ ਕਰੋ', 'Import content…': 'ਸਮੱਗਰੀ ਅੰਦਰ ਲਿਆਓ…', 'Sign out': 'ਸਾਈਨ ਆਊਟ', 'Sign out everywhere': 'ਹਰ ਥਾਂ ਤੋਂ ਸਾਈਨ ਆਊਟ',
-    Sakhis: 'ਸਾਖੀਆਂ', 'Historical Gurdwaras': 'ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ', 'Gurdwaras by city': 'ਸ਼ਹਿਰ ਅਨੁਸਾਰ ਗੁਰਦੁਆਰੇ', 'Sikh personalities and martyrs': 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', 'Sikh terms': 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', 'About Sikhism': 'ਸਿੱਖੀ ਬਾਰੇ', Gurus: 'ਗੁਰੂ ਸਾਹਿਬਾਨ',
+    Sakhis: 'ਸਾਖੀਆਂ', 'Historical Gurdwaras': 'ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ', 'Gurdwaras by city': 'ਸ਼ਹਿਰ ਅਨੁਸਾਰ ਗੁਰਦੁਆਰੇ', 'Sikh personalities and martyrs': 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', 'Sikh terms': 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', 'About Sikhism': 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', Gurus: 'ਗੁਰੂ ਸਾਹਿਬਾਨ',
     'Baby names': 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', 'Calendar events': 'ਕੈਲੰਡਰ ਦੇ ਦਿਹਾੜੇ', Announcements: 'ਸੂਚਨਾਵਾਂ', 'Learn: words': 'ਸਿੱਖੋ: ਸ਼ਬਦ', 'Learn: sentences': 'ਸਿੱਖੋ: ਵਾਕ', 'Learn: passages': 'ਸਿੱਖੋ: ਪੈਰੇ', 'Harmonium: lessons': 'ਹਾਰਮੋਨੀਅਮ: ਪਾਠ',
-    'Harmonium: exercises': 'ਹਾਰਮੋਨੀਅਮ: ਅਭਿਆਸ', 'Harmonium: melodies': 'ਹਾਰਮੋਨੀਅਮ: ਧੁਨਾਂ', 'Vyakhya: katha links': 'ਵਿਆਖਿਆ: ਕਥਾ ਦੇ ਲਿੰਕ', 'Vyakhya: sources': 'ਵਿਆਖਿਆ: ਸਰੋਤ', 'Radio stations': 'ਰੇਡੀਓ ਸਟੇਸ਼ਨ', 'Paath audio': 'ਪਾਠ ਦੀ ਆਵਾਜ਼',
+    'Harmonium: exercises': 'ਹਾਰਮੋਨੀਅਮ: ਅਭਿਆਸ', 'Harmonium: melodies': 'ਹਾਰਮੋਨੀਅਮ: ਧੁਨਾਂ', 'Vyakhya: katha links': 'ਵਿਆਖਿਆ: ਕਥਾ ਦੇ ਲਿੰਕ', 'Vyakhya: sources': 'ਵਿਆਖਿਆ: ਸਰੋਤ', 'Radio stations': 'ਰੇਡੀਓ ਸਟੇਸ਼ਨ', 'Paath audio': 'ਪਾਠ ਆਡੀਓ',
     'TV: affirmation lists': 'ਟੀਵੀ: ਚੜ੍ਹਦੀ ਕਲਾ ਦੀਆਂ ਸੂਚੀਆਂ', 'Pangti lines': 'ਪੰਗਤੀਆਂ', 'Positive affirmations': 'ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ', 'Katha: official links': 'ਕਥਾ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Paath: official links': 'ਪਾਠ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Videos: official links': 'ਵੀਡੀਓ: ਅਧਿਕਾਰਤ ਲਿੰਕ',
-    'Speeches: official links': 'ਭਾਸ਼ਣ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Sikh History: official links': 'ਸਿੱਖ ਇਤਿਹਾਸ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Kirtan library: official links': 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Dhadi Vaar and SikhSong: official links': 'ਢਾਡੀ ਵਾਰਾਂ ਅਤੇ SikhSong: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Amritvela Trust: links': 'ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ: ਲਿੰਕ',
+    'Speeches: official links': 'ਭਾਸ਼ਣ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Sikh History: official links': 'ਸਿੱਖ ਇਤਿਹਾਸ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Kirtan library: official links': 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Dhadi Vaar and SikhSong: official links': 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ: ਅਧਿਕਾਰਤ ਲਿੰਕ', 'Amritvela Trust: links': 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ: ਲਿੰਕ',
     'Daily and news': 'ਰੋਜ਼ਾਨਾ ਅਤੇ ਖ਼ਬਰਾਂ', People: 'ਲੋਕ', Learning: 'ਸਿੱਖਣਾ', Listening: 'ਸੁਣਨਾ', 'Stories and reading': 'ਸਾਖੀਆਂ ਅਤੇ ਪੜ੍ਹਨਾ', Checks: 'ਜਾਂਚਾਂ', 'More sections': 'ਹੋਰ ਭਾਗ', 'Find a page': 'ਪੰਨਾ ਲੱਭੋ', 'Find a page in the menu': 'ਮੀਨੂ ਵਿੱਚ ਪੰਨਾ ਲੱਭੋ', 'No page has that name.': 'ਇਸ ਨਾਮ ਦਾ ਕੋਈ ਪੰਨਾ ਨਹੀਂ।',
     'Search everything': 'ਸਭ ਕੁਝ ਲੱਭੋ', 'Search every list': 'ਹਰ ਸੂਚੀ ਵਿੱਚ ਲੱਭੋ', Theme: 'ਰੰਗ-ਰੂਪ', auto: 'ਆਪਣੇ ਆਪ', light: 'ਹਲਕਾ', dark: 'ਗੂੜ੍ਹਾ', 'Text size': 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ', Language: 'ਭਾਸ਼ਾ', 'Signed in as the owner': 'ਮਾਲਕ ਵਜੋਂ ਸਾਈਨ ਇਨ',
     'What people get': 'ਲੋਕਾਂ ਨੂੰ ਕੀ ਮਿਲਦਾ ਹੈ', 'Positive affirmations in the app and on the website': 'ਐਪ ਅਤੇ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ', 'Start on a computer, with the small window over other programs': 'ਕੰਪਿਊਟਰ ਉੱਤੇ ਸ਼ੁਰੂ, ਹੋਰ ਪ੍ਰੋਗਰਾਮਾਂ ਉੱਪਰ ਛੋਟੀ ਖਿੜਕੀ ਨਾਲ',
@@ -160,7 +160,14 @@
     }
     return null;
   }
-  const whole = (t) => (has(t) ? PA[t] : long(t) ?? rule(t, RULES));
+  // A line of the Changes page: the area, sometimes the id of the row, and what was done ("Gurmukhi sounds l01: approved").
+  const known = (t) => (has(t) ? PA[t] : exact.get(t));
+  function change(t) {
+    const m = /^([A-Z][^:]*?)(?: ([a-z0-9][A-Za-z0-9_-]*))?: ([a-z][a-z ]+)$/.exec(t); if (!m) return null;
+    const all = m[2] && known(`${m[1]} ${m[2]}`), area = all || known(m[1]), did = known(m[3]); if (!area || !did) return null;
+    return `${area}${m[2] && !all ? ` ${known(m[2]) || m[2]}` : ''}: ${did}`;
+  }
+  const whole = (t) => (has(t) ? PA[t] : change(t) ?? long(t) ?? rule(t, RULES));
   // The sentences of a line; one inside <1>…</1> stays with its line.
   function sentences(t) {
     const out = []; let from = 0;
@@ -202,7 +209,8 @@
   // the app preview, code, anything marked with its language.
   const OWN = 'script, style, textarea, code, kbd, .pv-phone, .pv-stage, .pl-meta, .pl-lines, .fb-text, [lang="pa"], [lang="hi"], [contenteditable], [data-own]';
   const OURS = 'button, summary, label, .badge, .fc-state, .lcheck, .empty, [data-ours]';
-  const ours = (e) => !!e && !e.closest(OWN) && (!e.closest('tbody') || !!e.closest(OURS));
+  const NOTES = '.pv-off, .pv-say, .pv-badge'; // the dashboard's own notes inside a preview
+  const ours = (e) => !!e && (!!e.closest(NOTES) || !e.closest(OWN)) && (!e.closest('tbody') || !!e.closest(OURS));
   // A sentence with a bold word or a link in it is one line: "Press <1>Save</1> to keep it." Its parts are the text beside
   // each other and the small elements between; anything else on the page (a box, a button, a new line) ends it.
   const SMALL = /^(A|B|STRONG|I|EM|SMALL|SPAN|CODE|KBD|U|S|MARK)$/, LATIN = /[A-Za-z]/;
@@ -305,6 +313,6 @@
     const english = (e) => { let out = ''; for (const [k, [en]] of was) if (k.nodeType === 3 && e.contains(k)) out += ' ' + en; return out; };
     return { look, english, more: (words) => { add(words); if (on) { back(); walk(doc.body); } } }; // look(): call it after the language changed; more(): when the long lines have come
   }
-  const api = { PA, RULES, say, add, start, lines, lineOf, NAMES, OWN, OURS };
+  const api = { PA, RULES, say, add, start, lines, lineOf, NAMES, OWN, OURS, NOTES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AdminPageWords = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -36,7 +36,7 @@ const SOURCE_LABEL = {
   S: { en: 'Bhai Gurdas Singh Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', hi: 'भाई गुरदास सिंह जी वारां' },
   N: { en: 'Bhai Nand Lal Ji', pa: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', hi: 'भाई नंद लाल जी' },
   A: { en: 'Amrit Keertan', pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', hi: 'अमृत कीर्तन' },
-  R: { en: 'Rehitnamas and Panthic writings', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖਤਾਂ', hi: 'रहितनामे और पंथक लिखतें' },
+  R: { en: 'Rehitnamas and other Panthic writings', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', hi: 'रहितनामे और अन्य पंथक लिखतें' },
   mixed: { en: 'More than one source', pa: 'ਇੱਕ ਤੋਂ ਵੱਧ ਸਰੋਤ', hi: 'एक से अधिक स्रोत' },
 };
 const SOURCE_IDS = ['G', 'D', 'B', 'S', 'N', 'A', 'R'];

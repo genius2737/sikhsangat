@@ -29,6 +29,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(['ਜਪੁਜੀ', 'ਖ਼ਾਲਸਾ', 'ਸ੍ਰੀ'].every((t) => S.gurmukhiToRoman(t) === A.gurmukhiToRoman(t)) && ['चंडी', 'षट', 'ॐ'].every((t) => S.devanagariToGurmukhi(t) === A.devanagariToGurmukhi(t)), 'Gurmukhi and Devanagari letters are read the same');
   ok(S.MIN_SCORE === A.MIN_SCORE, 'the same lowest score counts as a match');
   ok(same(S.BANI_NAMES, A.BANI_NAMES) && same(S.SOURCE_LABEL, A.SOURCE_LABEL), 'bani names and source labels match src/search/logic.ts');
+  ok(same(S.SOURCE_LABEL.R, require('./structure').LINKS.find((x) => x[0] === 'x:rehit')[1]) && require('./pothi').SOURCES.R === S.SOURCE_LABEL.R.en, 'the Rehitnamas have one name everywhere');
   ok(same(JSON.parse(fs.readFileSync(path.join(__dirname, 'search-banis.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(ROOT, 'src/search/banis.json'), 'utf8'))),
     'backend/search-banis.json is the same as src/search/banis.json (run npm run search:admin-banis after npm run search:banis)');
 
