@@ -6,7 +6,9 @@ const key = (id: string) => 'sangat-saathi:pathmark:' + id;
 const SCRIPT_KEY = 'sangat-saathi:pathpane-script';
 
 export async function loadPlace(id: string): Promise<string | null> {
-  try { return (await AsyncStorage.getItem(key(id))) || null; } catch { return null; }
+  // A bani's place kept before 30 Dec 2026 has the bani page's own key of then.
+  const old = /^src:bani:(\d+):s$/.exec(id);
+  try { return (await AsyncStorage.getItem(key(id))) || (old && (await AsyncStorage.getItem(key('bani:' + old[1])))) || null; } catch { return null; }
 }
 export async function savePlace(id: string, verseId: string): Promise<void> {
   try { await AsyncStorage.setItem(key(id), verseId.slice(0, 40)); } catch {}

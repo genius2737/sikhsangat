@@ -78,6 +78,7 @@ function fold(s) {
 
 // One word in the folded roman spelling shared by every way of writing it.
 function phonetic(word) {
+  if (/^\d+$/.test(word)) return word; // 22 is not 2
   let w = word;
   w = w.replace(/ch/g, 'C').replace(/sh/g, 's').replace(/ph/g, 'f').replace(/([bdgjkt])h/g, '$1').replace(/rh/g, 'r');
   w = w.replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/C/g, 'c');
@@ -89,7 +90,7 @@ function phonetic(word) {
   return w.replace(/(.)\1+/g, '$1');
 }
 // The consonants only (the first letter is always kept), for matching across scripts.
-const skeleton = (key) => (key ? (key[0] + key.slice(1).replace(/[aeiouh]/g, '')).replace(/(.)\1+/g, '$1') : '');
+const skeleton = (key) => (/^\d+$/.test(key) ? key : key ? (key[0] + key.slice(1).replace(/[aeiouh]/g, '')).replace(/(.)\1+/g, '$1') : '');
 
 function keyOf(s) {
   const tokens = fold(s).split(' ').filter(Boolean).map(phonetic).filter(Boolean);
@@ -123,6 +124,7 @@ const allowed = (n) => (n >= 7 ? 2 : n >= 4 ? 1 : 0);
 // How well one typed word matches one word of a name, 0 to 1.
 function wordScore(q, qs, w, ws, last) {
   if (q === w) return 1;
+  if (/^\d+$/.test(q)) return last && w.startsWith(q) ? 0.5 : 0; // a number is itself, or the start of one still being typed
   if (w.startsWith(q) && (q.length >= 2 || last)) return 0.86;
   if (qs.length >= 2 && qs === ws) return 0.8;
   const a = allowed(q.length);
@@ -135,12 +137,15 @@ function wordScore(q, qs, w, ws, last) {
   return 0;
 }
 
+// Begins with it, and not in the middle of a number ("track 7" does not begin "track 75").
+const begins = (a, b) => a.startsWith(b) && !(/\d$/.test(b) && /^\d/.test(a.slice(b.length)));
+
 // How well a whole query matches one name, 0 to 1.
 function matchScore(q, f) {
   if (!q.key || !f.key) return 0;
   if (q.key === f.key) return 1;
   let best = 0;
-  if (f.key.startsWith(q.key)) best = 0.9 + 0.05 * (q.key.length / f.key.length);
+  if (begins(f.key, q.key)) best = 0.9 + 0.05 * (q.key.length / f.key.length);
   else if (q.skel.length >= 3 && q.skel === f.skel) best = 0.88;
   if (best >= 0.88) return best;
   // Every typed word must match a word of the name; words in order score a little higher.
@@ -215,7 +220,7 @@ function soundScore(query, text) {
   if (!q.key || !text) return 0;
   const f = cachedKey(String(text));
   let best = matchScore(q, f);
-  if (q.skel.length >= 3 && q.tokens.length > 1 && f.skel.includes(q.skel)) {
+  if (q.skel.length >= 3 && q.tokens.length > 1 && f.skel.includes(q.skel) && !(/\d$/.test(q.skel) && !begins(f.skel, q.skel))) {
     const full = q.skel.length / f.skel.length;
     // Its place among the words: at the start, else after a number or a few words.
     best = Math.max(best, (f.skel.startsWith(q.skel) ? 0.9 : 0.86) + 0.05 * full);

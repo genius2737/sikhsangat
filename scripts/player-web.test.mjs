@@ -418,7 +418,7 @@ async function main() {
       // The line waits for the list of shabads with notes, so the page never says one thing and then the other.
       await page.getByText(/No notes are mapped to this recording/).first().waitFor({ timeout: 12000 }).catch(() => { throw new Error('does not say there is no tutor guidance for this recording'); });
       // Count what starts playing from now on: the harmonium's own sounds, not the track's /audio/ file.
-      await page.evaluate(() => { window.__harm = []; const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__harm.push(this.currentSrc || this.src || ''); return p.call(this); }; });
+      await page.evaluate(() => { window.__harm = []; const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__harm.push(this.currentSrc || this.src || ''); return p.call(this); }; const n = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer?.duration > 0.5) window.__harm.push('note ' + this.buffer.duration.toFixed(1)); return n.apply(this, a); }; });
       await page.getByRole('button', { name: /^Play Track One|^Play$|^Resume/ }).first().click().catch(() => {});
       await page.waitForTimeout(600);
       const before = await page.evaluate(() => window.__harm.length);
@@ -518,7 +518,7 @@ async function main() {
       const p4 = await c2.newPage();
       await p4.goto(origin + '/library/karaoke', { waitUntil: 'load', timeout: 30000 });
       await p4.getByText('Nothing playing').waitFor({ timeout: 8000 });
-      assert(await p4.getByText('Open the Library').count(), 'no way on from an empty karaoke screen');
+      assert(await p4.getByText('Open the Kirtan library').count(), 'no way on from an empty karaoke screen');
       await c2.close();
     });
 

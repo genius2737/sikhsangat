@@ -174,7 +174,7 @@ async function main() {
       await page.getByRole('button', { name: 'Sections' }).first().click();
       await page.getByRole('button', { name: 'Keep my place here' }).click();
       await page.getByText('Your place is kept').waitFor({ timeout: 5000 });
-      assert(await page.evaluate(() => Object.keys(localStorage).some((k) => k.includes('pathmark:bani:31'))), 'saved in the browser');
+      assert(await page.evaluate(() => Object.keys(localStorage).some((k) => k.includes('pathmark:src:bani:31:s'))), 'saved in the browser');
     });
     await check('phone: after a reload the kept place is offered and goes there', async () => {
       const kept = suk[ash[9].first].gurmukhi;

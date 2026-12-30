@@ -129,6 +129,7 @@ assert.equal(closingNumber(opened[sectionByNumber(pane, '28').end - 1].gurmukhi)
 
 // 5. Wiring: on by default (20 Dec 2026), in the admin list, and the reader reads it.
 assert.match(read('../content.tsx'), /feat_path_side_pane: 'on'/);
+assert.match(read('./placeStore.ts'), /getItem\(key\('bani:' \+ old\[1\]\)\)/, 'a place kept under the old key of the bani page is still found');
 assert.match(read('../../backend/server.js'), /key: 'feat_path_side_pane'/);
 assert.match(read('../Reader.tsx'), /on\('path_side_pane'\)/);
 assert.match(read('../api/banidb.ts'), /header/);
