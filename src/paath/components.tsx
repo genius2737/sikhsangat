@@ -119,8 +119,9 @@ export function useLibraryRecordings(wanted = true): LibraryRecordings {
 // While the Library's recordings load, or when they could not be loaded: a clear note, with Try again on a failure.
 // Nothing once they are in (an empty answer is the screen's own empty note).
 export function RecordingsState({ rec, lang }: { rec: LibraryRecordings; lang: Lang }) {
+  const { supported } = useOffline();
   if (rec.load === 'loading') return <StateNote kind="loading" body={tr('loadingRecordings', lang)} />;
-  if (rec.load === 'offline') return <StateNote art={EmptyOffline} kind="offline" title={tr('offlineTitle', lang)} body={tr('offlineBody', lang)} action={tr('tryAgain', lang)} onAction={rec.reload} />;
+  if (rec.load === 'offline') return <StateNote art={EmptyOffline} kind="offline" title={tr('offlineTitle', lang)} body={tr(supported ? 'offlineBody' : 'offlineWebBody', lang)} action={tr('tryAgain', lang)} onAction={rec.reload} />;
   if (rec.load === 'error') return <StateNote art={EmptyOffline} kind="error" title={tr('loadFailed', lang)} body={tr('loadFailedBody', lang)} action={tr('tryAgain', lang)} onAction={rec.reload} />;
   return null;
 }

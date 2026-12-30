@@ -236,6 +236,11 @@ test('one bani has one place and one heart, from Paath audio as from Gutkas; ban
   assert.match(index, /<ByReciter [^\n]*nameOf=\{\(id\) => baniIn\(lang, id, nameOf\(id\)\)\}/, 'by ragi: the names of the banis were English on a Punjabi page');
 });
 
+test('without internet the website does not promise recordings saved for offline: it cannot save any', () => {
+  assert.match(read('./components.tsx'), /tr\(supported \? 'offlineBody' : 'offlineWebBody', lang\)/);
+  for (const l of LANGS) assert.ok(TEXT.offlineWebBody[l]);
+});
+
 test('my Nitnem is behind feat_my_nitnem, default off', () => {
   assert.match(read('../content.tsx'), /feat_my_nitnem: 'off'/);
   assert.match(read('../../backend/server.js'), /key: 'feat_my_nitnem'/);
