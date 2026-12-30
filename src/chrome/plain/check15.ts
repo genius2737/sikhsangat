@@ -25,4 +25,8 @@ export const CHECK15_GROUPS: DraftGroup[] = [
       "On the ragi's tune {score}% of the time your voice was heard, over one line.": { pa: 'ਇੱਕ ਪੰਕਤੀ ਵਿੱਚ, {score}% ਸਮਾਂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਾਗੀ ਦੀ ਧੁਨ ਉੱਤੇ ਸੁਣੀ ਗਈ।', hi: 'एक पंक्ति में, {score}% समय आपकी आवाज़ रागी की धुन पर सुनी गई।' },
     },
   },
+  {
+    where: 'src/library/SyncedText.tsx (the player: the words of a paath, lit in time)',
+    text: { 'Gurbani, lit as it is read.': { pa: 'ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ।', hi: 'गुरबाणी, जैसे-जैसे पढ़ी जाती है रोशन होती है।' } },
+  },
 ];

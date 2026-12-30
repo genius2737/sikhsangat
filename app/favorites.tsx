@@ -154,7 +154,7 @@ export default function Favorites() {
 
   // The old Hukamnama's note is put in the app language here, once (its English stays LEGACY_NOTE in savedHukam.ts).
   const items = state.favorites.map(toItem).map((x) => (x.legacy && x.note ? { ...x, note: ct(x.note) } : x));
-  if (folders) return <Screen grid><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /><SavedQuotes /></Screen>;
+  if (folders) return <Screen grid><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} more={hasQuotes} /><SavedQuotes /></Screen>;
   const groups = KINDS.map((g) => {
     // A kind saved while feat_fav_folders was on (a recording, a news item) still shows, under Other.
     const list = items.filter((x) => x.kind === g.kind || (g.kind === 'other' && !KINDS.some((k) => k.kind === x.kind)));

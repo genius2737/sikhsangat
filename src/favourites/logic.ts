@@ -252,7 +252,8 @@ export function routeFor(key: string): { pathname: string; params?: Record<strin
   switch (kindOf(key)) {
     case 'shabad': return /^\d{1,6}$/.test(v) ? { pathname: '/pothi/shabad', params: { id: v } } : null;
     case 'news': return v ? { pathname: '/news-item', params: { id: v } } : null;
-    case 'track': return { pathname: '/library' };
+    // The recording itself, in its album (app/library/album.tsx asks which). One of our own ("local:") has no page there: Paath.
+    case 'track': return !v || v.startsWith('local:') ? { pathname: v ? '/paath' : '/library' } : { pathname: '/library/album', params: { track: v } };
     case 'radio': return { pathname: '/radio' };
     case 'video': return { pathname: '/videos' };
     case 'lesson': return /^\d{1,4}$/.test(v) ? { pathname: '/learn/step', params: { n: v } } : { pathname: '/learn' };
