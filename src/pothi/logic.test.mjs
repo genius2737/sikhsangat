@@ -332,6 +332,7 @@ test('deleting a list on a page opened by its address leads to My Gutka, never t
 });
 test('the words box writes each language in its own letters', () => {
   assert.match(readFileSync(new URL('../../app/pothi/index.tsx', import.meta.url), 'utf8'), /typo\('body', words \|\| S\.wordsPlaceholder\)\.fontFamily/);
+  assert.match(readFileSync(new URL('../../app/pothi/shabad.tsx', import.meta.url), 'utf8'), /hindi && l\.hindi \?[^\n]*fontFamily: fonts\.devanagari/, 'the Hindi meaning too');
 });
 
 console.log(`\n${n} tests passed`);
