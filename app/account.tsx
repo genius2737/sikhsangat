@@ -101,7 +101,7 @@ function CodeCard({ code, onDone }: { code: string; onDone: () => void }) {
       <H>{S.codeTitle}</H>
       <Card>
         <Text selectable accessibilityLabel={`${S.codeTitle}: ${code.split('').join(' ')}`}
-          style={{ fontFamily: fonts.serif, fontSize: 26, letterSpacing: 2, color: t.ink, textAlign: 'center', marginVertical: 12 }}>{code}</Text>
+          style={{ fontFamily: fonts.serif, fontSize: 21, letterSpacing: 1, color: t.ink, textAlign: 'center', marginVertical: 12 }}>{code}</Text>
         <P>{S.codeOnce}</P>
         <Button title={copied ? S.codeCopied : S.codeCopy} tone="ghost" icon="copy-outline" style={{ marginTop: 10 }}
           onPress={() => { Clipboard.setStringAsync(code).then(() => setCopied(true)).catch(() => {}); }} />
