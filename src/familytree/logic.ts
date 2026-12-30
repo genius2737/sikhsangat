@@ -136,7 +136,9 @@ export function indexTree(t: Tree): Index {
   return { children };
 }
 export const childrenOf = (t: Tree, id: string, idx = indexTree(t)) => idx.children.get(id) ?? [];
-// Brothers and sisters are worked out from shared parents. `half` means only one parent is shared.
+// Brothers and sisters are worked out from shared parents. `half` means that both have two known parents and share only one:
+// with a parent not filled in yet nobody knows, and then they are simply brother and sister.
+const isHalf = (a: Person, b: Person) => a.parents.length === 2 && b.parents.length === 2 && !a.parents.every((x) => b.parents.includes(x));
 export function siblingsOf(t: Tree, id: string, idx = indexTree(t)): { id: string; half: boolean }[] {
   const me = t.people[id];
   if (!me) return [];
@@ -145,9 +147,7 @@ export function siblingsOf(t: Tree, id: string, idx = indexTree(t)): { id: strin
   for (const par of me.parents) for (const c of idx.children.get(par) ?? []) {
     if (c === id || seen.has(c)) continue;
     seen.add(c);
-    const other = t.people[c];
-    const same = other.parents.length === me.parents.length && me.parents.every((x) => other.parents.includes(x));
-    out.push({ id: c, half: !same });
+    out.push({ id: c, half: isHalf(me, t.people[c]) });
   }
   return out;
 }
@@ -203,8 +203,21 @@ function withSpouse(people: Record<string, Person>, a: string, b: string) {
 
 // Links `target` (already in the tree) to `of` as the given relation. For a child, `otherParent` (usually a spouse
 // of `of`) becomes the second parent when it can. A sibling gets the same parents; when nobody's parents are known
-// yet, a parent with no name is added so the two stay brother and sister (the name can be filled in later).
+// yet, a parent with no name is added so the two stay brother and sister. The first father or mother added afterwards takes
+// that one's place, for the brothers and sisters too, so there is still room for the other parent.
 export function link(t: Tree, of: string, rel: Rel, target: string, otherParent?: string | null): Result {
+  const blank = relKind(rel) === 'parent' && of !== target ? t.people[of]?.parents.find((x) => x !== target && isBlank(t.people[x])) : undefined;
+  if (!blank) return join(t, of, rel, target, otherParent);
+  const without = removePerson(t, blank);
+  const r = without.ok ? join(without.tree, of, rel, target) : without;
+  if (!r.ok) return r;
+  let now = r.tree;
+  for (const k of childrenOf(t, blank)) if (k !== of) { const more = join(now, k, rel, target); if (more.ok) now = more.tree; }
+  return { ok: true, id: target, tree: { ...now, rootId: t.rootId === blank ? target : t.rootId, meId: t.meId === blank ? target : t.meId } };
+}
+// The parent with no name that adding a brother or sister makes: nothing at all is known of them.
+const isBlank = (p: Person | undefined) => !!p && !displayName(p) && !p.gender && !p.born && !p.died && !p.place && !p.phone && !p.photo && !p.notes.length && !p.parents.length;
+function join(t: Tree, of: string, rel: Rel, target: string, otherParent?: string | null): Result {
   if (!t.people[of] || !t.people[target]) return { ok: false, error: 'missing' };
   if (of === target) return { ok: false, error: 'self' };
   const people = { ...t.people };
@@ -599,10 +612,7 @@ function elder(t: Tree, a: string, than: string): boolean | null {
 function describe(t: Tree, toks: Tok[]): Relation {
   const sibToks = toks.filter((k) => 'BZX'.includes(k.t));
   const lastSib = toks.length === 1 && sibToks.length === 1 ? sibToks[0] : null;
-  const half = !!lastSib && (() => {
-    const a = t.people[lastSib.from], b = t.people[lastSib.id];
-    return !(a.parents.length === b.parents.length && a.parents.every((x) => b.parents.includes(x)));
-  })();
+  const half = !!lastSib && isHalf(t.people[lastSib.from], t.people[lastSib.id]);
   const english = toks.map((k, i) => (i === toks.length - 1 && half ? 'half-' : '') + WORDS[k.t]).join("'s ");
   return { path: toks.map((k) => k.t).join('.'), english: english.charAt(0).toUpperCase() + english.slice(1), term: termFor(t, toks), half };
 }
@@ -750,6 +760,14 @@ export const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() 
 export const backupFileName = (t: Tree, now = new Date()) =>
   `family-tree-${(t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'backup')}-${localDate(now)}.json`;
 
+// A copy opened beside a tree of the same name is told apart by a number: "Narang (2)".
+export function freeName(name: string, trees: Pick<Tree, 'name'>[]): string {
+  const taken = new Set(trees.map((t) => t.name));
+  let out = name;
+  for (let n = 2; taken.has(out); n++) out = `${name} (${n})`;
+  return out;
+}
+
 export type ImportResult = { ok: true; tree: Tree; dropped: number } | { ok: false; error: 'notJson' | 'notTree' | 'newer' };
 // Reads a backup file. It always becomes a new tree (new id), so importing twice never overwrites anything.
 export function parseImport(text: string, newTreeId = newId('t')): ImportResult {
@@ -788,7 +806,7 @@ export function printHtml(t: Tree, opts: { phones?: boolean; unknown?: string; n
     const parents = g.parents.map((x) => esc(displayName(t.people[x]) || unknown)).join(' &amp; ');
     return `<div class="grp">${parents ? `<div class="of">${w.childrenOf(parents)}</div>` : ''}${g.members.map((m) => card(m.id, m.spouse)).join('')}</div>`;
   }).join('')}</section>`).join('');
-  const date = localDate(opts.now ?? new Date());
+  const date = dateText(localDate(opts.now ?? new Date())); // 25-10-2026, as every date of the tree is written
   const lang = opts.lang && /^[a-z]{2}$/.test(opts.lang) ? ` lang="${opts.lang}"` : '';
   return `<!doctype html><html${lang}><head><meta charset="utf-8"><title>${esc(t.name)}</title><style>
 body{font-family:-apple-system,Segoe UI,Roboto,'Noto Sans Gurmukhi','Noto Sans Devanagari',sans-serif;color:#12303F;margin:24px;line-height:1.9}

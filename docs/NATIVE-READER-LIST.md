@@ -3481,6 +3481,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/gurdwaras.tsx (NEW DRAFT) | How your location is used | ਤੁਹਾਡੀ ਥਾਂ ਕਿਵੇਂ ਵਰਤੀ ਜਾਂਦੀ ਹੈ | आपकी जगह का इस्तेमाल कैसे होता है |
 | app/gurdwaras.tsx (NEW DRAFT) | To allow location later: press the sign beside the address at the top of your browser, and allow Location for this website. | ਬਾਅਦ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਉੱਪਰ ਪਤੇ ਦੇ ਕੋਲ ਵਾਲਾ ਨਿਸ਼ਾਨ ਦਬਾਓ, ਅਤੇ ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਲੋਕੇਸ਼ਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। | बाद में अनुमति देने के लिए: ब्राउज़र में ऊपर पते के पास वाला निशान दबाएँ, और इस वेबसाइट के लिए लोकेशन की अनुमति दें। |
 | app/gurdwaras.tsx (NEW DRAFT) | More Gurdwaras | ਹੋਰ ਗੁਰਦੁਆਰੇ | और गुरुद्वारे |
+| app/gurdwaras.tsx (NEW DRAFT) | Nearest {n} Gurdwaras | ਸਭ ਤੋਂ ਨੇੜੇ ਦੇ {n} ਗੁਰਦੁਆਰੇ | सबसे पास के {n} गुरुद्वारे |
 | app/gurdwaras.tsx (NEW DRAFT) | Show {n} more | {n} ਹੋਰ ਦਿਖਾਓ | {n} और दिखाएँ |
 | app/gurdwaras.tsx (NEW DRAFT) | No Gurdwaras were found in your last search. | ਤੁਹਾਡੀ ਪਿਛਲੀ ਖੋਜ ਵਿੱਚ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | आपकी पिछली खोज में कोई गुरुद्वारा नहीं मिला। |
 | app/gurdwaras.tsx (NEW DRAFT) | No Gurdwaras found within {km} km of {label}. | {label} ਤੋਂ {km} ਕਿਲੋਮੀਟਰ ਦੇ ਅੰਦਰ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ। | {label} से {km} किलोमीटर के अंदर कोई गुरुद्वारा नहीं मिला। |
@@ -3882,6 +3883,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/kirat/post.tsx, what our server answers about a photo (backend/kirat.js) (NEW DRAFT) | That picture is too small to be a photo. | ਇਹ ਤਸਵੀਰ ਬਹੁਤ ਛੋਟੀ ਹੈ। ਕੋਈ ਹੋਰ ਫ਼ੋਟੋ ਚੁਣੋ। | यह तस्वीर बहुत छोटी है। कोई और फ़ोटो चुनें। |
 | app/kirat/post.tsx, what our server answers about a photo (backend/kirat.js) (NEW DRAFT) | That picture is too large. Choose a smaller one. | ਇਹ ਤਸਵੀਰ ਬਹੁਤ ਵੱਡੀ ਹੈ। ਕੋਈ ਛੋਟੀ ਤਸਵੀਰ ਚੁਣੋ। | यह तस्वीर बहुत बड़ी है। कोई छोटी तस्वीर चुनें। |
 | app/kirat/post.tsx, what our server answers about a photo (backend/kirat.js) (NEW DRAFT) | One of the photos is not there any more. Add it again. | ਇੱਕ ਫ਼ੋਟੋ ਹੁਣ ਉੱਥੇ ਨਹੀਂ ਹੈ। ਉਹ ਦੁਬਾਰਾ ਪਾਓ। | एक फ़ोटो अब वहाँ नहीं है। उसे फिर से जोड़ें। |
+| app/kirat/post.tsx, what our server answers about a photo (backend/kirat.js) (NEW DRAFT) | You can add at most 4 photos. | ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ 4 ਤਸਵੀਰਾਂ ਜੋੜ ਸਕਦੇ ਹੋ। | आप अधिक से अधिक 4 तस्वीरें जोड़ सकते हैं। |
 | app/kirat/post.tsx, what our server answers about a photo (backend/kirat.js) (NEW DRAFT) | One of the photos is not valid. Add it again. | ਇੱਕ ਫ਼ੋਟੋ ਠੀਕ ਨਹੀਂ ਹੈ। ਉਹ ਦੁਬਾਰਾ ਪਾਓ। | एक फ़ोटो ठीक नहीं है। उसे फिर से जोड़ें। |
 | src/harmonium/pages/play.tsx (NEW DRAFT) | Every note in order. Next time stay a little closer to the beat, or choose Learn, where the light waits for you. | ਹਰ ਸੁਰ ਤਰਤੀਬ ਨਾਲ। ਅਗਲੀ ਵਾਰ ਤਾਲ ਦੇ ਥੋੜ੍ਹਾ ਹੋਰ ਨੇੜੇ ਰਹੋ, ਜਾਂ "ਸਿੱਖੋ" ਚੁਣੋ, ਜਿੱਥੇ ਰੌਸ਼ਨੀ ਤੁਹਾਡਾ ਇੰਤਜ਼ਾਰ ਕਰਦੀ ਹੈ। | हर सुर क्रम से। अगली बार ताल के थोड़ा और पास रहें, या "सीखें" चुनें, जहाँ रोशनी आपका इंतज़ार करती है। |
 | app/sggs.tsx, src/sggs/ShabadSearch.tsx, app/granths/sidhgosht.tsx, src/sggs/RespectNote.tsx, src/vyakhya/Panel.tsx (30 Dec 2026) (NEW DRAFT) | The meaning is an interpretation to help understanding. The Gurmukhi is the Guru’s word. | ਅਰਥ ਸਮਝਣ ਵਿੱਚ ਮਦਦ ਲਈ ਇੱਕ ਵਿਆਖਿਆ ਹਨ। ਗੁਰਮੁਖੀ ਗੁਰੂ ਦਾ ਸ਼ਬਦ ਹੈ। | अर्थ समझने में मदद के लिए एक व्याख्या हैं। गुरमुखी गुरु का शब्द है। |
@@ -3894,6 +3896,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/library/karaoke.tsx, src/library/components.tsx (Sing along with nothing playing; a Library page with no internet, on the website) (NEW DRAFT) | Open the Kirtan library and tap Sing along under a recording to sing with it. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਦੇ ਹੇਠਾਂ "ਨਾਲ ਗਾਓ" ਦਬਾਓ। | कीर्तन लाइब्रेरी खोलें और किसी रिकॉर्डिंग के नीचे "साथ गाएँ" दबाएँ। |
 | app/library/karaoke.tsx, src/library/components.tsx (Sing along with nothing playing; a Library page with no internet, on the website) (NEW DRAFT) | Connect to load {what}. | {what} ਖੋਲ੍ਹਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। | {what} खोलने के लिए इंटरनेट से जुड़ें। |
 | app/sing/[id].tsx (the result, when one line was sung) (NEW DRAFT) | On the ragi's tune {score}% of the time your voice was heard, over one line. | ਇੱਕ ਪੰਕਤੀ ਵਿੱਚ, {score}% ਸਮਾਂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਾਗੀ ਦੀ ਧੁਨ ਉੱਤੇ ਸੁਣੀ ਗਈ। | एक पंक्ति में, {score}% समय आपकी आवाज़ रागी की धुन पर सुनी गई। |
+| src/library/SyncedText.tsx (the player: the words of a paath, lit in time) (NEW DRAFT) | Gurbani, lit as it is read. | ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। | गुरबाणी, जैसे-जैसे पढ़ी जाती है रोशन होती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -6091,10 +6094,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/content.tsx:185 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
-| src/favourites/FavFolders.tsx:105 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:157 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
-| src/favourites/FavFolders.tsx:162 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
-| src/favourites/NitnemFolder.tsx:78 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
+| src/favourites/FavFolders.tsx:106 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:158 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
+| src/favourites/FavFolders.tsx:163 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/favourites/NitnemFolder.tsx:77 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/home/NextUp.tsx:46 | accessibilityLabel | ${head}: ${title}, ${category}, ${day}${spokenCaution} |
 | src/home/TodayBlock.tsx:94 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:60 | label | SoundCloud: ${shown} |

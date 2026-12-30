@@ -5,7 +5,7 @@ import { Cols, Button, Card, MIN_TOUCH, P, Pill, Row, gridColumn, typo, useTheme
 import { EmptySearch } from '@/art';
 import { Icon } from '@/art/Icon';
 import { StateNote, SearchField } from '@/page/parts';
-import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, MINE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
+import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, MINE, Origin, Place, RADII, SEARCH_LIMIT_MS, cutShort, errorText, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
 import { checkedNear, historicNear, sameTown, toChecked, townOf, withinKm, withoutChecked } from '@/gurdwaras/checked';
 import { SAY, findNear, findTown } from '@/gurdwaras/find';
 import { cityOf, didYouMean, suggest } from '../backend/gurdwaracities.js';
@@ -266,7 +266,7 @@ function Gurdwaras() {
         <View style={{ gap: 10, marginBottom: 8 }}>
           {shownFor && inside ? (
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typo('bodyStrong', ct('Gurdwaras')), { color: t.ink }]}>
-              {inside === 1 ? ct('1 Gurdwara') : ct('{n} Gurdwaras', { n: inside })} {ct('within {km} km of {label}', { km: shownFor.km, label: place(shownFor.label) })}
+              {inside === 1 ? ct('1 Gurdwara') : ct(cutShort(places) ? 'Nearest {n} Gurdwaras' : '{n} Gurdwaras', { n: inside })} {ct('within {km} km of {label}', { km: shownFor.km, label: place(shownFor.label) })}
             </Text>
           ) : null}
           <Row gap={8}>
