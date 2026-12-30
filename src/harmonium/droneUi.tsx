@@ -99,7 +99,7 @@ export function DronePanel({ x, onSounding, children }: { x: Experience; onSound
       <Heading x={x}>{ct('Drone volume')}</Heading>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Round icon="remove" label={ct('Drone softer')} disabled={droneVolume <= 0.1} onPress={() => settings({ droneVolume: stepVolume(droneVolume, false) })} />
-        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Drone volume')} accessibilityValue={{ text: `${pct}%` }}
+        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Drone volume')} aria-valuetext={`${pct}%`}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => settings({ droneVolume: stepVolume(droneVolume, e.nativeEvent.actionName === 'increment') })}
           style={{ flex: 1 }}>
           <Text style={[type.title, { color: t.ink, textAlign: 'center', fontSize: big(x, 22) }]}>{pct}%</Text>
@@ -180,7 +180,7 @@ export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on
       <Heading x={x}>{ct('Tempo')}</Heading>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Round icon="remove" label={ct('Slower')} disabled={bpm <= BPM_MIN} onPress={() => setBpm(bpm - 5)} />
-        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Tempo')} accessibilityValue={{ text: ct('{n} notes a minute', { n: bpm }) }}
+        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Tempo')} aria-valuetext={ct('{n} notes a minute', { n: bpm })}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => setBpm(bpm + (e.nativeEvent.actionName === 'increment' ? 5 : -5))}
           style={{ flex: 1, alignItems: 'center' }}>
           <Text style={[type.title, { color: t.ink, fontSize: big(x, 22) }]}>{bpm}</Text>

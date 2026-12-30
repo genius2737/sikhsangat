@@ -10,12 +10,13 @@ import { useLook } from '@/learn/hooks';
 import * as audio from '@/harmonium/audio';
 import { Bellows, DroneControls, HarmoniumGate, NotationView, TaalGuide } from '@/harmonium/components';
 import { useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
-import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, press, schedule, START_MATCH, stepsOf, swaraName, taalOf } from '@/harmonium/logic';
+import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, press, schedule, START_MATCH, stepsOf, swaraName, taalOf, toPressFirst } from '@/harmonium/logic';
 import { alankarFingers, demoPlan, fingerFor, heardBpm } from '@/harmonium/guided';
 import { useHarmSay, useSur } from '@/harmonium/useSay';
 import { useGuided, useGuidedText } from '@/harmonium/guidedStore';
 import { FingerNote, FingerToggle, GuidedKeyOptions, SpeedControl } from '@/harmonium/GuidedUi';
 import { useShabads } from '@/harmonium/useShabads';
+import { ShabadWait } from '@/harmonium/ShabadWait';
 import { useLesson } from '@/harmonium/useLesson';
 import { linePieceId, shabadPiece, wholePieceId } from '@/harmonium/shabads';
 import { nextPiece } from '@/harmonium/path';
@@ -43,7 +44,7 @@ function Play() {
     return (
       <Screen>
         <Stack.Screen options={{ title: ct('Practice') }} />
-        {isShabad && shabads.state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')}><HarmoniumButton /></StateNote>}
+        {isShabad && shabads.state !== 'ready' && shabads.state !== 'off' ? <ShabadWait shabads={shabads} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')}><HarmoniumButton /></StateNote>}
       </Screen>
     );
   }
@@ -173,7 +174,7 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
     }
   }, [sound, mode, steps, f.anyOctave, timing, played, piece]);
 
-  const lit = mode === 'listen' ? demo?.keys ?? [] : match.done ? [] : steps[match.i]?.keys ?? [];
+  const lit = mode === 'listen' ? demo?.keys ?? [] : match.done ? [] : toPressFirst(steps[match.i]?.keys ?? [], match.got);
   const at = mode === 'listen' ? demo?.i ?? -1 : match.i;
   const passed = matchPassed(match, steps);
   const ps = state.pieces[piece.id];

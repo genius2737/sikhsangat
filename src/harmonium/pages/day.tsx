@@ -58,7 +58,7 @@ function DayPage() {
       <Screen>
         {title}
         <StateNote art={LearnPhatti} body={`${ct('This day is not open yet. It opens when the day before is finished.')} ${ct('Opens when day {n} is finished', { n: day.n - 1 })}.`}><HarmoniumButton /></StateNote>
-        <View style={{ marginTop: 16 }}><Button title={ct('Back to all days')} tone="ghost" onPress={() => router.replace('/harmonium/days')} /></View>
+        <View style={{ marginTop: 16 }}><Button title={ct('Back to all days')} tone="ghost" onPress={() => router.dismissTo('/harmonium/days')} /></View>
       </Screen>
     );
   }
@@ -71,7 +71,7 @@ function DayPage() {
   const stepIsOpen = stepIdx >= 0 && stepOpen(COURSE, state.steps, stepIdx);
   const toolPath = day.tool ? toolRoute(day.tool, AVAILABLE_ROUTES) : null;
   const toolIsFallback = toolPath === FALLBACK_ROUTE;
-  const finishNow = () => { finish(day.n, can); router.replace('/harmonium/days'); };
+  const finishNow = () => { finish(day.n, can); router.dismissTo('/harmonium/days'); };
 
   return (
     <Screen>
@@ -129,7 +129,7 @@ function DayPage() {
         {status === 'done' ? (
           <>
             <Body x={x} bold>{ct('This day is finished.')}</Body>
-            <Button title={ct('Back to all days')} onPress={() => router.replace('/harmonium/days')} />
+            <Button title={ct('Back to all days')} onPress={() => router.dismissTo('/harmonium/days')} />
           </>
         ) : (
           <>

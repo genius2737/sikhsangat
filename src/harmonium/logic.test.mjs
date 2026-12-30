@@ -8,7 +8,7 @@ import {
   BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MAX_RECORD_MS, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
   airAfter, beatMs, blackKeyNames, cleanEvents, drawnName, finishTake, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
   lessonProgress, markLesson, matchPassed, midiOf, nextBeat, freeName, offsetText, parseHarmonium, parseRecordings, parseSargam, pieceMessage, press,
-  pumpAir, recordPiece, schedule, stepsOf, taalBeats, taalOf, timingWindow, toExercises, toLessons, toMelodies, westernName,
+  pumpAir, recordPiece, schedule, stepsOf, taalBeats, taalOf, timingWindow, toPressFirst, toExercises, toLessons, toMelodies, westernName,
 } from './logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -27,7 +27,14 @@ test('a slide pad on the web: arrow keys move it, Space is one stroke however lo
   pad.onKeyDown(e(' ', true)); pad.onKeyDown(e('Tab')); pad.onKeyDown(e('Home'));
   assert.deepEqual(got, ['up', 'up', 'down', 'down', 'press', 'press']); assert.equal(kept, 7);
   bar.onKeyDown(e(' ')); assert.equal(kept, 7, 'Space still scrolls the page where it does nothing');
+  assert.equal(pad.tabIndex, 0, 'the Tab key reaches it');
   assert.equal(pad.style.userSelect, 'none'); assert.equal(pad.style.touchAction, 'pan-y');
+});
+
+test('a chord: the keyboard moves to the key still to press', () => {
+  assert.deepEqual(toPressFirst([12, 19], []), [12, 19]);
+  assert.deepEqual(toPressFirst([12, 19], [12]), [19, 12]);
+  assert.match(readFileSync(new URL('./pages/play.tsx', import.meta.url), 'utf8'), /toPressFirst\(steps\[match\.i\]\?\.keys \?\? \[\], match\.got\)/);
 });
 
 // ---------- keys, notes and the Sa selector ----------

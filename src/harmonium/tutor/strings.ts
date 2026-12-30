@@ -131,7 +131,7 @@ export const TUTOR_TEXT: Record<string, { pa: string; hi: string }> = {
 
   // ---------- the fifteen levels (lessons.ts): title, goal, tip ----------
   'Your first note: Sa': { pa: 'ਤੁਹਾਡਾ ਪਹਿਲਾ ਸੁਰ: ਸਾ', hi: 'आपका पहला सुर: सा' },
-  'Find middle Sa and press it eight times, calmly.': { pa: 'ਵਿਚਕਾਰਲਾ ਸਾ ਲੱਭੋ ਅਤੇ ਇਸ ਨੂੰ ਅੱਠ ਵਾਰ ਸ਼ਾਂਤੀ ਨਾਲ ਦਬਾਓ।', hi: 'मध्य सा ढूँढ़ें और उसे आठ बार शांति से दबाएँ।' },
+  'Find middle Sa and press it eight times, calmly.': { pa: 'ਵਿਚਕਾਰਲਾ ਸਾ ਲੱਭੋ ਅਤੇ ਇਸ ਨੂੰ ਅੱਠ ਵਾਰ ਸ਼ਾਂਤੀ ਨਾਲ ਦਬਾਓ।', hi: 'बीच का सा ढूँढ़ें और उसे आठ बार शांति से दबाएँ।' },
   'Rest your right thumb on Sa. Keep the bellows moving gently with your left hand.': {
     pa: 'ਆਪਣਾ ਸੱਜਾ ਅੰਗੂਠਾ ਸਾ ਉੱਤੇ ਟਿਕਾਓ। ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ।',
     hi: 'अपना दायाँ अँगूठा सा पर टिकाएँ। बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें।',
