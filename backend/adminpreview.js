@@ -737,6 +737,10 @@
         'Lines light in time where the PC made graded A or B line timings for that day, else Follow along at a reading pace',
         'Nothing but the date, the Ang and the two links is read from the SGPC page; no audio is downloaded, stored or proxied by the server',
         'Dashboard: the Daily Hukamnama page shows every saved day and refetches one'] },
+    { flag: 'feat_ask_pages', open: 'ask', note: 'No API and no key: the phone finds the answer in the lists you approved.',
+      works: ['A typed or spoken question in English, Punjabi or Hindi is answered with the words of a page of the app, with its sources and a button to that page',
+        'It reads only sections that are on, and in them only what you approved: the more you approve, the more it can answer', 'With no answer it says so and shows the closest pages'] },
+    // Ask Sangat Saathi: 404 while off, and also while the server has no ASK_AI_KEY (the app hides it then).
     // The sections with three values (backend/review.js): the app gets approved items only, and only while the switch is on.
     { flag: 'feat_sakhis_more', open: 'sakhis', review: true, counts: ['sakhis'], api: { url: '/api/sakhis', count: arr }, works: ['Every approved sakhi in Punjabi and Hindi too', 'While it is not on for everyone, only the first English sakhis show'] },
     { flag: 'feat_historic_gurdwaras', open: 'historic-gurdwaras', review: true, counts: ['historic_gurdwaras'], api: { url: '/api/historic_gurdwaras', count: arr }, works: ['A list by country, with search', 'Each Gurdwara with its history, its place on the map and its sources'] },
@@ -750,10 +754,6 @@
     { flag: 'feat_topics', open: 'topics', review: true, counts: ['topics'], api: { url: '/api/topics', count: arr }, works: ['Short pages by kind', 'A name in our own texts opens its page inside the app'] },
     { flag: 'feat_sangrand', open: 'sangrand', review: true, note: 'No API of its own: the pauri comes from BaniDB.', works: ['The pauri of the month from Barah Maha Majh, opened from the Hukamnama page', 'A reading plays only when its address and a permission note are in App settings'] },
     { flag: 'feat_gatka_turban', open: 'videos', review: true, api: { url: '/api/links/videos_links', count: (j) => ((j && j.items) || []).filter((x) => ['Gatka', 'Turban tying'].includes(x.section)).length }, works: ['Gatka and turban tying in Videos, in the official player, with credit', 'Only videos with a permission or licence note'] },
-    { flag: 'feat_ask_pages', open: 'ask', note: 'No API and no key: the phone finds the answer in the lists you approved.',
-      works: ['A typed or spoken question in English, Punjabi or Hindi is answered with the words of a page of the app, with its sources and a button to that page',
-        'It reads only sections that are on, and in them only what you approved: the more you approve, the more it can answer', 'With no answer it says so and shows the closest pages'] },
-    // Ask Sangat Saathi: 404 while off, and also while the server has no ASK_AI_KEY (the app hides it then).
     { flag: 'feat_ask_ai', open: 'ask', offStatus: 404, api: { url: '/api/ask', count: (j) => ((j && j.languages) || []).length },
       note: 'Needs ASK_AI_KEY on the server: with the switch on and no key, this test shows an error (404).',
       works: ['A question in English, Punjabi or Hindi gets a short answer in the same language, from the sources found first',
