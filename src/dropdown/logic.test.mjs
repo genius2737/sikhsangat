@@ -1,7 +1,7 @@
 // Run: npm run test:dropdown
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterChoices, moveLit, needsDropdown, needsSearch, placeList, rowHeight, shownLabel, ROW_HEIGHT, startRow, WHOLE } from './logic.ts';
+import { filterChoices, listWidth, moveLit, needsDropdown, needsSearch, placeList, rowHeight, shownLabel, ROW_HEIGHT, startRow, twoLines, WHOLE } from './logic.ts';
 
 const cs = Array.from({ length: 12 }, (_, i) => ({ value: 'v' + i, label: 'Name ' + i, detail: i % 2 ? 'odd' : 'even', keywords: i === 3 ? 'three' : '' }));
 assert.equal(needsDropdown(6), false); assert.equal(needsDropdown(7), true);
@@ -13,6 +13,19 @@ assert.equal(filterChoices(cs, 'odd name').length, 6);
 assert.equal(filterChoices(cs, 'zzz').length, 0);
 assert.equal(rowHeight(1), ROW_HEIGHT);
 assert.ok(rowHeight(1.3) >= 2 * 25 * 1.3 && rowHeight(2) >= 2 * 25 * 2, 'two lines of the usual words fit in a row at large text (M61)');
+{
+  const short = [{ label: 'Japji Sahib' }], day = [{ label: 'Japji Sahib' }, { label: 'Shaheedi: Chhote Sahibzade and Mata Gujri Ji' }];
+  assert.equal(listWidth(300, 360, 1, short), 300, 'as wide as its box'); assert.equal(listWidth(120, 360, 1, short), 240);
+  assert.equal(listWidth(170, 360, 1, day), 336, 'words that need more: wider than a small box, never past the window');
+  assert.equal(listWidth(170, 1280, 1, day), 420);
+  assert.equal(twoLines(1, short, 240), false); assert.equal(twoLines(1.3, short, 240), true);
+  assert.equal(twoLines(1, day, 336), true, 'a long name in the list is not cut with dots');
+  assert.equal(twoLines(1, day, 700), false);
+  // "How loud", a box in half the page at 432 px: the words beside the name leave it less room.
+  const loud = [{ label: 'Completely silent' }, { label: 'The normal sound', detail: 'heard by all in the room' }];
+  assert.ok(listWidth(190, 432, 1, loud) > 380); assert.equal(twoLines(1, loud, listWidth(190, 432, 1, loud)), true);
+  assert.equal(listWidth(100, 360, 1, [{ label: 'ਸ਼ਹੀਦੀ' }]), listWidth(100, 360, 1, [{ label: 'abc' }]), 'signs over a letter take no room');
+}
 console.log('ok  : the search finds every word in the label, detail or search words');
 
 assert.equal(moveLit(-1, 'ArrowDown', 5), 0);

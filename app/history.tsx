@@ -17,7 +17,7 @@ import type { IconName } from '@/ui';
 // Our own pages (owner request v4, part 2), each behind its own switch and waiting for review (backend/review.js):
 // they show here only once the server sends their switch as on (or review, in the preview build).
 const OWN_PAGES: { flag: string; list: string; href: string; icon: IconName; label: string; detail: string }[] = [
-  { flag: FLAG.about, list: 'about_sikhism', href: '/about-sikhism', icon: 'information-circle-outline', label: 'About Sikhism', detail: 'A short introduction in English, ਪੰਜਾਬੀ and हिंदी' },
+  { flag: FLAG.about, list: 'about_sikhism', href: '/about-sikhism', icon: 'information-circle-outline', label: 'About Sikhism', detail: 'A short introduction in English, Punjabi and Hindi' },
   { flag: FLAG.topics, list: 'topics', href: '/topics', icon: 'library-outline', label: 'Know Sikhi', detail: 'Short pages about people, places and ideas' },
   { flag: FLAG.questions, list: 'questions', href: '/questions', icon: 'help-circle-outline', label: 'Common questions', detail: 'Short answers about Sikhi' },
   { flag: FLAG.journeys, list: 'journeys', href: '/journeys', icon: 'map-outline', label: 'Journeys of Guru Nanak Dev Ji', detail: 'Every stop, with its map' },

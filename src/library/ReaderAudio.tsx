@@ -163,7 +163,7 @@ export function useReaderPlay(audio: ReaderAudio, onPlay: () => void, gutka?: Gu
   const slow = starting && waitingLong(since.current, Date.now());
   const on = mine && !slow && (phase === 'playing' || busy);
   const failed = mine && phase === 'error';
-  const name = track ? `${track.title}, ${artistSpoken(track.artist, ct)}` : '';
+  const name = track ? `${track.sehaj ? ct(...angWords(track.sehaj)) : track.title}, ${artistSpoken(track.artist, ct)}` : '';
   const start = () => {
     if (!track) return;
     if (track.item) { audio.startHere(); playList(audio.reading, Math.max(0, audio.reading.findIndex((x) => x.key === track.item!.key)), { collection: 'paath' }); return; }

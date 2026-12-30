@@ -59,7 +59,7 @@ export default function ListScreen() {
           </View>
         ) : null}
         {undo.bar}
-        {!list.items.length ? <><Message art="empty" text={S.emptyList} /><View style={{ alignItems: 'center' }}><Button title={S.title} tone="ghost" onPress={() => router.push('/pothi' as never)} /></View></> : null}
+        {!list.items.length ? <><Message art="empty" text={isFav ? S.emptySaved : S.emptyList} /><View style={{ alignItems: 'center' }}><Button title={S.title} tone="ghost" onPress={() => router.push('/pothi' as never)} /></View></> : null}
         {find.on && list.items.length ? <ScopedBox name={{ en: 'Pothi', pa: 'ਪੋਥੀ', hi: 'पोथी' }} query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
         {find.shown.map((r) => { const i = list.items.indexOf(r); return (
           <ShabadRow
@@ -68,9 +68,9 @@ export default function ListScreen() {
             onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id), list: list.id } })}
             right={(
               <View style={{ flexDirection: 'row' }}>
-                {find.active ? null : <IconButton icon="arrow-up" label={S.moveUp} disabled={i === 0} onPress={() => (isFav ? saved.move(r.id, -1) : update((s) => moveItem(s, list.id, i, i - 1)))} />}
-                {find.active ? null : <IconButton icon="arrow-down" label={S.moveDown} disabled={i === list.items.length - 1} onPress={() => (isFav ? saved.move(r.id, 1) : update((s) => moveItem(s, list.id, i, i + 1)))} />}
-                <IconButton icon="close" label={S.remove} onPress={() => takeOut(r, i)} />
+                {find.active ? null : <IconButton icon="arrow-up" label={`${S.moveUp}: ${r.first}`} disabled={i === 0} onPress={() => (isFav ? saved.move(r.id, -1) : update((s) => moveItem(s, list.id, i, i - 1)))} />}
+                {find.active ? null : <IconButton icon="arrow-down" label={`${S.moveDown}: ${r.first}`} disabled={i === list.items.length - 1} onPress={() => (isFav ? saved.move(r.id, 1) : update((s) => moveItem(s, list.id, i, i + 1)))} />}
+                <IconButton icon="close" label={`${S.remove}: ${r.first}`} onPress={() => takeOut(r, i)} />
               </View>
             )}
           />

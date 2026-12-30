@@ -200,7 +200,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Punjabi and Harmonium lessons, read aloud': { pa: 'ਪੰਜਾਬੀ ਅਤੇ ਹਾਰਮੋਨੀਅਮ ਦੇ ਸਬਕ, ਬੋਲ ਕੇ ਸੁਣਾਏ', hi: 'पंजाबी और हारमोनियम के सबक, बोलकर सुनाए' },
   'Read aloud': { pa: 'ਬੋਲ ਕੇ ਸੁਣਾਏ', hi: 'बोलकर सुनाए' },
   'Save my progress online': { pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ', hi: 'मेरी प्रगति ऑनलाइन सहेजें' },
-  'Optional: take your lessons to a new phone': { pa: 'ਵਿਕਲਪਿਕ: ਆਪਣੇ ਸਬਕ ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਲੈ ਜਾਓ', hi: 'वैकल्पिक: अपने पाठ नए फ़ोन में ले जाएँ' },
+  'Optional: take your lessons to a new phone': { pa: 'ਜੇ ਚਾਹੋ: ਆਪਣੇ ਸਬਕ ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਲੈ ਜਾਓ', hi: 'चाहें तो: अपने पाठ नए फ़ोन में ले जाएँ' },
   'Send feedback': { pa: 'ਸੁਝਾਅ ਭੇਜੋ', hi: 'सुझाव भेजें' },
   'A mistake, a problem or an idea': { pa: 'ਕੋਈ ਗ਼ਲਤੀ, ਸਮੱਸਿਆ ਜਾਂ ਵਿਚਾਰ', hi: 'कोई गलती, समस्या या विचार' },
   // Simran
@@ -261,7 +261,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Typing': { pa: 'ਟਾਈਪ ਕਰਨਾ', hi: 'टाइप करना' },
   'Simran goal': { pa: 'ਸਿਮਰਨ ਦਾ ਟੀਚਾ', hi: 'सिमरन का लक्ष्य' },
   'Your progress': { pa: 'ਤੁਹਾਡੀ ਪ੍ਰਗਤੀ', hi: 'आपकी प्रगति' },
-  'Optional. Carry your harmonium and Punjabi lessons to a new phone.': { pa: 'ਵਿਕਲਪਿਕ। ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਪੰਜਾਬੀ ਸਬਕ ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਲੈ ਜਾਓ।', hi: 'वैकल्पिक। हारमोनियम और पंजाबी पाठ नए फ़ोन में ले जाएँ।' },
+  'Optional. Carry your harmonium and Punjabi lessons to a new phone.': { pa: 'ਜੇ ਚਾਹੋ: ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਪੰਜਾਬੀ ਸਬਕ ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਲੈ ਜਾਓ।', hi: 'चाहें तो: हारमोनियम और पंजाबी पाठ नए फ़ोन में ले जाएँ।' },
   'Content': { pa: 'ਸਮੱਗਰੀ', hi: 'सामग्री' },
   'Server unreachable. Using saved content. Tap to retry.': { pa: 'ਸਰਵਰ ਨਹੀਂ ਮਿਲਿਆ। ਸੰਭਾਲੀ ਸਮੱਗਰੀ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੂਹੋ।', hi: 'सर्वर नहीं मिला। सहेजी सामग्री उपयोग हो रही है। फिर कोशिश के लिए छुएँ।' },
   'Checking the server…': { pa: 'ਸਰਵਰ ਨਾਲ ਜੁੜਿਆ ਜਾ ਰਿਹਾ ਹੈ…', hi: 'सर्वर से जुड़ा जा रहा है…' },

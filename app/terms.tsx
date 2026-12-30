@@ -29,9 +29,9 @@ export default function Terms() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: ct('Sikh terms and meanings') }} />
-      <P muted style={{ marginBottom: 12 }}>{ct('Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.')}</P>
-      <ReviewGate flag={FLAG.terms} name="Sikh terms">
+      <ReviewGate flag={FLAG.terms} name="Sikh terms and meanings">
         {all.length ? <>
+        <P muted>{ct('Words you hear at the gurdwara, explained simply. Search in English, Punjabi or Hindi.')}</P>
         <SearchField value={q} onChangeText={setQ} placeholder={ct('Search a word')} accessibilityLabel={ct('Search Sikh terms')} autoCapitalize="none" style={{ marginVertical: 12 }} />
         <WordLangChooser style={{ marginBottom: 12 }} />
         <Text accessibilityLiveRegion="polite" style={[typo('small', count), { color: t.sub, marginBottom: 8 }]}>{count}</Text>

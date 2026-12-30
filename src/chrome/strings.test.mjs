@@ -15,6 +15,8 @@ for (const [en, v] of Object.entries(CHROME_TEXT)) {
   assert.equal(holes(v.hi), holes(en), `Hindi holes differ: ${en}`);
 }
 assert.ok(n > 100);
+// Everyday words (the owner's rule): the book words for "optional", "am" and "pm" were on Settings, status cards and the reminders.
+for (const [en, v] of Object.entries(CHROME_TEXT)) assert.doesNotMatch(`${v.pa} ${v.hi}`, /वैकल्पिक|पूर्वाह्न|अपराह्न|ਵਿਕਲਪਿਕ|ਪੂ\.ਦੁ\.|ਬਾ\.ਦੁ\./, `a hard word: ${en}`);
 assert.equal(chromeText('pa', 'Read now'), 'ਹੁਣੇ ਪੜ੍ਹੋ');
 assert.equal(chromeText('hi', 'Read now'), 'अभी पढ़ें');
 assert.equal(chromeText('en', 'Read now'), 'Read now');

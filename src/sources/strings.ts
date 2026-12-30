@@ -59,7 +59,7 @@ export const S: Record<Lang, Strings> = {
       busy: 'BaniDB is busy right now. Please wait a minute and try again.',
       missing: 'BaniDB does not have this. Go back and pick another.',
       offline: 'Could not load. Check your connection and try again.',
-      slow: 'This is taking too long. Check your connection, then tap Retry.',
+      slow: 'This is taking too long. Check your connection, then tap Try again.',
     },
     offlineCopy: 'Saved copy on this phone', noText: 'No text returned.',
     readAlongPothi: 'Read along with kirtan in Kirtan Pothi', keertanNote: 'The headings of Amrit Keertan, in their own order.',

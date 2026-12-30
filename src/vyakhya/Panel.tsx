@@ -145,7 +145,7 @@ function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topi
               {needsDropdown(series.length) ? (
                 <Dropdown label={ct(TEXT.speaker)} value={s.key} choices={series.map((x) => ({ value: x.key, label: seriesLabel(x, series), detail: x.source }))} onChange={pick} />
               ) : (
-                <ScrollRow compact navy contentContainerStyle={{ gap: 8 }}>
+                <ScrollRow navy contentContainerStyle={{ gap: 8 }}>
                   {series.map((x) => {
                     const sel = x.key === s.key;
                     return <Pill key={x.key} label={seriesLabel(x, series)} active={sel} onPress={() => pick(x.key)} accessibilityLabel={ct('Speaker: {name}, from {source}', { name: x.speaker, source: x.source })} />;

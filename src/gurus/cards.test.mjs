@@ -82,4 +82,8 @@ test('the switch is off by default in the app and on the server, with its dashbo
   assert.match(read('../../backend/admin.html'), /feat_gurus_layout: '/);
   assert.match(read('../../docs/FEATURE-SWITCHES.md'), /`feat_gurus_layout` \| off/);
 });
+test('the previous and next card ask for their words before they may stop: the first and the last Guru have one side empty', () => {
+  const src = read('./GuruCards.tsx'), body = src.slice(src.indexOf('function Neighbour('));
+  assert.ok(body.indexOf('useChrome()') < body.indexOf('if (!guru)'), 'every hook runs each time');
+});
 console.log(`gurus layout: ${n} tests ok`);

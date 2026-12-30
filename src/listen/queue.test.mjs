@@ -214,4 +214,42 @@ test('seekTarget keeps a jump inside a known length and never sends an unknown l
   assert.match(src, /player\.seekTo\(seekTarget\(\(status\.currentTime \|\| 0\) \+ seconds, status\.duration\)\)/, 'seekBy uses it');
   assert.match(src, /player\.seekTo\(seekTarget\(seconds, status\.duration\)\)/, 'seekTo uses it');
 });
+test('a live station whose stream closes by itself is connected again, a closing one at most twice in a row', () => {
+  assert.deepEqual(L.afterDrop(600, 0), { again: true, n: 1 });
+  assert.deepEqual(L.afterDrop(600, 2), { again: true, n: 1 }, 'it had played well: counted afresh');
+  assert.deepEqual([L.afterDrop(3, 0), L.afterDrop(3, 1), L.afterDrop(3, 2)].map((x) => x.again), [true, true, false]);
+  const src = readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8');
+  assert.match(src, /didJustFinish && itemRef\.current\?\.kind === 'radio'\)[\s\S]{0,300}if \(quiet \|\| hushed\.current\) return;[\s\S]{0,250}startRef\.current\(it, true\)/, 'never after a pause or the sleep timer');
+});
+test('the first report of a web sound that has just started is not a pause', () => {
+  const s = (o) => ({ playing: false, isLoaded: true, isBuffering: false, didJustFinish: false, error: null, ...o });
+  const m = (o) => ({ paused: false, ended: false, readyState: 4, ...o });
+  assert.equal(L.webReport(s({}), m({})).playing, true, 'heard already, at position 0');
+  assert.equal(L.webReport(s({ playing: true }), m({ readyState: 0 })).isLoaded, false, 'nothing has come yet: Connecting');
+  assert.equal(L.webReport(s({}), m({ readyState: 2 })).isBuffering, true);
+  for (const x of [m({ paused: true }), m({ ended: true }), undefined]) assert.equal(L.webReport(s({}), x).playing, false, 'a real pause stays one');
+  assert.equal(L.webReport(s({ error: 'x' }), m({})).playing, false);
+  assert.match(readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8'), /Platform\.OS === 'web' \? webReport\(told/);
+});
+const load = (total, asked = []) => async (offset) => { asked.push(offset); const items = Array.from({ length: Math.max(0, Math.min(50, total - offset)) }, (_, i) => it(offset + i)); return { items, count: items.length, total }; };
+await (async () => {
+  let asked = [], more = Q.pagesAfter(load(120, asked), 50), q = Array.from({ length: 50 }, (_, i) => it(i)), p;
+  do { p = await more(); q = Q.joined(q, p.items); } while (!p.done);
+  test('a list longer than its first page goes on to its real end', () => { assert.deepEqual(asked, [50, 100]); assert.equal(q.length, 120); assert.equal(q[119].key, 'library:119'); });
+  for (const [start, next, want] of [[50, 100, [100, 0]], [100, 0, [0, 50]]]) {
+    asked = []; more = Q.pagesAfter(load(120, asked), next, start);
+    do { p = await more(); } while (!p.done);
+    test(`a list begun at row ${start} goes round to its beginning`, () => assert.deepEqual(asked, want));
+  }
+  asked = []; more = Q.pagesAfter(async (o) => { asked.push(o); if (asked.length === 1) throw new Error('offline'); return { items: [], count: 0, total: 120 }; }, 50);
+  await more().catch(() => {}); p = await more();
+  test('a page that did not come is asked for again; an empty one ends the list', () => { assert.deepEqual(asked, [50, 50]); assert.equal(p.done, true); });
+})();
+test('the next page is asked for near the end, with Shuffle at every recording', () => {
+  assert.equal(Q.nearEnd('next', 10, 50), false);
+  assert.equal(Q.nearEnd('next', 45, 50), true);
+  assert.equal(Q.nearEnd('shuffle', 3, 50), true);
+  assert.equal(Q.nearEnd('next', -1, 50), false);
+  for (const f of ['src/kirtanlibrary/KirtanLibraryView.tsx', 'src/library/components.tsx', 'src/listen/useRagi.ts']) assert.match(readFileSync(join(ROOT, f), 'utf8'), /playList\([\s\S]*more/, f);
+});
 console.log(`\n${n} queue tests passed`);

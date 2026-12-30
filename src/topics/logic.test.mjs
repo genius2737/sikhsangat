@@ -114,4 +114,7 @@ test('a page is shared whole: its name, its line, every part, and where it came 
     assert.doesNotMatch(words, /undefined|\n\n\n/, x.id);
   }
 });
+test('no line of a topic page is cut at large text', () => {
+  for (const f of ['topics', 'topic/[id]']) assert.doesNotMatch(read(`../../app/${f}.tsx`), /numberOfLines=\{\d/, f);
+});
 console.log(`${n} topic tests passed`);

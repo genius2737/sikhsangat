@@ -1200,19 +1200,22 @@ function applyTheme(t) {
   $('#themeLbl').textContent = 'Theme: ' + (t || 'auto');
 }
 applyTheme(store.get('theme'));
-$('#navTheme').onclick = () => { const order = [null, 'light', 'dark']; const next = order[(order.indexOf(store.get('theme')) + 1) % 3]; store.set('theme', next || ''); applyTheme(next); };
+$('#navTheme').onclick = () => { const order = [null, 'light', 'dark']; const next = order[(order.indexOf(store.get('theme') || null) + 1) % 3]; store.set('theme', next || ''); applyTheme(next); };
 
 // ---------- shell ----------
 async function boot() {
   // A failure here (not only an expired session) goes back to the sign-in box and says why, instead of a silent bounce.
   try { schema = await api('GET', '/admin/schema'); } catch (e) { logout(); $('#loginErr').textContent = `The dashboard could not load: ${e.message}`; return; }
   $('#login').style.display = 'none'; $('#app').style.display = 'grid';
-  $('#navList').innerHTML = Object.entries(schema.collections).map(([k, v]) =>
-    `<button class="item" data-k="${esc(k)}"><span class="dot none" data-dot="${esc(k)}"></span><span class="lbl">${esc(v.label)}</span><span class="count" data-count="${esc(k)}">·</span></button>`).join('');
-  $$('#navList .item').forEach((a) => a.onclick = () => go(() => showList(a.dataset.k)));
-  // Kirtan library: one place. The sidebar item opens the whole library (every recorded track, by raga and ragi, with
-  // the 10 Portals in their own section and filter); the Portals list itself opens from there (Edit the Portals).
-  const kItem = $('#navList [data-k="kirtan"]'); if (kItem) kItem.replaceWith($('#navKirtanLib'));
+  // Once for this page: after a sign out and a new sign in the menu is there already, in its groups.
+  if ($('#navList')) {
+    $('#navList').innerHTML = Object.entries(schema.collections).map(([k, v]) =>
+      `<button class="item" data-k="${esc(k)}"><span class="dot none" data-dot="${esc(k)}"></span><span class="lbl">${esc(v.label)}</span><span class="count" data-count="${esc(k)}">·</span></button>`).join('');
+    $$('#navList .item').forEach((a) => a.onclick = () => go(() => showList(a.dataset.k)));
+    // Kirtan library: one place. The sidebar item opens the whole library (every recorded track, by raga and ragi, with
+    // the 10 Portals in their own section and filter); the Portals list itself opens from there (Edit the Portals).
+    const kItem = $('#navList [data-k="kirtan"]'); if (kItem) kItem.replaceWith($('#navKirtanLib'));
+  }
   groupMenu();
   await Promise.all([refreshStats(), loadMe()]);
   openPage(showOverview); // the first page says what does not play and what waits (M58)
@@ -3272,9 +3275,11 @@ async function reshowStation(id) {
   try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, { ...row, status: 'shown', _was: row }); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); if (current === 'radio') await loadStationCheck(); renderTable(id); afterSave('Shown in the app again'); }
   catch (e) { toastErr(e); }
 }
+// What Delete calls a row: its own title or name (in Gurdwaras by city the first box is only the city), else its first box.
+const rowCalled = (def, row) => row.title || row.name || row[def.fields[0].key];
 async function removeRow(id) {
   const def = schema.collections[current], row = view.rows.find((r) => r.id === id);
-  const name = row[def.fields[0].key];
+  const name = rowCalled(def, row);
   if (!(await ask('Delete this item?', `<p><b>${esc(name)}</b> will be removed from the app. You can take it back with Undo for one minute, and later under Changes.</p>`, 'Delete', true))) return;
   try { await api('DELETE', `/admin/${current}/${encodeURIComponent(id)}`); view.rows = view.rows.filter((r) => r.id !== id); renderTable(); afterSave('Deleted'); }
   catch (e) { toastErr(e); }
@@ -3436,10 +3441,10 @@ function renderSearch() {
     const pv = pvk && g.kind !== 'banis' ? `<button type="button" class="sm" data-gpv="${gi}:${ii}" aria-label="Preview ${esc(it.title)}">Preview</button>` : '';
     const label = GS_OPEN[g.kind] || 'Open';
     const open = `<button type="button" class="sm${g.kind === 'list' ? ' primary' : ''}" data-gopen="${gi}:${ii}" aria-label="${esc(label)}: ${esc(it.title)}">${esc(label)}</button>`;
-    const field = it.field === 'id' ? 'matched its id' : it.field ? `matched in ${it.field.replace(/\s*\(.*$/, '')}` : '';
+    const field = it.field === 'id' ? 'matched its id' : it.field ? `matched in ${it.field.replace(/\s*[(:].*$/, '')}` : '';
     const edits = g.kind === 'tree' ? ['move', 'rename', it.hidden ? 'show' : 'hide'].map((a) => `<button type="button" class="sm" data-gtree="${a}" data-id="${esc(it.id)}" aria-label="${a}: ${esc(it.title)}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('') : '';
     return `<div class="gs-hit"><div class="what"><button type="button" class="open" data-gopen="${gi}:${ii}" lang="${/[਀-੿]/.test(it.title) ? 'pa' : 'en'}">${esc(it.title)}</button>
-      <div class="hint">${esc([it.detail, field].filter(Boolean).join(' · '))}</div>${noPlayBadge(info)}</div>
+      <div class="hint">${[it.detail, field].filter(Boolean).join(' · ').split(' · ').map((x) => `<span>${esc(x)}</span>`).join(' · ')}</div>${noPlayBadge(info)}</div>
       <div class="act">${play}${pv}${open}${edits}</div></div>`;
   };
   const groups = d.groups.map((g, gi) => ({ g, gi })).filter(({ g }) => g.count);
@@ -4479,7 +4484,7 @@ async function showSettings() {
     $('#phone').innerHTML = `${d.maintenance.trim() ? `<div class="pbanner">${esc(d.maintenance)}</div>` : ''}
       <div class="pname">${esc(d.appName) || 'Untitled'}</div><div class="ptag">${esc(d.tagline)}</div>
       <div class="ptile" style="background:${L.navy};border-color:${L.navy};color:#F6F0E1"><small style="color:${L.accent}">Today's Hukamnama</small><div>Read today's Hukamnama</div><span class="pbtn" style="background:${L.accent};color:${L.onAccent}">Read now</span></div>
-      <div class="ptile"><small style="color:${L.accent}">In the menu</small><div style="font-size:14px;font-family:var(--sans)">${on.map(esc).join(' · ') || 'Nothing switched on'}</div></div>
+      <div class="ptile"><small style="color:${L.icon}">In the menu</small><div style="font-size:14px;font-family:var(--sans)">${on.map(esc).join(' · ') || 'Nothing switched on'}</div></div>
       <span class="pbtn" style="background:${L.accent};color:${L.onAccent}">Start Simran</span><span class="pchip" style="background:${L.sand};color:${L.icon}">Icon</span>
       <div class="phone pdark"><small class="pmode">Dark mode</small>
         <div class="ptile"><small style="color:${D.accent}">Today's Hukamnama</small><div>Read today's Hukamnama</div></div>

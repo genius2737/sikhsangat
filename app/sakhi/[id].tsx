@@ -90,7 +90,7 @@ function Sakhi() {
   const header = <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.reader } }} />;
   if (!s) return (
     <Screen>
-      {header}
+      <Stack.Screen options={{ title: ct('Sakhis') }} />
       <P>{ct("This story isn't available. It may have been removed or renamed.")}</P>
       <Button title={ct('All stories')} tone="ghost" icon="chevron-forward" style={{ marginTop: 16 }} onPress={() => router.replace('/sakhis')} />
     </Screen>
