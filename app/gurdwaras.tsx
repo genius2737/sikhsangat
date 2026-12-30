@@ -123,6 +123,7 @@ function Gurdwaras() {
 
   const askAndLocate = async () => {
     setExplain(false); setBusy('Finding your location…'); setError(''); looking.current = '';
+    again.current = askAndLocate; // Try again after a cancel looks here again, not in the town searched before
     const ctl = newJob();
     // The clock starts at the tap and again once location is allowed: the system prompt's time does not count.
     let deadline = startClock();

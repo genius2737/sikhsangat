@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  EMPTY, clearRecent, putBack, restoreRecent, FAV_ID, FAV_NAME, KEYBOARD_ROWS, MAX_ITEMS, MAX_RECENT, RAAGS, SPEEDS, SPEED_NAMES,
+  EMPTY, clearRecent, putBack, restoreRecent, FAV_ID, FAV_NAME, KEYBOARD_ROWS, MAX_ITEMS, MAX_LISTS, MAX_RECENT, listFull, listsFull, RAAGS, SPEEDS, SPEED_NAMES,
   addToList, angOf, cleanLetters, cleanPrefs, cleanState, cleanWords, createList, credits, deleteList, firstLetters, inList, keptIds,
   letterOf, lineAt, listById, listsWith, matchLines, matchesLetters, move, moveItem, moveList, newListId, parseAngShabads, parseSavedShabad,
   parseSearch, parseShabad, parseTracks, pickTrack, pushRecent, refOf, removeFromList, renameList, searchSaved, shareText, stepInList,
@@ -316,5 +316,19 @@ test('a keypad key adds a letter; a letter of the other family starts again; Del
   assert.equal(dropLetter('sn'), 's');
 });
 test('Devanagari digits open an Ang too', () => assert.equal(angOf('७००'), 700));
+
+test('a full list, or as many lists as there can be, is said in the sheet and never answered with "Added"', () => {
+  const full = { ...EMPTY, lists: [...EMPTY.lists, { id: 'a', name: 'A', items: Array.from({ length: MAX_ITEMS }, (_, i) => ({ id: i + 1, first: 'ਸ', roman: '', ang: 1, raag: '' })) }] };
+  assert.equal(listFull(full, 'a'), true); assert.equal(listFull(full, FAV_ID), false); assert.equal(listFull(EMPTY, 'none'), false);
+  assert.equal(listsFull(EMPTY), false); assert.equal(listsFull({ ...EMPTY, lists: Array.from({ length: MAX_LISTS }, (_, i) => ({ id: `l${i}`, name: 'x', items: [] })) }), true);
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const sheet = read('../../app/pothi/shabad.tsx').split('function ListPicker')[1];
+  assert.match(sheet, /if \(!has && listFull\(st, listId\)\) return say\(S\.listFull\);/); assert.match(sheet, /if \(listsFull\(st\)\) return say\(S\.listsFull\(MAX_LISTS\)\);/);
+  assert.match(sheet, /const \[said, say\] = useState\(''\)/, 'the note stands in the sheet, not behind it');
+  assert.match(read('../../app/pothi/gutka.tsx'), /full \? S\.listsFull\(MAX_LISTS\)/);
+});
+test('deleting a list on a page opened by its address leads to My Gutka, never to a page that stays', () => {
+  assert.match(readFileSync(new URL('../../app/pothi/list.tsx', import.meta.url), 'utf8'), /if \(router\.canGoBack\(\)\) router\.back\(\); else router\.replace\('\/pothi\/gutka' as never\);/);
+});
 
 console.log(`\n${n} tests passed`);

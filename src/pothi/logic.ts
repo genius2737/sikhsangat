@@ -382,6 +382,9 @@ export function renameList(s: PothiState, id: string, name: string): PothiState 
 export const deleteList = (s: PothiState, id: string): PothiState => (id === FAV_ID ? s : { ...s, lists: s.lists.filter((l) => l.id !== id) });
 
 export const inList = (s: PothiState, listId: string, shabadId: number) => !!listById(s, listId)?.items.some((x) => x.id === shabadId);
+export const listsFull = (s: PothiState) => s.lists.length >= MAX_LISTS;
+// A list of the person's own holds MAX_ITEMS; the screen says so instead of "Added".
+export const listFull = (s: PothiState, listId: string) => listId !== FAV_ID && (listById(s, listId)?.items.length ?? 0) >= MAX_ITEMS;
 // Added at the end; a Shabad is in a list at most once.
 export function addToList(s: PothiState, listId: string, ref: ShabadRef): PothiState {
   const r = cleanRef(ref), l = listById(s, listId);

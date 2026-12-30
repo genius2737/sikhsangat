@@ -45,6 +45,8 @@ function Person() {
   const meName = nameOf(tree.meId);
   const rel = relText(rels.get(p.id));
   const save = (t: Tree) => saveTree(t);
+  // To the tree itself, however many people were opened one after the other on the way here.
+  const toTree = () => router.dismissTo({ pathname: '/familytree/tree', params: { id: tree.id } });
   const kids = childrenOf(tree, p.id, idx);
   const sibs = siblingsOf(tree, p.id, idx);
 
@@ -84,7 +86,7 @@ function Person() {
     if (!r.ok) { setConfirm(false); return setMsg({ text: S.linkError[r.error], bad: true }); }
     save(r.tree);
     offerBack({ kind: 'person', name, treeId: tree.id, photos: p.photo ? [p.photo] : [], back: () => { const now = currentTree(tree.id); if (now) save(putBack(now, tree, p.id)); } });
-    router.back();
+    if (router.canGoBack()) router.back(); else toTree(); // after a reload of the web page there is no page to go back to
   };
 
   // A list of relatives; parents and spouses can be unlinked (both people stay in the tree).
@@ -187,7 +189,7 @@ function Person() {
       </More>
       <More label={S.more}>
         <View style={{ gap: 10 }}>
-          <BigButton wide label={S.startHere} icon="git-network-outline" onPress={() => { save({ ...tree, rootId: p.id, collapsed: [] }); router.back(); }} />
+          <BigButton wide label={S.startHere} icon="git-network-outline" onPress={() => { save({ ...tree, rootId: p.id, collapsed: [] }); toTree(); }} />
           <BigButton wide label={S.seeFromHere} icon="eye-outline" disabled={tree.meId === p.id} onPress={() => save({ ...tree, meId: p.id })} />
         </View>
       </More>
