@@ -36,3 +36,9 @@ export function toItems(kind: OwnKind, person: string, series: OwnSeries, server
 
 // A long series opens in steps, so 122 rows are never drawn at once.
 export const STEP = 25;
+
+// Every own recording of a kind as one list, for a page's search box, with the words each is found by: its series, its own title and who speaks.
+export type OwnItem = ReturnType<typeof toItems>[number];
+export const allItems = (kind: OwnKind, people: OwnPerson[], server: string, notNamed: string): OwnItem[] =>
+  people.flatMap((p) => p.series.flatMap((s) => toItems(kind, p.name, s, server, notNamed)));
+export const ownText = (it: { title: string; artist: string }) => `${it.title} ${it.artist}`;

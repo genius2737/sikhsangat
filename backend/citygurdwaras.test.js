@@ -17,6 +17,12 @@ const j = async (m, p, b, t) => {
 };
 const row = (over = {}) => ({ city: 'Test City', name: 'Test name', gurmukhi: '', address: 'Test address', lat: '0.01', lon: '-0.02', by: 'Test person, 1 Jan 2027', active: 'yes', ...over });
 
+// The box before Delete names the Gurdwara, not only its city: a city has many.
+const line = /^const rowCalled = .*$/m.exec(fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8'))?.[0] || '';
+const rowCalled = new Function(line + '; return rowCalled;')();
+ok(rowCalled({ fields: [{ key: 'city' }, { key: 'name' }] }, row()) === 'Test name', 'Delete names the Gurdwara');
+ok(rowCalled({ fields: [{ key: 'gurmukhi' }] }, { gurmukhi: 'ਕੰਮ' }) === 'ਕੰਮ', 'a row with no title or name goes by its first box');
+
 (async () => {
   for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   const t = (await j('POST', '/api/admin/login', { password: 'testpw-city' })).j.token;

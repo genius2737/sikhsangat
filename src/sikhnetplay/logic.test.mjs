@@ -92,6 +92,11 @@ test('an artist is found by a part of the name, by its words in any order and by
   assert.deepEqual(filterTracks(c, { query: 'harjinder' }).map((t) => t[0]), ['a'], 'the recordings of an artist are found by the artist too');
 });
 
+test('every category shows how many recordings it has, however long the words are, and the page is named as on More', () => {
+  const page = readFileSync(new URL('../../app/sikhnet-play.tsx', import.meta.url), 'utf8');
+  assert.match(page, /<ArchTile key=\{i\}[^\n]*mark=\{n\.toLocaleString\(\)\}/); assert.match(page, /title: ct\(TITLE\)/);
+});
+
 test('a category or an artist opened by its address offers the way to the whole list, named after it', () => {
   const page = readFileSync(new URL('../../app/sikhnet-play.tsx', import.meta.url), 'utf8');
   assert.match(page, /\{fromList \? null : <Pill label=\{artist != null \? L\.artists : L\.categories\}/);

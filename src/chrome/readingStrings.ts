@@ -104,7 +104,7 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   'Smaller text, now {n}': { pa: 'ਛੋਟੇ ਅੱਖਰ, ਹੁਣ {n}', hi: 'छोटे अक्षर, अब {n}' },
   'Larger text, now {n}': { pa: 'ਵੱਡੇ ਅੱਖਰ, ਹੁਣ {n}', hi: 'बड़े अक्षर, अब {n}' },
   'Hindi transliteration (Devanagari)': { pa: 'ਹਿੰਦੀ ਲਿਪੀਅੰਤਰ (ਦੇਵਨਾਗਰੀ)', hi: 'हिंदी लिप्यंतरण (देवनागरी)' },
-  'Auto-scroll speed {value}. Tap to change.': { pa: 'ਆਪੇ ਸਕਰੋਲ ਦੀ ਰਫ਼ਤਾਰ {value}। ਬਦਲਣ ਲਈ ਦਬਾਓ।', hi: 'अपने आप स्क्रोल की गति {value}। बदलने के लिए दबाएँ।' },
+  'Auto-scroll speed {value}. Tap to change.': { pa: 'ਸਕ੍ਰੋਲ ਦੀ ਰਫ਼ਤਾਰ {value}। ਬਦਲਣ ਲਈ ਦਬਾਓ।', hi: 'स्क्रोल की गति {value}। बदलने के लिए दबाएँ।' },
   'Long press to copy this verse': { pa: 'ਇਹ ਪੰਗਤੀ ਕਾਪੀ ਕਰਨ ਲਈ ਦੇਰ ਤੱਕ ਦਬਾਓ', hi: 'यह पंक्ति कॉपी करने के लिए देर तक दबाएँ' },
   'Find in this text': { pa: 'ਇਸ ਪਾਠ ਵਿੱਚ ਲੱਭੋ', hi: 'इस पाठ में खोजें' },
   'Clear find': { pa: 'ਖੋਜ ਮਿਟਾਓ', hi: 'खोज मिटाएँ' },

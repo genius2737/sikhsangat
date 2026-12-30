@@ -147,7 +147,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         if (folded) return (
           <View key={g.name} style={{ marginTop: k ? 0 : 12 }}>
             <EntryRow label={`${say(g.name)}, ${g.rows.length}`} expanded={opened} mark={opened ? 'chevron-up' : 'chevron-down'} onPress={() => setOpen({ ...open, [g.name]: !opened })}>
-              <Text style={[typo('label', say(g.name), 16), { color: th.ink }]}>{`${say(g.name)}\u00a0· ${g.rows.length}`}</Text>
+              <Text style={[typo('label', say(g.name), 16), { color: th.ink }]}>{`${say(g.name)}\u00a0·\u00a0${g.rows.length}`}</Text>
             </EntryRow>
             {opened ? <View style={{ marginVertical: 8 }}><ListGroup>{g.rows.map(linkRow)}</ListGroup></View> : null}
           </View>
@@ -156,7 +156,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         const groupName = say(g.name);
         return (
           <View key={g.name} style={{ marginTop: 20 }}>
-            <Text accessibilityRole="header" style={[typo('heading', groupName, 18, 28), { color: th.ink, marginBottom: 6 }]}>{`${groupName}\u00a0· ${g.rows.length}`}</Text>
+            <Text accessibilityRole="header" style={[typo('heading', groupName, 18, 28), { color: th.ink, marginBottom: 6 }]}>{`${groupName}\u00a0·\u00a0${g.rows.length}`}</Text>
             {shown.length ? <ListGroup>{shown.map(linkRow)}</ListGroup> : null}
             {more || (opened && g.rows.length > FIRST_ROWS) ? (
               <Button title={opened ? ct(TEXT.showLess) : `${ct(TEXT.showAll)} (${g.rows.length})`} tone="ghost" onPress={() => setOpen({ ...open, [g.name]: !opened })} style={{ marginTop: 6 }} />
