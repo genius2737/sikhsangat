@@ -119,7 +119,7 @@ export default function SyncedText() {
       >
         {tm.lines.map((l, i) => {
           const state = lineState(l, now, i === focus);
-          const a = three ? angAids.get(l.ang, l.line) : null;
+          const a = three ? angAids.get(l.ang, l.words.map((w) => w.w).join(' ')) : null;
           // The Gurmukhi may be hidden while the same line stands in Roman or Hindi letters.
           const hide = three && !letters.gurmukhi && ((letters.roman && !!a?.roman) || (letters.devanagari && !!a?.devanagari));
           return (

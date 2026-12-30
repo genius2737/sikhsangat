@@ -95,6 +95,16 @@ export function aidsFromPage(raw: unknown, want: Map<number, string>, used: Set<
   return out;
 }
 
+// The same by the line's own Gurmukhi: two or three verses often stand on one printed line of an Ang, so a line number does not
+// name a verse, and each of them got the first one's meaning. A line that stands twice on an Ang has the same words, so the same aids.
+export const lineKey = (gur: string) => norm(gur);
+export function aidsOfAng(raw: unknown, lines: readonly string[], used: Set<string> = new Set()): Map<string, LineAids> {
+  const want = new Set(lines.map(lineKey)), out = new Map<string, LineAids>();
+  const verses = raw && typeof raw === 'object' && Array.isArray((raw as any).page) ? (raw as any).page : [];
+  for (const v of verses) { const k = lineKey(s(v?.verse?.unicode)); if (k && want.has(k) && !out.has(k)) out.set(k, aidsOfVerse(v, used)); }
+  return out;
+}
+
 // The credit line for the aids shown.
 export function aidsCredit(used: Iterable<string>, shown: { scripts: Script[]; meanings: Meaning[] }): string {
   const names = [...new Set([...used].filter((k) => shown.meanings.includes(k.split('.')[0] as Meaning)).map((k) => TRANSLATORS[k] || 'BaniDB'))];

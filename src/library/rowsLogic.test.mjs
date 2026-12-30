@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as R from './rowsLogic.ts';
-import { aidsFromPage, aidsFromShabad, aidsOfVerse } from './kirtanText.ts';
+import { aidsFromPage, aidsFromShabad, aidsOfAng, aidsOfVerse, lineKey } from './kirtanText.ts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 let n = 0;
@@ -86,6 +86,15 @@ test('ang answers (word-timed paath): aids only for lines whose Gurmukhi matches
   assert.ok(used.has('en.bdb'));
   assert.equal(aidsFromPage(null, new Map([[1, 'x']])).size, 0);
   assert.equal(aidsFromShabad({ verses: [verse(7, 1, 'ਕਖ')] }, new Map([[7, 'ਕਖ']])).get(7).roman, 'roman 7');
+});
+
+test('two verses on one printed line of an Ang: each has its own meaning (Ang 14, line 2)', () => {
+  const page = { page: [verse(1, 2, 'ਕਖ ਗਘ ॥'), verse(2, 2, 'ਚਛ ਜਝ ॥'), verse(3, 2, 'ਟਠ ਡਢ ॥')] };
+  const m = aidsOfAng(page, ['ਕਖ ਗਘ ॥', 'ਚਛ  ਜਝ ॥', 'ਹੋਰ ॥']);
+  assert.equal(m.get(lineKey('ਕਖ ਗਘ ॥')).en, 'english 1');
+  assert.equal(m.get(lineKey('ਚਛ ਜਝ ॥')).en, 'english 2');
+  assert.equal(m.size, 2, 'a line that is not asked for, or not exactly BaniDB\'s, gets nothing');
+  assert.match(readFileSync(new URL('./hooks.ts', import.meta.url), 'utf8'), /aidsOfAng\(raw, tm\.lines/);
 });
 
 test('ahead-of-time fetch: the current ang and the next ones, SGGS only, once each', () => {
