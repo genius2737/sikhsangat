@@ -47,8 +47,8 @@ export const TEXT = {
   backToToday: { pa: 'ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਤੇ ਵਾਪਸ', en: "Back to today's", hi: 'आज के हुकमनामे पर वापस' },
   offline: { pa: 'ਆਫ਼ਲਾਈਨ: ਆਖ਼ਰੀ ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ।', en: 'Offline: showing the last saved Hukamnama.', hi: 'ऑफ़लाइन: आख़िरी सहेजा हुकमनामा।' },
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਸਵੇਰੇ 6 ਵਜੇ (ਭਾਰਤ) ਤੋਂ ਬਾਅਦ ਦੇਖੋ।', en: "Today's Hukamnama is not here yet. Look again after 6 am India time.", hi: 'आज का हुकमनामा अभी नहीं आया। सुबह 6 बजे (भारत) के बाद देखें।' },
-  retry: { pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼', en: 'Try again', hi: 'फिर कोशिश' },
-  loadFailed: { pa: 'ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਆਇਆ। ਇੰਟਰਨੈੱਟ ਦੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: 'The Hukamnama could not load. Check the connection and try again.', hi: 'हुकमनामा नहीं आया। इंटरनेट देखकर फिर कोशिश करें।' },
+  retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर से कोशिश करें' },
+  loadFailed: { pa: 'ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਆਇਆ। ਇੰਟਰਨੈੱਟ ਦੇਖ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: 'The Hukamnama could not load. Check the connection and try again.', hi: 'हुकमनामा नहीं आया। इंटरनेट देखकर फिर से कोशिश करें।' },
   // DRAFT, native check needed (job 214): shown when the Hukamnama on screen is from an earlier day.
   older: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਇੱਥੇ ਨਹੀਂ ਆਇਆ। ਇਹ ਉੱਪਰ ਲਿਖੀ ਤਾਰੀਖ਼ ਦਾ ਹੈ।', en: 'Today’s Hukamnama is not here yet. This one is from the date above.', hi: 'आज का हुकमनामा अभी यहाँ नहीं आया। यह ऊपर लिखी तारीख़ का है।' },
   // DRAFT, native check needed (job 122): the next four are new in the Duet states.

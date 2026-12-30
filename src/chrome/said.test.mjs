@@ -47,7 +47,7 @@ test('no line is written twice, or over a line another table already writes', ()
 
 test('a made sentence is turned whole or not at all', () => {
   assert.equal(saidIn('en', 'Oops! Try again.'), 'Oops! Try again.');
-  assert.equal(saidIn('pa', 'Oops! Try again. The first 2 are right.', 'learn'), 'ਓਹੋ! ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਪਹਿਲੇ 2 ਸਹੀ ਹਨ।', 'two lines, one after the other');
+  assert.equal(saidIn('pa', 'Oops! Try again. The first 2 are right.', 'learn'), 'ਓਹੋ! ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਪਹਿਲੇ 2 ਸਹੀ ਹਨ।', 'two lines, one after the other');
   assert.equal(saidIn('pa', 'Oops! Try again. This line is in no table.'), 'Oops! Try again. This line is in no table.', 'never half and half');
   assert.equal(saidIn('hi', 'Find work now'), 'Find work now', 'a lesson line is not used for another screen');
   assert.equal(saidIn('pa', 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ'), 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ', 'Gurmukhi is copied');

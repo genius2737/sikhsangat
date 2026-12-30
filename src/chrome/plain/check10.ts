@@ -6,7 +6,7 @@ import type { DraftGroup } from '../shellStrings.ts';
 export const CHECK10_GROUPS: DraftGroup[] = [
   {
     where: 'app/news-gallery.tsx', text: {
-      'The photos could not be loaded. Check the internet and try again.': { pa: 'ਫ਼ੋਟੋਆਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀਆਂ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'फ़ोटो नहीं खुल सकीं। इंटरनेट देखें और फिर कोशिश करें।' },
+      'The photos could not be loaded. Check the internet and try again.': { pa: 'ਫ਼ੋਟੋਆਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀਆਂ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'फ़ोटो नहीं खुल सकीं। इंटरनेट देखें और फिर से कोशिश करें।' },
     },
   },
   {

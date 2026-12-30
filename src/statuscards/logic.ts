@@ -305,7 +305,7 @@ export const TEXT = {
   imageFailed: { pa: 'ਤਸਵੀਰ ਨਹੀਂ ਬਣ ਸਕੀ।', en: 'Could not make the picture.', hi: 'तस्वीर नहीं बन सकी।' },
   loading: { pa: 'ਪੰਗਤੀ ਆ ਰਹੀ ਹੈ…', en: 'Loading the line…', hi: 'पंक्ति आ रही है…' },
   failed: { pa: 'ਪੰਗਤੀ ਨਹੀਂ ਆ ਸਕੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ।', en: 'The line could not be loaded. Please check the internet.', hi: 'पंक्ति नहीं आ सकी। इंटरनेट देखें।' },
-  retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर कोशिश करें' },
+  retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर से कोशिश करें' },
   empty: { pa: 'ਇਸ ਕਾਰਡ ਲਈ ਕੋਈ ਪੰਗਤੀ ਨਹੀਂ ਮਿਲੀ।', en: 'No line could be chosen for this card.', hi: 'इस कार्ड के लिए कोई पंक्ति नहीं मिली।' },
   // DRAFT for a native reader (Punjabi, Hindi), 24 Dec 2026: the link under every card.
   fullShabad: { pa: 'ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ', en: 'Read the full shabad', hi: 'पूरा शबद पढ़ें' },

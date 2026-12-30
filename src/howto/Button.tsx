@@ -2,7 +2,7 @@
 // it; once the slides of that page were opened, or the line was closed, the question mark in the top bar beside Search is the same
 // button and the page has its room back (docs/HOW-THIS-WORKS.md). Only on pages that have slides (./routes.ts).
 import React from 'react';
-import { Platform, Pressable, Text, View, type ColorValue } from 'react-native';
+import { Platform, Pressable, Text, useWindowDimensions, View, type ColorValue } from 'react-native';
 import { useGlobalSearchParams, useSegments } from 'expo-router';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
@@ -23,12 +23,14 @@ export function useHowKey(page: string, params: Record<string, unknown> = {}): s
   if (!on(HOWTO_FLAG) || (LIST_OF[page] && !showsRows(LIST_OF[page], on, content))) return null;
   return findKey(HOWTO_PAGES, page === 'home' && state.settings.easyMode ? 'home-easy' : page, params);
 }
+// A phone held sideways is too low for a line of its own (the harmonium's panel was left 12 px high under it): there it is the question mark.
+const useLine = () => { const { width, height } = useWindowDimensions(), { kept, ready } = useHowto(); return { ready, line: (key: string) => showStrip(kept, key, width, height) }; };
 const useHere = () => useHowKey(pageKey(useSegments().join('/')), useGlobalSearchParams());
 
 /** The question mark in the top bar; nothing while the line is on the page. */
 export function HowButton({ color, style }: { color?: ColorValue; style?: object }) {
-  const t = useTheme(), lang = useChromeLang(), key = useHere(), { kept, ready } = useHowto();
-  if (!key || !ready || showStrip(kept, key)) return null;
+  const t = useTheme(), lang = useChromeLang(), key = useHere(), { ready, line } = useLine();
+  if (!key || !ready || line(key)) return null;
   return (
     <Pressable onPress={() => openHow(key)} accessibilityRole="button" accessibilityLabel={HOW[lang]} hitSlop={4}
       style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 }, style]}>
@@ -39,8 +41,8 @@ export function HowButton({ color, style }: { color?: ColorValue; style?: object
 
 /** The line at the top of a page. `inside`: it stands in the page's own column (Home), not above the page. */
 export function HowStrip({ page, params, inside }: { page: string; params?: Record<string, unknown>; inside?: boolean }) {
-  const t = useTheme(), lang = useChromeLang(), key = useHowKey(page, params), { kept, ready } = useHowto();
-  if (!key || !ready || !showStrip(kept, key)) return null;
+  const t = useTheme(), lang = useChromeLang(), key = useHowKey(page, params), { ready, line } = useLine();
+  if (!key || !ready || !line(key)) return null;
   return (
     <View style={inside ? { marginTop: 10 } : { paddingHorizontal: 20, paddingTop: 2, paddingBottom: 6, backgroundColor: t.bg }}>
       <View style={[column, { flexDirection: 'row', alignItems: 'center', backgroundColor: t.sand, borderRadius: radius.chip }]}>

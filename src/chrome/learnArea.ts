@@ -198,7 +198,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Hear {name}': { pa: '{name} ਸੁਣੋ', hi: '{name} सुनें' },
     'Hear {name} slowly': { pa: '{name} ਹੌਲੀ ਸੁਣੋ', hi: '{name} धीरे सुनें' },
     'Sound not added yet': { pa: 'ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ ਗਈ', hi: 'आवाज़ अभी नहीं जोड़ी गई' },
-    'The recording did not open. Check the internet and try again.': { pa: 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'रिकॉर्डिंग नहीं खुली। इंटरनेट देखें और फिर कोशिश करें।' },
+    'The recording did not open. Check the internet and try again.': { pa: 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'रिकॉर्डिंग नहीं खुली। इंटरनेट देखें और फिर से कोशिश करें।' },
     "The recording did not open, so the phone's own voice was used.": { pa: 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਖੁੱਲ੍ਹੀ, ਇਸ ਲਈ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਵਰਤੀ ਗਈ।', hi: 'रिकॉर्डिंग नहीं खुली, इसलिए फ़ोन की अपनी आवाज़ इस्तेमाल हुई।' },
     'Looking for recordings': { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭ ਰਹੇ ਹਾਂ', hi: 'रिकॉर्डिंग ढूँढ रहे हैं' },
     "Offline: recordings cannot be reached, so the phone's own voice is used when it has one.": {
@@ -229,7 +229,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Record again': { pa: 'ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ', hi: 'फिर से रिकॉर्ड करें' },
     'No voice was heard. Check that the microphone is on, then try again.': {
       pa: 'ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ। ਵੇਖੋ ਕਿ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਹੈ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-      hi: 'कोई आवाज़ नहीं सुनाई दी। देखें कि माइक्रोफ़ोन चालू है, फिर दोबारा कोशिश करें।',
+      hi: 'कोई आवाज़ नहीं सुनाई दी। देखें कि माइक्रोफ़ोन चालू है, फिर से कोशिश करें।',
     },
     'Recorded. Go to the next step to compare it with the sound.': { pa: 'ਰਿਕਾਰਡ ਹੋ ਗਿਆ। ਆਵਾਜ਼ ਨਾਲ ਤੁਲਨਾ ਕਰਨ ਲਈ ਅਗਲੇ ਕਦਮ ਤੇ ਜਾਓ।', hi: 'रिकॉर्ड हो गया। आवाज़ से तुलना करने के लिए अगले कदम पर जाएँ।' },
     'The microphone was not allowed, so recording is off. You can still say it out loud.': {
@@ -363,7 +363,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Every letter with every vowel sign.': { pa: 'ਹਰ ਅੱਖਰ, ਹਰ ਲਗ ਨਾਲ।', hi: 'हर अक्षर, हर मात्रा के साथ।' },
     'Loading your progress…': { pa: 'ਤੁਹਾਡੀ ਤਰੱਕੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…', hi: 'आपकी प्रगति लोड हो रही है…' },
     'Practise {name}': { pa: '{name} ਦਾ ਅਭਿਆਸ ਕਰੋ', hi: '{name} का अभ्यास करें' },
-    'Could not make a round for this row. Please go back and try again.': { pa: 'ਇਸ ਕਤਾਰ ਲਈ ਗੇੜ ਨਹੀਂ ਬਣ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਵਾਪਸ ਜਾਓ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'इस पंक्ति के लिए दौर नहीं बन सका। कृपया वापस जाएँ और दोबारा कोशिश करें।' },
+    'Could not make a round for this row. Please go back and try again.': { pa: 'ਇਸ ਕਤਾਰ ਲਈ ਗੇੜ ਨਹੀਂ ਬਣ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਵਾਪਸ ਜਾਓ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'इस पंक्ति के लिए दौर नहीं बन सका। कृपया वापस जाएँ और फिर से कोशिश करें।' },
     '{right} of {total} right': { pa: '{total} ਵਿੱਚੋਂ {right} ਸਹੀ', hi: '{total} में से {right} सही' },
     '{n} of {total} sounds in this row are mastered.': { pa: 'ਇਸ ਕਤਾਰ ਦੀਆਂ {total} ਵਿੱਚੋਂ {n} ਧੁਨੀਆਂ ਪੱਕੀਆਂ ਹੋ ਗਈਆਂ ਹਨ।', hi: 'इस पंक्ति की {total} में से {n} ध्वनियाँ पक्की हो गई हैं।' },
     'Practise this row again': { pa: 'ਇਸ ਕਤਾਰ ਦਾ ਫਿਰ ਅਭਿਆਸ ਕਰੋ', hi: 'इस पंक्ति का फिर से अभ्यास करें' },
@@ -547,7 +547,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first.': { pa: 'ਇਸ ਦੀ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਮਨਜ਼ੂਰ ਹੋ ਕੇ ਕੋਰਸ ਵਿੱਚ ਹੈ। ਇਸ ਨੂੰ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰਨ ਲਈ, ਪਹਿਲਾਂ ਮਾਲਕ ਨੂੰ ਇਸ ਨੂੰ ਉਡੀਕ ਵਿੱਚ ਵਾਪਸ ਭੇਜਣ ਲਈ ਕਹੋ।', hi: 'इसकी आपकी रिकॉर्डिंग मंज़ूर होकर कोर्स में है। इसे दोबारा रिकॉर्ड करने के लिए, पहले मालिक से इसे प्रतीक्षा में वापस भेजने को कहें।' },
     'This one already has a recording by someone else. Only the owner can replace it.': { pa: 'ਇਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਪਹਿਲਾਂ ਹੀ ਕਿਸੇ ਹੋਰ ਨੇ ਕੀਤੀ ਹੈ। ਸਿਰਫ਼ ਮਾਲਕ ਇਸ ਨੂੰ ਬਦਲ ਸਕਦਾ ਹੈ।', hi: 'इसकी रिकॉर्डिंग पहले ही किसी और ने की है। केवल मालिक इसे बदल सकता है।' },
     'This device cannot record here. On a computer, use a browser with a microphone and allow it when asked.': { pa: 'ਇਹ ਡਿਵਾਈਸ ਇੱਥੇ ਰਿਕਾਰਡ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਕੰਪਿਊਟਰ ਤੇ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਾਲਾ ਬ੍ਰਾਊਜ਼ਰ ਵਰਤੋ ਅਤੇ ਪੁੱਛਣ ਤੇ ਇਜਾਜ਼ਤ ਦਿਓ।', hi: 'यह डिवाइस यहाँ रिकॉर्ड नहीं कर सकता। कंप्यूटर पर, माइक्रोफ़ोन वाला ब्राउज़र उपयोग करें और पूछने पर अनुमति दें।' },
-    "The microphone was not allowed. Allow it in the phone's or browser's settings, then try again.": { pa: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ ਗਈ। ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਜ਼ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'माइक्रोफ़ोन की अनुमति नहीं दी गई। फ़ोन या ब्राउज़र की सेटिंग्स में अनुमति दें, फिर दोबारा कोशिश करें।' },
+    "The microphone was not allowed. Allow it in the phone's or browser's settings, then try again.": { pa: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ ਗਈ। ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਜ਼ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'माइक्रोफ़ोन की अनुमति नहीं दी गई। फ़ोन या ब्राउज़र की सेटिंग्स में अनुमति दें, फिर से कोशिश करें।' },
     'No voice was heard. Check that the microphone is on, then record again.': { pa: 'ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਵੇਖੋ ਕਿ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਹੈ, ਫਿਰ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰੋ।', hi: 'कोई आवाज़ नहीं सुनी गई। देखें कि माइक्रोफ़ोन चालू है, फिर दोबारा रिकॉर्ड करें।' },
     'Stop (stops by itself in {n} s)': { pa: 'ਰੁਕੋ (ਆਪਣੇ-ਆਪ {n} ਸਕਿੰਟ ਵਿੱਚ ਰੁਕਦੀ ਹੈ)', hi: 'रुकें (अपने-आप {n} सेकंड में रुकती है)' },
     'Redo: record again': { pa: 'ਦੁਬਾਰਾ: ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ', hi: 'दोबारा: फिर रिकॉर्ड करें' },

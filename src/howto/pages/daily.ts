@@ -66,9 +66,9 @@ export default [
     'ਕੀਰਤਨ ਨਾਲ ਜਾਗੋ। ਅਲਾਰਮ ਸਿਰਫ਼ ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ ਵੱਜਦਾ ਹੈ, ਅਤੇ ਉਸਦੀ ਨੋਟੀਫ਼ਿਕੇਸ਼ਨ ਦਬਾਉਣ ’ਤੇ ਇਹ ਪੇਜ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
     'कीर्तन के साथ जागें। अलार्म सिर्फ़ फ़ोन वाले ऐप में बजता है, और उसकी नोटिफ़िकेशन दबाने पर यह पेज खुलता है।'), [
     s(w('Set the alarm', 'ਅਲਾਰਮ ਲਾਓ', 'अलार्म लगाएँ'), { k: 'button', icon: 'alarm' }, w(
-      'Press here to go to Settings. In the phone app you choose the time, the days and the kirtan there, and change or turn off the alarm.',
-      'ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਜਾਣ ਲਈ ਇੱਥੇ ਦਬਾਓ। ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ ਉੱਥੇ ਸਮਾਂ, ਦਿਨ ਅਤੇ ਕੀਰਤਨ ਚੁਣੋ, ਅਤੇ ਅਲਾਰਮ ਬਦਲੋ ਜਾਂ ਬੰਦ ਕਰੋ।',
-      'सेटिंग्स में जाने के लिए यहाँ दबाएँ। फ़ोन वाले ऐप में वहाँ समय, दिन और कीर्तन चुनें, और अलार्म बदलें या बंद करें।'), { at: 'middle', on: ['kirtan_alarm'] }),
+      'In the phone app, press here to open Settings. There you choose the time, the days and the kirtan, and change or turn off the alarm.',
+      'ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹਣ ਲਈ ਇੱਥੇ ਦਬਾਓ। ਉੱਥੇ ਸਮਾਂ, ਦਿਨ ਅਤੇ ਕੀਰਤਨ ਚੁਣੋ, ਅਤੇ ਅਲਾਰਮ ਬਦਲੋ ਜਾਂ ਬੰਦ ਕਰੋ।',
+      'फ़ोन वाले ऐप में सेटिंग्स खोलने के लिए यहाँ दबाएँ। वहाँ समय, दिन और कीर्तन चुनें, और अलार्म बदलें या बंद करें।'), { at: 'middle', on: ['kirtan_alarm'] }),
     s('Play', { k: 'player', title: 'Kirtan' }, w(
       'When the alarm rings, press its notice and your kirtan starts here. If it does not start by itself, press Play.',
       'ਅਲਾਰਮ ਵੱਜਣ ’ਤੇ ਉਸਦੀ ਨੋਟੀਫ਼ਿਕੇਸ਼ਨ ਦਬਾਓ, ਤੁਹਾਡਾ ਕੀਰਤਨ ਇੱਥੇ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਜੇ ਆਪੇ ਸ਼ੁਰੂ ਨਾ ਹੋਵੇ ਤਾਂ “ਚਲਾਓ” ਦਬਾਓ।',

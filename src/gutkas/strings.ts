@@ -126,7 +126,7 @@ export const S: Record<Lang, Strings> = {
     fav: (n) => `${n} सहेजें`, unfav: (n) => `${n} सहेजे गए से हटाएं`, open: (n) => `${n} पढ़ें`,
     loading: 'सूची खुल रही है…',
     error: 'सूची नहीं खुली। इंटरनेट जांचें।',
-    retry: 'फिर कोशिश करें',
+    retry: 'फिर से कोशिश करें',
     offlineCopy: 'इंटरनेट नहीं: इस फ़ोन में रखी कॉपी दिखाई जा रही है।',
     addedByYou: 'आपकी जोड़ी हुई',
     kindBani: 'बाणी', kindKeertan: 'अमृत कीर्तन',

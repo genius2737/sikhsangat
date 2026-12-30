@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4502), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4493), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -58,8 +58,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Always on (owner, 19 Dec 2026). Links open inside the app: direct audio and video play in the app player; SikhNet Play and SikhLive.com pages list their recordings, which play in the app player (videos play on the same screen); YouTube, SoundCloud, Spotify and Apple Music show their official player in our screen; other pages open in the viewer with Back. Nothing opens another site or app. | ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। ਲਿੰਕ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਖੁੱਲ੍ਹਦੇ ਹਨ: ਸਿੱਧੀ ਆਵਾਜ਼ ਅਤੇ ਵੀਡੀਓ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ; SikhNet Play ਅਤੇ SikhLive.com ਦੇ ਪੰਨੇ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦਿਖਾਉਂਦੇ ਹਨ, ਜੋ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ (ਵੀਡੀਓ ਉਸੇ ਪੰਨੇ ਉੱਤੇ); YouTube, SoundCloud, Spotify ਅਤੇ Apple Music ਦਾ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਸਾਡੇ ਪੰਨੇ ਵਿੱਚ; ਬਾਕੀ ਪੰਨੇ ਪਿੱਛੇ ਬਟਨ ਸਮੇਤ ਅੰਦਰ ਹੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਕੋਈ ਹੋਰ ਸਾਈਟ ਜਾਂ ਐਪ ਨਹੀਂ ਖੁੱਲ੍ਹਦੀ। |
 | Website only. Rows in Katha, Videos, Speeches, Dhadi, Amritvela, Paath and the Kirtan library that the website can neither play nor show inside the page are left out (Search too), and one line says how many open in the phone app. History keeps every row. The phone app is unchanged. Always on (owner, 19 Dec 2026). | ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ ਲਈ। ਕਥਾ, ਵੀਡੀਓ, ਭਾਸ਼ਣ, ਢਾਡੀ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਪਾਠ ਅਤੇ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਉਹ ਕਤਾਰਾਂ, ਜੋ ਵੈੱਬਸਾਈਟ ਨਾ ਚਲਾ ਸਕੇ ਨਾ ਦਿਖਾ ਸਕੇ, ਛੱਡ ਦਿੱਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ (ਖੋਜ ਵਿੱਚੋਂ ਵੀ), ਅਤੇ ਇੱਕ ਪੰਕਤੀ ਦੱਸਦੀ ਹੈ ਕਿ ਫ਼ੋਨ ਐਪ ਵਿੱਚ ਕਿੰਨੀਆਂ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ। ਇਤਿਹਾਸ ਦੀਆਂ ਸਾਰੀਆਂ ਕਤਾਰਾਂ ਰਹਿੰਦੀਆਂ ਹਨ। ਫ਼ੋਨ ਐਪ ਨਹੀਂ ਬਦਲਦੀ। ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। |
 | Rows linking to YouTube, SoundCloud, Apple Music or Spotify get a Play button. The official player opens at the bottom of the same page only after the person presses it, one at a time, with the source named. SikhNet Play and SikhLive.com rows say they play in the app's player. Other sites without an official player keep the in-app viewer link and say so. Always on (owner, 19 Dec 2026). | YouTube, SoundCloud, Apple Music ਜਾਂ Spotify ਦੇ ਲਿੰਕ ਵਾਲੀਆਂ ਕਤਾਰਾਂ ਨੂੰ ਚਲਾਓ ਬਟਨ ਮਿਲਦਾ ਹੈ। ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਉਸੇ ਪੰਨੇ ਦੇ ਹੇਠਾਂ, ਬਟਨ ਦਬਾਉਣ ਤੋਂ ਬਾਅਦ ਹੀ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਇੱਕ ਸਮੇਂ ਇੱਕ, ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ। SikhNet Play ਅਤੇ SikhLive.com ਦੀਆਂ ਕਤਾਰਾਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਉਹ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ। ਜਿਨ੍ਹਾਂ ਸਾਈਟਾਂ ਦਾ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਨਹੀਂ, ਉਨ੍ਹਾਂ ਦਾ ਪੰਨਾ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦਾ ਹੈ ਅਤੇ ਇਹ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ। ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। |
-| Always on (owner, 19 Dec 2026). Nothing opens outside the app: there is no Open the website, Open on SoundCloud or Open on SikhNet button anywhere. A link that cannot play or show here says so, with Try again and Back. | ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। ਐਪ ਤੋਂ ਬਾਹਰ ਕੁਝ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ: ਵੈੱਬਸਾਈਟ ਖੋਲ੍ਹੋ, SoundCloud ਉੱਤੇ ਖੋਲ੍ਹੋ ਜਾਂ SikhNet ਉੱਤੇ ਖੋਲ੍ਹੋ ਵਾਲਾ ਕੋਈ ਬਟਨ ਕਿਤੇ ਨਹੀਂ। ਜੋ ਲਿੰਕ ਇੱਥੇ ਚੱਲ ਜਾਂ ਦਿਸ ਨਹੀਂ ਸਕਦਾ, ਉਹ ਇਹ ਗੱਲ ਦੱਸਦਾ ਹੈ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਅਤੇ ਪਿੱਛੇ ਬਟਨਾਂ ਸਮੇਤ। |
-| Always on (owner, 19 Dec 2026). SoundCloud (Amritvela) links play in SoundCloud's own player inside our screen, with our title, Back, Previous, Play and Next. If a track cannot play inside, the screen says so and offers Try again; nothing opens SoundCloud. | ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। SoundCloud (ਅੰਮ੍ਰਿਤ ਵੇਲਾ) ਦੇ ਲਿੰਕ ਸਾਡੇ ਪੰਨੇ ਅੰਦਰ SoundCloud ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੇ ਹਨ, ਸਾਡੇ ਸਿਰਲੇਖ ਅਤੇ ਪਿੱਛੇ, ਪਿਛਲਾ, ਚਲਾਓ ਤੇ ਅਗਲਾ ਬਟਨਾਂ ਸਮੇਤ। ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਅੰਦਰ ਨਾ ਚੱਲੇ ਤਾਂ ਪੰਨਾ ਦੱਸਦਾ ਹੈ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਦਾ ਬਟਨ ਦਿੰਦਾ ਹੈ; SoundCloud ਕਦੇ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ। |
+| Always on (owner, 19 Dec 2026). Nothing opens outside the app: there is no Open the website, Open on SoundCloud or Open on SikhNet button anywhere. A link that cannot play or show here says so, with Try again and Back. | ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। ਐਪ ਤੋਂ ਬਾਹਰ ਕੁਝ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ: ਵੈੱਬਸਾਈਟ ਖੋਲ੍ਹੋ, SoundCloud ਉੱਤੇ ਖੋਲ੍ਹੋ ਜਾਂ SikhNet ਉੱਤੇ ਖੋਲ੍ਹੋ ਵਾਲਾ ਕੋਈ ਬਟਨ ਕਿਤੇ ਨਹੀਂ। ਜੋ ਲਿੰਕ ਇੱਥੇ ਚੱਲ ਜਾਂ ਦਿਸ ਨਹੀਂ ਸਕਦਾ, ਉਹ ਇਹ ਗੱਲ ਦੱਸਦਾ ਹੈ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਅਤੇ ਪਿੱਛੇ ਬਟਨਾਂ ਸਮੇਤ। |
+| Always on (owner, 19 Dec 2026). SoundCloud (Amritvela) links play in SoundCloud's own player inside our screen, with our title, Back, Previous, Play and Next. If a track cannot play inside, the screen says so and offers Try again; nothing opens SoundCloud. | ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। SoundCloud (ਅੰਮ੍ਰਿਤ ਵੇਲਾ) ਦੇ ਲਿੰਕ ਸਾਡੇ ਪੰਨੇ ਅੰਦਰ SoundCloud ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੇ ਹਨ, ਸਾਡੇ ਸਿਰਲੇਖ ਅਤੇ ਪਿੱਛੇ, ਪਿਛਲਾ, ਚਲਾਓ ਤੇ ਅਗਲਾ ਬਟਨਾਂ ਸਮੇਤ। ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਅੰਦਰ ਨਾ ਚੱਲੇ ਤਾਂ ਪੰਨਾ ਦੱਸਦਾ ਹੈ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਾ ਬਟਨ ਦਿੰਦਾ ਹੈ; SoundCloud ਕਦੇ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ। |
 | A search box on Sehaj Paath (type an Ang number), Amrit Keertan, Karaoke recordings and News. Off: those lists look as before. | ਸਹਿਜ ਪਾਠ (ਅੰਗ ਨੰਬਰ ਲਿਖੋ), ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ, ਕਰਾਓਕੇ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਖ਼ਬਰਾਂ ਉੱਤੇ ਖੋਜ ਦਾ ਡੱਬਾ। ਬੰਦ: ਉਹ ਸੂਚੀਆਂ ਪਹਿਲਾਂ ਵਾਂਗ। |
 | Find a shabad: in Guru Granth Sahib (More > Guru Granth Sahib) one search box with three ways in: the first letter of each word of a line (with a row of Gurmukhi letters to tap), a whole word in Gurmukhi or English, or an Ang number. Lines come from BaniDB with their Ang. Off: the two older boxes (Go to an Ang, Search by first letters). | ਸ਼ਬਦ ਲੱਭੋ: ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ (ਹੋਰ > ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ) ਖੋਜ ਦਾ ਇੱਕ ਡੱਬਾ, ਤਿੰਨ ਤਰੀਕੇ: ਪੰਗਤੀ ਦੇ ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ (ਟੈਪ ਕਰਨ ਲਈ ਗੁਰਮੁਖੀ ਅੱਖਰਾਂ ਸਮੇਤ), ਗੁਰਮੁਖੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਪੂਰਾ ਸ਼ਬਦ, ਜਾਂ ਅੰਗ ਨੰਬਰ। ਪੰਗਤੀਆਂ BaniDB ਤੋਂ ਆਪਣੇ ਅੰਗ ਸਮੇਤ ਆਉਂਦੀਆਂ ਹਨ। ਬੰਦ: ਪੁਰਾਣੇ ਦੋ ਡੱਬੇ (ਅੰਗ ਤੇ ਜਾਓ, ਪਹਿਲੇ ਅੱਖਰਾਂ ਨਾਲ ਖੋਜ)। |
 | Search in two ways: everywhere (results by section with See all) and only in this section (a search box in Kirtan, Katha, Banis, Sakhis, Gurus, Learn, Radio, names, Gurdwaras, Calendar and more). Gurmukhi, English and Hindi spellings all match. Off: search looks as before. | ਦੋ ਤਰ੍ਹਾਂ ਦੀ ਖੋਜ: ਹਰ ਥਾਂ (ਨਤੀਜੇ ਭਾਗ ਅਨੁਸਾਰ, ਸਾਰੇ ਵੇਖੋ ਸਮੇਤ) ਅਤੇ ਸਿਰਫ਼ ਇਸ ਭਾਗ ਵਿੱਚ (ਕੀਰਤਨ, ਕਥਾ, ਬਾਣੀਆਂ, ਸਾਖੀਆਂ, ਗੁਰੂ ਸਾਹਿਬਾਨ, ਸਿੱਖੋ, ਰੇਡੀਓ, ਨਾਮ, ਗੁਰਦੁਆਰੇ, ਕੈਲੰਡਰ ਆਦਿ ਵਿੱਚ ਖੋਜ ਦਾ ਡੱਬਾ)। ਗੁਰਮੁਖੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖਿਆ ਸਭ ਲੱਭਦਾ ਹੈ। ਬੰਦ: ਖੋਜ ਪਹਿਲਾਂ ਵਾਂਗ। |
@@ -132,7 +132,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Gurus layout: the timeline in a card with a key, the Gurus in one card with their numbers in round seats, and each Guru's page opening with a card of facts at a glance. Uses only the Guru rows you keep here; no pictures. Off keeps the earlier layout. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀ ਦਿੱਖ: ਸਮੇਂ ਦੀ ਲੜੀ ਇੱਕ ਕਾਰਡ ਵਿੱਚ ਸਮਝਾਉਣੀ ਸਮੇਤ, ਗੁਰੂ ਸਾਹਿਬਾਨ ਇੱਕੋ ਕਾਰਡ ਵਿੱਚ, ਨੰਬਰ ਗੋਲ ਥਾਂ ਵਿੱਚ, ਅਤੇ ਹਰ ਗੁਰੂ ਸਾਹਿਬ ਦਾ ਪੰਨਾ ਮੁੱਖ ਜਾਣਕਾਰੀ ਦੇ ਕਾਰਡ ਨਾਲ ਸ਼ੁਰੂ। ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਇੱਥੇ ਰੱਖੀਆਂ ਕਤਾਰਾਂ ਤੋਂ; ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ। ਬੰਦ: ਪਹਿਲੀ ਦਿੱਖ। |
 | Guru pictures: shows a Guru picture only when it is on the approved list with a licence record (Credits page). Off, or no approved picture: nothing extra shows, and the page starts with the Guru's name. Needs your OK for each picture. | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀਆਂ ਤਸਵੀਰਾਂ: ਤਸਵੀਰ ਉਦੋਂ ਹੀ ਦਿਸਦੀ ਹੈ ਜਦੋਂ ਉਹ ਲਾਇਸੈਂਸ ਦੇ ਰਿਕਾਰਡ ਸਮੇਤ ਮਨਜ਼ੂਰ ਸੂਚੀ ਵਿੱਚ ਹੋਵੇ (ਧੰਨਵਾਦ ਸੂਚੀ ਦਾ ਪੰਨਾ)। ਬੰਦ, ਜਾਂ ਮਨਜ਼ੂਰ ਤਸਵੀਰ ਨਾ ਹੋਵੇ: ਕੁਝ ਵਾਧੂ ਨਹੀਂ ਦਿਸਦਾ, ਅਤੇ ਪੰਨਾ ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਨਾਮ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਹਰ ਤਸਵੀਰ ਲਈ ਤੁਹਾਡੀ ਹਾਂ ਚਾਹੀਦੀ ਹੈ। |
 | Reduced motion: when the phone or browser asks for reduced motion, screen transitions, animated scrolling (reader auto-scroll, follow-along) and CSS pulsing are turned off. Gurbani text is never changed. Does nothing while off or when the device has not asked for it. | ਘੱਟ ਹਿਲਜੁਲ: ਜਦੋਂ ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਘੱਟ ਹਿਲਜੁਲ ਮੰਗੇ, ਪੰਨੇ ਬਦਲਣ ਦੀ ਹਰਕਤ, ਆਪੇ ਸਰਕਣਾ (ਪੜ੍ਹਦੇ ਸਮੇਂ, ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ) ਅਤੇ ਧੜਕਣ ਵਾਲੀ ਚਮਕ ਬੰਦ ਹੋ ਜਾਂਦੀ ਹੈ। ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ ਕਦੇ ਨਹੀਂ ਬਦਲਦਾ। ਬੰਦ ਹੋਵੇ ਜਾਂ ਫ਼ੋਨ ਨੇ ਨਾ ਮੰਗਿਆ ਹੋਵੇ ਤਾਂ ਕੁਝ ਨਹੀਂ ਕਰਦਾ। |
-| Website works offline: the website keeps its app shell so it opens with no network, shows an offline banner, and answers in 5 seconds with Retry when the network is blocked. Websites only; the phone app is unchanged. Off removes the saved copy. | ਵੈੱਬਸਾਈਟ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ: ਵੈੱਬਸਾਈਟ ਆਪਣਾ ਢਾਂਚਾ ਸੰਭਾਲ ਕੇ ਰੱਖਦੀ ਹੈ, ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਵੀ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਇੰਟਰਨੈੱਟ ਨਾ ਹੋਣ ਦੀ ਪੱਟੀ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਜੋੜ ਰੁਕਿਆ ਹੋਵੇ ਤਾਂ 5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਦਾ ਬਟਨ ਦਿੰਦੀ ਹੈ। ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ; ਫ਼ੋਨ ਐਪ ਨਹੀਂ ਬਦਲਦੀ। ਬੰਦ: ਸੰਭਾਲੀ ਕਾਪੀ ਹਟ ਜਾਂਦੀ ਹੈ। |
+| Website works offline: the website keeps its app shell so it opens with no network, shows an offline banner, and answers in 5 seconds with Retry when the network is blocked. Websites only; the phone app is unchanged. Off removes the saved copy. | ਵੈੱਬਸਾਈਟ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ: ਵੈੱਬਸਾਈਟ ਆਪਣਾ ਢਾਂਚਾ ਸੰਭਾਲ ਕੇ ਰੱਖਦੀ ਹੈ, ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਵੀ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਇੰਟਰਨੈੱਟ ਨਾ ਹੋਣ ਦੀ ਪੱਟੀ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਜੋੜ ਰੁਕਿਆ ਹੋਵੇ ਤਾਂ 5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਾ ਬਟਨ ਦਿੰਦੀ ਹੈ। ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ; ਫ਼ੋਨ ਐਪ ਨਹੀਂ ਬਦਲਦੀ। ਬੰਦ: ਸੰਭਾਲੀ ਕਾਪੀ ਹਟ ਜਾਂਦੀ ਹੈ। |
 | Three keypads: a Punjabi, English and Hindi switcher on the Pothi letter keypad and on every in-app keyboard (app and this dashboard). Punjabi comes first, the last choice is remembered on the device, and Hindi typing finds Gurbani. The full typing keyboards also need In-app keyboard on. | ਤਿੰਨ ਕੀ-ਪੈਡ: ਪੋਥੀ ਦੇ ਅੱਖਰ ਕੀ-ਪੈਡ ਅਤੇ ਐਪ ਦੇ ਹਰ ਕੀ-ਬੋਰਡ (ਐਪ ਅਤੇ ਇਹ ਡੈਸ਼ਬੋਰਡ) ਉੱਤੇ ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਦੀ ਅਦਲਾ-ਬਦਲੀ। ਪੰਜਾਬੀ ਪਹਿਲਾਂ, ਪਿਛਲੀ ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ, ਅਤੇ ਹਿੰਦੀ ਲਿਖਣ ਨਾਲ ਵੀ ਗੁਰਬਾਣੀ ਲੱਭਦੀ ਹੈ। ਪੂਰੇ ਕੀ-ਬੋਰਡ ਲਈ ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ ਵੀ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
 | In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it. | ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ: ਲਿਖਣ ਵਾਲੇ ਹਰ ਡੱਬੇ ਵਿੱਚ (ਐਪ ਅਤੇ ਇਹ ਡੈਸ਼ਬੋਰਡ) ਛੋਟਾ ਗਲੋਬ ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ (InScript ਵਰਗੀ, ਮਾਤਰਾਂ ਅਤੇ ਜੁੜੇ ਅੱਖਰਾਂ ਸਮੇਤ) ਅਤੇ ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ, ਮਾਤਰਾਂ, ਅੱਧਕ, ਟਿੱਪੀ, ਬਿੰਦੀ ਅਤੇ ਪੈਰ ਬਿੰਦੀ ਵਾਲੇ ਅੱਖਰਾਂ ਸਮੇਤ) ਕੁੰਜੀਆਂ ਖੋਲ੍ਹਦਾ ਹੈ, ਭਾਸ਼ਾ ਕੁੰਜੀ, Shift, ਅੰਕਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਸਮੇਤ। ਬੋਲ ਅਨੁਸਾਰ ਲਿਖਣਾ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਨੂੰ ਨਾਲ-ਨਾਲ ਗੁਰਮੁਖੀ ਜਾਂ ਦੇਵਨਾਗਰੀ ਬਣਾਉਂਦਾ ਹੈ (vaahiguroo ਤੋਂ ਵਾਹਿਗੁਰੂ)। ਐਪ ਵਿੱਚ ਸੈਟਿੰਗਾਂ ਤੋਂ ਇਸ ਨੂੰ ਹਰ ਡੱਬੇ ਦਾ ਕੀ-ਬੋਰਡ ਬਣਾਇਆ ਜਾ ਸਕਦਾ ਹੈ; ਸ਼ੁਰੂ ਤੋਂ ਫ਼ੋਨ ਦਾ ਕੀ-ਬੋਰਡ ਹੀ ਰਹਿੰਦਾ ਹੈ। ਪਿਛਲੀ ਭਾਸ਼ਾ ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ ਯਾਦ ਰਹਿੰਦੀ ਹੈ; ਸਰਵਰ ਨੂੰ ਕੁਝ ਨਹੀਂ ਜਾਂਦਾ। ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਲਿਖ ਕੇ ਪਰਖਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
 | Radio regions and favourites: the Radio screen groups stations by the Region set on each station (India, Canada, UK, USA, Australia; blank is Worldwide) and filters by kind (kirtan, katha, simran). A star keeps a station first and in Saved, and a Recently played row shows the last 10. Off by default. | ਰੇਡੀਓ ਦੇ ਇਲਾਕੇ ਅਤੇ ਮਨਪਸੰਦ: ਰੇਡੀਓ ਪੰਨਾ ਸਟੇਸ਼ਨਾਂ ਨੂੰ ਉਨ੍ਹਾਂ ਦੇ ਇਲਾਕੇ ਅਨੁਸਾਰ (ਭਾਰਤ, ਕੈਨੇਡਾ, ਯੂ.ਕੇ., ਅਮਰੀਕਾ, ਆਸਟ੍ਰੇਲੀਆ; ਖ਼ਾਲੀ ਦਾ ਮਤਲਬ ਸਾਰੀ ਦੁਨੀਆ) ਅਤੇ ਕਿਸਮ ਅਨੁਸਾਰ (ਕੀਰਤਨ, ਕਥਾ, ਸਿਮਰਨ) ਵੰਡਦਾ ਹੈ। ਤਾਰਾ ਲਾਉਣ ਨਾਲ ਸਟੇਸ਼ਨ ਪਹਿਲਾਂ ਅਤੇ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਹਾਲ ਹੀ ਵਿੱਚ ਸੁਣੇ 10 ਇੱਕ ਕਤਾਰ ਵਿੱਚ ਦਿਸਦੇ ਹਨ। ਸ਼ੁਰੂ ਤੋਂ ਬੰਦ। |
@@ -141,7 +141,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Audio clean (this dashboard only, not the app): review the cleaned copies made by the PC tool scripts/audio-clean, which is never part of this server. The tool reads owner-held files (owner-permitted recordings and the app's own sounds) in D:\Claude\own-audio and writes cleaned copies to D:\Claude\clean with one gentle chain (highpass 80 Hz, lowpass 12 kHz, light afftdn noise reduction, loudnorm), never pitch, speed, tempo, formant or voice effects; originals never change. A copy whose length moved more than 0.5 percent or whose voice band lost its share is rejected and the original kept. The Audio clean page in the menu opens both folders from this PC in the browser: A (before) and B (after) players, the report's loudness and noise floor, and Approve or Reject for each file, kept in this browser until you download the decisions file for the tool. Link-only audio (kirtan, katha, radio) is never opened, fetched or processed, and no audio is uploaded, served or stored here. | ਆਵਾਜ਼ ਦੀ ਸਫ਼ਾਈ (ਸਿਰਫ਼ ਇਹ ਡੈਸ਼ਬੋਰਡ, ਐਪ ਨਹੀਂ): ਕੰਪਿਊਟਰ ਦੇ ਪ੍ਰੋਗਰਾਮ scripts/audio-clean ਦੀਆਂ ਬਣਾਈਆਂ ਸਾਫ਼ ਕਾਪੀਆਂ ਪਰਖੋ; ਇਹ ਪ੍ਰੋਗਰਾਮ ਇਸ ਸਰਵਰ ਦਾ ਹਿੱਸਾ ਨਹੀਂ। ਪ੍ਰੋਗਰਾਮ D:\Claude\own-audio ਵਿੱਚੋਂ ਮਾਲਕ ਦੀਆਂ ਫ਼ਾਈਲਾਂ (ਇਜਾਜ਼ਤ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਐਪ ਦੀਆਂ ਆਪਣੀਆਂ ਆਵਾਜ਼ਾਂ) ਪੜ੍ਹਦਾ ਹੈ ਅਤੇ ਹਲਕੀ ਸਫ਼ਾਈ (highpass 80 Hz, lowpass 12 kHz, afftdn ਨਾਲ ਹਲਕਾ ਸ਼ੋਰ ਘਟਾਉਣਾ, loudnorm) ਕਰਕੇ D:\Claude\clean ਵਿੱਚ ਕਾਪੀਆਂ ਲਿਖਦਾ ਹੈ; ਸੁਰ, ਰਫ਼ਤਾਰ, ਤਾਲ ਜਾਂ ਆਵਾਜ਼ ਦਾ ਰੂਪ ਕਦੇ ਨਹੀਂ ਬਦਲਦਾ, ਅਤੇ ਅਸਲੀ ਫ਼ਾਈਲਾਂ ਕਦੇ ਨਹੀਂ ਬਦਲਦੀਆਂ। ਜਿਸ ਕਾਪੀ ਦੀ ਲੰਬਾਈ 0.5 ਫ਼ੀਸਦੀ ਤੋਂ ਵੱਧ ਬਦਲੇ ਜਾਂ ਬੋਲ ਦੀ ਆਵਾਜ਼ ਘਟੇ, ਉਹ ਰੱਦ ਹੁੰਦੀ ਹੈ ਅਤੇ ਅਸਲੀ ਰਹਿੰਦੀ ਹੈ। ਮੀਨੂ ਦਾ ਆਵਾਜ਼ ਦੀ ਸਫ਼ਾਈ ਪੰਨਾ ਇਸ ਕੰਪਿਊਟਰ ਦੇ ਦੋਵੇਂ ਫੋਲਡਰ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੋਲ੍ਹਦਾ ਹੈ: A (ਪਹਿਲਾਂ) ਅਤੇ B (ਬਾਅਦ) ਪਲੇਅਰ, ਰਿਪੋਰਟ ਦੀ ਉੱਚਾਈ ਅਤੇ ਸ਼ੋਰ, ਅਤੇ ਹਰ ਫ਼ਾਈਲ ਲਈ ਮਨਜ਼ੂਰ ਜਾਂ ਨਾਮਨਜ਼ੂਰ; ਫ਼ੈਸਲਿਆਂ ਦੀ ਫ਼ਾਈਲ ਡਾਊਨਲੋਡ ਕਰਨ ਤੱਕ ਉਹ ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ। ਸਿਰਫ਼ ਲਿੰਕ ਵਾਲੀ ਆਵਾਜ਼ (ਕੀਰਤਨ, ਕਥਾ, ਰੇਡੀਓ) ਕਦੇ ਨਹੀਂ ਖੋਲ੍ਹੀ ਜਾਂ ਲਿਆਂਦੀ ਜਾਂਦੀ, ਅਤੇ ਕੋਈ ਆਵਾਜ਼ ਇੱਥੇ ਪਾਈ ਜਾਂ ਰੱਖੀ ਨਹੀਂ ਜਾਂਦੀ। |
 | Today's Hukamnama: the daily Hukamnama of Sachkhand Sri Harmandir Sahib with its audio. At 06:00 IST (retries at 06:30, 07:00 and 08:00 while the day is not complete) this server makes one request to the SGPC page (hs.sgpc.net) and reads only the date, the Ang and the links labelled Hukamnama Audio and Katha Audio; the text (Gurmukhi, transliteration, English, Punjabi, Hindi) comes from BaniDB, never from the SGPC page. One record per date is kept as the archive. The app plays the SGPC link itself with SGPC named, and shows the text alone if it fails; the server never downloads, stores or proxies audio. Lines light in time only where the owner's PC (scripts/daily-hukamnama.ps1) made graded A or B line timings for that day; otherwise Follow along. Permission from SGPC to link their audio is the owner's job. The Daily Hukamnama page in the menu shows every day and refetches one. | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ: ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ, ਆਵਾਜ਼ ਸਮੇਤ। ਭਾਰਤੀ ਸਮੇਂ ਅਨੁਸਾਰ ਸਵੇਰੇ 06:00 ਵਜੇ (ਦਿਨ ਪੂਰਾ ਨਾ ਹੋਵੇ ਤਾਂ 06:30, 07:00 ਅਤੇ 08:00 ਵਜੇ ਮੁੜ) ਇਹ ਸਰਵਰ SGPC ਦਾ ਪੰਨਾ (hs.sgpc.net) ਇੱਕ ਵਾਰ ਵੇਖਦਾ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਤਾਰੀਖ਼, ਅੰਗ, ਅਤੇ ਹੁਕਮਨਾਮੇ ਤੇ ਕਥਾ ਦੀ ਆਵਾਜ਼ ਦੇ ਲਿੰਕ ਪੜ੍ਹਦਾ ਹੈ; ਪਾਠ (ਗੁਰਮੁਖੀ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ, ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ, ਹਿੰਦੀ) BaniDB ਤੋਂ ਆਉਂਦਾ ਹੈ, SGPC ਦੇ ਪੰਨੇ ਤੋਂ ਕਦੇ ਨਹੀਂ। ਹਰ ਤਾਰੀਖ਼ ਦਾ ਇੱਕ ਰਿਕਾਰਡ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ। ਐਪ SGPC ਦਾ ਲਿੰਕ SGPC ਦੇ ਨਾਮ ਸਮੇਤ ਆਪ ਚਲਾਉਂਦੀ ਹੈ, ਨਾ ਚੱਲੇ ਤਾਂ ਸਿਰਫ਼ ਪਾਠ ਦਿਖਾਉਂਦੀ ਹੈ; ਸਰਵਰ ਆਵਾਜ਼ ਕਦੇ ਡਾਊਨਲੋਡ ਜਾਂ ਸੰਭਾਲ ਕੇ ਨਹੀਂ ਰੱਖਦਾ। ਪੰਗਤੀਆਂ ਨਾਲ-ਨਾਲ ਉਦੋਂ ਹੀ ਚਮਕਦੀਆਂ ਹਨ ਜਦੋਂ ਮਾਲਕ ਦੇ ਕੰਪਿਊਟਰ (scripts/daily-hukamnama.ps1) ਨੇ ਉਸ ਦਿਨ ਦੇ A ਜਾਂ B ਦਰਜੇ ਦੇ ਸਮੇਂ ਬਣਾਏ ਹੋਣ; ਨਹੀਂ ਤਾਂ ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ। SGPC ਤੋਂ ਆਵਾਜ਼ ਦੇ ਲਿੰਕ ਦੀ ਇਜਾਜ਼ਤ ਲੈਣਾ ਮਾਲਕ ਦਾ ਕੰਮ ਹੈ। ਮੀਨੂ ਦਾ ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ ਪੰਨਾ ਹਰ ਦਿਨ ਦਿਖਾਉਂਦਾ ਹੈ ਅਤੇ ਕਿਸੇ ਦਿਨ ਦਾ ਮੁੜ ਲਿਆਉਂਦਾ ਹੈ। |
 | Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names. | ਪਰਿਵਾਰ ਦਾ ਰੁੱਖ: ਲੋਕ, ਮਾਪੇ, ਬੱਚੇ, ਜੀਵਨ ਸਾਥੀ, ਸੰਪਰਕ ਨੋਟ ਅਤੇ ਪੰਜਾਬੀ ਵਿੱਚ ਰਿਸ਼ਤਿਆਂ ਦੇ ਨਾਮ। ਸਭ ਕੁਝ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦਾ ਹੈ (ਨਾ ਸਰਵਰ, ਨਾ ਖਾਤਾ); ਬੈਕਅੱਪ ਅਤੇ PDF ਫ਼ੋਨ ਉੱਤੇ ਹੀ ਬਣਦੇ ਹਨ। ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਰਿਸ਼ਤਿਆਂ ਦੇ ਨਾਮ ਜਾਂਚਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
-| Could not reach the server. Check the connection and try again. | ਸਰਵਰ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕੇ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
+| Could not reach the server. Check the connection and try again. | ਸਰਵਰ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕੇ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
 | Session expired. Please sign in again. | ਸਾਈਨ ਇਨ ਦਾ ਸਮਾਂ ਪੂਰਾ ਹੋ ਗਿਆ। ਮੁੜ ਸਾਈਨ ਇਨ ਕਰੋ। |
 | This is not there any more: somebody deleted it. Open the page again to see what is there now. | ਇਹ ਹੁਣ ਇੱਥੇ ਨਹੀਂ: ਕਿਸੇ ਨੇ ਮਿਟਾ ਦਿੱਤਾ। ਹੁਣ ਕੀ ਹੈ, ਇਹ ਵੇਖਣ ਲਈ ਪੰਨਾ ਮੁੜ ਖੋਲ੍ਹੋ। |
 | Request failed | ਬੇਨਤੀ ਪੂਰੀ ਨਹੀਂ ਹੋਈ |
@@ -194,7 +194,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Start new season | ਨਵੀਂ ਰੁੱਤ ਸ਼ੁਰੂ ਕਰੋ |
 | Season {n1} has started | ਰੁੱਤ {n1} ਸ਼ੁਰੂ ਹੋ ਗਈ |
 | The leaderboard did not load | ਅੰਕ-ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹੀ |
-| Try again | ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ |
+| Try again | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ |
 | Not on the board | ਅੰਕ-ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ |
 | No points for this time yet | ਇਸ ਸਮੇਂ ਲਈ ਅਜੇ ਕੋਈ ਅੰਕ ਨਹੀਂ |
 | Try fewer letters. | ਘੱਟ ਅੱਖਰ ਲਿਖ ਕੇ ਵੇਖੋ। |
@@ -857,7 +857,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Alert settings | ਸੂਚਨਾਵਾਂ ਦੀਆਂ ਸੈਟਿੰਗਾਂ |
 | Sending… | ਭੇਜ ਰਹੇ ਹਾਂ… |
 | Sent. The browser's push service took it, so it should show in a few seconds. If it does not, check that the computer itself allows notifications from this browser. | ਭੇਜ ਦਿੱਤੀ। ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸੇਵਾ ਨੇ ਲੈ ਲਈ, ਕੁਝ ਸਕਿੰਟਾਂ ਵਿੱਚ ਦਿਸਣੀ ਚਾਹੀਦੀ ਹੈ। ਨਾ ਦਿਸੇ ਤਾਂ ਵੇਖੋ ਕਿ ਕੰਪਿਊਟਰ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਦਿਖਾਉਣ ਦਿੰਦਾ ਹੈ। |
-| Not sent: the browser's push service answered {x1}. Please try again in a while. | ਨਹੀਂ ਭੇਜੀ ਗਈ: ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸੇਵਾ ਨੇ {x1} ਜਵਾਬ ਦਿੱਤਾ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
+| Not sent: the browser's push service answered {x1}. Please try again in a while. | ਨਹੀਂ ਭੇਜੀ ਗਈ: ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸੇਵਾ ਨੇ {x1} ਜਵਾਬ ਦਿੱਤਾ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
 | The test could not be sent. | ਪਰਖ ਸੂਚਨਾ ਨਹੀਂ ਭੇਜੀ ਜਾ ਸਕੀ। |
 | Follow along | ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ |
 | Timings refused | ਸਮੇਂ ਮੰਨੇ ਨਹੀਂ ਗਏ |
@@ -1817,11 +1817,11 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | On the website these rows show only when their page is saved | ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਇਹ ਕਤਾਰਾਂ ਉਦੋਂ ਹੀ ਦਿਸਦੀਆਂ ਹਨ ਜਦੋਂ ਉਨ੍ਹਾਂ ਦਾ ਪੰਨਾ ਸੰਭਾਲਿਆ ਹੋਵੇ |
 | Off: links work as before and /api/saved-pages answers 404 | ਬੰਦ: ਲਿੰਕ ਪਹਿਲਾਂ ਵਾਂਗ ਅਤੇ /api/saved-pages 404 ਜਵਾਬ ਦਿੰਦਾ ਹੈ |
 | No API of its own: acts on the in-app player screen and the website's page card. Always on. | ਆਪਣੀ API ਨਹੀਂ: ਐਪ ਦੇ ਪਲੇਅਰ ਪੰਨੇ ਅਤੇ ਵੈੱਬਸਾਈਟ ਦੇ ਕਾਰਡ ਉੱਤੇ ਲਾਗੂ। ਹਮੇਸ਼ਾਂ ਚਾਲੂ। |
-| A SoundCloud track that cannot play says so, with Try again and Back, and no Open on SoundCloud button | SoundCloud ਦੀ ਨਾ ਚੱਲਣ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਇਹ ਦੱਸਦੀ ਹੈ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਅਤੇ ਪਿੱਛੇ ਸਮੇਤ, SoundCloud ਉੱਤੇ ਖੋਲ੍ਹੋ ਬਟਨ ਤੋਂ ਬਿਨਾਂ |
+| A SoundCloud track that cannot play says so, with Try again and Back, and no Open on SoundCloud button | SoundCloud ਦੀ ਨਾ ਚੱਲਣ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਇਹ ਦੱਸਦੀ ਹੈ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਅਤੇ ਪਿੱਛੇ ਸਮੇਤ, SoundCloud ਉੱਤੇ ਖੋਲ੍ਹੋ ਬਟਨ ਤੋਂ ਬਿਨਾਂ |
 | On the website, a page that cannot be shown says so on our card, with no Open the website button | ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਨਾ ਦਿਸਣ ਵਾਲਾ ਪੰਨਾ ਸਾਡੇ ਕਾਰਡ ਉੱਤੇ ਇਹ ਦੱਸਦਾ ਹੈ, ਵੈੱਬਸਾਈਟ ਖੋਲ੍ਹੋ ਬਟਨ ਤੋਂ ਬਿਨਾਂ |
 | No API of its own: acts on SoundCloud links. Open Amritvela and tap a SoundCloud row. Always on. | ਆਪਣੀ API ਨਹੀਂ: SoundCloud ਦੇ ਲਿੰਕਾਂ ਉੱਤੇ ਲਾਗੂ। ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਖੋਲ੍ਹੋ ਅਤੇ SoundCloud ਦੀ ਕਤਾਰ ਟੈਪ ਕਰੋ। ਹਮੇਸ਼ਾਂ ਚਾਲੂ। |
 | A SoundCloud row opens our player screen with title, Back, Previous, Play and Next | SoundCloud ਦੀ ਕਤਾਰ ਸਾਡਾ ਪਲੇਅਰ ਪੰਨਾ ਖੋਲ੍ਹਦੀ ਹੈ: ਸਿਰਲੇਖ, ਪਿੱਛੇ, ਪਿਛਲਾ, ਚਲਾਓ ਅਤੇ ਅਗਲਾ |
-| A track that cannot play says so and offers Try again; nothing opens SoundCloud | ਨਾ ਚੱਲਣ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਇਹ ਦੱਸਦੀ ਹੈ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਦਾ ਬਟਨ ਦਿੰਦੀ ਹੈ; SoundCloud ਕਦੇ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ |
+| A track that cannot play says so and offers Try again; nothing opens SoundCloud | ਨਾ ਚੱਲਣ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਇਹ ਦੱਸਦੀ ਹੈ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਾ ਬਟਨ ਦਿੰਦੀ ਹੈ; SoundCloud ਕਦੇ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ |
 | No API of its own: the screens search the list they already have. | ਆਪਣੀ API ਨਹੀਂ: ਪੰਨੇ ਆਪਣੀ ਹੀ ਸੂਚੀ ਵਿੱਚ ਲੱਭਦੇ ਹਨ। |
 | Sehaj Paath: type an Ang number to see its recording | ਸਹਿਜ ਪਾਠ: ਅੰਗ ਨੰਬਰ ਲਿਖੋ ਤਾਂ ਉਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਦਿਸਦੀ ਹੈ |
 | Amrit Keertan, Karaoke and News have a search box | ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ, ਕਰਾਓਕੇ ਅਤੇ ਖ਼ਬਰਾਂ ਵਿੱਚ ਖੋਜ ਦਾ ਡੱਬਾ |
@@ -1997,8 +1997,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | No API: website only. Turn on, open the site once online, then go offline in the browser tools (Network, Offline) and reload. | API ਨਹੀਂ: ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ। ਚਾਲੂ ਕਰੋ, ਇੰਟਰਨੈੱਟ ਨਾਲ ਇੱਕ ਵਾਰ ਸਾਈਟ ਖੋਲ੍ਹੋ, ਫਿਰ ਇੰਟਰਨੈੱਟ ਬੰਦ ਕਰਕੇ ਮੁੜ ਖੋਲ੍ਹੋ। |
 | The app opens again with no network after one online visit | ਇੱਕ ਵਾਰ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਐਪ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਮੁੜ ਖੁੱਲ੍ਹਦੀ ਹੈ |
 | An offline banner shows at the top while offline | ਇੰਟਰਨੈੱਟ ਨਾ ਹੋਵੇ ਤਾਂ ਉੱਪਰ ਇਹ ਦੱਸਣ ਵਾਲੀ ਪੱਟੀ |
-| Hukamnama and banis already opened show their saved text; a new one says it is offline, with Retry | ਪਹਿਲਾਂ ਖੋਲ੍ਹਿਆ ਹੁਕਮਨਾਮਾ ਅਤੇ ਬਾਣੀਆਂ ਸੰਭਾਲਿਆ ਪਾਠ ਦਿਖਾਉਂਦੀਆਂ ਹਨ; ਨਵੀਂ ਦੱਸਦੀ ਹੈ ਕਿ ਇੰਟਰਨੈੱਟ ਨਹੀਂ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਸਮੇਤ |
-| A blocked network says so in 5 seconds, with Retry, not after 10 to 15 | ਜੋੜ ਰੁਕਿਆ ਹੋਵੇ ਤਾਂ 5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਦੱਸਦਾ ਹੈ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਸਮੇਤ, 10 ਤੋਂ 15 ਬਾਅਦ ਨਹੀਂ |
+| Hukamnama and banis already opened show their saved text; a new one says it is offline, with Retry | ਪਹਿਲਾਂ ਖੋਲ੍ਹਿਆ ਹੁਕਮਨਾਮਾ ਅਤੇ ਬਾਣੀਆਂ ਸੰਭਾਲਿਆ ਪਾਠ ਦਿਖਾਉਂਦੀਆਂ ਹਨ; ਨਵੀਂ ਦੱਸਦੀ ਹੈ ਕਿ ਇੰਟਰਨੈੱਟ ਨਹੀਂ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਸਮੇਤ |
+| A blocked network says so in 5 seconds, with Retry, not after 10 to 15 | ਜੋੜ ਰੁਕਿਆ ਹੋਵੇ ਤਾਂ 5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਦੱਸਦਾ ਹੈ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਸਮੇਤ, 10 ਤੋਂ 15 ਬਾਅਦ ਨਹੀਂ |
 | Switch off: the saved app copy is removed and everything is as before | ਸਵਿੱਚ ਬੰਦ: ਸੰਭਾਲੀ ਕਾਪੀ ਹਟ ਜਾਂਦੀ ਹੈ ਅਤੇ ਸਭ ਕੁਝ ਪਹਿਲਾਂ ਵਾਂਗ |
 | No API: built into the app and this dashboard. Needs Kirtan Pothi on for the letter keypad, and In-app keyboard on for the typing keyboards. | API ਨਹੀਂ: ਐਪ ਅਤੇ ਇਸ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਹੀ ਹੈ। ਅੱਖਰ ਕੀ-ਪੈਡ ਲਈ ਕੀਰਤਨ ਪੋਥੀ, ਅਤੇ ਪੂਰੇ ਕੀ-ਬੋਰਡ ਲਈ ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
 | Kirtan Pothi, Letters: a Punjabi, English and Hindi switcher; Punjabi first; the last choice is remembered on the device | ਕੀਰਤਨ ਪੋਥੀ, ਅੱਖਰ: ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਦੀ ਅਦਲਾ-ਬਦਲੀ; ਪੰਜਾਬੀ ਪਹਿਲਾਂ; ਪਿਛਲੀ ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ |
@@ -2439,9 +2439,9 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Links open inside the app (always on): audio and video play in our player; SikhNet Play and SikhLive.com pages list their recordings for our player; other pages in the viewer; nothing opens another site or app | ਲਿੰਕ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੇ ਹਨ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ): ਆਵਾਜ਼ ਅਤੇ ਵੀਡੀਓ ਸਾਡੇ ਪਲੇਅਰ ਵਿੱਚ; SikhNet Play ਅਤੇ SikhLive.com ਦੇ ਪੰਨੇ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸਾਡੇ ਪਲੇਅਰ ਲਈ ਦਿਖਾਉਂਦੇ ਹਨ; ਬਾਕੀ ਪੰਨੇ ਅੰਦਰ ਹੀ; ਕੋਈ ਹੋਰ ਸਾਈਟ ਜਾਂ ਐਪ ਨਹੀਂ ਖੁੱਲ੍ਹਦੀ |
 | Website only (always on): leave out link rows the website can neither play nor show, with one line counting them (the phone app lists them all) | ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ): ਜਿਹੜੀਆਂ ਲਿੰਕ ਕਤਾਰਾਂ ਵੈੱਬਸਾਈਟ ਨਾ ਚਲਾ ਸਕੇ ਨਾ ਦਿਖਾ ਸਕੇ, ਉਹ ਛੱਡੋ, ਇੱਕ ਪੰਕਤੀ ਵਿੱਚ ਗਿਣਤੀ ਸਮੇਤ (ਫ਼ੋਨ ਐਪ ਸਾਰੀਆਂ ਦਿਖਾਉਂਦੀ ਹੈ) |
 | Play button on rows with an official player (always on): YouTube, SoundCloud, Apple Music, Spotify, played on the same page; SikhNet Play and SikhLive.com rows play in our own player | ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਾਲੀਆਂ ਕਤਾਰਾਂ ਉੱਤੇ ਚਲਾਓ ਬਟਨ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ): YouTube, SoundCloud, Apple Music, Spotify, ਉਸੇ ਪੰਨੇ ਉੱਤੇ; SikhNet Play ਅਤੇ SikhLive.com ਦੀਆਂ ਕਤਾਰਾਂ ਸਾਡੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ |
-| Nothing opens outside the app (always on): no button anywhere opens another site or app; a link that cannot play or show here says so, with Try again and Back | ਐਪ ਤੋਂ ਬਾਹਰ ਕੁਝ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ): ਕਿਤੇ ਵੀ ਕੋਈ ਬਟਨ ਹੋਰ ਸਾਈਟ ਜਾਂ ਐਪ ਨਹੀਂ ਖੋਲ੍ਹਦਾ; ਜੋ ਲਿੰਕ ਇੱਥੇ ਚੱਲ ਜਾਂ ਦਿਸ ਨਹੀਂ ਸਕਦਾ, ਉਹ ਇਹ ਦੱਸਦਾ ਹੈ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਅਤੇ ਪਿੱਛੇ ਸਮੇਤ |
+| Nothing opens outside the app (always on): no button anywhere opens another site or app; a link that cannot play or show here says so, with Try again and Back | ਐਪ ਤੋਂ ਬਾਹਰ ਕੁਝ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ): ਕਿਤੇ ਵੀ ਕੋਈ ਬਟਨ ਹੋਰ ਸਾਈਟ ਜਾਂ ਐਪ ਨਹੀਂ ਖੋਲ੍ਹਦਾ; ਜੋ ਲਿੰਕ ਇੱਥੇ ਚੱਲ ਜਾਂ ਦਿਸ ਨਹੀਂ ਸਕਦਾ, ਉਹ ਇਹ ਦੱਸਦਾ ਹੈ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਅਤੇ ਪਿੱਛੇ ਸਮੇਤ |
 | Saved pages (SikhNet, Gurmat Veechar, Sri Guru Granth Darpan and sikh-history.com pages saved on this server by npm run pages:save open in the app's own reader, with the site named; on the website their rows show only when saved) | ਸੰਭਾਲੇ ਪੰਨੇ (npm run pages:save ਨਾਲ ਇਸ ਸਰਵਰ ਉੱਤੇ ਸੰਭਾਲੇ SikhNet, ਗੁਰਮਤਿ ਵੀਚਾਰ, ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਦਰਪਣ ਅਤੇ sikh-history.com ਦੇ ਪੰਨੇ ਐਪ ਦੇ ਆਪਣੇ ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਵਿੱਚ, ਸਾਈਟ ਦੇ ਨਾਮ ਸਮੇਤ; ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਕਤਾਰਾਂ ਸੰਭਾਲੇ ਹੋਣ ਤੇ ਹੀ) |
-| SoundCloud links play inside our own player screen (always on) with Back, Previous, Play and Next; a track that cannot play says so, with Try again (nothing opens SoundCloud) | SoundCloud ਦੇ ਲਿੰਕ ਸਾਡੇ ਪਲੇਅਰ ਪੰਨੇ ਵਿੱਚ ਚੱਲਦੇ ਹਨ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ), ਪਿੱਛੇ, ਪਿਛਲਾ, ਚਲਾਓ ਅਤੇ ਅਗਲਾ ਸਮੇਤ; ਨਾ ਚੱਲੇ ਤਾਂ ਦੱਸਦਾ ਹੈ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਸਮੇਤ (SoundCloud ਕਦੇ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ) |
+| SoundCloud links play inside our own player screen (always on) with Back, Previous, Play and Next; a track that cannot play says so, with Try again (nothing opens SoundCloud) | SoundCloud ਦੇ ਲਿੰਕ ਸਾਡੇ ਪਲੇਅਰ ਪੰਨੇ ਵਿੱਚ ਚੱਲਦੇ ਹਨ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ), ਪਿੱਛੇ, ਪਿਛਲਾ, ਚਲਾਓ ਅਤੇ ਅਗਲਾ ਸਮੇਤ; ਨਾ ਚੱਲੇ ਤਾਂ ਦੱਸਦਾ ਹੈ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਸਮੇਤ (SoundCloud ਕਦੇ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ) |
 | Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines) | ਲੰਮੀਆਂ ਸੂਚੀਆਂ ਵਿੱਚ ਖੋਜ (ਸਹਿਜ ਪਾਠ ਅੰਗ ਨਾਲ, ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ, ਕਰਾਓਕੇ ਰਿਕਾਰਡਿੰਗਾਂ, ਖ਼ਬਰਾਂ) |
 | Find a shabad (in Guru Granth Sahib: type the first letter of each word, a word, or an Ang number, with a row of Gurmukhi letters to tap) | ਸ਼ਬਦ ਲੱਭੋ (ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ: ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ, ਪੂਰਾ ਸ਼ਬਦ, ਜਾਂ ਅੰਗ ਨੰਬਰ ਲਿਖੋ, ਟੈਪ ਕਰਨ ਲਈ ਗੁਰਮੁਖੀ ਅੱਖਰਾਂ ਸਮੇਤ) |
 | Two search modes (everywhere, or only in this section) with a search box in every long list | ਖੋਜ ਦੇ ਦੋ ਢੰਗ (ਹਰ ਥਾਂ, ਜਾਂ ਸਿਰਫ਼ ਇਸ ਭਾਗ ਵਿੱਚ), ਹਰ ਲੰਮੀ ਸੂਚੀ ਵਿੱਚ ਖੋਜ ਦੇ ਡੱਬੇ ਸਮੇਤ |
@@ -2517,7 +2517,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar | ਛੋਟੇ ਪਲੇਅਰ ਅਤੇ ਪੜ੍ਹਨ ਵਾਲੇ ਪੰਨੇ ਦੀ ਆਵਾਜ਼ ਪੱਟੀ ਉੱਤੇ 10 ਸਕਿੰਟ ਪਿੱਛੇ ਅਤੇ 10 ਸਕਿੰਟ ਅੱਗੇ ਦੇ ਬਟਨ |
 | Lock-screen and notification controls on the website (Play, Pause, Next, Previous, title and ragi) | ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਲਾਕ ਪਰਦੇ ਅਤੇ ਸੂਚਨਾ ਦੇ ਬਟਨ (ਚਲਾਓ, ਰੋਕੋ, ਅਗਲਾ, ਪਿਛਲਾ, ਸਿਰਲੇਖ ਅਤੇ ਰਾਗੀ) |
 | Repeat all (the player can loop the whole list; Next and Previous wrap round) | ਸਭ ਦੁਹਰਾਓ (ਪਲੇਅਰ ਪੂਰੀ ਸੂਚੀ ਮੁੜ-ਮੁੜ ਚਲਾ ਸਕਦਾ ਹੈ; ਅਗਲਾ ਅਤੇ ਪਿਛਲਾ ਅੰਤ ਤੋਂ ਮੁੱਢ ਤੇ ਆ ਜਾਂਦੇ ਹਨ) |
-| Download manager (Saved shows sizes and storage used, Delete all, Retry, and Download only on Wi-Fi; phone app only) | ਡਾਊਨਲੋਡ ਸੰਭਾਲ (ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਆਕਾਰ ਅਤੇ ਵਰਤੀ ਥਾਂ, ਸਭ ਮਿਟਾਓ, ਮੁੜ ਕੋਸ਼ਿਸ਼, ਅਤੇ ਸਿਰਫ਼ Wi-Fi ਉੱਤੇ ਡਾਊਨਲੋਡ; ਸਿਰਫ਼ ਫ਼ੋਨ ਐਪ) |
+| Download manager (Saved shows sizes and storage used, Delete all, Retry, and Download only on Wi-Fi; phone app only) | ਡਾਊਨਲੋਡ ਸੰਭਾਲ (ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਆਕਾਰ ਅਤੇ ਵਰਤੀ ਥਾਂ, ਸਭ ਮਿਟਾਓ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼, ਅਤੇ ਸਿਰਫ਼ Wi-Fi ਉੱਤੇ ਡਾਊਨਲੋਡ; ਸਿਰਫ਼ ਫ਼ੋਨ ਐਪ) |
 | Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on) | ਕੈਲੰਡਰ ਉੱਤੇ ਨਾਨਕਸ਼ਾਹੀ ਤਾਰੀਖ਼ ਅਤੇ ਮਹੀਨੇ ਦੀ ਸੂਚੀ (2003 ਦਾ ਨਾਨਕਸ਼ਾਹੀ ਕੈਲੰਡਰ, ਅਤੇ ਮਹੀਨੇ ਦਾ ਹਰ ਦਿਹਾੜਾ; ਕੈਲੰਡਰ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ) |
 | Calendar layout (the next event in a navy card with its countdown, the month grid on a paper card, a date tile on each event row; same dates; needs Calendar on) | ਕੈਲੰਡਰ ਦੀ ਦਿੱਖ (ਅਗਲਾ ਦਿਹਾੜਾ ਨੀਲੇ ਕਾਰਡ ਵਿੱਚ, ਬਾਕੀ ਦਿਨਾਂ ਸਮੇਤ, ਮਹੀਨਾ ਕਾਗ਼ਜ਼ ਵਰਗੇ ਕਾਰਡ ਉੱਤੇ, ਹਰ ਦਿਹਾੜੇ ਨਾਲ ਤਾਰੀਖ਼ ਦਾ ਖ਼ਾਨਾ; ਤਾਰੀਖ਼ਾਂ ਉਹੀ; ਕੈਲੰਡਰ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ) |
 | Practice score (word accuracy of a sing-along take, in Library karaoke) | ਅਭਿਆਸ ਦੇ ਅੰਕ (ਨਾਲ ਗਾ ਕੇ ਕੀਤੀ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਸ਼ਬਦ ਕਿੰਨੇ ਠੀਕ ਸਨ, ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਰਾਓਕੇ ਵਿੱਚ) |
@@ -2602,7 +2602,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Today's Hukamnama is not here yet | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ |
 | No Hukamnama saved for {x1} | {x1} ਦਾ ਕੋਈ ਹੁਕਮਨਾਮਾ ਸੰਭਾਲਿਆ ਨਹੀਂ |
 | No record for {x1} | {x1} ਦਾ ਕੋਈ ਰਿਕਾਰਡ ਨਹੀਂ |
-| You have sent a lot of feedback in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਸੁਝਾਅ ਭੇਜੇ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| You have sent a lot of feedback in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਸੁਝਾਅ ਭੇਜੇ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | Unknown category | ਅਣਜਾਣ ਸ਼੍ਰੇਣੀ |
 | Unknown status | ਅਣਜਾਣ ਹਾਲਤ |
 | That feedback is not there (it may have been deleted). | ਇਹ ਸੁਝਾਅ ਇੱਥੇ ਨਹੀਂ ਹੈ (ਸ਼ਾਇਦ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ)। |
@@ -2614,34 +2614,34 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Not found | ਨਹੀਂ ਮਿਲਿਆ |
 | The Gurdwara finder is switched off in App settings, so no city is read. | ਐਪ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਗੁਰਦੁਆਰੇ ਲੱਭਣ ਵਾਲਾ ਪੰਨਾ ਬੰਦ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਸ਼ਹਿਰ ਨਹੀਂ ਪੜ੍ਹਿਆ ਜਾਂਦਾ। |
 | Recording the letters in the app is turned off | ਐਪ ਵਿੱਚ ਅੱਖਰਾਂ ਦੀ ਰਿਕਾਰਡਿੰਗ ਬੰਦ ਹੈ |
-| Too many wrong codes. Wait 15 minutes, then try again. | ਬਹੁਤ ਵਾਰ ਗ਼ਲਤ ਕੋਡ ਪਾਇਆ ਗਿਆ। 15 ਮਿੰਟ ਉਡੀਕ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
+| Too many wrong codes. Wait 15 minutes, then try again. | ਬਹੁਤ ਵਾਰ ਗ਼ਲਤ ਕੋਡ ਪਾਇਆ ਗਿਆ। 15 ਮਿੰਟ ਉਡੀਕ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
 | This recorder code is not right, or it was taken back. Ask the owner for a new one. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਠੀਕ ਨਹੀਂ, ਜਾਂ ਵਾਪਸ ਲੈ ਲਿਆ ਗਿਆ ਹੈ। ਮਾਲਕ ਤੋਂ ਨਵਾਂ ਕੋਡ ਮੰਗੋ। |
 | Unknown letter, sign or word | ਅਣਜਾਣ ਅੱਖਰ, ਚਿੰਨ੍ਹ ਜਾਂ ਸ਼ਬਦ |
 | No such recorder | ਅਜਿਹਾ ਕੋਈ ਰਿਕਾਰਡ ਕਰਨ ਵਾਲਾ ਨਹੀਂ |
 | Gurmukhi sound is turned off | ਗੁਰਮੁਖੀ ਧੁਨੀ ਬੰਦ ਹੈ |
 | Too long: at most {x1} notes | ਬਹੁਤ ਲੰਮਾ: ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਸੁਰ |
-| Something went wrong on the server. Please try again. | ਸਰਵਰ ਉੱਤੇ ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Something went wrong on the server. Please try again. | ਸਰਵਰ ਉੱਤੇ ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | This photo is not there. | ਇਹ ਤਸਵੀਰ ਇੱਥੇ ਨਹੀਂ ਹੈ। |
 | Photos can be JPEG, PNG or WebP pictures. | ਤਸਵੀਰ JPEG, PNG ਜਾਂ WebP ਹੋ ਸਕਦੀ ਹੈ। |
-| You have added a lot of photos in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਤਸਵੀਰਾਂ ਜੋੜੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| Kirat cannot take more photos just now. Please try again later. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਹੋਰ ਤਸਵੀਰਾਂ ਨਹੀਂ ਲੈ ਸਕਦੀ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| Please try again a little later. | ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| You have added a lot of photos in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਤਸਵੀਰਾਂ ਜੋੜੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Kirat cannot take more photos just now. Please try again later. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਹੋਰ ਤਸਵੀਰਾਂ ਨਹੀਂ ਲੈ ਸਕਦੀ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Please try again a little later. | ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | Kirat is turned off | ਕਿਰਤ ਬੰਦ ਹੈ |
 | This post is not there. It may have ended. | ਇਹ ਪੋਸਟ ਇੱਥੇ ਨਹੀਂ ਹੈ। ਸ਼ਾਇਦ ਇਸ ਦਾ ਸਮਾਂ ਮੁੱਕ ਗਿਆ। |
 | Unknown tab | ਅਣਜਾਣ ਟੈਬ |
 | Unknown type | ਅਣਜਾਣ ਕਿਸਮ |
-| You have sent a lot of posts in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਪੋਸਟਾਂ ਭੇਜੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| You have sent a lot of posts in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਪੋਸਟਾਂ ਭੇਜੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | This post has already been sent. | ਇਹ ਪੋਸਟ ਪਹਿਲਾਂ ਹੀ ਭੇਜੀ ਜਾ ਚੁੱਕੀ ਹੈ। |
-| Kirat is very busy just now. Please try again in a day or two. | ਕਿਰਤ ਉੱਤੇ ਇਸ ਵੇਲੇ ਬਹੁਤ ਭੀੜ ਹੈ। ਇੱਕ-ਦੋ ਦਿਨ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| Kirat is full just now. Please try again later. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| You have opened a lot of posts in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਪੋਸਟਾਂ ਖੋਲ੍ਹੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| You have made a lot of changes in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਕੀਤੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| You have sent a lot of reports in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਸ਼ਿਕਾਇਤਾਂ ਭੇਜੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Kirat is very busy just now. Please try again in a day or two. | ਕਿਰਤ ਉੱਤੇ ਇਸ ਵੇਲੇ ਬਹੁਤ ਭੀੜ ਹੈ। ਇੱਕ-ਦੋ ਦਿਨ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Kirat is full just now. Please try again later. | ਕਿਰਤ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| You have opened a lot of posts in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਪੋਸਟਾਂ ਖੋਲ੍ਹੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| You have made a lot of changes in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਕੀਤੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| You have sent a lot of reports in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਸ਼ਿਕਾਇਤਾਂ ਭੇਜੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | That saved name is not there (it may have been removed). | ਇਹ ਸੰਭਾਲਿਆ ਨਾਮ ਇੱਥੇ ਨਹੀਂ ਹੈ (ਸ਼ਾਇਦ ਹਟਾ ਦਿੱਤਾ ਗਿਆ)। |
 | That post is not there (it may have been deleted). | ਇਹ ਪੋਸਟ ਇੱਥੇ ਨਹੀਂ ਹੈ (ਸ਼ਾਇਦ ਮਿਟਾ ਦਿੱਤੀ ਗਈ)। |
 | Somebody else changed this post after you opened it. Nothing was saved. | ਤੁਹਾਡੇ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਇਹ ਪੋਸਟ ਬਦਲ ਦਿੱਤੀ। ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ ਗਿਆ। |
 | The author has changed this post since you opened this page. Nothing was done. Please read it again. | ਤੁਹਾਡੇ ਇਹ ਪੰਨਾ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਲਿਖਣ ਵਾਲੇ ਨੇ ਪੋਸਟ ਬਦਲ ਦਿੱਤੀ। ਕੁਝ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। ਇਸ ਨੂੰ ਮੁੜ ਪੜ੍ਹੋ ਜੀ। |
-| The list could not be loaded. Please try again later. | ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| The list could not be loaded. Please try again later. | ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | Unknown raga "{x1}". Use one of: {x2}, or {x3} | ਅਣਜਾਣ ਰਾਗ "{x1}"। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਇੱਕ ਵਰਤੋ: {x2}, ਜਾਂ {x3} |
 | Not a Sangat Saathi library file | ਇਹ ਸੰਗਤ ਸਾਥੀ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ |
 | Track #{n1}: {x2} | ਰਿਕਾਰਡਿੰਗ #{n1}: {x2} |
@@ -2688,7 +2688,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | The file is not the photo type it says it is | ਫ਼ਾਈਲ ਉਸ ਕਿਸਮ ਦੀ ਤਸਵੀਰ ਨਹੀਂ ਜੋ ਉਹ ਦੱਸਦੀ ਹੈ |
 | No such photo | ਅਜਿਹੀ ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ |
 | News is turned off | ਖ਼ਬਰਾਂ ਬੰਦ ਹਨ |
-| Too many changes today. Please try again tomorrow. | ਅੱਜ ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਹੋ ਗਈਆਂ। ਕੱਲ੍ਹ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Too many changes today. Please try again tomorrow. | ਅੱਜ ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਹੋ ਗਈਆਂ। ਕੱਲ੍ਹ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | News alerts are not available | ਖ਼ਬਰਾਂ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲਦੀ |
 | Not an Expo push token | ਇਹ Expo push token ਨਹੀਂ ਹੈ |
 | Not a push subscription from a known browser push service | ਇਹ ਕਿਸੇ ਜਾਣੀ-ਪਛਾਣੀ ਬ੍ਰਾਊਜ਼ਰ ਸੂਚਨਾ ਸੇਵਾ ਦਾ ਪਤਾ ਨਹੀਂ ਹੈ |
@@ -2706,13 +2706,13 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | That source is already in the list | ਇਹ ਸਰੋਤ ਪਹਿਲਾਂ ਹੀ ਸੂਚੀ ਵਿੱਚ ਹੈ |
 | Only a source you added can be removed. Switch a built-in source off instead. | ਸਿਰਫ਼ ਤੁਹਾਡਾ ਜੋੜਿਆ ਸਰੋਤ ਹਟਾਇਆ ਜਾ ਸਕਦਾ ਹੈ। ਐਪ ਨਾਲ ਆਏ ਸਰੋਤ ਨੂੰ ਬੰਦ ਕਰੋ। |
 | News is switched off. Switch it on in App settings first. | ਖ਼ਬਰਾਂ ਬੰਦ ਹਨ। ਪਹਿਲਾਂ ਐਪ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਚਾਲੂ ਕਰੋ। |
-| Alerts are full just now. Please try again later. | ਸੂਚਨਾਵਾਂ ਦੀ ਥਾਂ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Alerts are full just now. Please try again later. | ਸੂਚਨਾਵਾਂ ਦੀ ਥਾਂ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | At most {x1} line times | ਪੰਗਤੀਆਂ ਦੇ ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਸਮੇਂ |
 | Line time {n1} ("{x2}") must look like 75, 1:15 or 1:02:03 | ਪੰਗਤੀ ਦਾ ਸਮਾਂ {n1} ("{x2}") 75, 1:15 ਜਾਂ 1:02:03 ਵਾਂਗ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
 | Line time {n1} must come after line time {n2} | ਪੰਗਤੀ ਦਾ ਸਮਾਂ {n1} ਸਮੇਂ {n2} ਤੋਂ ਬਾਅਦ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
 | address not allowed | ਇਸ ਪਤੇ ਦੀ ਆਗਿਆ ਨਹੀਂ |
 | Only SikhNet Play and SikhLive.com pages can be read for recordings | ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ ਸਿਰਫ਼ SikhNet Play ਅਤੇ SikhLive.com ਦੇ ਪੰਨੇ ਪੜ੍ਹੇ ਜਾ ਸਕਦੇ ਹਨ |
-| Many pages are being read just now. Try again in a few minutes. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਪੰਨੇ ਪੜ੍ਹੇ ਜਾ ਰਹੇ ਹਨ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
+| Many pages are being read just now. Try again in a few minutes. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਪੰਨੇ ਪੜ੍ਹੇ ਜਾ ਰਹੇ ਹਨ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
 | The site no longer has this page | ਸਾਈਟ ਉੱਤੇ ਹੁਣ ਇਹ ਪੰਨਾ ਨਹੀਂ ਹੈ |
 | The page could not be read just now | ਪੰਨਾ ਇਸ ਵੇਲੇ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ |
 | {x1} must be a number from {x2} to {x3}. | {x1}: {x2} ਤੋਂ {x3} ਤੱਕ ਦਾ ਨੰਬਰ ਲਿਖੋ। |
@@ -2727,7 +2727,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Country must be a two letter code, like IN or CA. | ਦੇਸ਼ ਦੋ ਅੱਖਰਾਂ ਦਾ ਕੋਡ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਜਿਵੇਂ IN ਜਾਂ CA। |
 | Sign in first. | ਪਹਿਲਾਂ ਸਾਈਨ ਇਨ ਕਰੋ। |
 | Points are turned off | ਅੰਕ ਬੰਦ ਹਨ |
-| Too many requests. Please try again in a minute. | ਬਹੁਤ ਬੇਨਤੀਆਂ ਆ ਗਈਆਂ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Too many requests. Please try again in a minute. | ਬਹੁਤ ਬੇਨਤੀਆਂ ਆ ਗਈਆਂ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | Period must be week, month, season or all. | ਸਮਾਂ week, month, season ਜਾਂ all ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। |
 | Country must be a two letter code. | ਦੇਸ਼ ਦੋ ਅੱਖਰਾਂ ਦਾ ਕੋਡ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। |
 | That person is not there. | ਇਹ ਵਿਅਕਤੀ ਇੱਥੇ ਨਹੀਂ ਹੈ। |
@@ -2736,7 +2736,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | This entry is not there. | ਇਹ ਨਾਮ ਇੱਥੇ ਨਹੀਂ ਹੈ। |
 | Professionals is turned off | ਪੇਸ਼ੇਵਰ ਪੰਨਾ ਬੰਦ ਹੈ |
 | You are already in the list, or waiting to be checked. | ਤੁਹਾਡਾ ਨਾਮ ਪਹਿਲਾਂ ਹੀ ਸੂਚੀ ਵਿੱਚ ਹੈ, ਜਾਂ ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ। |
-| Too many are waiting to be checked. Please try again in a few days. | ਬਹੁਤ ਨਾਮ ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ। ਕੁਝ ਦਿਨਾਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Too many are waiting to be checked. Please try again in a few days. | ਬਹੁਤ ਨਾਮ ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ। ਕੁਝ ਦਿਨਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | That entry is not there (it may have been deleted). | ਇਹ ਨਾਮ ਇੱਥੇ ਨਹੀਂ ਹੈ (ਸ਼ਾਇਦ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ)। |
 | Somebody else changed this entry after you opened it. Nothing was saved. | ਤੁਹਾਡੇ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਇਹ ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ ਗਿਆ। |
 | The person has changed this entry since you opened this page. Nothing was done. Please read it again. | ਤੁਹਾਡੇ ਇਹ ਪੰਨਾ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਵਿਅਕਤੀ ਨੇ ਆਪਣਾ ਵੇਰਵਾ ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। ਇਸ ਨੂੰ ਮੁੜ ਪੜ੍ਹੋ ਜੀ। |
@@ -2803,7 +2803,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | unknown collection | ਅਣਜਾਣ ਸੂਚੀ |
 | Somebody else changed this item after this page was opened. Nothing was saved. Open the list again to see it as it is now. | ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਇਹ ਚੀਜ਼ ਬਦਲ ਦਿੱਤੀ। ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ ਗਿਆ। ਹੁਣ ਵਾਲੀ ਹਾਲਤ ਵੇਖਣ ਲਈ ਸੂਚੀ ਮੁੜ ਖੋਲ੍ਹੋ। |
 | Bad address | ਪਤਾ ਠੀਕ ਨਹੀਂ ਹੈ |
-| Many people are using this just now. Please try again in a while. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਲੋਕ ਇਹ ਵਰਤ ਰਹੇ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Many people are using this just now. Please try again in a while. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਲੋਕ ਇਹ ਵਰਤ ਰਹੇ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | Local Amritvela recordings are turned off | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਦੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਬੰਦ ਹਨ |
 | Our own kirtan copies are turned off | ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਕੀਰਤਨ ਕਾਪੀਆਂ ਬੰਦ ਹਨ |
 | Sehaj Paath is turned off | ਸਹਿਜ ਪਾਠ ਬੰਦ ਹੈ |
@@ -2813,7 +2813,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | No loudness numbers yet | ਅਜੇ ਆਵਾਜ਼ ਦੀ ਉਚਾਈ ਦੇ ਅੰਕ ਨਹੀਂ |
 | Saved pages are turned off | ਸੰਭਾਲੇ ਪੰਨੇ ਬੰਦ ਹਨ |
 | Reminders are turned off | ਯਾਦ-ਦਹਾਨੀਆਂ ਬੰਦ ਹਨ |
-| Too many changes just now. Please try again in a while. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਹੋ ਰਹੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Too many changes just now. Please try again in a while. | ਇਸ ਵੇਲੇ ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਹੋ ਰਹੀਆਂ ਹਨ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | The Kirtan library is turned off | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਬੰਦ ਹੈ |
 | Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address). | ਪਹਿਲਾਂ ਸਰਵਰ ਉੱਤੇ ADMIN_PASSWORD ਰੱਖੋ। ਸ਼ੁਰੂ ਵਾਲੇ ਪਾਸਵਰਡ ਨਾਲ ਸਾਈਨ ਇਨ ਸਿਰਫ਼ ਉਸੇ ਸਰਵਰ ਉੱਤੇ, http://localhost ਤੇ ਹੁੰਦਾ ਹੈ (tunnel ਜਾਂ ਹੋਰ ਪਤੇ ਤੋਂ ਨਹੀਂ)। |
 | Too many attempts. Try later. | ਬਹੁਤ ਵਾਰ ਕੋਸ਼ਿਸ਼ ਹੋਈ। ਬਾਅਦ ਵਿੱਚ ਕਰੋ। |
@@ -2844,9 +2844,9 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | {x1} cannot be read; it was left as it is | {x1} ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕਦੀ; ਉਵੇਂ ਹੀ ਰਹਿਣ ਦਿੱਤੀ |
 | There is nothing to undo | ਵਾਪਸ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ |
 | A TV code is 6 letters and numbers, as shown on the TV. | ਟੀਵੀ ਕੋਡ 6 ਅੱਖਰਾਂ ਅਤੇ ਅੰਕਾਂ ਦਾ ਹੁੰਦਾ ਹੈ, ਜਿਵੇਂ ਟੀਵੀ ਉੱਤੇ ਦਿਸਦਾ ਹੈ। |
-| Too many requests. Please try again later. | ਬਹੁਤ ਬੇਨਤੀਆਂ ਆ ਗਈਆਂ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| Too many changes. Please try again later. | ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਹੋ ਗਈਆਂ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
-| The TV list store is full. Please try again later. | ਟੀਵੀ ਦੀਆਂ ਸੂਚੀਆਂ ਦੀ ਥਾਂ ਭਰ ਗਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Too many requests. Please try again later. | ਬਹੁਤ ਬੇਨਤੀਆਂ ਆ ਗਈਆਂ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Too many changes. Please try again later. | ਬਹੁਤ ਤਬਦੀਲੀਆਂ ਹੋ ਗਈਆਂ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| The TV list store is full. Please try again later. | ਟੀਵੀ ਦੀਆਂ ਸੂਚੀਆਂ ਦੀ ਥਾਂ ਭਰ ਗਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | A TV can hold {x1} lists. Remove one on the TV first. | ਇੱਕ ਟੀਵੀ ਉੱਤੇ {x1} ਸੂਚੀਆਂ ਰਹਿ ਸਕਦੀਆਂ ਹਨ। ਪਹਿਲਾਂ ਟੀਵੀ ਤੋਂ ਇੱਕ ਹਟਾਓ। |
 | That list is not on this TV code (copies are kept for 30 days). | ਇਹ ਸੂਚੀ ਇਸ ਟੀਵੀ ਕੋਡ ਉੱਤੇ ਨਹੀਂ ਹੈ (ਕਾਪੀਆਂ 30 ਦਿਨ ਰਹਿੰਦੀਆਂ ਹਨ)। |
 | A TV code is 6 letters and numbers. | ਟੀਵੀ ਕੋਡ 6 ਅੱਖਰਾਂ ਅਤੇ ਅੰਕਾਂ ਦਾ ਹੁੰਦਾ ਹੈ। |
@@ -3005,7 +3005,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | No such merge | ਅਜਿਹਾ ਕੋਈ ਮੇਲ ਨਹੀਂ |
 | Nothing to leave | ਵੱਖ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ |
 | Not a browser push subscription | ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸੂਚਨਾ ਦਾ ਪਤਾ ਨਹੀਂ ਹੈ |
-| Reminders are full just now. Please try again later. | ਯਾਦ-ਦਹਾਨੀਆਂ ਦੀ ਥਾਂ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
+| Reminders are full just now. Please try again later. | ਯਾਦ-ਦਹਾਨੀਆਂ ਦੀ ਥਾਂ ਇਸ ਵੇਲੇ ਭਰੀ ਹੋਈ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜੀ। |
 | must be an https audio file or stream, or a YouTube, SoundCloud, Spotify or Apple Music player ({x1}) | https ਵਾਲੀ ਆਵਾਜ਼ ਦੀ ਫ਼ਾਈਲ ਜਾਂ ਪ੍ਰਸਾਰਣ, ਜਾਂ YouTube, SoundCloud, Spotify ਜਾਂ Apple Music ਪਲੇਅਰ ਚਾਹੀਦਾ ਹੈ ({x1}) |
 | cannot play inside the app | ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ |
 | Only facts that can be checked in a reliable source. Name the work (and page or article) for each fact; no invented dates, quotes or Gurbani. | ਸਿਰਫ਼ ਉਹ ਤੱਥ ਜੋ ਕਿਸੇ ਭਰੋਸੇਯੋਗ ਸਰੋਤ ਵਿੱਚ ਜਾਂਚੇ ਜਾ ਸਕਣ। ਹਰ ਤੱਥ ਲਈ ਪੁਸਤਕ (ਅਤੇ ਪੰਨਾ ਜਾਂ ਲੇਖ) ਦਾ ਨਾਮ ਲਿਖੋ; ਆਪ ਬਣਾਈਆਂ ਤਾਰੀਖ਼ਾਂ, ਹਵਾਲੇ ਜਾਂ ਗੁਰਬਾਣੀ ਨਹੀਂ। |
@@ -4285,7 +4285,6 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Approve only once the owner has listened and has the permission, and note it in the permission notes. | ਮਾਲਕ ਦੇ ਸੁਣਨ ਅਤੇ ਇਜਾਜ਼ਤ ਮਿਲਣ ਤੋਂ ਬਾਅਦ ਹੀ ਮਨਜ਼ੂਰ ਕਰੋ, ਅਤੇ ਇਸ ਨੂੰ ਇਜਾਜ਼ਤ ਦੇ ਨੋਟ ਵਿੱਚ ਲਿਖੋ। |
 | {n1} set to pending | {n1} ਉਡੀਕ ਵਿੱਚ ਰੱਖੀਆਂ |
 | A YouTube video shows in YouTube's own player in the bar, a direct audio address streams in the bar, and any other page shows inside the dashboard. | ਯੂਟਿਊਬ ਵੀਡੀਓ ਪੱਟੀ ਵਿੱਚ ਯੂਟਿਊਬ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਦਿਸਦੀ ਹੈ, ਆਵਾਜ਼ ਦਾ ਸਿੱਧਾ ਪਤਾ ਪੱਟੀ ਵਿੱਚ ਚੱਲਦਾ ਹੈ, ਅਤੇ ਬਾਕੀ ਪੰਨੇ ਡੈਸ਼ਬੋਰਡ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੇ ਹਨ। |
-| Vaaran and Granth audio | ਵਾਰਾਂ ਅਤੇ ਗ੍ਰੰਥਾਂ ਦੀ ਆਵਾਜ਼ |
 | How much | ਕਿੰਨਾ ਪਾਠ |
 | Set | ਲੜੀ |
 | Title shown in the app | ਐਪ ਵਿੱਚ ਦਿਸਣ ਵਾਲਾ ਸਿਰਲੇਖ |
@@ -4327,7 +4326,6 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Record yourself and hear it back; the recording is deleted at the next line and never sent | ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ ਅਤੇ ਸੁਣੋ; ਅਗਲੇ ਵਾਕ ਤੇ ਰਿਕਾਰਡਿੰਗ ਮਿਟ ਜਾਂਦੀ ਹੈ ਅਤੇ ਕਦੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ |
 | Lines marked hard come back the same day, the others after 1 to 30 days | ਔਖੇ ਵਾਕ ਉਸੇ ਦਿਨ ਵਾਪਸ ਆਉਂਦੇ ਹਨ, ਬਾਕੀ 1 ਤੋਂ 30 ਦਿਨਾਂ ਬਾਅਦ |
 | The right form for a man or a woman, chosen once | ਮਰਦ ਜਾਂ ਔਰਤ ਲਈ ਸਹੀ ਰੂਪ, ਇੱਕ ਵਾਰ ਚੁਣਿਆ ਜਾਂਦਾ ਹੈ |
-| Learn: speaking lines | ਸਿੱਖੋ: ਬੋਲਣ ਵਾਲੇ ਵਾਕ |
 | Part of the lesson | ਪਾਠ ਦਾ ਹਿੱਸਾ |
 | The first kind is heard, said, then said from memory. The second has one word changed. The last two are the talk at the end, in the order of the rows. | ਪਹਿਲੀ ਕਿਸਮ ਸੁਣੀ, ਬੋਲੀ, ਫਿਰ ਯਾਦ ਤੋਂ ਬੋਲੀ ਜਾਂਦੀ ਹੈ। ਦੂਜੀ ਵਿੱਚ ਇੱਕ ਸ਼ਬਦ ਬਦਲਿਆ ਹੈ। ਆਖ਼ਰੀ ਦੋ ਅੰਤ ਦੀ ਗੱਲਬਾਤ ਹਨ, ਕਤਾਰਾਂ ਦੀ ਤਰਤੀਬ ਵਿੱਚ। |
 | Line in Gurmukhi (no Gurbani: it is never used for practice) | ਵਾਕ ਗੁਰਮੁਖੀ ਵਿੱਚ (ਗੁਰਬਾਣੀ ਨਹੀਂ: ਉਹ ਕਦੇ ਅਭਿਆਸ ਲਈ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ) |
@@ -4340,10 +4338,6 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Pictures of the Gurus and the Gurdwaras (old paintings and photos with a free licence) | ਗੁਰੂ ਸਾਹਿਬਾਨ ਅਤੇ ਗੁਰਦੁਆਰਿਆਂ ਦੀਆਂ ਤਸਵੀਰਾਂ (ਪੁਰਾਣੇ ਚਿੱਤਰ ਅਤੇ ਖੁੱਲ੍ਹੇ ਲਾਇਸੈਂਸ ਵਾਲੀਆਂ ਫੋਟੋਆਂ) |
 | Common questions about Sikhi, with short answers | ਸਿੱਖੀ ਬਾਰੇ ਆਮ ਸਵਾਲ, ਛੋਟੇ ਜਵਾਬਾਂ ਨਾਲ |
 | Journeys of Guru Nanak Dev Ji (each stop, with its map) | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ (ਹਰ ਪੜਾਅ, ਨਕਸ਼ੇ ਨਾਲ) |
-| Facts about the Gurus | ਗੁਰੂ ਸਾਹਿਬਾਨ ਬਾਰੇ ਜਾਣਕਾਰੀ |
-| Pictures | ਤਸਵੀਰਾਂ |
-| Common questions | ਆਮ ਸਵਾਲ |
-| Journeys of Guru Nanak Dev Ji | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ |
 | Guru (g1 to g10) | ਗੁਰੂ (g1 ਤੋਂ g10) |
 | Father | ਪਿਤਾ ਜੀ |
 | Father in Punjabi | ਪਿਤਾ ਜੀ ਪੰਜਾਬੀ ਵਿੱਚ |
@@ -4365,7 +4359,6 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Joti jot (or shaheedi), date and place in Hindi | ਜੋਤੀ ਜੋਤ (ਜਾਂ ਸ਼ਹੀਦੀ), ਤਾਰੀਖ਼ ਅਤੇ ਅਸਥਾਨ ਹਿੰਦੀ ਵਿੱਚ |
 | Bani in Punjabi | ਬਾਣੀ ਪੰਜਾਬੀ ਵਿੱਚ |
 | Bani in Hindi | ਬਾਣੀ ਹਿੰਦੀ ਵਿੱਚ |
-| Know Sikhi | ਸਿੱਖੀ ਨੂੰ ਜਾਣੋ |
 | Know Sikhi (short pages about people, places and ideas, which names in our own texts open) | ਸਿੱਖੀ ਨੂੰ ਜਾਣੋ (ਸ਼ਖ਼ਸੀਅਤਾਂ, ਅਸਥਾਨਾਂ ਅਤੇ ਵਿਚਾਰਾਂ ਬਾਰੇ ਛੋਟੇ ਪੰਨੇ; ਸਾਡੇ ਆਪਣੇ ਪਾਠਾਂ ਦੇ ਨਾਂ ਇਨ੍ਹਾਂ ਨੂੰ ਖੋਲ੍ਹਦੇ ਹਨ) |
 | Name, in Punjabi | ਨਾਂ (ਪੰਜਾਬੀ) |
 | Name, in Hindi | ਨਾਂ (ਹਿੰਦੀ) |
@@ -4432,7 +4425,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | South | ਦੱਖਣ |
 | North | ਉੱਤਰ |
 | West | ਪੱਛਮ |
-| The picture could not be read just now. Please try again later. | ਤਸਵੀਰ ਇਸ ਵੇਲੇ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
+| The picture could not be read just now. Please try again later. | ਤਸਵੀਰ ਇਸ ਵੇਲੇ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। |
 | must start with https://commons.wikimedia.org/ or https://upload.wikimedia.org/ | https://commons.wikimedia.org/ ਜਾਂ https://upload.wikimedia.org/ ਨਾਲ ਸ਼ੁਰੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
 | four numbers from 0 to 1 with commas | 0 ਤੋਂ 1 ਤੱਕ ਚਾਰ ਅੰਕ, ਕੌਮਿਆਂ ਨਾਲ |
 | A recording made by a person you know, or one you may use. It plays only when the box below says who reads it. Never a computer voice. | ਕਿਸੇ ਜਾਣੂ ਵਿਅਕਤੀ ਦੀ ਰਿਕਾਰਡਿੰਗ, ਜਾਂ ਜਿਸ ਨੂੰ ਵਰਤਣ ਦੀ ਆਗਿਆ ਹੋਵੇ। ਇਹ ਤਾਂ ਹੀ ਚੱਲਦੀ ਹੈ ਜਦੋਂ ਹੇਠਲੇ ਖਾਨੇ ਵਿੱਚ ਪੜ੍ਹਨ ਵਾਲੇ ਦਾ ਨਾਮ ਹੋਵੇ। ਕਦੇ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। |
@@ -4472,8 +4465,6 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | rahao | ਰਹਾਉ |
 | less sure | ਪੱਕਾ ਨਹੀਂ |
 | no notes worked out | ਸੁਰ ਨਹੀਂ ਨਿਕਲੇ |
-| Meditative Gurbani: recordings | ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ: ਰਿਕਾਰਡਿੰਗਾਂ |
-| Sankat Mochan Shabad: recordings | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ: ਰਿਕਾਰਡਿੰਗਾਂ |
 | Meditative Gurbani | ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ |
 | Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ |
 | Bhagats | ਭਗਤ ਸਾਹਿਬਾਨ |
@@ -4513,7 +4504,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Station check: Not checked. {x1} | ਸਟੇਸ਼ਨ ਦੀ ਜਾਂਚ: ਨਹੀਂ ਜਾਂਚਿਆ। {x1} |
 | Raag {x1} (Ang {n1} to {n2}) | ਰਾਗ {x1} (ਅੰਗ {n1} ਤੋਂ {n2}) |
 
-## Short words: menu, headings, buttons, boxes (519), backend/adminwordspage.js
+## Short words: menu, headings, buttons, boxes (530), backend/adminwordspage.js
 
 | English | Punjabi draft |
 |---|---|
@@ -4589,6 +4580,17 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Export all content | ਸਾਰੀ ਸਮੱਗਰੀ ਡਾਊਨਲੋਡ ਕਰੋ |
 | Import content… | ਸਮੱਗਰੀ ਅੰਦਰ ਲਿਆਓ… |
 | Sign out | ਸਾਈਨ ਆਊਟ |
+| Facts about the Gurus | ਗੁਰੂ ਸਾਹਿਬਾਨ ਬਾਰੇ ਜਾਣਕਾਰੀ |
+| Pictures | ਤਸਵੀਰਾਂ |
+| Common questions | ਆਮ ਸਵਾਲ |
+| Journeys of Guru Nanak Dev Ji | ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ |
+| Know Sikhi | ਸਿੱਖੀ ਨੂੰ ਜਾਣੋ |
+| Learn: speaking lines | ਸਿੱਖੋ: ਬੋਲਣ ਵਾਲੇ ਵਾਕ |
+| Vaaran and Granth audio | ਵਾਰਾਂ ਅਤੇ ਗ੍ਰੰਥਾਂ ਦੀ ਆਵਾਜ਼ |
+| Sankat Mochan Shabad: recordings | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ: ਰਿਕਾਰਡਿੰਗਾਂ |
+| Meditative Gurbani: recordings | ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ: ਰਿਕਾਰਡਿੰਗਾਂ |
+| Dashboard only | ਸਿਰਫ਼ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ |
+| Story | ਕਹਾਣੀ |
 | Sakhis | ਸਾਖੀਆਂ |
 | Historical Gurdwaras | ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ |
 | Gurdwaras by city | ਸ਼ਹਿਰ ਅਨੁਸਾਰ ਗੁਰਦੁਆਰੇ |
@@ -4950,7 +4952,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | official page | ਅਧਿਕਾਰਤ ਪੰਨਾ |
 | just now | ਹੁਣੇ |
 | Punjabi is chosen: a draft that no Punjabi reader has checked yet. | ਪੰਜਾਬੀ ਚੁਣੀ ਗਈ ਹੈ: ਇਹ ਖਰੜਾ ਹੈ, ਅਜੇ ਕਿਸੇ ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਨੇ ਨਹੀਂ ਜਾਂਚਿਆ। |
-| The longer explanations could not be fetched, so they stay in English. Press Language twice to try again. | ਲੰਮੀਆਂ ਵਿਆਖਿਆਵਾਂ ਨਹੀਂ ਆ ਸਕੀਆਂ, ਇਸ ਲਈ ਉਹ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਲਈ ਭਾਸ਼ਾ ਦੋ ਵਾਰ ਦਬਾਓ। |
+| The longer explanations could not be fetched, so they stay in English. Press Language twice to try again. | ਲੰਮੀਆਂ ਵਿਆਖਿਆਵਾਂ ਨਹੀਂ ਆ ਸਕੀਆਂ, ਇਸ ਲਈ ਉਹ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਭਾਸ਼ਾ ਦੋ ਵਾਰ ਦਬਾਓ। |
 | No results. | ਕੁਝ ਨਹੀਂ ਲੱਭਿਆ। |
 | Nothing here yet | ਅਜੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ |
 | Nothing yet. | ਅਜੇ ਕੁਝ ਨਹੀਂ। |

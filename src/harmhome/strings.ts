@@ -43,7 +43,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   },
   'After the steps come real shabads, line by line. They cannot be reached right now. Connect to the internet, then tap Try again.': {
     pa: 'ਕਦਮਾਂ ਤੋਂ ਬਾਅਦ ਅਸਲ ਸ਼ਬਦ ਆਉਂਦੇ ਹਨ, ਪੰਕਤੀ-ਪੰਕਤੀ ਕਰਕੇ। ਇਸ ਵੇਲੇ ਇਹ ਨਹੀਂ ਮਿਲ ਸਕਦੇ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-    hi: 'कदमों के बाद असली शबद आते हैं, पंक्ति-पंक्ति करके। इस समय ये नहीं मिल सकते। इंटरनेट से जुड़ें, फिर दोबारा कोशिश करें।',
+    hi: 'कदमों के बाद असली शबद आते हैं, पंक्ति-पंक्ति करके। इस समय ये नहीं मिल सकते। इंटरनेट से जुड़ें, फिर से कोशिश करें।',
   },
   'After the steps come real shabads, line by line. They appear here once their notes have been worked out from recordings in the Library.': {
     pa: 'ਕਦਮਾਂ ਤੋਂ ਬਾਅਦ ਅਸਲ ਸ਼ਬਦ ਆਉਂਦੇ ਹਨ, ਪੰਕਤੀ-ਪੰਕਤੀ ਕਰਕੇ। ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਤੋਂ ਸੁਰ ਕੱਢੇ ਜਾਣ ਤੇ ਇਹ ਇੱਥੇ ਆ ਜਾਣਗੇ।',
@@ -144,7 +144,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Remind me to practise every day': { pa: 'ਮੈਨੂੰ ਹਰ ਰੋਜ਼ ਅਭਿਆਸ ਕਰਨ ਦੀ ਯਾਦ ਕਰਵਾਓ', hi: 'मुझे हर दिन अभ्यास करने की याद दिलाएँ' },
   'Reminder time': { pa: 'ਯਾਦ ਦਾ ਸਮਾਂ', hi: 'याद का समय' },
   'Reminders reach you only in the Sangat Saathi app on your phone. A web page cannot send one while it is closed.': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਤੁਹਾਨੂੰ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਸੰਗਤ ਸਾਥੀ ਐਪ ਵਿੱਚ ਮਿਲਦੀਆਂ ਹਨ। ਵੈੱਬ ਪੰਨਾ ਬੰਦ ਹੋਵੇ ਤਾਂ ਯਾਦ ਨਹੀਂ ਭੇਜ ਸਕਦਾ।', hi: 'याद-दिहानियाँ आपको केवल आपके फ़ोन के संगत साथी ऐप में मिलती हैं। वेब पेज बंद हो तो याद नहीं भेज सकता।' },
-  "Notifications are off for this app, so the reminder could not be set. Turn them on in your phone's settings, then try again.": { pa: 'ਇਸ ਐਪ ਲਈ ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ, ਇਸ ਲਈ ਯਾਦ ਨਹੀਂ ਲਗਾਈ ਜਾ ਸਕੀ। ਆਪਣੇ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'इस ऐप के लिए सूचनाएँ बंद हैं, इसलिए याद नहीं लगाई जा सकी। अपने फ़ोन की सेटिंग्स में इन्हें चालू करें, फिर दोबारा कोशिश करें।' },
+  "Notifications are off for this app, so the reminder could not be set. Turn them on in your phone's settings, then try again.": { pa: 'ਇਸ ਐਪ ਲਈ ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ, ਇਸ ਲਈ ਯਾਦ ਨਹੀਂ ਲਗਾਈ ਜਾ ਸਕੀ। ਆਪਣੇ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'इस ऐप के लिए सूचनाएँ बंद हैं, इसलिए याद नहीं लगाई जा सकी। अपने फ़ोन की सेटिंग्स में इन्हें चालू करें, फिर से कोशिश करें।' },
   'Time to practise the harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ ਦੇ ਅਭਿਆਸ ਦਾ ਸਮਾਂ', hi: 'हारमोनियम के अभ्यास का समय' },
   'A few quiet minutes is enough. Little and often works best.': { pa: 'ਕੁਝ ਸ਼ਾਂਤ ਮਿੰਟ ਹੀ ਕਾਫ਼ੀ ਹਨ। ਥੋੜ੍ਹਾ-ਥੋੜ੍ਹਾ ਅਤੇ ਅਕਸਰ ਕਰਨਾ ਸਭ ਤੋਂ ਵਧੀਆ ਹੈ।', hi: 'कुछ शांत मिनट ही काफ़ी हैं। थोड़ा-थोड़ा और अक्सर करना सबसे अच्छा है।' },
 

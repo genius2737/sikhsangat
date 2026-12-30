@@ -23,6 +23,7 @@ import {
 import { ResultRow } from '@/search/ResultRow';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { ScrollRow } from '@/ScrollRow';
+import { useSaid } from '@/chrome/useChrome';
 import { baniIn } from '@/nitnem/baniIn';
 import { chromeText } from '@/words/words';
 import { Fold } from '@/reader/Fold';
@@ -106,7 +107,8 @@ export default function SearchScreen() {
   // Amrit Keertan is not in BaniDB's word search: its own screen is the way in.
   const keertan = source === 'A' && on('sources');
   const cont = h.history.opened[0] ?? null;
-  const nameOf = (o: Opened) => openedTitle(o, lang, { stories: content.sakhis, say: (en) => chromeText(lang, en), bani: (id, title) => baniIn(lang, id, title) });
+  const sayLesson = useSaid('learn');
+  const nameOf = (o: Opened) => openedTitle(o, lang, { stories: content.sakhis, say: (en) => chromeText(lang, en), lesson: sayLesson, bani: (id, title) => baniIn(lang, id, title) });
 
   return (
     <>

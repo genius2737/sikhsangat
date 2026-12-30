@@ -47,7 +47,7 @@ export const LESSON_GROUPS: { where: string; text: Words }[] = [
       'vowel sound': { pa: 'ਸਵਰ', hi: 'स्वर' },
       'a sound like a, ee, oo or o, that you can hold': { pa: 'ਅ, ਈ, ਊ ਜਾਂ ਓ ਵਰਗੀ ਆਵਾਜ਼, ਜਿਸ ਨੂੰ ਲੰਮਾ ਖਿੱਚਿਆ ਜਾ ਸਕਦਾ ਹੈ', hi: 'अ, ई, ऊ या ओ जैसी आवाज़, जिसे देर तक खींचा जा सकता है' },
       'How this course works': { pa: 'ਇਹ ਕੋਰਸ ਕਿਵੇਂ ਚੱਲਦਾ ਹੈ', hi: 'यह कोर्स कैसे चलता है' },
-      'Every step is short. Read the pages, using Back and Repeat as often as you like.': { pa: 'ਹਰ ਕਦਮ ਛੋਟਾ ਹੈ। ਪੰਨੇ ਪੜ੍ਹੋ, ਅਤੇ "ਪਿੱਛੇ" ਤੇ "ਦੁਹਰਾਓ" ਜਿੰਨੀ ਵਾਰ ਚਾਹੋ ਦਬਾਓ।', hi: 'हर कदम छोटा है। पन्ने पढ़ें, और "पीछे" और "दोहराएँ" जितनी बार चाहें दबाएँ।' },
+      'Every step is short. Read the pages, using Back and Repeat as often as you like.': { pa: 'ਹਰ ਕਦਮ ਛੋਟਾ ਹੈ। ਪੰਨੇ ਪੜ੍ਹੋ, ਅਤੇ "ਪਿੱਛੇ" ਤੇ "ਦੁਹਰਾਓ" ਜਿੰਨੀ ਵਾਰ ਚਾਹੋ ਦਬਾਓ।', hi: 'हर कदम छोटा है। पन्ने पढ़ें, और "वापस" और "दोहराएँ" जितनी बार चाहें दबाएँ।' },
       'Then a quick check of a few questions. Pass it and go on to the next step. If not, read the step again; there is no limit and no hurry. Every step is open, so you can also go straight to the one you want.': {
         pa: 'ਫਿਰ ਕੁਝ ਸਵਾਲਾਂ ਦੀ ਇੱਕ ਛੋਟੀ ਜਾਂਚ ਹੁੰਦੀ ਹੈ। ਪਾਸ ਹੋ ਜਾਓ ਤਾਂ ਅਗਲੇ ਕਦਮ ਤੇ ਜਾਓ। ਨਹੀਂ ਤਾਂ ਕਦਮ ਫਿਰ ਪੜ੍ਹ ਲਵੋ; ਨਾ ਕੋਈ ਹੱਦ ਹੈ, ਨਾ ਕੋਈ ਕਾਹਲੀ। ਹਰ ਕਦਮ ਖੁੱਲ੍ਹਾ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਸਿੱਧਾ ਆਪਣੀ ਪਸੰਦ ਦੇ ਕਦਮ ਤੇ ਵੀ ਜਾ ਸਕਦੇ ਹੋ।',
         hi: 'फिर कुछ सवालों की एक छोटी जाँच होती है। पास हो जाएँ तो अगले कदम पर जाएँ। नहीं तो कदम फिर पढ़ लें; न कोई सीमा है, न कोई जल्दी। हर कदम खुला है, इसलिए आप सीधे अपनी पसंद के कदम पर भी जा सकते हैं।',

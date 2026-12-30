@@ -129,11 +129,11 @@ export const TEXT = {
   // Needs a native-speaker check (Punjabi and Hindi): while the Library's recordings load, or when they could not be loaded.
   loadingRecordings: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ…', en: 'Loading the recordings…', hi: 'रिकॉर्डिंग लोड हो रही हैं…' },
   loadFailed: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ', en: "Couldn't load the recordings", hi: 'रिकॉर्डिंग लोड नहीं हो सकीं' },
-  loadFailedBody: { pa: 'ਸਰਵਰ ਨੇ ਠੀਕ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: "The server didn't answer properly. Try again in a moment.", hi: 'सर्वर ने ठीक से जवाब नहीं दिया। थोड़ी देर बाद फिर से कोशिश करें।' },
+  loadFailedBody: { pa: 'ਸਰਵਰ ਨੇ ਠੀਕ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: "The server didn't answer properly. Try again in a moment.", hi: 'सर्वर ने ठीक से जवाब नहीं दिया। थोड़ी देर बाद फिर से कोशिश करें।' },
   offlineTitle: { pa: 'ਇੰਟਰਨੈੱਟ ਨਾਲ ਨਹੀਂ ਜੁੜਿਆ', en: 'No internet connection', hi: 'इंटरनेट कनेक्शन नहीं है' },
   offlineBody: { pa: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਵੇਖਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਇੱਥੇ ਦਿਖਦੀਆਂ ਅਤੇ ਚਲਦੀਆਂ ਹਨ।', en: 'Connect to see every recording. Recordings saved for offline are shown here and still play.', hi: 'सभी रिकॉर्डिंग देखने के लिए इंटरनेट से जुड़ें। ऑफ़लाइन के लिए सहेजी गई रिकॉर्डिंग यहाँ दिखती हैं और चलती हैं।' },
   offlineWebBody: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਵੇਖਣ ਅਤੇ ਸੁਣਨ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ।', en: 'Connect to see and hear the recordings.', hi: 'रिकॉर्डिंग देखने और सुनने के लिए इंटरनेट से जुड़ें।' }, // the website keeps no recordings
-  tryAgain: { pa: 'ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर से कोशिश करें' },
+  tryAgain: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर से कोशिश करें' },
   linksOnly: { pa: 'ਸਿਰਫ਼ ਲਿੰਕ: ਆਡੀਓ ਮਾਲਕ ਦੀ ਆਪਣੀ ਸਾਈਟ ਤੋਂ ਚਲਦਾ ਹੈ।', en: "Links only: the audio plays on its owner's own site.", hi: 'केवल लिंक: ऑडियो उसके मालिक की अपनी साइट से चलता है।' },
   // NATIVE CHECK (job 74): the Punjabi and Hindi of the lines below are not yet read by a native speaker.
   barOptions: { pa: 'ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ', en: 'Reading options', hi: 'पढ़ने के विकल्प' },

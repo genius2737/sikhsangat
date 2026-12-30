@@ -402,7 +402,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. The Continue listening position is forgotten. Saved items and Simran counts are not changed.': { pa: 'ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਸ਼ੁਰੂ ਤੋਂ ਖੁੱਲ੍ਹੇਗਾ, ਅਤੇ "ਅੱਜ ਪੜ੍ਹੀ" ਦੇ ਨਿਸ਼ਾਨ ਮਿਟ ਜਾਣਗੇ। "ਸੁਣਨਾ ਜਾਰੀ ਰੱਖੋ" ਦੀ ਥਾਂ ਭੁੱਲ ਜਾਵੇਗੀ। ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਅਤੇ ਸਿਮਰਨ ਦੀ ਗਿਣਤੀ ਨਹੀਂ ਬਦਲਦੀਆਂ।', hi: 'हर बाणी और अंग शुरू से खुलेगा, और "आज पढ़ी" के निशान मिट जाएँगे। "सुनना जारी रखें" की जगह भुला दी जाएगी। सहेजी हुई चीज़ें और सिमरन की गिनती नहीं बदलतीं।' },
   'Reading progress reset': { pa: 'ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ ਮਿਟਾ ਦਿੱਤੀ ਗਈ', hi: 'पढ़ने की प्रगति मिटा दी गई' },
   'Reading progress was not fully reset': { pa: 'ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ ਪੂਰੀ ਤਰ੍ਹਾਂ ਨਹੀਂ ਮਿਟੀ', hi: 'पढ़ने की प्रगति पूरी तरह नहीं मिटी' },
-  'Please try again.': { pa: 'ਕਿਰਪਾ ਕਰਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'कृपया फिर कोशिश करें।' },
+  'Please try again.': { pa: 'ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'कृपया फिर से कोशिश करें।' },
   'Sa is {sa} on this phone. The same note in another octave also counts.': { pa: 'ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਸਾ {sa} ਹੈ। ਦੂਜੇ ਸਪਤਕ ਵਿੱਚ ਉਹੀ ਸੁਰ ਵੀ ਠੀਕ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ।', hi: 'इस फ़ोन पर सा {sa} है। दूसरे सप्तक में वही सुर भी ठीक माना जाता है।' },
 
   // Round 4 (feature/words-daily, 24 Dec 2026): Calendar, Gurdwaras, Simran, Home, Hukamnama and Status cards.
@@ -493,7 +493,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Search': { pa: 'ਖੋਜ', hi: 'खोज' }, // the app's word for Search (src/search/logic.ts), also the top bar's (src/chrome/headerTitles.ts)
   "To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.": { pa: 'ਬਾਅਦ ਵਿੱਚ ਥਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ: ਫ਼ੋਨ ਦੀ Settings ਖੋਲ੍ਹੋ, Sangat Saathi ਲੱਭੋ, Location (ਜਾਂ Permissions) ਦਬਾਓ ਅਤੇ ਇਜਾਜ਼ਤ ਦਿਓ।', hi: 'बाद में लोकेशन की अनुमति देने के लिए: फ़ोन की Settings खोलें, Sangat Saathi ढूँढें, Location (या Permissions) दबाएँ और अनुमति दें।' },
   'Cancel search': { pa: 'ਖੋਜ ਰੱਦ ਕਰੋ', hi: 'खोज रद्द करें' },
-  // 'Try again': already in src/listen/words.ts (pa 'ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi 'फिर कोशिश करें'), which the main table must not
+  // 'Try again': already in src/listen/words.ts (pa 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi 'फिर से कोशिश करें'), which the main table must not
   // change. This block's own draft, for the native reader to weigh: pa 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi 'फिर से कोशिश करें'.
   'Your saved results are shown below.': { pa: 'ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਨਤੀਜੇ ਹੇਠਾਂ ਦਿਖਾਏ ਗਏ ਹਨ।', hi: 'आपके सहेजे गए नतीजे नीचे दिखाए गए हैं।' },
   'Distances are from where you searched then. Search again for up-to-date results.': { pa: 'ਦੂਰੀਆਂ ਉਸ ਥਾਂ ਤੋਂ ਹਨ ਜਿੱਥੋਂ ਤੁਸੀਂ ਉਦੋਂ ਲੱਭਿਆ ਸੀ। ਤਾਜ਼ਾ ਨਤੀਜਿਆਂ ਲਈ ਦੁਬਾਰਾ ਲੱਭੋ।', hi: 'दूरियाँ उस जगह से हैं जहाँ से आपने तब खोजा था। ताज़ा नतीजों के लिए फिर से खोजें।' },

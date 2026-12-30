@@ -55,7 +55,7 @@ export const S = {
     pa: 'BaniDB ਇਸ ਵੇਲੇ ਖੋਜ ਨਹੀਂ ਕਰ ਸਕਿਆ। ਬਾਕੀ ਨਤੀਜੇ ਹੇਠਾਂ ਹਨ।',
     hi: 'BaniDB अभी खोज नहीं कर सका। बाकी नतीजे नीचे हैं।',
   },
-  retry: { en: 'Try again', pa: 'ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर कोशिश करें' },
+  retry: { en: 'Try again', pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' },
   more: { en: 'Show more', pa: 'ਹੋਰ ਦਿਖਾਓ', hi: 'और दिखाएँ' },
   less: { en: 'Show fewer', pa: 'ਘੱਟ ਦਿਖਾਓ', hi: 'कम दिखाएँ' },
   recent: { en: 'Recent searches', pa: 'ਹਾਲੀਆ ਖੋਜਾਂ', hi: 'हाल की खोजें' },
@@ -716,8 +716,9 @@ export function describeRoute(
 
 // The name of a thing opened before, in the language of the page: a story by its own title there (`stories`: content.sakhis), a Guru by
 // the word tables (`say`), a bani as everywhere (`bani`); anything else by the title kept when it was opened.
-export function openedTitle(o: Opened, lang: Lang, look: { stories: unknown; say: (en: string) => string; bani: (id: string, title: string) => string }): string {
+export function openedTitle(o: Opened, lang: Lang, look: { stories: unknown; say: (en: string) => string; lesson: (en: string) => string; bani: (id: string, title: string) => string }): string {
   if (o.label) return t(o.label, lang);
+  if (o.key.startsWith('step:')) return look.lesson(o.title); // a lesson, as Learn names it
   const [, kind, id] = /^(bani|sakhi|guru):(.+)$/.exec(o.key) ?? [];
   if (kind === 'bani') return look.bani(id, o.title);
   const story = kind === 'sakhi' && lang !== 'en' ? sakhiItems(rows(look.stories).filter((s) => str(s?.id) === id))[0] : undefined;

@@ -220,7 +220,7 @@
   /* Narrower windows (a 1365 px laptop with the menu): text columns give up room first. */
   @media (max-width:1500px) { #tbl td .cell { max-width:200px; } #tbl th, #tbl td { padding:6px 8px; } #tbl td.act .wrap { max-width:290px; } #tbl .lo2 { display:none; } }
   @media (max-width:1100px) { #tbl td .cell { max-width:150px; } }
-  @media (max-width:1500px) { body.has-preview #tbl .lo { display:none; } } /* beside an open preview the name keeps its room */
+  @media (max-width:1500px) { body.has-preview #tbl .lo { display:none; } body.has-preview #tbl td.act .wrap { max-width:200px; } body.has-preview #tbl td.act button.sm { white-space:normal; height:auto; } } /* beside an open preview the name keeps its room */
   /* Seva points leaderboard: on a phone the country and day columns give way, so Hide and Remove stay in view. */
   @media (max-width:600px) { #ptRows .ptx { display:none; } #ptRows th, #ptRows td { padding:6px 4px; } #ptRows td.act .wrap { flex-direction:column; } }
   @media (max-width:600px) { #ptForm th, #ptForm td { padding:6px 4px; white-space:normal; } #ptForm td .ptW { width:60px !important; } #ptForm td .ptS { width:84px !important; } }
@@ -2247,8 +2247,8 @@ async function playCheck() {
   el.innerHTML = `<h2>Play in list rows</h2>
     <p class="hint">${yes.length} lists have Play beside Preview in their rows; it plays at once in the player bar at the bottom, on the same page. Rows with nothing to play have no Play button. ${no.length} lists have nothing to play.</p>
     <div class="tablewrap"><table><thead><tr><th scope="col">List</th><th scope="col">Play in rows</th><th scope="col">How it plays</th><th scope="col">Rows with Play now</th></tr></thead><tbody>
-    ${[...yes, ...no].map((l) => `<tr data-playcheck="${esc(l.id)}" data-hasplay="${l.kind ? 'yes' : 'no'}"><td><b>${esc(l.label)}</b></td><td>${state(l)}</td>
-      <td class="hint">${l.kind ? esc(AP.PLAY_HOW[l.kind] || '') : 'Nothing to play in these rows (Preview, Edit and Delete only).'}</td><td>${l.kind ? count(l) : '<span class="hint">—</span>'}</td></tr>`).join('')}
+    ${[...yes, ...no].map((l) => `<tr data-playcheck="${esc(l.id)}" data-hasplay="${l.kind ? 'yes' : 'no'}"><td data-ours><b>${esc(l.label)}</b></td><td data-ours>${state(l)}</td>
+      <td class="hint" data-ours>${l.kind ? esc(AP.PLAY_HOW[l.kind] || '') : 'Nothing to play in these rows (Preview, Edit and Delete only).'}</td><td data-ours>${l.kind ? count(l) : '<span class="hint">—</span>'}</td></tr>`).join('')}
     </tbody></table></div>`;
 }
 
@@ -3955,7 +3955,6 @@ async function showGSound() {
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#gsKind').onchange = (e) => { gsView.kind = e.target.value; gsView.shown = 60; showGSound(); };
   $('#gsStatus').onchange = (e) => { gsView.status = e.target.value; gsView.shown = 60; showGSound(); };
-  $('#gsQ').onchange = (e) => { gsView.q = e.target.value; gsView.shown = 60; showGSound(); };
   searchWhileTyping('#gsQ', () => gsView.q.trim(), (q) => { gsView.q = q; gsView.shown = 60; return showGSound(); });
   const more = $('#gsMore'); if (more) more.onclick = () => { gsView.shown += 60; showGSound(); };
   $('#gsCsv').onclick = async () => {
@@ -4723,7 +4722,7 @@ async function showCannotPlay() {
   const where = (i) => [i.hiddenFromApp ? 'hidden in the app' : '', i.hiddenOnWeb ? 'hidden on the website' : '', i.shownAs ? 'shown as: ' + i.shownAs : ''].filter(Boolean).join(' · ');
   $('#main').innerHTML = `<div class="bar"><div><h1>Cannot play inside</h1><div class="sub">${d.items.length} sources cannot play inside the app or website. They are never opened outside it: hidden, or shown as a page to read. Fix a row in its own list (an https stream, or an allowed player) and it leaves this report.</div></div>
       <div class="tools"><label class="sr" for="cpList">List</label>${parityOn() ? '<div class="search"><input id="cpQ" type="search" placeholder="Search sources" aria-label="Search sources"></div>' : ''}<select id="cpList" style="width:auto"><option value="">All lists</option>${lists.map((l) => `<option>${esc(l)}</option>`).join('')}</select></div></div>
-    <div class="card section"><div class="sub">${Object.entries(counts).map(([k, n]) => `${esc(k)}: <b>${n}</b>`).join(' · ')}</div></div>
+    <div class="card section"><div class="sub">${Object.entries(counts).map(([k, n]) => `<span>${esc(k)}</span>: <b>${n}</b>`).join(' · ')}</div></div>
     <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">List</th><th scope="col">Source</th><th scope="col">Reason</th><th scope="col">What the app does</th></tr></thead><tbody id="cpBody"></tbody></table></div></div>`;
   const draw = () => {
     const f = $('#cpList').value;

@@ -127,7 +127,7 @@ export const TUTOR_TEXT: Record<string, { pa: string; hi: string }> = {
   'Your weak list is clear for the levels up to this one.': { pa: 'ਇਸ ਪੱਧਰ ਤੱਕ ਤੁਹਾਡੀ ਕਮਜ਼ੋਰ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ।', hi: 'इस स्तर तक आपकी कमज़ोर सूची ख़ाली है।' },
   'Practise again': { pa: 'ਫਿਰ ਅਭਿਆਸ ਕਰੋ', hi: 'फिर अभ्यास करें' },
   'Play this level again': { pa: 'ਇਹ ਪੱਧਰ ਫਿਰ ਵਜਾਓ', hi: 'यह स्तर फिर बजाएँ' },
-  'Try again': { pa: 'ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर प्रयास करें' },
+  'Try again': { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' },
 
   // ---------- the fifteen levels (lessons.ts): title, goal, tip ----------
   'Your first note: Sa': { pa: 'ਤੁਹਾਡਾ ਪਹਿਲਾ ਸੁਰ: ਸਾ', hi: 'आपका पहला सुर: सा' },

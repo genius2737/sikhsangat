@@ -114,7 +114,7 @@ export const LABELS = {
     more: 'ਹੋਰ ਵੇਖੋ',
     offline: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਸੰਭਾਲੀ ਸੂਚੀ ਵਿਖਾਈ ਗਈ ਹੈ।',
     off: 'ਇਸ ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।',
-    error: 'ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    error: 'ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
     retry: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', // needs-review (Punjabi): the same words as the Granths screens' Try again (src/sources/strings.ts)
     linkError: 'ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਬ੍ਰਾਊਜ਼ਰ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਤੁਸੀਂ ਇਹ ਪਤਾ ਆਪ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ:',
     loading: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
@@ -160,8 +160,8 @@ export const LABELS = {
     more: 'और देखें',
     offline: 'आप ऑफ़लाइन हैं। सहेजी गई सूची दिखाई गई है।',
     off: 'इस ऐप में कीर्तन लाइब्रेरी अभी चालू नहीं है।',
-    error: 'सूची नहीं खुल सकी। कृपया बाद में फिर कोशिश करें।',
-    retry: 'फिर कोशिश करें', // needs-review (Hindi): the same words as the Granths screens' Try again (src/sources/strings.ts)
+    error: 'सूची नहीं खुल सकी। कृपया बाद में फिर से कोशिश करें।',
+    retry: 'फिर से कोशिश करें', // needs-review (Hindi): the same words as the Granths screens' Try again (src/sources/strings.ts)
     linkError: 'इस डिवाइस पर ब्राउज़र नहीं खुल सका। आप यह पता स्वयं खोल सकते हैं:',
     loading: 'खुल रहा है…',
     opensNote: 'स्रोत की अपनी वेबसाइट पर खुलता है।',

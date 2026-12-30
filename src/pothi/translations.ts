@@ -59,7 +59,7 @@ export const POTHI_PA: PothiWords = {
   more: 'ਹੋਰ ਵੇਖੋ',
   needsNet: 'ਖੋਜਣ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।',
   offlineHits: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਖੋਜਿਆ ਗਿਆ।',
-  retry: 'ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
+  retry: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
 
   favourites: PA.favourites,
   myGutka: PA.myGutka,
@@ -81,7 +81,7 @@ export const POTHI_PA: PothiWords = {
   showMoreKirtan: 'ਹੋਰ ਵੇਖੋ',
 
   loading: 'ਸ਼ਬਦ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
-  loadError: 'ਇਹ ਸ਼ਬਦ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+  loadError: 'ਇਹ ਸ਼ਬਦ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
   missing: 'ਇਸ ਲਿੰਕ ਉੱਤੇ ਕੋਈ ਸ਼ਬਦ ਨਹੀਂ ਹੈ। ਪਿੱਛੇ ਜਾ ਕੇ ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਚੁਣੋ।',
   fromPhone: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲਿਆ ਹੋਇਆ',
   textSize: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ',
@@ -131,7 +131,7 @@ export const POTHI_PA: PothiWords = {
   suggestedHelp: 'ਇਹ ਰਿਕਾਰਡਿੰਗ ਸਿਰਲੇਖ ਦੇ ਮੇਲ ਤੋਂ ਸੁਝਾਈ ਗਈ ਹੈ। ਇਹ ਕਿਸੇ ਹੋਰ ਸ਼ਬਦ ਦੀ ਵੀ ਹੋ ਸਕਦੀ ਹੈ।',
   noTracks: 'ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਅਜੇ ਇਸ ਸ਼ਬਦ ਦਾ ਕੀਰਤਨ ਨਹੀਂ ਹੈ।',
   paused: 'ਰੁਕਿਆ ਹੋਇਆ',
-  playFail: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਦਬਾਓ।',
+  playFail: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਦਬਾਓ।',
   follows: 'ਜਿਹੜੀ ਤੁਕ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਉਹ ਵੱਖਰੀ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ।',
   autoScroll: 'ਸਕ੍ਰੋਲ',
   stopScroll: 'ਸਕ੍ਰੋਲ ਰੋਕੋ',
@@ -142,7 +142,7 @@ export const POTHI_PA: PothiWords = {
   opening: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
   play: (title) => `${title} ਚਲਾਓ`,
   pause: (title) => `${title} ਰੋਕੋ`,
-  playAgain: (title) => `${title} ਚਲਾਉਣ ਦੀ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ`,
+  playAgain: (title) => `${title} ਚਲਾਉਣ ਦੀ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ`,
   tapLine: 'ਕਿਸੇ ਤੁਕ ਨੂੰ ਵੱਖਰਾ ਦਿਖਾਉਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ।',
 
   lists: 'ਤੁਹਾਡੀਆਂ ਸੂਚੀਆਂ',
@@ -215,7 +215,7 @@ export const POTHI_HI: PothiWords = {
   more: 'और देखें',
   needsNet: 'खोजने के लिए इंटरनेट चाहिए।',
   offlineHits: 'इंटरनेट नहीं है, इसलिए केवल इस फ़ोन में सहेजे शबदों में खोजा गया।',
-  retry: 'फिर कोशिश करें',
+  retry: 'फिर से कोशिश करें',
 
   favourites: 'सहेजे गए शबद',
   myGutka: 'मेरा गुटका',
@@ -237,7 +237,7 @@ export const POTHI_HI: PothiWords = {
   showMoreKirtan: 'और देखें',
 
   loading: 'शबद खुल रहा है…',
-  loadError: 'यह शबद नहीं खुल सका। अपना इंटरनेट देखें और फिर कोशिश करें।',
+  loadError: 'यह शबद नहीं खुल सका। अपना इंटरनेट देखें और फिर से कोशिश करें।',
   missing: 'इस लिंक पर कोई शबद नहीं है। पीछे जाकर कोई दूसरा शबद चुनें।',
   fromPhone: 'इस फ़ोन में सहेजा हुआ',
   textSize: 'अक्षरों का आकार',
@@ -298,7 +298,7 @@ export const POTHI_HI: PothiWords = {
   opening: 'खुल रहा है…',
   play: (title) => `${title} चलाएँ`,
   pause: (title) => `${title} रोकें`,
-  playAgain: (title) => `${title} चलाने की फिर कोशिश करें`,
+  playAgain: (title) => `${title} चलाने की फिर से कोशिश करें`,
   tapLine: 'किसी पंक्ति को अलग दिखाने के लिए उसे दबाएँ।',
 
   lists: 'आपकी सूचियाँ',

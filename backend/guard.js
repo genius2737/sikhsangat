@@ -17,8 +17,8 @@ const RETRY_SECONDS = 30;
 
 const WORDS = {
   en: ['We will be back soon', 'Please try again in a few minutes.'],
-  pa: ['ਅਸੀਂ ਛੇਤੀ ਵਾਪਸ ਆਵਾਂਗੇ', 'ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।'],
-  hi: ['हम जल्द वापस आएँगे', 'कृपया कुछ मिनट बाद फिर कोशिश करें।'],
+  pa: ['ਅਸੀਂ ਛੇਤੀ ਵਾਪਸ ਆਵਾਂਗੇ', 'ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।'],
+  hi: ['हम जल्द वापस आएँगे', 'कृपया कुछ मिनट बाद फिर से कोशिश करें।'],
 };
 // Whole in itself: no script, font, picture or address of ours, so it shows while everything else is down.
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${WORDS.en[0]}</title>

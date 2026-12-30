@@ -30,7 +30,7 @@ export const NAV_GROUPS: DraftGroup[] = [
   {
     where: 'src/settings.ts', text: {
       'Looking for new content…': { pa: 'ਨਵੀਂ ਸਮੱਗਰੀ ਵੇਖ ਰਹੇ ਹਾਂ…', hi: 'नई सामग्री देख रहे हैं…' },
-      'No connection just now. You see what is saved on this phone. Tap to try again.': { pa: 'ਇਸ ਵੇਲੇ ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਜੁੜ ਰਿਹਾ। ਤੁਸੀਂ ਉਹ ਵੇਖ ਰਹੇ ਹੋ ਜੋ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਸੰਭਾਲਿਆ ਹੋਇਆ ਹੈ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਦਬਾਓ।', hi: 'इस समय इंटरनेट नहीं जुड़ रहा। आप वह देख रहे हैं जो इस फ़ोन पर सहेजा हुआ है। फिर कोशिश करने के लिए दबाएँ।' },
+      'No connection just now. You see what is saved on this phone. Tap to try again.': { pa: 'ਇਸ ਵੇਲੇ ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਜੁੜ ਰਿਹਾ। ਤੁਸੀਂ ਉਹ ਵੇਖ ਰਹੇ ਹੋ ਜੋ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਸੰਭਾਲਿਆ ਹੋਇਆ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਦਬਾਓ।', hi: 'इस समय इंटरनेट नहीं जुड़ रहा। आप वह देख रहे हैं जो इस फ़ोन पर सहेजा हुआ है। फिर कोशिश करने के लिए दबाएँ।' },
     },
   },
   {

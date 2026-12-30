@@ -71,7 +71,7 @@ export const TEXT = {
   saveShare: { pa: 'ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ', en: 'Save or share', hi: 'सहेजें या साझा करें' },
   language: { pa: 'ਅਰਥ ਦੀ ਭਾਸ਼ਾ', en: 'Meaning language', hi: 'अर्थ की भाषा' },
   loading: { pa: 'ਪੰਗਤੀ ਆ ਰਹੀ ਹੈ…', en: 'Loading today’s Pangti…', hi: 'पंक्ति आ रही है…' },
-  retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर कोशिश करें' },
+  retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर से कोशिश करें' },
   offline: { pa: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਪਿਛਲੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਦਿਖਾਈ ਗਈ ਹੈ।', en: 'You are offline. Showing the last saved Pangti.', hi: 'इंटरनेट नहीं है। पिछली सहेजी पंक्ति दिखाई गई है।' },
   // DRAFT for a native reader (Punjabi, Hindi): shown when the day's Hukamnama is not here yet and an earlier day's is.
   older: { pa: 'ਇਹ ਅੱਜ ਦੀ ਪੰਗਤੀ ਨਹੀਂ ਹੈ। ਇਹ ਉੱਪਰ ਲਿਖੀ ਤਾਰੀਖ਼ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚੋਂ ਹੈ।', en: 'This is not today’s Pangti. It is from the Hukamnama of the date shown.', hi: 'यह आज की पंक्ति नहीं है। यह ऊपर लिखी तारीख़ के हुकमनामे से है।' },

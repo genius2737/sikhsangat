@@ -26,6 +26,15 @@ for (const l of ['pa', 'hi']) assert.ok(seva.includes(`title: '${CHROME_TEXT['Se
 // Back is one word: the arrow of every page (src/StackBack.tsx), the viewer and a saved page.
 const back = /export const BACK = \{ en: 'Back', pa: '([^']+)', hi: '([^']+)' \}/.exec(fs.readFileSync(new URL('../StackBack.tsx', import.meta.url), 'utf8'));
 assert.deepEqual([word('back', 'pa'), word('back', 'hi')], [back[1], back[2]], 'a saved page');
+const tour = JSON.parse(fs.readFileSync(new URL('../../backend/onboarding-texts.json', import.meta.url), 'utf8'));
+const tourBack = JSON.stringify(tour).match(/"back":"[^"]+"/g).map((x) => x.slice(8, -1));
+assert.deepEqual(tourBack.slice(-3), ['Back', back[1], back[2]], 'the welcome tour');
+// "Try again" is one word in each language, on every page and in every line that names the button.
+const files = (d) => fs.readdirSync(new URL(d, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${d}${e.name}/`) : /\.tsx?$/.test(e.name) ? [d + e.name] : []));
+for (const f of [...files('../'), ...files('../../app/')]) {
+  const s = fs.readFileSync(new URL(f, import.meta.url), 'utf8').normalize('NFD').replace(/ਦੁਬਾਰਾ|फिर से/g, '#');
+  assert.doesNotMatch(s, /(ਮੁੜ|ਫਿਰ) ਕੋਸ਼ਿਸ਼ ਕਰੋ|(फिर|दोबारा) (कोशिश|प्रयास) करें/u, `${f}: another word for Try again`);
+}
 assert.match(fs.readFileSync(new URL('../../app/view.tsx', import.meta.url), 'utf8'), /const backWord = BACK\[useAppLang\(\)\]/, 'the viewer');
 // The top bar's first name for a page (app/_layout.tsx, shown while it loads) is the one the page then gives itself, and Search says it too.
 const layout = fs.readFileSync(new URL('../../app/_layout.tsx', import.meta.url), 'utf8');

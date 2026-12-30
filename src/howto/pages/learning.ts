@@ -74,8 +74,8 @@ const TUTOR_PLAY: Slide[] = [
     'अगली कुंजी उँगली के नंबर के साथ चमकती है। उसी उँगली से दबाएँ। तेज़ी से ज़्यादा सही सुर ज़रूरी हैं।'), { at: 'foot' }),
   s(w('Your result', 'ਤੁਹਾਡਾ ਨਤੀਜਾ', 'आपका नतीजा'), { k: 'rows', items: ['Accuracy', 'Notes a minute', 'Notes to work on'], right: 'none', icon: 'stats-chart' }, w(
     'After the last note you see how many were right, and which notes need work. Then go to the next level or try again.',
-    'ਆਖ਼ਰੀ ਸੁਰ ਤੋਂ ਬਾਅਦ ਵੇਖੋ ਕਿ ਕਿੰਨੇ ਸਹੀ ਸਨ, ਅਤੇ ਕਿਹੜੇ ਸੁਰਾਂ ’ਤੇ ਮਿਹਨਤ ਚਾਹੀਦੀ ਹੈ। ਫਿਰ ਅਗਲੇ ਲੈਵਲ ’ਤੇ ਜਾਓ ਜਾਂ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-    'आख़िरी सुर के बाद देखें कि कितने सही थे, और किन सुरों पर मेहनत चाहिए। फिर अगले लेवल पर जाएँ या फिर कोशिश करें।'), { at: 'middle' }),
+    'ਆਖ਼ਰੀ ਸੁਰ ਤੋਂ ਬਾਅਦ ਵੇਖੋ ਕਿ ਕਿੰਨੇ ਸਹੀ ਸਨ, ਅਤੇ ਕਿਹੜੇ ਸੁਰਾਂ ’ਤੇ ਮਿਹਨਤ ਚਾਹੀਦੀ ਹੈ। ਫਿਰ ਅਗਲੇ ਲੈਵਲ ’ਤੇ ਜਾਓ ਜਾਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    'आख़िरी सुर के बाद देखें कि कितने सही थे, और किन सुरों पर मेहनत चाहिए। फिर अगले लेवल पर जाएँ या फिर से कोशिश करें।'), { at: 'middle' }),
 ];
 
 export default [
@@ -690,8 +690,8 @@ export default [
       'जो कुंजी चमके उसे दबाएँ; फिर अगली चमकती है। कुछ कदमों में कुंजी दबाए रखनी, ताल देनी या धौंकनी चलानी होती है।'), { at: 'foot' }),
     s('Show me', { k: 'button', icon: 'eye', then: w('It plays slowly for you', 'ਇਹ ਤੁਹਾਡੇ ਲਈ ਹੌਲੀ ਵਜਾਉਂਦਾ ਹੈ', 'यह आपके लिए धीरे बजाता है') }, w(
       'After a few wrong keys the app offers help. Press “Show me” or “Hear it slowly”, then try again.',
-      'ਕੁਝ ਗਲਤ ਕੁੰਜੀਆਂ ਤੋਂ ਬਾਅਦ ਐਪ ਮਦਦ ਦਿੰਦੀ ਹੈ। “ਮੈਨੂੰ ਵਿਖਾਓ” ਜਾਂ “ਹੌਲੀ ਸੁਣੋ” ਦਬਾਓ, ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-      'कुछ ग़लत कुंजियों के बाद ऐप मदद देता है। “मुझे दिखाएँ” या “धीरे सुनें” दबाएँ, फिर कोशिश करें।'), { at: 'middle' }),
+      'ਕੁਝ ਗਲਤ ਕੁੰਜੀਆਂ ਤੋਂ ਬਾਅਦ ਐਪ ਮਦਦ ਦਿੰਦੀ ਹੈ। “ਮੈਨੂੰ ਵਿਖਾਓ” ਜਾਂ “ਹੌਲੀ ਸੁਣੋ” ਦਬਾਓ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+      'कुछ ग़लत कुंजियों के बाद ऐप मदद देता है। “मुझे दिखाएँ” या “धीरे सुनें” दबाएँ, फिर से कोशिश करें।'), { at: 'middle' }),
     listenToMe,
     s('Read more', { k: 'rows', items: ['Read more'], icon: 'book', right: 'chevron-down', detail: 'New words' }, w(
       'Press it for the whole explanation, and the new music words in simple language.',

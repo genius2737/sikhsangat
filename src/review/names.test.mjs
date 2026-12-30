@@ -53,7 +53,7 @@ for (const lang of ['pa', 'hi']) {
 // One name is written one way: as the page of that person writes it (30 December 2026: Guru Hargobind Sahib Ji was ਹਰਿਗੋਬਿੰਦ in the title and
 // ਹਰਗੋਬਿੰਦ in the text under it, and the name in the text was no link).
 const OTHER_WAY = /ਹਰਗੋਬਿੰਦ|ਅਮਰਦਾਸ|ਗੁਰੂ ਰਾਮਦਾਸ|ਤੇਗ਼ ਬਹਾਦਰ|ਹਰਿ ਕ੍ਰਿਸ਼ਨ|ਕਨ੍ਹੱ?ਈਆ|अमरदास|गुरु रामदास|तेग़ बहादुर|हरि कृष्ण|हरकृष्ण|हरि राय|(?<!ख)खालस|वाहिगुरु|ਆਨੰਦ ਕਾਰਜ|गुरुगद्दी|शीश गंज|पाँच प्यार|प्रशाद|ਪ੍ਰਸ਼ਾਦਿ|Panj Piare|Ik Oankar|Sawaiye|\bLavan\b|Guru (Nanak|Angad|Arjan)\b(?! Dev Ji)|Guru (Amar|Ram) Das\b(?! Ji)|Guru (Hargobind|Har Rai|Har Krishan|Tegh Bahadur)\b(?! Sahib Ji)/;
-for (const l of ['gurus', 'sakhis', 'topics', 'personalities', 'sikh_terms', 'questions', 'about_sikhism', 'guru_facts', 'pictures', 'historic_gurdwaras']) for (const r of rows(seed(l))) for (const [k, v] of Object.entries(r)) {
+for (const l of ['gurus', 'sakhis', 'topics', 'personalities', 'sikh_terms', 'questions', 'about_sikhism', 'guru_facts', 'pictures', 'historic_gurdwaras', 'journeys']) for (const r of rows(seed(l))) for (const [k, v] of Object.entries(r)) {
   if (['sources', 'page', 'image', 'also'].includes(k)) continue;
   assert.doesNotMatch(String(v), OTHER_WAY, `${l} ${r.id} ${k}: ${String(v).match(OTHER_WAY)?.[0]}`);
 }

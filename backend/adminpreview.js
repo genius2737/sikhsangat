@@ -473,7 +473,7 @@
         return `<div class="pv-body"><div class="pv-over ink">RECORDING OF ${esc(r.place)}${r.language ? ` · ${esc(s(r.language).toUpperCase())}` : ''}</div>
           <h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${esc([r.artist, r.length].map(s).filter(Boolean).join(' · '))}</p>${r.credit ? `<p class="pv-mute">${esc(r.credit)}</p>` : ''}
           ${how || much ? `<p class="pv-mute">${esc([how, much].filter(Boolean).join('. '))}.</p>` : ''}
-          ${r.matchNote ? note(`Dashboard only: ${r.matchNote}`) : ''}
+          ${r.matchNote ? `<p class="pv-mute pv-say"><span>Dashboard only</span>: <span>${esc(r.matchNote)}</span></p>` : ''}
           ${note(`The app plays it from ${r.url}`)}
           ${s(r.permission) === 'approved' ? '' : hidden('Pending: not shown in the app until it is approved.')}</div>`;
       }

@@ -47,4 +47,12 @@ for (const [t, pa] of [['Preview Sultanpur Lodhi, Punjab', 'Sultanpur Lodhi, Pun
 for (const t of ['Slow', 'Quick', 'BaniDB did not answer (timed out). The app would show its saved copy, if it has one.', 'has a word like Shabad, Raag, Kirtan, Live, Album or Part; is used by very few tracks', 'is a track title or part of one; is written like a title, all capitals', 'Meditative Gurbani: recordings <1>15</1>', 'Imported 5168 items · Published to app', 'Deleted · Published to app', 'App folders and banis', 'Banis (BaniDB)', 'Granths and sources (BaniDB)']) LATIN(t, ['BaniDB']);
 for (const t of ['Library: an artist changed', 'From the CSV: none', 'Station check: Not checked. It has no address that plays inside the app, so the app does not list it.', 'Raag Gujri (Ang 489 to 526)', 'Raag Asa (Ang 347 to 488)']) LATIN(t, ['CSV']);
 ok(`notes of the previews and ${changes} lines of the Changes page`);
+// Found by the last check (30 Dec 2026): a word somebody typed stays as typed, the sign between folders stays, and the menu's names are here
+// from the start, as "Find a page" looks for the Punjabi name while the dashboard is in English.
+assert.equal(W.say('209 matches for “Calm” in 1 list'), '1 ਸੂਚੀਆਂ ਵਿੱਚ “Calm” ਲਈ 209 ਨਤੀਜੇ');
+assert.equal(W.lineOf([{ nodeType: 3, data: 'Gutkas > Banis > Nitnem' }]), 'Gutkas > Banis > Nitnem'); assert.equal(W.lineOf([{ nodeType: 3, data: 'a <1> b' }]).includes('<1>'), false);
+LATIN('Banis > Nitnem | More > Banis'); LATIN('matched in Story'); LATIN('<1>Sikh History: official links</1>: <2>122</2>');
+const src = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8'), menu = [...src.matchAll(/^  [a-z_]+: \{ label: '([^']+)'/gm)].map((m) => m[1]);
+assert.ok(menu.length > 20, `${menu.length} lists`); for (const t of menu) assert.ok(!Object.hasOwn(LONG, t), `the name of a menu page stands in adminwordspage.js, not in the long lines: ${t}`);
+ok('names of the menu, folders and typed words');
 console.log('\nadminwordspage: all tests passed');

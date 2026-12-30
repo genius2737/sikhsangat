@@ -41,7 +41,7 @@ const SPELT = [['ਹਰਗੋਬਿੰਦ', 'ਹਰਿਗੋਬਿੰਦ'], ['�
   ['ਆਨੰਦ ਕਾਰਜ', 'ਅਨੰਦ ਕਾਰਜ'], ['ਪ੍ਰਸ਼ਾਦਿ', 'ਪ੍ਰਸ਼ਾਦ'], ['ਫ਼ਤਿਹ', 'ਫ਼ਤਹਿ'], ['वाहिगुरु', 'वाहेगुरु'], ['गुरुगद्दी', 'गुरगद्दी'], ['शीश गंज', 'सीस गंज'], ['पाँच प्यार', 'पंज प्यार'], ['प्रशाद', 'प्रसाद'], ['फागुन', 'फग्गण'], ['आगे | भट्ट', 'मुखिया | भट्ट'],
   ['Panj Piare', 'Panj Pyare'], ['Ik Oankar', 'Ik Onkar'], ['Sawaiye', 'Savaiye'], ['Lavan', 'Laavan'], ['Shaikh', 'Sheikh']];
 const plainNames = (v) => SPELT.reduce((s, [a, b]) => s.split(a).join(b), String(v == null ? '' : v).replace(/\r\n/g, '\n').trim()).replace(/( Dev| Sahib)? Ji\b/g, '').replace(/( ਦੇਵ| ਸਾਹਿਬ)? ਜੀ(?![\u0A00-\u0A7F])/g, '').replace(/( देव| साहिब)? जी(?![\u0900-\u097F])/g, '');
-const SPELL_LISTS = ['gurus', 'sakhis', 'topics', 'personalities', 'sikh_terms', 'questions', 'guru_facts', 'pictures', 'historic_gurdwaras'];
+const SPELL_LISTS = ['gurus', 'sakhis', 'topics', 'personalities', 'sikh_terms', 'questions', 'guru_facts', 'pictures', 'historic_gurdwaras', 'journeys'];
 
 // Punjabi and Hindi texts added to rows a server already has (26 Dec 2026, Sikh History in three languages): filled in ONCE,
 // only where the stored row has nothing in that field. A text the owner wrote, or cleared on purpose later, is never touched, and a row whose

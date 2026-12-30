@@ -48,7 +48,7 @@ export const FIXED_SAY: Record<string, W> = {
   'Keep the bellows moving gently with your left hand.': { pa: 'ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ।', hi: 'बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें।' },
   'Right hand, any comfortable finger.': { pa: 'ਸੱਜਾ ਹੱਥ, ਕੋਈ ਵੀ ਆਰਾਮਦਾਇਕ ਉਂਗਲ।', hi: 'दायाँ हाथ, कोई भी आरामदायक उँगली।' },
   'Good. Now the next key of the chord.': { pa: 'ਵਧੀਆ। ਹੁਣ ਕੌਰਡ ਦੀ ਅਗਲੀ ਕੁੰਜੀ।', hi: 'अच्छा। अब कॉर्ड की अगली कुंजी।' },
-  'Tap Show me: I will play it slowly, then you try again.': { pa: '"ਮੈਨੂੰ ਵਿਖਾਓ" ਦਬਾਓ: ਮੈਂ ਇਸ ਨੂੰ ਹੌਲੀ ਵਜਾਵਾਂਗਾ, ਫਿਰ ਤੁਸੀਂ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨਾ।', hi: '"मुझे दिखाओ" दबाएँ: मैं इसे धीरे बजाऊँगा, फिर आप दोबारा प्रयास करें।' },
+  'Tap Show me: I will play it slowly, then you try again.': { pa: '"ਮੈਨੂੰ ਵਿਖਾਓ" ਦਬਾਓ: ਮੈਂ ਇਸ ਨੂੰ ਹੌਲੀ ਵਜਾਵਾਂਗਾ, ਫਿਰ ਤੁਸੀਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨਾ।', hi: '"मुझे दिखाओ" दबाएँ: मैं इसे धीरे बजाऊँगा, इसके बाद आप फिर से कोशिश करें।' },
   'Listen: here it is again, slowly. Press the bright key.': { pa: 'ਸੁਣੋ: ਇਹ ਫਿਰ ਹੈ, ਹੌਲੀ। ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ।', hi: 'सुनें: यह फिर से है, धीरे। चमकती कुंजी दबाएँ।' },
   // cheer (coach.ts)
   'There it is!': { pa: 'ਇਹ ਰਿਹਾ!', hi: 'यह रहा!' },

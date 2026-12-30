@@ -69,7 +69,7 @@ export const DAYS: Day[] = [
     how: t('A look back at days 1 to 6. Play the four pieces below. The day is done when all four are passed.',
       'ਦਿਨ 1 ਤੋਂ 6 ਉੱਤੇ ਇੱਕ ਨਜ਼ਰ। ਹੇਠਾਂ ਦੇ ਚਾਰ ਟੁਕੜੇ ਵਜਾਓ; ਦਿਨ ਉਦੋਂ ਪੂਰਾ ਹੁੰਦਾ ਹੈ ਜਦੋਂ ਚਾਰੇ ਪਾਸ ਹੋ ਜਾਣ।',
       'दिन 1 से 6 पर एक नज़र। नीचे के चार अभ्यास बजाएँ; दिन तब पूरा होता है जब चारों पास हो जाएँ।'),
-    tip: t('If one is hard, press Demo first to hear it, then try again. There is no fail screen.', 'ਜੇ ਕੋਈ ਔਖਾ ਲੱਗੇ ਤਾਂ ਪਹਿਲਾਂ "ਸੁਣੋ ਅਤੇ ਵੇਖੋ" ਦਬਾ ਕੇ ਸੁਣੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਇੱਥੇ ਫੇਲ੍ਹ ਹੋਣ ਦੀ ਕੋਈ ਸਕ੍ਰੀਨ ਨਹੀਂ।', 'अगर कोई कठिन लगे तो पहले "सुनें और देखें" दबाकर सुनें, फिर दोबारा कोशिश करें। यहाँ फेल होने की कोई स्क्रीन नहीं।'),
+    tip: t('If one is hard, press Demo first to hear it, then try again. There is no fail screen.', 'ਜੇ ਕੋਈ ਔਖਾ ਲੱਗੇ ਤਾਂ ਪਹਿਲਾਂ "ਸੁਣੋ ਅਤੇ ਵੇਖੋ" ਦਬਾ ਕੇ ਸੁਣੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਇੱਥੇ ਫੇਲ੍ਹ ਹੋਣ ਦੀ ਕੋਈ ਸਕ੍ਰੀਨ ਨਹੀਂ।', 'अगर कोई कठिन लगे तो पहले "सुनें और देखें" दबाकर सुनें, फिर से कोशिश करें। यहाँ फेल होने की कोई स्क्रीन नहीं।'),
     pieces: [p('ex-h1-octaves'), p('ex-h2-up'), p('ex-h2-down'), p('ex-h2-updown')] },
 
   // ---- hand position and rhythm ----

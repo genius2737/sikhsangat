@@ -66,7 +66,7 @@ teacher as well as a native reader.
 | 23 | Remind me to practise every day | ਮੈਨੂੰ ਹਰ ਰੋਜ਼ ਅਭਿਆਸ ਕਰਨ ਦੀ ਯਾਦ ਕਰਵਾਓ | मुझे हर दिन अभ्यास करने की याद दिलाएँ |
 | 24 | Reminder time | ਯਾਦ ਦਾ ਸਮਾਂ | याद का समय |
 | 25 | Reminders reach you only in the Sangat Saathi app on your phone. A web page cannot send one while it is closed. | ਯਾਦ-ਦਹਾਨੀਆਂ ਤੁਹਾਨੂੰ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਸੰਗਤ ਸਾਥੀ ਐਪ ਵਿੱਚ ਮਿਲਦੀਆਂ ਹਨ। ਵੈੱਬ ਪੰਨਾ ਬੰਦ ਹੋਵੇ ਤਾਂ ਯਾਦ ਨਹੀਂ ਭੇਜ ਸਕਦਾ। | याद-दिहानियाँ आपको केवल आपके फ़ोन के संगत साथी ऐप में मिलती हैं। वेब पेज बंद हो तो याद नहीं भेज सकता। |
-| 26 | Notifications are off for this app, so the reminder could not be set. Turn them on in your phone's settings, then try again. | ਇਸ ਐਪ ਲਈ ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ, ਇਸ ਲਈ ਯਾਦ ਨਹੀਂ ਲਗਾਈ ਜਾ ਸਕੀ। ਆਪਣੇ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | इस ऐप के लिए सूचनाएँ बंद हैं, इसलिए याद नहीं लगाई जा सकी। अपने फ़ोन की सेटिंग्स में इन्हें चालू करें, फिर दोबारा कोशिश करें। |
+| 26 | Notifications are off for this app, so the reminder could not be set. Turn them on in your phone's settings, then try again. | ਇਸ ਐਪ ਲਈ ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ, ਇਸ ਲਈ ਯਾਦ ਨਹੀਂ ਲਗਾਈ ਜਾ ਸਕੀ। ਆਪਣੇ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਨ੍ਹਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | इस ऐप के लिए सूचनाएँ बंद हैं, इसलिए याद नहीं लगाई जा सकी। अपने फ़ोन की सेटिंग्स में इन्हें चालू करें, फिर से कोशिश करें। |
 | 27 | Time to practise the harmonium | ਹਾਰਮੋਨੀਅਮ ਦੇ ਅਭਿਆਸ ਦਾ ਸਮਾਂ | हारमोनियम के अभ्यास का समय |
 | 28 | A few quiet minutes is enough. Little and often works best. | ਕੁਝ ਸ਼ਾਂਤ ਮਿੰਟ ਹੀ ਕਾਫ਼ੀ ਹਨ। ਥੋੜ੍ਹਾ-ਥੋੜ੍ਹਾ ਅਤੇ ਅਕਸਰ ਕਰਨਾ ਸਭ ਤੋਂ ਵਧੀਆ ਹੈ। | कुछ शांत मिनट ही काफ़ी हैं। थोड़ा-थोड़ा और अक्सर करना सबसे अच्छा है। |
 
@@ -88,7 +88,7 @@ teacher as well as a native reader.
 | 12 | This chapter opens when the one before it is done. | ਇਹ ਅਧਿਆਇ ਉਦੋਂ ਖੁੱਲ੍ਹਦਾ ਹੈ ਜਦੋਂ ਇਸ ਤੋਂ ਪਹਿਲਾ ਅਧਿਆਇ ਪੂਰਾ ਹੋ ਜਾਵੇ। | यह अध्याय तब खुलता है जब इससे पहले वाला अध्याय पूरा हो जाए। |
 | 13 | {n} shabad to play. Hear the ragi sing a line, then play it. The app worked the notes out from the singing, so it is marked until a teacher has checked it. | ਵਜਾਉਣ ਲਈ {n} ਸ਼ਬਦ। ਰਾਗੀ ਨੂੰ ਇੱਕ ਪੰਕਤੀ ਗਾਉਂਦੇ ਸੁਣੋ, ਫਿਰ ਵਜਾਓ। ਐਪ ਨੇ ਗਾਇਨ ਤੋਂ ਸੁਰ ਕੱਢੇ ਹਨ, ਇਸ ਲਈ ਜਦੋਂ ਤੱਕ ਕੋਈ ਉਸਤਾਦ ਜਾਂਚ ਨਹੀਂ ਲੈਂਦਾ, ਇਹ ਨਿਸ਼ਾਨਬੱਧ ਹੈ। | बजाने के लिए {n} शबद। रागी को एक पंक्ति गाते सुनें, फिर बजाएँ। ऐप ने गायन से सुर निकाले हैं, इसलिए जब तक कोई उस्ताद जाँच नहीं लेता, यह चिह्नित है। |
 | 14 | {n} shabads to play. Hear the ragi sing a line, then play it. The app worked the notes out from the singing, so each is marked until a teacher has checked it. | ਵਜਾਉਣ ਲਈ {n} ਸ਼ਬਦ। ਰਾਗੀ ਨੂੰ ਇੱਕ ਪੰਕਤੀ ਗਾਉਂਦੇ ਸੁਣੋ, ਫਿਰ ਵਜਾਓ। ਐਪ ਨੇ ਗਾਇਨ ਤੋਂ ਸੁਰ ਕੱਢੇ ਹਨ, ਇਸ ਲਈ ਜਦੋਂ ਤੱਕ ਕੋਈ ਉਸਤਾਦ ਜਾਂਚ ਨਹੀਂ ਲੈਂਦਾ, ਹਰ ਇੱਕ ਨਿਸ਼ਾਨਬੱਧ ਹੈ। | बजाने के लिए {n} शबद। रागी को एक पंक्ति गाते सुनें, फिर बजाएँ। ऐप ने गायन से सुर निकाले हैं, इसलिए जब तक कोई उस्ताद जाँच नहीं लेता, हर एक चिह्नित है। |
-| 15 | After the steps come real shabads, line by line. They cannot be reached right now. Connect to the internet, then tap Try again. | ਕਦਮਾਂ ਤੋਂ ਬਾਅਦ ਅਸਲ ਸ਼ਬਦ ਆਉਂਦੇ ਹਨ, ਪੰਕਤੀ-ਪੰਕਤੀ ਕਰਕੇ। ਇਸ ਵੇਲੇ ਇਹ ਨਹੀਂ ਮਿਲ ਸਕਦੇ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | कदमों के बाद असली शबद आते हैं, पंक्ति-पंक्ति करके। इस समय ये नहीं मिल सकते। इंटरनेट से जुड़ें, फिर दोबारा कोशिश करें। |
+| 15 | After the steps come real shabads, line by line. They cannot be reached right now. Connect to the internet, then tap Try again. | ਕਦਮਾਂ ਤੋਂ ਬਾਅਦ ਅਸਲ ਸ਼ਬਦ ਆਉਂਦੇ ਹਨ, ਪੰਕਤੀ-ਪੰਕਤੀ ਕਰਕੇ। ਇਸ ਵੇਲੇ ਇਹ ਨਹੀਂ ਮਿਲ ਸਕਦੇ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | कदमों के बाद असली शबद आते हैं, पंक्ति-पंक्ति करके। इस समय ये नहीं मिल सकते। इंटरनेट से जुड़ें, फिर से कोशिश करें। |
 | 16 | After the steps come real shabads, line by line. They appear here once their notes have been worked out from recordings in the Library. | ਕਦਮਾਂ ਤੋਂ ਬਾਅਦ ਅਸਲ ਸ਼ਬਦ ਆਉਂਦੇ ਹਨ, ਪੰਕਤੀ-ਪੰਕਤੀ ਕਰਕੇ। ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਤੋਂ ਸੁਰ ਕੱਢੇ ਜਾਣ ਤੇ ਇਹ ਇੱਥੇ ਆ ਜਾਣਗੇ। | कदमों के बाद असली शबद आते हैं, पंक्ति-पंक्ति करके। लाइब्रेरी की रिकॉर्डिंग से सुर निकाले जाने पर ये यहाँ आ जाएँगे। |
 | 17 | After the steps come real shabads, one at a time. Until they are added, play the daily plan of the last chapter and listen closely to kirtan. | ਕਦਮਾਂ ਤੋਂ ਬਾਅਦ ਅਸਲ ਸ਼ਬਦ ਆਉਂਦੇ ਹਨ, ਇੱਕ-ਇੱਕ ਕਰਕੇ। ਜਦੋਂ ਤੱਕ ਇਹ ਜੋੜੇ ਨਹੀਂ ਜਾਂਦੇ, ਆਖ਼ਰੀ ਅਧਿਆਇ ਦਾ ਰੋਜ਼ਾਨਾ ਅਭਿਆਸ ਕਰੋ ਅਤੇ ਕੀਰਤਨ ਧਿਆਨ ਨਾਲ ਸੁਣੋ। | कदमों के बाद असली शबद आते हैं, एक-एक करके। जब तक ये जोड़े नहीं जाते, आख़िरी अध्याय का रोज़ का अभ्यास करें और कीर्तन ध्यान से सुनें। |
 | 18 | More practice | ਹੋਰ ਅਭਿਆਸ | और अभ्यास |
@@ -289,7 +289,7 @@ Punjabi or Hindi. With either switch off, or in English, the tutor reads exactly
 | 69 | Your weak list is clear for the levels up to this one. | ਇਸ ਪੱਧਰ ਤੱਕ ਤੁਹਾਡੀ ਕਮਜ਼ੋਰ ਸੂਚੀ ਖ਼ਾਲੀ ਹੈ। | इस स्तर तक आपकी कमज़ोर सूची ख़ाली है। |
 | 70 | Practise again | ਫਿਰ ਅਭਿਆਸ ਕਰੋ | फिर अभ्यास करें |
 | 71 | Play this level again | ਇਹ ਪੱਧਰ ਫਿਰ ਵਜਾਓ | यह स्तर फिर बजाएँ |
-| 72 | Try again | ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर प्रयास करें |
+| 72 | Try again | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर से कोशिश करें |
 | 73 | Your first note: Sa | ਤੁਹਾਡਾ ਪਹਿਲਾ ਸੁਰ: ਸਾ | आपका पहला सुर: सा |
 | 74 | Find middle Sa and press it eight times, calmly. | ਵਿਚਕਾਰਲਾ ਸਾ ਲੱਭੋ ਅਤੇ ਇਸ ਨੂੰ ਅੱਠ ਵਾਰ ਸ਼ਾਂਤੀ ਨਾਲ ਦਬਾਓ। | बीच का सा ढूँढ़ें और उसे आठ बार शांति से दबाएँ। |
 | 75 | Rest your right thumb on Sa. Keep the bellows moving gently with your left hand. | ਆਪਣਾ ਸੱਜਾ ਅੰਗੂਠਾ ਸਾ ਉੱਤੇ ਟਿਕਾਓ। ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ। | अपना दायाँ अँगूठा सा पर टिकाएँ। बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें। |
@@ -343,7 +343,7 @@ Punjabi or Hindi. With either switch off, or in English, the tutor reads exactly
 | 1 | Keep the bellows moving gently with your left hand. | ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ। | बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें। |
 | 2 | Right hand, any comfortable finger. | ਸੱਜਾ ਹੱਥ, ਕੋਈ ਵੀ ਆਰਾਮਦਾਇਕ ਉਂਗਲ। | दायाँ हाथ, कोई भी आरामदायक उँगली। |
 | 3 | Good. Now the next key of the chord. | ਵਧੀਆ। ਹੁਣ ਕੌਰਡ ਦੀ ਅਗਲੀ ਕੁੰਜੀ। | अच्छा। अब कॉर्ड की अगली कुंजी। |
-| 4 | Tap Show me: I will play it slowly, then you try again. | "ਮੈਨੂੰ ਵਿਖਾਓ" ਦਬਾਓ: ਮੈਂ ਇਸ ਨੂੰ ਹੌਲੀ ਵਜਾਵਾਂਗਾ, ਫਿਰ ਤੁਸੀਂ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨਾ। | "मुझे दिखाओ" दबाएँ: मैं इसे धीरे बजाऊँगा, फिर आप दोबारा प्रयास करें। |
+| 4 | Tap Show me: I will play it slowly, then you try again. | "ਮੈਨੂੰ ਵਿਖਾਓ" ਦਬਾਓ: ਮੈਂ ਇਸ ਨੂੰ ਹੌਲੀ ਵਜਾਵਾਂਗਾ, ਫਿਰ ਤੁਸੀਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨਾ। | "मुझे दिखाओ" दबाएँ: मैं इसे धीरे बजाऊँगा, इसके बाद आप फिर से कोशिश करें। |
 | 5 | Listen: here it is again, slowly. Press the bright key. | ਸੁਣੋ: ਇਹ ਫਿਰ ਹੈ, ਹੌਲੀ। ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ। | सुनें: यह फिर से है, धीरे। चमकती कुंजी दबाएँ। |
 | 6 | There it is! | ਇਹ ਰਿਹਾ! | यह रहा! |
 | 7 | Yes, you found it. | ਹਾਂ, ਤੁਸੀਂ ਲੱਭ ਲਿਆ। | हाँ, आपने ढूँढ़ लिया। |

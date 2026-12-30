@@ -24,6 +24,9 @@
     'Ask Sangat Saathi': 'ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ', 'Daily Hukamnama': 'ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ', 'News and alerts': 'ਖ਼ਬਰਾਂ ਅਤੇ ਸੂਚਨਾਵਾਂ', 'Review queue': 'ਜਾਂਚ ਦੀ ਕਤਾਰ', 'Cannot play inside': 'ਐਪ ਵਿੱਚ ਨਹੀਂ ਚੱਲਦਾ', 'Titles in Punjabi and Hindi': 'ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਸਿਰਲੇਖ',
     'Bani audio gaps': 'ਜਿਨ੍ਹਾਂ ਬਾਣੀਆਂ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ', 'Structure editor': 'ਤਰਤੀਬ ਬਦਲੋ', 'App structure': 'ਐਪ ਦੀ ਤਰਤੀਬ', 'Parity check': 'ਬਰਾਬਰੀ ਦੀ ਜਾਂਚ', 'Audio clean (A/B)': 'ਆਵਾਜ਼ ਦੀ ਸਫ਼ਾਈ (A/B)', 'Audio clean': 'ਆਵਾਜ਼ ਦੀ ਸਫ਼ਾਈ',
     'App settings': 'ਐਪ ਸੈਟਿੰਗਾਂ', Helpers: 'ਸਹਾਇਕ', 'Feature check': 'ਸਹੂਲਤਾਂ ਦੀ ਜਾਂਚ', 'Export all content': 'ਸਾਰੀ ਸਮੱਗਰੀ ਡਾਊਨਲੋਡ ਕਰੋ', 'Import content…': 'ਸਮੱਗਰੀ ਅੰਦਰ ਲਿਆਓ…', 'Sign out': 'ਸਾਈਨ ਆਊਟ', 'Sign out everywhere': 'ਹਰ ਥਾਂ ਤੋਂ ਸਾਈਨ ਆਊਟ',
+    'Facts about the Gurus': 'ਗੁਰੂ ਸਾਹਿਬਾਨ ਬਾਰੇ ਜਾਣਕਾਰੀ', Pictures: 'ਤਸਵੀਰਾਂ', 'Common questions': 'ਆਮ ਸਵਾਲ', 'Journeys of Guru Nanak Dev Ji': 'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ', 'Know Sikhi': 'ਸਿੱਖੀ ਨੂੰ ਜਾਣੋ',
+    'Learn: speaking lines': 'ਸਿੱਖੋ: ਬੋਲਣ ਵਾਲੇ ਵਾਕ', 'Vaaran and Granth audio': 'ਵਾਰਾਂ ਅਤੇ ਗ੍ਰੰਥਾਂ ਦੀ ਆਵਾਜ਼', 'Sankat Mochan Shabad: recordings': 'ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ: ਰਿਕਾਰਡਿੰਗਾਂ', 'Meditative Gurbani: recordings': 'ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ: ਰਿਕਾਰਡਿੰਗਾਂ',
+    'Dashboard only': 'ਸਿਰਫ਼ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ', Story: 'ਕਹਾਣੀ',
     Sakhis: 'ਸਾਖੀਆਂ', 'Historical Gurdwaras': 'ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ', 'Gurdwaras by city': 'ਸ਼ਹਿਰ ਅਨੁਸਾਰ ਗੁਰਦੁਆਰੇ', 'Sikh personalities and martyrs': 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', 'Sikh terms': 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', 'About Sikhism': 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', Gurus: 'ਗੁਰੂ ਸਾਹਿਬਾਨ',
     'Baby names': 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', 'Calendar events': 'ਕੈਲੰਡਰ ਦੇ ਦਿਹਾੜੇ', Announcements: 'ਸੂਚਨਾਵਾਂ', 'Learn: words': 'ਸਿੱਖੋ: ਸ਼ਬਦ', 'Learn: sentences': 'ਸਿੱਖੋ: ਵਾਕ', 'Learn: passages': 'ਸਿੱਖੋ: ਪੈਰੇ', 'Harmonium: lessons': 'ਹਾਰਮੋਨੀਅਮ: ਪਾਠ',
     'Harmonium: exercises': 'ਹਾਰਮੋਨੀਅਮ: ਅਭਿਆਸ', 'Harmonium: melodies': 'ਹਾਰਮੋਨੀਅਮ: ਧੁਨਾਂ', 'Vyakhya: katha links': 'ਵਿਆਖਿਆ: ਕਥਾ ਦੇ ਲਿੰਕ', 'Vyakhya: sources': 'ਵਿਆਖਿਆ: ਸਰੋਤ', 'Radio stations': 'ਰੇਡੀਓ ਸਟੇਸ਼ਨ', 'Paath audio': 'ਪਾਠ ਆਡੀਓ',
@@ -65,7 +68,7 @@
     'Not checked yet': 'ਅਜੇ ਜਾਂਚਿਆ ਨਹੀਂ', 'Waiting for review': 'ਜਾਂਚ ਦੀ ਉਡੀਕ', 'Waiting for Approve': 'ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ', 'No recording': 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ', 'no link': 'ਲਿੰਕ ਨਹੀਂ', 'shown in app': 'ਐਪ ਵਿੱਚ ਦਿਸਦਾ', 'hidden in app': 'ਐਪ ਵਿੱਚ ਲੁਕਾਇਆ', 'official page': 'ਅਧਿਕਾਰਤ ਪੰਨਾ', 'just now': 'ਹੁਣੇ',
     // Messages
     'Punjabi is chosen: a draft that no Punjabi reader has checked yet.': 'ਪੰਜਾਬੀ ਚੁਣੀ ਗਈ ਹੈ: ਇਹ ਖਰੜਾ ਹੈ, ਅਜੇ ਕਿਸੇ ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਨੇ ਨਹੀਂ ਜਾਂਚਿਆ।',
-    'The longer explanations could not be fetched, so they stay in English. Press Language twice to try again.': 'ਲੰਮੀਆਂ ਵਿਆਖਿਆਵਾਂ ਨਹੀਂ ਆ ਸਕੀਆਂ, ਇਸ ਲਈ ਉਹ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਲਈ ਭਾਸ਼ਾ ਦੋ ਵਾਰ ਦਬਾਓ।',
+    'The longer explanations could not be fetched, so they stay in English. Press Language twice to try again.': 'ਲੰਮੀਆਂ ਵਿਆਖਿਆਵਾਂ ਨਹੀਂ ਆ ਸਕੀਆਂ, ਇਸ ਲਈ ਉਹ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਭਾਸ਼ਾ ਦੋ ਵਾਰ ਦਬਾਓ।',
     'No results.': 'ਕੁਝ ਨਹੀਂ ਲੱਭਿਆ।', 'Nothing here yet': 'ਅਜੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ', 'Nothing yet.': 'ਅਜੇ ਕੁਝ ਨਹੀਂ।', 'None yet.': 'ਅਜੇ ਕੋਈ ਨਹੀਂ।', 'No posts yet': 'ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ', 'No feedback yet': 'ਅਜੇ ਕੋਈ ਸੁਝਾਅ ਨਹੀਂ', 'No alerts yet.': 'ਅਜੇ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ।', 'No bani matches.': 'ਕੋਈ ਬਾਣੀ ਨਹੀਂ ਮਿਲੀ।', 'No difference found.': 'ਕੋਈ ਫ਼ਰਕ ਨਹੀਂ ਮਿਲਿਆ।', 'No library yet': 'ਅਜੇ ਲਾਇਬ੍ਰੇਰੀ ਨਹੀਂ', 'Nothing attached yet.': 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ।',
     'Choose Add new to create the first item.': 'ਪਹਿਲੀ ਚੀਜ਼ ਬਣਾਉਣ ਲਈ ਨਵਾਂ ਜੋੜੋ ਚੁਣੋ।', 'You are offline. Nothing can be saved until the connection is back.': 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਜੋੜ ਮੁੜ ਆਉਣ ਤੱਕ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।', 'Unsaved changes': 'ਨਾ ਸੰਭਾਲੀਆਂ ਤਬਦੀਲੀਆਂ', 'Last saved': 'ਪਿਛਲੀ ਵਾਰ ਸੰਭਾਲਿਆ', 'Published to app': 'ਐਪ ਵਿੱਚ ਭੇਜਿਆ', 'Publishing…': 'ਐਪ ਵਿੱਚ ਭੇਜ ਰਹੇ ਹਾਂ…',
     'Save the points formula?': 'ਅੰਕਾਂ ਦਾ ਫ਼ਾਰਮੂਲਾ ਸੰਭਾਲਣਾ ਹੈ?', 'will be removed from the app. You can take it back with Undo for one minute, and later under Changes.': 'ਐਪ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗਾ। ਇੱਕ ਮਿੰਟ ਤੱਕ ਵਾਪਸ ਕਰੋ ਨਾਲ, ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਮੁੜ ਲਿਆ ਸਕਦੇ ਹੋ।',
@@ -113,7 +116,7 @@
       else if (m[3]) re += `</\\${tags.get(m[3])}>`;
       else { names.push('<' + m[4]); re += '<(\\d)/>'; }
     }
-    return { re: new RegExp(re + safe(en.slice(at)) + '$'), names, pa, quoted: [...en.matchAll(/"\{(x\d?)\}"/g)].map((q) => q[1]) };
+    return { re: new RegExp(re + safe(en.slice(at)) + '$'), names, pa, quoted: [...en.matchAll(/["“]\{(x\d?)\}["”]/g)].map((q) => q[1]) };
   }
   function add(words) {
     for (const [en, pa] of Object.entries(words)) {
@@ -195,7 +198,7 @@
     }
     // A button for one thing ("Preview Sultanpur Lodhi, Punjab") names it whole: a comma in the name does not part it.
     if (out === null && /^(?:Preview|Edit|Play|Delete|Remove|Open|Rename|Hide|Show)(?::| )[^·>;]+, [^·>;]+$/.test(t)) out = long(t, true) ?? rule(t, NAMED);
-    if (out === null) for (const by of [' · ', ' > ', '; ', ', ']) { const s = t.split(by); if (s.length < 2 || s.length > 200) continue; const got = s.map((x) => (/[A-Za-z]/.test(x) && !/^HTTP \d{3}$/.test(x) ? said1(x) : x)); if (got.every((x) => x !== null)) { out = got.join(by); break; } }
+    if (out === null) for (const by of [' · ', ' | ', ' > ', '; ', ', ']) { const s = t.split(by); if (s.length < 2 || s.length > 200) continue; const got = s.map((x) => (/[A-Za-z]/.test(x) && !/^HTTP \d{3}$/.test(x) ? said1(x) : x)); if (got.every((x) => x !== null)) { out = got.join(by); break; } }
     out ??= long(t, true) ?? rule(t, NAMED);
     if (said.size > 5000) said = new Map(); said.set(key, out); return out;
   }
@@ -232,7 +235,7 @@
   }
   function lineOf(run) {
     let k = 0;
-    return squash(run.map((n) => { if (n.nodeType === 3) return n.data.replace(/[<>]/g, ' '); k++; return oneText(n) ? `<${k}>${n.childNodes[0].data.replace(/[<>]/g, ' ').trim()}</${k}>` : `<${k}/>`; }).join(''));
+    return squash(run.map((n) => { if (n.nodeType === 3) return n.data.replace(/<|(?<! )>|>(?! )/g, ' '); k++; return oneText(n) ? `<${k}>${n.childNodes[0].data.replace(/[<>]/g, ' ').trim()}</${k}>` : `<${k}/>`; }).join(''));
   }
   function start(doc, isPunjabi) {
     const was = new Map(); // text node, or element and name -> [English, Punjabi put there]

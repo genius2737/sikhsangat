@@ -4,13 +4,12 @@
 import { PAGES, savedTitle, SOURCES, type Target } from '../sources/logic.ts';
 
 const W = {
-  pa: { vaar: 'ਵਾਰ', page: 'ਪੰਨਾ', shabad: 'ਸ਼ਬਦ' },
-  hi: { vaar: 'वार', page: 'पृष्ठ', shabad: 'शबद' },
+  pa: { vaar: 'ਵਾਰ', page: 'ਪੰਨਾ', pauri: 'ਪਉੜੀ', shabad: 'ਸ਼ਬਦ' },
+  hi: { vaar: 'वार', page: 'पृष्ठ', pauri: 'पउड़ी', shabad: 'शबद' },
 };
 export function granthTitle(t: Target, lang: string, bani?: string): string {
   if ((lang !== 'pa' && lang !== 'hi') || t.kind === 'bani') return savedTitle(t, bani);
   const w = W[lang];
   if (t.kind !== 'page') return `${SOURCES[t.kind === 'keertan' ? 'A' : t.src][lang]}, ${w.shabad} ${t.n}`;
-  const vaar = PAGES[t.src]?.unit === 'vaar';
-  return `${SOURCES[t.src][lang]}, ${vaar ? w.vaar : w.page} ${t.n}`;
+  return `${SOURCES[t.src][lang]}, ${w[PAGES[t.src]?.unit ?? 'page']} ${t.n}`;
 }

@@ -75,6 +75,7 @@ test('the time of a slide: enough to read it slowly, 6 to 16 seconds', () => {
 });
 test('the line at the top of a page goes once its slides were opened, or on every page when it was closed', () => {
   assert.equal(showStrip({ seen: [], strip: true }, 'radio'), true); assert.equal(showStrip({ seen: ['radio'], strip: true }, 'radio'), false); assert.equal(showStrip({ seen: [], strip: false }, 'radio'), false);
+  for (const [w, h, line] of [[740, 360, false], [844, 390, false], [390, 844, true], [360, 400, true], [1280, 800, true]]) assert.equal(showStrip({ seen: [], strip: true }, 'harmonium/step', w, h), line, `${w}x${h}: a phone held sideways has no room for a line of its own`);
   assert.deepEqual(cleanKept({ seen: ['a', 3], strip: 'x' }), { seen: ['a'], strip: true }); assert.deepEqual(cleanKept(null), { seen: [], strip: true });
 });
 test('the slides are not in the first script; the switch is the same in the app and the server', () => {

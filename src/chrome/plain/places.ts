@@ -18,8 +18,8 @@ export const PLACES_GROUPS: DraftGroup[] = [
       'No Gurdwaras found within {km} km of {label}.': { pa: '{label} ਤੋਂ {km} ਕਿਲੋਮੀਟਰ ਦੇ ਅੰਦਰ ਕੋਈ ਗੁਰਦੁਆਰਾ ਨਹੀਂ ਮਿਲਿਆ।', hi: '{label} से {km} किलोमीटर के अंदर कोई गुरुद्वारा नहीं मिला।' },
       'Looking on the map. The first search of a place takes a little longer…': { pa: 'ਨਕਸ਼ੇ ਉੱਤੇ ਲੱਭ ਰਹੇ ਹਾਂ। ਕਿਸੇ ਥਾਂ ਦੀ ਪਹਿਲੀ ਖੋਜ ਨੂੰ ਥੋੜ੍ਹਾ ਵੱਧ ਸਮਾਂ ਲੱਗਦਾ ਹੈ…', hi: 'नक्शे पर खोज रहे हैं। किसी जगह की पहली खोज में थोड़ा ज़्यादा समय लगता है…' },
       'Still looking, in another way…': { pa: 'ਹਾਲੇ ਲੱਭ ਰਹੇ ਹਾਂ, ਦੂਜੇ ਤਰੀਕੇ ਨਾਲ…', hi: 'अभी खोज रहे हैं, दूसरे तरीके से…' },
-      'The map is busy right now. Please try again in a minute.': { pa: 'ਇਸ ਵੇਲੇ ਨਕਸ਼ਾ ਰੁੱਝਿਆ ਹੋਇਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'इस समय नक्शा व्यस्त है। कृपया एक मिनट बाद फिर कोशिश करें।' },
-      'The map took too long to answer. Please try again, or choose a smaller distance.': { pa: 'ਨਕਸ਼ੇ ਨੇ ਜਵਾਬ ਦੇਣ ਵਿੱਚ ਬਹੁਤ ਸਮਾਂ ਲਾ ਦਿੱਤਾ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਘੱਟ ਦੂਰੀ ਚੁਣੋ।', hi: 'नक्शे ने जवाब देने में बहुत समय लिया। फिर कोशिश करें, या कम दूरी चुनें।' },
+      'The map is busy right now. Please try again in a minute.': { pa: 'ਇਸ ਵੇਲੇ ਨਕਸ਼ਾ ਰੁੱਝਿਆ ਹੋਇਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'इस समय नक्शा व्यस्त है। कृपया एक मिनट बाद फिर से कोशिश करें।' },
+      'The map took too long to answer. Please try again, or choose a smaller distance.': { pa: 'ਨਕਸ਼ੇ ਨੇ ਜਵਾਬ ਦੇਣ ਵਿੱਚ ਬਹੁਤ ਸਮਾਂ ਲਾ ਦਿੱਤਾ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਘੱਟ ਦੂਰੀ ਚੁਣੋ।', hi: 'नक्शे ने जवाब देने में बहुत समय लिया। फिर से कोशिश करें, या कम दूरी चुनें।' },
     },
   },
   {

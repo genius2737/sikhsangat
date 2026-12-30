@@ -46,5 +46,6 @@ export function cleanKept(raw: unknown): Kept {
   const r = raw && typeof raw === 'object' ? (raw as Partial<Kept>) : {};
   return { seen: Array.isArray(r.seen) ? r.seen.filter((x): x is string => typeof x === 'string').slice(0, 300) : [], strip: r.strip !== false };
 }
-/** The line with the words "How this works" stands at the top of a page until its slides were opened once, or the line was closed on any page; then the same button is the question mark in the top bar. */
-export const showStrip = (kept: Kept, key: string): boolean => kept.strip && !kept.seen.includes(key);
+/** The line with the words "How this works" stands at the top of a page until its slides were opened once, or the line was closed on any page; then, and always on a phone held sideways, the same button is the question mark in the top bar. */
+export const LOW = 420; // a screen this low and wider than high is a phone held sideways
+export const showStrip = (kept: Kept, key: string, width = 0, height = 0): boolean => kept.strip && !kept.seen.includes(key) && !(width > height && height < LOW);
