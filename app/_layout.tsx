@@ -3,6 +3,7 @@ import { Dimensions, Platform, View } from 'react-native';
 import { StackBack } from '@/StackBack';
 import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -53,8 +54,11 @@ import BackgroundVoice from '@/affirmations/BackgroundVoice';
 import OverlayDriver from '@/affirmations/OverlayDriver';
 import { OfflineHost } from '@/offline/web';
 import { SaveNitnem } from '@/offline/SaveNitnem';
+import { keepRoom } from '@/offline/room';
 import { OnboardingProvider } from '@/onboarding/store';
 
+// A full store lets go of texts that can be fetched again, never of what a person saved.
+keepRoom(AsyncStorage);
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
 installCsp();
 

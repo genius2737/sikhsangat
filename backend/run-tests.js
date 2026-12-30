@@ -198,6 +198,7 @@ const COMMANDS = [
   "node deadlinks.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/scopes.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/oneName.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/offline/room.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/search/listFilter.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/onboarding/reminder.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurdwaras/order.test.mjs",
