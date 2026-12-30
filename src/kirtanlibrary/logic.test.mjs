@@ -179,6 +179,13 @@ test('a list can be put A to Z or by ragi: the server knows each order, and rows
   }
 });
 
+test('the player names the raga in the language of the page it was started from', () => {
+  const e = { id: 'library:1', from: 'library', trackId: '1', title: 'A', ragi: 'B', raga: 'asa', url: 'https://x', audio: 'https://x', credit: '' };
+  assert.deepEqual(['en', 'pa', 'hi'].map((l) => toPlayerItem(e, l).theme), ['Asa', 'ਰਾਗੁ ਆਸਾ', 'राग आसा']);
+  assert.equal(toPlayerItem(e, 'pa').key, toPlayerItem(e).key);
+  assert.match(readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8'), /playable\.map\(\(x\) => toPlayerItem\(x, lang\)\)/);
+});
+
 test('a row called Part 02, or one of two with the same title, says its album too', () => {
   const e = (title, album, ragi = 'A Singh') => ({ title, album, ragi });
   assert.equal(albumToSay(e('Part 02', 'Divan 10')), 'Divan 10');

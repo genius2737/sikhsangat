@@ -95,8 +95,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const src = items.some((x) => x.id === e.id) ? items : first;
     const playable = src.filter((x) => tapAction(x) === 'play');
     const at = playable.findIndex((x) => x.id === e.id);
-    if (at < 0) { play(toPlayerItem(e)); return; }
-    playList(playable.map(toPlayerItem), at, { collection });
+    if (at < 0) { play(toPlayerItem(e, lang)); return; }
+    playList(playable.map((x) => toPlayerItem(x, lang)), at, { collection });
   };
   const tap = async (e: KirtanEntry) => {
     setFailed('');

@@ -347,11 +347,11 @@ export const hasKaraoke = (e: KirtanEntry) => e.from === 'library' && !!e.trackI
 export const KARAOKE_ROUTE = '/kirtan-karaoke';
 
 // The player's item for an entry that plays. The link is the source's own (streamed, never downloaded or stored).
-export function toPlayerItem(e: KirtanEntry) {
+export function toPlayerItem(e: KirtanEntry, lang: Lang = 'en') {
   const library = e.from === 'library' && !!e.trackId;
   return {
     key: library ? `library:${e.trackId}` : `kirtan:${e.id}`, id: library ? String(e.trackId) : e.id, kind: (library ? 'library' : 'kirtan') as 'library' | 'kirtan',
-    title: e.title, artist: e.ragi, theme: e.raga ? ragaName(e.raga, 'en') : albumToSay(e), note: '', url: String(e.audio || ''), license: '',
+    title: e.title, artist: e.ragi, theme: e.raga ? ragaName(e.raga, lang) : albumToSay(e), note: '', url: String(e.audio || ''), license: '',
     page: e.url, credit: e.credit, ...(e.ragiGurmukhi ? { artistGurmukhi: e.ragiGurmukhi } : {}),
   };
 }

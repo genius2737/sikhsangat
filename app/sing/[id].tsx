@@ -26,6 +26,7 @@ import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useAwakeWhileFocused } from '@/safeKeepAwake';
 import { useContent } from '@/content';
+import { useAppLang } from '@/onboarding/store';
 import { useListen } from '@/listen/PlayerProvider';
 import { usePlaybackTime } from '@/library/SyncedText';
 import { useKirtanLinesState, useSingWords, useTuneState } from '@/library/hooks';
@@ -71,7 +72,7 @@ export default function Sing() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const trackId = /^[0-9a-f]{12}$/.test(String(id || '')) ? String(id) : '';
   const t = useTheme();
-  const ct = useChrome();
+  const ct = useChrome(), lang = useAppLang();
   const { on } = useContent();
   const listen = useListen();
   const { item, phase, currentTime, speed, duration, volume: musicLevel } = listen;
@@ -167,7 +168,7 @@ export default function Sing() {
     setMic(m);
     from.current = at;
     pendingStart.current = at;
-    const it = toPlayerItem(entry);
+    const it = toPlayerItem(entry, lang);
     const url = !guide && backing && music ? music : it.url;
     asked.current = Date.now();
     if (live.current.mine && live.current.url === url && live.current.phase !== 'error') listen.playFrom(at); else listen.playAs(it, url);
@@ -278,7 +279,7 @@ export default function Sing() {
     // The music the take was sung over (music only, or with the ragi), from where the session started.
     const firstUrl = take.sources[0].url;
     if (!(live.current.mine && live.current.url === firstUrl && live.current.phase !== 'error')) {
-      listen.playAs(toPlayerItem(entry), firstUrl);
+      listen.playAs(toPlayerItem(entry, lang), firstUrl);
       if (!(await wait(() => live.current.mine && live.current.phase === 'playing', 15000))) { if (hearTok.current === tok) stopHearing(); return; }
     }
     listen.setSpeed(take.rate);
