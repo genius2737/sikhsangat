@@ -30,7 +30,7 @@ const letters = (): Slide => s(LETTERS, { k: 'reading', does: 'meaning' }, w(
   'गुरमुखी, हिंदी या अंग्रेज़ी अक्षर चुनें, और हर लाइन के नीचे पंजाबी, हिंदी या अंग्रेज़ी में अर्थ।'), { at: 'top' });
 const size = (): Slide => s(w('Text size', 'ਸਾਈਜ਼', 'साइज़'), { k: 'reading', does: 'bigger', by: 'text' }, w(
   'Press the T, then A+ for bigger letters or A− for smaller ones. Larivaar, the words joined without gaps, is there too.',
-  'T ਦਬਾਓ, ਫਿਰ ਵੱਡੇ ਅੱਖਰਾਂ ਲਈ A+ ਜਾਂ ਛੋਟਿਆਂ ਲਈ A−। ਲੜੀਵਾਰ, ਯਾਨੀ ਬਿਨਾਂ ਵਿੱਥ ਜੁੜੇ ਸ਼ਬਦ, ਵੀ ਉੱਥੇ ਹੀ ਹੈ।',
+  'T ਦਬਾਓ, ਫਿਰ ਵੱਡੇ ਅੱਖਰਾਂ ਲਈ A+ ਜਾਂ ਛੋਟਿਆਂ ਲਈ A−। ਲੜੀਵਾਰ, ਯਾਨੀ ਬਿਨਾਂ ਥਾਂ ਛੱਡੇ ਜੁੜੇ ਸ਼ਬਦ, ਵੀ ਉੱਥੇ ਹੀ ਹੈ।',
   'T दबाएँ, फिर बड़े अक्षरों के लिए A+ या छोटे के लिए A−। लड़ीवार, यानी बिना जगह छोड़े जुड़े शब्द, भी वहीं है।'), { at: 'foot' });
 const scroll = (): Slide => s(w('Auto-scroll', 'ਸਕ੍ਰੋਲ', 'स्क्रोल'), { k: 'reading', does: 'scroll', by: 'arrow-down' }, w(
   'The text moves up by itself while you read. Choose slow or fast above the buttons, and press again to stop.',
@@ -70,8 +70,8 @@ const heart = (when: When = { at: 'middle' }): Slide => s('Save', { k: 'icon', i
   'बाणी के पास का दिल दबाएँ, वह आपकी सेव की हुई चीज़ों में रहेगी। हटाने के लिए फिर दबाएँ।'), when);
 const plus = (): Slide => s(w('Add to Nitnem', 'ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜੋ', 'नितनेम में जोड़ें'), { k: 'icon', icon: 'add-circle', after: 'remove-circle', then: w('It is in your Nitnem', 'ਇਹ ਤੁਹਾਡੇ ਨਿਤਨੇਮ ਵਿੱਚ ਹੈ', 'यह आपके नितनेम में है') }, w(
   'Press the plus to add a bani to your Nitnem page, and the minus to take it out. A tick means it is already there.',
-  'ਬਾਣੀ ਨੂੰ ਆਪਣੇ ਨਿਤਨੇਮ ਪੇਜ ਵਿੱਚ ਜੋੜਨ ਲਈ ਜੋੜ ਦਾ ਨਿਸ਼ਾਨ ਦਬਾਓ, ਹਟਾਉਣ ਲਈ ਘਟਾਓ ਦਾ। ਸਹੀ ਦਾ ਨਿਸ਼ਾਨ ਹੋਵੇ ਤਾਂ ਉਹ ਪਹਿਲਾਂ ਹੀ ਉੱਥੇ ਹੈ।',
-  'बाणी को अपने नितनेम पेज में जोड़ने के लिए जोड़ का निशान दबाएँ, हटाने के लिए घटाव का। सही का निशान हो तो वह पहले से वहाँ है।'), { at: 'middle' });
+  'ਬਾਣੀ ਨੂੰ ਆਪਣੇ ਨਿਤਨੇਮ ਪੇਜ ਵਿੱਚ ਜੋੜਨ ਲਈ ਪਲੱਸ ਦਾ ਨਿਸ਼ਾਨ ਦਬਾਓ, ਹਟਾਉਣ ਲਈ ਮਾਈਨਸ ਦਾ। ਸਹੀ ਦਾ ਨਿਸ਼ਾਨ ਹੋਵੇ ਤਾਂ ਉਹ ਪਹਿਲਾਂ ਹੀ ਉੱਥੇ ਹੈ।',
+  'बाणी को अपने नितनेम पेज में जोड़ने के लिए प्लस का निशान दबाएँ, हटाने के लिए माइनस का। सही का निशान हो तो वह पहले से वहाँ है।'), { at: 'middle' });
 const pageLanguage = (when: When = { at: 'end' }): Slide => s('Language of this page', { k: 'dropdown', label: 'Language of this page', items: LANGUAGES, pick: 1 }, w(
   'At the end of the page. Choose Punjabi, Hindi or English for the words of this page alone.',
   'ਪੇਜ ਦੇ ਅਖੀਰ ਵਿੱਚ। ਸਿਰਫ਼ ਇਸ ਪੇਜ ਦੇ ਸ਼ਬਦਾਂ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਚੁਣੋ।',
@@ -108,8 +108,8 @@ export default [
       'दिन के हर समय के अंत में अरदास है। पढ़ने के लिए उसे दबाएँ।'), { at: 'middle', on: ['nitnem_ardas'] }),
     s(w('Added by you', 'ਤੁਹਾਡੇ ਵੱਲੋਂ ਜੋੜੀਆਂ', 'आपकी जोड़ी हुई'), { k: 'rows', items: [SUKHMANI], icon: 'remove-circle', right: 'heart-outline' }, w(
       'Banis you added yourself stand under the others. Press the minus beside one to take it out.',
-      'ਜੋ ਬਾਣੀਆਂ ਤੁਸੀਂ ਆਪ ਜੋੜੀਆਂ, ਉਹ ਬਾਕੀਆਂ ਦੇ ਹੇਠਾਂ ਹਨ। ਹਟਾਉਣ ਲਈ ਨਾਲ ਵਾਲਾ ਘਟਾਓ ਦਾ ਨਿਸ਼ਾਨ ਦਬਾਓ।',
-      'जो बाणियाँ आपने ख़ुद जोड़ीं, वे बाकी के नीचे हैं। हटाने के लिए पास का घटाव का निशान दबाएँ।'), { at: 'end', on: ['gutkas_pothi', 'sources'] }),
+      'ਜੋ ਬਾਣੀਆਂ ਤੁਸੀਂ ਆਪ ਜੋੜੀਆਂ, ਉਹ ਬਾਕੀਆਂ ਦੇ ਹੇਠਾਂ ਹਨ। ਹਟਾਉਣ ਲਈ ਨਾਲ ਵਾਲਾ ਮਾਈਨਸ ਦਾ ਨਿਸ਼ਾਨ ਦਬਾਓ।',
+      'जो बाणियाँ आपने ख़ुद जोड़ीं, वे बाकी के नीचे हैं। हटाने के लिए पास का माइनस का निशान दबाएँ।'), { at: 'end', on: ['gutkas_pothi', 'sources'] }),
     s('More banis', { k: 'rows', items: ['More banis'], icon: 'book' }, w(
       'Sukhmani Sahib, Asa di Vaar, Aarti and many others are here. You can add any of them to this page.',
       'ਸੁਖਮਨੀ ਸਾਹਿਬ, ਆਸਾ ਦੀ ਵਾਰ, ਆਰਤੀ ਅਤੇ ਹੋਰ ਬਹੁਤ ਬਾਣੀਆਂ ਇੱਥੇ ਹਨ। ਕੋਈ ਵੀ ਬਾਣੀ ਇਸ ਪੇਜ ਵਿੱਚ ਜੋੜ ਸਕਦੇ ਹੋ।',
@@ -272,8 +272,8 @@ export default [
     heart(), plus(),
     s(w('Added to Nitnem', 'ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜੀਆਂ', 'नितनेम में जोड़ी गईं'), { k: 'rows', items: [SUKHMANI], icon: 'remove-circle', right: 'heart-outline' }, w(
       'The banis you added stand first on this page. The minus takes one out again.',
-      'ਤੁਹਾਡੀਆਂ ਜੋੜੀਆਂ ਬਾਣੀਆਂ ਇਸ ਪੇਜ ’ਤੇ ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਹਨ। ਘਟਾਓ ਦਾ ਨਿਸ਼ਾਨ ਕਿਸੇ ਨੂੰ ਫਿਰ ਹਟਾ ਦਿੰਦਾ ਹੈ।',
-      'आपकी जोड़ी हुई बाणियाँ इस पेज पर सबसे पहले हैं। घटाव का निशान किसी को फिर हटा देता है।'), { at: 'top', on: ['sources'] }),
+      'ਤੁਹਾਡੀਆਂ ਜੋੜੀਆਂ ਬਾਣੀਆਂ ਇਸ ਪੇਜ ’ਤੇ ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਹਨ। ਮਾਈਨਸ ਦਾ ਨਿਸ਼ਾਨ ਕਿਸੇ ਨੂੰ ਫਿਰ ਹਟਾ ਦਿੰਦਾ ਹੈ।',
+      'आपकी जोड़ी हुई बाणियाँ इस पेज पर सबसे पहले हैं। माइनस का निशान किसी को फिर हटा देता है।'), { at: 'top', on: ['sources'] }),
     s('Banis', { k: 'rows', items: ['Banis'], icon: 'albums' }, w(
       'It opens folders with all the other banis: Vaaran, Baarah Maha, Saloks, banis by raag and more.',
       'ਇਹ ਬਾਕੀ ਸਾਰੀਆਂ ਬਾਣੀਆਂ ਦੇ ਫੋਲਡਰ ਖੋਲ੍ਹਦਾ ਹੈ: ਵਾਰਾਂ, ਬਾਰਹ ਮਾਹਾ, ਸਲੋਕ, ਰਾਗਾਂ ਦੇ ਹਿਸਾਬ ਨਾਲ ਬਾਣੀਆਂ ਅਤੇ ਹੋਰ।',
@@ -351,8 +351,8 @@ export default [
 
   guide('sehaj-paath', w('Sehaj Paath', 'ਸਹਿਜ ਪਾਠ', 'सहज पाठ'), 'headset', w(
     'Hear the whole of Sri Guru Granth Sahib Ji, read slowly. Each recording says which Angs it reads.',
-    'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦਾ ਪੂਰਾ ਪਾਠ ਸਹਿਜ ਨਾਲ ਸੁਣੋ। ਹਰ ਰਿਕਾਰਡਿੰਗ ’ਤੇ ਲਿਖਿਆ ਹੈ ਕਿ ਉਸ ਵਿੱਚ ਕਿਹੜੇ ਅੰਗ ਹਨ।',
-    'श्री गुरु ग्रंथ साहिब जी का पूरा पाठ सहज से सुनें। हर रिकॉर्डिंग पर लिखा है कि उसमें कौन-से अंग हैं।'), [
+    'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦਾ ਪੂਰਾ ਪਾਠ ਸੁਣੋ, ਹੌਲੀ-ਹੌਲੀ ਪੜ੍ਹਿਆ ਹੋਇਆ। ਹਰ ਰਿਕਾਰਡਿੰਗ ’ਤੇ ਲਿਖਿਆ ਹੈ ਕਿ ਉਸ ਵਿੱਚ ਕਿਹੜੇ ਅੰਗ ਹਨ।',
+    'श्री गुरु ग्रंथ साहिब जी का पूरा पाठ सुनें, धीरे-धीरे पढ़ा हुआ। हर रिकॉर्डिंग पर लिखा है कि उसमें कौन-से अंग हैं।'), [
     s('Search by Ang number', { k: 'search', hint: 'Search by Ang number', typed: '262', found: [w('Ang 260 to 265', 'ਅੰਗ 260 ਤੋਂ 265', 'अंग 260 से 265')] }, w(
       'Type an Ang number and the recording that reads that Ang is found.',
       'ਅੰਗ ਦਾ ਨੰਬਰ ਲਿਖੋ, ਉਸ ਅੰਗ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਲੱਭ ਜਾਂਦੀ ਹੈ।',
@@ -445,7 +445,7 @@ export default [
   guide('granths', 'Granths', 'library', w(
     'Sri Guru Granth Sahib Ji and the other granths and writings, each under its own name.',
     'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਅਤੇ ਹੋਰ ਗ੍ਰੰਥ ਤੇ ਲਿਖਤਾਂ, ਹਰ ਇੱਕ ਆਪਣੇ ਨਾਂ ਹੇਠ।',
-    'श्री गुरु ग्रंथ साहिब जी और दूसरे ग्रंथ व लेख, हर एक अपने नाम से।'), [
+    'श्री गुरु ग्रंथ साहिब जी और दूसरे ग्रंथ और लेख, हर एक अपने नाम से।'), [
     s(w('Open a granth', 'ਗ੍ਰੰਥ ਖੋਲ੍ਹੋ', 'ग्रंथ खोलें'), { k: 'tiles', items: [['library', SGGS], ['book', DASAM], ['flame', w('Chandi di Vaar', 'ਚੰਡੀ ਦੀ ਵਾਰ', 'चंडी दी वार')], ['book', SIDH], ['reader', GURDAS], ['document-text', 'Bhai Nand Lal Ji']], pick: 0 }, w(
       'Press a name to open it. Once you have read in one, its line says where you stopped.',
       'ਖੋਲ੍ਹਣ ਲਈ ਨਾਂ ਦਬਾਓ। ਜਿਸ ਵਿੱਚੋਂ ਤੁਸੀਂ ਪੜ੍ਹਿਆ ਹੋਵੇ, ਉਸਦੇ ਹੇਠਾਂ ਲਿਖਿਆ ਹੁੰਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕਿੱਥੇ ਰੁਕੇ ਸੀ।',
@@ -493,7 +493,7 @@ export default [
       'लंबी लिस्ट के ऊपर एक डिब्बा होता है। नाम का कुछ हिस्सा लिखें, सिर्फ़ मिलते नाम रहेंगे।'), { at: 'top' }),
     s(w('Open a folder', 'ਫੋਲਡਰ ਖੋਲ੍ਹੋ', 'फ़ोल्डर खोलें'), { k: 'rows', items: ['Nitnem', DASAM, w('Vaaran', 'ਵਾਰਾਂ', 'वारां')], icon: 'albums', pick: 2 }, w(
       'Press a folder to see the banis in it. The small line says how many there are.',
-      'ਫੋਲਡਰ ਦਬਾਓ ਅਤੇ ਉਸ ਵਿਚਲੀਆਂ ਬਾਣੀਆਂ ਵੇਖੋ। ਛੋਟੀ ਪੰਗਤੀ ਦੱਸਦੀ ਹੈ ਕਿ ਕਿੰਨੀਆਂ ਹਨ।',
+      'ਫੋਲਡਰ ਦਬਾਓ ਅਤੇ ਉਸ ਵਿਚਲੀਆਂ ਬਾਣੀਆਂ ਵੇਖੋ। ਛੋਟੀ ਲਾਈਨ ਦੱਸਦੀ ਹੈ ਕਿ ਕਿੰਨੀਆਂ ਹਨ।',
       'फ़ोल्डर दबाएँ और उसमें रखी बाणियाँ देखें। छोटी लाइन बताती है कि कितनी हैं।'), { at: 'middle' }),
     s(w('Read a bani', 'ਬਾਣੀ ਪੜ੍ਹੋ', 'बाणी पढ़ें'), { k: 'rows', items: [JAAP, w('Chandi di Vaar', 'ਚੰਡੀ ਦੀ ਵਾਰ', 'चंडी दी वार')], right: 'none', pick: 0 }, w(
       'Press the name of a bani to read it. At its end, one press opens the next one of this folder.',
@@ -543,8 +543,8 @@ export default [
     'कीर्तन के लिए शबद, टाइटलों के नीचे। यह पेज एक टाइटल के शबद दिखाता है।'), [
     s(w('Search', 'ਖੋਜ', 'खोज'), { k: 'search', typed: 'ਨਾਮ', found: [SHABAD] }, w(
       'Type a word in the box and only the lines of this list that have it stay.',
-      'ਡੱਬੇ ਵਿੱਚ ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ, ਇਸ ਲਿਸਟ ਦੀਆਂ ਸਿਰਫ਼ ਉਸ ਵਾਲੀਆਂ ਪੰਗਤੀਆਂ ਰਹਿਣਗੀਆਂ।',
-      'डिब्बे में कोई शब्द लिखें, इस लिस्ट की सिर्फ़ उस वाली लाइनें रहेंगी।'), { at: 'top', on: ['search_scopes'] }),
+      'ਡੱਬੇ ਵਿੱਚ ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ, ਇਸ ਲਿਸਟ ਵਿੱਚ ਸਿਰਫ਼ ਉਸ ਸ਼ਬਦ ਵਾਲੀਆਂ ਪੰਗਤੀਆਂ ਰਹਿਣਗੀਆਂ।',
+      'डिब्बे में कोई शब्द लिखें, इस लिस्ट में सिर्फ़ उस शब्द वाली लाइनें रहेंगी।'), { at: 'top', on: ['search_scopes'] }),
     s(w('Choose a heading', 'ਟਾਈਟਲ ਚੁਣੋ', 'टाइटल चुनें'), { k: 'rows', items: [w('A heading', 'ਇੱਕ ਟਾਈਟਲ', 'एक टाइटल'), w('Another heading', 'ਇੱਕ ਹੋਰ ਟਾਈਟਲ', 'एक और टाइटल')], numbers: true }, w(
       'Press a heading to see the shabads that belong to it.',
       'ਕਿਸੇ ਟਾਈਟਲ ਨੂੰ ਦਬਾਓ ਅਤੇ ਉਸਦੇ ਸ਼ਬਦ ਵੇਖੋ।',
@@ -594,8 +594,8 @@ export default [
 
   guide('granths/sidhgosht', SIDH, 'chatbubbles', w(
     'The talk of Guru Nanak Dev Ji with the Siddhs, on Ang 938 to 946 of Sri Guru Granth Sahib Ji.',
-    'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀ ਸਿੱਧਾਂ ਨਾਲ ਗੋਸ਼ਟਿ, ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਅੰਗ 938 ਤੋਂ 946।',
-    'गुरु नानक देव जी की सिद्धों से गोसटि, श्री गुरु ग्रंथ साहिब जी के अंग 938 से 946।'), [
+    'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀ ਸਿੱਧਾਂ ਨਾਲ ਗੱਲਬਾਤ, ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਅੰਗ 938 ਤੋਂ 946।',
+    'गुरु नानक देव जी की सिद्धों से बातचीत, श्री गुरु ग्रंथ साहिब जी के अंग 938 से 946।'), [
     s(w('Read, Ang by Ang', 'ਅੰਗ ਅੰਗ ਕਰਕੇ ਪੜ੍ਹੋ', 'अंग-अंग करके पढ़ें'), { k: 'tiles', items: [['book', ang(938)], ['book', ang(939)], ['book', ang(940)]], pick: 0 }, w(
       'Press an Ang to read it with its meaning in Punjabi, Hindi or English.',
       'ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਅਰਥਾਂ ਨਾਲ ਪੜ੍ਹਨ ਲਈ ਅੰਗ ਦਬਾਓ।',
@@ -656,7 +656,7 @@ export default [
       'सोते समय सुन रहे हैं? 15, 30 या 60 मिनट चुनें, आवाज़ अपने आप बंद हो जाएगी।'), { at: 'middle' }),
     s(w('More katha', 'ਹੋਰ ਕਥਾ', 'और कथा'), { k: 'rows', items: [w('Katha from another place', 'ਹੋਰ ਥਾਂ ਤੋਂ ਕਥਾ', 'दूसरी जगह से कथा')], right: 'play' }, w(
       'More katha for this bani, kept by others. Press a row to open it. A small line says where it plays.',
-      'ਇਸ ਬਾਣੀ ਦੀ ਹੋਰ ਕਥਾ, ਜੋ ਹੋਰਾਂ ਨੇ ਰੱਖੀ ਹੈ। ਖੋਲ੍ਹਣ ਲਈ ਕਤਾਰ ਦਬਾਓ। ਛੋਟੀ ਪੰਗਤੀ ਦੱਸਦੀ ਹੈ ਕਿ ਇਹ ਕਿੱਥੇ ਚੱਲਦੀ ਹੈ।',
+      'ਇਸ ਬਾਣੀ ਦੀ ਹੋਰ ਕਥਾ, ਜੋ ਹੋਰਾਂ ਨੇ ਰੱਖੀ ਹੈ। ਖੋਲ੍ਹਣ ਲਈ ਕਤਾਰ ਦਬਾਓ। ਛੋਟੀ ਲਾਈਨ ਦੱਸਦੀ ਹੈ ਕਿ ਇਹ ਕਿੱਥੇ ਚੱਲਦੀ ਹੈ।',
       'इस बाणी की और कथा, जो दूसरों ने रखी है। खोलने के लिए कतार दबाएँ। छोटी लाइन बताती है कि यह कहाँ चलती है।'), { at: 'end' }),
     s('Read the written vyakhya', { k: 'button', icon: 'book', tone: 'ghost' }, w(
       'If you like to read, press here for the written vyakhya of Prof. Sahib Singh.',

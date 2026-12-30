@@ -32,7 +32,7 @@ const heart = () => s('Save', { k: 'icon', icon: 'heart-outline', after: 'heart'
 const keepOffline = () => s(w('Keep it on the phone', 'ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੋ', 'फ़ोन में रखें'), { k: 'icon', icon: 'arrow-down-circle', after: 'trash', then: w('It plays without internet', 'ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ', 'बिना इंटरनेट चलती है') }, w(
   'Press the arrow pointing down and the recording is saved on the phone. The bin that comes in its place removes it.',
   'ਹੇਠਾਂ ਵੱਲ ਵਾਲਾ ਤੀਰ ਦਬਾਓ, ਰਿਕਾਰਡਿੰਗ ਫ਼ੋਨ ਵਿੱਚ ਸੇਵ ਹੋ ਜਾਂਦੀ ਹੈ। ਉਸਦੀ ਥਾਂ ਆਇਆ ਕੂੜੇਦਾਨ ਉਸਨੂੰ ਹਟਾਉਂਦਾ ਹੈ।',
-  'नीचे की ओर वाला तीर दबाएँ, रिकॉर्डिंग फ़ोन में सेव कर ली जाती है। उसकी जगह आया कूड़ेदान उसे हटाता है।'), { at: 'middle', only: 'phone' });
+  'नीचे की ओर वाला तीर दबाएँ, रिकॉर्डिंग फ़ोन में सेव हो जाती है। उसकी जगह आया कूड़ेदान उसे हटाता है।'), { at: 'middle', only: 'phone' });
 
 /** The search box of one page. */
 const find = (text: ReturnType<typeof w>, typed: string, found: Say[], when: When = { at: 'top' }) => s('Search', { k: 'search', typed, found }, text, when);
@@ -49,8 +49,8 @@ const singingTools = () => [
     'A+ और A- लाइनें बड़ी या छोटी करते हैं। नीचे “अक्षर और अर्थ” में चुनें कि कौन-से अक्षर और अर्थ दिखें।'), { at: 'middle' }),
   s('Tune guide', { k: 'record', label: 'Listen to me' }, w(
     'It draws the ragi’s tune for the line. Press Listen to me and a dot shows your own note beside it. Headphones help.',
-    'ਇਹ ਪੰਗਤੀ ਲਈ ਰਾਗੀ ਦੀ ਸੁਰ ਵਾਹੁੰਦਾ ਹੈ। “ਮੈਨੂੰ ਸੁਣੋ” ਦਬਾਓ, ਇੱਕ ਬਿੰਦੀ ਤੁਹਾਡੀ ਸੁਰ ਦਿਖਾਉਂਦੀ ਹੈ। ਹੈੱਡਫ਼ੋਨ ਲਾਉਣਾ ਚੰਗਾ ਹੈ।',
-    'यह लाइन के लिए रागी का सुर खींचता है। “मुझे सुनें” दबाएँ, एक बिंदी आपका सुर दिखाती है। हेडफ़ोन लगाना अच्छा है।'), { at: 'middle', on: ['sing_guide'] }),
+    'ਇਹ ਪੰਗਤੀ ਲਈ ਰਾਗੀ ਦੀ ਸੁਰ ਬਣਾ ਕੇ ਦਿਖਾਉਂਦਾ ਹੈ। “ਮੈਨੂੰ ਸੁਣੋ” ਦਬਾਓ, ਇੱਕ ਬਿੰਦੀ ਤੁਹਾਡੀ ਸੁਰ ਦਿਖਾਉਂਦੀ ਹੈ। ਹੈੱਡਫ਼ੋਨ ਲਾਉਣਾ ਚੰਗਾ ਹੈ।',
+    'यह लाइन के लिए रागी का सुर बनाकर दिखाता है। “मुझे सुनें” दबाएँ, एक बिंदी आपका सुर दिखाती है। हेडफ़ोन लगाना अच्छा है।'), { at: 'middle', on: ['sing_guide'] }),
   s('Practise a part', { k: 'pills', items: ['Repeat this line', 'Choose a part'], pick: 1 }, w(
     'Repeat this line plays one line again and again. With Choose a part you press the first and the last line to repeat.',
     '“ਇਹ ਲਾਈਨ ਦੁਹਰਾਓ” ਇੱਕੋ ਪੰਗਤੀ ਮੁੜ ਮੁੜ ਚਲਾਉਂਦਾ ਹੈ। “ਹਿੱਸਾ ਚੁਣੋ” ਵਿੱਚ ਪਹਿਲੀ ਅਤੇ ਅਖ਼ੀਰਲੀ ਪੰਗਤੀ ਦਬਾਓ, ਉਹ ਹਿੱਸਾ ਦੁਹਰਾਇਆ ਜਾਵੇਗਾ।',
@@ -76,12 +76,12 @@ const singingTools = () => [
 export default [
   guide('listen', 'Listen', 'musical-notes', w(
     'Everything to hear is here: live radio, kirtan recordings, katha, videos and more.',
-    'ਸੁਣਨ ਵਾਲਾ ਸਭ ਕੁਝ ਇੱਥੇ ਹੈ: ਸਿੱਧਾ ਰੇਡੀਓ, ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਕਥਾ, ਵੀਡੀਓ ਅਤੇ ਹੋਰ।',
-    'सुनने का सब कुछ यहाँ है: सीधा रेडियो, कीर्तन की रिकॉर्डिंग, कथा, वीडियो और बहुत कुछ।'), [
-    s('Listen live', { k: 'button', icon: 'play', then: w('Live kirtan plays', 'ਸਿੱਧਾ ਕੀਰਤਨ ਚੱਲਦਾ ਹੈ', 'सीधा कीर्तन चलता है') }, w(
+    'ਸੁਣਨ ਵਾਲਾ ਸਭ ਕੁਝ ਇੱਥੇ ਹੈ: ਲਾਈਵ ਰੇਡੀਓ, ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਕਥਾ, ਵੀਡੀਓ ਅਤੇ ਹੋਰ।',
+    'सुनने का सब कुछ यहाँ है: लाइव रेडियो, कीर्तन की रिकॉर्डिंग, कथा, वीडियो और बहुत कुछ।'), [
+    s('Listen live', { k: 'button', icon: 'play', then: w('Live kirtan plays', 'ਲਾਈਵ ਕੀਰਤਨ ਚੱਲਦਾ ਹੈ', 'लाइव कीर्तन चलता है') }, w(
       'One press plays live kirtan from Sri Harmandir Sahib. This card is there while nothing is playing.',
-      'ਇੱਕ ਵਾਰ ਦਬਾਓ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਕੀਰਤਨ ਚੱਲਦਾ ਹੈ। ਇਹ ਕਾਰਡ ਉਦੋਂ ਦਿਸਦਾ ਹੈ ਜਦੋਂ ਕੁਝ ਨਾ ਚੱਲਦਾ ਹੋਵੇ।',
-      'एक बार दबाएँ, श्री हरिमंदर साहिब से सीधा कीर्तन चलता है। यह कार्ड तब दिखता है जब कुछ न चल रहा हो।'), { at: 'top', on: ['radio'] }),
+      'ਇੱਕ ਵਾਰ ਦਬਾਓ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਲਾਈਵ ਕੀਰਤਨ ਚੱਲਦਾ ਹੈ। ਇਹ ਕਾਰਡ ਉਦੋਂ ਦਿਸਦਾ ਹੈ ਜਦੋਂ ਕੁਝ ਨਾ ਚੱਲਦਾ ਹੋਵੇ।',
+      'एक बार दबाएँ, श्री हरिमंदर साहिब से लाइव कीर्तन चलता है। यह कार्ड तब दिखता है जब कुछ न चल रहा हो।'), { at: 'top', on: ['radio'] }),
     s('Sound', { k: 'dropdown', items: ['Best sound', 'Uses the least internet'] }, w(
       'Under some stations you can choose the sound. Take the lighter one when your internet is slow.',
       'ਕੁਝ ਸਟੇਸ਼ਨਾਂ ਹੇਠਾਂ ਤੁਸੀਂ ਆਵਾਜ਼ ਚੁਣ ਸਕਦੇ ਹੋ। ਇੰਟਰਨੈੱਟ ਹੌਲੀ ਹੋਵੇ ਤਾਂ ਹਲਕੀ ਵਾਲੀ ਚੁਣੋ।',
@@ -92,8 +92,8 @@ export default [
       'जो आपने आख़िर में सुना, वह यहाँ मिलता है। इसे दबाएँ, रिकॉर्डिंग वहीं से चलेगी जहाँ छोड़ी थी।'), { at: 'top', on: ['resume_listening'] }),
     s(w('Radio or Kirtan', 'ਰੇਡੀਓ ਜਾਂ ਕੀਰਤਨ', 'रेडियो या कीर्तन'), { k: 'pills', items: ['Radio', 'Kirtan'], pick: 1 }, w(
       'Radio shows live stations. Kirtan shows recordings you can play at any time, by ragi or raag.',
-      '“ਰੇਡੀਓ” ਵਿੱਚ ਸਿੱਧੇ ਸਟੇਸ਼ਨ ਹਨ। “ਕੀਰਤਨ” ਵਿੱਚ ਰਿਕਾਰਡਿੰਗਾਂ ਹਨ, ਜੋ ਰਾਗੀ ਜਾਂ ਰਾਗ ਦੇ ਹਿਸਾਬ ਨਾਲ ਜਦੋਂ ਮਰਜ਼ੀ ਸੁਣੋ।',
-      '“रेडियो” में सीधे स्टेशन हैं। “कीर्तन” में रिकॉर्डिंग हैं, जो रागी या राग के हिसाब से जब चाहें सुनें।'), { at: 'top', on: ['kirtan_library'] }),
+      '“ਰੇਡੀਓ” ਵਿੱਚ ਲਾਈਵ ਸਟੇਸ਼ਨ ਹਨ। “ਕੀਰਤਨ” ਵਿੱਚ ਰਿਕਾਰਡਿੰਗਾਂ ਹਨ, ਜੋ ਰਾਗੀ ਜਾਂ ਰਾਗ ਦੇ ਹਿਸਾਬ ਨਾਲ ਜਦੋਂ ਮਰਜ਼ੀ ਸੁਣੋ।',
+      '“रेडियो” में लाइव स्टेशन हैं। “कीर्तन” में रिकॉर्डिंग हैं, जो रागी या राग के हिसाब से जब चाहें सुनें।'), { at: 'top', on: ['kirtan_library'] }),
     s('Radio stations', { k: 'rows', items: ['SGPC Live Kirtan', 'All Gurbani Styles', 'Harman Radio'], right: 'play', pick: 1 }, w(
       'Press a station to play it, and again to pause. A YouTube station opens as a small picture on this page.',
       'ਸਟੇਸ਼ਨ ਚਲਾਉਣ ਲਈ ਦਬਾਓ, ਰੋਕਣ ਲਈ ਫਿਰ ਦਬਾਓ। ਯੂਟਿਊਬ ਵਾਲਾ ਸਟੇਸ਼ਨ ਇਸੇ ਪੇਜ ’ਤੇ ਛੋਟੀ ਤਸਵੀਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
@@ -122,7 +122,7 @@ export default [
       'बीच का बड़ा गोल बटन चलाता है, और फिर दबाने पर रोकता है।'), { at: 'middle' }),
     s(w('Next and previous', 'ਅਗਲੀ ਅਤੇ ਪਿਛਲੀ', 'अगली और पिछली'), { k: 'player', title: REC2, press: 'next' }, w(
       'The buttons beside it go to the next recording in the list, or back. In the middle of a recording, back starts it again first.',
-      'ਨਾਲ ਵਾਲੇ ਬਟਨ ਲਿਸਟ ਦੀ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਰਿਕਾਰਡਿੰਗ ’ਤੇ ਲੈ ਜਾਂਦੇ ਹਨ। ਵਿਚਕਾਰੋਂ ਪਿੱਛੇ ਦਬਾਓ ਤਾਂ ਪਹਿਲਾਂ ਇਹੀ ਮੁੱਢੋਂ ਚੱਲਦੀ ਹੈ।',
+      'ਨਾਲ ਵਾਲੇ ਬਟਨ ਲਿਸਟ ਦੀ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਰਿਕਾਰਡਿੰਗ ’ਤੇ ਲੈ ਜਾਂਦੇ ਹਨ। ਵਿਚਕਾਰੋਂ ਪਿੱਛੇ ਦਬਾਓ ਤਾਂ ਪਹਿਲਾਂ ਇਹੀ ਸ਼ੁਰੂ ਤੋਂ ਚੱਲਦੀ ਹੈ।',
       'पास के बटन लिस्ट की अगली या पिछली रिकॉर्डिंग पर ले जाते हैं। बीच में पीछे दबाएँ तो पहले यही शुरू से चलती है।'), { at: 'middle' }),
     s(w('10 seconds back or forward', '10 ਸਕਿੰਟ ਪਿੱਛੇ ਜਾਂ ਅੱਗੇ', '10 सेकंड पीछे या आगे'), { k: 'pills', items: ['Back 10 sec', 'Forward 10 sec'] }, w(
       'Missed a word? Back 10 sec plays the last ten seconds again. Forward 10 sec jumps ahead.',
@@ -134,8 +134,8 @@ export default [
       'पट्टी बताती है कि रिकॉर्डिंग कितनी चल चुकी है। इसे खिसकाएँ, वह वहीं से चलेगी।'), { at: 'middle' }),
     s('Volume', { k: 'slider', icon: 'volume-high', label: 'Volume', from: 0.4, to: 0.8 }, w(
       'Press Volume, then make it louder or quieter, or mute it. More sound settings can keep all recordings equally loud, or add extra loudness.',
-      '“ਆਵਾਜ਼” ਦਬਾਓ, ਫਿਰ ਉੱਚੀ, ਹੌਲੀ ਜਾਂ ਚੁੱਪ ਕਰੋ। “ਆਵਾਜ਼ ਦੀਆਂ ਹੋਰ ਸੈਟਿੰਗਾਂ” ਵਿੱਚ ਸਭ ਰਿਕਾਰਡਿੰਗਾਂ ਇੱਕਸਾਰ, ਜਾਂ ਵਾਧੂ ਉੱਚੀਆਂ ਕਰੋ।',
-      '“आवाज़” दबाएँ, फिर तेज़, धीमा या चुप करें। “आवाज़ की और सेटिंग” में सब रिकॉर्डिंग एक समान, या और तेज़ करें।'), { at: 'middle' }),
+      '“ਆਵਾਜ਼” ਦਬਾਓ, ਫਿਰ ਉੱਚੀ, ਹੌਲੀ ਜਾਂ ਬੰਦ ਕਰੋ। “ਆਵਾਜ਼ ਦੀਆਂ ਹੋਰ ਸੈਟਿੰਗਾਂ” ਵਿੱਚ ਸਭ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਆਵਾਜ਼ ਇੱਕੋ ਜਿਹੀ, ਜਾਂ ਹੋਰ ਉੱਚੀ ਕਰੋ।',
+      '“आवाज़” दबाएँ, फिर तेज़, धीमी या बंद करें। “आवाज़ की और सेटिंग” में सब रिकॉर्डिंग की आवाज़ एक जैसी, या और तेज़ करें।'), { at: 'middle' }),
     s('Sleep timer', { k: 'pills', items: ['Off', w('15 min', '15 ਮਿੰਟ', '15 मिनट'), w('30 min', '30 ਮਿੰਟ', '30 मिनट'), w('60 min', '60 ਮਿੰਟ', '60 मिनट')], pick: 2 }, w(
       'Listening in bed? Choose 15, 30 or 60 minutes and it stops by itself after that time.',
       'ਸੌਣ ਵੇਲੇ ਸੁਣ ਰਹੇ ਹੋ? 15, 30 ਜਾਂ 60 ਮਿੰਟ ਚੁਣੋ, ਉਸ ਤੋਂ ਬਾਅਦ ਇਹ ਆਪੇ ਰੁਕ ਜਾਵੇਗਾ।',
@@ -299,7 +299,7 @@ export default [
       'कोई खाना दबाएँ, जैसे सिमरन या कथा, उसकी रिकॉर्डिंग खुलती हैं। हर खाने पर गिनती लिखी है।'), { at: 'middle' }),
     s('Artists', { k: 'rows', items: [RAGI1, RAGI2, RAGI3] }, w(
       'Press Artists at the top for a list of names. Press a name to see all their recordings.',
-      'ਨਾਂਵਾਂ ਦੀ ਲਿਸਟ ਲਈ ਉੱਪਰ “ਕਲਾਕਾਰ” ਦਬਾਓ। ਫਿਰ ਨਾਂ ਦਬਾਓ, ਉਨ੍ਹਾਂ ਦੀਆਂ ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦਿਸਣਗੀਆਂ।',
+      'ਨਾਵਾਂ ਦੀ ਲਿਸਟ ਲਈ ਉੱਪਰ “ਕਲਾਕਾਰ” ਦਬਾਓ। ਫਿਰ ਨਾਂ ਦਬਾਓ, ਉਨ੍ਹਾਂ ਦੀਆਂ ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦਿਸਣਗੀਆਂ।',
       'नामों की लिस्ट के लिए ऊपर “कलाकार” दबाएँ। फिर नाम दबाएँ, उनकी सारी रिकॉर्डिंग दिखेंगी।'), { at: 'top' }),
     find(w(
       'Type the name of a recording or an artist, in Punjabi, Hindi or English.',
@@ -333,8 +333,8 @@ export default [
 
   guide('sing/[id]', 'Sing', 'mic', w(
     'Sing one kirtan recording here. The words fill in time, and you can hear yourself afterwards.',
-    'ਇੱਥੇ ਇੱਕ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗ ਗਾਓ। ਬੋਲ ਸਮੇਂ ਨਾਲ ਭਰਦੇ ਹਨ, ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਆਪਣਾ ਗਾਇਆ ਸੁਣ ਸਕਦੇ ਹੋ।',
-    'यहाँ एक कीर्तन रिकॉर्डिंग गाएँ। बोल समय के साथ भरते हैं, और बाद में अपना गाना सुन सकते हैं।'), [
+    'ਇੱਥੇ ਕੀਰਤਨ ਦੀ ਇੱਕ ਰਿਕਾਰਡਿੰਗ ਨਾਲ ਗਾਓ। ਬੋਲ ਸਮੇਂ ਨਾਲ ਭਰਦੇ ਹਨ, ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਆਪਣਾ ਗਾਇਆ ਸੁਣ ਸਕਦੇ ਹੋ।',
+    'यहाँ कीर्तन की एक रिकॉर्डिंग के साथ गाएँ। बोल समय के साथ भरते हैं, और बाद में अपना गाना सुन सकते हैं।'), [
     s('Start singing', { k: 'button', icon: 'mic' }, w(
       'Press it and the music begins. 3, 2, 1 counts you in before the first line. Use headphones if you can.',
       'ਇਹ ਦਬਾਓ, ਸੰਗੀਤ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਪਹਿਲੀ ਪੰਗਤੀ ਤੋਂ ਪਹਿਲਾਂ 3, 2, 1 ਦੀ ਗਿਣਤੀ ਹੁੰਦੀ ਹੈ। ਹੋ ਸਕੇ ਤਾਂ ਹੈੱਡਫ਼ੋਨ ਲਾਓ।',
@@ -385,7 +385,7 @@ export default [
       'आपकी आवाज़ संगीत के साथ चलती है। नीचे दोनों की तेज़ी चुनें, और अपनी आवाज़ को थोड़ा पहले या बाद में करें।'), { at: 'top' }),
     s('Save my recording', { k: 'button', icon: 'download', tone: 'ghost' }, w(
       'Keeps your own voice as a file. The kirtan’s music is not put in it, because it belongs to the ragi.',
-      'ਤੁਹਾਡੀ ਆਪਣੀ ਆਵਾਜ਼ ਫਾਈਲ ਵਿੱਚ ਸਾਂਭੀ ਜਾਂਦੀ ਹੈ। ਕੀਰਤਨ ਦਾ ਸੰਗੀਤ ਉਸ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦਾ, ਕਿਉਂਕਿ ਉਹ ਰਾਗੀ ਦਾ ਹੈ।',
+      'ਤੁਹਾਡੀ ਆਪਣੀ ਆਵਾਜ਼ ਫਾਈਲ ਵਿੱਚ ਸੇਵ ਹੋ ਜਾਂਦੀ ਹੈ। ਕੀਰਤਨ ਦਾ ਸੰਗੀਤ ਉਸ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦਾ, ਕਿਉਂਕਿ ਉਹ ਰਾਗੀ ਦਾ ਹੈ।',
       'आपकी अपनी आवाज़ फ़ाइल में सेव हो जाती है। कीर्तन का संगीत उसमें नहीं होता, क्योंकि वह रागी का है।'), { at: 'end' }),
   ]),
 
@@ -477,8 +477,8 @@ export default [
       'रिकॉर्डिंग के पास का कूड़ेदान उसे फ़ोन से हटाता है। ऐप पहले पूछता है। इंटरनेट से आप उसे फिर भी सुन सकते हैं।'), { at: 'middle', only: 'phone' }),
     s('Download only on Wi-Fi', { k: 'switch' }, w(
       'Turn it on and recordings are saved only when you are on Wi-Fi, so your mobile data is not used.',
-      'ਇਹ ਚਾਲੂ ਕਰੋ, ਰਿਕਾਰਡਿੰਗਾਂ ਸਿਰਫ਼ ਵਾਈ-ਫ਼ਾਈ ਉੱਤੇ ਸੇਵ ਹੋ ਜਾਣਗੀਆਂ, ਤੁਹਾਡਾ ਮੋਬਾਈਲ ਡਾਟਾ ਨਹੀਂ ਲੱਗੇਗਾ।',
-      'इसे चालू करें, रिकॉर्डिंग सिर्फ़ वाई-फ़ाई पर सेव हो जाएँगी, आपका मोबाइल डेटा नहीं लगेगा।'), { at: 'top', only: 'phone', on: ['download_manager'] }),
+      'ਇਹ ਚਾਲੂ ਕਰੋ, ਰਿਕਾਰਡਿੰਗਾਂ ਸਿਰਫ਼ ਵਾਈ-ਫ਼ਾਈ ਉੱਤੇ ਸੇਵ ਹੋਣਗੀਆਂ, ਤੁਹਾਡਾ ਮੋਬਾਈਲ ਡਾਟਾ ਨਹੀਂ ਲੱਗੇਗਾ।',
+      'इसे चालू करें, रिकॉर्डिंग सिर्फ़ वाई-फ़ाई पर सेव होंगी, आपका मोबाइल डेटा नहीं लगेगा।'), { at: 'top', only: 'phone', on: ['download_manager'] }),
     s('Try again', { k: 'button', tone: 'ghost', icon: 'refresh' }, w(
       'If a recording did not come through, it is named at the top. Try again fetches it, and Remove takes it off the list.',
       'ਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਈ, ਉਸਦਾ ਨਾਂ ਉੱਪਰ ਹੁੰਦਾ ਹੈ। ਇਹ ਬਟਨ ਉਸਨੂੰ ਫਿਰ ਲਿਆਉਂਦਾ ਹੈ, ਨਾਲ ਵਾਲਾ ਲਿਸਟ ਵਿੱਚੋਂ ਹਟਾਉਂਦਾ ਹੈ।',
@@ -576,7 +576,7 @@ export default [
 
   guide('speeches', 'Speeches', 'megaphone', w(
     'Speeches and interviews to hear or watch, by speaker.',
-    'ਬੋਲਣ ਵਾਲਿਆਂ ਦੇ ਹਿਸਾਬ ਨਾਲ ਭਾਸ਼ਣ ਅਤੇ ਮੁਲਾਕਾਤਾਂ, ਸੁਣਨ ਜਾਂ ਵੇਖਣ ਲਈ।',
+    'ਬੋਲਣ ਵਾਲਿਆਂ ਦੇ ਹਿਸਾਬ ਨਾਲ ਭਾਸ਼ਣ ਅਤੇ ਇੰਟਰਵਿਊ, ਸੁਣਨ ਜਾਂ ਵੇਖਣ ਲਈ।',
     'बोलने वालों के हिसाब से भाषण और इंटरव्यू, सुनने या देखने के लिए।'), [
     s(w('Open a speaker', 'ਬੋਲਣ ਵਾਲਾ ਚੁਣੋ', 'वक्ता चुनें'), { k: 'rows', items: [w('Audio speeches', 'ਸੁਣਨ ਵਾਲੇ ਭਾਸ਼ਣ', 'सुनने के भाषण'), w('Video speeches', 'ਵੇਖਣ ਵਾਲੇ ਭਾਸ਼ਣ', 'देखने के भाषण')], right: 'chevron-down' }, w(
       'Press a row and its speeches open under it. The row says whether they are to hear or to watch.',
@@ -607,7 +607,7 @@ export default [
     s('Nitnem and paath by bani', { k: 'rows', items: [JAPJI, JAAP, ANAND], right: 'chevron-down' }, w(
       'The second choice at the top. Press a bani, then the reader, then a recording to play it.',
       'ਉੱਪਰਲੀ ਦੂਜੀ ਆਪਸ਼ਨ। ਬਾਣੀ ਦਬਾਓ, ਫਿਰ ਪਾਠੀ, ਫਿਰ ਚਲਾਉਣ ਲਈ ਰਿਕਾਰਡਿੰਗ।',
-      'ऊपर की दूसरी पसंद। बाणी दबाएँ, फिर पाठी, फिर चलाने के लिए रिकॉर्डिंग।'), { at: 'top' }),
+      'ऊपर का दूसरा ऑप्शन। बाणी दबाएँ, फिर पाठी, फिर चलाने के लिए रिकॉर्डिंग।'), { at: 'top' }),
     s('Sign out of this library', { k: 'button', tone: 'ghost' }, w(
       'Press it at the end of the page when you have finished. Leaving the page also signs you out.',
       'ਕੰਮ ਮੁੱਕਣ ’ਤੇ ਪੇਜ ਦੇ ਅਖ਼ੀਰ ਵਿੱਚ ਇਹ ਦਬਾਓ। ਪੇਜ ਛੱਡਣ ’ਤੇ ਵੀ ਤੁਸੀਂ ਸਾਈਨ ਆਊਟ ਹੋ ਜਾਂਦੇ ਹੋ।',
@@ -658,8 +658,8 @@ export default [
       'जिन शब्दों के नीचे लाइन है वे दबाएँ, उनका पेज ऐप में ही खुलता है।'), { at: 'middle' }),
     s(w('Where it comes from', 'ਇਹ ਕਿੱਥੋਂ ਹੈ', 'यह कहाँ से है'), { k: 'page', icon: 'bookmark' }, w(
       'The website is named at the top, and the address of the first page is written at the end.',
-      'ਵੈੱਬਸਾਈਟ ਦਾ ਨਾਂ ਉੱਪਰ ਹੈ, ਅਤੇ ਅਸਲ ਪੇਜ ਦਾ ਪਤਾ ਅਖ਼ੀਰ ਵਿੱਚ ਲਿਖਿਆ ਹੈ।',
-      'वेबसाइट का नाम ऊपर है, और मूल पेज का पता अंत में लिखा है।'), { at: 'end' }),
+      'ਵੈੱਬਸਾਈਟ ਦਾ ਨਾਂ ਉੱਪਰ ਹੈ, ਅਤੇ ਅਸਲੀ ਪੇਜ ਦਾ ਪਤਾ ਅਖ਼ੀਰ ਵਿੱਚ ਲਿਖਿਆ ਹੈ।',
+      'वेबसाइट का नाम ऊपर है, और असली पेज का पता अंत में लिखा है।'), { at: 'end' }),
   ]),
 
   guide('paath', 'Paath audio', 'paath-audio', w(
