@@ -41,7 +41,7 @@ export default function Pictures() {
                   <View key={p.id} style={{ width: g.width, maxWidth: '100%' }}>
                     <Picture row={p} width={g.width} />
                     {/* The picture's own page is what is shared, so its maker and licence always go with it, and it can be saved from there. */}
-                    {p.page ? <Button title={ct('Share')} accessibilityLabel={`${ct('Share')}: ${said(p.title, lang)}`} tone="ghost" icon="share-outline" style={{ marginTop: 8 }} onPress={() => { shareWords({ title: said(p.title, lang), message: `${said(p.title, lang)}\n${pictureCredit(p)}\n${p.page}` }); }} /> : null}
+                    {p.page ? <Button title={ct('Share')} accessibilityLabel={`${ct('Share')}: ${said(p.title, lang)}`} tone="ghost" icon="share-outline" style={{ marginTop: 8 }} onPress={() => { shareWords({ title: said(p.title, lang), message: `${said(p.title, lang)}\n${pictureCredit(p, ct)}\n${p.page}` }); }} /> : null}
                   </View>
                 ))}
               </View>

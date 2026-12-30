@@ -32,6 +32,12 @@ export type Lists = { topics?: unknown; gurus?: { id: string; name: string; year
 const SHORT = /^(Gurdwara Sri|Gurdwara|Takht Sri|Sri|ਗੁਰਦੁਆਰਾ ਸ੍ਰੀ|ਗੁਰਦੁਆਰਾ|ਤਖ਼ਤ ਸ੍ਰੀ|ਸ੍ਰੀ|गुरुद्वारा श्री|गुरुद्वारा|तख़्त श्री|श्री) /;
 // "Sri Harmandir Sahib" is also called "Harmandir Sahib". What is left must still be a name by itself (two words or more).
 const withShort = (n: string) => { const s = n.replace(SHORT, ''); return s !== n && s.includes(' ') ? [n, s] : [n]; };
+// Other spellings our own texts, and the texts already on a server, have for a name: each opens the same page. The page's own name stays as it is.
+const OTHER: Record<string, string[]> = {
+  'guru:g3': ['ਗੁਰੂ ਅਮਰਦਾਸ ਜੀ', 'गुरु अमरदास जी'], 'guru:g4': ['ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ', 'गुरु रामदास जी'], 'guru:g6': ['ਗੁਰੂ ਹਰਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ', 'गुरु हरिगोबिंद साहिब जी'],
+  'guru:g7': ['ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ', 'गुरु हरि राय साहिब जी'], 'guru:g8': ['ਗੁਰੂ ਹਰਿ ਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ', 'गुरु हरि कृष्ण साहिब जी', 'गुरु हरकृष्ण साहिब जी'],
+  'guru:g9': ['ਗੁਰੂ ਤੇਗ਼ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ', 'गुरु तेग़ बहादुर साहिब जी'], 'person:p-bhai-kanhaiya': ['ਭਾਈ ਕਨ੍ਹਈਆ ਜੀ', 'ਭਾਈ ਕਨ੍ਹੱਈਆ ਜੀ'],
+};
 /** `word`: a name of the app in Punjabi or Hindi (the app's own tables), for the lists that are written in English only. */
 export function glossary(lists: Lists, word: (lang: Lang, en: string) => string = (_l, en) => en): Entry[] {
   const inThree = (en: string, pa = '', hi = ''): Three => ({ en, pa: pa || word('pa', en), hi: hi || word('hi', en) });
@@ -41,7 +47,7 @@ export function glossary(lists: Lists, word: (lang: Lang, en: string) => string 
     (['en', 'pa', 'hi'] as const).forEach((l, i) => {
       // A name in the wrong letters (no Punjabi written yet), a very short word (Ang, ਅੰਗ) and a name something else already has: no link.
       const right = (n: string) => (l === 'en' ? /^[A-Za-z]/.test(n) : l === 'pa' ? /^[\u0A00-\u0A7F]/.test(n) : /^[\u0900-\u097F]/.test(n)) && n.length > 3 && !taken[l].has(n.toLowerCase());
-      own[l] = [...new Set(names[i])].filter(right);
+      own[l] = [...new Set([...names[i], ...(OTHER[key] ?? [])])].filter(right);
       own[l].forEach((n) => taken[l].add(n.toLowerCase()));
     });
     out.push({ key, name, line, names: own, picture, href: { pathname, params } });

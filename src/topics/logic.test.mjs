@@ -5,15 +5,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import * as T from './logic.ts';
 import { toPictures } from '../discover/logic.ts';
 import { paragraphs, toHistoric } from '../review/logic.ts';
-import { NAME_GROUPS } from '../chrome/ownPageNames.ts';
+import { chromeText } from '../chrome/strings.ts';
 import { PLAIN_TEXT } from '../chrome/plain/index.ts';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const seed = (n) => JSON.parse(read(`../data/seed/${n}.json`));
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
-const names = Object.assign({}, ...NAME_GROUPS.map((g) => g.text));
-const word = (l, en) => names[en]?.[l] ?? en;
+const word = (l, en) => chromeText(l, en); // the app's own names, as the pages have them
 const LANGS = ['en', 'pa', 'hi'], SFX = { en: '', pa: 'Pa', hi: 'Hi' };
 const lists = { topics: seed('topics'), gurus: seed('gurus'), historic_gurdwaras: seed('historic_gurdwaras'), personalities: seed('personalities'), sikh_terms: seed('sikh_terms'), pictures: toPictures(seed('pictures')) };
 const all = T.glossary(lists, word), topics = T.toTopics(lists.topics);
@@ -77,6 +76,18 @@ test('whole names only: the longest one, in any case, with a mark after it', () 
   assert.deepEqual(of('Simranjit went to Sevagram'), []);
   assert.deepEqual(of('ਲੰਗਰ ਵਿੱਚ ਸੇਵਾ।', 'pa'), [['ਲੰਗਰ', 'term:Langar'], ['ਸੇਵਾ', 'topic:seva']]);
   assert.deepEqual(of('हरिमंदिर साहिब में सेवा।', 'hi').map((x) => x[1]), ['place:hg-harmandir', 'topic:seva']);
+});
+
+test('a Guru is a link in every spelling our texts have for him, in the three languages', () => {
+  const to = (s, l) => T.linked(s, l, all).filter((x) => x.entry).map((x) => x.entry.key);
+  assert.deepEqual(to('ਗੁਰੂ ਹਰਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ ਅਤੇ ਗੁਰੂ ਅਮਰਦਾਸ ਜੀ', 'pa'), ['guru:g6', 'guru:g3']);
+  assert.deepEqual(to('ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ', 'pa'), ['guru:g6']);
+  assert.deepEqual(to('गुरु अमरदास जी और गुरु हरि राय साहिब जी', 'hi'), ['guru:g3', 'guru:g7']);
+  assert.equal(T.nameIn(all.find((e) => e.key === 'guru:g6'), 'pa'), 'ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ', 'the card has the name of his page');
+  for (const l of LANGS) for (const g of lists.gurus) {
+    const own = l === 'en' ? g.name : word(l, g.name), texts = [...topics.filter((t) => t.related.includes(`guru:${g.id}`)).flatMap((t) => T.partsOf(t.parts[l]).map((p) => p.text))];
+    for (const text of texts.filter((x) => x.includes(own) && !x.includes('\u201C'))) assert.ok(T.linked(text, l, all, new Set(), '', 99).some((x) => x.entry?.key === `guru:${g.id}`), `${l} ${own}`);
+  }
 });
 
 test('the pages stay behind their switch, Gurbani is never linked, and their words are written in three languages', () => {

@@ -32,6 +32,10 @@ const has = (q: string, ...parts: unknown[]) => {
   const hay = parts.map(str).join(' ').toLowerCase();
   return words.every((w) => hay.includes(w));
 };
+// The row whose own name is the words asked for, first: a card's "Open the full page" and Search ask for one thing by its name, and other
+// rows only mention it ("Ang" is in Langar too).
+export const isNamed = (q: string, ...names: string[]) => { const w = q.trim().toLowerCase(); return !!w && names.some((n) => n.toLowerCase() === w); };
+export const namedFirst = <T>(list: T[], named: (x: T) => boolean): T[] => { const it = list.filter(named); return it.length ? [...it, ...list.filter((x) => !named(x))] : list; };
 // "To be checked in: …" is a note to the owner (the book to open before approving), not a source anybody has read: the
 // dashboard shows it, the app leaves it out.
 export const sourcesList = (v: unknown) => str(v).split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('To be checked in:'));
@@ -90,8 +94,9 @@ export function toPersonalities(rows: unknown): Personality[] {
   }
   return out;
 }
+export const personNamed = (p: Personality, q: string) => isNamed(q, p.name, p.gurmukhi);
 export const filterPersonalities = (list: Personality[], q: string, kind = 'All') =>
-  list.filter((p) => (kind === 'All' || p.kind === kind) && has(q, p.name, p.gurmukhi, p.years, p.kind, p.summary, p.body, p.summaryPa, p.summaryHi, p.bodyPa, p.bodyHi));
+  namedFirst(list.filter((p) => (kind === 'All' || p.kind === kind) && has(q, p.name, p.gurmukhi, p.years, p.kind, p.summary, p.body, p.summaryPa, p.summaryHi, p.bodyPa, p.bodyHi)), (p) => personNamed(p, q));
 
 // ---------- Sikh terms ----------
 export type Term = { id: string; term: string; gurmukhi: string; hindi: string; en: string; pa: string; hi: string; sources: string[] };
@@ -110,7 +115,8 @@ export function toTerms(rows: unknown): Term[] {
   return out.sort((a, b) => a.term.localeCompare(b.term));
 }
 // A search finds the term in any script and any meaning, so "langar", "ਲੰਗਰ" and "लंगर" all find Langar.
-export const filterTerms = (list: Term[], q: string) => list.filter((t) => has(q, t.term, t.gurmukhi, t.hindi, t.en, t.pa, t.hi));
+export const termNamed = (t: Term, q: string) => isNamed(q, t.term, t.gurmukhi, t.hindi);
+export const filterTerms = (list: Term[], q: string) => namedFirst(list.filter((t) => has(q, t.term, t.gurmukhi, t.hindi, t.en, t.pa, t.hi)), (t) => termNamed(t, q));
 export const termMeaning = (t: Term, lang: Lang) => (lang === 'pa' ? t.pa : lang === 'hi' ? t.hi : '') || t.en;
 
 // ---------- About Sikhism ----------

@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Linked } from '@/topics/Linked';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, P, column, typo, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
 import { EntryRow, SearchField, StateNote } from '@/page/parts';
@@ -23,6 +23,9 @@ export default function Questions() {
   const all = useMemo(() => toQuestions(content.questions), [content.questions]);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
+  // Another page asked for one question by its id: that one alone, already open. Clearing the search shows them all.
+  const { open: asked } = useLocalSearchParams<{ open?: string }>();
+  useEffect(() => { const x = asked && all.find((a) => a.id === asked); if (x) { setQ(said(x.question, lang)); setOpen(x.id); } }, [asked, all]); // eslint-disable-line react-hooks/exhaustive-deps
   const groups = byTopic(filterQuestions(all, q));
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">

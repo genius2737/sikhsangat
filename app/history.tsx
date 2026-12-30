@@ -18,7 +18,7 @@ import type { IconName } from '@/ui';
 // they show here only once the server sends their switch as on (or review, in the preview build).
 const OWN_PAGES: { flag: string; list: string; href: string; icon: IconName; label: string; detail: string }[] = [
   { flag: FLAG.about, list: 'about_sikhism', href: '/about-sikhism', icon: 'information-circle-outline', label: 'About Sikhism', detail: 'A short introduction in English, ਪੰਜਾਬੀ and हिंदी' },
-  { flag: FLAG.topics, list: 'topics', href: '/topics', icon: 'library-outline', label: 'Know Sikhi', detail: 'People, places and ideas, each with a picture' },
+  { flag: FLAG.topics, list: 'topics', href: '/topics', icon: 'library-outline', label: 'Know Sikhi', detail: 'Short pages about people, places and ideas' },
   { flag: FLAG.questions, list: 'questions', href: '/questions', icon: 'help-circle-outline', label: 'Common questions', detail: 'Short answers about Sikhi' },
   { flag: FLAG.journeys, list: 'journeys', href: '/journeys', icon: 'map-outline', label: 'Journeys of Guru Nanak Dev Ji', detail: 'Every stop, with its map' },
   { flag: FLAG.pictures, list: 'pictures', href: '/pictures', icon: 'image-outline', label: 'Pictures', detail: 'Old paintings of the Gurus and photos of Gurdwaras' },

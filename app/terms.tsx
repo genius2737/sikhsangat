@@ -10,7 +10,7 @@ import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
 import { useWordLangs } from '@/reading/letters';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
-import { FLAG, filterTerms, termMeaning, toTerms } from '@/review/logic';
+import { FLAG, filterTerms, termMeaning, termNamed, toTerms } from '@/review/logic';
 
 // Sikh terms and meanings (feat_sikh_terms, waiting for review: backend/review.js). Searchable in English, Punjabi and
 // Hindi; the meaning shows in the chosen language. Part of Sikh History.
@@ -23,7 +23,7 @@ export default function Terms() {
   const params = useLocalSearchParams<{ q?: string }>(); // from a TermLink: the word to look up
   const [q, setQ] = useState(typeof params.q === 'string' ? params.q.slice(0, 40) : '');
   const [langs] = useWordLangs();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(() => all.find((x) => termNamed(x, q))?.id ?? null); // the word asked for stands open
   const list = useMemo(() => filterTerms(all, q), [all, q]);
   const count = list.length === 1 ? ct('1 word') : ct('{n} words', { n: list.length });
   return (

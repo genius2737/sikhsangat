@@ -50,6 +50,15 @@ test('Sikh terms: three languages, found from any script', () => {
   assert.equal(termMeaning(l, 'pa'), l.pa);
   assert.equal(termMeaning({ ...l, hi: '' }, 'hi'), l.en, 'no Hindi: English');
 });
+test('the thing asked for by name stands first, whatever else mentions it', () => {
+  const terms = toTerms(seed('sikh_terms')), people = toPersonalities(seed('personalities'));
+  assert.ok(filterTerms(terms, 'Ang').length > 1, '"ang" is in langar, sangat and pangat too');
+  for (const t of terms) for (const q of [t.term, t.gurmukhi, t.hindi]) assert.equal(filterTerms(terms, q)[0].gurmukhi, t.gurmukhi, q);
+  for (const p of people) assert.equal(filterPersonalities(people, p.name)[0].id, p.id, p.name);
+  assert.deepEqual(filterTerms(terms, ''), terms, 'nothing typed: the list in its own order');
+  assert.match(read('../../app/terms.tsx'), /useState<string \| null>\(\(\) => all\.find\(\(x\) => termNamed\(x, q\)\)/, 'and it stands open');
+  assert.match(read('../../app/personalities.tsx'), /personNamed\(p, asked\)\); if \(him\) setOpen\(him\.id\)/);
+});
 test('Sikh terms: every word the app itself uses is explained, marked for review', () => {
   const list = toTerms(seed('sikh_terms'));
   const USED = ['Pothi', 'Larivaar', 'Vyakhya', 'Ang', 'Mala', 'Gutka', 'Sangrand', 'Puranmashi', 'Masya', 'Raag', 'Ragi', 'Hukamnama', 'Katha', 'Dhadi'];
