@@ -12,8 +12,9 @@ import { sourceLine } from '@/devnotes/logic';
 import { DEBUG } from '@/debug';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
-import { LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
+import { ContinueRow, LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
 import { BadLink } from '@/sources/BadLink';
+import { Fold } from '@/reader/Fold';
 import { useChrome } from '@/chrome/useChrome';
 import { HomeButton } from '@/page/WayOn';
 // feat_admin_tree_more: the owner's names, hides and order for these lists (src/structure/more.ts); none of it touches a text.
@@ -43,6 +44,7 @@ export default function Source() {
       <Stack.Screen options={{ title: name }} />
       {lang === 'pa' ? null : <GText size={26} bold>{SOURCES[src].pa}</GText>}
       {lang === 'pa' && (hideDev || !DEBUG) ? null : <Text style={[typo('small', sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG)), { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG)}</Text>}
+      <ContinueRow src={src} />
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
       {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}
@@ -61,7 +63,7 @@ function Dasam() {
   const starts = arrange(more, 's:dasam', DASAM_STARTS, (s) => ID.dasam(s.key));
   return (
     <>
-      <SectionTitle title={L.goPage + ': ' + L.pagePlaceholder(pages.first, pages.last)} />
+      <SectionTitle title={L.toPage} />
       <PageField first={pages.first} last={pages.last} onGo={(n) => openTarget({ kind: 'page', src: 'D', n })} />
       <SectionTitle title={L.starts} />
       <ListGroup>
@@ -92,27 +94,41 @@ function Vaaran({ src }: { src: 'B' | 'S' }) {
 }
 
 // N and R have no page numbers: their shabads are listed in BaniDB's order, numbered, grouped by writer where BaniDB names one.
+// Bhai Nand Lal Ji has 591 of them: the number is typed, or its fifty opened, instead of a wall of 591 buttons.
+const FIFTY = 50;
 function Shabads({ src }: { src: 'N' | 'R' }) {
   const t = useTheme();
   const { L, lang } = useStrings();
   const ct = useChrome();
   const more = useMoreTree();
-  let k = 0;
+  // The number the reader calls it by, whatever the owner has hidden or moved in this list.
+  const nth = new Map(SHABAD_RUNS[src].flatMap((r) => r.ids).map((id, i) => [id, i + 1]));
+  const pill = (id: number) => <Pill key={id} label={L.sectionN(nth.get(id)!)} onPress={() => openTarget({ kind: 'shabad', src, n: id })} />;
   return (
     <>
       {arrange(more, src === 'N' ? 's:nandlal' : 's:rehit', SHABAD_RUNS[src], (run) => ID.run(src, run.from)).map((run) => (
         <View key={run.from} style={{ marginBottom: 6 }}>
           {run.writer && run.writer !== SOURCES[src].en ? <SectionTitle title={renamedAs(more, ID.run(src, run.from), lang) ?? ct(run.writer)} /> : null}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {run.ids.map((id) => {
-              k += 1;
-              const label = L.sectionN(k);
-              return <Pill key={id} label={label} onPress={() => openTarget({ kind: 'shabad', src, n: id })} />;
-            })}
-          </View>
+          {run.ids.length <= FIFTY ? <View style={PILLS}>{run.ids.map(pill)}</View> : <Fifties ids={run.ids} pill={pill} onGo={(id) => openTarget({ kind: 'shabad', src, n: id })} />}
         </View>
       ))}
       <Text style={[typo('small', src === 'R' ? L.rehitDetail : ''), { color: t.sub, marginTop: 10 }]}>{src === 'R' ? L.rehitDetail : ''}</Text>
+    </>
+  );
+}
+
+const PILLS = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as const;
+function Fifties({ ids, pill, onGo }: { ids: number[]; pill: (id: number) => React.ReactNode; onGo: (id: number) => void }) {
+  const { L } = useStrings();
+  return (
+    <>
+      <SectionTitle title={L.sections} />
+      <PageField first={1} last={ids.length} hint={L.sectionPlaceholder(1, ids.length)} onGo={(n) => onGo(ids[n - 1])} />
+      <View style={{ height: 16 }} />
+      {range(0, Math.ceil(ids.length / FIFTY) - 1).map((i) => {
+        const some = ids.slice(i * FIFTY, (i + 1) * FIFTY), from = i * FIFTY + 1;
+        return <Fold key={from} label={L.sectionRange(from, from + some.length - 1)}><View style={[PILLS, { paddingBottom: 12 }]}>{some.map(pill)}</View></Fold>;
+      })}
     </>
   );
 }

@@ -42,6 +42,7 @@ export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit
   B: { first: 0, last: 40, unit: 'vaar' },
   S: { first: 1, last: 28, unit: 'vaar' },
 };
+export const unitOf = (src: SourceId) => PAGES[src]?.unit ?? null;
 // Shabad-numbered sources (N and R have no page numbers in BaniDB): read one shabad at a time, in BaniDB's own order,
 // following its previous / next links. The first shabad of each was found by walking those links.
 export const FIRST_SHABAD: Partial<Record<SourceId, number>> = { N: 30000, R: 31020 }; // R also has a run from 43000
@@ -331,6 +332,27 @@ export function parseReaderKey(key: string): Target | null {
 }
 export const targetParams = (t: Target): Record<string, string> =>
   t.kind === 'bani' ? { kind: t.kind, n: String(t.n), len: t.len } : t.kind === 'keertan' ? { kind: t.kind, n: String(t.n) } : { kind: t.kind, src: t.src, n: String(t.n) };
+// The place a source was last read at (state.last), so its page can offer to go on there: a text of the reader, or a
+// chapter of a Rehat Maryada text. Damaged or older entries give null.
+export type LastTo = { target: Target } | { rehat: number; ch: number };
+export function cleanLast(v: unknown): LastTo | null {
+  const o = v as { target?: Record<string, unknown>; rehat?: unknown; ch?: unknown } | null | undefined;
+  const rehat = int(o?.rehat), ch = int(o?.ch);
+  if (rehat && ch) return { rehat, ch };
+  const target = o?.target && typeof o.target === 'object' ? parseTarget(o.target) : null;
+  return target ? { target } : null;
+}
+export const lastHref = (to: LastTo): { pathname: '/granths/read' | '/granths/rehat'; params: Record<string, string> } =>
+  ('target' in to ? { pathname: '/granths/read', params: targetParams(to.target) } : { pathname: '/granths/rehat', params: { id: String(to.rehat), ch: String(to.ch) } });
+// Its name in the language of the screen now, whatever it was read in; null: the name kept with it (a chapter's own name).
+export function lastPlace(to: LastTo): { vaar: number } | { page: number } | { section: number } | null {
+  if (!('target' in to)) return null;
+  const x = to.target;
+  if (x.kind === 'page') return unitOf(x.src) === 'vaar' ? { vaar: x.n } : { page: x.n };
+  if (x.kind !== 'shabad' || (x.src !== 'N' && x.src !== 'R')) return null;
+  const i = SHABAD_RUNS[x.src].flatMap((r) => r.ids).indexOf(x.n);
+  return i >= 0 ? { section: i + 1 } : null;
+}
 // A plain English title for Saved; the reader's own header shows BaniDB's names.
 export function savedTitle(t: Target, baniName?: string): string {
   if (t.kind === 'page') return t.src === 'B' || t.src === 'S' ? `${SOURCES[t.src].en}, ${t.n === 0 ? 'opening lines' : `Vaar ${t.n}`}` : `${SOURCES[t.src].en}, page ${t.n}`;

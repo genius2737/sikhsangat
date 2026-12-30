@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import {
   ALL, angsOfTitle, partsShown, EMPTY, LAST_ANG, NITNEM_ANGS, SECTIONS, TEXT, angTopic, baniTopic, cleanItems, countLabel, creditLine, filterItems, forAng, forBani,
   isDirectAudio, itemsFor, languages, linkFor, pageAudio, parseSaved, parseTopic, playKey, playsInApp, queueFor, resumeAt, sectionOf,
-  pickSeries, sectionTopic, seriesLabel, seriesOf, speakerKey, speakerName, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
+  pickSeries, sectionTopic, seriesLabel, seriesOf, speakerKey, speakerName, speakers, startIndex, toListenItem, topicCounts, withPosition, written, SEHAJ_KEY, lastLeft,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
 import { kathaRecordings, kathaText } from './found.ts';
@@ -293,6 +293,35 @@ test('speaker and source on every item; 44px tap targets and accessible labels',
   assert.ok(/minHeight: 64/.test(panel) && /minHeight: MIN_TOUCH/.test(panel));
   const pressables = (panel.match(/<Pressable/g) || []).length;
   assert.equal((panel.match(/accessibilityLabel=/g) || []).length >= pressables, true);
+});
+
+// ---------- check of 30 Dec 2026, part 14 ----------
+test('Sehaj Paath: the recording left last is found again, whatever katha was heard after it', () => {
+  let s = withPosition(EMPTY, `${SEHAJ_KEY}mehnga-003`, 120, 1250, 1000);
+  s = withPosition(s, `${SEHAJ_KEY}mehnga-021`, 725, 1800, 2000);
+  s = withPosition(s, 'vyakhya:x', 300, 900, 3000);
+  assert.equal(lastLeft(s, SEHAJ_KEY), `${SEHAJ_KEY}mehnga-021`);
+  assert.equal(resumeAt(s, `${SEHAJ_KEY}mehnga-021`), 725);
+  s = withPosition(s, `${SEHAJ_KEY}mehnga-021`, 1795, 1800, 4000); // heard to its end
+  assert.equal(lastLeft(s, SEHAJ_KEY), `${SEHAJ_KEY}mehnga-003`);
+  assert.equal(lastLeft(EMPTY, SEHAJ_KEY), null);
+});
+test('Sehaj Paath goes to its saved spot only when asked on its own page, so a reader still starts at its Ang', () => {
+  assert.match(store, /item\?\.kind === 'vyakhya' \|\| item\?\.kind === 'sehaj' \? item\.key : null/);
+  assert.match(store, /pending\.current = key && \(asked \|\| goOnKey === key\) \? key : null; goOnKey = null;/);
+  const rows = read('../sehajpaath/components.tsx');
+  assert.match(rows, /goOnIn\(key\);\s+playList\(items, items\.findIndex\(\(x\) => x\.key === key\), \{ collection: 'paath' \}\)/, 'and the next ones follow in order, never shuffled');
+  assert.match(read('../../app/sehaj-paath.tsx'), /<SehajGoOn \/>/);
+  assert.doesNotMatch(read('../library/ReaderAudio.tsx'), /goOnIn/);
+});
+test('a recording that broke off goes back to where it was when tried again', () => {
+  assert.match(store, /if \(key && phase === 'error'\) \{ pending\.current = key; return; \}/);
+});
+test('the language and the speaker chosen on the list come along, and never leave a topic empty that has katha', () => {
+  assert.match(index, /speaker: f\.speaker/);
+  assert.match(topicScreen, /const shown = \(langs as string\[\]\)\.includes\(language\) \? language : ALL;/);
+  assert.match(topicScreen, /language=\{shown === ALL \? undefined : shown\} speaker=/);
+  assert.match(panel, /picked \|\| \(speaker && series\.some/);
 });
 
 let failed = 0;

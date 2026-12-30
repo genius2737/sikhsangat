@@ -6,9 +6,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchJson } from '@/api/banidb';
 import { oncePerRun, savedOrNetwork } from '@/offline/load';
 import {
-  LANGS, PACES, baniVerses, buildFolders, chapterText, chapters, isSourceId, keertanHeaders, keertanIndex, keertanShabadPath, lengthChoices, maryadas,
+  LANGS, PACES, baniVerses, buildFolders, chapterText, chapters, cleanLast, isSourceId, keertanHeaders, keertanIndex, keertanShabadPath, lengthChoices, maryadas,
   pageOf, parseSearch, searchPath, shabadPage, touchKey,
-  type BaniLength, type Lang, type Pace, type SearchSource, type SourceId, type SourceVerse,
+  type BaniLength, type Lang, type LastTo, type Pace, type SearchSource, type SourceId, type SourceVerse,
 } from './logic';
 
 const BASE = 'https://api.banidb.com/v2';
@@ -27,6 +27,8 @@ async function ask(path: string): Promise<any> {
   return fetchJson(BASE + path);
 }
 // ---------- state: choices and the list of saved copies ----------
+// `to`: where it opens again. One kept before 30 Dec 2026 has only its words, so it can be named but not offered.
+export type Last = { label: string; at: number; to?: LastTo };
 export type Aid = 'punjabi' | 'english' | 'hindi' | 'hindiTranslit' | 'translit';
 export type SourcesState = {
   lang: Lang;
@@ -34,7 +36,7 @@ export type SourcesState = {
   pace: Pace;
   picked: boolean; // a language chip was tapped; until then the screens follow the app language
   saved: string[]; // copy keys, most recently read first
-  last: Record<string, { label: string; at: number }>; // per source / folder: the last text opened there
+  last: Record<string, Last>; // per source / folder: the last text opened there
 };
 const DEFAULT: SourcesState = {
   lang: 'en', aids: { punjabi: false, english: true, hindi: false, hindiTranslit: false, translit: false }, pace: 60, picked: false, saved: [], last: {},
@@ -57,7 +59,7 @@ function clean(raw: any): SourcesState {
   const last: SourcesState['last'] = {};
   for (const [k, v] of Object.entries(r.last && typeof r.last === 'object' ? r.last : {})) {
     const x = v as any;
-    if (typeof x?.label === 'string' && typeof x?.at === 'number') last[k] = { label: x.label, at: x.at };
+    if (typeof x?.label === 'string' && typeof x?.at === 'number') { const to = cleanLast(x.to); last[k] = { label: x.label, at: x.at, ...(to ? { to } : null) }; }
   }
   return {
     lang: (LANGS as string[]).includes(r.lang) ? r.lang : DEFAULT.lang,
@@ -91,7 +93,7 @@ export function useSources() {
 }
 export const setLang = (lang: Lang) => update((s) => ({ ...s, lang, picked: true }));
 export const setPace = (pace: Pace) => update((s) => ({ ...s, pace }));
-export const setLast = (where: string, label: string) => update((s) => ({ ...s, last: { ...s.last, [where]: { label, at: Date.now() } } }));
+export const setLast = (where: string, label: string, to: LastTo) => update((s) => ({ ...s, last: { ...s.last, [where]: { label, at: Date.now(), to } } }));
 
 // The copy on the phone at once, if any (marked fromCache so the reader can say so), refreshed behind it once while the
 // app is open; else the network (src/offline/load.ts savedOrNetwork).

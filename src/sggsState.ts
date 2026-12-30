@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchAngVerses, removeAngCache, type Verse } from './api/banidb';
+import { oncePerRun } from './offline/load';
 import { CACHE_SIZE, isAng, touch } from './sggs/ang';
 
 // Guru Granth Sahib reader state, kept apart from the main store (src/store.tsx):
@@ -110,6 +111,9 @@ async function readCopy(ang: number): Promise<Verse[] | null> {
   } catch { return null; }
 }
 
+// BaniDB asks that copies are renewed, so its corrections reach everybody: a saved Ang is asked for again, behind the
+// reader, the first time it is opened while the app runs (as the banis and the Granths are).
+const refresh = oncePerRun();
 const inFlight = new Map<number, Promise<Verse[]>>();
 
 function download(ang: number): Promise<Verse[]> {
@@ -117,6 +121,7 @@ function download(ang: number): Promise<Verse[]> {
   if (!p) {
     p = fetchAngVerses(ang)
       .then((v) => {
+        refresh(String(ang)); // new now
         AsyncStorage.setItem(angKey(ang), JSON.stringify(v)).then(() => remember(ang)).catch(() => {});
         return v;
       })
@@ -133,8 +138,8 @@ export async function loadAng(ang: number): Promise<Verse[]> {
     const copy = await readCopy(ang);
     if (copy) {
       remember(ang);
-      // Copies saved before the Punjabi meaning was kept are refreshed behind the reader, for the next opening.
-      if (!copy.some((v) => v.punjabi)) download(ang).catch(() => {});
+      const after = refresh(String(ang));
+      if (after !== null) setTimeout(() => { download(ang).catch(() => {}); }, after);
       return copy;
     }
   }

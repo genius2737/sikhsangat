@@ -89,4 +89,15 @@ test('the Ang slider is at least 48 px tall to touch', () => {
   assert.match(s, /height: MIN_TOUCH/);
 });
 
+test('a link to an Ang that there is not says so on the index', () => {
+  assert.equal(angParam('1500'), null); assert.equal(angParam('0'), null);
+  const s = readFileSync(new URL('../../app/sggs.tsx', import.meta.url), 'utf8');
+  assert.match(s, /const noSuchAng = params\.ang \? ct\('Guru Granth Sahib has Angs 1 to 1430\.'\)/);
+  assert.match(s, /\{noSuchAng \? <Text/);
+});
+test('a saved Ang is asked for again once a run, so BaniDB\'s corrections reach it', () => {
+  const s = readFileSync(new URL('../sggsState.ts', import.meta.url), 'utf8');
+  assert.match(s, /const after = refresh\(String\(ang\)\);\s+if \(after !== null\) setTimeout\(\(\) => \{ download\(ang\)/);
+});
+
 console.log(`sggs ang: ${n} tests passed`);

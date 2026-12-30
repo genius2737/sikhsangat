@@ -11,7 +11,7 @@ type Strings = {
   more: string; retry: string; all: string; keertanSearch: string; filterList: string; filterNone: string;
   sggs: string; sggsDetail: string; dasam: string; dasamDetail: string; chandi: string; chandiDetail: string; banis: string; banisDetail: (n: number) => string;
   bhaiGurdas: string; bhaiGurdasSingh: string; bhaiGurdasDetail: string; bhaiGurdasSinghDetail: string; nandLal: string; keertan: string; rehit: string; rehitDetail: string; maryadas: string;
-  vaarN: (n: number) => string; opening: string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
+  vaarN: (n: number) => string; opening: string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; toPage: string; sectionPlaceholder: (a: number, b: number) => string; sectionRange: (a: number, b: number) => string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
   starts: string; continueAt: (s: string) => string; begin: string; prev: string; next: string; sections: string; version: string; textOptions: string; textOptionsLabel: string; groupGranths: string; groupOther: string;
   lengths: Record<'s' | 'm' | 't' | 'xt', string>;
   folders: Record<FolderId, string>; needsReview: string;
@@ -47,7 +47,7 @@ export const S: Record<Lang, Strings> = {
     nandLal: 'Bhai Nand Lal Ji', keertan: 'Amrit Keertan',
     rehit: 'Rehitnamas and other Panthic writings', rehitDetail: 'With the Rehat Maryada texts', maryadas: 'Rehat Maryada texts',
     vaarN: (n) => `Vaar ${n}`, opening: 'Opening lines', pageN: (n) => `Page ${n}`, sectionN: (n) => `Section ${n}`,
-    goPage: 'Go', pagePlaceholder: (a, b) => `Page, ${a} to ${b}`, badPage: (a, b) => `Type a number from ${a} to ${b}.`,
+    goPage: 'Go', toPage: 'Go to a page', sectionPlaceholder: (a, b) => `Section, ${a} to ${b}`, sectionRange: (a, b) => `Sections ${a} to ${b}`, pagePlaceholder: (a, b) => `Page, ${a} to ${b}`, badPage: (a, b) => `Type a number from ${a} to ${b}.`,
     starts: 'Where some texts begin', continueAt: (s) => `Continue: ${s}`, begin: 'Begin', prev: 'Previous', next: 'Next', sections: 'Go to a section', version: 'Version', textOptions: 'Text', textOptionsLabel: 'Reading options', groupGranths: 'Granths', groupOther: 'Vaaran and other writings',
     lengths: { s: 'SGPC', m: 'Medium', t: 'Taksal', xt: 'Buddha Dal (longest)' },
     folders: { nitnem: 'Nitnem', sukhmani: 'Sukhmani Sahib', dasam: 'Dasam Bani', vaaran: 'Vaaran', baarahmaha: 'Baarah Maha', other: 'Other banis', saloks: 'Saloks', raags: 'Banis by raag', savaiye: 'Savaiye' },
@@ -77,7 +77,7 @@ export const S: Record<Lang, Strings> = {
     searchShort: 'ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰ ਲਿਖੋ।',
     searching: 'ਖੋਜ ਹੋ ਰਹੀ ਹੈ…',
     noHits: 'ਇਸ ਸਰੋਤ ਵਿੱਚ ਇਹਨਾਂ ਅੱਖਰਾਂ ਨਾਲ ਕੋਈ ਪੰਕਤੀ ਨਹੀਂ।',
-    results: (n) => `${n.toLocaleString()} ਪੰਕਤੀਆਂ`,
+    results: (n) => (n === 1 ? '1 ਪੰਕਤੀ' : `${n.toLocaleString()} ਪੰਕਤੀਆਂ`),
     more: 'ਹੋਰ ਵੇਖੋ', retry: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', all: 'ਸਾਰੇ',
     keertanSearch: 'BaniDB ਖੋਜ ਵਿੱਚ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਦੀਆਂ ਵੱਖਰੀਆਂ ਪੰਕਤੀਆਂ ਨਹੀਂ ਹਨ: ਇਸ ਦੇ ਸ਼ਬਦ ਆਪਣੇ ਸਰੋਤ ਹੇਠ ਮਿਲਦੇ ਹਨ। ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਨੂੰ ਇਸ ਦੇ ਸਿਰਲੇਖਾਂ ਨਾਲ ਵੇਖੋ।',
     sggs: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ', sggsDetail: 'ਅੰਗ ਅਨੁਸਾਰ ਪੜ੍ਹੋ, 1 ਤੋਂ 1430',
@@ -89,7 +89,7 @@ export const S: Record<Lang, Strings> = {
     nandLal: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', keertan: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ',
     rehit: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', rehitDetail: 'ਰਹਿਤ ਮਰਯਾਦਾ ਦੇ ਪਾਠਾਂ ਸਮੇਤ', maryadas: 'ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ',
     vaarN: (n) => `ਵਾਰ ${n}`, opening: 'ਆਰੰਭਕ ਪੰਕਤੀਆਂ', pageN: (n) => `ਪੰਨਾ ${n}`, sectionN: (n) => `ਭਾਗ ${n}`,
-    goPage: 'ਜਾਓ', pagePlaceholder: (a, b) => `ਪੰਨਾ, ${a} ਤੋਂ ${b}`, badPage: (a, b) => `${a} ਤੋਂ ${b} ਤੱਕ ਨੰਬਰ ਲਿਖੋ।`,
+    goPage: 'ਜਾਓ', toPage: 'ਪੰਨੇ ਤੇ ਜਾਓ', sectionPlaceholder: (a, b) => `ਭਾਗ, ${a} ਤੋਂ ${b}`, sectionRange: (a, b) => `ਭਾਗ ${a} ਤੋਂ ${b}`, pagePlaceholder: (a, b) => `ਪੰਨਾ, ${a} ਤੋਂ ${b}`, badPage: (a, b) => `${a} ਤੋਂ ${b} ਤੱਕ ਨੰਬਰ ਲਿਖੋ।`,
     starts: 'ਕੁਝ ਲਿਖਤਾਂ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ', continueAt: (s) => `ਜਾਰੀ ਰੱਖੋ: ${s}`, begin: 'ਸ਼ੁਰੂ ਕਰੋ', prev: 'ਪਿਛਲਾ', next: 'ਅਗਲਾ', sections: 'ਭਾਗ ਤੇ ਜਾਓ', version: 'ਰੂਪ', textOptions: 'ਅੱਖਰ', textOptionsLabel: 'ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ', groupGranths: 'ਗ੍ਰੰਥ', groupOther: 'ਵਾਰਾਂ ਅਤੇ ਹੋਰ ਲਿਖਤਾਂ',
     lengths: { s: 'SGPC', m: 'ਦਰਮਿਆਨਾ', t: 'ਟਕਸਾਲ', xt: 'ਬੁੱਢਾ ਦਲ (ਸਭ ਤੋਂ ਲੰਮਾ)' },
     folders: { nitnem: 'ਨਿਤਨੇਮ', sukhmani: 'ਸੁਖਮਨੀ ਸਾਹਿਬ', dasam: 'ਦਸਮ ਬਾਣੀ', vaaran: 'ਵਾਰਾਂ', baarahmaha: 'ਬਾਰਹ ਮਾਹਾ', other: 'ਹੋਰ ਬਾਣੀਆਂ', saloks: 'ਸਲੋਕ', raags: 'ਰਾਗ ਅਨੁਸਾਰ ਬਾਣੀਆਂ', savaiye: 'ਸਵਈਏ' },
@@ -119,7 +119,7 @@ export const S: Record<Lang, Strings> = {
     searchShort: 'कम से कम 2 अक्षर लिखें।',
     searching: 'खोज हो रही है…',
     noHits: 'इस स्रोत में इन अक्षरों से कोई पंक्ति नहीं।',
-    results: (n) => `${n.toLocaleString()} पंक्तियाँ`,
+    results: (n) => (n === 1 ? '1 पंक्ति' : `${n.toLocaleString()} पंक्तियाँ`),
     more: 'और देखें', retry: 'फिर कोशिश करें', all: 'सभी',
     keertanSearch: 'BaniDB खोज में अमृत कीर्तन की अलग पंक्तियाँ नहीं हैं: इसके शबद अपने स्रोत में मिलते हैं। अमृत कीर्तन को उसके शीर्षकों से देखें।',
     sggs: 'श्री गुरु ग्रंथ साहिब जी', sggsDetail: 'अंग के अनुसार पढ़ें, 1 से 1430',
@@ -131,7 +131,7 @@ export const S: Record<Lang, Strings> = {
     nandLal: 'भाई नंद लाल जी', keertan: 'अमृत कीर्तन',
     rehit: 'रहितनामे और अन्य पंथक लिखतें', rehitDetail: 'रहित मर्यादा के पाठों सहित', maryadas: 'रहित मर्यादा पाठ',
     vaarN: (n) => `वार ${n}`, opening: 'आरंभिक पंक्तियाँ', pageN: (n) => `पृष्ठ ${n}`, sectionN: (n) => `भाग ${n}`,
-    goPage: 'जाएँ', pagePlaceholder: (a, b) => `पृष्ठ, ${a} से ${b}`, badPage: (a, b) => `${a} से ${b} तक संख्या लिखें।`,
+    goPage: 'जाएँ', toPage: 'पृष्ठ पर जाएँ', sectionPlaceholder: (a, b) => `भाग, ${a} से ${b}`, sectionRange: (a, b) => `भाग ${a} से ${b}`, pagePlaceholder: (a, b) => `पृष्ठ, ${a} से ${b}`, badPage: (a, b) => `${a} से ${b} तक संख्या लिखें।`,
     starts: 'कुछ पाठ कहाँ से शुरू होते हैं', continueAt: (s) => `जारी रखें: ${s}`, begin: 'शुरू करें', prev: 'पिछला', next: 'अगला', sections: 'भाग पर जाएँ', version: 'रूप', textOptions: 'अक्षर', textOptionsLabel: 'पढ़ने के विकल्प', groupGranths: 'ग्रंथ', groupOther: 'वारां और अन्य लिखतें',
     lengths: { s: 'SGPC', m: 'मध्यम', t: 'टकसाल', xt: 'बुड्ढा दल (सबसे लंबा)' },
     folders: { nitnem: 'नितनेम', sukhmani: 'सुखमनी साहिब', dasam: 'दसम बाणी', vaaran: 'वारां', baarahmaha: 'बारह माहा', other: 'अन्य बाणियाँ', saloks: 'सलोक', raags: 'राग के अनुसार बाणियाँ', savaiye: 'सवैये' },

@@ -9,6 +9,9 @@ import { API_URL } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import type { ListenItem } from '@/listen/logic';
 import { useSehajTracks } from './lazyTracks';
+import { useVyakhyaSaved, goOnIn } from '@/vyakhya/store';
+import { SEHAJ_KEY, clock, lastLeft, resumeAt } from '@/vyakhya/logic';
+import { GoOn } from '@/sggs/GoOn';
 import { angHref, angWords, listenItem, onServer, sharedAngs, wordsId, type Track } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 import { useSehajHave } from './have';
@@ -18,17 +21,46 @@ import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 // The recordings that are there, in order, so Next and Previous move through them and never onto a missing one.
 const itemsOf = (tracks: Track[], have: number[] | null) => onServer(tracks, have).map((t) => listenItem(API_URL, t)).filter((x): x is ListenItem => !!x);
 
-export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void }) {
-  const hideDev = useHideDevNotes();
-  const t = useTheme();
+// Play on this page: a recording left half way goes on from there, and the next ones follow in the order of the Angs.
+function useSehajPlay() {
   const { item, phase, playList, toggle } = useListen();
   const { have } = useSehajHave(true);
   const tracks = useSehajTracks(true);
-  const ITEMS = useMemo(() => itemsOf(tracks, have), [tracks, have]);
+  const items = useMemo(() => itemsOf(tracks, have), [tracks, have]);
+  const press = (key: string) => {
+    if (item?.key === key && phase !== 'error') { toggle(); return; }
+    goOnIn(key);
+    playList(items, items.findIndex((x) => x.key === key), { collection: 'paath' });
+  };
+  return { items, press };
+}
+
+// "Continue: Ang 211 to 220, from 12:05", above the list, while nothing of the Sehaj Paath is in the player.
+export function SehajGoOn() {
+  const ct = useChrome();
+  const { item } = useListen();
+  const { saved } = useVyakhyaSaved();
+  const { items, press } = useSehajPlay();
+  const tracks = useSehajTracks(true);
+  const key = lastLeft(saved, SEHAJ_KEY);
+  const track = tracks.find((x) => SEHAJ_KEY + wordsId(x) === key);
+  if (!key || !track || item?.kind === 'sehaj' || !items.some((x) => x.key === key)) return null;
+  return <GoOn icon="play" title={ct('Continue listening: {title}', { title: ct(...angWords(track)) })} detail={ct('Resume at {time}', { time: clock(resumeAt(saved, key)) })} onPress={() => press(key)} />;
+}
+
+export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void }) {
+  const hideDev = useHideDevNotes();
+  const t = useTheme();
+  const { item, phase } = useListen();
+  const { have } = useSehajHave(true);
+  const tracks = useSehajTracks(true);
+  const { items: ITEMS, press } = useSehajPlay();
+  const { saved } = useVyakhyaSaved();
   const shared = sharedAngs(onServer(tracks, have), track);
   const ct = useChrome();
   const name = ct(...angWords(track));
-  const detail = [track.duration, (DEBUG && !hideDev) && track.timing].filter(Boolean).join(' · ');
+  const left = resumeAt(saved, SEHAJ_KEY + wordsId(track));
+  const detail = [track.duration, left ? ct('Resume at {time}', { time: clock(left) }) : '', (DEBUG && !hideDev) && track.timing].filter(Boolean).join(' · ');
   const also = shared.length ? ct('Also in another recording: Ang {n}', { n: shared.join(', ') }) : '';
   const index = ITEMS.findIndex((x) => x.id === wordsId(track));
   const mine = index >= 0 && item?.key === ITEMS[index].key;
@@ -47,7 +79,7 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
       </Pressable>
       {index >= 0 ? (
         <Pressable
-          onPress={() => { if (mine && phase !== 'error') toggle(); else playList(ITEMS, index); }}
+          onPress={() => press(ITEMS[index].key)}
           accessibilityRole="button"
           accessibilityLabel={ct(playing ? 'Pause {name}' : 'Play {name}', { name })}
           style={({ pressed }) => ({ width: 56, height: 56, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: playing ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}

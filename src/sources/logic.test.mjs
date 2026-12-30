@@ -8,6 +8,7 @@ import {
   API_BANI_COUNT, CHANDI_DI_VAAR, DASAM_FEATURED, DASAM_IDS, DASAM_REVIEW_IDS, DASAM_STARTS, MIN_LINE_MS, NITNEM_IDS, PAGES, SEARCH_SOURCES,
   SHABAD_RUNS, SOURCES, aidsOf, buildFolders, chapterText, completeness, inPages, lengthChoices, lineMs, pageOf, parseLine, parseReaderKey,
   parseSearch, parseTarget, problemOf, readerKey, savedTitle, searchPath, sectionsOf, shabadPage, targetParams, touchKey, baniVerses,
+  cleanLast, lastHref, lastPlace, unitOf,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
 import { S } from './strings.ts';
@@ -193,6 +194,37 @@ test('offline copies: most recent first, oldest dropped past the limit', () => {
 });
 test('Rehat chapters become plain paragraphs', () => {
   assert.deepEqual(chapterText('<i><b>Article I</b></i><br>\nAny one &amp; all<br><b>i.</b> One'), ['Article I', 'Any one & all', 'i. One']);
+});
+
+// ---------- check of 30 Dec 2026, part 14 ----------
+const code = (f) => readFileSync(fileURLToPath(new URL(`../../${f}`, import.meta.url)), 'utf8');
+test('Continue on a tile leads somewhere: the place is kept, opens again, and is named in the language of the page', () => {
+  const vaar = cleanLast(JSON.parse(JSON.stringify({ target: { kind: 'page', src: 'B', n: 5 } })));
+  assert.deepEqual(lastPlace(vaar), { vaar: 5 });
+  assert.deepEqual(lastHref(vaar), { pathname: '/granths/read', params: { kind: 'page', src: 'B', n: '5' } });
+  assert.deepEqual(lastPlace(cleanLast({ target: { kind: 'page', src: 'D', n: 39 } })), { page: 39 });
+  assert.deepEqual(lastPlace(cleanLast({ target: { kind: 'shabad', src: 'N', n: 32001 } })), { section: 65 });
+  const chapter = cleanLast({ rehat: 1, ch: 7 });
+  assert.equal(lastPlace(chapter), null);
+  assert.deepEqual(lastHref(chapter), { pathname: '/granths/rehat', params: { id: '1', ch: '7' } });
+  for (const bad of [null, undefined, {}, 'x', { target: { kind: 'page', src: 'D', n: 5000 } }, { rehat: 1 }]) assert.equal(cleanLast(bad), null);
+  assert.match(code('app/granths/index.tsx'), /return at\?\.to \? L\.continueAt/, 'an entry without its place is not promised');
+  assert.match(code('app/granths/source.tsx'), /<ContinueRow src=\{src\} \/>/);
+  assert.equal((code('app/granths/read.tsx').match(/setLast\([^;]*\{ target \}\);/g) || []).length, 4);
+});
+test('a line of Guru Granth Sahib found here opens in its own reader; a Vaar is called a Vaar', () => {
+  const s = code('src/sources/components.tsx');
+  assert.match(s, /to\.src === 'G' \? router\.push\(\{ pathname: '\/sggs', params: \{ ang: String\(to\.n\), line \} \}\)/);
+  assert.match(s, /onPress=\{to \? \(\) => openHit\(to, h\.id\)/);
+  assert.equal(unitOf('B'), 'vaar'); assert.equal(unitOf('S'), 'vaar'); assert.equal(unitOf('D'), 'page'); assert.equal(unitOf('N'), null);
+  assert.match(s, /unitOf\(h\.source\) === 'vaar'/);
+});
+test('one line is not "1 lines"', () => { assert.equal(S.en.results(1), '1 line'); assert.equal(S.pa.results(1), '1 ਪੰਕਤੀ'); assert.equal(S.hi.results(1), '1 पंक्ति'); });
+test('591 sections of Bhai Nand Lal Ji are a number to type and folded fifties, numbered as the reader numbers them', () => {
+  const s = code('app/granths/source.tsx');
+  assert.match(s, /run\.ids\.length <= FIFTY \?/);
+  assert.match(s, /nth\.get\(id\)/);
+  assert.doesNotMatch(s, /k \+= 1|\+\+k/, 'a hidden group must not shift the numbers');
 });
 
 console.log(`\nsources: ${n} passed`);

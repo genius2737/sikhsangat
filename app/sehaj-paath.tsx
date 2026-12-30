@@ -7,7 +7,7 @@ import { EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
 import NowPlaying from '@/listen/NowPlaying';
 import { useListen } from '@/listen/PlayerProvider';
-import { TrackRow } from '@/sehajpaath/components';
+import { SehajGoOn, TrackRow } from '@/sehajpaath/components';
 import { useSehajTracks } from '@/sehajpaath/lazyTracks';
 import { LICENCE, SOURCE_FOLDER, RECITER, TEXT, TITLE_WORDS, angWords, onServer } from '@/sehajpaath/logic';
 import { OwnRecordings } from '@/ownrecordings/OwnRecordings';
@@ -61,6 +61,7 @@ export default function SehajPaath() {
             : <StateNote art={EmptySearch} body={ct(TEXT.none)} action={ct(TEXT.read)} onAction={() => router.push('/sggs')} />
       ) : null}
       {READY.length && READY.length < tracks.length ? <Text style={[typo('small', some), { color: t.sub, marginBottom: 12 }]}>{some}</Text> : null}
+      <SehajGoOn />
       {!READY.length ? null : scopes ? <ScopedBox scope="granths" query={find.query} setQuery={find.setQuery} placeholder={placeholder} count={q ? shown.length : null} />
         : search ? <SearchBox value={typed} onChange={setQ} placeholder={placeholder} /> : null}
       {READY.length && !shown.length && !scopes ? (

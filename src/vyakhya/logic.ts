@@ -282,7 +282,8 @@ export type Mode = 'path' | 'vyakhya';
 export type Saved = { mode: Mode; speaker: Record<string, string>; pos: Record<string, { at: number; of: number; t: number }> };
 export const EMPTY: Saved = { mode: 'path', speaker: {}, pos: {} };
 export const STORE_KEY = 'sangat-saathi:vyakhya:v1';
-const MAX_POS = 200;
+const MAX_POS = 200; // the katha and the 143 of Sehaj Paath together, the latest kept
+export const SEHAJ_KEY = 'sehaj:'; // how the keys of the Sehaj Paath recordings begin (src/sehajpaath/logic.ts)
 // Resume only from a real spot: past the first few seconds and not in the last stretch.
 export const RESUME_MIN_S = 10;
 export const RESUME_END_S = 20;
@@ -312,6 +313,12 @@ export function withPosition(s: Saved, key: string, at: number, of: number, now 
   const keys = Object.keys(pos);
   if (keys.length > MAX_POS) keys.sort((a, b) => pos[a].t - pos[b].t).slice(0, keys.length - MAX_POS).forEach((k) => delete pos[k]);
   return { ...s, pos };
+}
+// The recording left last among those whose key begins so, or null.
+export function lastLeft(s: Saved, begins: string): string | null {
+  let best: string | null = null;
+  for (const [k, p] of Object.entries(s.pos)) if (k.startsWith(begins) && (!best || p.t > s.pos[best].t)) best = k;
+  return best;
 }
 export const resumeAt = (s: Saved, key: string) => s.pos[key]?.at ?? 0;
 // The series item to start from: the most recently left one with a saved spot, else the first.

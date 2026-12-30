@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
-import { Icon } from '@/art/Icon';
+import { BackHandler, ScrollView, Text, View } from 'react-native';
 import { ArchCrown } from '@/art/ornament';
 import { Fold } from '@/reader/Fold';
 import { AngSlider } from '@/sggs/AngSlider';
@@ -21,8 +20,9 @@ import { FirstLetterSearch } from '@/sggs/Search';
 import { SUBJECTS } from '@/sggs/subjects';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
+import { GoOn } from '@/sggs/GoOn';
 import { RespectNote } from '@/sggs/RespectNote';
-import { Button, GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, typo, useTheme, column } from '@/ui';
+import { Button, GText, ListGroup, ListItem, Pill, Row, SectionTitle, typo, useTheme, column } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { RAGAS } from '@/kirtanlibrary/logic';
 import { said } from '@/discover/logic';
@@ -181,6 +181,7 @@ function Sggs() {
   const begin = ready && ss.lastAng ? ct('Continue from Ang {n}', { n: ss.lastAng }) : ct('Begin at Ang 1');
   const last = ready && ss.lastAng && ss.lastAt ? lastRead(ss.lastAt, ct, lang) : '';
   const withWord = subject ? ct('Lines with the word {word}, in the order of the Angs. Press a line to open it.', { word: subject }) : '';
+  const noSuchAng = params.ang ? ct('Guru Granth Sahib has Angs 1 to 1430.') : '';
   const bookmarkHint = ct('Tap Save while reading an Ang and you will find it here.');
 
   return (
@@ -190,23 +191,14 @@ function Sggs() {
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <GText size={26} bold style={{ textAlign: 'center' }}>ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ</GText>
       <Text style={[typo('body', readBy), { color: t.sub, textAlign: 'center', marginBottom: 14 }]}>{readBy}</Text>
+      {/* A link to an Ang that there is not (/sggs?ang=1500) opens here and says so. */}
+      {noSuchAng ? <Text accessibilityLiveRegion="polite" style={[typo('body', noSuchAng), { color: t.ink, textAlign: 'center', marginBottom: 14 }]}>{noSuchAng}</Text> : null}
 
       {/* One thing to do now: go back to where you were, or begin. */}
-      <Pressable
-        onPress={() => setAng(ready && ss.lastAng ? ss.lastAng : 1)}
-        accessibilityRole="button"
-        accessibilityLabel={begin}
-        style={({ pressed }) => ({ minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.card, backgroundColor: t.sand, opacity: pressed ? 0.8 : 1 })}
-      >
-        <View style={{ flex: 1 }}>
-          <Text style={[typo('title', begin), { color: t.ink }]}>{begin}</Text>
-          {last ? <Text style={[typo('small', last), { color: t.ink }]}>{last}</Text> : null}
-        </View>
-        <Icon name="arrow-forward" size={24} color={t.ink} />
-      </Pressable>
+      <GoOn title={begin} detail={last} onPress={() => setAng(ready && ss.lastAng ? ss.lastAng : 1)} />
 
       {on('sehaj') && recordings.length ? (
-        <View style={{ marginTop: 16 }}>
+        <View style={{ marginTop: 4 }}>
           <ListGroup>
             <ListItem icon="headset" label={SEHAJ_TITLE} onPress={() => router.push('/sehaj-paath')} />
           </ListGroup>

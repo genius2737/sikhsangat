@@ -9,14 +9,14 @@ import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme, MIN_TOUCH } from '@/ui';
+import { Button, GURMUKHI_LINE, ListGroup, ListItem, Pill, fonts, radius, type, typo, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
 import type { ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
-import { search, setLang, setPace, useSources } from './api';
+import { search, setLang, setPace, useSources, type Last } from './api';
 import {
-  PACES, SEARCH_SOURCES, SOURCES, lineMs, problemOf,
+  PACES, SEARCH_SOURCES, SOURCES, lastHref, lastPlace, lineMs, problemOf, unitOf,
   type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
 import { openTarget, useLoad } from './load';
@@ -55,6 +55,20 @@ export function LangPicker() {
 
 export function Message({ text, onRetry, retry }: { text: string; onRetry?: () => void; retry?: string }) {
   return <StateNote kind="error" body={text} action={retry ?? 'Try again'} onAction={onRetry} />;
+}
+
+// The place a source was last read at, named in the language of the page now ("Page 39", "Vaar 5", a chapter's own name).
+export function lastName(at: Last, L: (typeof S)[Lang]): string {
+  const p = at.to ? lastPlace(at.to) : null;
+  return !p ? at.label : 'vaar' in p ? (p.vaar === 0 ? L.opening : L.vaarN(p.vaar)) : 'page' in p ? L.pageN(p.page) : L.sectionN(p.section);
+}
+// Going on where one stopped, first on a source's page: its tile on Granths says "Continue: Page 39", so the page has it.
+export function ContinueRow({ src }: { src: SourceId }) {
+  const { L, state } = useStrings();
+  const at = state.last[src];
+  if (!at?.to) return null;
+  const to = at.to;
+  return <View style={{ marginBottom: 12 }}><ListGroup><ListItem icon="bookmark" label={L.continueAt(lastName(at, L))} onPress={() => router.push(lastHref(to))} /></ListGroup></View>;
 }
 
 // A small label naming the source of a line, on every search result (never unlabelled mixing).
@@ -99,6 +113,9 @@ export function hitTarget(h: Hit): Target | null {
   if ((h.source === 'N' || h.source === 'R') && h.shabadId) return { kind: 'shabad', src: h.source, n: h.shabadId };
   return null;
 }
+
+// A line of Guru Granth Sahib opens in its own reader, where every other way to an Ang leads: one place, one Saved Ang.
+const openHit = (to: Target, line: string) => (to.kind === 'page' && to.src === 'G' ? router.push({ pathname: '/sggs', params: { ang: String(to.n), line } }) : openTarget(to, line));
 
 type Status =
   | { kind: 'idle' } | { kind: 'short' } | { kind: 'loading' } | { kind: 'error'; e: unknown }
@@ -192,11 +209,13 @@ export function SourceSearch() {
       {status.kind === 'done' && status.hits.length ? <LanguageChooser /> : null}
       {status.kind === 'done' ? status.hits.map((h, i) => {
         const to = hitTarget(h);
-        const where = h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang === 'number' && h.source && h.source !== 'N' && h.source !== 'R' ? L.pageN(h.ang) : '';
+        // A Vaar is called a Vaar here too, as on its own page.
+        const where = h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang !== 'number' || !h.source || h.source === 'N' || h.source === 'R' ? ''
+          : unitOf(h.source) === 'vaar' ? (h.ang === 0 ? L.opening : L.vaarN(h.ang)) : L.pageN(h.ang);
         return (
           <Pressable
             key={h.id + ':' + i}
-            onPress={to ? () => openTarget(to, h.id) : undefined}
+            onPress={to ? () => openHit(to, h.id) : undefined}
             disabled={!to}
             accessibilityRole="button"
             accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source][lang] : ''} ${where}`}
@@ -221,11 +240,12 @@ export function SourceSearch() {
   );
 }
 
-// A number field for page-numbered sources (Dasam Bani pages).
-export function PageField({ first, last, onGo }: { first: number; last: number; onGo: (n: number) => void }) {
+// A number field for a source with many pages or sections (Dasam Bani, Bhai Nand Lal Ji). `hint`: what the number is.
+export function PageField({ first, last, hint, onGo }: { first: number; last: number; hint?: string; onGo: (n: number) => void }) {
   const t = useTheme();
   const it = useIconText();
   const { L } = useStrings();
+  const says = hint ?? L.pagePlaceholder(first, last);
   const [v, setV] = useState('');
   const [bad, setBad] = useState(false);
   const go = () => {
@@ -236,8 +256,8 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
   return (
     <View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TextBox value={v} onChangeText={setV} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={L.pagePlaceholder(first, last)} placeholderTextColor={t.sub}
-          accessibilityLabel={L.pagePlaceholder(first, last)}
+        <TextBox value={v} onChangeText={(x) => { setV(x); setBad(false); }} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={says} placeholderTextColor={t.sub}
+          accessibilityLabel={says}
           style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />
       </View>

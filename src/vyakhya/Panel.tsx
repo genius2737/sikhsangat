@@ -18,7 +18,7 @@ import { useBaniTracks } from '@/library/hooks';
 import { toListenItem as libraryItem } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import {
-  TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, pickSeries, partsShown, playKey, queueFor, resumeAt, seriesLabel, seriesOf, startIndex, written,
+  TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, pickSeries, partsShown, playKey, queueFor, resumeAt, seriesLabel, seriesOf, speakerKey, startIndex, written,
   type Topic, type VyakhyaItem,
 } from './logic';
 import { useVyakhyaSaved } from './store';
@@ -43,7 +43,8 @@ export function useVyakhyaItems() {
   return useMemo(() => cleanItems(content.vyakhya, content.sources), [content.vyakhya, content.sources]);
 }
 
-export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string }) {
+// `speaker`: the one chosen on the Vyakhya list, unless another was picked for this very topic.
+export function VyakhyaPanel({ topic, ang, baniId, inReader, language, speaker }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string; speaker?: string }) {
   const { on } = useContent();
   const { saved, setMode } = useVyakhyaSaved();
   const ct = useChrome();
@@ -54,12 +55,12 @@ export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic
       {inReader ? (
         <Tabs fill items={[{ key: 'path', label: ct(TEXT.modePath), icon: 'book-outline', a11y: ct(TEXT.modePath) }, { key: 'vyakhya', label: ct(TEXT.modeVyakhya), icon: 'headset-outline', a11y: `${ct(TEXT.modeVyakhya)}. ${ct(TEXT.modeHint)}` }]} value={saved.mode} onChange={setMode} style={{ marginBottom: withVyakhya ? 12 : 0 }} />
       ) : null}
-      {withVyakhya ? <Body topic={topic} ang={ang} baniId={baniId} inReader={inReader} language={language} /> : null}
+      {withVyakhya ? <Body topic={topic} ang={ang} baniId={baniId} inReader={inReader} language={language} speaker={speaker} /> : null}
     </View>
   );
 }
 
-function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string }) {
+function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string; speaker?: string }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const ct = useChrome();
@@ -85,8 +86,10 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const series = useMemo(() => seriesOf(list), [list]);
   const pages = pageAudio(list);
   const texts = written(list);
-  const pickedName = saved.speaker[topic.key];
+  const [picked, setPicked] = useState(''); // here and now: before the list's choice, and that before the one kept from another day
+  const pickedName = picked || (speaker && series.some((x) => speakerKey(x.speaker) === speakerKey(speaker)) ? speaker : saved.speaker[topic.key]);
   const s = pickSeries(series, pickedName);
+  const pick = (key: string) => { setPicked(key); setSpeaker(topic.key, key); };
   const start = s ? startIndex(saved, s) : 0;
   const first = s ? s.items[start] : null;
   const at = first ? resumeAt(saved, playKey(first)) : 0;
@@ -138,12 +141,12 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
             <View>
               <Text style={[typo('overline', ct(TEXT.speaker)), { color: t.onNavySub, marginBottom: 6 }]}>{ct(TEXT.speaker).toUpperCase()}</Text>
               {needsDropdown(series.length) ? (
-                <Dropdown label={ct(TEXT.speaker)} value={s.key} choices={series.map((x) => ({ value: x.key, label: seriesLabel(x, series), detail: x.source }))} onChange={(key) => setSpeaker(topic.key, key)} />
+                <Dropdown label={ct(TEXT.speaker)} value={s.key} choices={series.map((x) => ({ value: x.key, label: seriesLabel(x, series), detail: x.source }))} onChange={pick} />
               ) : (
                 <ScrollRow compact navy contentContainerStyle={{ gap: 8 }}>
                   {series.map((x) => {
                     const sel = x.key === s.key;
-                    return <Pill key={x.key} label={seriesLabel(x, series)} active={sel} onPress={() => setSpeaker(topic.key, x.key)} accessibilityLabel={ct('Speaker: {name}, from {source}', { name: x.speaker, source: x.source })} />;
+                    return <Pill key={x.key} label={seriesLabel(x, series)} active={sel} onPress={() => pick(x.key)} accessibilityLabel={ct('Speaker: {name}, from {source}', { name: x.speaker, source: x.source })} />;
                   })}
                 </ScrollRow>
               )}
