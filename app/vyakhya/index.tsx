@@ -47,7 +47,7 @@ export default function Vyakhya() {
         icon={c.audio ? 'headset' : c.text ? 'book-outline' : 'ellipse-outline'}
         label={topicTitle(topic, lang, ct)}
         detail={`${topic.detail} · ${none && filtered ? ct('None for these filters') : countLabel(c, ct)}`}
-        onPress={() => router.push({ pathname: '/vyakhya/topic', params: { key: topic.key, ...(f.language !== ALL ? { language: f.language } : {}) } })}
+        onPress={() => router.push({ pathname: '/vyakhya/topic', params: { key: topic.key, ...(f.language !== ALL ? { language: f.language } : {}), ...(f.speaker !== ALL ? { speaker: f.speaker } : {}) } })}
       />
     );
   };

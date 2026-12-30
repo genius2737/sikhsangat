@@ -18,8 +18,8 @@ Run `node scripts/sources/check-sources.mjs out.json` to check again (ids and co
 | Dasam Bani | source D | page field, starting points, and its banis | pages 1 to 1428. Jaap Sahib starts on page 1, Bachittar Natak on page 39 (heading "ਅਥ ਬਚਿਤ੍ਰ ਨਾਟਕ ਗ੍ਰੰਥ ਲਿਖ੍ਯਤੇ"), Zafarnama on page 1389 (heading "ਜ਼ਫ਼ਰਨਾਮਹ"). Bachittar Natak and Zafarnama are not in `/banis`: they are offered only as pages of D. Banis with source D: 4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53 (checked 2026-12-22 on `/banis/:id` with no `?length`, as the app asks; with `?length=s` BaniDB gives Chaupai Sahib, 9, no source, see docs/BANIDB-VERIFY.md) |
 | Chandi di Vaar | bani 13 (source D) | its own entry; also in the Dasam Bani folder with Chandi Charitar (12), Bhagauti Astotar (25, 26), Jaap Sahib (4), Akal Ustat (8, 29), Shabad Hazare (3, 5) | 6 sections |
 | Banis | `/banis` | folders (below) | 104 banis |
-| Bhai Gurdas Ji Vaaran | source B | Vaaran 1 to 40 (page 0: two opening lines); pauris as sections | 41 pages |
-| Bhai Gurdas Singh Ji Vaaran | source S | Vaaran 1 to 28 | 28 pages |
+| Bhai Gurdas Ji Vaaran | source B | Vaaran 1 to 40; pauris as sections. Not shown: BaniDB's page 0, two single lines of two Kabits. A Kabit Savaiye of his (source B, no page) opens from a search | 40 pages |
+| Bhai Gurdas Singh Ji Vaaran | source S | one Vaar, pauris 1 to 28 (BaniDB gives each its own page) | 28 pages |
 | Bhai Nand Lal Ji Vaaran | source N | shabad by shabad in BaniDB's order (no page numbers) | 591 shabads |
 | Amrit Keertan | `/amritkeertan` | 113 headings in BaniDB order, then their shabads | 2675 index entries; each shabad names its own source. BaniDB search has no A lines |
 | Rehitnamas and other Panthic writings | source R, `/rehats` | shabads by writer; the Rehat Maryada texts by chapter | 37 shabads in two runs (31020 to 31092, 43000 to 43004) by six writers BaniDB names; 4 Rehat Maryada texts (13, 10, 13 and 2 chapters) |

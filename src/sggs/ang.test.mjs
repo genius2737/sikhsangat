@@ -2,7 +2,7 @@
 // Run: node src/sggs/ang.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { angBack, angMove, angParam, clampAng, cleanQuery, isAng, lineParam, menuUnder, parseAng, touch } from './ang.ts';
+import { angBack, angMove, angParam, bothScripts, clampAng, cleanQuery, isAng, lineParam, menuUnder, parseAng, touch } from './ang.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -31,6 +31,12 @@ test('parseAng, clampAng, isAng and touch keep their rules', () => {
   assert.equal(isAng(1430), true);
   assert.equal(isAng(1431), false);
   assert.deepEqual(touch([1, 2, 3], 2, 2), { order: [2, 1], dropped: [3] });
+});
+
+test('Hindi words with Gurmukhi letters among them are drawn with both faces, not in boxes', () => {
+  assert.equal(bothScripts('पहले अक्षर, जैसे ਸਨਕਪ'), true);
+  for (const one of ['ਪਹਿਲੇ ਅੱਖਰ, ਜਿਵੇਂ ਸਨਕਪ', 'First letters, e.g. ਸਨਕਪ', 'अंग संख्या', 'ਸਬਦੁ ॥੧॥', '']) assert.equal(bothScripts(one), false, one);
+  for (const f of ['Search.tsx', 'ShabadSearch.tsx']) assert.equal(readFileSync(new URL('./' + f, import.meta.url), 'utf8').match(/mixedFace\(/g)?.length, 2, f + ': the box and the line under it');
 });
 
 test('the first-letter box drops vowel signs, spaces and marks, as the shabad search does', () => {
@@ -87,6 +93,17 @@ test('the Ang slider is at least 48 px tall to touch', () => {
   const s = readFileSync(new URL('./AngSlider.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(s, /height: 44/);
   assert.match(s, /height: MIN_TOUCH/);
+});
+
+test('a link to an Ang that there is not says so on the index', () => {
+  assert.equal(angParam('1500'), null); assert.equal(angParam('0'), null);
+  const s = readFileSync(new URL('../../app/sggs.tsx', import.meta.url), 'utf8');
+  assert.match(s, /const noSuchAng = params\.ang \? ct\('Guru Granth Sahib has Angs 1 to 1430\.'\)/);
+  assert.match(s, /\{noSuchAng \? <Text/);
+});
+test('a saved Ang is asked for again once a run, so BaniDB\'s corrections reach it', () => {
+  const s = readFileSync(new URL('../sggsState.ts', import.meta.url), 'utf8');
+  assert.match(s, /const after = refresh\(String\(ang\)\);\s+if \(after !== null\) setTimeout\(\(\) => \{ download\(ang\)/);
 });
 
 console.log(`sggs ang: ${n} tests passed`);

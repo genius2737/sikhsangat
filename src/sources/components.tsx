@@ -9,18 +9,19 @@ import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme, MIN_TOUCH } from '@/ui';
+import { Button, GURMUKHI_LINE, ListGroup, ListItem, Pill, fonts, radius, type, typo, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
 import type { ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
-import { search, setLang, setPace, useSources } from './api';
+import { search, setLang, setPace, useSources, type Last } from './api';
 import {
-  PACES, SEARCH_SOURCES, SOURCES, lineMs, problemOf,
+  KABIT, PACES, SEARCH_SOURCES, SOURCES, hitTarget, isKabit, lastHref, lastPlace, lineMs, problemOf, unitOf,
   type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
+import { mixedFace } from '@/sggs/face';
 import { openTarget, useLoad } from './load';
-import { S } from './strings';
+import { S, unitName } from './strings';
 import { PageLanguage } from '@/listen/PageLanguage';
 import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
@@ -50,18 +51,33 @@ export function useStrings() {
 // The language of these pages, at their end: they open in the app's own language.
 export function LangPicker() {
   const { lang } = useStrings();
-  return <PageLanguage lang={lang} setLang={setLang} />;
+  const app = useAppLang();
+  return <PageLanguage lang={lang} setLang={(l) => setLang(l, app)} />;
 }
 
 export function Message({ text, onRetry, retry }: { text: string; onRetry?: () => void; retry?: string }) {
   return <StateNote kind="error" body={text} action={retry ?? 'Try again'} onAction={onRetry} />;
 }
 
+// The place a source was last read at, named in the language of the page now ("Page 39", "Vaar 5", a chapter's own name).
+export function lastName(at: Last, L: (typeof S)[Lang]): string {
+  const p = at.to ? lastPlace(at.to) : null;
+  return !p ? at.label : 'section' in p ? L.sectionN(p.section) : unitName(p.unit, p.n, L);
+}
+// Going on where one stopped, first on a source's page: its tile on Granths says "Continue: Page 39", so the page has it.
+export function ContinueRow({ src }: { src: SourceId }) {
+  const { L, state } = useStrings();
+  const at = state.last[src];
+  if (!at?.to) return null;
+  const to = at.to;
+  return <View style={{ marginBottom: 12 }}><ListGroup><ListItem icon="bookmark" label={L.continueAt(lastName(at, L))} onPress={() => router.push(lastHref(to))} /></ListGroup></View>;
+}
+
 // A small label naming the source of a line, on every search result (never unlabelled mixing).
-export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang }) {
+export function SourceBadge({ src, lang, own }: { src: SourceId | null; lang: Lang; own?: string }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
-  const name = src ? SOURCES[src][lang] : unknownSource(hideDev);
+  const name = own ?? (src ? SOURCES[src][lang] : unknownSource(hideDev));
   if (!name) return null; // Hide developer notes: no bare '?' badge
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
@@ -93,12 +109,8 @@ export function useReaderExtras() {
   return { follow, text, errorOf: (e: unknown) => L.problems[problemOf(e)] };
 }
 
-// Where a search hit opens: a page of G, D, B or S at that line, or the shabad of N or R.
-export function hitTarget(h: Hit): Target | null {
-  if (h.source && ['G', 'D', 'B', 'S'].includes(h.source) && typeof h.ang === 'number') return { kind: 'page', src: h.source, n: h.ang };
-  if ((h.source === 'N' || h.source === 'R') && h.shabadId) return { kind: 'shabad', src: h.source, n: h.shabadId };
-  return null;
-}
+// A line of Guru Granth Sahib opens in its own reader, where every other way to an Ang leads: one place, one Saved Ang.
+const openHit = (to: Target, line: string) => (to.kind === 'page' && to.src === 'G' ? router.push({ pathname: '/sggs', params: { ang: String(to.n), line } }) : openTarget(to, line));
 
 type Status =
   | { kind: 'idle' } | { kind: 'short' } | { kind: 'loading' } | { kind: 'error'; e: unknown }
@@ -180,7 +192,7 @@ export function SourceSearch() {
       </View>
       <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
-        {status.kind === 'idle' ? <Text style={[typo('small', L.searchHelp), { color: t.sub }]}>{L.searchHelp}</Text> : null}
+        {status.kind === 'idle' ? <Text style={[typo('small', L.searchHelp), { color: t.sub }, mixedFace(L.searchHelp)]}>{L.searchHelp}</Text> : null}
         {status.kind === 'short' ? <Text style={[typo('small', L.searchShort), { color: t.sub }]}>{L.searchShort}</Text> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} accessibilityLabel={L.searching} /> : null}
         {status.kind === 'error' ? <Message text={L.problems[problemOf(status.e)]} onRetry={() => setAttempt((n) => n + 1)} retry={L.retry} /> : null}
@@ -192,20 +204,23 @@ export function SourceSearch() {
       {status.kind === 'done' && status.hits.length ? <LanguageChooser /> : null}
       {status.kind === 'done' ? status.hits.map((h, i) => {
         const to = hitTarget(h);
-        const where = h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang === 'number' && h.source && h.source !== 'N' && h.source !== 'R' ? L.pageN(h.ang) : '';
+        // A Vaar is called a Vaar here too, as on its own page.
+        const kabit = isKabit(h) ? KABIT[lang] : undefined;
+        const where = kabit ? '' : h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang !== 'number' || !h.source || h.source === 'N' || h.source === 'R' ? ''
+          : unitName(unitOf(h.source), h.ang, L);
         return (
           <Pressable
             key={h.id + ':' + i}
-            onPress={to ? () => openTarget(to, h.id) : undefined}
+            onPress={to ? () => openHit(to, h.id) : undefined}
             disabled={!to}
             accessibilityRole="button"
-            accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source][lang] : ''} ${where}`}
+            accessibilityLabel={`${h.gurmukhi}. ${kabit ?? (h.source ? SOURCES[h.source][lang] : '')} ${where}`}
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{joinClosingMarks(h.gurmukhi)}</Text>
             <AidLines line={h} lines={2} />
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <SourceBadge src={h.source} lang={lang} />
+              <SourceBadge src={h.source} lang={lang} own={kabit} />
               {where ? <Text style={[typo('small', where), { color: t.sub, marginTop: 4 }]}>{where}</Text> : null}
             </View>
           </Pressable>
@@ -221,11 +236,12 @@ export function SourceSearch() {
   );
 }
 
-// A number field for page-numbered sources (Dasam Bani pages).
-export function PageField({ first, last, onGo }: { first: number; last: number; onGo: (n: number) => void }) {
+// A number field for a source with many pages or sections (Dasam Bani, Bhai Nand Lal Ji). `hint`: what the number is.
+export function PageField({ first, last, hint, onGo }: { first: number; last: number; hint?: string; onGo: (n: number) => void }) {
   const t = useTheme();
   const it = useIconText();
   const { L } = useStrings();
+  const says = hint ?? L.pagePlaceholder(first, last);
   const [v, setV] = useState('');
   const [bad, setBad] = useState(false);
   const go = () => {
@@ -236,9 +252,9 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
   return (
     <View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TextBox value={v} onChangeText={setV} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={L.pagePlaceholder(first, last)} placeholderTextColor={t.sub}
-          accessibilityLabel={L.pagePlaceholder(first, last)}
-          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
+        <TextBox value={v} onChangeText={(x) => { setV(x); setBad(false); }} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={says} placeholderTextColor={t.sub}
+          accessibilityLabel={says}
+          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: typo('body', says).fontFamily, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />
       </View>
       {bad ? <Text style={[typo('small', L.badPage(first, last)), { color: it, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}

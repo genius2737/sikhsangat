@@ -47,7 +47,13 @@ Published word timings are of the originals, so for a copy every start and end i
 marked `unverified` with the note "timing scaled, not verified". A copy with no `timeScale` gets no timings.
 
 Do not publish a timing made from a corrected copy while this scaling is in place: it would be scaled a second time.
-The lengths shown in the app's list are still those of the originals.
+The app's list shows a copy's own length (`corrected` in `sehaj_mehnga.json`, beside `duration`) while the switch is on.
+
+## Going on where it was left
+
+The place in each recording is kept on the phone (`src/vyakhya/store.ts`, `goOnIn(SEHAJ_KEY)`): the page opens with
+Continue listening, a row that was left says Resume at, and playing it goes on from there. Next and Previous follow the
+order of the Angs, never the order of a list that was searched.
 
 ## Word timing
 

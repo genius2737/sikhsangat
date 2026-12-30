@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { LICENCE, TEXT, TIMING, TITLE, TITLE_WORDS, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, haveFromError, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
+import { LICENCE, TEXT, TIMING, TITLE, TITLE_WORDS, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, haveFromError, lengthOf, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
 import { CHROME_TEXT } from '../chrome/strings.ts';
 import { parseSaved, isRecording } from '../listen/logic.ts';
 
@@ -110,6 +110,17 @@ test('M11: every word of these screens has its Punjabi and Hindi, and no row sho
 test('without a server there is nothing to play', () => {
   assert.equal(audioUrl('', tracks[0]), '');
   assert.equal(listenItem('', tracks[0]), null);
+});
+
+test('the six recordings whose speed was corrected say the length of what plays', () => {
+  // Read off the live server's own files on 30 Dec 2026, with the switch on.
+  assert.deepEqual(tracks.filter((x) => x.corrected).map((x) => [x.no, x.duration, x.corrected]),
+    [[28, '35:42', '39:55'], [47, '19:05', '35:08'], [64, '38:34', '34:19'], [136, '50:26', '43:34'], [142, '19:48', '16:29'], [143, '22:22', '15:08']]);
+  const t = tracks.find((x) => x.file === 'SGGS Ang-0460-0470.mp3');
+  assert.equal(lengthOf(t, false), '19:05');
+  assert.equal(lengthOf(t, true), '35:08');
+  assert.equal(lengthOf(tracks[0], true), tracks[0].duration);
+  assert.match(read('./components.tsx'), /lengthOf\(track, on\('sehaj_speed_fix'\)\)/);
 });
 
 test('bad rows are left out', () => {

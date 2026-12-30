@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
-import { Icon } from '@/art/Icon';
+import { BackHandler, ScrollView, Text, View } from 'react-native';
 import { ArchCrown } from '@/art/ornament';
 import { Fold } from '@/reader/Fold';
 import { AngSlider } from '@/sggs/AngSlider';
@@ -21,8 +20,10 @@ import { FirstLetterSearch } from '@/sggs/Search';
 import { SUBJECTS } from '@/sggs/subjects';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
+import { GoOn } from '@/sggs/GoOn';
 import { RespectNote } from '@/sggs/RespectNote';
-import { Button, GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, typo, useTheme, column } from '@/ui';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { Button, GText, ListGroup, ListItem, Pill, Row, SectionTitle, typo, useTheme, column } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { RAGAS } from '@/kirtanlibrary/logic';
 import { said } from '@/discover/logic';
@@ -53,6 +54,7 @@ export default function SggsGated() {
 
 function Sggs() {
   const t = useTheme();
+  const extra = useMiniPlayerSpace();
   const ct = useChrome();
   const lang = useChromeLang();
   const header = useHeaderTitle();
@@ -180,33 +182,25 @@ function Sggs() {
   const readBy = ct('Read by Ang, 1 to {last}.', { last: LAST_ANG });
   const begin = ready && ss.lastAng ? ct('Continue from Ang {n}', { n: ss.lastAng }) : ct('Begin at Ang 1');
   const last = ready && ss.lastAng && ss.lastAt ? lastRead(ss.lastAt, ct, lang) : '';
-  const withWord = subject ? ct('Lines with the word {word}, in the order of the Angs. Press a line to open it.', { word: subject }) : '';
+  const withWord = subject ? ct('Lines with the word {word}, or with one that begins with it, in the order of the Angs. Press a line to open it.', { word: subject }) : '';
+  const noSuchAng = params.ang ? ct('Guru Granth Sahib has Angs 1 to 1430.') : '';
   const bookmarkHint = ct('Tap Save while reading an Ang and you will find it here.');
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingTop: 8, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingTop: 8, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: header('Guru Granth Sahib') }} />
       {note}
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
       <GText size={26} bold style={{ textAlign: 'center' }}>ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ</GText>
       <Text style={[typo('body', readBy), { color: t.sub, textAlign: 'center', marginBottom: 14 }]}>{readBy}</Text>
+      {/* A link to an Ang that there is not (/sggs?ang=1500) opens here and says so. */}
+      {noSuchAng ? <Text accessibilityLiveRegion="polite" style={[typo('body', noSuchAng), { color: t.ink, textAlign: 'center', marginBottom: 14 }]}>{noSuchAng}</Text> : null}
 
       {/* One thing to do now: go back to where you were, or begin. */}
-      <Pressable
-        onPress={() => setAng(ready && ss.lastAng ? ss.lastAng : 1)}
-        accessibilityRole="button"
-        accessibilityLabel={begin}
-        style={({ pressed }) => ({ minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.card, backgroundColor: t.sand, opacity: pressed ? 0.8 : 1 })}
-      >
-        <View style={{ flex: 1 }}>
-          <Text style={[typo('title', begin), { color: t.ink }]}>{begin}</Text>
-          {last ? <Text style={[typo('small', last), { color: t.ink }]}>{last}</Text> : null}
-        </View>
-        <Icon name="arrow-forward" size={24} color={t.ink} />
-      </Pressable>
+      <GoOn title={begin} detail={last} onPress={() => setAng(ready && ss.lastAng ? ss.lastAng : 1)} />
 
       {on('sehaj') && recordings.length ? (
-        <View style={{ marginTop: 16 }}>
+        <View style={{ marginTop: 4 }}>
           <ListGroup>
             <ListItem icon="headset" label={SEHAJ_TITLE} onPress={() => router.push('/sehaj-paath')} />
           </ListGroup>
@@ -244,7 +238,7 @@ function Sggs() {
       <Fold label={ct('Raags and their Angs')} style={{ marginTop: 24 }}>
         <ListGroup>
           {RAGAS.map((r) => (
-            <ListItem key={r.id} label={said(r, lang)} detail={ct('Ang {from} to {to}', { from: r.start, to: r.end })} onPress={() => setAng(r.start)} />
+            <ListItem key={r.id} label={said(r, lang)} detail={ct('Ang {from} to {to}', { from: r.start, to: r.end })} a11y={`${said(r, lang)}. ${ct('Ang {from} to {to}', { from: r.start, to: r.end })}`} onPress={() => setAng(r.start)} />
           ))}
         </ListGroup>
       </Fold>

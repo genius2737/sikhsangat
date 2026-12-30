@@ -1,7 +1,7 @@
 // Every label the Granths and Banis screens show, in the three app languages. English is the base; the Punjabi and
 // Hindi labels are marked needs-review until a Punjabi speaker and a Hindi speaker have read them (see docs/BANI-SOURCES.md).
 // Labels only: no Gurbani, and no meaning of any text, is written here. Names of sources and banis come from BaniDB.
-import type { FolderId, Lang, Pace, Problem, SourceId } from './logic';
+import type { FolderId, Lang, Pace, Problem, Unit } from './logic';
 
 export const REVIEW = { pa: 'needs-review', hi: 'needs-review' } as const;
 
@@ -11,7 +11,7 @@ type Strings = {
   more: string; retry: string; all: string; keertanSearch: string; filterList: string; filterNone: string;
   sggs: string; sggsDetail: string; dasam: string; dasamDetail: string; chandi: string; chandiDetail: string; banis: string; banisDetail: (n: number) => string;
   bhaiGurdas: string; bhaiGurdasSingh: string; bhaiGurdasDetail: string; bhaiGurdasSinghDetail: string; nandLal: string; keertan: string; rehit: string; rehitDetail: string; maryadas: string;
-  vaarN: (n: number) => string; opening: string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
+  vaarN: (n: number) => string; pauriN: (n: number) => string; opening: string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; toPage: string; sectionPlaceholder: (a: number, b: number) => string; sectionRange: (a: number, b: number) => string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
   starts: string; continueAt: (s: string) => string; begin: string; prev: string; next: string; sections: string; version: string; textOptions: string; textOptionsLabel: string; groupGranths: string; groupOther: string;
   lengths: Record<'s' | 'm' | 't' | 'xt', string>;
   folders: Record<FolderId, string>; needsReview: string;
@@ -43,11 +43,11 @@ export const S: Record<Lang, Strings> = {
     banis: 'Banis', banisDetail: (n) => `${n} banis from BaniDB, in folders`,
     bhaiGurdas: 'Bhai Gurdas Ji Vaaran', bhaiGurdasSingh: 'Bhai Gurdas Singh Ji Vaaran',
     // Two different works by two different writers (docs/COMPLETION-STATUS.md, I-01), said under each name.
-    bhaiGurdasDetail: 'The 40 Vaaran of Bhai Gurdas Ji', bhaiGurdasSinghDetail: 'A different work, by Bhai Gurdas Singh Ji',
+    bhaiGurdasDetail: 'The 40 Vaaran of Bhai Gurdas Ji', bhaiGurdasSinghDetail: 'A different work: one Vaar of 28 pauris',
     nandLal: 'Bhai Nand Lal Ji', keertan: 'Amrit Keertan',
     rehit: 'Rehitnamas and other Panthic writings', rehitDetail: 'With the Rehat Maryada texts', maryadas: 'Rehat Maryada texts',
-    vaarN: (n) => `Vaar ${n}`, opening: 'Opening lines', pageN: (n) => `Page ${n}`, sectionN: (n) => `Section ${n}`,
-    goPage: 'Go', pagePlaceholder: (a, b) => `Page, ${a} to ${b}`, badPage: (a, b) => `Type a number from ${a} to ${b}.`,
+    vaarN: (n) => `Vaar ${n}`, pauriN: (n) => `Pauri ${n}`, opening: 'Opening lines', pageN: (n) => `Page ${n}`, sectionN: (n) => `Section ${n}`,
+    goPage: 'Go', toPage: 'Go to a page', sectionPlaceholder: (a, b) => `Section, ${a} to ${b}`, sectionRange: (a, b) => `Sections ${a} to ${b}`, pagePlaceholder: (a, b) => `Page, ${a} to ${b}`, badPage: (a, b) => `Type a number from ${a} to ${b}.`,
     starts: 'Where some texts begin', continueAt: (s) => `Continue: ${s}`, begin: 'Begin', prev: 'Previous', next: 'Next', sections: 'Go to a section', version: 'Version', textOptions: 'Text', textOptionsLabel: 'Reading options', groupGranths: 'Granths', groupOther: 'Vaaran and other writings',
     lengths: { s: 'SGPC', m: 'Medium', t: 'Taksal', xt: 'Buddha Dal (longest)' },
     folders: { nitnem: 'Nitnem', sukhmani: 'Sukhmani Sahib', dasam: 'Dasam Bani', vaaran: 'Vaaran', baarahmaha: 'Baarah Maha', other: 'Other banis', saloks: 'Saloks', raags: 'Banis by raag', savaiye: 'Savaiye' },
@@ -77,7 +77,7 @@ export const S: Record<Lang, Strings> = {
     searchShort: 'ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰ ਲਿਖੋ।',
     searching: 'ਖੋਜ ਹੋ ਰਹੀ ਹੈ…',
     noHits: 'ਇਸ ਸਰੋਤ ਵਿੱਚ ਇਹਨਾਂ ਅੱਖਰਾਂ ਨਾਲ ਕੋਈ ਪੰਕਤੀ ਨਹੀਂ।',
-    results: (n) => `${n.toLocaleString()} ਪੰਕਤੀਆਂ`,
+    results: (n) => (n === 1 ? '1 ਪੰਕਤੀ' : `${n.toLocaleString()} ਪੰਕਤੀਆਂ`),
     more: 'ਹੋਰ ਵੇਖੋ', retry: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', all: 'ਸਾਰੇ',
     keertanSearch: 'BaniDB ਖੋਜ ਵਿੱਚ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਦੀਆਂ ਵੱਖਰੀਆਂ ਪੰਕਤੀਆਂ ਨਹੀਂ ਹਨ: ਇਸ ਦੇ ਸ਼ਬਦ ਆਪਣੇ ਸਰੋਤ ਹੇਠ ਮਿਲਦੇ ਹਨ। ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਨੂੰ ਇਸ ਦੇ ਸਿਰਲੇਖਾਂ ਨਾਲ ਵੇਖੋ।',
     sggs: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ', sggsDetail: 'ਅੰਗ ਅਨੁਸਾਰ ਪੜ੍ਹੋ, 1 ਤੋਂ 1430',
@@ -85,11 +85,11 @@ export const S: Record<Lang, Strings> = {
     chandi: 'ਚੰਡੀ ਦੀ ਵਾਰ', chandiDetail: 'ਵਾਰ ਸ੍ਰੀ ਭਗਉਤੀ ਜੀ ਕੀ ਵੀ ਕਹਿੰਦੇ ਹਨ',
     banis: 'ਬਾਣੀਆਂ', banisDetail: (n) => `BaniDB ਦੀਆਂ ${n} ਬਾਣੀਆਂ, ਫੋਲਡਰਾਂ ਵਿੱਚ`,
     bhaiGurdas: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ', bhaiGurdasSingh: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ',
-    bhaiGurdasDetail: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ 40 ਵਾਰਾਂ', bhaiGurdasSinghDetail: 'ਵੱਖਰੀ ਰਚਨਾ, ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀ',
+    bhaiGurdasDetail: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ 40 ਵਾਰਾਂ', bhaiGurdasSinghDetail: 'ਵੱਖਰੀ ਰਚਨਾ: 28 ਪਉੜੀਆਂ ਦੀ ਇੱਕ ਵਾਰ',
     nandLal: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', keertan: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ',
     rehit: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', rehitDetail: 'ਰਹਿਤ ਮਰਯਾਦਾ ਦੇ ਪਾਠਾਂ ਸਮੇਤ', maryadas: 'ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ',
-    vaarN: (n) => `ਵਾਰ ${n}`, opening: 'ਆਰੰਭਕ ਪੰਕਤੀਆਂ', pageN: (n) => `ਪੰਨਾ ${n}`, sectionN: (n) => `ਭਾਗ ${n}`,
-    goPage: 'ਜਾਓ', pagePlaceholder: (a, b) => `ਪੰਨਾ, ${a} ਤੋਂ ${b}`, badPage: (a, b) => `${a} ਤੋਂ ${b} ਤੱਕ ਨੰਬਰ ਲਿਖੋ।`,
+    vaarN: (n) => `ਵਾਰ ${n}`, pauriN: (n) => `ਪਉੜੀ ${n}`, opening: 'ਆਰੰਭਕ ਪੰਕਤੀਆਂ', pageN: (n) => `ਪੰਨਾ ${n}`, sectionN: (n) => `ਭਾਗ ${n}`,
+    goPage: 'ਜਾਓ', toPage: 'ਪੰਨੇ ਤੇ ਜਾਓ', sectionPlaceholder: (a, b) => `ਭਾਗ, ${a} ਤੋਂ ${b}`, sectionRange: (a, b) => `ਭਾਗ ${a} ਤੋਂ ${b}`, pagePlaceholder: (a, b) => `ਪੰਨਾ, ${a} ਤੋਂ ${b}`, badPage: (a, b) => `${a} ਤੋਂ ${b} ਤੱਕ ਨੰਬਰ ਲਿਖੋ।`,
     starts: 'ਕੁਝ ਲਿਖਤਾਂ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ', continueAt: (s) => `ਜਾਰੀ ਰੱਖੋ: ${s}`, begin: 'ਸ਼ੁਰੂ ਕਰੋ', prev: 'ਪਿਛਲਾ', next: 'ਅਗਲਾ', sections: 'ਭਾਗ ਤੇ ਜਾਓ', version: 'ਰੂਪ', textOptions: 'ਅੱਖਰ', textOptionsLabel: 'ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ', groupGranths: 'ਗ੍ਰੰਥ', groupOther: 'ਵਾਰਾਂ ਅਤੇ ਹੋਰ ਲਿਖਤਾਂ',
     lengths: { s: 'SGPC', m: 'ਦਰਮਿਆਨਾ', t: 'ਟਕਸਾਲ', xt: 'ਬੁੱਢਾ ਦਲ (ਸਭ ਤੋਂ ਲੰਮਾ)' },
     folders: { nitnem: 'ਨਿਤਨੇਮ', sukhmani: 'ਸੁਖਮਨੀ ਸਾਹਿਬ', dasam: 'ਦਸਮ ਬਾਣੀ', vaaran: 'ਵਾਰਾਂ', baarahmaha: 'ਬਾਰਹ ਮਾਹਾ', other: 'ਹੋਰ ਬਾਣੀਆਂ', saloks: 'ਸਲੋਕ', raags: 'ਰਾਗ ਅਨੁਸਾਰ ਬਾਣੀਆਂ', savaiye: 'ਸਵਈਏ' },
@@ -119,7 +119,7 @@ export const S: Record<Lang, Strings> = {
     searchShort: 'कम से कम 2 अक्षर लिखें।',
     searching: 'खोज हो रही है…',
     noHits: 'इस स्रोत में इन अक्षरों से कोई पंक्ति नहीं।',
-    results: (n) => `${n.toLocaleString()} पंक्तियाँ`,
+    results: (n) => (n === 1 ? '1 पंक्ति' : `${n.toLocaleString()} पंक्तियाँ`),
     more: 'और देखें', retry: 'फिर कोशिश करें', all: 'सभी',
     keertanSearch: 'BaniDB खोज में अमृत कीर्तन की अलग पंक्तियाँ नहीं हैं: इसके शबद अपने स्रोत में मिलते हैं। अमृत कीर्तन को उसके शीर्षकों से देखें।',
     sggs: 'श्री गुरु ग्रंथ साहिब जी', sggsDetail: 'अंग के अनुसार पढ़ें, 1 से 1430',
@@ -127,11 +127,11 @@ export const S: Record<Lang, Strings> = {
     chandi: 'चंडी दी वार', chandiDetail: 'वार श्री भगउती जी की भी कहते हैं',
     banis: 'बाणियाँ', banisDetail: (n) => `BaniDB की ${n} बाणियाँ, फ़ोल्डरों में`,
     bhaiGurdas: 'भाई गुरदास जी वारां', bhaiGurdasSingh: 'भाई गुरदास सिंह जी वारां',
-    bhaiGurdasDetail: 'भाई गुरदास जी की 40 वारां', bhaiGurdasSinghDetail: 'अलग रचना, भाई गुरदास सिंह जी की',
+    bhaiGurdasDetail: 'भाई गुरदास जी की 40 वारां', bhaiGurdasSinghDetail: 'अलग रचना: 28 पउड़ियों की एक वार',
     nandLal: 'भाई नंद लाल जी', keertan: 'अमृत कीर्तन',
     rehit: 'रहितनामे और अन्य पंथक लिखतें', rehitDetail: 'रहित मर्यादा के पाठों सहित', maryadas: 'रहित मर्यादा पाठ',
-    vaarN: (n) => `वार ${n}`, opening: 'आरंभिक पंक्तियाँ', pageN: (n) => `पृष्ठ ${n}`, sectionN: (n) => `भाग ${n}`,
-    goPage: 'जाएँ', pagePlaceholder: (a, b) => `पृष्ठ, ${a} से ${b}`, badPage: (a, b) => `${a} से ${b} तक संख्या लिखें।`,
+    vaarN: (n) => `वार ${n}`, pauriN: (n) => `पउड़ी ${n}`, opening: 'आरंभिक पंक्तियाँ', pageN: (n) => `पृष्ठ ${n}`, sectionN: (n) => `भाग ${n}`,
+    goPage: 'जाएँ', toPage: 'पृष्ठ पर जाएँ', sectionPlaceholder: (a, b) => `भाग, ${a} से ${b}`, sectionRange: (a, b) => `भाग ${a} से ${b}`, pagePlaceholder: (a, b) => `पृष्ठ, ${a} से ${b}`, badPage: (a, b) => `${a} से ${b} तक संख्या लिखें।`,
     starts: 'कुछ पाठ कहाँ से शुरू होते हैं', continueAt: (s) => `जारी रखें: ${s}`, begin: 'शुरू करें', prev: 'पिछला', next: 'अगला', sections: 'भाग पर जाएँ', version: 'रूप', textOptions: 'अक्षर', textOptionsLabel: 'पढ़ने के विकल्प', groupGranths: 'ग्रंथ', groupOther: 'वारां और अन्य लिखतें',
     lengths: { s: 'SGPC', m: 'मध्यम', t: 'टकसाल', xt: 'बुड्ढा दल (सबसे लंबा)' },
     folders: { nitnem: 'नितनेम', sukhmani: 'सुखमनी साहिब', dasam: 'दसम बाणी', vaaran: 'वारां', baarahmaha: 'बारह माहा', other: 'अन्य बाणियाँ', saloks: 'सलोक', raags: 'राग के अनुसार बाणियाँ', savaiye: 'सवैये' },
@@ -149,3 +149,8 @@ export const S: Record<Lang, Strings> = {
     readAlongPothi: 'कीर्तन पोथी में कीर्तन के साथ पढ़ें', keertanNote: 'BaniDB के क्रम में अमृत कीर्तन के शीर्षक। हर शबद अपना स्रोत बताता है।',
   },
 };
+
+// What a page of a source is called: a page, a Vaar (B; its page 0 is not one), a pauri (S).
+// `opening` is only the dashboard's name for that page 0 (backend/structuremore.js OPENING; its test compares the two).
+export const unitName = (unit: Unit | null, n: number, L: Pick<Strings, 'vaarN' | 'pauriN' | 'pageN'>) =>
+  (unit === 'vaar' ? L.vaarN(n) : unit === 'pauri' ? L.pauriN(n) : L.pageN(n));

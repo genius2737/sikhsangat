@@ -130,10 +130,10 @@ Where nothing is there, the page says so once, in plain words, and shows no Play
 |---|---|---|---|
 | Sri Guru Granth Sahib Ji | Ang 1 to 1430 | Sehaj Paath for every Ang the server has the file of; official pages on the Angs below | |
 | Dasam Bani | Page 1 to 1428 | none of a single page. The page says so and names recordings of whole Dasam banis (Akal Ustat, Bachittar Natak, Chandi Charitar, Chandi di Vaar, Nehaklank Avtar, Shabad Hazare Patshahi 10). Zafarnama has none | 118 waiting, for all 1428 pages |
-| Bhai Gurdas Ji Vaaran | Vaar 0 to 40 | none | 71 waiting, for all 40 Vaaran |
-| Bhai Gurdas Singh Ji Vaaran | Vaar 1 to 28 | none | 1 waiting, for all 28 pauris |
+| Bhai Gurdas Ji Vaaran | Vaar 1 to 40 | none | 71 waiting, for all 40 Vaaran |
+| Bhai Gurdas Singh Ji Vaaran | Pauri 1 to 28 | none | 1 waiting, for all 28 pauris |
 | Bhai Nand Lal Ji | section by section | none | 14 waiting, for 522 of 591 sections |
-| Codes of Conduct and Other Panthic Sources | section by section | none | 4 waiting, for 27 of 37 sections |
+| Rehitnamas and other Panthic writings | section by section | none | 4 waiting, for 27 of 37 sections |
 | Amrit Keertan | shabad by shabad | Sehaj Paath by its Angs when the shabad is of Sri Guru Granth Sahib | |
 
 Angs with official pages: Japji Sahib (1 to 8), Sohila Sahib (12 to 13), Baareh Maah (Maajh) (133 to 136), Bavan Akhri (250 to 262), Sukhmani Sahib (262 to 296), Asa Di Vaar (462 to 475), Jaitsri Ki Vaar (705 to 710), Anand Sahib (917 to 922), Dakhni Oankar (929 to 938), Sidh Gosht (938 to 946), Ramkali Ki Vaar (947 to 968), Baareh Maah (Tukhari) (1107 to 1110), Basant Ki Vaar (1193), Salok Bhagat Kabir Ji (1364 to 1377), Salok Sheikh Farid Ke (1377 to 1384), Raagmala (1429 to 1430).

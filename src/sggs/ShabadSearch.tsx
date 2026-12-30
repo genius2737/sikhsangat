@@ -13,6 +13,9 @@ import { AidLines } from '@/reading/AidLines';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { t as tr } from '@/search/logic';
 import { useSearchHistory } from '@/search/hooks';
+import { useChrome } from '@/chrome/useChrome';
+import { mixedFace } from './face';
+import { linesOf } from './subjects';
 import { LETTER_ROW, MODES, S, addPage, failureOf, noneText, plan, type Hit, type Mode, type Page } from '@/search/firstletter';
 
 const DEBOUNCE_MS = 450;
@@ -31,6 +34,7 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
   const it = useIconText();
   const { on } = useContent();
   const { lang } = useSearchHistory();
+  const ct = useChrome();
   const [mode, setMode] = useState<Mode>(word ? 'word' : 'letters');
   const [text, setText] = useState(word ?? '');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
@@ -62,6 +66,11 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
       .catch(() => { if (current.current === key) setStatus({ ...prev, more: 'error' }); });
   };
 
+  const hits = status.kind !== 'done' ? [] : word ? linesOf(word, status.hits) : status.hits;
+  const left = status.kind === 'done' && status.page < status.pages;
+  const count = status.kind !== 'done' ? '' : word ? (left ? ct('{n} lines so far', { n: hits.length }) : tr(hits.length === 1 ? S.oneLine : S.lines(hits.length, hits.length), lang))
+    : tr(status.total === 1 ? S.oneLine : S.lines(hits.length, status.total), lang);
+
   const go = () => {
     Keyboard.dismiss();
     if (p.kind === 'ang') onAng(p.ang);
@@ -70,6 +79,7 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
   const pickMode = (m: Mode) => { setMode(m); setStatus({ kind: 'idle' }); };
   const typeLetter = (c: string) => setText((x) => x + c);
   const backspace = () => setText((x) => [...x].slice(0, -1).join(''));
+  const hint = <Text style={[typo('small', tr(S.hint[mode], lang)), { color: t.sub, marginTop: mode === 'letters' ? 8 : 0 }, mixedFace(tr(S.hint[mode], lang))]}>{tr(S.hint[mode], lang)}</Text>;
   const message = text.trim() && p.kind === 'none' ? noneText(p.reason, mode, lang) : '';
 
   return (
@@ -93,7 +103,7 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
           returnKeyType={mode === 'ang' ? 'go' : 'search'}
           keyboardType={mode === 'ang' ? 'number-pad' : 'default'}
           accessibilityLabel={tr(S.inputLabel[mode], lang)}
-          style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }}
+          style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }, mixedFace(tr(S.placeholder[mode], lang))]}
         />
         {text ? (
           <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={tr(S.clear, lang)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
@@ -103,6 +113,8 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
       </View>
       <LangHint />
 
+      {/* It speaks of "the letters below", so it stands above them. */}
+      {mode === 'letters' && !text.trim() ? hint : null}
       {mode === 'letters' ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
           <ScrollRow compact style={{ flex: 1 }} contentContainerStyle={{ gap: 6 }} accessibilityLabel={tr(S.lettersRow, lang)}>
@@ -128,7 +140,7 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
       </>}
 
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
-        {!text.trim() ? <Text style={[typo('small', tr(S.hint[mode], lang)), { color: t.sub }]}>{tr(S.hint[mode], lang)}</Text> : null}
+        {mode !== 'letters' && !text.trim() ? hint : null}
         {message ? <Text style={[typo('small', message), { color: t.sub }]}>{message}</Text> : null}
         {p.kind === 'ang' ? <Button title={tr(S.openAng(p.ang), lang)} onPress={go} /> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} /> : null}
@@ -138,32 +150,28 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
             <Button title={tr(S.retry, lang)} tone="ghost" onPress={() => setAttempt((n) => n + 1)} />
           </View>
         ) : null}
-        {status.kind === 'done' && !status.hits.length ? <Text style={[typo('body', tr(S.noMatch, lang)), { color: t.sub }]}>{tr(S.noMatch, lang)}</Text> : null}
-        {status.kind === 'done' && status.hits.length ? (
-          <Text style={[typo('small', tr(S.oneLine, lang)), { color: t.sub, marginBottom: 6 }]}>{status.total === 1 ? tr(S.oneLine, lang) : tr(S.lines(status.hits.length, status.total), lang)}</Text>
-        ) : null}
+        {status.kind === 'done' && !hits.length && !(word && left) ? <Text style={[typo('body', tr(S.noMatch, lang)), { color: t.sub }]}>{tr(S.noMatch, lang)}</Text> : null}
+        {hits.length ? <Text style={[typo('small', count), { color: t.sub, marginBottom: 6 }]}>{count}</Text> : null}
       </View>
-      {status.kind === 'done' && status.hits.length ? <LanguageChooser /> : null}
+      {hits.length ? <LanguageChooser /> : null}
 
-      {status.kind === 'done'
-        ? status.hits.map((h, i) => (
-          <Pressable
-            key={h.id + ':' + i}
-            onPress={() => onOpen(h)}
-            accessibilityRole="button"
-            accessibilityLabel={S.hitLabel(h.gurmukhi, h.ang, lang)}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
-              <AidLines line={h} lines={2} />
-            </View>
-            <Text style={[typo('label', S.angTag(h.ang, lang)), { color: t.sub }]}>{S.angTag(h.ang, lang)}</Text>
-          </Pressable>
-        ))
-        : null}
+      {hits.map((h, i) => (
+        <Pressable
+          key={h.id + ':' + i}
+          onPress={() => onOpen(h)}
+          accessibilityRole="button"
+          accessibilityLabel={S.hitLabel(h.gurmukhi, h.ang, lang)}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
+            <AidLines line={h} lines={2} />
+          </View>
+          <Text style={[typo('label', S.angTag(h.ang, lang)), { color: t.sub }]}>{S.angTag(h.ang, lang)}</Text>
+        </Pressable>
+      ))}
 
-      {status.kind === 'done' && status.page < status.pages ? (
+      {status.kind === 'done' && left ? (
         <View style={{ marginTop: 8 }}>
           {status.more === 'error' ? <Text style={[typo('small', tr(S.moreFailed, lang)), { color: it, marginBottom: 6 }]}>{tr(S.moreFailed, lang)}</Text> : null}
           {status.more === 'loading' ? <ActivityIndicator color={t.icon} /> : <Button title={tr(S.more, lang)} tone="ghost" onPress={more} />}

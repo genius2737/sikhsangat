@@ -1,6 +1,6 @@
 // Shabads by subject (owner, 29 Dec 2026): a subject opens every line of Guru Granth Sahib that has its Gurmukhi word, from
-// BaniDB's own whole-word search. Nobody sorted the shabads by hand, so the page says "lines with the word", nothing more.
-// Every word was tried on BaniDB on 29 Dec 2026: each finds lines, and each line on the first page has the word.
+// BaniDB's own word search. Nobody sorted the shabads by hand, so the page says "lines with the word", nothing more.
+// Every word was tried on BaniDB on 29 and 30 Dec 2026: each finds lines.
 import type { Lang } from '../onboarding/logic';
 
 export type Subject = { word: string; name: Record<Lang, string> };
@@ -40,3 +40,9 @@ export const SUBJECTS: readonly Subject[] = [
   s('ਬਸੰਤੁ', 'Spring', 'ਬਸੰਤ', 'बसंत'),
   s('ਧਰਤੀ', 'The earth', 'ਧਰਤੀ', 'धरती'),
 ];
+
+// BaniDB also finds the word in the middle of another one (ਮਾਇਆ in ਸਮਾਇਆ, ਦਇਆ in ਕੁਦਇਆ, its opposite) and gives some Angs out of
+// their order. A subject keeps the lines where a word is it or begins with it (ਦਇਆਲੁ, ਪ੍ਰੇਮੁ), as they stand in the Granth.
+type Line = { id: string; gurmukhi: string; ang: number | null };
+export const linesOf = <H extends Line>(word: string, hits: readonly H[]): H[] =>
+  hits.filter((h) => h.gurmukhi.split(/\s+/).some((w) => w.startsWith(word))).sort((a, b) => (a.ang ?? 0) - (b.ang ?? 0) || Number(a.id) - Number(b.id));

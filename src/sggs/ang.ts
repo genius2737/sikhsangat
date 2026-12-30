@@ -59,3 +59,6 @@ export function touch(order: number[], ang: number, max = CACHE_SIZE): { order: 
   const next = [ang, ...order.filter((a) => a !== ang)];
   return { order: next.slice(0, max), dropped: next.slice(max) };
 }
+
+// Gurmukhi letters among Hindi words ("जैसे ਸਨਕਪ"): neither of the app's faces draws both.
+export const bothScripts = (s: string) => /[\u0A05-\u0A39]/.test(s) && /[\u0904-\u0939]/.test(s);

@@ -20,7 +20,8 @@ export const LANGS: Lang[] = ['pa', 'en', 'hi'];
 
 // BaniDB's own names for its sources (GET /v2/sources), unchanged, but for N: BaniDB calls it "Bhai Nand Lal Ji Vaaran",
 // and his writings are not Vaaran (M12). Only the writer's name is shown until a scholar has given the right title.
-// D is shown as BaniDB names it: Dasam Bani.
+// D is shown as BaniDB names it: Dasam Bani. R has the name of its own page and tile (BaniDB: "Codes of Conduct and Other
+// Panthic Sources"), so it is one thing with one name.
 // The Hindi names are the ones the Search screen already shows (SOURCE_LABEL in src/search/logic.ts).
 export const SOURCES: Record<SourceId, { en: string; pa: string; hi: string }> = {
   G: { en: 'Sri Guru Granth Sahib Ji', pa: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ', hi: 'श्री गुरु ग्रंथ साहिब जी' },
@@ -29,19 +30,30 @@ export const SOURCES: Record<SourceId, { en: string; pa: string; hi: string }> =
   S: { en: 'Bhai Gurdas Singh Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', hi: 'भाई गुरदास सिंह जी वारां' },
   N: { en: 'Bhai Nand Lal Ji', pa: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', hi: 'भाई नंद लाल जी' },
   A: { en: 'Amrit Keertan', pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', hi: 'अमृत कीर्तन' },
-  R: { en: 'Codes of Conduct and Other Panthic Sources', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖ਼ਤਾਂ', hi: 'रहितनामे और पंथक लिखतें' },
+  R: { en: 'Rehitnamas and other Panthic writings', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', hi: 'रहितनामे और अन्य पंथक लिखतें' },
 };
 export const SOURCE_IDS = Object.keys(SOURCES) as SourceId[];
 export const isSourceId = (v: unknown): v is SourceId => typeof v === 'string' && (SOURCE_IDS as string[]).includes(v);
 
 // Page-numbered sources and the pages BaniDB answers for (checked 2026-11-20). G is read in the Guru Granth Sahib reader.
-// B page 0 is two opening lines before Vaar 1; B pages 1 to 40 are the 40 Vaaran.
-export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit: 'page' | 'vaar' }>> = {
+// B pages 1 to 40 are the 40 Vaaran. BaniDB also answers for a page 0, but that is no opening: two single lines of two
+// different Kabits of Bhai Gurdas Ji (shabads 41065 and 41531, asked 30 Dec 2026), so nothing here lists or opens it (inPages).
+// `first` stays 0 while the dashboard's list has it (backend/structuremore.js VAARAN; the test there compares the two).
+export type Unit = 'page' | 'vaar' | 'pauri';
+export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit: Unit }>> = {
   G: { first: 1, last: 1430, unit: 'page' },
   D: { first: 1, last: 1428, unit: 'page' },
   B: { first: 0, last: 40, unit: 'vaar' },
-  S: { first: 1, last: 28, unit: 'vaar' },
+  // One Vaar of 28 pauris, one on each page: BaniDB's own text ends "॥੨੮॥੪੧॥", the 28th pauri of the 41st Vaar (read 30 Dec 2026).
+  S: { first: 1, last: 28, unit: 'pauri' },
 };
+// BaniDB keeps Bhai Gurdas Ji's Kabit Savaiye in source B too, one shabad each and with no page: a search finds their lines.
+export const KABIT = { en: 'Bhai Gurdas Ji, Kabit Savaiye', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ, ਕਬਿੱਤ ਸਵੱਯੇ', hi: 'भाई गुरदास जी, कबित्त सवैये' };
+// Their shabads (asked 30 Dec 2026): before the first stands the last pauri of Bhai Gurdas Singh Ji's Vaar, after the last (numbered 675) nothing.
+export const KABITS = { first: 41028, last: 41711 };
+const aKabit = (n: number) => n >= KABITS.first && n <= KABITS.last;
+export const isKabit = (v: { source?: SourceId | null; ang?: number | null }) => v.source === 'B' && !(Number(v.ang) >= 1);
+export const unitOf = (src: SourceId) => PAGES[src]?.unit ?? null;
 // Shabad-numbered sources (N and R have no page numbers in BaniDB): read one shabad at a time, in BaniDB's own order,
 // following its previous / next links. The first shabad of each was found by walking those links.
 export const FIRST_SHABAD: Partial<Record<SourceId, number>> = { N: 30000, R: 31020 }; // R also has a run from 43000
@@ -66,6 +78,15 @@ export const SHABAD_RUNS: Record<'N' | 'R', ShabadRun[]> = {
     { writer: "Guru Gobind Singh Ji", from: 43000, ids: span([[43000,43004]]) },
   ],
 };
+
+// Where the works of Bhai Nand Lal Ji begin among those shabads: only the ones whose own first line in BaniDB names them (read
+// 30 Dec 2026: "ਰੁਬਾਈਆਣ" in 30063, "ਜ਼ਿੰਦਗੀ ਨਾਮਾ" in 32001, "ਗੰਜ ਨਾਮਾ" in 30065, "ਜੋਤਿ ਬਿਗਾਸ" in 30081). What stands before them has no heading, so it gets no name.
+export const NANDLAL_STARTS: { id: number; en: string; pa: string; hi: string }[] = [
+  { id: 30063, en: 'Rubaiyan', pa: 'ਰੁਬਾਈਆਣ', hi: 'रुबाइयाँ' },
+  { id: 32001, en: 'Zindagi Nama', pa: 'ਜ਼ਿੰਦਗੀ ਨਾਮਾ', hi: 'ज़िंदगी नामा' },
+  { id: 30065, en: 'Ganj Nama', pa: 'ਗੰਜ ਨਾਮਾ', hi: 'गंज नामा' },
+  { id: 30081, en: 'Joti Bigas', pa: 'ਜੋਤਿ ਬਿਗਾਸ', hi: 'जोति बिगास' },
+];
 
 // How many banis GET /v2/banis listed on 2026-11-20. The Feature check compares the live count with what the app shows.
 export const API_BANI_COUNT = 104;
@@ -95,7 +116,7 @@ export const DASAM_STARTS: { key: string; en: string; pa: string; hi: string; pa
 
 // Chandi di Vaar and the Dasam Bani banis named beside it, as BaniDB bani ids (GET /v2/banis).
 export const CHANDI_DI_VAAR = 13;
-export const DASAM_FEATURED = [13, 12, 25, 26, 4, 8, 29, 3, 5];
+export const DASAM_FEATURED = [13, 12, 25, 26, 4, 8, 29, 5];
 
 // ---------- verses ----------
 
@@ -237,7 +258,7 @@ export function pageOf(j: any): { verses: SourceVerse[]; nav: Nav } {
   const num = (v: unknown) => (Number.isInteger(v) ? (v as number) : null);
   return { verses: parseLines(j?.page), nav: { previous: num(nav.previous), next: num(nav.next) } };
 }
-export const inPages = (src: SourceId, n: number) => { const p = PAGES[src]; return !!p && Number.isInteger(n) && n >= p.first && n <= p.last; };
+export const inPages = (src: SourceId, n: number) => { const p = PAGES[src]; return !!p && Number.isInteger(n) && n >= Math.max(1, p.first) && n <= p.last; };
 
 export type KeertanHeader = { id: number; gurmukhi: string; translit: string };
 export const keertanHeaders = (j: any): KeertanHeader[] =>
@@ -248,17 +269,22 @@ export const keertanIndex = (j: any): KeertanItem[] =>
   (Array.isArray(j?.index) ? j.index : []).filter((x: any) => Number.isInteger(x?.ShabadID))
     .map((x: any) => ({ shabadId: x.ShabadID, gurmukhi: str(x.GurmukhiUni), page: Number.isInteger(x.PageNo) ? x.PageNo : null }));
 
+const entities = (s: string) => s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&');
 export type Maryada = { id: number; name: string };
 export const maryadas = (j: any): Maryada[] =>
-  (Array.isArray(j?.maryadas) ? j.maryadas : []).filter((m: any) => Number.isInteger(m?.rehatID)).map((m: any) => ({ id: m.rehatID, name: str(m.rehatName) }));
+  (Array.isArray(j?.maryadas) ? j.maryadas : []).filter((m: any) => Number.isInteger(m?.rehatID)).map((m: any) => ({ id: m.rehatID, name: entities(str(m.rehatName)) }));
 export const chapters = (j: any): { id: number; name: string }[] =>
-  (Array.isArray(j?.chapters) ? j.chapters : []).filter((c: any) => Number.isInteger(c?.chapterID)).map((c: any) => ({ id: c.chapterID, name: str(c.chapterName) }));
-// A Rehat chapter comes as simple HTML; the app shows it as plain paragraphs.
-export function chapterText(html: unknown): string[] {
-  return str(html)
-    .replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .split(/\n+/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  (Array.isArray(j?.chapters) ? j.chapters : []).filter((c: any) => Number.isInteger(c?.chapterID)).map((c: any) => ({ id: c.chapterID, name: entities(str(c.chapterName)) }));
+// A Rehat chapter comes as simple HTML; the app shows it as plain paragraphs, its headings as headings. A line break in the
+// HTML itself is only a space, and every closed heading, paragraph and list row ends a paragraph: before, a heading ran into
+// the words after it ("ਸਿੱਖ ਦੀ ਤਾਰੀਜੋ ਇਸਤਰੀ").
+export type Para = { text: string; head?: true };
+export function chapterText(html: unknown): Para[] {
+  return entities(str(html).replace(/\s+/g, ' ')
+    .replace(/<h[1-6]\b[^>]*>/gi, '\n\u0001').replace(/<li\b[^>]*>/gi, '\n\u2022 ')
+    .replace(/<\/?(?:br|p|h[1-6]|li|ul|ol|div|blockquote|table|tr)\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, ''))
+    .split('\n').map((x): Para => ({ text: x.replace(/[\u0001\s]+/g, ' ').trim(), ...(x.includes('\u0001') ? { head: true as const } : null) }))
+    .filter((x) => x.text && x.text !== '\u2022');
 }
 
 // ---------- search ----------
@@ -316,7 +342,7 @@ export function parseTarget(p: { kind?: unknown; src?: unknown; n?: unknown; len
   const n = int(p.n);
   if (n == null) return null;
   if (p.kind === 'page' && isSourceId(p.src) && inPages(p.src, n)) return { kind: 'page', src: p.src, n };
-  if (p.kind === 'shabad' && (p.src === 'N' || p.src === 'R') && n > 0) return { kind: 'shabad', src: p.src, n };
+  if (p.kind === 'shabad' && (p.src === 'N' || p.src === 'R' || (p.src === 'B' && aKabit(n))) && n > 0) return { kind: 'shabad', src: p.src, n };
   if (p.kind === 'bani' && n > 0) return { kind: 'bani', n, len: (LENGTHS as unknown[]).includes(p.len) ? (p.len as BaniLength) : 's' };
   if (p.kind === 'keertan' && n > 0) return { kind: 'keertan', n };
   return null;
@@ -331,12 +357,42 @@ export function parseReaderKey(key: string): Target | null {
 }
 export const targetParams = (t: Target): Record<string, string> =>
   t.kind === 'bani' ? { kind: t.kind, n: String(t.n), len: t.len } : t.kind === 'keertan' ? { kind: t.kind, n: String(t.n) } : { kind: t.kind, src: t.src, n: String(t.n) };
-// A plain English title for Saved; the reader's own header shows BaniDB's names.
+// The place a source was last read at (state.last), so its page can offer to go on there: a text of the reader, or a
+// chapter of a Rehat Maryada text. Damaged or older entries give null.
+export type LastTo = { target: Target } | { rehat: number; ch: number };
+export function cleanLast(v: unknown): LastTo | null {
+  const o = v as { target?: Record<string, unknown>; rehat?: unknown; ch?: unknown } | null | undefined;
+  const rehat = int(o?.rehat), ch = int(o?.ch);
+  if (rehat && ch) return { rehat, ch };
+  const target = o?.target && typeof o.target === 'object' ? parseTarget(o.target) : null;
+  return target ? { target } : null;
+}
+export const lastHref = (to: LastTo): { pathname: '/granths/read' | '/granths/rehat'; params: Record<string, string> } =>
+  ('target' in to ? { pathname: '/granths/read', params: targetParams(to.target) } : { pathname: '/granths/rehat', params: { id: String(to.rehat), ch: String(to.ch) } });
+// Its name in the language of the screen now, whatever it was read in; null: the name kept with it (a chapter's own name).
+export function lastPlace(to: LastTo): { unit: Unit; n: number } | { section: number } | null {
+  if (!('target' in to)) return null;
+  const x = to.target;
+  if (x.kind === 'page') return { unit: unitOf(x.src) ?? 'page', n: x.n };
+  if (x.kind !== 'shabad' || (x.src !== 'N' && x.src !== 'R')) return null;
+  const i = SHABAD_RUNS[x.src].flatMap((r) => r.ids).indexOf(x.n);
+  return i >= 0 ? { section: i + 1 } : null;
+}
+// A plain title for Saved; the reader's own header shows BaniDB's names.
 export function savedTitle(t: Target, baniName?: string): string {
-  if (t.kind === 'page') return t.src === 'B' || t.src === 'S' ? `${SOURCES[t.src].en}, ${t.n === 0 ? 'opening lines' : `Vaar ${t.n}`}` : `${SOURCES[t.src].en}, page ${t.n}`;
-  if (t.kind === 'shabad') return `${SOURCES[t.src].en}, shabad ${t.n}`;
+  if (t.kind === 'page') { const u = unitOf(t.src); return `${SOURCES[t.src].en}, ${u === 'vaar' ? `Vaar ${t.n}` : `${u} ${t.n}`}`; }
+  if (t.kind === 'shabad' && t.src === 'B') return `${KABIT.en}, shabad ${t.n}`;
+  if (t.kind === 'shabad') { const p = lastPlace({ target: t }); return `${SOURCES[t.src].en}, ${p && 'section' in p ? `section ${p.section}` : `shabad ${t.n}`}`; }
   if (t.kind === 'bani') return baniName || `Bani ${t.n}`;
   return `${SOURCES.A.en}, shabad ${t.n}`;
+}
+
+// Where a search hit opens: a page of G, D, B or S at that line, or the shabad of N or R (and of B's Kabits).
+export function hitTarget(h: Hit): Target | null {
+  if (isKabit(h)) return h.shabadId ? { kind: 'shabad', src: 'B', n: h.shabadId } : null;
+  if (h.source && ['G', 'D', 'B', 'S'].includes(h.source) && typeof h.ang === 'number') return { kind: 'page', src: h.source, n: h.ang };
+  if ((h.source === 'N' || h.source === 'R') && h.shabadId) return { kind: 'shabad', src: h.source, n: h.shabadId };
+  return null;
 }
 
 // ---------- offline copies ----------

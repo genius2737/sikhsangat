@@ -10,7 +10,6 @@ export const READING_GROUPS: DraftGroup[] = [
       'Shabads by subject': { pa: 'ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸ਼ਬਦ', hi: 'विषय के अनुसार शबद' },
       'Subject': { pa: 'ਵਿਸ਼ਾ', hi: 'विषय' },
       'Choose a subject': { pa: 'ਵਿਸ਼ਾ ਚੁਣੋ', hi: 'विषय चुनें' },
-      'Lines with the word {word}, in the order of the Angs. Press a line to open it.': { pa: '{word} ਸ਼ਬਦ ਵਾਲੀਆਂ ਪੰਗਤੀਆਂ, ਅੰਗਾਂ ਦੀ ਤਰਤੀਬ ਵਿੱਚ। ਖੋਲ੍ਹਣ ਲਈ ਪੰਗਤੀ ਦਬਾਓ।', hi: '{word} शब्द वाली पंक्तियाँ, अंगों के क्रम में। खोलने के लिए पंक्ति दबाएँ।' },
       'This month {month}, in all {all}': { pa: 'ਇਸ ਮਹੀਨੇ {month}, ਕੁੱਲ {all}', hi: 'इस महीने {month}, कुल {all}' },
       'Usual goals': { pa: 'ਆਮ ਟੀਚੇ', hi: 'आम लक्ष्य' },
       'Voice language': { pa: 'ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ', hi: 'आवाज़ की भाषा' },
