@@ -109,7 +109,7 @@ await test('a recording that cannot be opened is told at once', () => {
 await test('one word for one thing: Back, the seven notes and the music teacher', () => {
   assert.equal(GAME_TEXT.Back.hi, 'वापस');
   assert.doesNotMatch(read('../harmcourse/strings.ts'), /ਅਧਿਆਪਕ|शिक्षक/);
-  assert.doesNotMatch(read('./tutor/strings.ts'), /मध्य सा/);
+  assert.doesNotMatch(read('./tutor/strings.ts'), /मध्य सा|शिक्षक/, 'the tutor page has the name its row has');
 });
 
 await test('a joined sentence ends with the full stop of its own language', () => {
