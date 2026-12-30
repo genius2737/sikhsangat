@@ -1,0 +1,87 @@
+name: Deep check
+# Every page and every button of the app, pressed and measured in a real browser on GitHub's machines (scripts/deep-check), started
+# by hand or by a session: a command, optional extra files (a packed folder; code.patch in it is laid over the code first) and how
+# many machines share the pages. No secrets, nothing is released, the results are printed in the log. The push run only makes the
+# workflow known to GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      title: { description: 'Name of this run', default: 'deep check' }
+      cmd: { description: 'Command, run in /home/user/kit; $SHARD is like 0/8', default: 'node look.mjs --shard=$SHARD' }
+      shards: { description: 'JSON list of shards', default: '["0/1"]' }
+      files: { description: 'base64 of a tar.xz with extra files', default: '' }
+      build: { description: 'Build the web app and make the test data (yes or no)', default: 'yes' }
+  push:
+    branches: ['duet/easier-learning']
+    paths: ['.github/workflows/deep-check.yml']
+run-name: "${{ inputs.title || 'Deep check, known to GitHub' }}"
+permissions:
+  contents: read
+env:
+  EXPO_NO_TELEMETRY: '1'
+  CI: '1'
+  PLAYWRIGHT_VERSION: '1.65.0' # keep equal to PLAYWRIGHT_VERSION in scripts/smoke-web.mjs
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' && inputs.build == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Extra files and the changes to try
+        env: { FILES: '${{ inputs.files }}' }
+        run: |
+          mkdir -p "$RUNNER_TEMP/x"; if [ -n "$FILES" ]; then echo "$FILES" | base64 -d | tar xJf - -C "$RUNNER_TEMP/x"; fi
+          if [ -s "$RUNNER_TEMP/x/code.patch" ]; then git apply --whitespace=nowarn "$RUNNER_TEMP/x/code.patch"; git status --short | head -50; fi
+      - name: Web build of these files
+        id: web
+        uses: actions/cache@v4
+        with:
+          path: web-out
+          key: deep-web-${{ hashFiles('app/**', 'routes/**', 'src/**', 'assets/**', 'public/**', 'babel/**', 'modules/**', 'app.json', 'package-lock.json', 'babel.config.js', 'metro.config.js') }}
+      - if: steps.web.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund && EXPO_PUBLIC_API_URL=http://api.test npx expo export --platform web --output-dir web-out | tail -3
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: web-out, retention-days: 1 }
+  run:
+    needs: build
+    if: always() && github.event_name == 'workflow_dispatch' && (needs.build.result == 'success' || inputs.build != 'yes')
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards || '["0/1"]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      SHARD: ${{ matrix.shard }}
+      PW_DIR: /home/runner/pw
+      PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw/browsers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Extra files and the changes to try
+        env: { FILES: '${{ inputs.files }}' }
+        run: |
+          mkdir -p "$RUNNER_TEMP/x"; if [ -n "$FILES" ]; then echo "$FILES" | base64 -d | tar xJf - -C "$RUNNER_TEMP/x"; fi
+          if [ -s "$RUNNER_TEMP/x/code.patch" ]; then git apply --whitespace=nowarn "$RUNNER_TEMP/x/code.patch"; fi
+      - run: npm ci --no-audit --no-fund
+      - name: The browser
+        id: pw
+        uses: actions/cache@v4
+        with: { path: /home/runner/pw, key: 'pw-${{ env.PLAYWRIGHT_VERSION }}-deep' }
+      - if: steps.pw.outputs.cache-hit != 'true'
+        run: mkdir -p $PW_DIR && echo '{"private":true}' > $PW_DIR/package.json && npm install --no-audit --no-fund --prefix $PW_DIR playwright@$PLAYWRIGHT_VERSION && node $PW_DIR/node_modules/playwright/cli.js install --only-shell chromium
+      - name: Test data and the stand-in
+        run: bash scripts/deep-check/setup.sh && cp -r "$RUNNER_TEMP/x/." /home/user/kit/
+      - if: inputs.build == 'yes'
+        uses: actions/download-artifact@v4
+        with: { name: web, path: /home/user/kit/web }
+      - name: Run
+        env: { CMD: '${{ inputs.cmd }}' }
+        run: cd /home/user/kit && bash -c "$CMD"
+      - name: Results
+        if: always()
+        run: bash scripts/deep-check/results.sh

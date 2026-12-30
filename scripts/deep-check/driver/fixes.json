@@ -1,0 +1,18 @@
+[
+ ["double press|codes were made|it is there 2 times|is not waiting for review|no move to undo|Already (approved|rejected)|is not in |\\d+ folders were made", "A second press while the first is on its way is no longer sent."],
+ ["gives no reason|after signing in again the page|sign-in ended: the typed words", "When the sign-in ends the box says so, and the same person gets the page, its open form and the typed words back."],
+ ["server stopped: the typed words|typed words are lost|typed note is lost|typed news is lost|name typed for|note typed for|typed form is emptied|lost the typed", "Typed words stay when another button draws the page again or the server does not answer; leaving asks first."],
+ ["window closed and the typed", "Esc, Cancel and a click beside the window ask before typed words are thrown away."],
+ ["written over|other person's newer", "The page tells that somebody else saved it meanwhile and asks before it is written over."],
+ ["jumps back", "A page that was left does not come back when its slow button finishes."],
+ ["the box says", "The box goes back to the page on screen and says how many pages there are."],
+ ["older answer", "Only the newest search is shown."],
+ ["_onboarding", "Enter opens App settings too, as on the other pages."],
+ ["stays on screen", "The page says that it did not load and offers Try again."],
+ ["stays busy", "The page is not marked as loading while its question is open."],
+ ["setting 'disabled'", "The page can be left while an answer is written; nothing breaks."],
+ ["not marked|menu does not mark|aria-current|not the one marked", "The menu marks the page that is open."],
+ ["did not load, unknown collection|unknown collection", "After an import the page on screen is drawn again."],
+ ["\"not found\"|says only", "The message says that somebody deleted it and what to do."],
+ ["Undo bar|Undo button|undo", "Undo stays, to press again, when the server was not reached."]
+]
