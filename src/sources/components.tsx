@@ -50,7 +50,8 @@ export function useStrings() {
 // The language of these pages, at their end: they open in the app's own language.
 export function LangPicker() {
   const { lang } = useStrings();
-  return <PageLanguage lang={lang} setLang={setLang} />;
+  const app = useAppLang();
+  return <PageLanguage lang={lang} setLang={(l) => setLang(l, app)} />;
 }
 
 export function Message({ text, onRetry, retry }: { text: string; onRetry?: () => void; retry?: string }) {

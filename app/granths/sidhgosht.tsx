@@ -9,6 +9,9 @@ import { ArchGrid, ArchTile, ListGroup, ListItem, SectionTitle, gridColumn, typo
 import { useAppLang } from '@/onboarding/store';
 import { useOfficialLinks } from '@/officiallinks/hooks';
 import { openLink } from '@/links/open';
+import { openBani } from '@/gutkas/components';
+import { GoOn } from '@/sggs/GoOn';
+import { useChrome } from '@/chrome/useChrome';
 import { SIDH_GOSHT_WORDS as W } from '@/officiallinks/words';
 
 export const SIDH_GOSHT_FIRST = 938;
@@ -16,18 +19,24 @@ export const SIDH_GOSHT_LAST = 946;
 // The ids of the two SikhLive recordings already in the Paath list (src/data/seed/paath_links.json).
 export const SIDH_GOSHT_RECORDINGS = ['paath-sikhlive-sidh-gosht', 'paath-sikhlive-sidh-gost'];
 
+// The whole of it is one of BaniDB's banis: read without a break, with its recordings. An Ang by itself shows the end of
+// Dakhni Oankar above it (938) and what comes after it (946).
+export const SIDH_GOSHT_BANI = 34;
+
 export const sidhGoshtAngs = () => Array.from({ length: SIDH_GOSHT_LAST - SIDH_GOSHT_FIRST + 1 }, (_, i) => SIDH_GOSHT_FIRST + i);
 
 export default function SidhGosht() {
   const t = useTheme();
   const lang = (useAppLang() as 'en' | 'pa' | 'hi') || 'en';
   const w = (k: keyof typeof W) => W[k][lang] ?? W[k].en;
+  const ct = useChrome();
   const { rows, state } = useOfficialLinks('paath_links');
   const recs = SIDH_GOSHT_RECORDINGS.map((id) => rows.find((r) => r.id === id)).filter(Boolean) as typeof rows;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: w('title') }} />
       <Text style={[typo('body', w('intro')), { color: t.sub, marginBottom: 8 }]}>{w('intro')}</Text>
+      <GoOn title={ct('Read the whole of it')} onPress={() => openBani(SIDH_GOSHT_BANI)} />
       <SectionTitle title={w('read')} />
       <ArchGrid>
         {sidhGoshtAngs().map((a) => (

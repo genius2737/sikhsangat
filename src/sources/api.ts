@@ -91,7 +91,8 @@ export function useSources() {
   const s = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state, () => state);
   return { state: s, ready: loaded };
 }
-export const setLang = (lang: Lang) => update((s) => ({ ...s, lang, picked: true }));
+// Back to the app's own language is no choice of its own: the pages follow the app again when its language changes.
+export const setLang = (lang: Lang, app?: Lang) => update((s) => ({ ...s, lang, picked: lang !== app }));
 export const setPace = (pace: Pace) => update((s) => ({ ...s, pace }));
 export const setLast = (where: string, label: string, to: LastTo) => update((s) => ({ ...s, last: { ...s.last, [where]: { label, at: Date.now(), to } } }));
 

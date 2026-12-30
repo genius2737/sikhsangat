@@ -219,6 +219,10 @@ test('a line of Guru Granth Sahib found here opens in its own reader; a Vaar is 
   assert.equal(unitOf('B'), 'vaar'); assert.equal(unitOf('S'), 'vaar'); assert.equal(unitOf('D'), 'page'); assert.equal(unitOf('N'), null);
   assert.match(s, /unitOf\(h\.source\) === 'vaar'/);
 });
+test('a page language put back to the app\'s own follows the app again', () => {
+  assert.match(code('src/sources/api.ts'), /picked: lang !== app/);
+  assert.match(code('src/sources/components.tsx'), /setLang\(l, app\)/);
+});
 test('one line is not "1 lines"', () => { assert.equal(S.en.results(1), '1 line'); assert.equal(S.pa.results(1), '1 ਪੰਕਤੀ'); assert.equal(S.hi.results(1), '1 पंक्ति'); });
 test('591 sections of Bhai Nand Lal Ji are a number to type and folded fifties, numbered as the reader numbers them', () => {
   const s = code('app/granths/source.tsx');
