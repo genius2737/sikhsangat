@@ -41,12 +41,20 @@ const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8')
 // been opened meanwhile, and played instead of it).
 {
   const s = read('src/listen/PlayerProvider.tsx');
-  assert.match(s, /const playNow = useCallback\(\(\) => \{ turn\.starts\(\);/);
-  assert.match(s, /if \(s\.playing\) \{ setWant\(true\); if \(!player\.paused\) turn\.starts\(\); \}/);
+  assert.match(s, /const playNow = useCallback\(\(\) => \{ hushed\.current = false; turn\.starts\(\);/);
+  assert.match(s, /if \(s\.playing\) \{ setWant\(true\); if \(!player\.paused\) \{ hushed\.current = false; turn\.starts\(\); \} \}/);
   assert.match(s, /quiet\.current = \(\) => \{ if \(itemRef\.current\) pause\(\); \};/);
   assert.equal(s.match(/const it = item, tok = playToken\.current;/g).length, 2, 'both automatic tries remember the turn they belong to');
   assert.equal(s.match(/if \(playToken\.current !== tok\) \{ setRetrying\(false\); return; \}/g).length, 2);
-  assert.match(s.slice(s.indexOf('const sleepNow')), /^[^}]*playToken\.current\+\+/, 'the sleep timer ends the tries too');
+  assert.match(s, /const hush = useCallback\(\(\) => \{ hushes\+\+; hushed\.current = true; playToken\.current\+\+; player\.pause\(\); setWant\(false\); \}/);
+  assert.match(s, /const pause = hush;/);
+  assert.match(s.slice(s.indexOf('const sleepNow')), /^[^}]*hush\(\);/, 'the sleep timer ends the tries too');
+  // A failure that is told only after the pause (the station was still loading): no new try, no skip to the next recording.
+  assert.match(s, /if \(hushed\.current \|\| !autoRetry\(item\.kind, n\)\)/);
+  assert.match(s, /if \(!item \|\| hushed\.current \|\| !roundsRef\.current/);
+  assert.match(s, /failedRef\.current\.add\(item\.key\);\s+if \(hushed\.current\) return;/);
+  // Next ragi asks the server first: an answer that comes after a pause, or after another sound started, starts nothing.
+  assert.match(read('src/listen/useRagi.ts'), /const stale = \(\) => .*hushCount\(\) !== quiet;/);
 }
 // A station's own frame on Radio and on Listen: the same rule, and it closes when the page is left.
 for (const f of ['app/radio.tsx', 'app/(tabs)/listen.tsx']) assert.match(read(f), /useOwnPlayer\(!!embedFor, \(\) => setEmbedFor\(null\)\)/, f);

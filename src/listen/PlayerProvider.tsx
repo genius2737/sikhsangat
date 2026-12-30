@@ -110,6 +110,11 @@ type Listen = {
 
 const C = createContext<Listen | null>(null);
 
+// How often the player was made quiet (Pause, the sleep timer, another sound of the app). Next ragi looks at it: recordings that
+// arrive after that are not started any more (./useRagi.ts).
+let hushes = 0;
+export const hushCount = () => hushes;
+
 export function useListen() {
   const v = useContext(C);
   if (!v) throw new Error('useListen must be used inside <ListenProvider>');
@@ -187,8 +192,11 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const quiet = useRef(() => {});
   const [turn] = useState(() => sound(() => quiet.current()));
   useEffect(() => turn.off, [turn]);
+  // Made quiet since the last start. A failure that is reported only after that (a station that was still loading) neither tries
+  // it again nor goes on to the next recording.
+  const hushed = useRef(false);
   // Every play that the app itself decides on goes through here.
-  const playNow = useCallback(() => { turn.starts(); hold.chosen(); playSafely(player); }, [player, hold, turn]);
+  const playNow = useCallback(() => { hushed.current = false; turn.starts(); hold.chosen(); playSafely(player); }, [player, hold, turn]);
   // Which of Next and Previous the list has for this item right now (the same rule as hasNext and hasPrev below).
   const lockButtons = (it: ListenItem) => {
     const mode = effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
@@ -207,6 +215,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // Bumped by every start, pause and stop, so a play waiting for its seek (playFrom, Repeat) is dropped if the
   // listener paused or changed track meanwhile.
   const playToken = useRef(0);
+  const hush = useCallback(() => { hushes++; hushed.current = true; playToken.current++; player.pause(); setWant(false); }, [player]);
   // The level and Mute to give a new source the moment it is made (set every render, below), so a track never starts
   // loud for a moment before the effect applies them (review finding 3, 29 Nov 2026).
   const gainRef = useRef(1);
@@ -260,11 +269,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     sleepRef.current = null;
     setSleepEndsAt(null);
     setSleepMinutes(null);
-    playToken.current++; // also a station that is about to be tried again stays quiet
-    player.pause();
-    setWant(false);
+    hush(); // also a station that is about to be tried again stays quiet
     setSleptAt(Date.now());
-  }, [player]);
+  }, [hush]);
   // Checked from a timer, from every status update (these keep arriving in the background while audio plays)
   // and when the app comes back to the foreground, so a delayed JS timer can't keep the audio going.
   const checkSleep = useCallback(() => {
@@ -289,7 +296,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       if (s.playing !== wasPlaying.current) {
         // Also Play on the lock screen or a headset. Not a late report of a start that has been paused since: it would stop the
         // sound that paused it.
-        if (s.playing) { setWant(true); if (!player.paused) turn.starts(); }
+        if (s.playing) { setWant(true); if (!player.paused) { hushed.current = false; turn.starts(); } }
         // Inside the window after an app seek: held back and checked again when it ends (armGrace).
         else if (s.isLoaded && !s.isBuffering) {
           if (Date.now() > seekGrace.current) setWant(false);
@@ -339,7 +346,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (phase !== 'error' || !item) { if (phase === 'playing') stationTries.current = { key: item?.key || '', n: 0 }; setRetrying(false); return; }
     const n = triesOf(stationTries.current, item.key);
-    if (!autoRetry(item.kind, n)) { setRetrying(false); return; }
+    if (hushed.current || !autoRetry(item.kind, n)) { setRetrying(false); return; }
     setRetrying(true);
     const it = item, tok = playToken.current;
     const id = setTimeout(() => {
@@ -355,7 +362,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // and again, and the count goes on from where it was (src/listen/rounds.ts). Stop ends it.
   const roundsTries = useRef(0), roundsAt = useRef(0);
   useEffect(() => {
-    if (!item || !roundsRef.current || !ofRounds(roundsRef.current, item.key) || !(phase === 'error' || stalled)) return;
+    if (!item || hushed.current || !roundsRef.current || !ofRounds(roundsRef.current, item.key) || !(phase === 'error' || stalled)) return;
     setRetrying(true);
     const it = item, tok = playToken.current;
     const id = setTimeout(() => {
@@ -448,6 +455,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     autoRef.current = auto;
     stationTries.current = triesAfterStart(stationTries.current, auto);
     playToken.current++;
+    hushed.current = false;
     if (!auto) { skipsRef.current = 0; setNote(null); }
     historyRef.current = pushHistory(historyRef.current, it.key);
     itemRef.current = it;
@@ -512,7 +520,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     play(it);
   }, [resumeOn, play, error, status?.isLoaded]);
 
-  const pause = useCallback(() => { playToken.current++; player.pause(); setWant(false); }, [player]);
+  const pause = hush;
   quiet.current = () => { if (itemRef.current) pause(); };
 
   const playAs = useCallback((it: ListenItem, url: string) => {
@@ -752,6 +760,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (phase !== 'error' || !item || handledFail.current === attempt) return;
     handledFail.current = attempt;
     failedRef.current.add(item.key);
+    if (hushed.current) return;
     const act = afterFailure({ auto: autoRef.current, queueSize: queueRef.current.length, skipsInARow: skipsRef.current });
     if (act === 'skip') {
       const mode = modeNow();

@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useContent } from '@/content';
 import { getJson } from '@/library/api';
 import { PAGE_SIZE, parseTrack, parseTracks, toListenItem, tracksQuery } from '@/library/logic';
-import { useListen } from './PlayerProvider';
+import { hushCount, useListen } from './PlayerProvider';
 import { collectionOf } from './queue';
 import { backToRagi, isRagi, prevFromHistory, pushRagi, ragiList, ragiRecordings, ragiState, ragiStep, ragiWord, startIndex, type Ragi, type RagiShown } from './ragi';
 
@@ -109,8 +109,9 @@ export function useRagi(page?: RagiPage): RagiNav {
   const go = useCallback(async (r: Ragi | null, history: 'push' | 'back' | 'list' = 'push') => {
     if (!r || heading == null) return;
     const seq = ++goSeq;
-    const from = keyRef.current;
-    const stale = () => seq !== goSeq || keyRef.current !== from;
+    const from = keyRef.current, quiet = hushCount();
+    // Also when it was paused meanwhile, or another sound of the app started: it does not come back by itself.
+    const stale = () => seq !== goSeq || keyRef.current !== from || hushCount() !== quiet;
     setBusy(true); setMessage(null);
     try {
       const where = pageRef.current;

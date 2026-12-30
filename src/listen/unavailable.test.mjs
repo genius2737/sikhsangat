@@ -36,5 +36,6 @@ test('the lists say it, and the station player closes on a tab change', () => {
   for (const f of ['../../app/radio.tsx', '../../app/(tabs)/listen.tsx', '../library/components.tsx', '../kirtanlibrary/KirtanLibraryView.tsx']) assert.match(read(f), /unavailable\('library'|unavailable\('radio'|unavailable\(l\.kind/, f);
   assert.match(read('../../app/radio.tsx'), /stationGroups\(answering, /); assert.match(read('../../app/(tabs)/listen.tsx'), /useListenItems\(true, embedFor\?\.id\)/);
   assert.match(read('../../app/(tabs)/listen.tsx'), /if \(k !== tab\) setEmbedFor\(null\)/);
-  for (const f of ['../../app/radio.tsx', '../../app/(tabs)/listen.tsx']) assert.match(read(f), /useFocusEffect\(useCallback\(\(\) => \(\) => setEmbedFor\(null\)/, f);
+  for (const f of ['../../app/radio.tsx', '../../app/(tabs)/listen.tsx']) assert.match(read(f), /useOwnPlayer\(!!embedFor, \(\) => setEmbedFor\(null\)\)/, f);
+  assert.match(read('../inpage/hooks.ts'), /useFocusEffect\(useCallback\(\(\) => \(\) => shut\.current\(\)/, 'useOwnPlayer closes it when the page is left');
 });
