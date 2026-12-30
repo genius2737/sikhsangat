@@ -211,11 +211,14 @@ export function failReason(raw: string | null | undefined): string {
 // A library track with no known artist says so quietly ("Unknown artist") rather than leaving the line blank.
 export const subtitle = (it: ListenItem, tr: Tr = sameTr) => (it.kind === 'radio' ? tr(it.note && it.note !== it.gurmukhi ? it.note : 'Live radio')
   : it.kind === 'library' ? [it.artist || tr('Unknown artist'), it.theme].filter(Boolean).join(' · ')
-  : [it.artist, it.theme].filter(Boolean).join(' · ') || tr('Kirtan'));
+  : [it.artist, it.kind === 'sehaj' ? tr(it.theme) : it.theme].filter(Boolean).join(' · ') || tr('Kirtan'));
 
 // A live station in the player and in the lists of Radio and Listen, in the app language: its own Gurmukhi name in Punjabi, and never the Gurmukhi name as the
-// line under an English or Hindi one. Everything else reads as it came.
+// line under an English or Hindi one. A Sehaj Paath recording is named by the Angs it reads ("Ang 1 to 13"), said in the app
+// language as on its own page. Everything else reads as it came.
 export const stationTitle = (it: Pick<ListenItem, 'kind' | 'title' | 'gurmukhi'>, lang: string, tr: Tr = sameTr) => {
+  const angs = it.kind === 'sehaj' ? /^Ang (\d+)(?: to (\d+))?$/.exec(it.title) : null;
+  if (angs) return angs[2] ? tr('Ang {from} to {to}', { from: angs[1], to: angs[2] }) : tr('Ang {n}', { n: angs[1] });
   if (it.kind !== 'radio') return it.title;
   if (lang !== 'pa' || !it.gurmukhi) return tr(it.title);
   // SGPC's sound and its YouTube channel have the same words in Punjabi: the second says so, as in English and Hindi.
