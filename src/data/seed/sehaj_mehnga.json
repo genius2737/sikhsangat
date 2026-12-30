@@ -52,7 +52,7 @@
     {"no": 44, "original_name": "SGGS Ang-0430-0440", "file": "SGGS Ang-0430-0440.mp3", "angFrom": 430, "angTo": 440, "duration": "33:24", "timing": "timing: not aligned yet"},
     {"no": 45, "original_name": "SGGS Ang-0440-0450", "file": "SGGS Ang-0440-0450.mp3", "angFrom": 440, "angTo": 450, "duration": "33:33", "timing": "timing: not aligned yet"},
     {"no": 46, "original_name": "SGGS Ang-0450-0460", "file": "SGGS Ang-0450-0460.mp3", "angFrom": 450, "angTo": 460, "duration": "34:52", "timing": "timing: not aligned yet"},
-    {"no": 47, "original_name": "SGGS Ang-0460-0470", "file": "SGGS Ang-0460-0470.mp3", "angFrom": 460, "angTo": 470, "duration": "19:05", "timing": "timing: not aligned yet"},
+    {"no": 47, "original_name": "SGGS Ang-0460-0470", "file": "SGGS Ang-0460-0470.mp3", "angFrom": 460, "angTo": 470, "duration": "19:05", "corrected": "35:08", "timing": "timing: not aligned yet"},
     {"no": 48, "original_name": "SGGS Ang-0470-0480", "file": "SGGS Ang-0470-0480.mp3", "angFrom": 470, "angTo": 480, "duration": "36:10", "timing": "timing: not aligned yet"},
     {"no": 49, "original_name": "SGGS Ang-0480-0489", "file": "SGGS Ang-0480-0489.mp3", "angFrom": 480, "angTo": 489, "duration": "32:12", "timing": "timing: not aligned yet"},
     {"no": 50, "original_name": "SGGS Ang-0490-0500", "file": "SGGS Ang-0490-0500.mp3", "angFrom": 490, "angTo": 500, "duration": "33:15", "timing": "timing: not aligned yet"},

@@ -48,7 +48,7 @@ export default function SidhGosht() {
       {recs.length ? (
         <ListGroup>
           {recs.map((r) => (
-            <ListItem key={r.id} label={r.title} detail={r.group} icon="musical-notes" onPress={() => openLink(r.url, { title: r.title, source: r.credit })} />
+            <ListItem key={r.id} label={w('title')} detail={r.group} icon="musical-notes" onPress={() => openLink(r.url, { title: r.title, source: r.credit })} />
           ))}
         </ListGroup>
       ) : state === 'loading' || state === 'failed' ? <Text style={[typo('small', w('none')), { color: t.sub }]}>{w('none')}</Text> : null}

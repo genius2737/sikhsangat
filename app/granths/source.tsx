@@ -39,11 +39,13 @@ export default function Source() {
       </ScrollView>
     );
   }
+  // BaniDB's own name for it, where that is not the one already in the top bar.
+  const line = lang === 'pa' && (hideDev || !DEBUG) ? name : sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: name }} />
       {lang === 'pa' ? null : <GText size={26} bold>{SOURCES[src].pa}</GText>}
-      {lang === 'pa' && (hideDev || !DEBUG) ? null : <Text style={[typo('small', sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG)), { color: t.sub, marginBottom: 8 }]}>{sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG)}</Text>}
+      {line === name ? null : <Text style={[typo('small', line), { color: t.sub, marginBottom: 8 }]}>{line}</Text>}
       <ContinueRow src={src} />
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}

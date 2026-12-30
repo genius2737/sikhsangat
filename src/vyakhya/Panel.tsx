@@ -2,7 +2,7 @@
 // In the readers it starts with the choice Path only / Path with vyakhya. With vyakhya:
 //   - Listen to vyakhya: the biggest button. One tap plays the path's recording (when one is listed) and then the katha,
 //     back to back, in the app's one shared player. A speaker picker, the next recordings, resume and a sleep timer.
-//   - Recordings on a source's page open in that source's own player (the browser).
+//   - More recordings: those on a source's page; each row says how it plays (in the app's player where it can).
 //   - Read the written vyakhya: a small link to the source's own page for this Ang. Its text is never shown here.
 // Every item names its speaker and source. Nothing plays until a button is pressed.
 import React, { useMemo, useState } from 'react';
@@ -33,7 +33,8 @@ import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { isDeadHere } from '@/links/useWebDead';
 import { DEBUG } from '@/debug';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { rat } from '@/readaudio/text';
 import { useLines } from '@/display/lines';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -64,6 +65,7 @@ function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topi
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
   const lines = useLines();
   const { on } = useContent();
   const all = useVyakhyaItems();
@@ -190,7 +192,7 @@ function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topi
 
       {pages.length ? (
         <View>
-          <Text style={[typo('overline', ct(TEXT.opensSource)), { color: t.onNavySub, marginBottom: 4 }]}>{ct(TEXT.opensSource).toUpperCase()}</Text>
+          <Text style={[typo('overline', rat('more', lang)), { color: t.onNavySub, marginBottom: 4 }]}>{rat('more', lang).toUpperCase()}</Text>
           {pages.map((it) => {
             const here = rowPlayOf?.(it.url, it.title);
             return (

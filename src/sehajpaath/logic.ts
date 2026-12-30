@@ -27,7 +27,9 @@ export const TEXT = {
   off: 'Sehaj Paath is not switched on in this version of the app.',
 } as const;
 
-export type Track = { no: number; original_name: string; file: string; angFrom: number; angTo: number; duration: string; timing: string };
+export type Track = { no: number; original_name: string; file: string; angFrom: number; angTo: number; duration: string; corrected?: string; timing: string };
+// The length of what is played: with feat_sehaj_speed_fix on the server plays the corrected copy of a recording that ran too fast.
+export const lengthOf = (t: Pick<Track, 'duration' | 'corrected'>, speedFix: boolean) => (speedFix && t.corrected) || t.duration;
 
 // Rows without a title, a sound Ang range or a plain .mp3 file name are left out, as are repeats.
 export function cleanTracks(raw: unknown): Track[] {
@@ -39,7 +41,7 @@ export function cleanTracks(raw: unknown): Track[] {
     const name = String(r.original_name || ''), file = String(r.file || '');
     if (!name || seen.has(name) || !isAng(r.angFrom) || !isAng(r.angTo) || r.angTo < r.angFrom || !/^[^/\\]+\.mp3$/.test(file)) continue;
     seen.add(name);
-    out.push({ no: Number(r.no), original_name: name, file, angFrom: r.angFrom, angTo: r.angTo, duration: String(r.duration || ''), timing: TIMING });
+    out.push({ no: Number(r.no), original_name: name, file, angFrom: r.angFrom, angTo: r.angTo, duration: String(r.duration || ''), ...(r.corrected ? { corrected: String(r.corrected) } : {}), timing: TIMING });
   }
   return out;
 }

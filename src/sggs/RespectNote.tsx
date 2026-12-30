@@ -9,7 +9,7 @@ const POINTS = [
   'Gurbani is the living word of the Guru. Read it with love and a calm mind.',
   'If you can, cover your head and read with clean hands.',
   'Keep the phone off the floor and out of unclean places while Gurbani is on the screen.',
-  'The English is an interpretation to help understanding. The Gurmukhi is the Guru’s word.',
+  'The meaning is an interpretation to help understanding. The Gurmukhi is the Guru’s word.',
 ];
 
 // Shown once, the first time the reader is opened.

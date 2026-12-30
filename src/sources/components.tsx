@@ -259,7 +259,7 @@ export function PageField({ first, last, hint, onGo }: { first: number; last: nu
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TextBox value={v} onChangeText={(x) => { setV(x); setBad(false); }} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={says} placeholderTextColor={t.sub}
           accessibilityLabel={says}
-          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
+          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: typo('body', says).fontFamily, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />
       </View>
       {bad ? <Text style={[typo('small', L.badPage(first, last)), { color: it, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}

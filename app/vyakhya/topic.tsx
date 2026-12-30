@@ -6,7 +6,7 @@ import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import NowPlaying from '@/listen/NowPlaying';
 import { NITNEM } from '@/data/nitnem';
-import { ALL, LANGUAGE_LABEL, TEXT, itemsFor, languages, parseTopic } from '@/vyakhya/logic';
+import { ALL, LANGUAGE_LABEL, TEXT, itemsFor, languages, parseTopic, sectionOf, sectionTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel, useVyakhyaItems } from '@/vyakhya/Panel';
 import { ScrollRow } from '@/ScrollRow';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -37,6 +37,9 @@ export default function VyakhyaTopic() {
     );
   }
   const title = topicTitle(topic, lang, ct);
+  // One Ang says the part of Guru Granth Sahib it stands in, in the app language too; a range is already words of ct.
+  const part = topic.baniId == null && topic.from === topic.to ? sectionOf(topic.from!) : null;
+  const detail = part ? topicTitle(sectionTopic(part, ct), lang, ct) : topic.detail;
   const read = () => (topic.baniId != null ? router.push({ pathname: '/bani/[id]', params: { id: String(topic.baniId), title } }) : router.push({ pathname: '/sggs', params: { ang: String(topic.from) } }));
 
   return (
@@ -44,7 +47,7 @@ export default function VyakhyaTopic() {
       <Stack.Screen options={{ title: ct(TEXT.screenTitle) }} />
       {item?.kind === 'vyakhya' ? <NowPlaying /> : null}
       <H>{title}</H>
-      {topic.detail ? <Text style={[typo('body', topic.detail), { color: t.sub, marginBottom: 12 }]}>{topic.detail}</Text> : null}
+      {detail ? <Text style={[typo('body', detail), { color: t.sub, marginBottom: 12 }]}>{detail}</Text> : null}
       {langs.length > 1 ? (
         <>
           <SectionTitle title={ct(TEXT.language)} />

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { LICENCE, TEXT, TIMING, TITLE, TITLE_WORDS, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, haveFromError, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
+import { LICENCE, TEXT, TIMING, TITLE, TITLE_WORDS, SOURCE_FOLDER, angHref, angLabel, audioUrl, cleanTracks, listenItem, onServer, haveFromError, lengthOf, parseHave, sharedAngs, tracksForAng, wordsId } from './logic.ts';
 import { CHROME_TEXT } from '../chrome/strings.ts';
 import { parseSaved, isRecording } from '../listen/logic.ts';
 
@@ -110,6 +110,14 @@ test('M11: every word of these screens has its Punjabi and Hindi, and no row sho
 test('without a server there is nothing to play', () => {
   assert.equal(audioUrl('', tracks[0]), '');
   assert.equal(listenItem('', tracks[0]), null);
+});
+
+test('the recording that ran too fast says the length of the corrected copy while that is what plays', () => {
+  const t = tracks.find((x) => x.file === 'SGGS Ang-0460-0470.mp3');
+  assert.equal(lengthOf(t, false), '19:05');
+  assert.equal(lengthOf(t, true), '35:08');
+  assert.equal(lengthOf(tracks[0], true), tracks[0].duration);
+  assert.match(read('./components.tsx'), /lengthOf\(track, on\('sehaj_speed_fix'\)\)/);
 });
 
 test('bad rows are left out', () => {
