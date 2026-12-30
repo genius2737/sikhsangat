@@ -86,7 +86,7 @@ export const LANG_NAMES: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 
 // Labels in Punjabi, English and Hindi (the Punjabi and Hindi ones are marked needs review in docs/PAATH-AUDIO.md).
 export const TEXT = {
   // Needs a native-speaker check (Punjabi and Hindi): shown on a bani page that has no recording yet (feat_bani_audio_fix).
-  baniNoAudioYet: { pa: 'ਇਸ ਬਾਣੀ ਦਾ ਆਡੀਓ ਅਜੇ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। ਆਟੋ-ਸਕ੍ਰੌਲ ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', en: 'Audio for this bani is not added yet. You can still read it with auto-scroll.', hi: 'इस बाणी का ऑडियो अभी जोड़ा नहीं गया है। आप ऑटो-स्क्रॉल के साथ पढ़ सकते हैं।' },
+  baniNoAudioYet: { pa: 'ਇਸ ਬਾਣੀ ਦਾ ਆਡੀਓ ਅਜੇ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। "ਸਕ੍ਰੋਲ" ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', en: 'Audio for this bani is not added yet. You can still read it with auto-scroll.', hi: 'इस बाणी का ऑडियो अभी जोड़ा नहीं गया है। आप "स्क्रोल" के साथ पढ़ सकते हैं।' },
   listen: { pa: 'ਸੁਣੋ', en: 'Listen', hi: 'सुनें' },
   // The same words the older "no official recording" line used for Library recordings.
   // Needs a native-speaker check (Punjabi and Hindi): the reciter picker of Paath audio and a bani's folder.
