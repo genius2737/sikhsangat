@@ -145,7 +145,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   );
   // Play / Pause stays in reach while the ragi list is open over the card (critique L13).
   const playBar = (
-    <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={`${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown}`}
+    <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={`${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown}`}
       style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, backgroundColor: t.navy }, pressed && { opacity: 0.85 }]}>
       <Icon name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={22} color={t.onNavy} />
       <Text numberOfLines={1} style={[typo('label', shown), { color: t.onNavy, flex: 1 }]}>{shown}</Text>

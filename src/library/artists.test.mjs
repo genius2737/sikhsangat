@@ -58,6 +58,7 @@ test('artists list keeps Unknown artist (by its id) and the Gurmukhi spelling', 
   const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
   assert.match(read('../../app/library/artists.tsx'), /const name = a\.name \? tt\('ragi', a\.id, a\.name\) : ct\(UNKNOWN_ARTIST\);/);
   assert.match(read('./components.tsx'), /const nobody = ct\(UNKNOWN_ARTIST\);/);
+  assert.match(read('./components.tsx'), /parseName\(performer\)\.unknown \? ct\(UNKNOWN_ARTIST\)/, 'no English "Unknown ragi" on a Punjabi or Hindi page');
   assert.doesNotMatch(read('./components.tsx'), /cleanName\(''\)/);
   // A name kept only in English letters is found from Gurmukhi and Hindi too, and by its sound (30 Dec 2026).
   const plain = parseArtists({ artists: [{ id: 'j', name: 'Kavishr Jarnail Singh Sabhrawa', count: 2 }, { id: 't', name: 'Giani Thakur Singh Ji', count: 1 }] });

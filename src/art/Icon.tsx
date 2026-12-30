@@ -4,7 +4,7 @@ import React from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type Ionicons from '@expo/vector-icons/Ionicons';
-import { glyphFor, IconName as Drawn } from './glyphs';
+import { cutOn, glyphFor, IconName as Drawn } from './glyphs';
 
 // Our own names, and the Ionicons names screens already pass (glyphs.test.mjs checks each one used has a drawing).
 export type IconName = Drawn | keyof typeof Ionicons.glyphMap;
@@ -17,7 +17,7 @@ export function Icon({ name, size = 24, color, style, accessibilityLabel }: {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" style={[{ flexShrink: 0 }, style]} accessibilityLabel={accessibilityLabel}>
       {g.fill ? <Path d={g.fill} fill={stroke} stroke={stroke} strokeWidth={1.7} strokeLinejoin="round" strokeLinecap="round" /> : null}
-      {g.line ? <Path d={g.line} fill="none" stroke={g.knockout ?? stroke} strokeWidth={1.7} strokeLinejoin="round" strokeLinecap="round" /> : null}
+      {g.line ? <Path d={g.line} fill="none" stroke={g.knockout ? cutOn(color) : stroke} strokeWidth={1.7} strokeLinejoin="round" strokeLinecap="round" /> : null}
     </Svg>
   );
 }

@@ -44,7 +44,7 @@ export const TEXT = {
   // DRAFT, native check needed (24 Dec 2026): the days the archive does not have.
   gapDay: { pa: '{from}: ਇਸ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ', en: '{from}: not in this list', hi: '{from}: इस सूची में नहीं' },
   gapDays: { pa: '{from} ਤੋਂ {to}: ਇਸ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ', en: '{from} to {to}: not in this list', hi: '{from} से {to}: इस सूची में नहीं' },
-  backToToday: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', en: "Back to today's", hi: 'आज का हुकमनामा' },
+  backToToday: { pa: 'ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਤੇ ਵਾਪਸ', en: "Back to today's", hi: 'आज के हुकमनामे पर वापस' },
   offline: { pa: 'ਆਫ਼ਲਾਈਨ: ਆਖ਼ਰੀ ਸੰਭਾਲਿਆ ਹੁਕਮਨਾਮਾ।', en: 'Offline: showing the last saved Hukamnama.', hi: 'ऑफ़लाइन: आख़िरी सहेजा हुकमनामा।' },
   notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਸਵੇਰੇ 6 ਵਜੇ (ਭਾਰਤ) ਤੋਂ ਬਾਅਦ ਦੇਖੋ।', en: "Today's Hukamnama is not here yet. Look again after 6 am India time.", hi: 'आज का हुकमनामा अभी नहीं आया। सुबह 6 बजे (भारत) के बाद देखें।' },
   retry: { pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼', en: 'Try again', hi: 'फिर कोशिश' },

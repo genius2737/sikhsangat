@@ -166,7 +166,6 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   '{title}, {state}. Open player': { pa: '{title}, {state}। ਪਲੇਅਰ ਖੋਲ੍ਹੋ', hi: '{title}, {state}। प्लेयर खोलें' },
   "couldn't play, retry": { pa: 'ਚੱਲ ਨਹੀਂ ਸਕਿਆ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'चल नहीं सका, फिर कोशिश करें' },
   'paused': { pa: 'ਰੁਕਿਆ ਹੋਇਆ', hi: 'रुका हुआ' },
-  'Retry': { pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼', hi: 'फिर कोशिश' },
   'Play': { pa: 'ਚਲਾਓ', hi: 'चलाएँ' },
   'Shuffle off': { pa: 'ਮਿਲਾ ਕੇ ਚਲਾਓ ਬੰਦ', hi: 'मिलाकर चलाएँ बंद' },
   'Repeat this {what} on': { pa: 'ਇਹ {what} ਦੁਹਰਾਓ ਚਾਲੂ', hi: 'यह {what} दोहराएँ चालू' },
