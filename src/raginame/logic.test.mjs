@@ -15,6 +15,17 @@ eq(cleanName('Bhai Harjinder Singh Srinagar Wale'), 'Bhai Harjinder Singh (Srina
 eq(sortKey('Bhai Avtar Singh'), sortKey('Avtar Singh ji'));
 assert.ok(matchName('Bhai Harjinder Singh', 'harj')); assert.ok(matchName('Bhai Harjinder Singh', 'giani harj')); assert.ok(!matchName('Bhai Harjinder Singh', 'bhai'.concat('zzz')));
 assert.ok(matchName('Bhai Harjinder Singh', 'harjender'));
+// The ragi box of the Kirtan library finds a name by its sound, in any of the three scripts (30 Dec 2026: only letters as shown were found).
+{
+  const { findChoice, ragaNames } = await import('../kirtanlibrary/logic.ts');
+  const box = groupPeople([{ name: 'Bhai Harjinder Singh Ji', gurmukhi: 'ਭਾਈ ਹਰਜਿੰਦਰ ਸਿੰਘ ਜੀ', count: 9 }, { name: 'Bhai Nirmal Singh', gurmukhi: '', count: 4 }])
+    .map((p) => ({ value: p.id, label: personName(p, 'pa'), keywords: [p.name, p.gurmukhi, p.hindi, ...p.aliases].join(' ') }));
+  for (const q of ['harjinder', 'harjindr', 'ਹਰਜਿੰਦਰ', 'हरजिंदर']) assert.deepEqual(findChoice(box, q).map((c) => c.label), ['ਭਾਈ ਹਰਜਿੰਦਰ ਸਿੰਘ'], q);
+  for (const q of ['nirmal', 'ਨਿਰਮਲ', 'निर्मल']) assert.equal(findChoice(box, q)[0]?.label, 'Bhai Nirmal Singh', q);
+  assert.equal(findChoice(box, 'zzqq').length, 0);
+  const raags = ['asa', 'gauri', 'sorath'].map((id) => ({ label: ragaNames(id).split(' ')[0], keywords: ragaNames(id) }));
+  for (const q of ['asa', 'ਆਸਾ', 'आसा']) assert.deepEqual(findChoice(raags, q).map((c) => c.label), ['Asa'], q);
+}
 // bani vs person
 assert.deepEqual(splitPerformer('Indira Prasad Sawaiya'), { performer: '', sung: 'Indira Prasad Sawaiya' });
 assert.deepEqual(splitPerformer('Bhai Harjinder Singh - Sukhmani Sahib'), { performer: 'Bhai Harjinder Singh', sung: 'Sukhmani Sahib' });

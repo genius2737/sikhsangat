@@ -16,7 +16,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLang, useKirtanLibrary } from './hooks';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
-import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
+import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, findChoice, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragaNames, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
 import { groupPeople, personName } from '@/raginame/logic';
 import { PeopleList } from '@/raginame/PeopleList';
 import { Dropdown } from '@/dropdown/Dropdown';
@@ -171,7 +171,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           label={L.byRaga}
           placeholder={chromeText(lang, 'Choose a raga')}
           value={null}
-          choices={groups.map((g) => ({ value: g.id, label: g.n < 99 ? `${g.n}. ${g.title}` : g.title, detail: `${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()}`, keywords: g.detail }))}
+          choices={groups.map((g) => ({ value: g.id, label: g.n < 99 ? `${g.n}. ${g.title}` : g.title, detail: `${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()}`, keywords: `${g.detail} ${ragaNames(g.id)}` }))}
+          filter={findChoice}
           onChange={setRaga}
         />
       ) : mode === 'ragi' ? (
@@ -181,6 +182,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
             placeholder={chromeText(lang, 'Choose a Kirtaniya or Ragi Jatha')}
             value={null}
             choices={page.ragis.filter((r) => r.name).map((r) => ({ value: r.name, label: ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), detail: r.count.toLocaleString(), keywords: `${r.name} ${r.gurmukhi ?? ''}` }))}
+            filter={findChoice}
             onChange={setRagi}
           />
         )

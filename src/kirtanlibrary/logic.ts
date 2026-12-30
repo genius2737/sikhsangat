@@ -5,6 +5,7 @@
 // Nothing here downloads, stores or proxies audio: an entry either opens its source's own page or streams its own link.
 import { UNKNOWN_RAGI, cleanName, splitPerformer } from '../raginame/logic.ts';
 import { steadyAddress } from '../library/logic.ts';
+import { filterRows } from '../../backend/searchkey.js';
 
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order.
 export const RAGAS = [
@@ -344,6 +345,11 @@ export function toPlayerItem(e: KirtanEntry) {
     page: e.url, credit: e.credit, ...(e.ragiGurmukhi ? { artistGurmukhi: e.ragiGurmukhi } : {}),
   };
 }
+
+// The search inside the ragi and raga boxes: by the sound of the name, whichever script it is typed in ("harjindr",
+// ਹਰਜਿੰਦਰ and हरजिंदर all find Bhai Harjinder Singh), as in the page's own search. The names in the other scripts are in keywords.
+export const findChoice = <C extends { label: string; keywords?: string }>(choices: C[], q: string): C[] => filterRows(choices, q, (c: C) => `${c.label} ${c.keywords ?? ''}`);
+export const ragaNames = (id: string) => { const r = RAGA_BY_ID.get(id); return r ? `${r.en} ${r.pa} ${r.hi}` : ''; };
 
 // Groups for the "By raga" list: every raga that has recordings, in SGGS order with its count, then "not known yet" when
 // there are any. A raga with none is left out until it has one (critique H15).
