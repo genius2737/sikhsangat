@@ -9,10 +9,9 @@ import { Modal } from '@/page/Modal';
 import { useSheet } from '@/page/sheet';
 import { Button, MIN_TOUCH, radius, space, typo, useMotionOff, useTheme } from '@/ui';
 import { HOW } from './Button';
-import { says, slideMs, slidesFor } from './logic';
+import { says, showsRows, slideMs, slidesFor } from './logic';
 import type { Guide, Say } from './make';
 import { Picture, WhereMark } from './Picture';
-import { GUIDES } from './pages';
 
 const T = {
   close: { en: 'Close', pa: 'ਬੰਦ ਕਰੋ', hi: 'बंद करें' }, back: { en: 'Go back one', pa: 'ਇੱਕ ਪਿੱਛੇ', hi: 'एक पीछे' }, next: { en: 'Go to the next', pa: 'ਅਗਲਾ', hi: 'अगला' },
@@ -20,16 +19,16 @@ const T = {
   again: { en: 'See it again', pa: 'ਫਿਰ ਵੇਖੋ', hi: 'फिर देखें' }, done: { en: 'Done', pa: 'ਠੀਕ ਹੈ', hi: 'ठीक है' },
 };
 
-export default function Show({ page, onClose }: { page: string; onClose: () => void }) {
-  const guide = GUIDES.find((g) => g.at.includes(page));
+export default function Show({ page, guides, onClose }: { page: string; guides: Guide[]; onClose: () => void }) {
+  const guide = guides.find((g) => g.at.includes(page));
   return guide ? <Slides guide={guide} onClose={onClose} /> : null;
 }
 
 function Slides({ guide, onClose }: { guide: Guide; onClose: () => void }) {
-  const t = useTheme(), lang = useChromeLang(), ct = useChrome(), still = useMotionOff(), sheet = useSheet(), insets = useSafeAreaInsets(), { on } = useContent();
+  const t = useTheme(), lang = useChromeLang(), ct = useChrome(), still = useMotionOff(), sheet = useSheet(), insets = useSafeAreaInsets(), { content, on } = useContent();
   const { height } = useWindowDimensions();
   const say = useMemo(() => (x: Say) => (typeof x === 'string' ? ct(x) : says(x, lang)), [ct, lang]);
-  const slides = useMemo(() => slidesFor(guide, { on, phone: Platform.OS !== 'web' }), [guide, on]);
+  const slides = useMemo(() => slidesFor(guide, { on: (f) => showsRows(f, on, content), phone: Platform.OS !== 'web' }), [guide, on, content]);
   const [at, setAt] = useState(0);
   const [run, setRun] = useState(true);
   const [ended, setEnded] = useState(false);
@@ -65,7 +64,7 @@ function Slides({ guide, onClose }: { guide: Guide; onClose: () => void }) {
       <Icon name={icon} size={main ? 27 : 23} color={main ? t.onAccent : t.ink} />
     </Pressable>
   );
-  const name = say(slide.title);
+  const name = say(slide.title), top = at === 0 ? HOW[lang] : say(guide.name); // the first slide has the page's name as its title
   return (
     <Modal visible transparent animationType={still ? 'none' : 'fade'} onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
@@ -78,7 +77,7 @@ function Slides({ guide, onClose }: { guide: Guide; onClose: () => void }) {
             ))}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
-            <View style={{ flex: 1 }}><Text numberOfLines={1} style={[typo('small', `${HOW[lang]} ${say(guide.name)}`), { color: t.sub }]}>{`${HOW[lang]} · ${say(guide.name)}`}</Text></View>
+            <View style={{ flex: 1 }}><Text numberOfLines={1} style={[typo('small', top), { color: t.sub }]}>{top}</Text></View>
             <Text style={[typo('small'), { color: t.sub }]}>{`${at + 1} / ${slides.length}`}</Text>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={T.close[lang]} style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, marginRight: -10, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}><Icon name="close" size={23} color={t.ink} /></Pressable>
           </View>

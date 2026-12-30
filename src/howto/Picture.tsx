@@ -117,7 +117,7 @@ function Drawing({ pic, title, say, beat }: { pic: Pic; title: Say; say: Tell; b
         {pic.items.map(([icon, label], i) => {
           const hit = i === (pic.pick ?? 0), tile = (
             <View style={[card, { borderTopLeftRadius: radius.tile, borderTopRightRadius: radius.tile, minHeight: 88, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 7, gap: 4 }, hit && after && { backgroundColor: t.sand }]}>
-              <Seat icon={icon} size={36} /><Words size={13} center>{say(label)}</Words>
+              <Seat icon={icon} size={36} /><Words size={13} center lines={3}>{say(label)}</Words>
             </View>);
           return <View key={i} style={{ width: '30.5%' }}>{hit ? <Aim beat={beat} round={radius.sheet}>{tile}</Aim> : <View style={{ padding: 4 }}>{tile}</View>}</View>;
         })}
@@ -134,7 +134,7 @@ function Drawing({ pic, title, say, beat }: { pic: Pic; title: Say; say: Tell; b
             return (
               <View key={i} style={[row, { gap: 11, minHeight: 54, paddingHorizontal: 13, paddingVertical: 5, borderTopWidth: i ? 1 : 0, borderColor: t.line, backgroundColor: on ? t.sand : undefined, zIndex: hit ? 2 : 0 }, i ? null : { borderTopLeftRadius: radius.control, borderTopRightRadius: radius.control }, i < pic.items.length - 1 ? null : { borderBottomLeftRadius: radius.control, borderBottomRightRadius: radius.control }]}>
                 {pic.numbers ? <View style={{ width: 27, height: 27, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}><Words size={13} bold color={t.onAccent}>{String(i + 1)}</Words></View> : pic.icon ? <Icon name={pic.icon as IconName} size={21} color={t.icon} /> : null}
-                <View style={{ flex: 1 }}><Words lines={1}>{say(x)}</Words>{hit && pic.detail ? <Words size={13} color={t.sub} lines={1}>{say(pic.detail)}</Words> : null}</View>
+                <View style={{ flex: 1 }}><Words>{say(x)}</Words>{hit && pic.detail ? <Words size={13} color={t.sub} lines={1}>{say(pic.detail)}</Words> : null}</View>
                 {hit && right !== 'none' ? <Aim beat={beat} round={radius.chip}><View style={{ minWidth: 38, minHeight: 36, alignItems: 'center', justifyContent: 'center' }}>{seat}</View></Aim> : seat}
                 {hit && right === 'none' ? <Finger {...beat} /> : null}
               </View>
@@ -156,7 +156,7 @@ function Drawing({ pic, title, say, beat }: { pic: Pic; title: Say; say: Tell; b
     }
     case 'switch': return (
       <View style={[card, row, { width: '94%', gap: 12, paddingHorizontal: 15, paddingVertical: 13 }]}>
-        <View style={{ flex: 1 }}><Words size={16}>{say(pic.label ?? title)}</Words></View>
+        <View style={{ flex: 1 }}><Words size={16} lines={3}>{say(pic.label ?? title)}</Words></View>
         <Aim beat={beat} round={radius.round}><SwitchKnob value={after !== !!pic.off} /></Aim>
       </View>
     );
