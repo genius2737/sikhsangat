@@ -108,3 +108,16 @@ console.log(`listen words: ${Object.keys(LISTEN_TEXT).length} drafts, ${FILES.le
   assert.equal(subtitle({ ...st, note: 'Kirtan all day' }), 'Kirtan all day');
   assert.equal(stationTitle({ kind: 'library', title: 'Live radio' }, 'pa', pa), 'Live radio');
 }
+
+// The Volume button's word and number are written in one face chosen from both: "80%" alone chose a face without Hindi letters,
+// so "आवाज़" showed as boxes. And Back / Forward 10 sec stand on two lines in every language, the number beside its unit.
+const vol = readFileSync(new URL('./VolumeControl.tsx', import.meta.url), 'utf8');
+assert.match(vol, /typo\('label', words\)[^\n]*>\{words\}<\/Text>/);
+assert.doesNotMatch(vol, /typo\('label', shown\)/);
+const now = readFileSync(new URL('./NowPlaying.tsx', import.meta.url), 'utf8');
+assert.ok(now.includes(String.raw`.replace(/ (?=\S+$)/, '\u00a0').replace(' ', '\n')`));
+for (const en of ['Back 10 sec', 'Forward 10 sec']) for (const lang of ['en', 'pa', 'hi']) {
+  const lines = chromeText(lang, en).replace(/ (?=\S+$)/, '\u00a0').replace(' ', '\n').split('\n');
+  assert.equal(lines.length, 2, `${lang}: ${en}`);
+  assert.match(lines[1], /^10\u00a0\S+$/, `${lang}: the number beside its unit: ${en}`);
+}

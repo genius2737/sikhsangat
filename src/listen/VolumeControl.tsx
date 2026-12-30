@@ -24,13 +24,14 @@ export function VolumeButton({ open, onPress, compact, support }: { open: boolea
   const ct = useChrome();
   const sup = support ?? volumeSupport;
   const shown = ct(sup === 'full' ? volumeLabel({ level: appVolume, muted }) : sup === 'none' ? 'Phone buttons' : muted ? 'Muted' : 'Phone buttons');
+  const words = `${ct(VOLUME_TEXT.button)} ${shown}`; // one face for the whole line: "80%" alone chose one without Hindi letters
   const label = `${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')}`;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: open }} aria-expanded={open} hitSlop={4}
       style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: compact ? 0 : 12, borderRadius: radius.chip, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
         borderWidth: compact ? 0 : 1, borderColor: open ? t.accent : t.onNavySub, backgroundColor: !compact && open ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
       <Ionicons name={volumeIcon(appVolume, muted)} size={compact ? 22 : 18} color={compact ? (open ? t.accent : t.onNavySub) : open ? t.onAccent : t.onNavy} />
-      {compact ? null : <Text style={[typo('label', shown), { color: open ? t.onAccent : t.onNavy }]}>{ct(VOLUME_TEXT.button)} {shown}</Text>}
+      {compact ? null : <Text style={[typo('label', words), { color: open ? t.onAccent : t.onNavy }]}>{words}</Text>}
     </Pressable>
   );
 }

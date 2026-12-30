@@ -107,12 +107,12 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   const ragiNote = (text: string, live = false, top = 6) => <Text accessibilityLiveRegion={live ? 'polite' : undefined} style={[typo('small', text), { color: t.onNavySub, marginTop: top, textAlign: 'center' }]}>{text}</Text>;
   // Shabad for kirtan, track for everything else (the same Next / Previous, named for what it skips).
   const skip = collection === 'kirtan' || collection === 'karaoke' ? { one: 'Shabad' } : { one: 'recording' };
-  // Back 10 sec / Forward 10 sec: compact, the words wrap inside a narrow button so row 2 fits a 360 px phone, and the number
-  // stays beside its unit.
+  // Back 10 sec / Forward 10 sec: compact, on two lines in every language, so row 2 fits a 360 px phone and the number stays
+  // beside its unit.
   const seekBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: tight ? 220 : 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
-      <Text style={[typo('small', ct(label)), { color: t.onNavy, textAlign: 'center', fontWeight: '600' }]}>{ct(label).replace(/ (?=\S+$)/, '\u00a0')}</Text>
+      <Text style={[typo('small', ct(label)), { color: t.onNavy, textAlign: 'center', fontWeight: '600' }]}>{ct(label).replace(/ (?=\S+$)/, '\u00a0').replace(' ', '\n')}</Text>
     </Pressable>
   );
   const seekBack = seekBtn(SEEK_TEXT.back, ct(SEEK_TEXT.backLabel), () => seekBy(-SEEK_SECONDS), duration <= 0);
