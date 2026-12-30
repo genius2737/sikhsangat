@@ -100,8 +100,10 @@ function CodeCard({ code, onDone }: { code: string; onDone: () => void }) {
     <>
       <H>{S.codeTitle}</H>
       <Card>
-        <Text selectable accessibilityLabel={`${S.codeTitle}: ${code.split('').join(' ')}`}
-          style={{ fontFamily: fonts.serif, fontSize: 21, letterSpacing: 1, color: t.ink, textAlign: 'center', marginVertical: 12 }}>{code}</Text>
+        {/* Two halves: on one line where it fits, else one under the other, never one group alone on a second line. */}
+        <View accessible accessibilityLabel={`${S.codeTitle}: ${code.split('').join(' ')}`} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginVertical: 12 }}>
+          {[code.slice(0, 10), code.slice(10)].map((half) => <Text key={half} selectable numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 21, letterSpacing: 1, color: t.ink }}>{half}</Text>)}
+        </View>
         <P>{S.codeOnce}</P>
         <Button title={copied ? S.codeCopied : S.codeCopy} tone="ghost" icon="copy-outline" style={{ marginTop: 10 }}
           onPress={() => { Clipboard.setStringAsync(code).then(() => setCopied(true)).catch(() => {}); }} />

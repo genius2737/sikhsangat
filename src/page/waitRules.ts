@@ -34,7 +34,7 @@ const PAGE: Record<string, Rule> = {
   calendar: { needs: ['calendar'] },
   dhadi: { needs: ['dhadi'], title: 'Dhadi Vaar and SikhSong' },
   feedback: { needs: ['feedback'] },
-  'guru/[id]': { lists: true, row: 'gurus', title: 'The Gurus' },
+  'guru/[id]': { lists: true, row: 'gurus', title: 'The Ten Gurus' },
   gurus: { lists: true },
   'historic-gurdwaras': { needs: ['historic_gurdwaras'] },
   // With only the letters on, Learn is a page with one tile; with the lessons on it is another page.

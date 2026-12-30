@@ -179,13 +179,13 @@ function Shell() {
         <Stack.Screen name="news-gallery" options={{ title: tr('Photo Gallery') }} />
         <Stack.Screen name="sangrand" options={{ title: tr('Sangrand') }} />
         <Stack.Screen name="historic-gurdwaras" options={{ title: tr('Historical Gurdwaras') }} />
-        <Stack.Screen name="personalities" options={{ title: tr('Personalities and martyrs') }} />
+        <Stack.Screen name="personalities" options={{ title: tr('Sikh personalities and martyrs') }} />
         <Stack.Screen name="topics" options={{ title: tr('Know Sikhi') }} />
         <Stack.Screen name="topic/[id]" options={{ title: tr('Know Sikhi') }} />
         <Stack.Screen name="questions" options={{ title: tr('Common questions') }} />
         <Stack.Screen name="journeys" options={{ title: tr('Journeys of Guru Nanak Dev Ji') }} />
         <Stack.Screen name="pictures" options={{ title: tr('Pictures') }} />
-        <Stack.Screen name="terms" options={{ title: tr('Sikh terms') }} />
+        <Stack.Screen name="terms" options={{ title: tr('Sikh terms and meanings') }} />
         <Stack.Screen name="about-sikhism" options={{ title: tr('About Sikhism') }} />
         <Stack.Screen name="view" options={{ title: tr('Page') }} />
         <Stack.Screen name="saved-page" options={{ title: tr('Page') }} />
@@ -197,7 +197,7 @@ function Shell() {
         <Stack.Screen name="vyakhya/topic" options={{ title: tr('Vyakhya') }} />
         <Stack.Screen name="favorites" options={{ title: tr('Saved') }} />
         <Stack.Screen name="calendar" options={{ title: tr('Calendar') }} />
-        <Stack.Screen name="gurus" options={{ title: tr('The Gurus') }} />
+        <Stack.Screen name="gurus" options={{ title: tr('The Ten Gurus') }} />
         <Stack.Screen name="names" options={{ title: tr('Baby names') }} />
         <Stack.Screen name="gurdwaras" options={{ title: tr('Gurdwaras') }} />
         <Stack.Screen name="my-gurdwaras" options={{ title: tr('My Gurdwaras') }} />

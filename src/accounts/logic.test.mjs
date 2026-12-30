@@ -202,4 +202,10 @@ test('one name for the account page everywhere, and its introduction once (criti
   assert.ok(page.indexOf('S.intro}') > page.indexOf("if (mode === 'start')") && page.indexOf('S.intro}') < page.indexOf('const title = mode'), 'said on the first screen only');
 });
 
+test('the recovery code breaks only in its middle, where it does not fit on one line', () => {
+  const page = readFileSync(new URL('../../app/account.tsx', import.meta.url), 'utf8');
+  assert.match(page, /\[code\.slice\(0, 10\), code\.slice\(10\)\]\.map\(\(half\) => <Text key=\{half\} selectable numberOfLines=\{1\}/);
+  assert.equal('ABCD-EFGH-JKLM-NPQR'.slice(0, 10), 'ABCD-EFGH-');
+});
+
 console.log(`${n} account tests passed`);
