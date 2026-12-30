@@ -17,7 +17,7 @@ import { useMeaningChoice, useRowPrefs } from './kirtanPrefs';
 import type { LineAids } from './kirtanText';
 import { NOT_VERIFIED_NOTE } from './karaokeLabel';
 import { TIER_NOTE, currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
-import { joinClosingMarks, spaceBefore } from '@/reader/closing';
+import { joinClosingMarks, keepMark, spaceBefore } from '@/reader/closing';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -48,9 +48,9 @@ const Line = memo(function Line({ line, state, t, cur, colors, whole }: { line: 
     <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20), color: state === 'past' ? colors.past : colors.next }}>
       {state === 'active'
         ? line.words.map((w, i) => (
-          <Text key={i} style={{ color: whole ? colors.current : colors[wordState(w, t, i === cur)] }}>{i ? spaceBefore(shown, i) : ''}{w.w}</Text>
+          <Text key={i} style={{ color: whole ? colors.current : colors[wordState(w, t, i === cur)] }}>{i ? spaceBefore(shown, i) : ''}{keepMark(w.w)}</Text>
         ))
-        : joinClosingMarks(shown.join(' '))}
+        : keepMark(joinClosingMarks(shown.join(' ')))}
     </Text>
   );
 });

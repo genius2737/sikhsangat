@@ -8,7 +8,7 @@ import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme, radius } from '@
 import { useChrome } from '@/chrome/useChrome';
 import { useListen } from '@/listen/PlayerProvider';
 import { JUMP_LEAD, clock, lineText, partBounds, partOf, partSeek, runIndex, runLabel, shabadJump, shabadRuns, type KirtanTimings, type Part } from './kirtansync';
-import { joinClosingMarks } from '@/reader/closing';
+import { joinClosingMarks, keepMark } from '@/reader/closing';
 
 // recording: a take is being recorded (KirtanSing). Part practice and Shabad jumps seek the track, which would put the
 // take out of step with hear-back and score lines that never played, so they are off while recording, and starting a
@@ -103,7 +103,7 @@ export default function KirtanPractice({ tm, current, now, recording = false }: 
                 accessibilityLabel={`${ct('Line {n} at {time}: {text}', { n: i + 1, time: clock(o.start), text: lineText(tm, i) })}${sel ? `. ${ct('Chosen as the first line')}` : ''}`}
                 style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)', backgroundColor: sel ? 'rgba(242,177,52,0.18)' : 'transparent' }, pressed && { opacity: 0.8 }]}>
                 <Text style={[type.small, { color: t.onNavySub, minWidth: 72 }]}>{i + 1}. {clock(o.start)}</Text>
-                <Text style={{ flex: 1, fontFamily: fonts.gurmukhi, fontSize: 16, lineHeight: GURMUKHI_LINE(16), color: t.onNavy }} numberOfLines={2}>{joinClosingMarks(lineText(tm, i))}</Text>
+                <Text style={{ flex: 1, fontFamily: fonts.gurmukhi, fontSize: 16, lineHeight: GURMUKHI_LINE(16), color: t.onNavy }} numberOfLines={2}>{keepMark(joinClosingMarks(lineText(tm, i)))}</Text>
               </Pressable>
             );
           })}

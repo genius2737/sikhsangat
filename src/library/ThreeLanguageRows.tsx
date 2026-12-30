@@ -8,7 +8,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { ROW_LABEL, NOT_AVAILABLE, litFor, splitWords, type LineRow, type RowKey } from './rowsLogic';
 import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
-import { joinClosingMarks, spaceBefore } from '@/reader/closing';
+import { joinClosingMarks, keepMark, spaceBefore } from '@/reader/closing';
 
 export const rowFont = (k: RowKey) => (k === 'gurmukhi' || k === 'pa' ? fonts.gurmukhi : k === 'devanagari' || k === 'hi' ? fonts.devanagari : fonts.medium);
 // Gurmukhi and Devanagari rows get at least 1.9 times their size (docs/DESIGN-RULES.md), so the vowel signs above and
@@ -35,11 +35,11 @@ export function LineRows({ rows, gur, active, word, size, gurRow = true }: { row
         if (lit.word >= 0) {
           return (
             <Text key={r.key} style={[base, { color: off }]}>
-              {splitWords(r.text).map((w, j, all) => <Text key={j} style={{ color: j === lit.word ? on : off }}>{j ? spaceBefore(all, j) : ''}{w}</Text>)}
+              {splitWords(r.text).map((w, j, all) => <Text key={j} style={{ color: j === lit.word ? on : off }}>{j ? spaceBefore(all, j) : ''}{keepMark(w)}</Text>)}
             </Text>
           );
         }
-        return <Text key={r.key} style={[base, { color: lit.whole ? on : off }]}>{joinClosingMarks(r.text)}</Text>;
+        return <Text key={r.key} style={[base, { color: lit.whole ? on : off }]}>{keepMark(joinClosingMarks(r.text))}</Text>;
       })}
     </View>
   );

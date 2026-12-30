@@ -39,7 +39,7 @@ import { askMic } from '@/harmonium/mic';
 import { addPractice } from '@/library/practiceLogStore';
 import { useKirtanLibrary } from '@/kirtanlibrary/hooks';
 import { toPlayerItem } from '@/kirtanlibrary/logic';
-import { isClosingMark, joinClosingMarks } from '@/reader/closing';
+import { isClosingMark, joinClosingMarks, keepMark } from '@/reader/closing';
 import SingMic, { primeMic } from '@/sing/SingMic';
 import { saveTake } from '@/sing/saveTake';
 import { HomeButton } from '@/page/WayOn';
@@ -410,7 +410,7 @@ export default function Sing() {
             <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={ct('Sing from {time}: {line}', { time: clock(l.start), line: lineText(tm, i) })}
               style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }, pressed && { opacity: 0.7 }]}>
               <Text style={[type.small, { color: t.onNavySub, minWidth: 44 }]}>{clock(l.start)}</Text>
-              <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
+              <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.onNavy, flex: 1 }}>{keepMark(joinClosingMarks(lineText(tm, i)))}</Text>
             </Pressable>
           )))}
         </Card>
@@ -427,7 +427,7 @@ export default function Sing() {
   const fill = k >= 0 && sp && sp.phrases[k] && phraseFits(sp.phrases[k], words) ? phraseFill(sp.phrases[k], words.length, now)
     : k >= 0 ? { ...litWords(wordWeights(words), lineProgress(tm.sequence[k].start, tm.sequence[k].end, matched[k] ?? null, now)), sung: words.map(() => true) }
       : { current: -1, lit: words.map(() => false), sung: words.map(() => true) };
-  const nextWords = n >= 0 && n + 1 < tm.sequence.length ? joinClosingMarks(lineText(tm, k >= 0 ? k + 1 : n + 1)) : '';
+  const nextWords = n >= 0 && n + 1 < tm.sequence.length ? keepMark(joinClosingMarks(lineText(tm, k >= 0 ? k + 1 : n + 1))) : '';
   const cd = countdown(tm, now);
   const score = sessionScore(scores);
 
@@ -497,7 +497,7 @@ export default function Sing() {
             <Card tone="navy" style={[cardStyle, { gap: 8, marginTop: 0 }]}>
               {[...scores].sort((a, b) => a.occurrence - b.occurrence).map((s) => (
                 <View key={s.occurrence} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-                  <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: GURMUKHI_LINE(17), color: t.onNavy, flex: 1 }} numberOfLines={1}>{joinClosingMarks(lineText(tm, s.occurrence))}</Text>
+                  <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: GURMUKHI_LINE(17), color: t.onNavy, flex: 1 }} numberOfLines={1}>{keepMark(joinClosingMarks(lineText(tm, s.occurrence)))}</Text>
                   <Tx v="label" style={{ color: s.share != null && onTuneShare(s.share) ? t.accent : t.onNavySub }} text={s.share == null ? ct('Not heard') : `${ct(rating(s.share) ?? '')} ${Math.round(s.share * 100)}%`} />
                 </View>
               ))}
@@ -538,7 +538,7 @@ export default function Sing() {
                 const lit = k >= 0 && fill.lit[i];
                 return (
                   <Text key={i} style={lit ? { color: t.accent, textShadowColor: t.accent, textShadowRadius: 0.5, textShadowOffset: { width: 1, height: 0 } } : { color: k >= 0 && fill.sung[i] ? t.onNavy : t.onNavySub }}>
-                    {wordGap(words, i)}{w.replace(/ /g, NBSP)}
+                    {wordGap(words, i)}{keepMark(w.replace(/ /g, NBSP))}
                   </Text>
                 );
               })}
