@@ -35,7 +35,7 @@ export default function MyLibrary() {
   const TEXT = useWords(ENGLISH); // in the app language (src/chrome/pageStrings.ts)
   const th = useTheme();
   const { on } = useContent();
-  const { playList, item: current, toggle } = useListen();
+  const { playList, item: current, phase, toggle, stop } = useListen();
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
   const [view, setView] = useState<LocalView | null>(null);
@@ -73,7 +73,10 @@ export default function MyLibrary() {
       await load(tok);
     } catch { setState('offline'); setNote(TEXT.offline); }
   };
-  const signOut = () => { setToken(''); setView(null); setPaath(null); setPassword(''); setOpen(''); setOpenBani(0); setOpenReciter(''); setTab('kirtan'); setNote(''); setState('out'); };
+  const signOut = () => { if (current?.key.startsWith('private:')) stop(); setToken(''); setView(null); setPaath(null); setPassword(''); setOpen(''); setOpenBani(0); setOpenReciter(''); setTab('kirtan'); setNote(''); setState('out'); };
+
+  // Pause is shown only while it sounds: a paused one says Play again.
+  const sounds = (id: string) => !!current && current.key === `private:${id}` && phase !== 'paused' && phase !== 'error';
 
   // A tap plays the recording and queues the rest of that ragi's list after it.
   const play = (g: LocalRagi, i: number) => {
@@ -88,7 +91,7 @@ export default function MyLibrary() {
     const items = g.items.map((x) => toPlayerItem(x, API_URL || '', token)).filter((x) => x.url);
     const at = items.findIndex((x) => x.id === g.items[i].id);
     if (at < 0) return;
-    if (current && current.key === items[at].key) toggle(); else playList(items, at, { collection: 'kirtan' });
+    if (current && current.key === items[at].key) toggle(); else playList(items, at, { collection: 'paath' });
   };
 
   const head = <Stack.Screen options={{ title: TEXT.title }} />;
@@ -141,7 +144,7 @@ export default function MyLibrary() {
                           <Icon name={openReciter === key ? 'chevron-down' : 'chevron-forward'} size={18} color={th.sub} />
                         </Pressable>
                         {openReciter === key ? g.items.map((it, i) => {
-                          const playing = !!current && current.key === `private:${it.id}`;
+                          const playing = sounds(it.id);
                           return (
                             <Pressable key={it.id} onPress={() => playPaath(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
                               style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 34, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
@@ -170,7 +173,7 @@ export default function MyLibrary() {
                 <Icon name={open === g.name ? 'chevron-down' : 'chevron-forward'} size={18} color={th.sub} />
               </Pressable>
               {open === g.name ? g.items.map((it, i) => {
-                const playing = !!current && current.key === `private:${it.id}`;
+                const playing = sounds(it.id);
                 return (
                   <Pressable key={it.id} onPress={() => play(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 18, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
