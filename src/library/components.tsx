@@ -97,12 +97,13 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
   const clean = on('clean_names');
   const who = clean ? cleanName(splitPerformer(track.artist).performer) : track.artist;
   const sung = clean ? splitPerformer(track.artist).sung : '';
+  const nobody = ct(UNKNOWN_ARTIST); // one name for it, in the app language, as on the artists' page
   const { tt, flag } = useTitles();
   const given = tt('track', track.id, track.title);
   const shownTitle = name && given === track.title ? name : given; // `name`: "Part 3" under its ragi; the owner's own title wins
   const lines = useLines();
   const titleNote = flag('track', track.id, track.title);
-  const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist, ct)) : '', track.author ? ct('bani of {author}', { author: track.author }) : ''].filter(Boolean).join(', ');
+  const spoken = [showArtist ? (clean && track.artist ? who : artistSpoken(track.artist, ct)) : '', track.author ? ct('bani of {author}', { author: track.author }) : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10 }}>
@@ -118,7 +119,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
             // The singer's Gurmukhi name sits inside this line, so the whole line takes the Gurmukhi line height.
             track.artist
               ? <Text numberOfLines={lines(1)} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: track.artistGurmukhi || hasGurmukhi(who) ? GURMUKHI_LINE(14) : 20 }]}>{who}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
-              : <Text numberOfLines={lines(1)} style={[typo('small', clean ? cleanName('') : ct(UNKNOWN_ARTIST)), { color: t.sub }]}>{clean ? cleanName('') : ct(UNKNOWN_ARTIST)}</Text>
+              : <Text numberOfLines={lines(1)} style={[typo('small', nobody), { color: t.sub }]}>{nobody}</Text>
           ) : null}
           {sung ? <Text numberOfLines={lines(1)} style={[typo('small', sung), { color: t.sub }]}>{sung}</Text> : null}
           {sub ? <Text numberOfLines={lines(1)} style={[typo('small', sub), { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
@@ -190,9 +191,10 @@ export function Notice({ art = EmptyListen, title, body, action, onAction }: { a
 // The standard state for a load that isn't ready: a spinner, or why it failed with a retry.
 export function LoadState({ load, retry, what }: { load: Load; retry: () => void; what: string }) {
   const ct = useChrome();
+  const canSave = useOffline().supported; // nothing can be saved in a browser, so that is not said there
   const thing = ct(what);
   if (load === 'loading') return <StateNote kind="loading" body={ct('Loading {what}…', { what: thing })} />;
-  if (load === 'offline') return <Notice art={EmptyOffline} title={ct('No internet connection')} body={ct('Connect to load {what}. Recordings saved on this phone still play from Saved for offline.', { what: thing })} action={ct('Try again')} onAction={retry} />;
+  if (load === 'offline') return <Notice art={EmptyOffline} title={ct('No internet connection')} body={ct(canSave ? 'Connect to load {what}. Recordings saved on this phone still play from Saved for offline.' : 'Connect to load {what}.', { what: thing })} action={ct('Try again')} onAction={retry} />;
   if (load === 'error') return <Notice art={EmptyOffline} title={ct("Couldn't load {what}", { what: thing })} body={ct("The server didn't answer properly. Try again in a moment.")} action={ct('Try again')} onAction={retry} />;
   return null;
 }

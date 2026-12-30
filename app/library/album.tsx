@@ -55,7 +55,7 @@ export default function Album() {
             <Text accessibilityRole="header" style={[typo('title', albumName), { color: t.ink }]}>{albumName}</Text>
             {albumNote ? <Text style={[typo('small', albumNote), { color: t.sub }]}>{albumNote}</Text> : null}
             <Text style={[typo('label', byLine), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{byLine}</Text>
-            {scopes ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={q && tracks.load === 'ready' ? tracks.total : null} searching={!!q && tracks.load === 'loading'} /> : null}
+            {scopes && !(tracks.load === 'ready' && !tracks.total && !find.query) ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={q && tracks.load === 'ready' ? tracks.total : null} searching={!!q && tracks.load === 'loading'} /> : null}
             {tracks.load === 'ready' && !tracks.total && !q ? <StateNote art={EmptyListen} body={ct('Nothing here right now.')} action={ct('Open the Library')} onAction={() => router.replace('/library')} /> : null}
             {tracks.load !== 'ready' ? <LoadState load={tracks.load} retry={tracks.reload} what="recordings" /> : null}
           </LibraryHeader>

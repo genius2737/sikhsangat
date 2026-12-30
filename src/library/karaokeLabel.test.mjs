@@ -19,9 +19,10 @@ console.log('ok  : karaokeLabel');
 // Nothing playing on the karaoke screen: the way on is a screen that is switched on, never the Library's "not available".
 assert.equal(nothingPlaying(true).to, '/library');
 assert.equal(nothingPlaying(false).to, '/kirtan-library');
-assert.match(nothingPlaying(false).body, new RegExp(OPEN_KARAOKE));
+assert.match(nothingPlaying(false).body, /tap Sing along under a recording/, 'the words that stand under a recording there');
 assert.doesNotMatch(nothingPlaying(false).body + nothingPlaying(false).action, /the Library/);
 const screen = readFileSync(new URL('../../app/library/karaoke.tsx', import.meta.url), 'utf8');
+assert.match(screen, /inLibrary = libraryOn && !on\('kirtan_library'\);\n\s*const way = nothingPlaying\(inLibrary\)/, 'the kirtan is in the Kirtan library while that is on (30 Dec 2026: it sent to the Library, which has none)');
 assert.match(screen, /nothingPlaying\(/, 'the karaoke screen takes its way on from nothingPlaying');
 assert.doesNotMatch(screen, /router\.navigate\('\/library'\)/, 'no fixed button to the Library');
 console.log('ok  : karaoke with nothing playing opens a screen that is on');

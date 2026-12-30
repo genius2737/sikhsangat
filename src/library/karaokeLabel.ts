@@ -12,12 +12,12 @@ export function timingLabel(kind: TimingKind, verified: boolean): string {
   return kind && !verified ? NOT_VERIFIED_LABEL : '';
 }
 
-// The karaoke screen with nothing playing: where to go to start a track. It also opens when only the Kirtan library is
-// on (feat_karaoke_library), and there the Library screen is switched off, so its button goes to the Kirtan library.
-export function nothingPlaying(libraryOn: boolean): { body: string; action: string; to: '/library' | '/kirtan-library' } {
-  return libraryOn
+// The karaoke screen with nothing playing: where to go to start a track. The kirtan is in the Kirtan library; only while that is
+// off is it in the Library.
+export function nothingPlaying(inLibrary: boolean): { body: string; action: string; to: '/library' | '/kirtan-library' } {
+  return inLibrary
     ? { body: 'Open the Library and tap Sing along under a recording to sing or read with it.', action: 'Open the Library', to: '/library' }
-    : { body: `Open the Kirtan library and play a recording that says Sing along, then tap ${OPEN_KARAOKE} under it.`, action: 'Open the Kirtan library', to: '/kirtan-library' };
+    : { body: 'Open the Kirtan library and tap Sing along under a recording to sing with it.', action: 'Open the Kirtan library', to: '/kirtan-library' };
 }
 
 // Whether a playing track can open karaoke: it has word or line timing loaded.

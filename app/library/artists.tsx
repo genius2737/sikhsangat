@@ -13,7 +13,7 @@ import { EmptyListen, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useArtists } from '@/library/hooks';
 import { useTitles } from '@/titles/useTitles';
-import { artistName, filterArtists, type LibraryArtist } from '@/library/logic';
+import { UNKNOWN_ARTIST, artistName, filterArtists, type LibraryArtist } from '@/library/logic';
 import { LibraryHeader, LibraryOff, ListCell, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
 import { needsSearch } from '@/dropdown/logic';
 
@@ -50,8 +50,8 @@ export default function Artists() {
         data={ready ? shown : []}
         keyExtractor={(a) => a.id}
         renderItem={({ item: a, index }) => {
-          const name = tt('ragi', a.id, artistName(a.name));
-          const note = flag('ragi', a.id, artistName(a.name));
+          const name = a.name ? tt('ragi', a.id, a.name) : ct(UNKNOWN_ARTIST);
+          const note = a.name ? flag('ragi', a.id, a.name) : '';
           return (
             <ListCell><View style={[frame(t, index < list.numColumns, index === shown.length - 1), { flexGrow: 1 }]}>
               <Pressable

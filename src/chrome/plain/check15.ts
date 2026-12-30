@@ -12,4 +12,11 @@ export const CHECK15_GROUPS: DraftGroup[] = [
       'Reciter not identified': { pa: 'ਪਾਠੀ ਦਾ ਪਤਾ ਨਹੀਂ', hi: 'पाठी का पता नहीं' },
     },
   },
+  {
+    where: 'app/library/karaoke.tsx, src/library/components.tsx (Sing along with nothing playing; a Library page with no internet, on the website)',
+    text: {
+      'Open the Kirtan library and tap Sing along under a recording to sing with it.': { pa: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ ਅਤੇ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਦੇ ਹੇਠਾਂ "ਨਾਲ ਗਾਓ" ਦਬਾਓ।', hi: 'कीर्तन लाइब्रेरी खोलें और किसी रिकॉर्डिंग के नीचे "साथ गाएँ" दबाएँ।' },
+      'Connect to load {what}.': { pa: '{what} ਖੋਲ੍ਹਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ।', hi: '{what} खोलने के लिए इंटरनेट से जुड़ें।' },
+    },
+  },
 ];
