@@ -180,8 +180,30 @@ test('timeAgo: plain times', () => {
   assert.equal(L.timeAgo('2026-11-25T06:55:00.000Z', now), '5 min ago');
   assert.equal(L.timeAgo('2026-11-25T04:00:00.000Z', now), '3 h ago');
   assert.equal(L.timeAgo('2026-11-24T06:00:00.000Z', now), 'yesterday');
-  assert.equal(L.timeAgo('2026-11-01T06:00:00.000Z', now), '2026-11-01');
+  // Older than a week: the date in words, in the app language (a raw 2026-11-01 stood in the list).
+  assert.equal(L.timeAgo('2026-11-01T06:00:00.000Z', now, 'en-GB'), '1 November 2026');
+  assert.equal(L.timeAgo('2026-11-01T06:00:00.000Z', now, 'pa-IN'), '1 ਨਵੰਬਰ 2026');
+  assert.equal(L.timeAgo('2026-11-01T06:00:00.000Z', now, 'hi-IN'), '1 नवंबर 2026');
+  assert.match(read('../../app/news.tsx'), /timeAgo\(iso, Date\.now\(\), locale\)/);
   assert.equal(L.timeAgo('nope', now), '');
+});
+
+test('shownHeadline: our own title of the daily Hukamnama is in the app language, a paper\'s headline stays the paper\'s', () => {
+  const say = (x) => ({ Hukamnama: 'ਹੁਕਮਨਾਮਾ' }[x] ?? x);
+  assert.equal(L.shownHeadline('Hukamnama, 24 December', 'pa-IN', say), 'ਹੁਕਮਨਾਮਾ, 24 ਦਸੰਬਰ');
+  assert.equal(L.shownHeadline('Hukamnama, 24 December', undefined, say), 'Hukamnama, 24 December');
+  assert.equal(L.shownHeadline('Hukamnama from Sri Darbar Sahib', 'pa-IN', say), 'Hukamnama from Sri Darbar Sahib');
+  for (const f of ['app/news.tsx', 'app/news-item.tsx']) assert.match(read('../../' + f), /shownHeadline\(i(tem)?\.title, locale, say\)/, f);
+});
+
+test('news-item: with no internet the story comes from the list saved on this phone', () => {
+  const src = read('../../app/news-item.tsx');
+  assert.match(src, /await loadNews\(attempt > 0\)/); assert.match(src, /readCache\(await AsyncStorage\.getItem\(CACHE_KEY\)/);
+  assert.match(src, /if \(news && !find\(news\.items\)\) news = await loadNews\(true\)/, 'a story newer than the list in hand is asked for again before it is called gone');
+});
+
+test('the gallery with no internet speaks of photos, not of headlines', () => {
+  assert.match(L.TEXT.galleryFailed, /photos could not be loaded/); assert.match(read('../../app/news-gallery.tsx'), /T\.galleryFailed/);
 });
 
 test('alertLink: a tap on an alert opens only the paper\'s own https link', () => {
@@ -227,6 +249,7 @@ test('own items, the gallery and the story card time (owner request v4, part 3)'
   assert.deepEqual(g.map((p) => p.id), ['abcdef0123456789'], 'only photos with a credit, from our own server');
   assert.deepEqual(L.parseGallery(null), []);
   assert.match(L.storyTime('2026-12-01T08:30:00Z'), /2026/);
+  assert.match(L.storyTime('2026-12-01T08:30:00Z', 'pa-IN'), /^\d+ ਦਸੰਬਰ 2026, \d\d:\d\d$/, 'no English am or pm on a Punjabi page');
   assert.equal(L.storyTime('nope'), '');
   const screen = read('../../app/news.tsx');
   assert.ok(screen.includes("pathname: '/news-item'") && screen.includes('snippet: i.snippet, published: i.published') && screen.includes("'/news-gallery'"), 'own items open our card; papers carry their snippet and time; the gallery is under News');
@@ -255,7 +278,7 @@ test('Sikh news (feat_sikh_news): the flag, the offline cache and the Read full 
 test('a Punjabi or Hindi headline keeps room for its vowel signs (docs/DESIGN-RULES.md)', () => {
   const screen = read('../../app/news.tsx');
   // The 18 px headline used to set 26 for every headline that was not Gurmukhi, so a Hindi one lost typo()'s 1.7.
-  assert.ok(screen.includes('lineHeight: g ? GURMUKHI_LINE(18) : latinText(i.title) ? 26 : HINDI_LINE_18'), 'Gurmukhi, Latin and Hindi each get their line height');
+  assert.ok(screen.includes('lineHeight: g ? GURMUKHI_LINE(18) : latinText(headline) ? 26 : HINDI_LINE_18'), 'Gurmukhi, Latin and Hindi each get their line height');
   assert.ok(/const HINDI_LINE_18 = Math\.round\(18 \* 1\.7\)/.test(screen));
 });
 console.log(`\nnews (app): ${n} passed`);

@@ -2,6 +2,7 @@
 // before it sends. The server checks everything again (backend/professionals.js). No Punjabi or Hindi line was read by a native
 // reader yet: every one is a draft (docs/PROFESSIONALS.md).
 import { NAME, type L3, type Lang } from './name.ts';
+import { asciiDigits } from '../../backend/keyboard.js';
 export type { L3, Lang };
 export type Profession = { id: string; en: string; pa: string; hi: string };
 export type Person = { id: string; name: string; profession: string; city: string; experience: number; languages: string[]; phone?: string };
@@ -23,6 +24,7 @@ export const WORDS: Record<string, L3> = {
   moreFailed: { en: 'More names could not be loaded. Check the internet and try again.', pa: 'ਹੋਰ ਨਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'और नाम लोड नहीं हो सके। इंटरनेट देखें और फिर कोशिश करें।' },
   failed: { en: 'The list could not be read. Check the internet and try again.', pa: 'ਸੂਚੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'सूची पढ़ी नहीं जा सकी। इंटरनेट देखें और फिर कोशिश करें।' },
   retry: { en: 'Try again', pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर कोशिश करें' },
+  oneYear: { en: 'year of experience', pa: 'ਸਾਲ ਦਾ ਤਜਰਬਾ', hi: 'साल का अनुभव' },
   years: { en: 'years of experience', pa: 'ਸਾਲ ਦਾ ਤਜਰਬਾ', hi: 'साल का अनुभव' },
   speaks: { en: 'Languages', pa: 'ਭਾਸ਼ਾਵਾਂ', hi: 'भाषाएँ' },
   copy: { en: 'Copy the number', pa: 'ਨੰਬਰ ਕਾਪੀ ਕਰੋ', hi: 'नंबर कॉपी करें' },
@@ -102,7 +104,7 @@ export const draftProblem = (d: Draft): string => {
   if (d.name.trim().length < 2 || d.city.trim().length < 2 || !d.profession || !d.languages.length || d.registration.trim().length < 3) return 'needAll';
   const exp = Number(d.experience);
   if (d.experience.trim() === '' || !Number.isInteger(exp) || exp < 0 || exp > 70) return 'needExperience';
-  if (!/^\+?\d{7,15}$/.test(d.phone.replace(/[\s\-().]/g, ''))) return 'needPhone';
+  if (!/^\+?\d{7,15}$/.test(asciiDigits(d.phone).replace(/[\s\-().]/g, ''))) return 'needPhone';
   return d.consent ? '' : 'needConsent';
 };
 // The boxes still empty, to mark each one when the form says 'needAll'.
@@ -110,7 +112,9 @@ export const missing = (d: Draft): (keyof Draft)[] => [
   ...(d.name.trim().length < 2 ? ['name' as const] : []), ...(d.profession ? [] : ['profession' as const]), ...(d.city.trim().length < 2 ? ['city' as const] : []),
   ...(d.experience.trim() ? [] : ['experience' as const]), ...(d.languages.length ? [] : ['languages' as const]), ...(d.phone.trim() ? [] : ['phone' as const]), ...(d.registration.trim().length < 3 ? ['registration' as const] : []),
 ];
-export const payload = (d: Draft) => ({ ...d, name: d.name.trim(), city: d.city.trim(), registration: d.registration.trim(), experience: Number(d.experience) });
+export const payload = (d: Draft) => ({ ...d, name: d.name.trim(), city: d.city.trim(), registration: d.registration.trim(), phone: asciiDigits(d.phone), experience: Number(d.experience) });
+// The box for the years takes digits only, those of the Punjabi and Hindi keys too.
+export const yearsTyped = (v: string): string => asciiDigits(v).replace(/\D/g, '').slice(0, 2);
 export const parseList = (j: any): { items: Person[]; total: number; cities: City[] } => ({
   items: Array.isArray(j?.items) ? j.items.filter((x: any) => x && typeof x.id === 'string' && typeof x.name === 'string').map((x: any) => ({ id: x.id, name: String(x.name), profession: String(x.profession), city: String(x.city), experience: Number(x.experience) || 0, languages: Array.isArray(x.languages) ? x.languages.map(String) : [] })) : [],
   total: Number(j?.total) || 0,

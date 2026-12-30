@@ -176,6 +176,28 @@ test('a satsang\'s day and time may be typed as people write them, and go to the
   assert.ok(/const ready = asTyped\(draft\), e = draftError\(ready\)/.test(post) && /buildPayload\(ready\)/.test(post), 'the form checks and sends that form');
 });
 
+test('a phone number typed with Punjabi or Hindi digits is the same number, and deleting the last post says so', () => {
+  const d = satsangDraft({ startsOn: L.dayShown(inDays(10)), startTime: '', phone: '੯੮੭੬੫ ੪੩੨੧੦', whatsapp: '९८७६५४३२१०' });
+  assert.equal(L.draftError(L.asTyped(d)), null);
+  assert.deepEqual([L.buildPayload(L.asTyped(d)).phone, L.buildPayload(L.asTyped(d)).whatsapp], ['98765 43210', '9876543210']);
+  assert.match(read('app/kirat/mine.tsx'), /body=\{note \? say\(note\.msg\) : TEXT\.mineEmpty\}/);
+});
+
+test('what the server answers about a photo has Punjabi and Hindi', () => {
+  const src = read('backend/kirat.js'), said = [...src.matchAll(/(?:badPhoto\(|fieldError\('photos', |msg = )'([^']+)'/g)].map((m) => m[1]).concat([...src.matchAll(/\? '(That picture[^']+)' : '(That picture[^']+)'/g)].flatMap((m) => [m[1], m[2]]));
+  assert.ok(said.length >= 6);
+  for (const s of said) if (s !== 'The photos must be a list.') assert.ok(CHROME_TEXT[s]?.pa && CHROME_TEXT[s]?.hi, s); // that one is never met from the form
+});
+
+test('one post: Back to Kirat goes to Kirat, and a copy button answers in its own card', () => {
+  const one = read('app/kirat/[id].tsx');
+  assert.match(one, /dismissTo\('\/kirat' as never\)/); assert.doesNotMatch(one, /canGoBack/);
+  assert.match(one, /\{answer\('video'\)\}/); assert.match(one, /\{answer\(r\.kind\)\}/);
+});
+test('changing a post shows its own waiting photos on the website too', () => {
+  assert.match(read('app/kirat/post.tsx'), /ownPhoto\(API_URL, id, entry\.key\)/); assert.match(read('src/kirat/photos.ts'), /headers: \{ 'X-Kirat-Key': key \}/);
+});
+
 test('listPath builds the query the server reads', () => {
   assert.equal(L.listPath({ tab: 'jobs' }), '/api/kirat/posts?tab=jobs&limit=20');
   const u = new URL('http://x' + L.listPath({ tab: 'business', type: 'service', category: 'food', city: 'New Delhi', q: ' mithai ', offset: 20 }));

@@ -2,7 +2,7 @@
 // directly. The server (backend/news.js) reads the papers' feeds; this file checks what comes back, keeps the phone's
 // own choices (topics, sources) and filters the list. Every item opens the paper's own page.
 
-import { localDate } from '../chrome/dates.ts';
+import { dateIn, localDate } from '../chrome/dates.ts';
 
 export type Topic = { id: string; label: string };
 export type Source = { id: string; name: string; lang: string; site: string; official: boolean };
@@ -204,8 +204,8 @@ export function visibleItems(items: Item[], prefs: Prefs, topic: string | null):
   return items.filter((i) => !prefs.hiddenSources.includes(i.source) && !prefs.hiddenTopics.includes(i.topic) && (!topic || i.topic === topic));
 }
 
-// "5 min ago", "3 h ago", "2 days ago", or the date. Plain and neutral.
-export function timeAgo(iso: string, now: number): string {
+// "5 min ago", "3 h ago", "2 days ago", or the date in words ("20 December 2026"). Plain and neutral.
+export function timeAgo(iso: string, now: number, locale?: string): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const m = Math.max(0, Math.round((now - t) / 60000));
@@ -215,17 +215,27 @@ export function timeAgo(iso: string, now: number): string {
   if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
   if (d < 7) return d === 1 ? 'yesterday' : `${d} days ago`;
-  return new Date(t).toISOString().slice(0, 10);
+  return localDate(new Date(t), locale, { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+// The headline as shown. "Hukamnama, 24 December" is written by our own server (shownTitle in backend/news.js), so it follows the
+// app language; every other headline is the paper's own and stays as it is.
+const HUKAMNAMA_DAY = /^Hukamnama, (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)$/;
+export function shownHeadline(title: string, locale: string | undefined, say: (s: string) => string): string {
+  const m = HUKAMNAMA_DAY.exec(title);
+  if (!m || !locale) return title;
+  return `${say('Hukamnama')}, ${dateIn({ y: 2024, m: new Date(`${m[2]} 1, 2024`).getMonth() + 1, d: Number(m[1]) }, locale)}`;
 }
 
 export const hasGurmukhi = (v: string) => /[਀-੿]/.test(v);
 
-// The date and time on a story card: "1 December 2026, 14:05" in the phone's own language and time zone.
+// The date and time on a story card: "1 December 2026, 14:05", in the app language and the phone's time zone. With Punjabi or
+// Hindi (a locale is given) always the 24-hour clock, so no English "am" stands beside it.
 export function storyTime(iso: string, locale?: string): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const d = new Date(t);
-  return `${localDate(d, locale, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  return `${localDate(d, locale, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', ...(locale ? { hourCycle: 'h23' as const } : {}) })}`;
 }
 
 // The gallery list from the server: only photos with a credit and our own server's image address.
@@ -266,6 +276,7 @@ export const TEXT = {
   gallery: 'Photo Gallery',
   galleryDetail: (n: number) => (n ? `${n === 1 ? '1 photo' : `${n} photos`}, each with its credit` : 'Photos added by the Sangat Saathi team'),
   galleryEmpty: 'No photos yet.',
+  galleryFailed: 'The photos could not be loaded. Check the internet and try again.',
   galleryIntro: 'Photos added by the Sangat Saathi team, each with the photographer’s credit or the permission it is used with.',
   credit_: (c: string) => `Credit: ${c}`,
   ownGone: 'This item is no longer in News.',

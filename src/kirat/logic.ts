@@ -246,7 +246,8 @@ export function timeTyped(v: string): string {
   }
   return s;
 }
-export const asTyped = (d: Draft): Draft => ({ ...d, startsOn: dayTyped(d.startsOn), startTime: timeTyped(d.startTime) });
+// Phone numbers typed with the digits of the Punjabi or Hindi keys (੯੮੭੬) are the same numbers.
+export const asTyped = (d: Draft): Draft => ({ ...d, startsOn: dayTyped(d.startsOn), startTime: timeTyped(d.startTime), phone: asciiDigits(d.phone), whatsapp: asciiDigits(d.whatsapp) });
 // A kept day as the form shows it: 2027-01-15 is 15-01-2027.
 export const dayShown = (iso: string) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3-$2-$1');
 

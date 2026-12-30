@@ -25,6 +25,11 @@ test('the form says which thing is wrong', () => {
   assert.equal(L.draftProblem(full), '');
   for (const [k, v, want] of [['name', 'H', 'needAll'], ['profession', '', 'needAll'], ['registration', '', 'needAll'], ['languages', [], 'needAll'], ['experience', '99', 'needExperience'], ['experience', '', 'needExperience'], ['phone', '12', 'needPhone'], ['consent', false, 'needConsent']]) assert.equal(L.draftProblem({ ...full, [k]: v }), want, k);
 });
+test('Punjabi and Hindi digits count as digits, and one year is one year', () => {
+  assert.equal(L.yearsTyped('੧੨'), '12'); assert.equal(L.yearsTyped('१२ साल'), '12'); assert.equal(L.yearsTyped('123'), '12');
+  const typed = { ...full, phone: '੯੮੭੬੫ ੪੩੨੧੦' }; assert.equal(L.draftProblem(typed), ''); assert.equal(L.payload(typed).phone, '98765 43210');
+  assert.equal(L.w('oneYear', 'en'), 'year of experience'); assert.match(read('app/professionals/index.tsx'), /p\.experience === 1 \? 'oneYear' : 'years'/); assert.match(read('app/professionals/register.tsx'), /yearsTyped\(v\)/);
+});
 test('every empty box is named, not only that something is missing', () => {
   assert.deepEqual(L.missing(L.emptyDraft()), ['name', 'profession', 'city', 'experience', 'phone', 'registration']); assert.deepEqual(L.missing(full), []);
   assert.deepEqual(L.missing({ ...full, city: ' ', languages: [] }), ['city', 'languages']);
