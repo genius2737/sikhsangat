@@ -1,4 +1,4 @@
-// Tests for the Barakhadi chart logic (feat_barakhadi). Run: npm run test:barakhadi (Node 22.18+)
+// Tests for the Painti Akhri chart logic (feat_barakhadi). Run: npm run test:barakhadi (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COLUMNS, CONSONANTS, barakhadiQuestion, barakhadiRound, parseKey, rowKeys, rowMastered, syllableKey, barakhadiTrack } from './barakhadi.ts';
@@ -52,5 +52,22 @@ test('it sits behind feat_barakhadi, on by default (20 Dec 2026), and plays the 
   const items = JSON.parse(src('backend/gurmukhi-sound-items.json')).map((i) => i.text.normalize('NFC'));
   for (const c of CONSONANTS) for (const k of rowKeys(c.glyph)) assert.ok(items.includes(parseKey(k).text.normalize('NFC')), `${k} has a place for a recording`);
   assert.match(src('src/learn/pages/barakhadi.tsx'), /on\('barakhadi'\)/);
+});
+test('the chart is called Painti Akhri in every language (owner, 30 Dec 2026); the old word is only a word to search by', () => {
+  const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  const OLD = /(?<!feat_|learn\/|test:|S\.|\w|<)[Bb]arakhadi(?![\w.(:'"`}<])|['"]Barakhadi|ਬਾਰਾਂ?ਖੜੀ|बारह ?ख/u;
+  for (const f of ['src/chrome/learnArea.ts', 'src/chrome/plain/check6.ts', 'src/gurmukhi/recorder.ts', 'src/learn/pages/index.tsx', 'src/learn/pages/letters.tsx', 'src/learn/pages/barakhadi.tsx', 'src/learn/pages/record.tsx', 'src/gurmukhi/SoundParts.tsx',
+    'backend/admin.html', 'backend/adminpreview.js', 'backend/adminwordslong.js', 'backend/server.js', 'docs/release/PLAY-LISTING.md', 'docs/OWNER-GUIDE.md', 'README.md']) {
+    const at = src(f).split('\n').filter((l) => !l.startsWith('import ')).find((l) => OLD.test(l));
+    assert.equal(at?.slice(0, 200), undefined, f);
+  }
+  const page = src('src/learn/pages/barakhadi.tsx');
+  assert.match(page, /title: ct\('Painti Akhri'\)/);
+  assert.match(page, /<H [^\n]*ct\('Letters with vowel signs'\)\}<\/H>/, 'one plain line says what the chart holds');
+  for (const w of ["'Painti Akhri': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ', hi: 'पैंती अखरी' }", "'Letters with vowel signs': { pa: 'ਲਗਾਂ-ਮਾਤਰਾਂ ਨਾਲ ਅੱਖਰ', hi: 'मात्राओं के साथ अक्षर' }"]) assert.ok(src('src/chrome/plain/check6.ts').includes(w), w);
+  // The two tiles of the home stand side by side: each says what it holds, on a phone too.
+  const home = src('src/learn/pages/index.tsx');
+  assert.match(home, /short=\{ct\('The 35 letters'\)\}/); assert.match(home, /short=\{ct\('With vowel signs'\)\}/);
+  assert.match(src('src/search/logic.ts'), /id: 'painti', href: '\/learn\/barakhadi'[^\n]*'barakhadi'[^\n]*'ਬਾਰਾਖੜੀ'[^\n]*'बारहखड़ी'/);
 });
 console.log(n + ' passed');

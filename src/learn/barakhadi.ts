@@ -1,4 +1,4 @@
-// Barakhadi (feat_barakhadi, off by default): every consonant with every vowel sign, in a chart and a practice round.
+// Painti Akhri (feat_barakhadi; "barakhadi" stays in the switch, the address and the saved keys): the letters with every vowel sign, in a chart and a practice round.
 // Pure: the letters and signs come from src/data/gurmukhi, the scoring from adapt.ts. The sounds in
 // English letters are not verified by ear; the screen plays them through src/gurmukhi/useSound.ts.
 import { BASE_SOUND, LETTERS, VOWELS } from '../data/gurmukhi.ts';

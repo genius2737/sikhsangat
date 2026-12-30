@@ -74,7 +74,7 @@ export default function Letters() {
             ))}
           </View>
           <Barakhadi sound={sound} />
-          {on('barakhadi') ? <Button title={ct('Barakhadi: every letter with every vowel sign')} tone="ghost" onPress={() => router.push('/learn/barakhadi')} style={{ marginTop: 14 }} /> : null}
+          {on('barakhadi') ? <Button title={ct('Open Painti Akhri: the whole chart')} tone="ghost" onPress={() => router.push('/learn/barakhadi')} style={{ marginTop: 14 }} /> : null}
 
           <LHeading>{ct('Your practice')}</LHeading>
           <P muted>{progress.rounds ? ct('Best practice score: {best} / {total}', { best: progress.best, total: ROUND_LENGTH }) : ct('No practice rounds yet.')}</P>

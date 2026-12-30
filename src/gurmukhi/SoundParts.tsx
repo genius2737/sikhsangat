@@ -1,4 +1,4 @@
-// Gurmukhi sound (feat_gurmukhi_sound): the speaker buttons, the barakhadi grid and the pronunciation tutor.
+// Gurmukhi sound (feat_gurmukhi_sound): the speaker buttons, the Painti Akhri grid and the pronunciation tutor.
 // Every screen that uses these first checks on('gurmukhi_sound'); while it is off none of this is drawn.
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -20,7 +20,7 @@ export const S = {
   none: 'Sound not added yet', loading: 'Looking for recordings', offline: 'Offline: recordings cannot be reached, so the phone\'s own voice is used when it has one.',
   failed: 'The recording did not open. Check the internet and try again.', failedVoice: 'The recording did not open, so the phone\'s own voice was used.',
   speed: 'Speed', normal: 'Normal', slowSpeed: 'Slow',
-  barakhadi: 'Barakhadi: a letter with each vowel sign', barakhadiHelp: 'Pick a letter, then tap each box to hear it.', pickLetter: (n: string) => `Letter ${n}`,
+  barakhadi: 'Letters with vowel signs', barakhadiHelp: 'Pick a letter, then tap each box to hear it.', pickLetter: (n: string) => `Letter ${n}`,
   tutor: 'Pronunciation tutor', stepOf: (n: number) => `Step ${n} of 3`,
   mouth: 'Mouth position', mouthNote: 'A guide in words.',
   s1: 'Listen', s1Help: 'Hear the sound a few times, slowly first.',
@@ -111,7 +111,7 @@ function SpeedPick({ value, onChange }: { value: Speed; onChange: (s: Speed) => 
   );
 }
 
-// Barakhadi: pick a consonant, tap each vowel-sign box to hear it. A box with no sound at all is only shown, never a dead button.
+// Painti Akhri: pick a consonant, tap each vowel-sign box to hear it. A box with no sound at all is only shown, never a dead button.
 export function Barakhadi({ sound }: { sound: Sound }) {
   const t = useTheme();
   const ct = useChrome();

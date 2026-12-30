@@ -34,14 +34,14 @@ function LettersRow({ x }: { x?: Experience }) {
   const ct = useChrome();
   const lang = useChromeLang();
   const more = useMoreTree();
-  return <ArchTile scale={x?.textScale} icon="text" label={renamedAs(more, ID.letters, lang) ?? ct('Alphabet and sounds')} detail={ct('The 35 letters, the vowel signs and letter practice.')} onPress={() => router.push('/learn/letters')} />;
+  return <ArchTile scale={x?.textScale} icon="text" label={renamedAs(more, ID.letters, lang) ?? ct('Alphabet and sounds')} detail={ct('The 35 letters, the vowel signs and letter practice.')} short={ct('The 35 letters')} onPress={() => router.push('/learn/letters')} />;
 }
 
-// Barakhadi: every letter with every vowel sign, to look at and to hear.
+// Painti Akhri: every letter with every vowel sign, to look at and to hear.
 function BarakhadiRow({ x }: { x?: Experience }) {
   const { on } = useContent();
   const ct = useChrome();
-  return on('barakhadi') ? <ArchTile scale={x?.textScale} icon="grid-outline" label={ct('Barakhadi')} detail={ct('Every letter with every vowel sign.')} onPress={() => router.push('/learn/barakhadi')} /> : null;
+  return on('barakhadi') ? <ArchTile scale={x?.textScale} icon="grid-outline" label={ct('Painti Akhri')} detail={ct('Letters with vowel signs')} short={ct('With vowel signs')} onPress={() => router.push('/learn/barakhadi')} /> : null;
 }
 
 // The home is one path: the next step on top, the parts of the course under it, and one row that holds everything else

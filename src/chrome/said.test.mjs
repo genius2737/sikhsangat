@@ -113,7 +113,7 @@ test('what the games say after an answer, at the end of a round and when they ge
   turned(A.addedMessage([]), 'added');
   const T = (tier, rights) => ({ tier, rights });
   for (const [free, crs] of [[T(1, 1), null], [T(0, 5), T(2, 3)], [null, T(3, 1)]]) turned(A.gameProgressText({ played: true, free, course: crs, tier: 1, score: 0, rights: 3, ids: [] }), 'progress');
-  for (const id of ['level:3', 'course:letter-pop', 'letter-pop:letters']) turned(L.trackLabel(id), 'track');
+  for (const id of ['level:3', 'course:letter-pop', 'letter-pop:letters', 'barakhadi:ਕ']) turned(L.trackLabel(id), 'track');
   for (const c of [0, 1, 5]) turned(C.practiceIntro(c), 'practice intro');
   turned(L.SOUND_COUNT, 'sounds');
 });

@@ -16,7 +16,7 @@ import { useSound } from '@/gurmukhi/useSound';
 import { HomeButton } from '@/page/WayOn';
 import { LearnButton } from '@/learn/wayOn';
 
-// Barakhadi (feat_barakhadi): each consonant with every vowel sign, in English letters and with the same sound as
+// Painti Akhri (feat_barakhadi): each consonant with every vowel sign, in English letters and with the same sound as
 // Alphabet and sounds (src/gurmukhi/useSound.ts: a recording, else a named computer voice, else it says there is none).
 // Works offline: everything but the recordings is on the phone.
 export default function Barakhadi() {
@@ -55,8 +55,8 @@ export default function Barakhadi() {
   const next = () => { sound.stop(); shownAt.current = Date.now(); setChosen(null); setAt((a) => a + 1); };
   const detail = useMemo(() => (picked ? parseKey(picked) : null), [picked]);
 
-  if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: ct('Barakhadi') }} /><Card><P>{ct('The Barakhadi chart is not switched on yet.')}</P><HomeButton /></Card></Screen>;
-  if (!ready) return <Screen><Stack.Screen options={{ title: ct('Barakhadi') }} /><P muted>{ct('Loading your progress…')}</P></Screen>;
+  if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: ct('Painti Akhri') }} /><Card><P>{ct('Painti Akhri is not switched on yet.')}</P><HomeButton /></Card></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: ct('Painti Akhri') }} /><P muted>{ct('Loading your progress…')}</P></Screen>;
 
   if (row) {
     const letter = CONSONANTS.find((l) => l.glyph === row)!;
@@ -128,7 +128,8 @@ export default function Barakhadi() {
   const oneLine = ct('{n} of {total} mastered', { n: rowMastered(state, one.glyph), total: COLUMNS.length });
   return (
     <Screen>
-      <Stack.Screen options={{ title: ct('Barakhadi') }} />
+      <Stack.Screen options={{ title: ct('Painti Akhri') }} />
+      <H style={{ ...typo('title', ct('Letters with vowel signs')), marginBottom: 6 }}>{ct('Letters with vowel signs')}</H>
       <P style={{ marginBottom: 12 }}>{ct(canHear ? 'Pick a letter, then tap a box to hear it with that vowel sign.' : 'Pick a letter, then tap a box to see it large with its sound in English letters. There is no recording for these sounds yet.')}</P>
       <ScrollRow contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
         {CONSONANTS.map((l, i) => (

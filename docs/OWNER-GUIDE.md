@@ -136,7 +136,7 @@ These are built, covered by automated tests, and switched on:
 - Listen: Radio (official streams and players), Kirtan, the Library (SikhLive.com), the Kirtan library by raga and
   ragi, Katha, Videos and Paath audio. Every link plays or opens inside the app.
 - Kirtan karaoke tools: tune guide, sing after the ragi, slower practice, music only, practice log.
-- Learn Gurmukhi letters with sounds and the Barakhadi chart.
+- Learn Gurmukhi letters with sounds and the Painti Akhri chart.
 - Gurdwara finder (OpenStreetMap), Baby names (with today's Hukamnama letter).
 - Pangti of the day, the Today block on Home, calendar reminders, the Gurbani alarm, the Credits page, and a side
   menu on wide screens.

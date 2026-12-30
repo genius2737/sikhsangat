@@ -41,7 +41,7 @@ their recordings straight into the course; otherwise each waits for Approve on t
 only a hash is kept. Codes can be taken back at any time; recordings stay.
 
 In the app or on the website: Learn Gurmukhi, Settings, Record the letters. Enter the code once (kept on that device until
-Sign out). Agree once that the voice is used in Sangat Saathi. Then for each letter, vowel sign, barakhadi box and word:
+Sign out). Agree once that the voice is used in Sangat Saathi. Then for each letter, vowel sign, Painti Akhri box and word:
 Record (stops by itself after 5 seconds), Hear my recording, Redo, and Use this recording (or Send for approval). Next
 not recorded moves on. A recorder can take out their own recordings.
 

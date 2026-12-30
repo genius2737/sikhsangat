@@ -1,5 +1,5 @@
 // Record the letters (feat_gurmukhi_record, with Gurmukhi sound on): the person the owner chose records each letter,
-// vowel sign, barakhadi box and word, in the phone app or on the website. Record, hear it back, redo as often as
+// vowel sign, Painti Akhri box and word, in the phone app or on the website. Record, hear it back, redo as often as
 // needed, then use it. A code that may publish puts the recording straight into the course, where it plays before the
 // phone's voice; any other code sends it for the owner's Approve in the dashboard. The code is kept on this device only.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';

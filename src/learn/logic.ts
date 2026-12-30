@@ -659,6 +659,7 @@ export function trackLabel(id: string): string {
   const a = id.slice(0, id.indexOf(':')), b = id.slice(id.indexOf(':') + 1);
   if (a === 'level') { const l = LEVELS[Number(b) - 1]; return l ? `Level ${l.n}: ${l.title}` : id; }
   if (a === 'course') return `Step by step: ${GAMES.find((g) => g.id === b)?.title ?? b}`;
+  if (a === 'barakhadi') return `Painti Akhri: ${b}`; // a row of the chart (src/learn/barakhadi.ts)
   const g = GAMES.find((y) => y.id === a);
   return g ? `${g.title}, ${b}` : id;
 }

@@ -54,7 +54,7 @@ test('screens: a missing sound shows words, never a button', () => {
   const noneAt = speak.indexOf("if (src.kind === 'none')"), pressAt = speak.indexOf('<Pressable');
   assert.ok(noneAt > 0 && pressAt > noneAt, 'the none case is handled before the button');
   assert.match(speak.slice(noneAt, pressAt), /return <P muted[^\n]*S\.none/);
-  // Barakhadi: a box with no sound is a View, not a Pressable.
+  // Painti Akhri: a box with no sound is a View, not a Pressable.
   assert.match(parts, /const speakable = sound\.source\(c\.text\)\.kind !== 'none'/);
   assert.match(parts, /return speakable \? \(\s*<Pressable[\s\S]*?\) : \(\s*<View key=\{c\.text\}/);
   // Record the letters: Hear it now only with a sound, and it names a Hindi voice as one.

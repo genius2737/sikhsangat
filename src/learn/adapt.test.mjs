@@ -339,6 +339,7 @@ test('every game has a list and builds a good question for each open item', () =
   assert.equal(trackLabel('letter-pop:letters'), 'Letter Pop, letters');
   assert.equal(trackLabel('level:3'), 'Level 3: Vowel signs');
   assert.equal(trackLabel('course:match-pairs'), 'Step by step: Match Pairs');
+  assert.equal(trackLabel('barakhadi:ਕ'), 'Painti Akhri: ਕ', 'never the saved key itself');
 });
 test('harder tiers really give more choices in every game that has them', () => {
   const p = gamePool('letter-pop', 2, data, x);
