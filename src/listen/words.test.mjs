@@ -88,6 +88,17 @@ for (const [en, v] of Object.entries(LISTEN_TEXT)) {
 }
 console.log(`listen words: ${Object.keys(LISTEN_TEXT).length} drafts, ${FILES.length} screens checked`);
 
+// Every station the app lists has its name in Punjabi and Hindi, and Radio, Listen and the player say the same one (30 Dec 2026:
+// Radio showed "Simran" with its Punjabi name twice under it, and most stations only in English).
+{
+  const { qualityOf, linkItems, linkPlay } = await import('./logic.ts');
+  const seed = JSON.parse(readFileSync(new URL('../data/seed/radio.json', import.meta.url), 'utf8'));
+  const listed = linkItems('radio', seed).filter((l) => linkPlay(l, true) !== 'page' && !l.amritvela);
+  assert.ok(listed.length >= 13);
+  for (const l of listed) { const t = CHROME_TEXT[qualityOf(l.title).base]; assert.ok(t && GURMUKHI.test(t.pa) && DEVA.test(t.hi), `no Punjabi or Hindi name: ${l.title}`); }
+  for (const f of ['app/radio.tsx', 'app/(tabs)/listen.tsx']) assert.match(readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), /const nameOf = .*stationTitle\(/, f);
+}
+
 // A live station reads in the app language in the player: its own Gurmukhi name in Punjabi, one name only, never twice.
 {
   const st = { kind: 'radio', title: 'SikhNet Radio', gurmukhi: 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ', note: 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ', artist: '', theme: '' };

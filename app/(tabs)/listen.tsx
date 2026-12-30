@@ -25,7 +25,7 @@ import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { lazyPiece } from '@/page/LazyPage';
 import { listening } from '@/page/areas';
-import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, isDarbarSahib, linkToItem, plainNote, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
+import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, isDarbarSahib, linkToItem, plainNote, PLAY_TEXT, phaseLabel, stationTitle, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openInApp } from '@/links/open';
 import { useInPage, useOwnPlayer, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
@@ -86,7 +86,7 @@ function Listen() {
     const how = linkPlay(l, radioOn);
     const it = how === 'stream' ? linkToItem(l) : null;
     if (it) { setEmbedFor(null); return current?.key === it.key ? toggle() : play(it); }
-    if (how === 'embed') return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url });
+    if (how === 'embed') return setEmbedFor({ list: l.kind, id: l.id, title: nameOf(l), credit: l.credit, embed: l.embed, url: l.url });
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
     if (!openInApp(l.url, { title: l.title, source: l.credit })) setLinkFailed(ct('This link could not be opened in the app. You can visit {host} yourself.', { host: linkHost(l.url) }));
   };
@@ -151,8 +151,10 @@ function Listen() {
 
   // The quality that plays: the one playing, else the one chosen before, else the best.
   const chosenOf = (s: ListenLink, playingQ?: string) => s.qualities?.find((q) => q.key === playingQ) ?? s.qualities?.find((q) => q.id === qualities[s.title]) ?? s;
+  // A station's name in the app language, the same as on Radio and in the player.
+  const nameOf = (s: ListenLink) => (s.kind === 'radio' ? stationTitle(s, lang, ct) : s.title);
   const qualityOf = (s: ListenLink, l: ListenLink, stationPlaying: boolean) => (s.qualities ? (
-    <QualityChoice title={s.title} ids={s.qualities.map((q) => q.id)} value={l.id} onPick={(id) => {
+    <QualityChoice title={s.title} name={nameOf(s)} ids={s.qualities.map((q) => q.id)} value={l.id} onPick={(id) => {
       // Playing now: carry on in the chosen quality straight away.
       const q = s.qualities!.find((x) => x.id === id), next = q ? linkToItem(q) : null;
       if (stationPlaying && next && next.key !== current?.key) play(next);
@@ -178,17 +180,16 @@ function Listen() {
     const stationPlaying = !!playingQ && phase !== 'paused' && phase !== 'error';
     const state = isCurrent ? ct(phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : unavailable(l.kind, l.id) ? ct(UNAVAILABLE_TEXT) : '';
     const icon = how === 'embed' ? 'radio-outline' : how === 'amritvela' && on('amritvela') ? 'chevron-forward' : 'open-outline';
-    const here = rowPlayOf && how !== 'stream' && how !== 'amritvela' ? rowPlayOf(how === 'embed' ? l.embed || l.url : l.url, l.title) : null;
-    const playsHere = how === 'embed' && here ? rowPlayOf!(l.url, l.title) : here;
+    const name = nameOf(station);
+    const here = rowPlayOf && how !== 'stream' && how !== 'amritvela' ? rowPlayOf(how === 'embed' ? l.embed || l.url : l.url, name) : null;
     // A radio row says what it is and where from; the play mark says the rest, and who provides it is at the end of the list.
-    const name = station.kind === 'radio' && lang === 'pa' && l.gurmukhi ? l.gurmukhi : station.title;
-    const about = station.kind === 'radio' ? [state, name === station.title && ct(station.title) !== station.title ? ct(station.title) : '', plainNote(l.detail) ? ct(plainNote(l.detail)) : ''] : null;
+    const about = station.kind === 'radio' ? [state, plainNote(l.detail) ? ct(plainNote(l.detail)) : ''] : null;
     const row = (
       <ListItem
         key={station.key}
         label={name}
         detail={about ? about.filter(Boolean).join(' · ') : [state, lang === 'hi' ? '' : l.gurmukhi, here ? [l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
-        a11y={here?.name}
+        a11y={here?.name ?? (it ? ct(active ? 'Pause {title}' : 'Play {title}', { title: name }) : undefined)}
         onPress={() => openLink(l)}
         right={here?.play ? <InPageMark current={inPage?.url === (how === 'embed' ? l.embed : l.url)} />
           : how === 'stream' ? <PlayMark playing={active} current={isCurrent} />

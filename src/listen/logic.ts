@@ -213,9 +213,9 @@ export const subtitle = (it: ListenItem, tr: Tr = sameTr) => (it.kind === 'radio
   : it.kind === 'library' ? [it.artist || tr('Unknown artist'), it.theme].filter(Boolean).join(' · ')
   : [it.artist, it.theme].filter(Boolean).join(' · ') || tr('Kirtan'));
 
-// A live station in the player, in the app language: its own Gurmukhi name in Punjabi, and never the Gurmukhi name as the
+// A live station in the player and in the lists of Radio and Listen, in the app language: its own Gurmukhi name in Punjabi, and never the Gurmukhi name as the
 // line under an English or Hindi one. Everything else reads as it came.
-export const stationTitle = (it: ListenItem, lang: string, tr: Tr = sameTr) => (it.kind !== 'radio' ? it.title : lang === 'pa' && it.gurmukhi ? it.gurmukhi : tr(it.title));
+export const stationTitle = (it: Pick<ListenItem, 'kind' | 'title' | 'gurmukhi'>, lang: string, tr: Tr = sameTr) => (it.kind !== 'radio' ? it.title : lang === 'pa' && it.gurmukhi ? it.gurmukhi : tr(it.title));
 
 // Distinct non-empty values, sorted, for the filter pills.
 export const facet = (items: ListenItem[], field: 'theme' | 'artist') =>
