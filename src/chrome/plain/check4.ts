@@ -11,6 +11,7 @@ export const CHECK4_GROUPS: DraftGroup[] = [
       'SGPC Live Kirtan, Sri Harmandir Sahib (YouTube)': { pa: 'ਸਿੱਧਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ (YouTube)', hi: 'सीधा कीर्तन, श्री हरिमंदर साहिब (YouTube)' },
       'SGPC, Sri Amritsar': { pa: 'SGPC, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ', hi: 'SGPC, श्री अमृतसर' },
       'SGPC, Sri Amritsar (YouTube)': { pa: 'SGPC, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ (YouTube)', hi: 'SGPC, श्री अमृतसर (YouTube)' },
+      'Live from Sachkhand Sri Harmandir Sahib, Sri Amritsar': { pa: 'ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਤੋਂ ਸਿੱਧਾ', hi: 'सचखंड श्री हरिमंदर साहिब, श्री अमृतसर से सीधा' },
       'All Gurbani Styles': { pa: 'ਹਰ ਤਰ੍ਹਾਂ ਦਾ ਕੀਰਤਨ', hi: 'हर तरह का कीर्तन' },
       'Western - Non Traditional': { pa: 'ਪੱਛਮੀ ਅੰਦਾਜ਼ ਦਾ ਕੀਰਤਨ', hi: 'पश्चिमी अंदाज़ का कीर्तन' },
       'Classical Raag': { pa: 'ਸ਼ਾਸਤਰੀ ਰਾਗ', hi: 'शास्त्रीय राग' },
