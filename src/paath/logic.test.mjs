@@ -26,6 +26,8 @@ test('the bani reader is titled by the link, else by the bani, never only "Bani"
   assert.equal(readerTitle('', '21'), 'Rehras Sahib');
   assert.equal(readerTitle(['Anand Sahib', 'x'], '10'), 'Anand Sahib', 'a title given twice: the first');
   assert.equal(readerTitle(undefined, ['23', '2']), 'Kirtan Sohila');
+  assert.equal(readerTitle('Anand Sahib', '23'), 'Kirtan Sohila', 'a link with the title of another bani');
+  assert.equal(readerTitle('Something new', '999'), 'Something new');
   assert.equal(readerTitle(undefined, 'abc'), 'Bani');
   assert.equal(readerTitle(undefined, '99999'), 'Bani');
   const screen = read('../../app/bani/[id].tsx');

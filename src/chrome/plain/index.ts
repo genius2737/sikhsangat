@@ -7,6 +7,7 @@ import { READING_GROUPS } from './reading.ts';
 import { LISTENING_GROUPS } from './listening.ts';
 import { LIFE_GROUPS } from './life.ts';
 import { DISCOVER_GROUPS } from './discover.ts';
+import { CHECK2_GROUPS } from './check2.ts';
 
-export const PLAIN_GROUPS: DraftGroup[] = [...NAV_GROUPS, ...PLACES_GROUPS, ...READING_GROUPS, ...LISTENING_GROUPS, ...LIFE_GROUPS, ...DISCOVER_GROUPS];
+export const PLAIN_GROUPS: DraftGroup[] = [...NAV_GROUPS, ...PLACES_GROUPS, ...READING_GROUPS, ...LISTENING_GROUPS, ...LIFE_GROUPS, ...DISCOVER_GROUPS, ...CHECK2_GROUPS];
 export const PLAIN_TEXT: DraftGroup['text'] = Object.assign({}, ...PLAIN_GROUPS.map((g) => g.text));

@@ -75,6 +75,7 @@ function Nitnem() {
           count={count}
           total={filter === 'All' ? NITNEM.length : groups[filter].length}
           next={next ? (pa && next.gurmukhi) || baniIn(lang, next.id, next.title) : undefined}
+          done={next && isRead(next, nextWhen) ? ct(`${nextWhen} Nitnem`) : undefined}
           part={next && !isRead(next, nextWhen) ? partRead(keyOf(next)) : 0}
           onStart={() => { if (next) openBani(next, nextWhen); }}
         />

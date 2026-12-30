@@ -6,7 +6,7 @@ import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { EmptyListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
-import { baniName, folderFor, tr, versionsText } from '@/paath/logic';
+import { BANI_NAMES, baniName, folderFor, tr, versionsText } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { BaniLibrary, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { PageLanguage } from '@/listen/PageLanguage';
@@ -30,8 +30,8 @@ export default function BaniFolderScreen() {
   const shown = baniIn(lang, baniId, name);
   // "Bani folder" is a top bar name (src/chrome/headerTitles.ts), as the root layout shows it.
   if (!enabled || !on('bani_folders')) return <Screen grid><Stack.Screen options={{ title: ht('Bani folder') }} /><StateNote art={EmptySaved} body={ct('Bani folders are not switched on.')}><HomeButton /></StateNote></Screen>;
-  // An address without a bani (a cut-off link) said "Bani NaN".
-  if (!(baniId > 0)) return <Screen grid><Stack.Screen options={{ title: ht('Bani folder') }} /><P style={{ textAlign: 'center' }}>{ct('Choose a bani from Paath audio.')}</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label={tr('paathAudio', lang)} icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
+  // An address without a bani (a cut-off link) said "Bani NaN", one with a number no bani has "Bani 88888".
+  if (!(baniId > 0) || (rec.load === 'ready' && !BANI_NAMES[baniId] && !rec.data[baniId] && !items.some((x) => x.baniId === baniId))) return <Screen grid><Stack.Screen options={{ title: ht('Bani folder') }} /><P style={{ textAlign: 'center' }}>{ct('Choose a bani from Paath audio.')}</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label={tr('paathAudio', lang)} icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
   const tracks = rec.data[baniId] ?? [];
   const folder = folderFor(items, baniId, tracks.length ? { [baniId]: tracks.length } : undefined);
   return (

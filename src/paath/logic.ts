@@ -66,15 +66,16 @@ export const plainTitle = (raw: unknown) => plainRoman(raw).replace(/(^|\s)(\p{L
 // ("aradhaas", "ana(n)dh saahib") is for typing, not a title; for an id we do not know it is shown as plain words.
 export const baniTitle = (id: number, translit: string) => ownBani('en', id) ?? BANI_NAMES[id] ?? plainTitle(translit);
 
-// The header of the bani reader (app/bani/[id].tsx): the title the link gave (the first, if the link gave it twice), else
-// the bani's own name. Gutkas and some saved links open a bani with no title, and the header said only "Bani".
+// The header of the bani reader (app/bani/[id].tsx): the bani's own name, else the title the link gave (the first, if the
+// link gave it twice). Gutkas and some saved links open a bani with no title, and the header said only "Bani".
 export function readerTitle(param: unknown, id: unknown): string {
   const given = Array.isArray(param) ? param[0] : param;
   const n = Number(Array.isArray(id) ? id[0] : id);
   const own = ownBani('en', n);
   if (own) return own; // a link made before the owner changed the name still says the old one
-  if (typeof given === 'string' && given.trim()) return given.trim();
-  return Number.isInteger(n) && n > 0 && BANI_NAMES[n] ? BANI_NAMES[n] : 'Bani';
+  // The bani's own name before the link's: /bani/23?title=Anand Sahib was headed Anand Sahib over the text of Sohila.
+  if (Number.isInteger(n) && n > 0 && BANI_NAMES[n]) return BANI_NAMES[n];
+  return typeof given === 'string' && given.trim() ? given.trim() : 'Bani';
 }
 
 // ---------- languages ----------
@@ -253,8 +254,8 @@ export function reciterSets<T extends { artist: string }>(library: Record<number
 }
 // The Nitnem banis a reciter has no recording of here, in daily order: said plainly under his list.
 export const missingNitnem = (set: ReciterSet<unknown>): number[] => (set.nitnem ? NITNEM_IDS.filter((id) => !set.banis.some((b) => b.baniId === id)) : []);
-// "5 of 7 Nitnem banis" beside a reciter's name. Punjabi and Hindi need a native-speaker check.
-export const nitnemCount = (n: number, lang: Lang) => (lang === 'pa' ? `ਨਿਤਨੇਮ ਦੀਆਂ 7 ਵਿੱਚੋਂ ${n} ਬਾਣੀਆਂ` : lang === 'hi' ? `नितनेम की 7 में से ${n} बाणियाँ` : `${n} of 7 Nitnem banis`);
+// "Nitnem 5/7" beside a reciter's name: he has five of the seven banis here. Short, or it cuts the name off on a phone.
+export const nitnemCount = (n: number, lang: Lang) => (lang === 'pa' ? `ਨਿਤਨੇਮ ${n}/7` : lang === 'hi' ? `नितनेम ${n}/7` : `Nitnem ${n}/7`);
 
 // ---------- my Nitnem (feat_my_nitnem) ----------
 // The person's own daily list: any bani, by any reciter, one chosen recording per entry. Kept on the phone as ids only

@@ -9,11 +9,12 @@ import { useTextScale } from '@/display/lines';
 import { LARGE_TEXT } from '@/display/logic';
 
 // `next`: what Start opens. `part`: how far it was read today, 0 to 1.
-export function NitnemHero({ title, count, total, next, part = 0, onStart }: { title: string; count: number; total: number; next?: string; part?: number; onStart: () => void }) {
+// `done`: the part of this hour that is all read, while an earlier one is not (at night, the morning): nothing is "next" then.
+export function NitnemHero({ title, count, total, next, part = 0, done, onStart }: { title: string; count: number; total: number; next?: string; part?: number; done?: string; onStart: () => void }) {
   const t = useTheme();
   const ct = useChrome();
   const all = count >= total;
-  const line = all ? ct('All read today') : !next ? '' : part > 0 ? ct('{name}, {n}% read', { name: next, n: Math.max(1, Math.round(part * 100)) }) : ct('Next: {name}', { name: next });
+  const line = all ? ct('All read today') : done ? ct('{part}: read for today', { part: done }) : !next ? '' : part > 0 ? ct('{name}, {n}% read', { name: next, n: Math.max(1, Math.round(part * 100)) }) : ct('Next: {name}', { name: next });
   return (
     <View style={{ backgroundColor: t.navy, borderRadius: radius.card, padding: 16, gap: 12, marginTop: 4 }}>
       <View>
@@ -21,7 +22,7 @@ export function NitnemHero({ title, count, total, next, part = 0, onStart }: { t
         <Text style={[typo('label', ct('Read today: {count} of {total}', { count, total })), { color: t.onNavySub, marginTop: 4 }]}>{ct('Read today: {count} of {total}', { count, total })}</Text>
         {line ? <Text style={[typo('bodyStrong', line), { color: t.onNavy, marginTop: 6 }]}>{line}</Text> : null}
       </View>
-      <Button title={ct(all ? 'Read again' : count > 0 || part > 0 ? 'Continue' : 'Start')} tone="accent" icon="arrow-forward" onPress={onStart} />
+      <Button title={ct(all || done ? 'Read again' : count > 0 || part > 0 ? 'Continue' : 'Start')} tone="accent" icon="arrow-forward" onPress={onStart} />
     </View>
   );
 }

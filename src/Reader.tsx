@@ -142,8 +142,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (!options && !more) return;
     if (Platform.OS === 'web') {
       const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOptions(false); setMore(false); } };
-      window.addEventListener('keydown', key);
-      return () => window.removeEventListener('keydown', key);
+      window.addEventListener('keydown', key, true); // on its way down: a text box keeps its keys to itself
+      return () => window.removeEventListener('keydown', key, true);
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setOptions(false); setMore(false); return true; });
     return () => sub.remove();
@@ -164,8 +164,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (!pane || wide) return;
     if (Platform.OS === 'web') {
       const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPane(false); };
-      window.addEventListener('keydown', key);
-      return () => window.removeEventListener('keydown', key);
+      window.addEventListener('keydown', key, true); // on its way down: a text box keeps its keys to itself
+      return () => window.removeEventListener('keydown', key, true);
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setPane(false); return true; });
     return () => sub.remove();
@@ -260,8 +260,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (!finding) return;
     if (Platform.OS === 'web') {
       const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setFinding(false); };
-      window.addEventListener('keydown', key);
-      return () => window.removeEventListener('keydown', key);
+      window.addEventListener('keydown', key, true); // on its way down: a text box keeps its keys to itself
+      return () => window.removeEventListener('keydown', key, true);
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setFinding(false); return true; });
     return () => sub.remove();
@@ -541,6 +541,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   const [playerOpen, setPlayerOpen] = useState(on('reader_small_player') && !s.smallPlayer); // the player starts as one line
   const openPlayer = (open: boolean) => { setPlayerOpen(open); if (on('reader_small_player')) setSetting('smallPlayer', !open); };
   const ctl = useReaderPlay(audio, () => { userAt.current = 0; setAuto(false); setFollowing(false); }, gutka);
+  // Another recording chosen while one plays: it plays. Before, the old one sang on in a second player over this one.
+  const goesOn = useRef(false);
+  const bar = { ...audio, pick: (to: string) => { goesOn.current = ctl.on && to !== audio.track?.id; audio.pick(to); } };
+  useEffect(() => { if (!goesOn.current) return; goesOn.current = false; if (!audio.mine) ctl.press(); }, [audio.track?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const mini = useMiniPlayerPlacement();
   // Another recording's floating mini player stands under the reader's bar, not over it.
   const floating = mini.visible ? insets.bottom + MINI_PLAYER_HEIGHT + MINI_PLAYER_GAP : 0;
@@ -733,7 +737,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
       ) : null}
       </ScrollView>
       ) : null}
-      {!away && (lay.player === 'line' || lay.player === 'full') ? <ReaderAudioBar audio={audio} ctl={ctl} open={lay.player === 'full'} max={lay.playerMax} scale={scale} onOpen={openPlayer} gutka={gutka} /> : null}
+      {!away && (lay.player === 'line' || lay.player === 'full') ? <ReaderAudioBar audio={bar} ctl={ctl} open={lay.player === 'full'} max={lay.playerMax} scale={scale} onOpen={openPlayer} gutka={gutka} /> : null}
       {options ? (
         <View style={panelBox}>
         <ScrollView style={{ flex: 1, maxHeight: lay.panelMax }} contentContainerStyle={[COLUMN, { paddingHorizontal: 16, paddingVertical: 12, gap: 12 }]}>
