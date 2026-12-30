@@ -78,7 +78,7 @@
   button.danger { color:var(--danger); border-color:color-mix(in srgb, var(--danger) 55%, var(--card)); }
   button.danger:hover:not(:disabled) { background:var(--danger-soft); border-color:var(--danger); }
   button.danger.solid, button.danger.solid:hover:not(:disabled) { background:var(--danger); border-color:var(--danger); color:var(--card); }
-  button.sm { padding:0 12px; font-size:14px; }
+  button.sm { padding:0 12px; font-size:14px; vertical-align:middle; }
   button.icon { padding:0; width:44px; }
   input, textarea, select { width:100%; font:inherit; padding:8px 12px; min-height:44px; border-radius:var(--r-field); border:1px solid var(--field); background:var(--card); color:var(--ink); }
   input::placeholder, textarea::placeholder { color:var(--mute); opacity:1; }
@@ -1669,7 +1669,7 @@ async function showAvLocal() {
   try { data = await api('GET', '/admin/amritvela-local'); } catch (e) { return pageError(e, showAvLocal); }
   const cell = (r, i) => (r.status === 'Approved'
     ? `<div class="hint">${esc(r.licenceNote)}<br><span data-ours>Proof:</span> ${esc(r.proof)}</div><button type="button" class="sm" data-avun="${i}">Remove approval</button>`
-    : `<label class="hint" for="avn${i}">Licence note</label><input id="avn${i}" maxlength="400" style="width:100%"><label class="hint" for="avp${i}">Where the proof is kept</label><input id="avp${i}" maxlength="400" style="width:100%"><button type="button" class="sm" data-avap="${i}">Approve this file</button>`);
+    : `<label class="hint" for="avn${i}">Licence note</label><input id="avn${i}" maxlength="400" style="width:100%"><label class="hint" for="avp${i}">Where the proof is kept</label><input id="avp${i}" maxlength="400" style="width:100%"><button type="button" class="sm" data-avap="${i}" style="margin-top:8px">Approve this file</button>`);
   const render = () => {
     const keep = redraw('_avlocal'); if (!keep) return;
     const rows = data.rows;
@@ -4690,7 +4690,7 @@ async function showCannotPlay() {
   const counts = {}; for (const i of d.items) counts[i.listLabel] = (counts[i.listLabel] || 0) + 1;
   const where = (i) => [i.hiddenFromApp ? 'hidden in the app' : '', i.hiddenOnWeb ? 'hidden on the website' : '', i.shownAs ? 'shown as: ' + i.shownAs : ''].filter(Boolean).join(' · ');
   $('#main').innerHTML = `<div class="bar"><div><h1>Cannot play inside</h1><div class="sub">${d.items.length} sources cannot play inside the app or website. They are never opened outside it: hidden, or shown as a page to read. Fix a row in its own list (an https stream, or an allowed player) and it leaves this report.</div></div>
-      <div><label class="sr" for="cpList">List</label>${parityOn() ? '<div class="search" style="display:inline-block;margin-right:8px"><input id="cpQ" type="search" placeholder="Search sources" aria-label="Search sources"></div>' : ''}<select id="cpList" style="width:auto"><option value="">All lists</option>${lists.map((l) => `<option>${esc(l)}</option>`).join('')}</select></div></div>
+      <div class="tools"><label class="sr" for="cpList">List</label>${parityOn() ? '<div class="search"><input id="cpQ" type="search" placeholder="Search sources" aria-label="Search sources"></div>' : ''}<select id="cpList" style="width:auto"><option value="">All lists</option>${lists.map((l) => `<option>${esc(l)}</option>`).join('')}</select></div></div>
     <div class="card section"><div class="sub">${Object.entries(counts).map(([k, n]) => `${esc(k)}: <b>${n}</b>`).join(' · ')}</div></div>
     <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">List</th><th scope="col">Source</th><th scope="col">Reason</th><th scope="col">What the app does</th></tr></thead><tbody id="cpBody"></tbody></table></div></div>`;
   const draw = () => {
