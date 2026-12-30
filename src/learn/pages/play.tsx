@@ -7,7 +7,8 @@ import { ScrollTop } from '@/scrollTop';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { useCourse, useCourseData, useCourseExperience, useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
+import { useCourse, useCourseData, useCourseExperience, useExperience, useLearn, useLearnData, useLook, useScreenReader, useToday } from '@/learn/hooks';
+import { useLessonSpeech } from '@/gurmukhi/useLessonSpeech';
 import { Round, Solved } from '@/learn/games';
 import {
   courseGame, courseReview, Experience, GameId, gamePool, gameQuestion, GAMES, gameRound, itemLabel, LAST_LEVEL, LEVELS, makeRound, passageRound, Question,
@@ -53,7 +54,7 @@ function Play() {
   const tier = tierOf(adapt.state, trackId);
   const ax = useMemo(() => adaptExperience(x, tier), [x, tier]);
   const { t } = useLook(ax);
-  const speech = useSpeech(x.speechRate);
+  const speech = useLessonSpeech(x.speechRate);
   const screenReader = useScreenReader();
   const today = useToday();
   const extra = useMiniPlayerSpace();

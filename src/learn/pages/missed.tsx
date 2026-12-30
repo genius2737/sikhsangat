@@ -6,7 +6,8 @@ import { Button, column, fonts, P, typo } from '@/ui';
 import { useChrome, useSaid } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { useCourseData, useCourseExperience, useExperience, useLook, useScreenReader, useSpeech } from '@/learn/hooks';
+import { useCourseData, useCourseExperience, useExperience, useLook, useScreenReader } from '@/learn/hooks';
+import { useLessonSpeech } from '@/gurmukhi/useLessonSpeech';
 import { Round, RoundResult } from '@/learn/games';
 import { LText } from '@/learn/components';
 import { cheer, missedUnits, practiceIntro, practiceRound } from '@/learn/coach';
@@ -33,7 +34,7 @@ function Missed() {
   const x = inCourse ? courseX : plainX;
   const look = useLook(x);
   const { t } = look;
-  const speech = useSpeech(x.speechRate);
+  const speech = useLessonSpeech(x.speechRate);
   const screenReader = useScreenReader();
   const extra = useMiniPlayerSpace();
   const { state, ready, data, clear } = useCoach();

@@ -9,9 +9,10 @@ import { COURSE } from '@/data/course';
 import { Experience, knownUnits } from './logic';
 import { GameButton, HearIt, LText } from './components';
 import { useLook } from './hooks';
+import type { LessonSpeech } from '@/gurmukhi/joinSpeech';
 import { CoachVoice } from '@/voice/components';
 
-type Speech = { available: boolean; speak: (s: string) => void };
+type Speech = LessonSpeech;
 
 // A letter or sign shown large, with its name, sound and example word.
 function BigUnit({ u, x, speech, label, small }: { u: Unit; x: Experience; speech: Speech; label: string; small?: boolean }) {

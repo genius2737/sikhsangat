@@ -16,6 +16,7 @@ import { Fold, LessonBar, ReadMore } from '@/learn/home';
 import { TryIt } from '@/learn/TryIt';
 import { CapText } from '@/display/Text';
 import { SpeakRow } from '@/gurmukhi/SoundParts';
+import { joinSpeech } from '@/gurmukhi/joinSpeech';
 import { useSound } from '@/gurmukhi/useSound';
 import { LearnPageVoice } from '@/voice/components';
 import { backOr } from '@/learn/wayOn';
@@ -178,7 +179,7 @@ function Step() {
           name={ct('Step {n} quick check', { n: index + 1 })}
           questions={questions}
           x={x}
-          speech={speech}
+          speech={recorded ? joinSpeech(speech, sound, x.speechRate) : speech}
           passages={[]}
           words={[]}
           onAnswer={answer}

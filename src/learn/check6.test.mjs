@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { keepSame } from './kept.ts';
+import { joinSpeech } from '../gurmukhi/joinSpeech.ts';
+import { EMPTY_SPEAK, setUnderstands } from './speak.ts';
 import { toWords } from './logic.ts';
 
 let n = 0;
@@ -35,5 +37,23 @@ test('the day of a finished round is written as a date of the page, not 2026-12-
 });
 test('the speaker buttons are not made anew at each drawing, so the keyboard keeps its place', () => {
   assert.doesNotMatch(read('src/gurmukhi/SoundParts.tsx'), /const Btn = /);
+});
+test('a recording of the owner plays in the games, the levels and the checks too, before the phone voice', () => {
+  const said = [], played = [];
+  const phone = { available: false, speak: (t) => said.push(t), checked: true };
+  const sound = { failed: null, source: (t) => (t === 'ਸ' ? { kind: 'recording', url: '', speaker: '' } : { kind: 'hindi', text: 'x' }), play: (t, s, r) => played.push([t, s, r]) };
+  const j = joinSpeech(phone, sound, 0.7);
+  assert.ok(j.can('ਸ')); assert.ok(!j.can('ਕ'), 'no recording and no Punjabi voice: no button'); assert.ok(j.checked);
+  j.speak('ਸ'); assert.deepEqual(played, [['ਸ', 'normal', 0.7]]); assert.deepEqual(said, []);
+  joinSpeech({ ...phone, available: true }, sound, 1).speak('ਕ'); assert.deepEqual(said, ['ਕ']);
+  assert.equal(joinSpeech(phone, { ...sound, failed: { text: 'ਸ', voice: false } }, 1).failed, 'ਸ', 'one that does not open says so');
+  assert.equal(joinSpeech(phone, { ...sound, failed: { text: 'ਸ', voice: true } }, 1).failed, null);
+  for (const f of ['level', 'missed', 'placement', 'play']) assert.match(read(`src/learn/pages/${f}.tsx`), /useLessonSpeech\(x\.speechRate\)/, f);
+  assert.match(read('src/learn/pages/step.tsx'), /speech=\{recorded \? joinSpeech\(/);
+});
+test('Speak Punjabi: changing "I understand Punjabi" does not open a lesson at a wrong card', () => {
+  const s = { ...EMPTY_SPEAK, at: { meet: 9 }, done: ['live'] };
+  const t = setUnderstands(s, true); assert.deepEqual([t.understands, t.at, t.done], [true, {}, ['live']]);
+  assert.equal(setUnderstands(t, true), t);
 });
 console.log(n + ' passed');

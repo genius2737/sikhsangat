@@ -13,10 +13,11 @@ import { useLesson, useSaid } from '@/chrome/useChrome';
 import { useScrollTop } from '@/scrollTop';
 import { coachBuild, coachMatch, CoachNote, coachPick, unitOfKey } from './coach';
 import { useCoach } from './coachStore';
+import type { LessonSpeech } from '@/gurmukhi/joinSpeech';
 import { hush } from '@/voice/floor';
 import { CoachCard } from './CoachCard';
 
-type Speech = { available: boolean; speak: (s: string) => void };
+type Speech = LessonSpeech;
 // What a game reports once its question is solved. `scored` false: Speak and Read steps, which are never marked.
 export type Solved = { answers: Answer[]; correct: boolean; scored: boolean; explain?: string };
 type GameProps<K extends Question['kind']> = { q: Extract<Question, { kind: K }>; x: Experience; speech: Speech; onSolved: (s: Solved) => void; solved: boolean };
@@ -310,7 +311,8 @@ export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>
   const look = useLook(x);
   const say = useSaid('learn');
   const lesson = useLesson();
-  const heading = say(speech.available ? q.prompt.text : 'Read it, then say it out loud');
+  const heard = speech.can?.(q.text) ?? speech.available;
+  const heading = say(heard ? q.prompt.text : 'Read it, then say it out loud');
   const tutor = useContent().on('gurmukhi_sound'); // Gurmukhi sound (job 118): the tutor is on Alphabet and sounds
   return (
     <View style={{ paddingVertical: 12, alignItems: 'center', gap: 10 }}>
@@ -318,7 +320,7 @@ export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>
       <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 56 * x.textScale, lineHeight: GURMUKHI_LINE(56 * x.textScale), textAlign: 'center' }}>{q.text}</Text>
       <LText x={x} bold center>{q.roman}</LText>
       {q.prompt.english ? <LText x={x} muted center>{lesson.clue(q.prompt.english)}</LText> : null}
-      {speech.available
+      {heard
         ? <HearIt text={q.text} speech={speech} x={x} />
         : <LText x={x} muted center>{say('Your phone has no Punjabi voice, so read the spelling above out loud.')}</LText>}
       <LText x={x} muted center>{say('The app does not listen, so this card is not marked.')}</LText>

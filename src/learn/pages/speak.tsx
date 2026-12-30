@@ -11,7 +11,7 @@ import { GameButton, LearnRow, LHeading, LText, StepMark } from '@/learn/compone
 import { GamesGate, SwitchRow } from '@/learn/screens';
 import { NextLesson } from '@/learn/home';
 import { useExperience, useLook, useToday } from '@/learn/hooks';
-import { dueLines, nextLesson, SPEAK_LESSONS, type Who } from '@/learn/speak';
+import { dueLines, nextLesson, SPEAK_LESSONS, type Who, setUnderstands } from '@/learn/speak';
 import { useSpeak, useSpeakLines } from '@/learn/speakStore';
 
 // Speak Punjabi (feat_speak): one lesson to do next, the lines that are due again, and the list of lessons.
@@ -47,7 +47,7 @@ function Home() {
       ))}
     </View>
   );
-  const understands = <SwitchRow x={x} label={ct('I understand Punjabi but do not speak it yet')} detail={ct('The lessons then ask you to answer at once.')} value={state.understands} onChange={(v) => change((now) => ({ ...now, understands: v }))} />;
+  const understands = <SwitchRow x={x} label={ct('I understand Punjabi but do not speak it yet')} detail={ct('The lessons then ask you to answer at once.')} value={state.understands} onChange={(v) => change((now) => setUnderstands(now, v))} />;
   const whoLine = ct('Some Punjabi words change for a man or a woman. How do you speak of yourself?');
 
   // First open: the two things a lesson needs to know.

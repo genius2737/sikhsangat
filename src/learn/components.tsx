@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/art/Icon';
 import { learnSpace, type Experience, type Prompt } from './logic';
 import { useLook } from './hooks';
 import { mayVoice } from './sacred';
+import type { LessonSpeech } from '@/gurmukhi/joinSpeech';
 import { decorative, pressedState } from '@/a11y';
 import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 
@@ -81,11 +82,12 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
 }
 
 // Round "Hear it" button. Hidden when the phone has no Punjabi voice, and always for Gurbani (src/learn/sacred.ts).
-export function HearIt({ text, speech, x, label: given }: { text?: string; speech: { available: boolean; speak: (s: string) => void }; x: Experience; label?: string }) {
+export function HearIt({ text, speech, x, label: given }: { text?: string; speech: LessonSpeech; x: Experience; label?: string }) {
   const { t } = useLook(x);
   const ct = useChrome();
-  const label = given ?? ct('Hear it');
-  if (!speech.available || !text || !mayVoice(text)) return null;
+  if (!text || !mayVoice(text) || !(speech.can?.(text) ?? speech.available)) return null;
+  // A recording that would not open says so on its own button; a tap tries again.
+  const label = speech.failed === text ? ct('The recording did not open. Check the internet and try again.') : given ?? ct('Hear it');
   return (
     <Pressable
       onPress={() => speech.speak(text)}
@@ -100,7 +102,7 @@ export function HearIt({ text, speech, x, label: given }: { text?: string; speec
 }
 
 // The question, on the page itself: a big picture, the Gurmukhi, the instruction and the meaning.
-export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x: Experience; speech: { available: boolean; speak: (s: string) => void }; children?: React.ReactNode }) {
+export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x: Experience; speech: LessonSpeech; children?: React.ReactNode }) {
   const look = useLook(x);
   const { t } = look;
   const say = useSaid('learn');

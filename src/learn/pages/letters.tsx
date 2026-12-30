@@ -35,7 +35,7 @@ export default function Letters() {
   const canHear = sound.enabled && LETTERS.some((l) => sound.source(l.glyph).kind !== 'none'); // no promise of a sound that is not there
   const openLetter = (i: number) => {
     const g = LETTERS[i].glyph;
-    if (sound.enabled && sound.source(g).kind !== 'none') sound.play(g, 'normal');
+    if (sound.enabled && sound.source(g).kind !== 'none') sound.play(g, 'normal'); else sound.stop();
     setOpen(i);
   };
   const learnedCount = LETTERS.filter((l) => progress.learned.includes(l.glyph)).length;
@@ -89,8 +89,8 @@ export default function Letters() {
         index={open}
         learned={progress.learned}
         onToggleLearned={toggleLearned}
-        onChange={setOpen}
-        onClose={() => setOpen(null)}
+        onChange={openLetter} // Next and Previous sound the letter too, as a tap on it does
+        onClose={() => { sound.stop(); setOpen(null); }}
         sound={sound.enabled ? sound : undefined}
       />
       <LearnButton />

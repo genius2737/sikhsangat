@@ -6,7 +6,9 @@ import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { LHeading, LearnRow } from '@/learn/components';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
-import { useExperience, useCoursePath, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
+import { useExperience, useCoursePath, useLearn, useLearnData, useLook } from '@/learn/hooks';
+import type { LessonSpeech } from '@/gurmukhi/joinSpeech';
+import { useLessonSpeech } from '@/gurmukhi/useLessonSpeech';
 import { HearIt } from '@/learn/components';
 import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, TRACING_LEVEL, UNLOCK_AT, unitLevel } from '@/learn/logic';
 import { useContent } from '@/content';
@@ -27,7 +29,7 @@ function LevelPage() {
   const path = useCoursePath(); // feat_learn_gurmukhi_v2: levels the course has opened are open here too
   const x = useExperience();
   const look = useLook(x);
-  const speech = useSpeech(x.speechRate);
+  const speech = useLessonSpeech(x.speechRate);
   const s = x.textScale;
   if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: ct('Level {n}', { n }) }} /></Screen>;
   const open = n <= state.reached;
@@ -70,7 +72,7 @@ function LevelPage() {
 }
 
 // What there is to look at before practising. Every Gurmukhi item can be heard when the phone has a Punjabi voice.
-function LearnPart({ n, speech }: { n: number; speech: { available: boolean; speak: (s: string) => void } }) {
+function LearnPart({ n, speech }: { n: number; speech: LessonSpeech }) {
   const t = useTheme();
   const ct = useChrome();
   const say = useSaid('learn');
