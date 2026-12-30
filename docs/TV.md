@@ -229,6 +229,7 @@ The starter lists are in `src/data/seed/tv_lists.json`. The TV's built-in copy (
 
 The TV reads its lists from the Sangat Saathi backend. The address is a build setting, because it may change:
 
+- **Served by our own backend at `/tv`** with nothing built in: the page asks the address it came from (30 Dec 2026), so TV codes and the dashboard's TV lists work without a build step.
 - **When building**: `-Api https://your-backend` on the build scripts (it is written into `js/config.js`). For the website it is the backend address in `SHARE-LINK.txt` (see `rebuild.ps1`).
 - **Without rebuilding**: open the app once with `?api=https://new-address` at the end of its address (for the website: `https://your-site/tv/?api=https://new-address`). The TV remembers it. **Settings** shows the address in use and has a button to go back to the built-in one.
 - **By hand**: edit `js/config.js` in the built files before packaging.
