@@ -207,7 +207,8 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   assert.equal(granthTitle({ kind: 'page', src: 'B', n: 5 }, 'pa'), 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ, ਵਾਰ 5');
   assert.equal(granthTitle({ kind: 'shabad', src: 'N', n: 7 }, 'hi'), 'भाई नंद लाल जी, शबद 7');
   assert.equal(granthTitle({ kind: 'bani', n: 24, len: 's' }, 'pa', 'ਅਰਦਾਸ'), 'ਅਰਦਾਸ');
-  for (const src of ['D', 'B', 'S']) for (const l of ['pa', 'hi']) assert.doesNotMatch(granthTitle({ kind: 'page', src, n: 0 }, l), /[A-Za-z]/);
+  const { S: words } = await import('../sources/strings.ts');
+  for (const l of ['pa', 'hi']) assert.deepEqual([['B', 5], ['B', 0], ['D', 9]].map(([src, n]) => granthTitle({ kind: 'page', src, n }, l).split(', ')[1]), [words[l].vaarN(5), words[l].opening, words[l].pageN(9)], 'the words of the Granth reader');
   const page = readFileSync(new URL('../../app/favorites.tsx', import.meta.url), 'utf8'), list = readFileSync(new URL('./FavFolders.tsx', import.meta.url), 'utf8');
   assert.match(page, /granthTitle\(to, lang, to\.kind === 'bani' \? baniIn\(lang, to\.n\)/, 'Ardas, not Bani 24');
   assert.match(list, /disabled=\{nitnemKeys\[0\] === i\.key\}/);
