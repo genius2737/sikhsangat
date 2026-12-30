@@ -1,7 +1,7 @@
 // Share cards (feat_share_card): a verse or a progress summary drawn as one picture with the app name.
 // Pure functions: they return SVG text. Gurmukhi is written through exactly as given (only XML-escaped).
 // Original design: cream page, navy band, marigold rule. No sacred symbol is used as decoration.
-import { joinClosingMarks } from '../reader/closing.ts';
+import { joinClosingMarks, tidyMeaning } from '../reader/closing.ts';
 
 export const APP_NAME = 'Sangat Saathi';
 export const CARD_W = 1080;
@@ -43,31 +43,52 @@ function frame(inner: string, caption: string): string {
 // At most max rows; a cut text ends with a mark, so nobody takes a part for the whole verse.
 const clip = (rows: string[], max: number) => rows.length > max ? [...rows.slice(0, max - 1), rows[max - 1] + ' …'] : rows;
 
-export type CardVerse = { gurmukhi: string; english?: string; ang?: number };
+// The biggest of a few sizes at which the whole text fits `room` px: Gurbani and its meaning are made smaller, never cut.
+// `width` is the row's width in letters at the first size. Only a text too long even for the smallest is cut, with the mark.
+type Block = { rows: string[]; size: number; gap: number; cut?: boolean };
+export function fitBlock(text: string, width: number, room: number, sizes: readonly number[], leading: number): Block {
+  const at = (size: number): Block => ({ rows: wrap(text, Math.floor((width * sizes[0]) / size)), size, gap: Math.round(size * leading) });
+  for (const size of sizes) { const b = at(size); if (b.rows.length * b.gap <= room) return b; }
+  const last = at(sizes[sizes.length - 1]);
+  return { ...last, rows: clip(last.rows, Math.max(1, Math.floor(room / last.gap))), cut: true };
+}
+// A Punjabi or Hindi meaning written as the reader shows it, with the room its vowel signs need.
+export const isIndic = (s: string) => /[\u0900-\u0a7f]/.test(s);
+export const cardMeaning = (s: string) => (isIndic(s) ? tidyMeaning(s) : s);
+
+// The line and its meaning under it, between the first baseline and `end`: the line takes less room only when its meaning would
+// otherwise not be whole.
+type Look = { width: number; sizes: readonly number[]; leading: number };
+function pair(v: CardVerse, y: number, end: number, line: Look, small: Look, rooms: readonly number[], between: number) {
+  const m = cardMeaning(v.english ?? '');
+  const at = (room: number) => {
+    const g = fitBlock(joinClosingMarks(v.gurmukhi), line.width, room, line.sizes, line.leading), ey = y + g.rows.length * g.gap + between;
+    return { g, ey, e: m ? fitBlock(m, small.width, end - ey, small.sizes, isIndic(m) ? 1.7 : small.leading) : null };
+  };
+  return rooms.map(at).find((x) => !x.g.cut && !x.e?.cut) ?? at(rooms[0]);
+}
+
+export type CardVerse = { gurmukhi: string; english?: string; ang?: number; angWord?: string };
 
 export function verseCardSvg(v: CardVerse): string {
-  const g = clip(wrap(joinClosingMarks(v.gurmukhi), 22), 6);
-  const e = v.english ? clip(wrap(v.english, 46), 6) : [];
-  const gy = 330, gGap = 120;
-  const ey = gy + g.length * gGap + 40;
-  const inner = lines(g, CARD_W / 2, gy, 84, gGap, NAVY, GURMUKHI_FONT, 700)
-    + lines(e, CARD_W / 2, ey, 36, 54, '#4A5B66', LATIN_FONT);
-  return frame(inner, v.ang ? `Ang ${v.ang}` : 'Gurbani');
+  const gy = 330;
+  const { g, e, ey } = pair(v, gy, CARD_H - 120, { width: 22, sizes: [84, 74, 64, 56, 48], leading: 1.43 }, { width: 46, sizes: [36, 32, 28, 24], leading: 1.5 }, [720, 600, 500, 420, 340], 40);
+  const inner = lines(g.rows, CARD_W / 2, gy, g.size, g.gap, NAVY, GURMUKHI_FONT, 700)
+    + (e ? lines(e.rows, CARD_W / 2, ey, e.size, e.gap, '#4A5B66', LATIN_FONT) : '');
+  return frame(inner, v.ang ? `${v.angWord ?? 'Ang'} ${v.ang}` : 'Gurbani');
 }
 
 // Wallpaper (feat_daily_quote): the same look as the verse card, made tall for a phone. The upper third is left clear
 // for the lock-screen clock. Gurmukhi is written through exactly as given (only XML-escaped); meaning is optional.
 export function wallpaperSvg(v: CardVerse): string {
-  const g = wrap(v.gurmukhi, 20).slice(0, 7);
-  const e = v.english ? wrap(v.english, 38).slice(0, 7) : [];
-  const gy = 1000, gGap = 128;
-  const ey = gy + g.length * gGap + 50;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WALL_W}" viewBox="0 0 ${WALL_W} ${WALL_H}">`
+  const gy = 1000;
+  const { g, e, ey } = pair(v, gy, WALL_H - 240, { width: 20, sizes: [88, 78, 68, 60, 52], leading: 1.46 }, { width: 38, sizes: [38, 34, 30, 26], leading: 1.53 }, [900, 760, 640, 520], 50);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WALL_W}" height="${WALL_H}" viewBox="0 0 ${WALL_W} ${WALL_H}">`
     + `<rect width="${WALL_W}" height="${WALL_H}" fill="${NAVY}"/>`
-    + lines(g, WALL_W / 2, gy, 88, gGap, CREAM, GURMUKHI_FONT, 700)
+    + lines(g.rows, WALL_W / 2, gy, g.size, g.gap, CREAM, GURMUKHI_FONT, 700)
     + `<rect x="440" y="${gy - 150}" width="200" height="8" fill="${GOLD}"/>`
-    + lines(e, WALL_W / 2, ey, 38, 58, '#D9D2C2', LATIN_FONT)
-    + `<text x="${WALL_W / 2}" y="${WALL_H - 200}" font-size="34" font-family="${LATIN_FONT}" fill="${GOLD}" text-anchor="middle">${esc((v.ang ? `Ang ${v.ang}  ·  ` : '') + APP_NAME)}</text>`
+    + (e ? lines(e.rows, WALL_W / 2, ey, e.size, e.gap, '#D9D2C2', LATIN_FONT) : '')
+    + `<text x="${WALL_W / 2}" y="${WALL_H - 200}" font-size="34" font-family="${LATIN_FONT}" fill="${GOLD}" text-anchor="middle">${esc((v.ang ? `${v.angWord ?? 'Ang'} ${v.ang}  ·  ` : '') + APP_NAME)}</text>`
     + `</svg>`;
 }
 export type CardProgress = { title: string; done: number; total: number; line?: string };
@@ -87,13 +108,13 @@ export const cardFileName = (kind: 'verse' | 'progress' | 'wallpaper', when = ne
   `sangat-saathi-${kind}-${when.getFullYear()}${String(when.getMonth() + 1).padStart(2, '0')}${String(when.getDate()).padStart(2, '0')}`;
 
 // Phones: this page draws the card on a canvas and posts it back as a PNG data address ('error' if it cannot).
-export const rasterHtml = (svg: string) => `<!doctype html><meta charset="utf-8"><body><script>
+export const rasterHtml = (svg: string, w = CARD_W, h = CARD_H) => `<!doctype html><meta charset="utf-8"><body><script>
 var send = function (m) { window.ReactNativeWebView.postMessage(m); };
 var img = new Image();
 img.onload = function () {
   try {
-    var c = document.createElement('canvas'); c.width = ${CARD_W}; c.height = ${CARD_H};
-    c.getContext('2d').drawImage(img, 0, 0, ${CARD_W}, ${CARD_H});
+    var c = document.createElement('canvas'); c.width = ${w}; c.height = ${h};
+    c.getContext('2d').drawImage(img, 0, 0, ${w}, ${h});
     send(c.toDataURL('image/png'));
   } catch (e) { send('error'); }
 };

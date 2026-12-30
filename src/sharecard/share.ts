@@ -5,6 +5,8 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { CARD_H, CARD_W } from './logic';
 import { renderPng } from './raster';
+import { chromeText } from '@/words/words';
+import { reminderLang } from '@/calendar/remindStore';
 
 export async function shareCard(svg: string, name: string, w = CARD_W, h = CARD_H): Promise<void> {
   if (Platform.OS === 'web') {
@@ -21,11 +23,11 @@ export async function shareCard(svg: string, name: string, w = CARD_W, h = CARD_
     } finally { URL.revokeObjectURL(url); }
     return;
   }
-  const png = await renderPng(svg);
+  const png = await renderPng(svg, w, h);
   const f = new File(Paths.cache, name + '.png');
   if (f.exists) f.delete();
   f.create();
   f.write(png, { encoding: 'base64' });
   if (!(await Sharing.isAvailableAsync())) throw new Error('no share');
-  await Sharing.shareAsync(f.uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share card' });
+  await Sharing.shareAsync(f.uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: chromeText(reminderLang(), 'Share') });
 }

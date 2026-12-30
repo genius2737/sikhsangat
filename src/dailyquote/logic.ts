@@ -57,7 +57,7 @@ export function pickPangti(day: HukamDay | null, lang: Lang, pref: QuoteMeaning 
     aids: { translit: l.translit, hindiTranslit: l.translitHi, punjabi: l.punjabi, hindi: l.hindi, english: l.english } };
 }
 
-export const toCardVerse = (p: Pangti): CardVerse => ({ gurmukhi: p.gurmukhi, english: p.meaning || undefined, ang: p.ang ?? undefined });
+export const toCardVerse = (p: Pangti, lang: Lang = 'en'): CardVerse => ({ gurmukhi: p.gurmukhi, english: p.meaning || undefined, ang: p.ang ?? undefined, angWord: TEXT.ang[lang] });
 
 export const TEXT = {
   title: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', en: 'Pangti of the day', hi: 'आज की पंक्ति' },

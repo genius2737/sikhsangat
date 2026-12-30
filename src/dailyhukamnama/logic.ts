@@ -183,6 +183,8 @@ export function dayLabel(date: string, locale?: string, parts: Parts = { weekday
 }
 // The recording's name in the player and on Continue listening: "Hukamnama, 24 December, Ang 616" (critique M23).
 const RECORDING_NAME = { en: 'Hukamnama', pa: 'ਹੁਕਮਨਾਮਾ', hi: 'हुकमनामा' };
+// "Hukamnama, 24 December 2026": an earlier day's, by its date.
+export const hukamOf = (date: string, lang: Lang, locale?: string) => `${RECORDING_NAME[lang]}, ${dayLabel(date, locale, { year: true })}`;
 export function recordingTitle(kind: 'hukamnama' | 'katha', day: { date: string; ang?: number | null }, lang: Lang, locale?: string): string {
   return [kind === 'katha' ? TEXT.katha[lang] : '', RECORDING_NAME[lang], dayLabel(day.date, locale, {}), day.ang ? `${TEXT.ang[lang]} ${day.ang}` : ''].filter(Boolean).join(', ');
 }

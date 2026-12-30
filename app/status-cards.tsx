@@ -8,7 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
-import { useEvents } from '@/calendar/hooks';
+import { useEvents, useNow } from '@/calendar/hooks';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
 import { fullShabad } from '@/dailyquote/alone';
@@ -17,7 +17,7 @@ import { loadCard, type Loaded } from '@/statuscards/source';
 import { canShareHere, saveCard, shareCard } from '@/statuscards/output';
 import {
   CARD_H, CARD_W, DEFAULT_PREFS, LAYOUTS, MAX_NAME, NAME_KEY, SOURCES, THEMES, cardFile, cardSvg, cleanName, cleanPhoto, cleanPrefs, labelFor,
-  occasions, photoUri, tr, whenWords, type Prefs,
+  meaningFits, occasions, photoUri, tr, whenWords, type Prefs,
 } from '@/statuscards/logic';
 import { useChromeLang } from '@/chrome/useChrome';
 
@@ -30,10 +30,10 @@ export default function StatusCards() {
   const enabled = on('status_cards');
   const events = useEvents();
   const { width } = useWindowDimensions();
-  // The app language until a language chip is tapped here (docs/DESIGN-RULES.md, Language).
+  // The app language until a language is chosen here (docs/DESIGN-RULES.md, Language); a colour or a name saved does not fix it.
   const app = useChromeLang();
   const [kept, setPrefsState] = useState<Prefs | null>(null);
-  const prefs = useMemo<Prefs>(() => kept ?? { ...DEFAULT_PREFS, lang: app }, [kept, app]);
+  const prefs = useMemo<Prefs>(() => (kept?.own ? kept : { ...(kept ?? DEFAULT_PREFS), lang: app }), [kept, app]);
   const [pick, setPick] = useState('today');
   const [variant, setVariant] = useState(0);
   const [loaded, setLoaded] = useState<Loaded>(null);
@@ -48,8 +48,9 @@ export default function StatusCards() {
   useEffect(() => { AsyncStorage.getItem(NAME_KEY).then((s) => { if (s) setPrefsState(cleanPrefs(s)); }).catch(() => {}); }, []);
   const setPrefs = useCallback((p: Prefs) => { setPrefsState(p); AsyncStorage.setItem(NAME_KEY, JSON.stringify(p)).catch(() => {}); }, []);
 
-  const day = new Date().toDateString();
-  const list = useMemo(() => occasions(events, new Date()), [events, day]);
+  const now = useNow(); // read again when the page is seen again and at midnight, so "tomorrow" becomes "today"
+  const day = now.toDateString();
+  const list = useMemo(() => occasions(events, now), [events, day]); // eslint-disable-line react-hooks/exhaustive-deps
   const current = list.find((o) => o.key === pick) ?? list[0];
   const serverDay = on('daily_hukamnama');
 
@@ -57,16 +58,16 @@ export default function StatusCards() {
     if (!enabled) return;
     const mine = ++ask.current;
     setState('loading'); setNote('');
-    loadCard(current, lang, variant, serverDay, rule)
+    loadCard(current, lang, variant, serverDay, rule, (r) => { if (mine === ask.current) { setLoaded(r); setState('ready'); } })
       .then((r) => { if (mine === ask.current) { setLoaded(r); setState('ready'); } })
       .catch(() => { if (mine === ask.current) { setLoaded(null); setState('failed'); } });
-  }, [enabled, current, lang, variant, serverDay, rule]);
+  }, [enabled, current, lang, variant, serverDay, rule, day]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(load, [load]);
 
   if (!enabled) return <Screen><Stack.Screen options={{ title: tr('title', lang) }} /><Card><P>{tr('off', lang)}</P></Card></Screen>;
 
   // The card as the person sees it and as it will be shared: the same picture.
-  const content = loaded ? { ...loaded.content, meaning: prefs.meaning ? loaded.content.meaning : '', label: labelFor(current, lang) } : null;
+  const content = loaded ? { ...loaded.content, meaning: prefs.meaning ? loaded.content.meaning : '' } : null;
   // Always a way to the whole shabad or bani the line is from (src/dailyquote/alone.ts), also when no line was offered.
   const src = SOURCES[current.kind];
   const bani = src.type === 'bani' ? { id: src.id, name: src.name } : null;
@@ -125,8 +126,10 @@ export default function StatusCards() {
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
             {canShareHere() ? <Button title={tr('share', lang)} icon="share-outline" onPress={() => run('share')} disabled={busy} /> : null}
             <Button title={tr(Platform.OS === 'web' ? 'save' : 'saveFolder', lang)} icon="download" tone="ghost" onPress={() => run('save')} disabled={busy} />
-            <Button title={tr('another', lang)} icon="refresh" tone="ghost" onPress={() => setVariant(variant + 1)} disabled={busy} />
+            {/* With one line to offer there is no other to show, and the button would do nothing. */}
+            {(loaded?.of ?? 0) > 1 ? <Button title={tr('another', lang)} icon="refresh" tone="ghost" onPress={() => setVariant(variant + 1)} disabled={busy} /> : null}
           </View>
+          {meaningFits(content, prefs.layout, !!photo) ? null : <Text style={[typo('small', tr('meaningLong', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{tr('meaningLong', lang)}</Text>}
           {readWhole ? <View style={{ flexDirection: 'row', marginTop: 10 }}>{readWhole}</View> : null}
           {note ? <Text style={[typo('small', note), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
           <Text style={[typo('small', tr('care', lang)), { color: t.sub, marginTop: 4 }]}>{tr('care', lang)}</Text>
@@ -136,7 +139,7 @@ export default function StatusCards() {
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('colour', lang)} value={prefs.theme} choices={THEMES.map((th) => ({ value: th.id, label: th.name[lang] }))} onChange={(theme) => setPrefs({ ...prefs, theme })} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('layout', lang)} value={prefs.layout} choices={LAYOUTS.map((l) => ({ value: l.id, label: l.name[lang] }))} onChange={(layout) => setPrefs({ ...prefs, layout })} />
-        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('language', lang)} value={lang} choices={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} onChange={(l) => setPrefs({ ...prefs, lang: l })} />
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('language', lang)} value={lang} choices={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} onChange={(l) => setPrefs({ ...prefs, lang: l, own: true })} />
         <Pill label={tr('meaning', lang)} active={prefs.meaning} onPress={() => setPrefs({ ...prefs, meaning: !prefs.meaning })} />
       </View>
       <SectionTitle title={tr('yourName', lang)} />

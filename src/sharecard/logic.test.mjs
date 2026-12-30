@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { verseCardSvg, progressCardSvg, wrap, esc, cardFileName, rasterHtml, pngBase64, APP_NAME } from './logic.ts';
+import { readFileSync } from 'node:fs';
+import { wallpaperSvg, WALL_W, WALL_H, CARD_W, CARD_H, verseCardSvg, progressCardSvg, wrap, esc, cardFileName, rasterHtml, pngBase64, APP_NAME } from './logic.ts';
 
 const g = 'ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖਾਲਸਾ & <ਫਤਹਿ>';
 const v = verseCardSvg({ gurmukhi: g, english: 'Truth is first', ang: 1 });
@@ -21,4 +22,24 @@ assert(html.includes('toDataURL') && html.includes('ReactNativeWebView.postMessa
 assert.equal(html.split('</script>').length, 2, 'the card cannot close the script');
 assert.equal(pngBase64('data:image/png;base64,iVBORw0KGgo='), 'iVBORw0KGgo=');
 assert.equal(pngBase64('error'), null);
+// 30 Dec 2026: the Pangti of the day is up to 130 letters long (src/dailyquote/logic.ts). On the wallpaper its end was cut
+// without a word, and a long meaning lost its last lines or ran over the band at the foot. Filler letters, not Gurbani.
+const texts = (svg) => [...svg.matchAll(/<text x="\d+" y="(\d+)" font-size="(\d+)"[^>]*>([^<]*)<\/text>/g)].map((m) => ({ y: +m[1], size: +m[2], text: m[3] }));
+const filler = (word, max) => { let s = word; while ((s + ' ' + word).length <= max) s += ' ' + word; return s; };
+for (const word of ['ਕਖ', 'ਕਖਗਘ', 'ਕਖਗਘਙਚ', 'ਕਖਗਘਙਚਛਜਝਞ', 'ਕਖਗਘਙਚਛਜਝਞਟ']) for (const [name, svg, foot] of [['card', verseCardSvg, CARD_H - 120], ['wallpaper', wallpaperSvg, WALL_H - 240]]) for (const long of [60, 250, 420]) {
+  const gurmukhi = filler(word, 130), english = filler('ਅਰਥ', long);
+  const all = texts(svg({ gurmukhi, english, ang: 5, angWord: 'ਅੰਗ' }));
+  const inside = all.filter((x) => x.y < foot && /[ਕਅ]/.test(x.text)), g = inside.filter((x) => x.text.includes('ਕ')), e = inside.filter((x) => x.text.startsWith('ਅ') && !/\d/.test(x.text));
+  assert.equal(g.map((x) => x.text).join(' '), gurmukhi, `${name}: the whole line is there`);
+  const said = e.map((x) => x.text).join(' ');
+  if (long < 400) assert.equal(said, english, `${name}: the whole meaning of ${long} letters is there`);
+  else assert(said === english || (said.endsWith(' …') && english.startsWith(said.slice(0, -2))), `${name}: a very long meaning is cut only with its mark`);
+  assert(e[0].y - e[0].size > g[g.length - 1].y, `${name}: the meaning stands under the line`);
+  assert(e[e.length - 1].y < foot, `${name}: nothing runs over the foot`);
+  assert(all.some((x) => x.text.includes('ਅੰਗ 5')), `${name}: the Ang in the reader's own word`);
+}
+// On a phone the picture was always drawn 1080 by 1350, so the tall wallpaper came out pressed flat.
+assert(rasterHtml(wallpaperSvg({ gurmukhi: g }), WALL_W, WALL_H).includes(`c.width = ${WALL_W}; c.height = ${WALL_H}`));
+assert(html.includes(`c.width = ${CARD_W}; c.height = ${CARD_H}`));
+assert(/renderPng\(svg, w, h\)/.test(readFileSync(new URL('./share.ts', import.meta.url), 'utf8')) && /rasterHtml\(svg, w, h\)/.test(readFileSync(new URL('./raster.tsx', import.meta.url), 'utf8')), 'the size asked for reaches the phone\'s picture maker');
 console.log('sharecard ok');
