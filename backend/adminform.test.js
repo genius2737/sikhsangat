@@ -31,6 +31,22 @@ function chosen(html) {
   ok(chosen(fieldHtml(F('radio', 'region'), undefined, 'x', true)) === '' && chosen(fieldHtml(F('kirtan', 'raga'), undefined, 'x', true)) === '', 'a station with no region and a page with no raga keep none');
   ok(chosen(fieldHtml(F('pictures', 'kind'), 'Old kind', 'x', true)) === 'Old kind', 'a value that is no longer in the list is shown, not changed in silence');
   ok(chosen(fieldHtml(F('sakhis', 'review'), undefined, 'x')) === '' && chosen(fieldHtml(F('topics', 'review'), undefined, 'x')) === 'needs review', 'a new item starts with the usual choice');
+  // The rows of a list can be told apart by the first two columns (all a phone shows), and what the app does with a row is a column too.
+  const alike = [], silent = [], state = (k) => ['review', 'status', 'permission', 'active'].includes(k);
+  for (const [c, d] of Object.entries(collections)) {
+    const cols = d.columns || d.fields.filter((f) => f.type !== 'textarea').slice(0, 3).map((f) => f.key), rows = (await call('GET', `/api/admin/${c}`, null, t)).j;
+    if (d.fields.some((f) => state(f.key)) && !cols.some(state)) silent.push(c);
+    if (rows.length > 5 && new Set(rows.map((r) => `${r[cols[0]]}|${r[cols[1]]}`)).size < rows.length * 0.8) alike.push(c);
+  }
+  ok(!alike.length, `no list shows rows that look the same${alike.length ? ': ' + alike.join(', ') : ''}`);
+  ok(!silent.length, `every list with a review or a status shows it${silent.length ? ': ' + silent.join(', ') : ''}`);
+  // The preview of a list with no drawing of its own: the names of the boxes, not the keys of the file.
+  const V = require('./adminpreview'), pv = V.previewHtml('pictures', { id: 'x', title: 'A <b>', titlePa: 'ਕ', kind: 'Gurdwara', checkedOn: '2026-12-27', guru: '' }, { fields: collections.pictures.fields });
+  ok(pv.includes('A &lt;b&gt;') && pv.includes('lang="pa"') && !/titlePa|checkedOn|guru:/.test(pv), 'a preview names the boxes in words and leaves empty ones out');
+  ok(Object.keys(collections).every((c) => V.DRAWN.has(c) || !V.previewHtml(c, { title: 'x' }).includes('pv-hero')), 'DRAWN names the lists that are drawn');
+  // Every small picture the page uses is drawn (one that is missing in src/art shows as an empty circle).
+  const art = fs.readFileSync(path.join(__dirname, 'adminart.js'), 'utf8'), drawing = (n) => (new RegExp(`\\.i-${n}\\{--i:url\\(.*?svg%3E`).exec(art) || [''])[0];
+  ok(drawing('swap-vertical').includes('M8.500') , 'the sort mark is two arrows, not an empty circle');
   // The whole way: the picture of a Gurdwara is opened, its note changed and saved.
   const pic = (await call('GET', '/api/admin/pictures', null, t)).j.find((r) => !r.guru), sent = Object.fromEntries(collections.pictures.fields.map((f) => [f.key, f.type === 'select' ? chosen(fieldHtml(f, pic[f.key], 'x', true)) : pic[f.key] || '']));
   const r = await call('PUT', `/api/admin/pictures/${pic.id}`, { ...sent, note: 'Checked again.', _was: pic }, t);

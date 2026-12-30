@@ -370,6 +370,20 @@
   const hidden = (why) => `<div class="pv-off">${esc(why)}</div>`;
   const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('');
   const lines = (t) => s(t).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  // The lists drawn below as their own screen in the app; every other list shows its boxes, one under the other, by their names.
+  const DRAWN = new Set(['sakhis', 'gurus', 'events', 'names', 'learn_words', 'speak_lines', 'learn_sentences', 'learn_passages', 'announcements', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'bani_audio', 'granth_audio', 'radio', 'kirtan', 'library', 'amritvela', 'tv_lists', 'affirmations']);
+  const script = (t) => (/[\u0A00-\u0A7F]/.test(t) ? ' lang="pa"' : /[\u0900-\u0963\u0966-\u097F]/.test(t) ? ' lang="hi"' : '');
+  function boxes(r, { fields, say = (t) => t }) {
+    const list = (fields || Object.keys(r).filter((k) => k !== 'id').map((key) => ({ key, label: key }))).filter((f) => s(r[f.key])), [first, ...rest] = list;
+    if (!first) return '<div class="pv-body"></div>';
+    return `<div class="pv-body"><h2 class="pv-title"${script(s(r[first.key]))}>${esc(r[first.key])}</h2>${rest.map((f) => `<div class="pv-over ink">${esc(say(f.label))}</div>${lines(r[f.key]).map((l) => `<p${script(l)}>${esc(f.options ? say(l) : l)}</p>`).join('')}`).join('')}</div>`;
+  }
+  // The part of a sheet that is shown (pictures): left, top, width and height as parts of it, and the part's own shape.
+  function cropOf(r) {
+    const n = String(r.crop || '').split(',').map(Number), size = /^(\d+)x(\d+)$/.exec(String(r.size || ''));
+    if (n.length !== 4 || !size || !n.every((v) => v >= 0 && v <= 1) || !n[2] || !n[3]) return null;
+    return { x: n[0], y: n[1], w: n[2], h: n[3], ratio: (n[2] * size[1]) / (n[3] * size[2]) };
+  }
   function previewHtml(kind, row, opts = {}) {
     const r = row || {}, now = opts.now || new Date();
     switch (kind) {
@@ -493,7 +507,7 @@
         return `<div class="pv-body"><div class="pv-over ink">THEME</div><h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${(r.lines || []).length} affirmations built into the app</p>
           <ol class="pv-list">${(r.lines || []).map((x) => `<li>${esc(x.en)}${x.pa ? `<div class="pv-gur sm">${esc(x.pa)}</div>` : ''}</li>`).join('')}</ol></div>`;
       default:
-        return `<div class="pv-body">${Object.entries(r).filter(([k]) => k !== 'id').map(([k, v]) => `<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join('')}</div>`;
+        return boxes(r, opts);
     }
   }
 
@@ -922,7 +936,7 @@
   const openLink = (route) => (route ? `sangatsaathi://${route.replace(/^\(tabs\)\//, '')}` : '');
 
   return {
-    esc, previewHtml, paragraphs, teachingsList, readingTime, gurushipLabel, nextDate, CATEGORY_COLOR, genderLabel, publicNote,
+    esc, previewHtml, DRAWN, cropOf, paragraphs, teachingsList, readingTime, gurushipLabel, nextDate, CATEGORY_COLOR, genderLabel, publicNote,
     NITNEM, ARDAS, nitnemList, BANIDB, toVerse, baniVerses, hukamVerses,
     parseSargam, harmoniumPlan, notationTokens, beatMs, clampBpm, renderNote, SOUND, HARMONIUM_MAX_VOLUME, BASE_MIDI, MIDDLE_SA,
     LOCATION_NOTICE, OVERPASS, OVERPASS_MIRROR, overpassQuery, overpassPlaces, distanceKm,

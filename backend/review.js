@@ -6,6 +6,8 @@
 //           REVIEW_BUILD=1), never by public users. The public server sends the switch as 'off' and leaves the rows out.
 // Zero dependencies; used by server.js and officiallinks.js, tested by backend/review.test.js.
 
+const { cropOf } = require('./adminpreview'); // the picture as the app frames it
+
 const VALUES = ['review', 'on', 'off'];
 
 // The switches, the collection each one shows, and its dashboard label.
@@ -107,12 +109,6 @@ function gateRows(collection, rows, config, env = process.env) {
 }
 
 // ---------- the Review queue (dashboard; owner request v5, part 2.1) ----------
-// The part of a sheet that is shown: left, top, width and height as parts of it, and the part's own shape.
-function cropOf(r) {
-  const n = String(r.crop || '').split(',').map(Number), s = /^(\d+)x(\d+)$/.exec(String(r.size || ''));
-  if (n.length !== 4 || !s || !n.every((v) => v >= 0 && v <= 1) || !n[2] || !n[3]) return null;
-  return { x: n[0], y: n[1], w: n[2], h: n[3], ratio: (n[2] * s[1]) / (n[3] * s[2]) };
-}
 const titleOf = (r) => String((r && (r.title || r.name || r.term || r.heading || r.question || r.place)) || '').trim();
 // A video row may be published only with a recorded permission or licence (owner v5, part 2.2): its licence field
 // says who allows it, not the starter list's "owner to ask".
