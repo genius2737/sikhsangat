@@ -93,6 +93,15 @@ await test('finish: reaching the end counts as read today once, keeps the verse 
   assert.deepEqual(disk().read[localDay()], ['bani:4']);
 });
 
+await test('finish: Ardas opened from the morning list is the morning\'s, whatever the hour', async () => {
+  store.clear();
+  const R = await fresh('ardas');
+  await R.loadReaderState();
+  R.markFinished('src:bani:24:s', 'Morning');
+  R.markFinished('src:bani:24:s', 'Evening');
+  assert.deepEqual(R.getReaderState().read[localDay()], ['src:bani:24:s', 'ardas@Morning', 'ardas@Evening']);
+});
+
 await test('finish: only the last 60 days of "read" marks are kept', async () => {
   store.clear();
   const old = {};

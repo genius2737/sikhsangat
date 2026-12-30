@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ARDAS, NITNEM } from './nitnem.ts';
-import { ARDAS_KEY, ardasMark, nitnemGroups, nitnemNow, startBani } from '../nitnem/now.ts';
+import { ARDAS_KEY, ardasMark, nitnemGroups, nitnemNow, partOfDay, startBani } from '../nitnem/now.ts';
 import { baniKey } from '../gutkas/logic.ts';
 
 let n = 0;
@@ -45,6 +45,13 @@ test('M6: Ardas closes every part of the day, and is marked for the part it was 
   assert.deepEqual(nitnemGroups(NITNEM, null).Evening.map((b) => b.token), ['rehras'], 'off: no Ardas');
   assert.equal(ARDAS_KEY, baniKey(ARDAS.id), 'the key the reader saves it under');
   assert.notEqual(ardasMark('Morning'), ardasMark('Night'));
+});
+test('Ardas is marked for the part of the day it was opened from, not for the hour (before four in the morning it was the night\'s)', () => {
+  const g = nitnemGroups(NITNEM, ARDAS), ids = (w) => g[w].map((b) => b.id);
+  for (const w of ['Morning', 'Evening', 'Night']) assert.equal(partOfDay(NITNEM, ids(w)), w);
+  assert.equal(partOfDay(NITNEM, [22, 24, 11]), null, 'from the prayers of Gutkas: by the hour');
+  assert.equal(partOfDay(NITNEM, [2, 21, 24]), null); assert.equal(partOfDay(NITNEM, undefined), null);
+  assert.match(readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8'), /markFinished\(key, partOfDay\(NITNEM, gutka\?\.ids\)\)/);
 });
 test('M6: Start opens the bani of this hour', () => {
   const g = nitnemGroups(NITNEM, ARDAS);

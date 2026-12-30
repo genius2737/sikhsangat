@@ -28,6 +28,8 @@ import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
+import { partOfDay } from './nitnem/now';
+import { NITNEM } from './data/nitnem';
 import { usePaathPoints } from './points/store';
 import { readerLayout, tuckAfterScroll, type ReaderLayout, type Tuck } from './reader/layout';
 import { asksAgain, autoScrollStep, lastLineSeen, offsetFor, onScreen, openAt, packSeen, positionAt, readThrough, seenBefore, startsAgain, type Position, type VerseBox } from './reader/position';
@@ -363,7 +365,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (earlierRef.current) { if (!startsAgain(seen.current.size, y.current, view.current.h, isRead())) return; earlierRef.current = null; }
     if (finished.current) return; // read through in this visit: looking back over it does not make it unread
     if (isRead()) {
-      markFinished(key);
+      markFinished(key, partOfDay(NITNEM, gutka?.ids));
       finished.current = true;
     } else {
       savePosition(key, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: vs.length, seen: packSeen(seen.current) });

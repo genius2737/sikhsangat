@@ -17,6 +17,14 @@ export function nitnemGroups<B extends Timed, A extends Timed>(list: readonly B[
 export const ARDAS_KEY = 'src:bani:24:s';
 export const ardasMark = (when: NitnemTime) => `ardas@${when}`;
 
+// The part of the day a list of banis is (the list a bani was opened from): Ardas read there closes that part, whatever the
+// hour is. Rehras Sahib at a quarter past eight, or the morning's banis before four, still end with their own Ardas. null:
+// not a part of the day.
+export function partOfDay(list: readonly Timed[], ids: readonly number[] | undefined): NitnemTime | null {
+  const parts = new Set(list.filter((b) => ids?.includes(b.id)).map((b) => b.when));
+  return parts.size === 1 ? ([...parts][0] as NitnemTime) : null;
+}
+
 // Start opens the bani of this hour (at 8 pm Kirtan Sohila, not Japji Sahib): the first one not read yet in that part of
 // the day, or in the part chosen; when it is all read, the first still unread later in the day, else that part's first.
 export function startBani<B extends Timed>(groups: Record<NitnemTime, B[]>, isRead: (b: B, when: NitnemTime) => boolean, hour: number, chosen?: NitnemTime | null): B | null {
