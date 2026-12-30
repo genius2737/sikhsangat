@@ -223,14 +223,17 @@ async function main() {
       await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
       await btn('Reading options').click(); // text size and scripts wait behind this button
       const larger = await btn(/^Larger text, now \d+/).boundingBox();
-      const bar = await btn('Reading options').boundingBox();
+      // On a small phone the panel takes the bar's place and brings its own Close (src/reader/layout.ts); else it stands over the bar.
+      const alone = await btn('Close').count() > 0;
+      const foot = alone ? 740 : (await btn('Reading options').boundingBox()).y;
       const shown = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[aria-label]')?.getAttribute('aria-label') || '', [larger.x + larger.width / 2, larger.y + larger.height / 2]);
-      assert(larger.y + larger.height <= bar.y && /^Larger text/.test(shown), `the reading options are covered or off screen (${Math.round(larger.y)}, bar at ${Math.round(bar.y)}, "${shown}")`);
+      assert(larger.y + larger.height <= foot && /^Larger text/.test(shown), `the reading options are covered or off screen (${Math.round(larger.y)}, foot at ${Math.round(foot)}, "${shown}")`);
       const size = await btn(/^Larger text, now \d+/).getAttribute('aria-label');
       const n = Number(/now (\d+)/.exec(size)[1]);
       await btn(/^Larger text/).click();
       await btn(new RegExp(`^Larger text, now ${n + 2}`)).waitFor({ timeout: 3000 });
       await btn(/^Smaller text/).click();
+      if (alone) { await btn('Close').click(); await btn('Reading options').waitFor({ timeout: 3000 }); } // the bar comes back
       // The meanings sit under the page's own Letters and meanings row (src/reading/LanguageChooser.tsx).
       await btn(/^Change the letters and meanings/).click();
       const before = await body();
@@ -575,7 +578,8 @@ async function main() {
     await check('More: every row opens a screen that is not blank', async () => {
       await go('/more');
       const names = await page.getByRole('button').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') || e.innerText || '').trim()).filter(Boolean));
-      const rows = names.filter((n) => !/^(Search|Send feedback|Home|Nitnem|Listen|Simran|More)$/.test(n)).slice(0, 40);
+      // "How this works" opens its slides over the page and its X hides the line (src/howto): neither is a row that opens a page.
+      const rows = names.filter((n) => !/^(Search|Send feedback|Home|Nitnem|Listen|Simran|More|How this works|Hide this line\..*)$/.test(n)).slice(0, 40);
       assert(rows.length >= 20, `only ${rows.length} rows`);
       const blank = [];
       for (const n of rows) {

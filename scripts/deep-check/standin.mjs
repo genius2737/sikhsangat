@@ -1,5 +1,5 @@
-// One local stand-in for every outside site. HTTP on 8442 (the server asks with ?u=), HTTPS on 8443 (the browser, by Host).
-import http from 'node:http'; import https from 'node:https'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+// One local stand-in for every outside site. HTTP on 8442 (the server asks with ?u=), HTTPS on 8443 (the browser, by Host), 8444 the proxy that brings the browser there.
+import http from 'node:http'; import net from 'node:net'; import https from 'node:https'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const repo = process.argv[2] || '/home/user/sikhsangat', require = createRequire(path.join(repo, 'backend/x.js')), S = path.join(repo, 'scripts/samples');
 const sample = (f) => JSON.parse(fs.readFileSync(path.join(S, f), 'utf8')), recent = require('../scripts/samples/news/recent.js'), N = require('./news');
 const tone = fs.readFileSync('/home/user/kit/tone.mp3'), gur = JSON.parse(fs.readFileSync(path.join(repo, 'src/gurdwaras/fixtures/amritsar.json'))).elements;
@@ -52,4 +52,6 @@ function reply(req, res, url, body) {
 const read = (req, f) => { let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => f(b)); };
 http.createServer((req, res) => read(req, (b) => { const real = new URL(req.url, 'http://x').searchParams.get('u'); if (!real) { res.writeHead(404); return res.end(); } reply(req, res, real, b); })).listen(8442, '127.0.0.1');
 https.createServer({ key: fs.readFileSync('/home/user/kit/cert/k.pem'), cert: fs.readFileSync('/home/user/kit/cert/c.pem') }, (req, res) => read(req, (b) => reply(req, res, `https://${req.headers.host}${req.url}`, b))).listen(8443, '127.0.0.1');
+// The browser's proxy: every outside address, whatever its name, ends at this stand-in.
+http.createServer((req, res) => read(req, (b) => reply(req, res, req.url, b))).on('connect', (req, sock, head) => { const to = net.connect(8443, '127.0.0.1', () => { sock.write('HTTP/1.1 200 OK\r\n\r\n'); to.write(head); sock.pipe(to).pipe(sock); }); for (const x of [sock, to]) x.on('error', () => { sock.destroy(); to.destroy(); }); }).listen(8444, '127.0.0.1');
 console.log('stand-in ready');

@@ -146,11 +146,14 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
       });
       await check(`${label}: About Sikhism shows the review note, three languages and sources`, async () => {
         await go('/about-sikhism'); await see('Waiting for review'); await see('Sources');
-        // One, two or all three together (src/reading): each one chosen joins the page, and the title is in the first of them.
+        // One, two or all three together (src/reading): each one chosen joins the page. The page's own name
+        // stays in the app's language, English here, like every other page's.
         const read = (l) => page.getByRole('button', { name: `Read in: ${l}`, exact: true });
         await read('Punjabi').click(); await see('ਸਿੱਖ ਕੌਣ ਹਨ?'); await see('Who are the Sikhs?');
         await read('Hindi').click(); await see('सिख कौन हैं?'); await see('ਸਿੱਖ ਕੌਣ ਹਨ?'); await see('Who are the Sikhs?');
-        await read('English').click(); await read('Punjabi').click(); await see('सिख धर्म के बारे में');
+        await read('English').click(); await read('Punjabi').click(); await see('सिख कौन हैं?'); await see('About Sikhism');
+        assert(!(await page.getByText('ਸਿੱਖ ਕੌਣ ਹਨ?').count()), 'Punjabi stays after it was let go');
+        assert(!(await page.getByText('सिख धर्म के बारे में').count()), 'the page name follows the reading language, not the app language');
         assert(!(await page.getByText('Who are the Sikhs?').count()), 'English stays after it was let go');
         await read('English').click(); await read('Hindi').click(); await see('Who are the Sikhs?'); // kept for every page: back to English for the next checks
       });

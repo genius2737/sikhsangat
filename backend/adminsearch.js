@@ -1,9 +1,9 @@
 // Admin search (feat_admin_search, off by default): one search box in the dashboard for all app data at once.
 //   GET /api/admin/search?q=&limit=   signed-in dashboard only; 404 while the switch is off.
 //
-// The matching is the app's own (src/search/logic.ts: fold, phonetic, skeleton, keyOf, distance, matchScore), copied
-// here because the server image has no src/ folder. backend/adminsearch.test.js checks the copy gives the same keys and
-// scores as the app for the same text, so a change there fails the test until this copy follows. It is case, accent and
+// The matching is the app's own (src/search/logic.ts: fold, phonetic, skeleton, keyOf, distance, matchScore), kept
+// for the server in backend/searchkey.js because the server image has no src/ folder. backend/adminsearch.test.js checks it gives
+// the same keys and scores as the app for the same text, so a change there fails the test until searchkey.js follows. It is case, accent and
 // typo tolerant, and Gurmukhi, roman and Hindi (Devanagari) typing all meet: ਚੰਡੀ ਦੀ ਵਾਰ, चंडी दी वार and "chandi di vaar".
 //
 // Everything runs on this server, over data it already has: nothing is sent anywhere else, and nothing is stored (no
@@ -14,141 +14,8 @@
 const fs = require('fs');
 const path = require('path');
 
-// ---------- the app's text keys (copy of src/search/logic.ts) ----------
-
-// Gurmukhi letters in plain roman. c: consonant, v: vowel letter, m: vowel sign, n: nasal sign, x: no sound.
-const GURMUKHI = {
-  'ਕ': ['k', 'c'], 'ਖ': ['kh', 'c'], 'ਗ': ['g', 'c'], 'ਘ': ['gh', 'c'], 'ਙ': ['n', 'c'],
-  'ਚ': ['ch', 'c'], 'ਛ': ['chh', 'c'], 'ਜ': ['j', 'c'], 'ਝ': ['jh', 'c'], 'ਞ': ['n', 'c'],
-  'ਟ': ['t', 'c'], 'ਠ': ['th', 'c'], 'ਡ': ['d', 'c'], 'ਢ': ['dh', 'c'], 'ਣ': ['n', 'c'],
-  'ਤ': ['t', 'c'], 'ਥ': ['th', 'c'], 'ਦ': ['d', 'c'], 'ਧ': ['dh', 'c'], 'ਨ': ['n', 'c'],
-  'ਪ': ['p', 'c'], 'ਫ': ['ph', 'c'], 'ਬ': ['b', 'c'], 'ਭ': ['bh', 'c'], 'ਮ': ['m', 'c'],
-  'ਯ': ['y', 'c'], 'ਰ': ['r', 'c'], 'ਲ': ['l', 'c'], 'ਵ': ['v', 'c'], 'ੜ': ['r', 'c'],
-  'ਸ': ['s', 'c'], 'ਹ': ['h', 'c'], 'ਲ਼': ['l', 'c'], 'ਸ਼': ['sh', 'c'], 'ਖ਼': ['kh', 'c'], 'ਗ਼': ['g', 'c'],
-  'ਜ਼': ['z', 'c'], 'ਫ਼': ['f', 'c'],
-  'ਅ': ['a', 'v'], 'ਆ': ['aa', 'v'], 'ਇ': ['i', 'v'], 'ਈ': ['ee', 'v'], 'ਉ': ['u', 'v'], 'ਊ': ['oo', 'v'],
-  'ਏ': ['e', 'v'], 'ਐ': ['ai', 'v'], 'ਓ': ['o', 'v'], 'ਔ': ['au', 'v'], 'ੳ': ['', 'x'], 'ੲ': ['', 'x'],
-  'ਾ': ['aa', 'm'], 'ਿ': ['i', 'm'], 'ੀ': ['ee', 'm'], 'ੁ': ['u', 'm'], 'ੂ': ['oo', 'm'],
-  'ੇ': ['e', 'm'], 'ੈ': ['ai', 'm'], 'ੋ': ['o', 'm'], 'ੌ': ['au', 'm'],
-  'ੰ': ['n', 'n'], 'ਂ': ['n', 'n'], 'ੱ': ['', 'x'], '੍': ['', 'x'], '਼': ['', 'x'], 'ੑ': ['', 'x'], 'ੵ': ['', 'x'],
-  'ੴ': ['ik oankar', 'x'],
-};
-const GURMUKHI_DIGITS = '੦੧੨੩੪੫੬੭੮੯';
-const DEVA_EXTRA = {
-  'ष': 'ਸ਼', 'ऋ': 'ਰਿ', 'ृ': 'ਿ', 'ऍ': 'ਏ', 'ऑ': 'ਓ', 'ॅ': 'ੇ', 'ॉ': 'ੋ', 'ँ': 'ਂ', 'ः': '', 'ॐ': 'ਓਂ', '।': ' ', '॥': ' ',
-  'ऩ': 'ਨ', 'ऱ': 'ਰ', 'ऴ': 'ਲ਼', 'ॠ': 'ਰੀ', 'ॄ': 'ੀ', 'ऎ': 'ਏ', 'ऒ': 'ਓ', 'ॆ': 'ੇ', 'ॊ': 'ੋ', 'ॢ': '', 'ॣ': '',
-};
-function devanagariToGurmukhi(s) {
-  let out = '';
-  for (const ch of s) {
-    const c = ch.codePointAt(0);
-    if (c < 0x0900 || c > 0x097f) { out += ch; continue; }
-    if (ch in DEVA_EXTRA) { out += DEVA_EXTRA[ch]; continue; }
-    if (c >= 0x0966 && c <= 0x096f) { out += String(c - 0x0966); continue; }
-    const g = String.fromCodePoint(c + 0x100);
-    out += g in GURMUKHI ? g : '';
-  }
-  return out;
-}
-const hasScript = (s, from, to) => { for (const ch of s) { const c = ch.codePointAt(0); if (c >= from && c <= to) return true; } return false; };
-const hasGurmukhiText = (s) => hasScript(s, 0x0a00, 0x0a7f);
-const hasDevanagari = (s) => hasScript(s, 0x0900, 0x097f);
-function gurmukhiToRoman(s) {
-  const chars = [...s.normalize('NFC')];
-  let out = '';
-  for (let i = 0; i < chars.length; i++) {
-    let ch = chars[i];
-    if (chars[i + 1] === '਼' && (ch + '਼').normalize('NFC') in GURMUKHI) { ch = (ch + '਼').normalize('NFC'); i++; }
-    const d = GURMUKHI_DIGITS.indexOf(ch);
-    if (d >= 0) { out += String(d); continue; }
-    const g = GURMUKHI[ch];
-    if (!g) { out += /[਀-੿]/.test(ch) ? '' : ch; continue; }
-    out += g[0];
-    if (g[1] === 'c') {
-      const next = GURMUKHI[chars[i + 1]];
-      if (next && next[1] === 'c') out += 'a';
-    }
-  }
-  return out;
-}
-function fold(s) {
-  let x = String(s ?? '');
-  if (hasDevanagari(x)) x = devanagariToGurmukhi(x);
-  if (hasGurmukhiText(x)) x = gurmukhiToRoman(x);
-  return x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/\(n\)/g, 'n').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-}
-function phonetic(word) {
-  let w = word;
-  w = w.replace(/ch/g, 'C').replace(/sh/g, 's').replace(/ph/g, 'f').replace(/([bdgjkt])h/g, '$1').replace(/rh/g, 'r');
-  w = w.replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/C/g, 'c');
-  w = w.replace(/w/g, 'v').replace(/z/g, 'j').replace(/q/g, 'k').replace(/x/g, 'ks');
-  w = w.replace(/aa/g, 'a').replace(/ee|ii|ey$/g, 'i').replace(/oo|uu/g, 'u').replace(/ai/g, 'e').replace(/au|ou/g, 'o');
-  w = w.replace(/([^aeiou])y$/, '$1i');
-  return w.replace(/(.)\1+/g, '$1');
-}
-const skeleton = (key) => (key ? (key[0] + key.slice(1).replace(/[aeiouh]/g, '')).replace(/(.)\1+/g, '$1') : '');
-function keyOf(s) {
-  const tokens = fold(s).split(' ').filter(Boolean).map(phonetic).filter(Boolean);
-  const skels = tokens.map(skeleton);
-  return { key: tokens.join(' '), tokens, skels, skel: skels.join('') };
-}
-function distance(a, b, max = 2) {
-  if (a === b) return 0;
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  let prev2 = [];
-  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
-    let best = i;
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
-      cur[j] = v;
-      if (v < best) best = v;
-    }
-    if (best > max) return max + 1;
-    prev2 = prev; prev = cur;
-  }
-  return prev[b.length];
-}
-const allowed = (n) => (n >= 7 ? 2 : n >= 4 ? 1 : 0);
-function wordScore(q, qs, w, ws, last) {
-  if (q === w) return 1;
-  if (w.startsWith(q) && (q.length >= 2 || last)) return 0.86;
-  if (qs.length >= 2 && qs === ws) return 0.8;
-  const a = allowed(q.length);
-  if (a) {
-    const d = distance(q, w, a);
-    if (d <= a) return 0.74 - 0.08 * d;
-    if (last && w.length > q.length) { const p = distance(q, w.slice(0, q.length), a); if (p <= a) return 0.62 - 0.06 * p; }
-  }
-  if (last && qs.length >= 3 && ws.startsWith(qs)) return 0.6;
-  return 0;
-}
-function matchScore(q, f) {
-  if (!q.key || !f.key) return 0;
-  if (q.key === f.key) return 1;
-  let best = 0;
-  if (f.key.startsWith(q.key)) best = 0.9 + 0.05 * (q.key.length / f.key.length);
-  else if (q.skel.length >= 3 && q.skel === f.skel) best = 0.88;
-  if (best >= 0.88) return best;
-  let sum = 0, at = -1, inOrder = true;
-  for (let i = 0; i < q.tokens.length; i++) {
-    let s = 0, where = -1;
-    for (let j = 0; j < f.tokens.length; j++) {
-      const v = wordScore(q.tokens[i], q.skels[i], f.tokens[j], f.skels[j], i === q.tokens.length - 1);
-      if (v > s) { s = v; where = j; }
-    }
-    if (!s) { sum = 0; break; }
-    if (where < at) inOrder = false;
-    at = where; sum += s;
-  }
-  if (sum) best = Math.max(best, (sum / q.tokens.length) * (inOrder ? 0.85 : 0.78) * (q.tokens.length >= f.tokens.length ? 1 : 0.97));
-  if (!best && q.key.length >= 3 && f.key.includes(q.key)) best = 0.55;
-  return best;
-}
+// The app's own matcher (also behind src/search/logic.ts).
+const { fold, phonetic, skeleton, keyOf, distance, matchScore, devanagariToGurmukhi, gurmukhiToRoman } = require('./searchkey.js');
 const MIN_SCORE = 0.42;
 
 // Bani names people usually type, and the BaniDB source labels (copies of BANI_NAMES and SOURCE_LABEL in src/search/logic.ts).
