@@ -106,6 +106,9 @@ npm run calendar:generate -- 2028     # adds or refreshes the 2028 rows in src/d
 npm run seed:calendar                 # adds them to a running server's dashboard list (DATA_DIR/events.json)
 ```
 
+The server does the second one by itself each time it starts (`syncCalendar`, 30 December 2026), so corrected names and a
+new year reach a running app with the next go-live; the command is only for a server that is not restarted.
+
 Both are safe to run again. The generator only replaces rows with that year's ids (`c28-...`). The seed script
 (`backend/calendar.js`) remembers a fingerprint of each row it wrote in `DATA_DIR/events-seed.json`, so:
 
