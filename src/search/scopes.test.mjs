@@ -169,4 +169,12 @@ test('Banis with the regroup on: "See all in Banis" keeps its words and the fold
   assert.match(folder, /filterRows\(banisBox \? banisUnder\(tree, id\) : all, q, textOf\)/, 'every bani under the folder, not only its sub-folder names');
 });
 
+test('no internet: Search says so once, and its Try again asks every section again (30 Dec 2026)', () => {
+  // The line at the top, then "The search could not be done just now." with a button of its own under Kirtan and Library.
+  const sec = read('./SectionResults.tsx');
+  assert.match(sec, /s\.failed && !\(offline && scope === 'all'\)/);
+  assert.match(sec, /const attempt = again \+ retried;/);
+  assert.match(read('../../app/search.tsx'), /<SectionResults [^\n]*offline=\{online\.status === 'offline'\} retried=\{online\.attempt\}/);
+});
+
 console.log(`${passed} search scope tests passed`);

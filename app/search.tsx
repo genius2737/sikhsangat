@@ -173,7 +173,7 @@ export default function SearchScreen() {
         </View>
 
         {query && scopes ? (
-          <SectionResults query={query} lang={lang} scope={scope} source={source} local={shownLocal} lines={lines} jump={jumpOf(shownLocal, query)} onOpen={go} onRecent={h.addRecent} busy={online.status === 'loading'} onClear={clearFilter} />
+          <SectionResults query={query} lang={lang} scope={scope} source={source} local={shownLocal} lines={lines} jump={jumpOf(shownLocal, query)} onOpen={go} onRecent={h.addRecent} busy={online.status === 'loading'} onClear={clearFilter} offline={online.status === 'offline'} retried={online.attempt} />
         ) : null}
 
         {query && !scopes ? groups.map((g) => (

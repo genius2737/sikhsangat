@@ -95,9 +95,11 @@ type Props = {
   onOpen: (it: Item) => void; onRecent: (q: string) => void;
   busy: boolean; // Gurbani lines are still on the way
   onClear?: () => void; // a chip is chosen: how to clear it
+  offline: boolean; // the page already says so above, with Try again
+  retried: number; // how often that Try again was pressed: it asks here again too
 };
 
-export function SectionResults({ query, lang, scope, source, local, lines, jump, onOpen, onRecent, busy, onClear }: Props) {
+export function SectionResults({ query, lang, scope, source, local, lines, jump, onOpen, onRecent, busy, onClear, offline, retried }: Props) {
   const th = useTheme();
   const { content, on } = useContent();
   const shownScopes = useShownScopes();
@@ -111,7 +113,8 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const katha = useMemo(() => kathaAll.filter(keepOnWeb), [kathaAll, keepOnWeb]);
   const vyakhya = useVyakhyaItems(); // the katha recordings, searched on the Katha page too (src/officiallinks/KathaFound.tsx)
   const names = useNameSearch(query, 'all', '');
-  const [attempt, setAttempt] = useState(0);
+  const [again, setAttempt] = useState(0);
+  const attempt = again + retried;
 
   const kirtan = useRemote(query, on('kirtan_library') && !!API_URL && source === 'all', async (q) => {
     const r = await fetch(pageUrl(API_URL!, { q }, content.version, Platform.OS === 'web'));
@@ -186,10 +189,10 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       const hits = belowJump(kept, jump);
       const total = trimmed ? hits.length : s.total - (s.hits.length - hits.length);
       return { ...s, hits, total, trimmed };
-    }).filter((s) => s.total || s.loading || s.failed);
+    }).filter((s) => s.total || s.loading || (s.failed && !(offline && scope === 'all')));
     // Everywhere: pages, people and days that the words name come before verses (H35), as in the plain list (groupRank).
     return scope === 'all' ? leadSections(found, query) : found;
-  }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani, offline]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seeAllOf = (s: Section) => {
     const { id, href } = s.scope;

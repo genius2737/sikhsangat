@@ -153,7 +153,7 @@ export function useLocalIndex() {
 
 // ---------- online: BaniDB lines and Library tracks ----------
 
-export type OnlineState = { lines: Hit[]; tracks: Hit[]; status: 'idle' | 'loading' | 'done' | 'offline' | 'error'; retry: () => void };
+export type OnlineState = { lines: Hit[]; tracks: Hit[]; status: 'idle' | 'loading' | 'done' | 'offline' | 'error'; retry: () => void; attempt: number };
 const memo = new Map<string, Hit[]>();
 const remember = (k: string, v: Hit[]) => { memo.set(k, v); if (memo.size > 40) memo.delete(memo.keys().next().value as string); };
 const DEBOUNCE_MS = 450;
@@ -161,7 +161,7 @@ const DEBOUNCE_MS = 450;
 export function useOnlineSearch(query: string, source: SourceFilter): OnlineState {
   const { on } = useContent();
   const pothi = on('pothi'), sggs = on('sggs'), library = on('library') && !!API_URL;
-  const [state, setState] = useState<Omit<OnlineState, 'retry'>>({ lines: [], tracks: [], status: 'idle' });
+  const [state, setState] = useState<Omit<OnlineState, 'retry' | 'attempt'>>({ lines: [], tracks: [], status: 'idle' });
   const [attempt, setAttempt] = useState(0);
   const seq = useRef(0);
   const q = query.trim();
@@ -205,5 +205,5 @@ export function useOnlineSearch(query: string, source: SourceFilter): OnlineStat
     return () => clearTimeout(timer);
   }, [q, source, attempt, pothi, sggs, library]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  return { ...state, retry };
+  return { ...state, retry, attempt };
 }
