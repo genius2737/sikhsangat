@@ -37,7 +37,7 @@ export function NameRow({ n, onOpen, onRemoved }: { n: BabyName; onOpen: () => v
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''}`}
+        accessibilityLabel={`${own ? `${n.gurmukhi}, ` : ''}${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''}`}
         accessibilityHint={ct('Shows the meaning and how to say it')}
         style={({ pressed }) => [{ flex: 1, minHeight: 64, paddingVertical: 10, paddingLeft: 4, borderRadius: radius.chip, justifyContent: 'center' }, pressed && { backgroundColor: t.sand }]}
       >
