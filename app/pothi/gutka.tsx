@@ -57,9 +57,10 @@ export default function Gutka() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <TextBox value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
             style={{ flexGrow: 1, flexBasis: 180, minWidth: 0, minHeight: MIN_TOUCH + 4, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: typo('body', name || S.newListHint).fontFamily, fontSize: 16 }} />
-          <Button title={S.create} icon="add" onPress={make} disabled={!name.trim() || full} />
+          <Button title={S.create} icon="add" onPress={make} disabled={!name.trim()} />
         </View>
-        {full || !name.trim() ? <Text style={[typo('small', S.needName), { color: t.sub, marginTop: 6 }]}>{full ? S.listsFull(MAX_LISTS) : S.needName}</Text> : null}
+        {full ? <Text accessibilityLiveRegion="polite" style={[typo('small', S.listsFull(MAX_LISTS)), { color: t.ink, marginTop: 6 }]}>{S.listsFull(MAX_LISTS)}</Text>
+          : !name.trim() ? <Text style={[typo('small', S.needName), { color: t.sub, marginTop: 6 }]}>{S.needName}</Text> : null}
       </ScrollView>
     </>
   );

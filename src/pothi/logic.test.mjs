@@ -326,7 +326,7 @@ test('a full list, or as many lists as there can be, is said in the sheet and ne
   const sheet = read('../../app/pothi/shabad.tsx').split('function ListPicker')[1];
   assert.match(sheet, /if \(!has && listFull\(st, listId\)\) return say\(S\.listFull\);/); assert.match(sheet, /if \(listsFull\(st\)\) return say\(S\.listsFull\(MAX_LISTS\)\);/);
   assert.match(sheet, /const \[said, say\] = useState\(''\)/, 'the note stands in the sheet, not behind it');
-  assert.match(read('../../app/pothi/gutka.tsx'), /full \? S\.listsFull\(MAX_LISTS\)/);
+  assert.match(read('../../app/pothi/gutka.tsx'), /full \? <Text[^>]*>\{S\.listsFull\(MAX_LISTS\)\}/);
 });
 test('deleting a list on a page opened by its address leads to My Gutka, never to Home', () => {
   assert.match(readFileSync(new URL('../../app/pothi/list.tsx', import.meta.url), 'utf8'), /deleteList\(s, list\.id\)\); router\.dismissTo\('\/pothi\/gutka' as never\);/);
