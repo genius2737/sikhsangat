@@ -9,7 +9,10 @@ export const NITNEM_ID = 'f-nitnem';
 export const NITNEM_NAME = 'Nitnem';
 export const MAX_PLAY = 100; // the most tracks asked of the server for one "Play all"
 export const trackKey = (id: string) => `track:${id}`;
-export const trackIdOf = (key: string) => (/^track:[A-Za-z0-9_-]{1,64}$/.test(key) ? key.slice(6) : '');
+// "local:..." is one of our own recordings (backend/kirtanlocal.js). Refused until 30 Dec 2026: the button said "Added" and nothing was.
+const TRACK_ID = /^(local:)?[A-Za-z0-9_-]{1,64}$/;
+export const isOwnId = (id: string) => id.startsWith('local:');
+export const trackIdOf = (key: string) => (key.startsWith('track:') && TRACK_ID.test(key.slice(6)) ? key.slice(6) : '');
 
 export type NitnemEntry = { key: string; trackId: string; title: string; ragi: string };
 
@@ -106,18 +109,18 @@ export function parseLeft(raw: string | null): Left {
     const pos: Record<string, Where> = {};
     if (v.pos && typeof v.pos === 'object') {
       for (const [id, p] of Object.entries(v.pos as Record<string, any>).slice(0, MAX_POS)) {
-        if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !p || typeof p.at !== 'number' || typeof p.of !== 'number' || !(p.at >= 0) || !(p.of > 0) || !isFinite(p.at + p.of)) continue;
+        if (!TRACK_ID.test(id) || !p || typeof p.at !== 'number' || typeof p.of !== 'number' || !(p.at >= 0) || !(p.of > 0) || !isFinite(p.at + p.of)) continue;
         pos[id] = { at: p.at, of: p.of, t: typeof p.t === 'number' && isFinite(p.t) ? p.t : 0 };
       }
     }
-    const last = typeof v.last === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v.last) ? v.last : null;
+    const last = typeof v.last === 'string' && TRACK_ID.test(v.last) ? v.last : null;
     return { last, pos };
   } catch { return NO_LEFT; }
 }
 // Notes the spot. A recording nearly done is forgotten (so the next time it starts from the beginning). The oldest
 // notes are dropped past MAX_POS.
 export function withPlace(l: Left, id: string, at: number, of: number, now = Date.now()): Left {
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !(of > 0) || !(at >= 0)) return l;
+  if (!TRACK_ID.test(id) || !(of > 0) || !(at >= 0)) return l;
   const pos = { ...l.pos };
   if (at >= of - RESUME_END_S) delete pos[id]; else pos[id] = { at: Math.floor(at), of: Math.floor(of), t: now };
   const ids = Object.keys(pos);

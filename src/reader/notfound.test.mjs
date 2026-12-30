@@ -68,6 +68,7 @@ test('the reader swaps Retry for Go back on a not-found answer, and keeps Retry 
   assert.match(src, /goBack/, 'Reader has a Go back action');
   assert.match(src, /action=\{missing \? L\.back : L\.retry\}/, 'the one action is Go back when not found, else Retry');
   assert.match(src, /canGoBack\(\)/, 'Go back works even when the reader was opened from a link with no history');
+  assert.match(src, /lay\.bar\.show && !away && !err \?/, 'no Text size, scroll or Save for a text that did not come: Save put a wrong address in Saved');
 });
 
 let failed = 0;

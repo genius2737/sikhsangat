@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
-  BANI_NAMES, baniFolders, baniTitle, readerTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem, reciterSets, missingNitnem, nitnemCount,
+  BANI_NAMES, baniFolders, baniTitle, readerTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, mineFrom, MY_TEXT, findReciters, removeFromMyNitnem, reciterSets, missingNitnem, nitnemCount,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId, shownFolders,
 } from './logic.ts';
@@ -26,10 +26,12 @@ test('the bani reader is titled by the link, else by the bani, never only "Bani"
   assert.equal(readerTitle('', '21'), 'Rehras Sahib');
   assert.equal(readerTitle(['Anand Sahib', 'x'], '10'), 'Anand Sahib', 'a title given twice: the first');
   assert.equal(readerTitle(undefined, ['23', '2']), 'Kirtan Sohila');
+  assert.equal(readerTitle('Anand Sahib', '23'), 'Kirtan Sohila', 'a link with the title of another bani');
+  assert.equal(readerTitle('Something new', '999'), 'Something new');
   assert.equal(readerTitle(undefined, 'abc'), 'Bani');
   assert.equal(readerTitle(undefined, '99999'), 'Bani');
   const screen = read('../../app/bani/[id].tsx');
-  assert.match(screen, /title: baniIn\(lang, one, readerTitle\(title, one\)\)/);
+  assert.match(screen, /named = readerTitle\(title, one\)/); assert.match(screen, /title: named === 'Bani' \? ct\('Bani'\) : baniIn\(lang, one, named\)/);
   assert.match(screen, /<BaniView id=\{one\} \/>/);
 });
 
@@ -104,7 +106,7 @@ test('by reciter: one entry a person, most Nitnem banis first, nobody named left
   assert.equal(reciterSets({ 2: [x('a', 'Bhai Jarnail Singh (Damdami Taksal Wale)')], 4: [x('b', 'Jarnail Singh (Damdami Taksal Wale)')], 9: [x('c', 'Jarnail Singh (Another Place Wale)')] }).length, 2, 'a missing Bhai is one person; another place is not');
   assert.deepEqual(reciterSets({}), []);
   for (const l of LANGS) assert.ok(nitnemCount(5, l).includes('5'), l);
-  assert.match(read('../../app/paath/index.tsx'), /<ByReciter library=\{library\} lang=\{lang\} nameOf=\{nameOf\} \/>/);
+  assert.match(read('../../app/paath/index.tsx'), /<ByReciter library=\{library\} lang=\{lang\} nameOf=\{\(id\) => baniIn\(lang, id, nameOf\(id\)\)\} \/>/);
   assert.match(read('../../app/paath/bani.tsx'), /<BaniLibrary tracks=\{tracks\} lang=\{lang\} \/>/);
 });
 
@@ -212,6 +214,31 @@ test('my Nitnem view: grouped per bani and reciter; withdrawn recordings drop ou
   assert.deepEqual(v.map((x) => x.baniId), [21, 2]);
   assert.equal(v[1].reciters.length, 1); assert.equal(v[1].reciters[0].versions.length, 2);
   assert.deepEqual(myNitnemView([], items), []);
+});
+
+test('my Nitnem recordings: what is added from the Library shows on the page, in the person\'s order (30 Dec 2026: it stayed empty)', () => {
+  const lib = { 2: [{ id: 'a' }, { id: 'b' }], 4: [{ id: 'c' }] };
+  assert.deepEqual(mineFrom(['c', 'a'], lib, {}), { tracks: [{ id: 'c' }, { id: 'a' }], ask: [] });
+  assert.deepEqual(mineFrom(['x', 'a'], lib, {}), { tracks: [null, { id: 'a' }], ask: ['x'] }, 'a shabad added in the player is asked for by itself');
+  assert.deepEqual(mineFrom(['x', 'y'], lib, { x: { id: 'x' }, y: null }), { tracks: [{ id: 'x' }, null], ask: [] }, 'and only once');
+  const page = read('../../app/paath/mynitnem.tsx'), rows = read('./components.tsx'), mine = read('./MyTracks.tsx');
+  assert.match(page, /<MyTracks lang=\{lang\} \/>/); assert.match(page, /!view\.length && !library\.length/, 'the empty note waits until both lists are empty');
+  assert.match(mine, /nitnemEntries\(state\)/, 'the same list the button fills');
+  // The empty note names a button that is really there: under the playing row of a bani's folder.
+  assert.match(rows, /item\?\.key === `library:\$\{p\.track\.id\}`[^\n]*\n[^\n]*<NitnemAddButton track=\{p\.track\} \/>/);
+  assert.match(rows, /<Row key=\{x\.id\} track=\{x\} queue=\{tracks\}/); assert.match(rows, /<Row key=\{r\.track\.id\}/);
+  for (const l of ['en', 'pa', 'hi']) assert.ok(MY_TEXT.empty[l].includes(MY_TEXT.add[l]), l);
+});
+
+test('one bani has one place and one heart, from Paath audio as from Gutkas; bani names follow the page language', () => {
+  const bani = read('../../app/bani/[id].tsx'), index = read('../../app/paath/index.tsx');
+  assert.match(bani, /baniKey\(Number\(id\)\)/); assert.match(bani, /<Reader id=\{readerId \?\? known\}/);
+  assert.match(index, /<ByReciter [^\n]*nameOf=\{\(id\) => baniIn\(lang, id, nameOf\(id\)\)\}/, 'by ragi: the names of the banis were English on a Punjabi page');
+});
+
+test('without internet the website does not promise recordings saved for offline: it cannot save any', () => {
+  assert.match(read('./components.tsx'), /tr\(supported \? 'offlineBody' : 'offlineWebBody', lang\)/);
+  for (const l of LANGS) assert.ok(TEXT.offlineWebBody[l]);
 });
 
 test('my Nitnem is behind feat_my_nitnem, default off', () => {
@@ -339,6 +366,23 @@ test('wiring: load state, Try again, and the Library as a source with Bani audio
   assert.match(folder, /rec\.load === 'ready' && \(!folder \|\| !folder\.count\)/);
   // the server serves the bani list with Bani audio fix alone (backend/test.js checks it live)
   assert.match(read('../../backend/server.js'), /parts\.length === 3 && parts\[2\] === 'banis'/);
+});
+
+test('the reciter drop-downs find a name typed in Gurmukhi, Hindi or English letters', () => {
+  const all = ['All', 'Giani Ram Singh', 'Baba Baljeet Singh (Dadu Sahib Wale)', 'Bhai Tarlochan Singh', 'Harbans Singh (Jagadhari Wale)'].map((label) => ({ value: label, label, keywords: label }));
+  const names = (q) => findReciters(all, q).map((c) => c.label);
+  for (const q of ['baljeet', 'Baljit', 'ਬਲਜੀਤ', 'बलजीत']) assert.deepEqual(names(q), ['Baba Baljeet Singh (Dadu Sahib Wale)'], q);
+  assert.deepEqual(names('ਤਰਲੋਚਨ'), ['Bhai Tarlochan Singh']);
+  assert.deepEqual(names('qqqq'), []);
+  assert.equal(names('').length, 5);
+  const src = read('./components.tsx');
+  assert.equal(src.match(/filter=\{findReciters\}/g).length, 2, 'both drop-downs');
+});
+
+test('Follow along: the speed stands together, whole, on a line that wraps', () => {
+  const c = read('./components.tsx'), bar = c.slice(c.indexOf('export function FollowBar'));
+  assert.match(bar, /flexWrap: 'wrap'[^\n]*\n\s*\{fa\.started/);
+  assert.doesNotMatch(bar.slice(0, bar.indexOf('fa.timedItems')), /<ScrollRow/);
 });
 
 let failed = 0;

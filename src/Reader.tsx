@@ -28,8 +28,11 @@ import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
+import { partOfDay } from './nitnem/now';
+import { NITNEM } from './data/nitnem';
 import { usePaathPoints } from './points/store';
 import { readerLayout, tuckAfterScroll, type ReaderLayout, type Tuck } from './reader/layout';
+import { hindiLine } from '@/reader/hindi';
 import { asksAgain, autoScrollStep, lastLineSeen, offsetFor, onScreen, openAt, packSeen, positionAt, readThrough, seenBefore, startsAgain, type Position, type VerseBox } from './reader/position';
 import { ReaderAudioBar, useReaderAudio, useReaderPlay } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
@@ -140,8 +143,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (!options && !more) return;
     if (Platform.OS === 'web') {
       const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOptions(false); setMore(false); } };
-      window.addEventListener('keydown', key);
-      return () => window.removeEventListener('keydown', key);
+      window.addEventListener('keydown', key, true); // on its way down: a text box keeps its keys to itself
+      return () => window.removeEventListener('keydown', key, true);
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setOptions(false); setMore(false); return true; });
     return () => sub.remove();
@@ -162,8 +165,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (!pane || wide) return;
     if (Platform.OS === 'web') {
       const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPane(false); };
-      window.addEventListener('keydown', key);
-      return () => window.removeEventListener('keydown', key);
+      window.addEventListener('keydown', key, true); // on its way down: a text box keeps its keys to itself
+      return () => window.removeEventListener('keydown', key, true);
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setPane(false); return true; });
     return () => sub.remove();
@@ -258,8 +261,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (!finding) return;
     if (Platform.OS === 'web') {
       const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setFinding(false); };
-      window.addEventListener('keydown', key);
-      return () => window.removeEventListener('keydown', key);
+      window.addEventListener('keydown', key, true); // on its way down: a text box keeps its keys to itself
+      return () => window.removeEventListener('keydown', key, true);
     }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setFinding(false); return true; });
     return () => sub.remove();
@@ -363,7 +366,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (earlierRef.current) { if (!startsAgain(seen.current.size, y.current, view.current.h, isRead())) return; earlierRef.current = null; }
     if (finished.current) return; // read through in this visit: looking back over it does not make it unread
     if (isRead()) {
-      markFinished(key);
+      markFinished(key, partOfDay(NITNEM, gutka?.ids));
       finished.current = true;
     } else {
       savePosition(key, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: vs.length, seen: packSeen(seen.current) });
@@ -539,6 +542,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   const [playerOpen, setPlayerOpen] = useState(on('reader_small_player') && !s.smallPlayer); // the player starts as one line
   const openPlayer = (open: boolean) => { setPlayerOpen(open); if (on('reader_small_player')) setSetting('smallPlayer', !open); };
   const ctl = useReaderPlay(audio, () => { userAt.current = 0; setAuto(false); setFollowing(false); }, gutka);
+  // Another recording chosen while one plays: it plays. Before, the old one sang on in a second player over this one.
+  const goesOn = useRef(false);
+  const bar = { ...audio, pick: (to: string) => { goesOn.current = ctl.on && to !== audio.track?.id; audio.pick(to); } };
+  useEffect(() => { if (!goesOn.current) return; goesOn.current = false; if (!audio.mine) ctl.press(); }, [audio.track?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const mini = useMiniPlayerPlacement();
   // Another recording's floating mini player stands under the reader's bar, not over it.
   const floating = mini.visible ? insets.bottom + MINI_PLAYER_HEIGHT + MINI_PLAYER_GAP : 0;
@@ -731,7 +738,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
       ) : null}
       </ScrollView>
       ) : null}
-      {!away && (lay.player === 'line' || lay.player === 'full') ? <ReaderAudioBar audio={audio} ctl={ctl} open={lay.player === 'full'} max={lay.playerMax} scale={scale} onOpen={openPlayer} gutka={gutka} /> : null}
+      {!away && (lay.player === 'line' || lay.player === 'full') ? <ReaderAudioBar audio={bar} ctl={ctl} open={lay.player === 'full'} max={lay.playerMax} scale={scale} onOpen={openPlayer} gutka={gutka} /> : null}
       {options ? (
         <View style={panelBox}>
         <ScrollView style={{ flex: 1, maxHeight: lay.panelMax }} contentContainerStyle={[COLUMN, { paddingHorizontal: 16, paddingVertical: 12, gap: 12 }]}>
@@ -752,7 +759,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
       ) : null}
       {more ? <View style={panelBox}><MorePanel rows={moreRows} notes={moreNotes} max={lay.panelMax} />{closePanel}</View> : null}
       {finding && verses ? <View style={panelBox}><View style={{ flex: 1 }}><FindPanel id={id} verses={verses} max={lay.panelMax} onPick={goToLine} /></View>{closePanel}</View> : null}
-      {lay.bar.show && !away ? (
+      {/* A text that did not come has nothing to size, scroll or save (a wrong address could be put in Saved). */}
+      {lay.bar.show && !away && !err ? (
         <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(inset, 6), paddingTop: 6 }}>
           <BarRow bar={lay.bar}>
             {lay.player === 'button' ? <BarButton bar={lay.bar} icon={ctl.icon} label={ct('Listen')} name={ctl.label} busy={ctl.busy} active={ctl.on} onPress={ctl.press} onLongPress={() => openPlayer(true)} /> : null}
@@ -806,16 +814,16 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, hea
   const letterInk = gurmukhi ? soft : t.ink; // letters standing in the place of a hidden Gurmukhi read at full strength
   const centre = heading ? { textAlign: 'center' as const } : null;
   // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
-  const script = (on: boolean | undefined, words: string | undefined, line: number) => (on && words
-    ? <Text style={{ color: letterInk, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8, ...centre }}>{words}</Text> : null);
+  const script = (on: boolean | undefined, words: string | undefined, line: number, font: string = fonts.medium) => (on && words
+    ? <Text style={{ color: letterInk, fontFamily: font, fontSize: sub, lineHeight: spaced(line), marginTop: 8, ...centre }}>{hindiLine(words)}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
-  const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
+  const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub), fonts.devanagari) /* the other fonts have no Hindi letters */;
   // With two or three meanings on, each stands under a quiet label naming its language; one alone needs none under every
   // line (M8), its language is said once above the text. The first one chosen reads at full strength, the others softer.
   const meanings = [
     { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && tidyMeaning(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
     { key: 'meaningEn' as const, on: english, words: v.english, font: fonts.body, line: Math.ceil(sub * 1.65) },
-    { key: 'meaningHi' as const, on: !!hindi, words: v.hindi && tidyMeaning(v.hindi), font: fonts.body, line: GURMUKHI_LINE(sub) },
+    { key: 'meaningHi' as const, on: !!hindi, words: v.hindi && tidyMeaning(v.hindi), font: fonts.devanagari, line: GURMUKHI_LINE(sub) },
   ];
   if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (

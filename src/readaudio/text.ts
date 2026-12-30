@@ -3,9 +3,9 @@
 export const READ_AUDIO_TEXT = {
   pages: { en: 'Recordings on their own page (open inside the app)', pa: 'ਆਪਣੇ ਪੰਨੇ ਉੱਤੇ ਰਿਕਾਰਡਿੰਗਾਂ (ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ)', hi: 'अपने पेज पर रिकॉर्डिंग (ऐप के अंदर खुलती हैं)' },
   more: { en: 'More recordings', pa: 'ਹੋਰ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'और रिकॉर्डिंग' },
-  whole: { en: 'Recordings of whole Dasam banis. They are not of this page alone.', pa: 'ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਹ ਸਿਰਫ਼ ਇਸ ਪੰਨੇ ਦੀਆਂ ਨਹੀਂ ਹਨ।', hi: 'पूरी दशम बाणियों की रिकॉर्डिंग। ये केवल इस पेज की नहीं हैं।' },
-  wholeFold: { en: 'Listen: whole Dasam banis', pa: 'ਸੁਣੋ: ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ', hi: 'सुनें: पूरी दशम बाणियाँ' },
-  none: { en: 'There is no recording of this text here yet. You can read it with auto-scroll.', pa: 'ਇਸ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਇੱਥੇ ਨਹੀਂ ਹੈ। ਆਟੋ-ਸਕ੍ਰੌਲ ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', hi: 'इस पाठ की रिकॉर्डिंग अभी यहाँ नहीं है। आप ऑटो-स्क्रॉल के साथ पढ़ सकते हैं।' },
+  whole: { en: 'Recordings of whole Dasam banis. They are not of this page alone.', pa: 'ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਇਹ ਸਿਰਫ਼ ਇਸ ਪੰਨੇ ਦੀਆਂ ਨਹੀਂ ਹਨ।', hi: 'पूरी दसम बाणियों की रिकॉर्डिंग। ये केवल इस पेज की नहीं हैं।' },
+  wholeFold: { en: 'Listen: whole Dasam banis', pa: 'ਸੁਣੋ: ਪੂਰੀਆਂ ਦਸਮ ਬਾਣੀਆਂ', hi: 'सुनें: पूरी दसम बाणियाँ' },
+  none: { en: 'There is no recording of this text here yet. You can read it with auto-scroll.', pa: 'ਇਸ ਪਾਠ ਦੀ ਰਿਕਾਰਡਿੰਗ ਅਜੇ ਇੱਥੇ ਨਹੀਂ ਹੈ। "ਸਕ੍ਰੋਲ" ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', hi: 'इस पाठ की रिकॉर्डिंग अभी यहाँ नहीं है। आप "स्क्रोल" के साथ पढ़ सकते हैं।' },
   // Under a Sehaj Paath recording in the player: it reads more than this page.
   sehajIn: { en: 'This recording reads {angs}, and this page is inside it.', pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ {angs} ਦਾ ਪਾਠ ਹੈ ਅਤੇ ਇਹ ਪੰਨਾ ਇਸ ਦੇ ਅੰਦਰ ਹੈ।', hi: 'यह रिकॉर्डिंग {angs} का पाठ है और यह पेज इसके अंदर है।' },
   sehajAt: { en: 'This recording reads {angs}, and this page is inside it. It starts at this page and the words light up as they are read.', pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ {angs} ਦਾ ਪਾਠ ਹੈ ਅਤੇ ਇਹ ਪੰਨਾ ਇਸ ਦੇ ਅੰਦਰ ਹੈ। ਇਹ ਇਸ ਪੰਨੇ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ ਅਤੇ ਪੜ੍ਹੇ ਜਾ ਰਹੇ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ।', hi: 'यह रिकॉर्डिंग {angs} का पाठ है और यह पेज इसके अंदर है। यह इस पेज से शुरू होती है और पढ़े जा रहे शब्द रोशन होते हैं।' },

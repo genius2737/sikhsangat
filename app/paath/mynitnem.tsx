@@ -8,6 +8,7 @@ import { NITNEM } from '@/data/nitnem';
 import { MY_TEXT, baniName, myNitnemView, tr, versionsText } from '@/paath/logic';
 import { useMyNitnem, usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { ListenRow } from '@/paath/components';
+import { MyTracks, useMyLibraryNitnem } from '@/paath/MyTracks';
 import { PageLanguage } from '@/listen/PageLanguage';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
@@ -22,12 +23,14 @@ export default function MyNitnemScreen() {
   const { enabled, items } = usePaathItems();
   const { list } = useMyNitnem();
   const { lang, setLang } = usePaathPrefs();
+  const library = useMyLibraryNitnem();
   if (!enabled || !on('my_nitnem')) return <Screen grid><Stack.Screen options={{ title: MY_TEXT.title[lang] }} /><StateNote art={EmptySaved} body={ct('My Nitnem recordings is not switched on.')}><HomeButton /></StateNote></Screen>;
   const view = myNitnemView(list, items);
   return (
     <Screen grid>
       <Stack.Screen options={{ title: MY_TEXT.title[lang] }} />
-      {!view.length ? (
+      <MyTracks lang={lang} />
+      {!view.length && !library.length ? (
         <StateNote art={EmptySaved} body={MY_TEXT.empty[lang]} action={tr('paathAudio', lang)} onAction={() => router.push('/paath')} />
       ) : null}
       {view.map((b) => {

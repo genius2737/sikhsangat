@@ -4,20 +4,22 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { MIN_TOUCH, Pill, SectionTitle, typo, useTheme, radius } from '@/ui';
+import { Cols, MIN_TOUCH, Pill, SectionTitle, typo, useTheme, radius } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
-import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, missingNitnem, nitnemCount, partText, partsText, reciterSets, tr, versionsText, type Lang, type PaathItem } from './logic';
+import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, findReciters, missingNitnem, nitnemCount, partText, partsText, reciterSets, tr, versionsText, type Lang, type PaathItem } from './logic';
 import { partRows } from './parts';
 import { useListen } from '@/listen/PlayerProvider';
 import { useContent } from '@/content';
+import { useApp } from '@/store';
+import { NitnemAddButton } from '@/favourites/NitnemFolder';
+import { inNitnem, trackKey } from '@/favourites/nitnem';
 import { useMyNitnem, type FollowAlong } from './hooks';
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { playLabel, playsDirect } from '@/inpage/logic';
 import { InPageMark } from '@/inpage/Mark';
-import { ScrollRow } from '@/ScrollRow';
 import { useLibraryBanis, type Load } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
 import { cleanName } from '@/raginame/logic';
@@ -116,14 +118,24 @@ export function useLibraryRecordings(wanted = true): LibraryRecordings {
 // While the Library's recordings load, or when they could not be loaded: a clear note, with Try again on a failure.
 // Nothing once they are in (an empty answer is the screen's own empty note).
 export function RecordingsState({ rec, lang }: { rec: LibraryRecordings; lang: Lang }) {
+  const { supported } = useOffline();
   if (rec.load === 'loading') return <StateNote kind="loading" body={tr('loadingRecordings', lang)} />;
-  if (rec.load === 'offline') return <StateNote art={EmptyOffline} kind="offline" title={tr('offlineTitle', lang)} body={tr('offlineBody', lang)} action={tr('tryAgain', lang)} onAction={rec.reload} />;
+  if (rec.load === 'offline') return <StateNote art={EmptyOffline} kind="offline" title={tr('offlineTitle', lang)} body={tr(supported ? 'offlineBody' : 'offlineWebBody', lang)} action={tr('tryAgain', lang)} onAction={rec.reload} />;
   if (rec.load === 'error') return <StateNote art={EmptyOffline} kind="error" title={tr('loadFailed', lang)} body={tr('loadFailedBody', lang)} action={tr('tryAgain', lang)} onAction={rec.reload} />;
   return null;
 }
 
+// A recording's row, and under the one that plays (or is in the list already) the button of My Nitnem recordings: on every row
+// it would make a list of twenty-six twice as long.
+function Row(p: React.ComponentProps<typeof TrackRow>) {
+  const { item } = useListen();
+  const { state } = useApp();
+  const shown = item?.key === `library:${p.track.id}` || inNitnem(state, trackKey(p.track.id));
+  return <View><TrackRow {...p} />{shown ? <View style={{ alignItems: 'flex-start', paddingVertical: 6 }}><NitnemAddButton track={p.track} /></View> : null}</View>;
+}
+
 export function LibraryRows({ tracks }: { tracks: LibraryTrack[] }) {
-  return <View style={{ marginBottom: 8 }}>{tracks.map((x, i) => <TrackRow key={x.id} track={x} queue={tracks} index={i} first={i === 0} last={i === tracks.length - 1} />)}</View>;
+  return <View style={{ marginBottom: 8 }}><Cols gap={24}>{tracks.map((x, i) => <Row key={x.id} track={x} queue={tracks} index={i} first={i === 0} last={i === tracks.length - 1} />)}</Cols></View>;
 }
 
 // Paath audio, by ragi or reciter: one drop-down (with search when long), then the chosen person's recordings bani by bani,
@@ -144,6 +156,7 @@ export function ByReciter({ library, lang, nameOf }: { library: Record<number, L
         placeholder={tr('chooseReciter', lang)}
         value={set ? set.key : null}
         choices={sets.map((s) => ({ value: s.key, label: cleanName(s.name), keywords: s.name, detail: s.nitnem ? nitnemCount(s.nitnem, lang) : undefined }))}
+        filter={findReciters}
         onChange={setKey}
       />
       {set ? set.banis.map((b) => (
@@ -181,7 +194,7 @@ function RagiFold({ name, tracks, lang, open, onOpen }: { name: string; tracks: 
       </Pressable>
       {open ? (
         <View style={{ paddingHorizontal: 8, paddingBottom: 8 }}>
-          {rows.map((r, i) => <TrackRow key={r.track.id} track={r.track} queue={queue} index={i} first={i === 0} last={i === rows.length - 1} showArtist={false} name={[r.part ? partText(r.part, lang) : r.track.title, r.album && r.album !== r.track.title ? r.album : ''].filter(Boolean).join(' · ')} />)}
+          {rows.map((r, i) => <Row key={r.track.id} track={r.track} queue={queue} index={i} first={i === 0} last={i === rows.length - 1} showArtist={false} name={[r.part ? partText(r.part, lang) : r.track.title, r.album && r.album !== r.track.title ? r.album : ''].filter(Boolean).join(' · ')} />)}
         </View>
       ) : null}
     </View>
@@ -213,6 +226,7 @@ export function BaniLibrary({ tracks, lang }: { tracks: LibraryTrack[]; lang: La
           label={tr('byReciter', lang)}
           value={key}
           choices={[{ value: '', label: tr('allReciters', lang) }, ...[...sets].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: cleanName(s.name), keywords: s.name }))]}
+          filter={findReciters}
           onChange={(k) => { setKey(k); setChosen(k || null); }}
         />
       ) : null}
@@ -234,14 +248,15 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
   const timed = fa.mode === 'timed';
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingTop: 8 }} accessibilityLabel={tr('follow', L)}>
-      <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
+      {/* It wraps: in one scrolling line the + stood half under the arrow of the row on a phone. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
         {fa.started ? <Pill label={tr('restart', L)} icon="refresh" onPress={fa.restart} /> : null}
         {!timed ? (
-          <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Pill label="−" accessibilityLabel={`${tr('slower', L)}, ${fa.wpm} ${tr('wpm', L)}`} disabled={fa.wpm <= MIN_WPM} onPress={() => fa.setWpm(fa.wpm - WPM_STEP)} />
             <Text style={[typo('small', tr('wpm', L)), { color: t.ink }]} accessibilityLiveRegion="polite">{fa.wpm} {tr('wpm', L)}</Text>
             <Pill label="+" accessibilityLabel={`${tr('faster', L)}, ${fa.wpm} ${tr('wpm', L)}`} disabled={fa.wpm >= MAX_WPM} onPress={() => fa.setWpm(fa.wpm + WPM_STEP)} />
-          </>
+          </View>
         ) : null}
         {fa.timedItems.length && needsDropdown(fa.timedItems.length + 1) ? (
           <Dropdown
@@ -257,7 +272,7 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
             {fa.timedItems.map((x) => <Pill key={x.id} label={`${tr('timed', L)}: ${x.artist || x.title}`} active={fa.source === x.id} onPress={() => fa.setSource(x.id)} />)}
           </>
         ) : null}
-      </ScrollRow>
+      </View>
       <Text style={[typo('small', tr('pace', L)), { color: t.sub, paddingHorizontal: 16, paddingTop: 4 }]}>{timed ? tr('timedHint', L) : tr('pace', L)}</Text>
     </View>
   );

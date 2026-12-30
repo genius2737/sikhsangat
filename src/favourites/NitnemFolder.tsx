@@ -3,13 +3,13 @@ import { Text, View } from 'react-native';
 import { Button, Pill, space, type, typo, useTheme } from '@/ui';
 import { ScrollRow } from '@/ScrollRow';
 import { useApp } from '@/store';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOffline } from '@/library/offline';
 import { getJson } from '@/library/api';
-import { parseTrack, toListenItem, type LibraryTrack } from '@/library/logic';
+import { parseLibraryBanis, parseTrack, toListenItem, type LibraryTrack } from '@/library/logic';
 import { readNitnemLeft } from './nitnemStore';
-import { addToNitnem, inNitnem, nitnemEntries, planPlay, removeFromNitnem, startAt, trackKey, type NitnemEntry } from './nitnem';
+import { addToNitnem, inNitnem, isOwnId, nitnemEntries, planPlay, removeFromNitnem, startAt, trackKey, type NitnemEntry } from './nitnem';
 import { useNitnemWords } from './useFavWords';
 
 // Nitnem folder with ragis: on only when its own switch and Favourites with folders are both on.
@@ -38,9 +38,14 @@ export function NitnemAddButton({ track, navy }: { track: { id: string; title: s
 }
 
 // Asks the Library for each track, a few at a time. The server answers only for licensed, shown tracks, so anything else is null.
+// Our own recordings have no page of their own there: they are in the list of every bani's recordings.
 async function resolve(entries: NitnemEntry[]): Promise<Map<string, LibraryTrack | null>> {
   const out = new Map<string, LibraryTrack | null>();
-  const list = entries.slice(0, 100);
+  const own = entries.slice(0, 100).filter((e) => isOwnId(e.trackId)), list = entries.slice(0, 100).filter((e) => !isOwnId(e.trackId));
+  if (own.length) {
+    const all = await getJson('banis').then((raw) => Object.values(parseLibraryBanis(raw, API_URL)).flat(), () => []);
+    for (const e of own) out.set(e.trackId, all.find((t) => t.id === e.trackId) ?? null);
+  }
   for (let i = 0; i < list.length; i += 6) {
     await Promise.all(list.slice(i, i + 6).map(async (e) => {
       try { out.set(e.trackId, parseTrack(await getJson(`track/${encodeURIComponent(e.trackId)}`))); } catch { out.set(e.trackId, null); }

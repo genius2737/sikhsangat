@@ -12,6 +12,7 @@ import { GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, radius, typo, useA11yPass, useTh
 import { decorative, gurmukhiLang } from '@/a11y';
 import type { Lang } from '@/paath/logic';
 import { SCRIPTS, SEARCH_MAX, lineIn, searchLines, sectionByNumber, type PathSection, type ScriptKey, type SectionList, type SectionVerse } from './sections';
+import { hindiLine } from './hindi';
 import { SECTION_TEXT, sectionName } from './sectionStrings';
 import { loadScript, saveScript } from './placeStore';
 
@@ -71,7 +72,8 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     const common = { color: soft ? t.sub : t.ink };
     return gur
       ? <Text {...(gurmukhiLang(a11y) as object)} style={{ ...common, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{s}</Text>
-      : <Text style={{ ...common, fontFamily: fonts.body, fontSize: size - 2, lineHeight: Math.ceil((size - 2) * 1.65) }}>{s}</Text>;
+      // By the letters asked for, not by the first sign: a Hindi line with ੴ in it was given the Gurmukhi font, which has no Hindi letters.
+      : <Text style={[typo('body', s, size - 2), common, script === 'devanagari' ? { fontFamily: fonts.devanagari } : null, { lineHeight: Math.ceil((size - 2) * (script === 'devanagari' ? 1.9 : 1.65)) }]}>{hindiLine(s)}</Text>;
   };
   const nameOf = (s: PathSection | undefined) => sectionName(L, model, s);
   const most = model.unit ? model.last ?? 0 : model.list.length;
@@ -100,7 +102,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     const mark = model.unit ? (s.num && s.unit === model.unit ? String(s.num) : '') : String(s.n);
     return (
       <Pressable onPress={() => jump(s.index)} accessibilityRole="button"
-        accessibilityLabel={[nameOf(s), on ? L.now : '', mine ? L.savePlace : '', s.title >= 0 ? lineIn(verses[s.title], script) : caption(s), lineIn(verses[s.first], script)].filter(Boolean).join('. ')}
+        accessibilityLabel={[nameOf(s), on ? L.now : '', mine ? L.placeSaved : '', s.title >= 0 ? lineIn(verses[s.title], script) : caption(s), lineIn(verses[s.first], script)].filter(Boolean).join('. ')}
         accessibilityState={{ selected: on }} aria-selected={on}
         style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: on ? t.sand : 'transparent', borderLeftWidth: 4, borderLeftColor: on ? t.gold : 'transparent', opacity: pressed ? 0.6 : 1 })}>
         <View style={{ minWidth: 36, height: 36, borderRadius: radius.round, borderWidth: 1, borderColor: on ? t.gold : t.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
@@ -154,7 +156,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
   return (
     <View {...swipe.panHandlers} onLayout={(e) => { const h = e.nativeEvent.layout.height; setLow((was) => was ?? h < ROOMY); }} accessibilityViewIsModal={!wide} style={{ flex: 1, backgroundColor: t.bg, borderRightWidth: 1, borderRightColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 16, borderBottomWidth: 1, borderBottomColor: t.line }}>
-        <Text accessibilityRole="header" style={[typo('label', L.title), { flex: 1, color: t.ink, fontFamily: fonts.medium }]}>{L.title}{model.unit ? ` · ${L.count[model.unit](most)}` : model.list.length ? ` · ${model.list.length}` : ''}</Text>
+        <Text accessibilityRole="header" style={[typo('label', L.title), { flex: 1, color: t.ink }]}>{L.title}{model.unit ? ` · ${L.count[model.unit](most)}` : model.list.length ? ` · ${model.list.length}` : ''}</Text>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={L.close} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.ink} />
         </Pressable>

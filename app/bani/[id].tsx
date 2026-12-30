@@ -18,6 +18,7 @@ import { nitnemOverride } from '@/dailyquote/meaning';
 import type { MeaningPrefs } from '@/library/rowsLogic';
 import { NextBani } from '@/nitnem/NextBani';
 import { baniIn } from '@/nitnem/baniIn';
+import { baniKey } from '@/gutkas/logic';
 
 // One Nitnem bani in the reader, with its recordings and its Vyakhya panel. Used by the bani screen (below) and by
 // the Amritvela routine (app/amritvela-routine/read.tsx), which adds its own step bar above (`top`) and its Next button
@@ -43,12 +44,15 @@ export function BaniView({ id, top, after, readerId, load }: { id: string; top?:
   const gutka = useGutka(Number(id) || null); // opened from a list of banis: the recordings play on through it
   // Meaning language by section (feat_meaning_by_section, off by default): a Nitnem bani (one of the Nitnem list, or the
   // routine's Ardas) uses Nitnem's own meanings from Settings when the person made that choice; otherwise the shared one.
-  const { state, setSetting } = useApp();
+  const { state, setSetting, isFav } = useApp();
   const own = nitnemOverride(state.settings.nitnemMeanings, on('meaning_by_section'), !!bani || !!readerId);
   const meanings = own ? { choice: own, set: (p: MeaningPrefs) => setSetting('nitnemMeanings', p) } : undefined;
   // `version`: which version this is, as the source marks it: getBani asks BaniDB for its SGPC version (M6).
   // Send feedback (feat_feedback, off by default): the link renders nothing while it is off.
-  return <Reader id={readerId ?? 'bani:' + id} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} gutka={gutka} version={load ? undefined : ct('SGPC length')} header={header} footer={<>{after ?? <NextBani gutka={gutka} />}<FeedbackLink screen="bani" /></>} meanings={meanings} />;
+  // One bani, one place and one heart, whichever list opened it: Asa di Vaar read here (Paath audio) is the one of Gutkas and
+  // Pothi Sahib. A heart given here before 30 Dec 2026 has the old key, and still counts and can be taken away.
+  const known = Number(id) > 0 ? baniKey(Number(id)) : 'bani:' + id;
+  return <Reader id={readerId ?? known} saveKey={!readerId && isFav('bani:' + id) ? 'bani:' + id : undefined} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} gutka={gutka} version={load ? undefined : ct('SGPC length')} header={header} footer={<>{after ?? <NextBani gutka={gutka} />}<FeedbackLink screen="bani" /></>} meanings={meanings} />;
 }
 
 export default function BaniScreen() {
@@ -59,5 +63,7 @@ export default function BaniScreen() {
   const { on } = useContent();
   const app = useChromeLang();
   const lang = on('header_i18n') ? app : 'en';
-  return (<><Stack.Screen options={{ title: baniIn(lang, one, readerTitle(title, one)) }} /><BaniView id={one} /></>);
+  const ct = useChrome();
+  const named = readerTitle(title, one); // 'Bani': no name of ours for it
+  return (<><Stack.Screen options={{ title: named === 'Bani' ? ct('Bani') : baniIn(lang, one, named) }} /><BaniView id={one} /></>);
 }

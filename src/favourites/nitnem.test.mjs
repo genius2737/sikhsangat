@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { cleanFav, deleteFolder, foldersOf, removeFromFavourites } from './logic.ts';
 import {
   MAX_PLAY, NITNEM_ID, NO_LEFT, addToNitnem, inNitnem, moveInNitnem, nitnemEntries, nitnemFolderId, parseLeft, planPlay, removeFromNitnem,
@@ -30,6 +31,8 @@ test('only Library tracks can be added; other kinds are refused', () => {
   assert.equal(addToNitnem(s, { key: 'track:bad key', title: 'x' }), s);
   assert.equal(trackIdOf('track:abc123'), 'abc123');
   assert.equal(trackIdOf('news:1'), '');
+  assert.equal(trackIdOf('track:local:641a70bd93782065'), 'local:641a70bd93782065');
+  assert.equal(trackIdOf('track:other:641a70bd93782065'), '');
 });
 test('adding keeps the other folders; removing takes it out of Nitnem only', () => {
   let s = base();
@@ -113,4 +116,18 @@ test('saved resume notes are cleaned and capped', () => {
   for (let i = 0; i < 130; i++) big = withPlace(big, 'id' + i, 50, 600, i);
   assert.equal(Object.keys(big.pos).length, 100);
   assert.ok(!big.pos.id0 && big.pos.id129);
+});
+
+// Until 30 Dec 2026 the button under one of our own recordings (id "local:...") said "Added" and added nothing.
+test('one of our own recordings is added, played in its place and its spot is kept', () => {
+  const own = { key: 'track:local:641a70bd93782065', title: 'Jaap Sahib', sub: 'Harbans Singh' };
+  const s = addToNitnem(addToNitnem(base(), A), own);
+  assert.equal(inNitnem(s, own.key), true);
+  assert.deepEqual(nitnemEntries(s).map((e) => e.trackId), ['aaa', 'local:641a70bd93782065']);
+  const l = withPlace(NO_LEFT, 'local:641a70bd93782065', 300, 1200, 1);
+  assert.equal(resumeFrom(parseLeft(JSON.stringify(l)), 'local:641a70bd93782065', 1200), 300);
+  // Play all finds them in the list of every bani's recordings: the Library has no page for one of them.
+  const src = readFileSync(new URL('./NitnemFolder.tsx', import.meta.url), 'utf8');
+  assert.match(src, /getJson\('banis'\)[^\n]*parseLibraryBanis\(raw, API_URL\)/);
+  assert.match(src, /for \(const e of own\) out\.set\(e\.trackId, all\.find/);
 });

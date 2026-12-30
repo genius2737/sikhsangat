@@ -220,7 +220,8 @@ function titleTracks(shownTracks, baniId) {
   return [...hits.filter((h) => h.follow !== false), ...hits.filter((h) => h.follow === false), ...sung];
 }
 
-// timed (from baniTracks) first, then title matches and the owner's, no repeats.
+// timed (from baniTracks) first, then title matches and the owner's, no repeats. The reader opens on the first one, so the
+// recordings its text can move with (whole readings) stand before those that only play (follow: false).
 function mergeTracks(timed, matched, owned) {
   const seen = new Set();
   const out = [];
@@ -229,7 +230,7 @@ function mergeTracks(timed, matched, owned) {
     seen.add(t.id);
     out.push(t);
   }
-  return out;
+  return [...out.filter((t) => t.follow !== false), ...out.filter((t) => t.follow === false)];
 }
 
 // The audit: for every bani, why it has or lacks audio. banis: [{ ID, transliteration, gurmukhiUni }].

@@ -13,6 +13,12 @@
 import { MORE_BANI_NAMES } from './baniNames.ts';
 import { ownBani } from '../words/own.ts';
 import { parseName } from '../raginame/logic.ts';
+import { filterRows } from '../../backend/searchkey.js';
+import type { Choice } from '../dropdown/logic.ts';
+
+// The search box of the reciter drop-downs: a name is found by its sound, typed in Gurmukhi, Hindi or English letters, as in every
+// other search of the app (the names themselves come in English letters).
+export const findReciters = (all: Choice<string>[], query: string): Choice<string>[] => filterRows(all, query, (c) => `${c.label} ${c.keywords ?? ''}`);
 
 // ---------- banis and folders ----------
 // Folders follow the bani sources work (feature/bani-sources, src/sources/logic.ts buildFolders): Nitnem first in the
@@ -66,15 +72,16 @@ export const plainTitle = (raw: unknown) => plainRoman(raw).replace(/(^|\s)(\p{L
 // ("aradhaas", "ana(n)dh saahib") is for typing, not a title; for an id we do not know it is shown as plain words.
 export const baniTitle = (id: number, translit: string) => ownBani('en', id) ?? BANI_NAMES[id] ?? plainTitle(translit);
 
-// The header of the bani reader (app/bani/[id].tsx): the title the link gave (the first, if the link gave it twice), else
-// the bani's own name. Gutkas and some saved links open a bani with no title, and the header said only "Bani".
+// The header of the bani reader (app/bani/[id].tsx): the bani's own name, else the title the link gave (the first, if the
+// link gave it twice). Gutkas and some saved links open a bani with no title, and the header said only "Bani".
 export function readerTitle(param: unknown, id: unknown): string {
   const given = Array.isArray(param) ? param[0] : param;
   const n = Number(Array.isArray(id) ? id[0] : id);
   const own = ownBani('en', n);
   if (own) return own; // a link made before the owner changed the name still says the old one
-  if (typeof given === 'string' && given.trim()) return given.trim();
-  return Number.isInteger(n) && n > 0 && BANI_NAMES[n] ? BANI_NAMES[n] : 'Bani';
+  // The bani's own name before the link's: /bani/23?title=Anand Sahib was headed Anand Sahib over the text of Sohila.
+  if (Number.isInteger(n) && n > 0 && BANI_NAMES[n]) return BANI_NAMES[n];
+  return typeof given === 'string' && given.trim() ? given.trim() : 'Bani';
 }
 
 // ---------- languages ----------
@@ -86,7 +93,7 @@ export const LANG_NAMES: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 
 // Labels in Punjabi, English and Hindi (the Punjabi and Hindi ones are marked needs review in docs/PAATH-AUDIO.md).
 export const TEXT = {
   // Needs a native-speaker check (Punjabi and Hindi): shown on a bani page that has no recording yet (feat_bani_audio_fix).
-  baniNoAudioYet: { pa: 'ਇਸ ਬਾਣੀ ਦਾ ਆਡੀਓ ਅਜੇ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। ਆਟੋ-ਸਕ੍ਰੌਲ ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', en: 'Audio for this bani is not added yet. You can still read it with auto-scroll.', hi: 'इस बाणी का ऑडियो अभी जोड़ा नहीं गया है। आप ऑटो-स्क्रॉल के साथ पढ़ सकते हैं।' },
+  baniNoAudioYet: { pa: 'ਇਸ ਬਾਣੀ ਦਾ ਆਡੀਓ ਅਜੇ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। "ਸਕ੍ਰੋਲ" ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', en: 'Audio for this bani is not added yet. You can still read it with auto-scroll.', hi: 'इस बाणी का ऑडियो अभी जोड़ा नहीं गया है। आप "स्क्रोल" के साथ पढ़ सकते हैं।' },
   listen: { pa: 'ਸੁਣੋ', en: 'Listen', hi: 'सुनें' },
   // The same words the older "no official recording" line used for Library recordings.
   // Needs a native-speaker check (Punjabi and Hindi): the reciter picker of Paath audio and a bani's folder.
@@ -125,6 +132,7 @@ export const TEXT = {
   loadFailedBody: { pa: 'ਸਰਵਰ ਨੇ ਠੀਕ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: "The server didn't answer properly. Try again in a moment.", hi: 'सर्वर ने ठीक से जवाब नहीं दिया। थोड़ी देर बाद फिर से कोशिश करें।' },
   offlineTitle: { pa: 'ਇੰਟਰਨੈੱਟ ਨਾਲ ਨਹੀਂ ਜੁੜਿਆ', en: 'No internet connection', hi: 'इंटरनेट कनेक्शन नहीं है' },
   offlineBody: { pa: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਵੇਖਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਇੱਥੇ ਦਿਖਦੀਆਂ ਅਤੇ ਚਲਦੀਆਂ ਹਨ।', en: 'Connect to see every recording. Recordings saved for offline are shown here and still play.', hi: 'सभी रिकॉर्डिंग देखने के लिए इंटरनेट से जुड़ें। ऑफ़लाइन के लिए सहेजी गई रिकॉर्डिंग यहाँ दिखती हैं और चलती हैं।' },
+  offlineWebBody: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਵੇਖਣ ਅਤੇ ਸੁਣਨ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ।', en: 'Connect to see and hear the recordings.', hi: 'रिकॉर्डिंग देखने और सुनने के लिए इंटरनेट से जुड़ें।' }, // the website keeps no recordings
   tryAgain: { pa: 'ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर से कोशिश करें' },
   linksOnly: { pa: 'ਸਿਰਫ਼ ਲਿੰਕ: ਆਡੀਓ ਮਾਲਕ ਦੀ ਆਪਣੀ ਸਾਈਟ ਤੋਂ ਚਲਦਾ ਹੈ।', en: "Links only: the audio plays on its owner's own site.", hi: 'केवल लिंक: ऑडियो उसके मालिक की अपनी साइट से चलता है।' },
   // NATIVE CHECK (job 74): the Punjabi and Hindi of the lines below are not yet read by a native speaker.
@@ -253,8 +261,8 @@ export function reciterSets<T extends { artist: string }>(library: Record<number
 }
 // The Nitnem banis a reciter has no recording of here, in daily order: said plainly under his list.
 export const missingNitnem = (set: ReciterSet<unknown>): number[] => (set.nitnem ? NITNEM_IDS.filter((id) => !set.banis.some((b) => b.baniId === id)) : []);
-// "5 of 7 Nitnem banis" beside a reciter's name. Punjabi and Hindi need a native-speaker check.
-export const nitnemCount = (n: number, lang: Lang) => (lang === 'pa' ? `ਨਿਤਨੇਮ ਦੀਆਂ 7 ਵਿੱਚੋਂ ${n} ਬਾਣੀਆਂ` : lang === 'hi' ? `नितनेम की 7 में से ${n} बाणियाँ` : `${n} of 7 Nitnem banis`);
+// "Nitnem 5/7" beside a reciter's name: he has five of the seven banis here. Short, or it cuts the name off on a phone.
+export const nitnemCount = (n: number, lang: Lang) => (lang === 'pa' ? `ਨਿਤਨੇਮ ${n}/7` : lang === 'hi' ? `नितनेम ${n}/7` : `Nitnem ${n}/7`);
 
 // ---------- my Nitnem (feat_my_nitnem) ----------
 // The person's own daily list: any bani, by any reciter, one chosen recording per entry. Kept on the phone as ids only
@@ -294,11 +302,17 @@ export function myNitnemView(list: MyNitnemEntry[], items: PaathItem[]): MyNitne
   }
   return out;
 }
+// The Library's recordings in the person's list (by id, in their order): from the banis' recordings already loaded, else from
+// what was asked for one by one. `ask`: the ids still to ask for; null in the list: not there (yet, or no longer).
+export function mineFrom<T extends { id: string }>(ids: readonly string[], library: Record<number, T[]>, asked: Record<string, T | null>): { tracks: (T | null)[]; ask: string[] } {
+  const byId = new Map(Object.values(library).flat().map((x) => [x.id, x]));
+  return { tracks: ids.map((id) => byId.get(id) ?? asked[id] ?? null), ask: ids.filter((id) => !byId.has(id) && !(id in asked)) };
+}
 export const MY_TEXT = {
   add: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ', en: 'Add to my Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग में जोड़ें' },
   remove: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚੋਂ ਹਟਾਓ', en: 'Remove from my Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग से हटाएं' },
   title: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ', en: 'My Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग' },
-  empty: { pa: 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ। ਕਿਸੇ ਬਾਣੀ ਦੇ ਫੋਲਡਰ ਵਿੱਚ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ "ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ" ਦਬਾਓ।', en: 'Nothing added yet. Press "Add to my Nitnem recordings" on a recording in any bani folder.', hi: 'अभी कुछ नहीं जोड़ा। किसी बाणी के फोल्डर में किसी रिकॉर्डिंग पर "मेरी नितनेम रिकॉर्डिंग में जोड़ें" दबाएं।' },
+  empty: { pa: 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ। ਕਿਸੇ ਬਾਣੀ ਦੇ ਫੋਲਡਰ ਵਿੱਚ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ, ਫਿਰ ਉਸ ਦੇ ਹੇਠਾਂ "ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ" ਦਬਾਓ।', en: 'Nothing added yet. Play a recording in any bani folder, then press "Add to my Nitnem recordings" under it.', hi: 'अभी कुछ नहीं जोड़ा। किसी बाणी के फोल्डर में कोई रिकॉर्डिंग चलाएँ, फिर उसके नीचे "मेरी नितनेम रिकॉर्डिंग में जोड़ें" दबाएँ।' },
 } as const;
 
 // A YouTube video link -> its video id (same rule as youtubeEmbed in backend/adminplay.js), else ''.
