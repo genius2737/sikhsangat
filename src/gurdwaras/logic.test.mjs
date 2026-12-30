@@ -7,7 +7,7 @@ import {
   geocodeCity, overpassQuery, cleanPhone, cleanWebsite, directionsUrl, parseOverpass, savedLabel, shareText, toSaved,
   contactOf, hoursOf, langarOf, readableHours, LANGAR_SERVED, mapName, shownName,
 } from './logic.ts';
-import { checkedNear, toChecked, withoutChecked } from './checked.ts';
+import { checkedNear, toChecked, withinKm, withoutChecked } from './checked.ts';
 import { readFileSync } from 'node:fs';
 import { chromeText } from '../chrome/strings.ts';
 const amritsar = JSON.parse(readFileSync(new URL('./fixtures/amritsar.json', import.meta.url), 'utf8'));
@@ -365,6 +365,8 @@ await test('H18: the owner\'s checked list: starts empty, only whole rows, by di
   assert.deepEqual(checkedNear(rows, at, 5, 'test  city').map((p) => p.id), ['own/a', 'own/far']);
   const map = [{ id: 'node/1', name: 'Grudwara', altName: '', address: '', lat: 0.0101, lon: 0, km: 1 }, { id: 'node/3', name: 'Another', altName: '', address: '', lat: 0.0101, lon: 0, km: 1 }, { id: 'node/2', name: 'B', altName: '', address: '', lat: 0.03, lon: 0, km: 3 }];
   assert.deepEqual(withoutChecked(map, checkedNear(rows, at, 5)).map((p) => p.id), ['node/3', 'node/2'], 'not shown twice, and a neighbour stays');
+  assert.equal(withinKm(checkedNear(rows, at, 5, 'test  city'), 5), 1, '"1 Gurdwara within 5 km": the far one of the town is shown, not counted');
+  assert.match(readFileSync(new URL('../../app/gurdwaras.tsx', import.meta.url), 'utf8'), /'\{n\} Gurdwaras', \{ n: inside \}/);
   assert.deepEqual(withoutChecked(map, []), map);
 });
 await test('only the approximate location: permission, accuracy, rounding and words (owner, 26 Dec 2026)', () => {

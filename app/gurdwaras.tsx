@@ -6,7 +6,7 @@ import { EmptySearch } from '@/art';
 import { Icon } from '@/art/Icon';
 import { StateNote, SearchField } from '@/page/parts';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, MINE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
-import { checkedNear, historicNear, sameTown, toChecked, townOf, withoutChecked } from '@/gurdwaras/checked';
+import { checkedNear, historicNear, sameTown, toChecked, townOf, withinKm, withoutChecked } from '@/gurdwaras/checked';
 import { SAY, findNear, findTown } from '@/gurdwaras/find';
 import { cityOf, didYouMean, suggest } from '../backend/gurdwaracities.js';
 import { locate, locationPermission, openAreaMap, useSavedResults } from '@/gurdwaras/hooks';
@@ -184,7 +184,8 @@ function Gurdwaras() {
   }, [city, own]);
   const find = useScoped('gurdwaras-near', list ?? NO_PLACES, placeText);
   const shown = all || find.active ? find.shown : find.shown.slice(0, FIRST_SHOWN);
-  const total = already + (mapList?.length ?? 0);
+  // A well-known one of the town may stand farther out than the distance chosen: it is shown, and not counted as inside it.
+  const inside = shownFor ? withinKm([...checked, ...historic, ...(mapList ?? [])], shownFor.km) : 0;
   const history = useMemo(() => on(FLAG.historic) && toHistoric(content.historic_gurdwaras).length > 0, [on, content.historic_gurdwaras]);
   const place = (label: string) => (label === MINE ? ct('your location') : label);
 
@@ -263,9 +264,9 @@ function Gurdwaras() {
       {/* What was found, how far to look (also after a search that failed: a smaller distance may answer), and the searched area on Google's or OpenStreetMap's own map (app/gurdwara-map.tsx). */}
       {!busy && search.current ? (
         <View style={{ gap: 10, marginBottom: 8 }}>
-          {shownFor && total ? (
+          {shownFor && inside ? (
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typo('bodyStrong', ct('Gurdwaras')), { color: t.ink }]}>
-              {total === 1 ? ct('1 Gurdwara') : ct('{n} Gurdwaras', { n: total })} {ct('within {km} km of {label}', { km: shownFor.km, label: place(shownFor.label) })}
+              {inside === 1 ? ct('1 Gurdwara') : ct('{n} Gurdwaras', { n: inside })} {ct('within {km} km of {label}', { km: shownFor.km, label: place(shownFor.label) })}
             </Text>
           ) : null}
           <Row gap={8}>
