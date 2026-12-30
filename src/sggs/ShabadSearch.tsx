@@ -70,6 +70,7 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
   const pickMode = (m: Mode) => { setMode(m); setStatus({ kind: 'idle' }); };
   const typeLetter = (c: string) => setText((x) => x + c);
   const backspace = () => setText((x) => [...x].slice(0, -1).join(''));
+  const hint = <Text style={[typo('small', tr(S.hint[mode], lang)), { color: t.sub, marginTop: mode === 'letters' ? 8 : 0 }]}>{tr(S.hint[mode], lang)}</Text>;
   const message = text.trim() && p.kind === 'none' ? noneText(p.reason, mode, lang) : '';
 
   return (
@@ -103,6 +104,8 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
       </View>
       <LangHint />
 
+      {/* It speaks of "the letters below", so it stands above them. */}
+      {mode === 'letters' && !text.trim() ? hint : null}
       {mode === 'letters' ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
           <ScrollRow compact style={{ flex: 1 }} contentContainerStyle={{ gap: 6 }} accessibilityLabel={tr(S.lettersRow, lang)}>
@@ -128,7 +131,7 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
       </>}
 
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
-        {!text.trim() ? <Text style={[typo('small', tr(S.hint[mode], lang)), { color: t.sub }]}>{tr(S.hint[mode], lang)}</Text> : null}
+        {mode !== 'letters' && !text.trim() ? hint : null}
         {message ? <Text style={[typo('small', message), { color: t.sub }]}>{message}</Text> : null}
         {p.kind === 'ang' ? <Button title={tr(S.openAng(p.ang), lang)} onPress={go} /> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} /> : null}
