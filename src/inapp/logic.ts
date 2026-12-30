@@ -143,7 +143,7 @@ export const TEXT = {
   retry: { en: 'Try again', pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' } as L3,
   search: { en: 'Search the app for this', pa: 'ਇਸ ਨੂੰ ਐਪ ਵਿੱਚ ਖੋਜੋ', hi: 'इसे ऐप में खोजें' } as L3,
   credit: { en: 'Plays in SoundCloud’s own player. Not made by Sangat Saathi.', pa: 'ਸਾਊਂਡਕਲਾਊਡ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ। ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ।', hi: 'साउंडक्लाउड के अपने प्लेयर में चलता है। संगत साथी ने नहीं बनाया।' } as L3,
-  trust: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृतवेला ट्रस्ट' } as L3,
+  trust: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृतवेला ट्रस्ट' } as L3,
 };
 export const t3 = (x: L3, l: Lang) => x[l] || x.en;
 export const isAmritvelaLink = (url: string) => /\/amritvela/i.test(String(url || ''));

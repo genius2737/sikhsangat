@@ -42,7 +42,7 @@ export function spotOf(p: Place): { src: string; n: number } | null {
   if (p.baniId) return { src: 'bani', n: p.baniId };
   if (!p.granth) return null;
   if (p.granth === 'N' || p.granth === 'R') return p.shabad ? { src: p.granth, n: p.shabad } : null;
-  return p.ang != null ? { src: p.granth, n: p.ang } : null; // Vaaran page 0 is the opening lines: a page of its own
+  return p.ang != null ? { src: p.granth, n: p.ang } : null;
 }
 const holds = (s: Spot, at: { src: string; n: number }) => s.src === at.src && at.n >= s.from && at.n <= s.to;
 // Whether a page could have one at all: the list is not even asked for on an Ang of Sri Guru Granth Sahib.

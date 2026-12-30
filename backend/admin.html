@@ -80,7 +80,7 @@
   button.danger.solid, button.danger.solid:hover:not(:disabled) { background:var(--danger); border-color:var(--danger); color:var(--card); }
   button.sm { padding:0 12px; font-size:14px; vertical-align:middle; }
   button.icon { padding:0; width:44px; }
-  input, textarea, select { width:100%; font:inherit; padding:8px 12px; min-height:44px; border-radius:var(--r-field); border:1px solid var(--field); background:var(--card); color:var(--ink); }
+  input, textarea, select { width:100%; max-width:100%; font:inherit; padding:8px 12px; min-height:44px; border-radius:var(--r-field); border:1px solid var(--field); background:var(--card); color:var(--ink); }
   input::placeholder, textarea::placeholder { color:var(--mute); opacity:1; }
   input:focus, textarea:focus, select:focus { outline:2px solid var(--focus); outline-offset:0; border-color:var(--focus); }
   [aria-invalid="true"] { border-color:var(--danger) !important; }
@@ -430,7 +430,7 @@
   body.has-player .pv-panel { bottom:var(--player-h, 120px); }
   @media (min-width:1100px) { body.has-preview #app { padding-right:460px; } } /* wide screens: the list stays usable beside the panel */
   .pv-head { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--line); }
-  .pv-head h2 { font-size:19px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pv-head h2 { font-size:19px; overflow-wrap:anywhere; }
   .pv-scroll { overflow-y:auto; padding:14px 16px 24px; flex:1; }
   .pv-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
   .pv-tools:empty { display:none; }
@@ -671,6 +671,10 @@
 /* adminwords.js */
 /* adminwordspage.js */
 const $ = (s, el = document) => el.querySelector(s);
+// Chrome set to Punjabi has no Punjabi dates and writes "M12 30": such a browser gets the dates as India writes them.
+if (/^M?\d/.test(new Date(2026, 11, 30).toLocaleDateString([], { month: 'short' }))) {
+  for (const f of ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString']) { const as = Date.prototype[f]; Date.prototype[f] = function (l, o) { return as.call(this, l && l.length ? l : 'en-IN', o); }; }
+}
 // The app's icons and pictures (backend/adminart.js, made from src/art).
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: AdminArt.css }));
 $('#loginArt').innerHTML = AdminArt.pictures.HomeMorning;
@@ -811,14 +815,14 @@ const FEATURE_INFO = {
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Hear your lessons (called Voice Tutor before): reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
   feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. Also the trust\'s own SoundCloud account in SoundCloud\'s official widget (Listen loads it; auto play, download, buying and sharing off) and plain outside links (YouTube, SoundCloud, Apple Music, and SoundCloud\'s automatic station, labelled as such). On by default since 29 Nov 2026: the owner reports the trust\'s permission (docs/AMRITVELA.md). Nothing is downloaded or re-hosted; recordings in our own Library need the original files from the trust.',
-  feat_radio: 'Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, more stations, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. With Radio on, a station with an official https stream (the address its own page publishes) plays inside the app, on the Radio screen and on Listen > Radio and Kirtan: the app\'s player bar keeps playing across screens, with the station name, a Source credit and Open on site. The phone or browser connects straight to the broadcaster; nothing is downloaded, recorded, stored or proxied by our server. A station with no stream but an official embed player that allows framing shows that player in a frame; any other station keeps opening its own site, labelled Opens official site. Nothing plays until the listener taps it. If a stream fails, the app says so plainly with Open on site, and the failure is counted beside the row in Radio stations. The Amritvela row opens the in-app Amritvela screen (that row also needs feat_amritvela). The permission note on every starter row still says owner to ask (see docs/RADIO.md).',
+  feat_radio: 'Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, more stations, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. With Radio on, a station with an official https stream (the address its own page publishes) plays inside the app, on the Radio screen and on Listen > Radio and Kirtan: the app\'s player bar keeps playing across screens, with the station name, a Source credit and Open on site. The phone or browser connects straight to the broadcaster; nothing is downloaded, recorded, stored or proxied by our server. A station with no stream but an official embed player that allows framing shows that player in a frame; any other station shows its own page inside the app, labelled Read the page here. Nothing plays until the listener taps it. If a stream fails, the app says so plainly with Open on site, and the failure is counted beside the row in Radio stations. The Amritvela row opens the in-app Amritvela screen (that row also needs feat_amritvela). The permission note on every starter row still says owner to ask (see docs/RADIO.md).',
   feat_onboarding: 'Welcome tour and Welcome screen: the first time the app opens, a short tour (language, text size, an optional Amritvela and Nitnem reminder, five cards about Nitnem, Listen, Simran, Pothi and Learn, and a word on respect) with Skip on every step and Back from step 2, then a Welcome screen with Continue as guest and Sign in with username; Sign in with Google (and Apple on iPhone) shows only once Sign in with Google and Apple is on and its keys are on the server. It can be repeated from Settings. A short explainer with Not now comes before the phone asks for notifications, location or the microphone. Edit every word in Welcome texts. Off: nothing changes.',
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
   feat_paath_audio: 'Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording\'s own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show.',
   feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
   feat_professionals: 'Punjabi and Sikh Professionals: a directory in More where advocates, doctors, chartered accountants and others list themselves (name, profession, city, years of experience, languages, phone and registration number) and the sangat searches by profession and city. Every entry stays hidden until you approve it in the Professionals page; there you can also edit, hide and delete an entry and change the list of professions. The registration number is for you to check and is never shown in the app. This app does not verify anyone, and says so. Switched off, the section is gone from the app and the server answers 404.',
   feat_kirat: 'Kirat (ਕਿਰਤ): Jobs, Businesses, Services. A section in More where the sangat finds work, hires, lists a business or service, or asks for a service. Six tabs (Jobs, Businesses and Services, Requests, Seva, Satsang, Ardas) with search and city and category filters, a detail screen with copy buttons for the phone, WhatsApp and email, Share, and Report. Anyone can send a post (type, title, description, category, city, country, contact, and a required box agreeing that the contact is shown to everyone). Every post stays hidden until you approve it in the Kirat page; you can also edit, reject and delete, and read reports. A job, seva or ardas post is public for 45 days after approval; a satsang until its date has passed. An ardas request shows a first name only (or none) and has no contact details. There is no money, booking or donation anywhere. Switched off, the section is gone from the app and the server answers 404. There are no sample posts.',
-  feat_katha: 'Katha: its own folder in More with official links to SikhNet Play (Katha, English Katha, Podcasts, Audio Books) and SikhLive.com, in three sections with search: Katha, Browse by orator (every katha vaachak of the SikhLive.com katha index and the orators of the SikhNet Play Artists Directory, each opening that orator\'s own page) and Kirtan with katha. Every row opens the source\'s own page (Opens official site) and shows its credit; nothing is downloaded, stored or copied, and no track list is copied. The list is Katha: official links. The license field says owner to ask on every row.',
+  feat_katha: 'Katha: its own folder in More with official links to SikhNet Play (Katha, English Katha, Podcasts, Audio Books) and SikhLive.com, in three sections with search: Katha, Browse by orator (every katha vaachak of the SikhLive.com katha index and the orators of the SikhNet Play Artists Directory, each opening that orator\'s own page) and Kirtan with katha. Every row opens the source\'s own page inside the app (Read the page here) and shows its credit; nothing is downloaded, stored or copied, and no track list is copied. The list is Katha: official links. The license field says owner to ask on every row.',
   feat_meditative: 'Meditative Gurbani: a folder in More and on Listen with calm simran, Mool Mantar, Japji Sahib by pauri and shabads, in sub-folders. The recordings play inside the app in the official YouTube player, which stays in sight; nothing is downloaded. Your own recordings are in the folders called sound only and play as plain sound. The list is Meditative Gurbani: recordings; the Sub-section of a row is its folder. The license field says owner to ask on every row.',
   feat_videos: 'Videos: its own folder in More with videos of The Golden Temple, katha by Giani Sant Singh Ji Maskeen and Bhai Pinderpal Singh Ji, and Sikh songs. Every row plays inside the app in YouTube\'s own player (videos are never downloaded or hosted). The list is Videos: official links. The license field says owner to ask on every row.',
   feat_speeches: 'Speeches: its own folder in More with audio and video speeches by speaker and the human rights interviews. Every row plays inside the app, from its own site or in YouTube\'s own player; nothing is downloaded or hosted. The list is Speeches: official links. The license field says owner to ask on every row.',
@@ -1467,7 +1471,7 @@ function stopPlayer() {
 function fitPlayer() { document.body.style.setProperty('--player-h', $('#player').offsetHeight + 'px'); }
 // kind: library, kirtan, radio, vyakhya, bani_audio, amritvela, harmonium or tv. Plays at once in the bar at the bottom,
 // on whatever page is open; Play on another row switches to it. A second press on the playing row pauses or resumes it
-// (stops it, for sound made in the browser). Rows that only open the source's page open it in a new tab.
+// (stops it, for sound made in the browser). Rows that only open the source's page show it in the page viewer.
 async function playRow(kind, row) {
   if (!row) return;
   const key = playKey(kind, row.id);
@@ -1564,7 +1568,7 @@ document.addEventListener('keydown', (e) => {
 });
 window.addEventListener('resize', () => { if (!$('#player').hidden) fitPlayer(); });
 // "No audio link" filter (rows with no usable link at all) and the count, shared by every list with Play:
-// playable in the bar, opens the official player (a new tab, as the app does), and no link.
+// playable in the bar, opens the official player (in the page viewer), and no link.
 const noAudioBtn = (on, n, label = 'No audio link') => `<button type="button" id="noAudio" aria-pressed="${on}" class="${on ? 'primary' : ''}">${esc(label)}${n == null ? '' : ` (${Number(n).toLocaleString()})`}</button>`;
 const playCountLine = (c) => {
   const n = (x) => Number(x || 0).toLocaleString();
@@ -1576,7 +1580,7 @@ const noLink = (kind, r) => AP.playWhere(AP.playInfo(kind, r, playOpts())) === '
 
 // ---------- In the app (feat_radio): how each Radio or Kirtan row plays there, and how often it failed ----------
 // Same rule as the app (src/listen/logic.ts linkPlay): an https stream plays in the app's player bar, else an https
-// embed player shows in a frame, else the row opens the official site. Failures are counted by backend/listenfail.js.
+// embed player shows in a frame, else the row shows its page inside the app. Failures are counted by backend/listenfail.js.
 const IN_APP_LISTS = new Set(['radio', 'kirtan']);
 let appFails = {};
 const httpsUrl = (u) => /^https:\/\/\S+$/i.test(String(u || '').trim());
@@ -1585,7 +1589,7 @@ function inAppHow(r) {
   if (String(r.kind || '') === 'Amritvela') return 'opens the Amritvela screen';
   if (httpsUrl(r.stream)) return 'plays in the app player bar';
   if (httpsUrl(r.embed)) return 'official player in a frame';
-  return r.stream ? 'opens official site (its stream is not https)' : 'opens official site';
+  return r.stream ? 'shows its page inside the app (its stream is not https)' : 'shows its page inside the app';
 }
 const inAppLine = (k, r) => {
   const how = inAppHow(r); if (!how) return '';
@@ -3426,7 +3430,7 @@ function renderSearch() {
   sub.textContent = d.total ? `${d.total.toLocaleString()} match${d.total === 1 ? '' : 'es'} for “${d.q}” in ${hit.length} list${hit.length === 1 ? '' : 's'}` : `Nothing matches “${d.q}”`;
   const row = (g, it, gi, ii) => {
     const pk = gsPlayKind(g), pvk = gsPreviewKind(g), info = pk && it.row ? AP.playInfo(pk, it.row, playOpts()) : null;
-    // Play beside Preview, by the rule of the hit's own list; a page-only link says "new tab" on its button. Rows with
+    // Play beside Preview, by the rule of the hit's own list; a page-only link says "shown here" on its button. Rows with
     // nothing to play get no button.
     const play = info ? playBtn(pk, it.row, info) : '';
     const pv = pvk && g.kind !== 'banis' ? `<button type="button" class="sm" data-gpv="${gi}:${ii}" aria-label="Preview ${esc(it.title)}">Preview</button>` : '';
