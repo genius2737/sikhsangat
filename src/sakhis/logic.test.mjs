@@ -61,4 +61,13 @@ test('text size steps stay in range', () => {
   assert.equal(stepTextSize(99, -1), 15);
   assert.equal(favKey('s1'), 'sakhi:s1');
 });
+test('the story before and after come from the list on show, so a hidden one is never opened; the story is saved under the name on show', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const all = [{ id: 'a' }, { id: 'b' }, { id: 'c' }], shown = all.filter((x) => x.id !== 'b');
+  assert.equal(neighbours(shown, 'a').next.id, 'c'); assert.deepEqual(neighbours(shown, 'b'), { prev: null, next: null });
+  assert.match(read('./list.ts'), /arrange\(tree, 's:sakhis', every/); assert.match(read('../gurus/list.ts'), /arrange\(tree, 's:gurus', every/);
+  const story = read('../../app/sakhi/[id].tsx'), guru = read('../../app/guru/[id].tsx');
+  assert.match(story, /neighbours\(list, s\.id\)/); assert.match(guru, /neighbours\(list, g\.id\)/);
+  assert.match(story, /save\(\{ key: favKey\(s\.id\), title: text\.title \}\)/);
+});
 console.log(`${n} passed`);

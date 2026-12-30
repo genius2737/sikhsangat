@@ -8,12 +8,14 @@ import { Divider } from '@/art';
 import { EntryRow } from '@/page/parts';
 import { useContent } from '@/content';
 import { useGurus } from '@/gurus/hooks';
+import { useGuruList } from '@/gurus/list';
 import { bornText, Guru as GuruRow, guruDays, guruNumber, gurdwarasOf, gurushipLabel, isoDay, neighbours, relatedTo, teachingsList } from '@/gurus/logic';
 import { banisOf, type BaniRow } from '@/gurus/banis';
 import banisFile from '@/search/banis.json';
 import { BANI_NAMES, baniTitleOf } from '@/search/logic';
 import { TimelineStrip } from '@/gurus/Timeline';
-import { useSakhiIn, useSakhis } from '@/sakhis/hooks';
+import { useSakhiIn } from '@/sakhis/hooks';
+import { useSakhiList } from '@/sakhis/list';
 import { GuruPortrait } from '@/gurus/GuruPortrait';
 import { useEvents } from '@/calendar/hooks';
 import { countdown, dateInYear, daysUntil, formatDate, nextOccurrence, type CalEvent } from '@/calendar/logic';
@@ -83,8 +85,8 @@ function Guru() {
   const t = useTheme();
   const lines = useLines();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const gurus = useGurus();
-  const sakhis = useSakhis();
+  const gurus = useGurus(), list = useGuruList();
+  const sakhis = useSakhiList();
   const inApp = useSakhiIn();
   const { content, on } = useContent();
   const ct = useChrome();
@@ -108,7 +110,7 @@ function Guru() {
       <Button title={ct('All Gurus')} tone="ghost" icon="chevron-forward" style={{ marginTop: 16 }} onPress={() => router.replace('/gurus')} />
     </Screen>
   );
-  const { prev, next } = neighbours(gurus, g.id);
+  const { prev, next } = neighbours(list, g.id);
   const teachings = teachingsList(g.teachings);
   const related = on('sakhis') ? relatedTo(g, sakhis) : [];
   // The Guru's Gurpurabs from the Calendar's own events (same dates, same checked / needs-review marks), and the
