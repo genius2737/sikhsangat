@@ -8,7 +8,7 @@ A playable harmonium on the phone and ten lessons that take a beginner from the 
 | Screens | `app/harmonium/index.tsx` (home), `lesson.tsx`, `play.tsx` (one exercise or tune), `instrument.tsx` (free play and recording), `practice.tsx`, `key.tsx` (notation key) |
 | All rules (pure, tested) | `src/harmonium/logic.ts`, tests in `src/harmonium/logic.test.mjs` (`npm run test:harmonium`) |
 | Keyboard (multi-touch) | `src/harmonium/Keyboard.tsx` |
-| Sound engine | `src/harmonium/audio.ts` (expo-audio players), file list `src/harmonium/sounds.ts` (generated) |
+| Sound engine | `src/harmonium/audio.ts` (expo-audio players on a phone, `notePlayer.web.ts` on Web Audio in a browser, whose own player leaves a gap at every turn of a loop), file list `src/harmonium/sounds.ts` (generated) |
 | Drone, Sa selector, bellows, metronome, taal guide, notation | `src/harmonium/components.tsx` |
 | Saved progress, recordings, content | `src/harmonium/hooks.ts` |
 | Sounds | `assets/harmonium/*.wav`, made by `scripts/make-harmonium-sounds.js` |

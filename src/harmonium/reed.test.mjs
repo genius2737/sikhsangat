@@ -157,7 +157,7 @@ test('with the switch off the instrument is as before: the same files and the sa
   assert.match(audio, /reed && REED_FILES\[midi\] \? REED_FILES\[midi\] : NOTE_FILES\[midi\]/);
   assert.match(audio, /else ramp\(v, ATTACK_MS\);/);
   assert.match(audio, /else ramp\(v, RELEASE_MS\);/);
-  assert.match(read('src/harmonium/droneAudio.ts'), /createAudioPlayer\(noteFile\(midi\)\)/);
+  assert.match(read('src/harmonium/droneAudio.ts'), /notePlayer\(noteFile\(midi\)\)/);
   assert.match(read('src/library/exportTake.ts'), /noteFile\(n\.midi\)/);
 });
 

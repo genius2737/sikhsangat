@@ -14,7 +14,7 @@
 // envelope.ts instead of straight fades, and the bellows one-shots (the pallet opening and closing) play over them.
 // Both sets are synthesised by scripts/make-harmonium-sounds.js; neither is a recording.
 import { Platform } from 'react-native';
-import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { notePlayer, type NotePlayer } from './notePlayer';
 import { freePlayer } from '@/listen/freePlayer';
 import { BELLOWS_IN, BELLOWS_OUT, NOTE_FILES, NOTE_HIGH, NOTE_LOW, REED_FILES, TICK, TOCK } from './sounds';
 import { BELLOWS_IN_SHARE, BELLOWS_OUT_SHARE, REED_ATTACK_MS, REED_RELEASE_MS, shapedLevel, shouldPuff } from './envelope';
@@ -25,7 +25,7 @@ const STEP_MS = 15;
 const MAX_KEYS = Platform.OS === 'android' ? 24 : Infinity;
 const VOICE_GAIN = 0.6; // headroom so a three-key chord over the drone does not clip
 
-type Voice = { midi: number; player: AudioPlayer; level: number; target: number; timer: ReturnType<typeof setInterval> | null; on: boolean };
+type Voice = { midi: number; player: NotePlayer; level: number; target: number; timer: ReturnType<typeof setInterval> | null; on: boolean };
 const voices = new Map<string, Voice>(); // "k:<midi>" for keys, "d:<midi>" for the drone
 const inRange = (midi: number) => midi >= NOTE_LOW && midi <= NOTE_HIGH && !!NOTE_FILES[midi];
 
@@ -55,7 +55,7 @@ function voice(id: string, midi: number): Voice | null {
   if (!v) {
     if (id.startsWith('k:')) makeRoom(midi, MAX_KEYS - 1);
     try {
-      const player = createAudioPlayer(noteFile(midi));
+      const player = notePlayer(noteFile(midi));
       player.volume = 0;
       v = { midi, player, level: 0, target: 0, timer: null, on: false };
       voices.set(id, v);
@@ -87,7 +87,7 @@ function ramp(v: Voice, ms: number, shaped = false) {
 }
 
 // Bellows one-shots (reed sound): one player each, played from the start. Keys pressed together share one.
-const puffs = new Map<'in' | 'out', AudioPlayer>();
+const puffs = new Map<'in' | 'out', NotePlayer>();
 const lastPuff = { in: -Infinity, out: -Infinity };
 function puff(k: 'in' | 'out', volume: number) {
   const now = Date.now();
@@ -95,7 +95,7 @@ function puff(k: 'in' | 'out', volume: number) {
   lastPuff[k] = now;
   let p = puffs.get(k);
   if (!p) {
-    try { p = createAudioPlayer(k === 'in' ? BELLOWS_IN : BELLOWS_OUT); puffs.set(k, p); } catch { return; }
+    try { p = notePlayer(k === 'in' ? BELLOWS_IN : BELLOWS_OUT); puffs.set(k, p); } catch { return; }
   }
   const player = p;
   try {
@@ -185,11 +185,11 @@ export function setReedSound(on: boolean) {
 }
 
 // Metronome clicks: "tock" on the first beat of a cycle, "tick" on the others.
-const clicks = new Map<'tick' | 'tock', AudioPlayer>();
-function clickPlayer(k: 'tick' | 'tock'): AudioPlayer | null {
+const clicks = new Map<'tick' | 'tock', NotePlayer>();
+function clickPlayer(k: 'tick' | 'tock'): NotePlayer | null {
   let p = clicks.get(k);
   if (!p) {
-    try { p = createAudioPlayer(k === 'tock' ? TOCK : TICK); clicks.set(k, p); } catch { return null; }
+    try { p = notePlayer(k === 'tock' ? TOCK : TICK); clicks.set(k, p); } catch { return null; }
   }
   return p;
 }
