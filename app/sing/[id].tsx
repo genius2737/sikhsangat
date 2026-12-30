@@ -439,6 +439,7 @@ export default function Sing() {
   const trail = heard.current.filter((h) => h.midi != null && h.t > now - TRAIL_S && h.t <= now + 0.05);
 
   if (stage === 'done') {
+    const scoredLines = scores.filter((s) => s.share != null).length;
     const weakest = scores.filter((s) => s.share != null).sort((a, b) => (a.share ?? 0) - (b.share ?? 0))[0];
     return (
       <Screen>
@@ -446,7 +447,7 @@ export default function Sing() {
         <Card tone="navy" style={cardStyle}>
           <Tx v="title" style={{ color: t.onNavy }} text={score != null ? ct('Score {score}  ·  Grade {grade}', { score, grade: grade(score) ?? '' }) : ct('Well done')} />
           <Text style={[typo('body', title), { color: t.onNavySub }]}>{title}</Text>
-          <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={score != null ? ct("On the ragi's tune {score}% of the time your voice was heard, over {n} lines.", { score, n: scores.filter((s) => s.share != null).length })
+          <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={score != null ? (scoredLines === 1 ? ct("On the ragi's tune {score}% of the time your voice was heard, over one line.", { score }) : ct("On the ragi's tune {score}% of the time your voice was heard, over {n} lines.", { score, n: scoredLines }))
             : mic === 'denied' ? ct('The microphone was not allowed, so no score: allow it in the phone or browser settings to be scored.')
               : mic === 'unavailable' ? ct('The microphone could not be used here, so no score.')
                 : ct('Too little singing was heard to give a score. Sing a little louder, with headphones on.')} />
@@ -497,7 +498,7 @@ export default function Sing() {
             <Card tone="navy" style={[cardStyle, { gap: 8, marginTop: 0 }]}>
               {[...scores].sort((a, b) => a.occurrence - b.occurrence).map((s) => (
                 <View key={s.occurrence} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-                  <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: GURMUKHI_LINE(17), color: t.onNavy, flex: 1 }} numberOfLines={1}>{keepMark(joinClosingMarks(lineText(tm, s.occurrence)))}</Text>
+                  <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: GURMUKHI_LINE(17), color: t.onNavy, flex: 1 }}>{keepMark(joinClosingMarks(lineText(tm, s.occurrence)))}</Text>
                   <Tx v="label" style={{ color: s.share != null && onTuneShare(s.share) ? t.accent : t.onNavySub }} text={s.share == null ? ct('Not heard') : `${ct(rating(s.share) ?? '')} ${Math.round(s.share * 100)}%`} />
                 </View>
               ))}

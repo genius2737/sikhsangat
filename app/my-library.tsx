@@ -15,6 +15,7 @@ import { cleanPaath, cleanView, findOwn, TEXT as ENGLISH, toPlayerItem, tokenOf,
 import { SearchBox } from '@/library/components';
 import { needsSearch } from '@/dropdown/logic';
 import { useChrome, useWords } from '@/chrome/useChrome';
+import { useAppLang } from '@/onboarding/store';
 
 type State = 'out' | 'busy' | 'ready' | 'offline' | 'off' | 'error';
 const TIMEOUT_MS = 15000;
@@ -34,6 +35,7 @@ async function ask(path: string, init: { method?: string; token?: string; body?:
 
 export default function MyLibrary() {
   const ct = useChrome();
+  const lang = useAppLang();
   const TEXT = useWords(ENGLISH); // in the app language (src/chrome/pageStrings.ts)
   const th = useTheme();
   const { on } = useContent();
@@ -128,7 +130,7 @@ export default function MyLibrary() {
           </View>
           {tab === 'paath' ? (
             <View>
-              <P muted style={{ marginBottom: 8 }}>{paath && paath.total ? `${paath.total.toLocaleString()} ${paath.total === 1 ? TEXT.recording : TEXT.recordings}. ${TEXT.paathIntro}` : TEXT.paathNone}</P>
+              <P muted style={{ marginBottom: 8 }}>{paath && paath.total ? `${paath.total.toLocaleString()} ${paath.total === 1 ? TEXT.recording : TEXT.recordings}${lang === 'en' ? '.' : '।'} ${TEXT.paathIntro}` : TEXT.paathNone}</P>
               {(paath ? paath.banis : []).map((b) => (
                 <View key={b.baniId}>
                   <Pressable onPress={() => { setOpenBani(openBani === b.baniId ? 0 : b.baniId); setOpenReciter(''); }} accessibilityRole="button" accessibilityState={{ expanded: openBani === b.baniId }} aria-expanded={openBani === b.baniId}
@@ -169,7 +171,7 @@ export default function MyLibrary() {
           {tab === 'kirtan' ? (view.total === 0 ? <P muted>{TEXT.none}</P> : (
             <>
               {needsSearch(view.ragis.length) || needsSearch(view.total) ? <SearchBox value={query} onChange={setQuery} placeholder={ct('Search your recordings')} /> : null}
-              <P muted style={{ marginBottom: 8 }}>{`${total.toLocaleString()} ${total === 1 ? TEXT.recording : TEXT.recordings}`}</P>
+              <P muted style={{ marginBottom: 8 }}>{query.trim() && !total ? ct('Nothing found. Try other words.') : `${total.toLocaleString()} ${total === 1 ? TEXT.recording : TEXT.recordings}`}</P>
             </>
           )) : null}
           {tab === 'kirtan' ? ragis.map((g) => (

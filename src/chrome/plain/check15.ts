@@ -19,4 +19,10 @@ export const CHECK15_GROUPS: DraftGroup[] = [
       'Connect to load {what}.': { pa: '{what} ਖੋਲ੍ਹਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ।', hi: '{what} खोलने के लिए इंटरनेट से जुड़ें।' },
     },
   },
+  {
+    where: 'app/sing/[id].tsx (the result, when one line was sung)',
+    text: {
+      "On the ragi's tune {score}% of the time your voice was heard, over one line.": { pa: 'ਇੱਕ ਪੰਕਤੀ ਵਿੱਚ, {score}% ਸਮਾਂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਾਗੀ ਦੀ ਧੁਨ ਉੱਤੇ ਸੁਣੀ ਗਈ।', hi: 'एक पंक्ति में, {score}% समय आपकी आवाज़ रागी की धुन पर सुनी गई।' },
+    },
+  },
 ];

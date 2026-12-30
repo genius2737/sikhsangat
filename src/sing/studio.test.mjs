@@ -179,4 +179,12 @@ test('the phone does not go to sleep while someone sings along', () => {
   assert.match(read('../safeKeepAwake.ts'), /if \(!on\) return;/);
 });
 
+test('the result: a sung line is shown whole, one line is said as one, and each control is named as what it is', () => {
+  const page = readFileSync(new URL('../../app/sing/[id].tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /numberOfLines=\{1\}>\{keepMark/, 'Gurbani is never cut with dots');
+  assert.match(page, /scoredLines === 1 \? ct\("On the ragi's tune \{score\}% of the time your voice was heard, over one line\."/);
+  assert.match(page, /kind: 'button' \| 'radio' \| 'switch' = 'button'/);
+  assert.equal(page.match(/accessibilityRole="radiogroup"/g).length, 7);
+});
+
 console.log(`${n} sing studio tests passed`);
