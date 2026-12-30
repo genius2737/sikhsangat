@@ -371,7 +371,6 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Direction: {name}': { pa: 'ਦਿਸ਼ਾ: {name}', hi: 'दिशा: {name}' },
   'Going up': { pa: 'ਉੱਪਰ ਵੱਲ', hi: 'ऊपर की ओर' },
   'Coming down': { pa: 'ਹੇਠਾਂ ਵੱਲ', hi: 'नीचे की ओर' },
-  'Up, then down': { pa: 'ਉੱਪਰ, ਫਿਰ ਹੇਠਾਂ', hi: 'ऊपर, फिर नीचे' },
   'Tempo': { pa: 'ਗਤੀ', hi: 'गति' },
   'Slower': { pa: 'ਹੌਲੀ', hi: 'धीमा' },
   'Faster': { pa: 'ਤੇਜ਼', hi: 'तेज़' },

@@ -114,9 +114,12 @@ test('the switch: on by default in the app and the server since 19 Dec 2026 (own
   const hooks = read('src/harmonium/hooks.ts');
   assert.match(hooks, /on\('harmonium_course_v2'\)/);
   const stepUi = read('src/harmonium/pages/step.tsx');
-  assert.match(stepUi, /more && !reader && phase === 'try' \? holdFor/, 'holds are checked only with the switch on');
-  assert.match(stepUi, /isScreenReaderEnabled/, 'a screen reader press is not held, so holds are not checked then');
-  assert.match(stepUi, /nt\.i > before\.i && !reader/, 'evenness is not judged with a screen reader');
+  assert.match(stepUi, /more && !reader && !tap && phase === 'try' \? holdFor/, 'holds are checked only with the switch on, and not for a press that cannot be held');
+  assert.match(stepUi, /const reader = useScreenReader\(\)/, 'a screen reader press is not held, so holds are not checked then');
+  assert.doesNotMatch(stepUi, /isScreenReaderEnabled/, 'a browser always answers yes: asked directly, no hold and no even beat was ever checked on the web');
+  assert.match(stepUi, /nt\.i > before\.i && !reader && byHand\.current/, 'evenness is not judged with a screen reader or the Tab key');
+  assert.match(read('src/harmonium/tutor.tsx'), /onBeat\(b, pressedByHand\(e\)\)/);
+  for (const f of ['Keyboard.tsx', 'tutor/DrawnHarmonium.tsx']) assert.match(read('src/harmonium/' + f), /onDown\(k, true\)/, `${f}: a screen reader's press says it cannot be held`);
   assert.match(stepUi, /nt\.slips > before\.slips\) beatTimes\.current = \[\]/, 'a slip restarts the evenness count, not the step');
   assert.match(stepUi, /onHeard=\{heard\}/, 'a sung note goes through the hold rule');
   assert.match(stepUi, /Legato/, 'pressing the next key before letting go of a long-enough hold counts the hold');

@@ -14,7 +14,7 @@ import { LHeading } from '@/learn/components';
 import { HarmoniumGate } from '@/harmonium/components';
 import { useFeel, useHarmonium } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
-import { lineCount, linePieceId } from '@/harmonium/shabads';
+import { lineCount, linePieceId, raagName } from '@/harmonium/shabads';
 import { HarmoniumButton } from '@/learn/wayOn';
 
 export default function ShabadsScreen() {
@@ -56,7 +56,7 @@ function Shabads() {
         {lessons.map((l) => {
           const n = lineCount(l);
           const played = l.lines.filter((ln, i) => ln.notation && h.pieces[linePieceId(l.id, i + 1)]?.passed).length;
-          const meta = [l.raag ? ct('Raag {name}', { name: (lang === 'pa' && l.raag.pa) || l.raag.en }) : null, l.ragi || null, ct(n === 1 ? '{n} line with notes' : '{n} lines with notes', { n }), played ? ct('{n} played', { n: played }) : null].filter(Boolean).join(' · ');
+          const meta = [l.raag ? raagName(l.raag, lang) : null, l.ragi || null, ct(n === 1 ? '{n} line with notes' : '{n} lines with notes', { n }), played ? ct('{n} played', { n: played }) : null].filter(Boolean).join(' · ');
           const checkedLine = l.checked ? ct('Checked by {name}', { name: l.checkedBy || ct('a teacher') }) : ct('Worked out from a recording, to be checked by a teacher');
           return (
             <Pressable key={l.id} onPress={() => router.push(`/harmonium/shabad?id=${encodeURIComponent(l.id)}`)} accessibilityRole="button"

@@ -20,12 +20,12 @@ import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 // ---------- Practice what I missed: saved on this phone only ----------
 export const MISSES_KEY = 'sangat-saathi:harmonium:misses:v1';
 const misses = makeStore<MissLog>(MISSES_KEY, EMPTY_MISSES, parseMisses);
+export const clearMisses = () => misses.set(EMPTY_MISSES);
 export function useMisses() {
   const log = useSyncExternalStore(misses.subscribe, misses.get);
   const ready = useSyncExternalStore(misses.subscribe, misses.ready);
   const fixed = useCallback((key: number) => misses.set(logFixed(misses.get(), key)), []);
-  const clear = useCallback(() => misses.set(EMPTY_MISSES), []);
-  return { log, ready, fixed, clear };
+  return { log, ready, fixed, clear: clearMisses };
 }
 
 // ---------- the coach for one round of Now you try ----------
@@ -39,7 +39,7 @@ export function useCoach(stepId: string | null) {
   const miss = useCallback((want: number, got: number) => {
     here.current++;
     setSlips((n) => n + 1);
-    misses.set(logMiss(misses.get(), want, stepId));
+    misses.update((log) => logMiss(log, want, stepId));
     const h = coachMiss(want, got, here.current);
     setHelp(h); setSay(h.hint);
     return h;
@@ -52,7 +52,7 @@ export function useCoach(stepId: string | null) {
   const reset = useCallback(() => { here.current = 0; setSlips(0); setHelp(null); setSay(null); }, []);
   // After Show me, the same note starts fresh: hints from the beginning.
   const retry = useCallback(() => { here.current = 0; setHelp(null); setSay(ct('Your turn. Press the bright key.')); }, [ct]);
-  const finish = useCallback((clean: boolean) => { if (clean && stepId) misses.set(logStepClean(misses.get(), stepId)); }, [stepId]);
+  const finish = useCallback((clean: boolean) => { if (clean && stepId) misses.update((log) => logStepClean(log, stepId)); }, [stepId]);
   return useMemo(() => ({ slips, help, say, miss, hit, reset, retry, finish }), [slips, help, say, miss, hit, reset, retry, finish]);
 }
 
@@ -223,11 +223,13 @@ export function CoachLine({ say, showMe, onShowMe, showing, x }: { say: string |
 // The finish line, with one Punjabi word of praise (marked for review).
 export function Shabaash({ x }: { x: Experience }) {
   const lang = useChromeLang(); // how it is said and what it means is for a reader of English only
+  const ct = useChrome();
   const hideDev = useHideDevNotes();
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-      <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: GURMUKHI_LINE(big(x, 20)) }}>{CHEER_PA.pa}</Text>
+      {lang === 'hi' ? <Text style={[typo('body', ct('Well done!'), big(x, 20)), { color: t.ink }]}>{ct('Well done!')}</Text>
+        : <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: GURMUKHI_LINE(big(x, 20)) }}>{CHEER_PA.pa}</Text>}
       {lang === 'en' ? <Text style={[type.small, { color: t.ink, fontSize: big(x, 14) }]}>{`(${CHEER_PA.say}: ${CHEER_PA.means})`}</Text> : null}
       {(DEBUG && !hideDev) ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${CHEER_PA.review}`}</Text> : null}
     </View>

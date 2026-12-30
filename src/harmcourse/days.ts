@@ -66,10 +66,10 @@ export const DAYS: Day[] = [
     tip: t('Coming down is often harder for the fingers. Take it slower.', 'ਹੇਠਾਂ ਆਉਣਾ ਉਂਗਲਾਂ ਲਈ ਅਕਸਰ ਔਖਾ ਹੁੰਦਾ ਹੈ। ਹੋਰ ਹੌਲੀ ਚੱਲੋ।', 'नीचे आना उँगलियों के लिए अक्सर कठिन होता है। और धीरे चलें।'),
     pieces: [p('ex-h2-down')], step: 'avroh' },
   { n: 7, phase: 'names', checkpoint: 1, title: t('Checkpoint 1: the seven notes', 'ਪੜਾਅ 1: ਸੱਤ ਸੁਰ', 'पड़ाव 1: सात सुर'),
-    how: t('A look back at days 1 to 6. Play the four pieces below; each one opens when you pass it, and the day is done when all four are passed.',
+    how: t('A look back at days 1 to 6. Play the four pieces below. The day is done when all four are passed.',
       'ਦਿਨ 1 ਤੋਂ 6 ਉੱਤੇ ਇੱਕ ਨਜ਼ਰ। ਹੇਠਾਂ ਦੇ ਚਾਰ ਟੁਕੜੇ ਵਜਾਓ; ਦਿਨ ਉਦੋਂ ਪੂਰਾ ਹੁੰਦਾ ਹੈ ਜਦੋਂ ਚਾਰੇ ਪਾਸ ਹੋ ਜਾਣ।',
       'दिन 1 से 6 पर एक नज़र। नीचे के चार अभ्यास बजाएँ; दिन तब पूरा होता है जब चारों पास हो जाएँ।'),
-    tip: t('If one is hard, play it in Listen mode first, then try again. There is no fail screen.', 'ਜੇ ਕੋਈ ਔਖਾ ਲੱਗੇ ਤਾਂ ਪਹਿਲਾਂ "ਸੁਣੋ" ਢੰਗ ਵਿੱਚ ਵਜਾਓ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਇੱਥੇ ਫੇਲ੍ਹ ਹੋਣ ਦੀ ਕੋਈ ਸਕ੍ਰੀਨ ਨਹੀਂ।', 'अगर कोई कठिन लगे तो पहले "सुनें" तरीके में बजाएँ, फिर दोबारा कोशिश करें। यहाँ फेल होने की कोई स्क्रीन नहीं।'),
+    tip: t('If one is hard, press Demo first to hear it, then try again. There is no fail screen.', 'ਜੇ ਕੋਈ ਔਖਾ ਲੱਗੇ ਤਾਂ ਪਹਿਲਾਂ "ਸੁਣੋ ਅਤੇ ਵੇਖੋ" ਦਬਾ ਕੇ ਸੁਣੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਇੱਥੇ ਫੇਲ੍ਹ ਹੋਣ ਦੀ ਕੋਈ ਸਕ੍ਰੀਨ ਨਹੀਂ।', 'अगर कोई कठिन लगे तो पहले "सुनें और देखें" दबाकर सुनें, फिर दोबारा कोशिश करें। यहाँ फेल होने की कोई स्क्रीन नहीं।'),
     pieces: [p('ex-h1-octaves'), p('ex-h2-up'), p('ex-h2-down'), p('ex-h2-updown')] },
 
   // ---- hand position and rhythm ----
@@ -113,7 +113,7 @@ export const DAYS: Day[] = [
     how: t('A look back at days 8 to 13. Play the four pieces below. The day is done when all four are passed.',
       'ਦਿਨ 8 ਤੋਂ 13 ਉੱਤੇ ਇੱਕ ਨਜ਼ਰ। ਹੇਠਾਂ ਦੇ ਚਾਰ ਟੁਕੜੇ ਵਜਾਓ। ਚਾਰੇ ਪਾਸ ਹੋਣ ਤੇ ਦਿਨ ਪੂਰਾ ਹੁੰਦਾ ਹੈ।',
       'दिन 8 से 13 पर एक नज़र। नीचे के चार अभ्यास बजाएँ। चारों पास होने पर दिन पूरा होता है।'),
-    tip: t('Use Slow mode for a steady beat once the notes feel easy.', 'ਸੁਰ ਸੌਖੇ ਲੱਗਣ ਤੋਂ ਬਾਅਦ ਸਥਿਰ ਮਾਤਰਾ ਲਈ "ਹੌਲੀ" ਢੰਗ ਵਰਤੋ।', 'सुर आसान लगने के बाद स्थिर मात्रा के लिए "धीमा" तरीका इस्तेमाल करें।'),
+    tip: t('Use Play along, at a slow speed, for a steady beat once the notes feel easy.', 'ਸੁਰ ਸੌਖੇ ਲੱਗਣ ਤੋਂ ਬਾਅਦ ਸਥਿਰ ਮਾਤਰਾ ਲਈ "ਨਾਲ ਵਜਾਓ" ਹੌਲੀ ਰਫ਼ਤਾਰ ਉੱਤੇ ਵਰਤੋ।', 'सुर आसान लगने के बाद स्थिर मात्रा के लिए "साथ बजाएँ" धीमी गति पर इस्तेमाल करें।'),
     pieces: [p('ex-h3-five'), p('ex-h4-holds'), p('ex-h4-rests'), p('ex-h4-mixed')] },
 
   // ---- komal and tivra, bellows, loud and soft ----
@@ -194,9 +194,9 @@ export const DAYS: Day[] = [
     tip: t('Play softly, with the drone if you like. The words matter more than the notes.', 'ਹੌਲੀ ਵਜਾਓ, ਚਾਹੋ ਤਾਂ ਡਰੋਨ ਨਾਲ। ਸੁਰਾਂ ਨਾਲੋਂ ਸ਼ਬਦ ਵਧੇਰੇ ਮਹੱਤਵਪੂਰਨ ਹਨ।', 'धीरे बजाएँ, चाहें तो ड्रोन के साथ। सुरों से ज़्यादा शब्द मायने रखते हैं।'),
     pieces: [sh(0, 'first', 'al-06')] },
   { n: 27, phase: 'songs', title: t('The same shabad, all the lines', 'ਉਹੀ ਸ਼ਬਦ, ਸਾਰੀਆਂ ਪੰਗਤੀਆਂ', 'वही शबद, सारी पंक्तियाँ'),
-    how: t('Play every line of yesterday\'s shabad that has notes, one after the other, using Waiting mode first and Slow mode when it feels easy.',
-      'ਕੱਲ੍ਹ ਦੇ ਸ਼ਬਦ ਦੀਆਂ ਸਾਰੀਆਂ ਪੰਗਤੀਆਂ ਜਿਨ੍ਹਾਂ ਦੇ ਸੁਰ ਹਨ, ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ ਵਜਾਓ। ਪਹਿਲਾਂ "ਉਡੀਕ" ਢੰਗ, ਸੌਖਾ ਲੱਗੇ ਤਾਂ "ਹੌਲੀ" ਢੰਗ।',
-      'कल के शबद की सारी पंक्तियाँ जिनके सुर हैं, एक के बाद एक बजाएँ। पहले "प्रतीक्षा" तरीका, आसान लगे तो "धीमा" तरीका।'),
+    how: t('Play every line of yesterday\'s shabad that has notes, one after the other, using Learn first and Play along when it feels easy.',
+      'ਕੱਲ੍ਹ ਦੇ ਸ਼ਬਦ ਦੀਆਂ ਸਾਰੀਆਂ ਪੰਗਤੀਆਂ ਜਿਨ੍ਹਾਂ ਦੇ ਸੁਰ ਹਨ, ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ ਵਜਾਓ। ਪਹਿਲਾਂ "ਸਿੱਖੋ", ਸੌਖਾ ਲੱਗੇ ਤਾਂ "ਨਾਲ ਵਜਾਓ"।',
+      'कल के शबद की सारी पंक्तियाँ जिनके सुर हैं, एक के बाद एक बजाएँ। पहले "सीखें", आसान लगे तो "साथ बजाएँ"।'),
     tip: t('If a line is hard, go back to it on its own page.', 'ਜੇ ਕੋਈ ਪੰਗਤੀ ਔਖੀ ਲੱਗੇ ਤਾਂ ਉਸ ਦੇ ਆਪਣੇ ਪੰਨੇ ਉੱਤੇ ਵਾਪਸ ਜਾਓ।', 'अगर कोई पंक्ति कठिन लगे तो उसके अपने पन्ने पर लौटें।'),
     pieces: [sh(0, 'all', 'al-08')] },
   { n: 28, phase: 'songs', title: t('A second shabad: the first line', 'ਦੂਜਾ ਸ਼ਬਦ: ਪਹਿਲੀ ਪੰਗਤੀ', 'दूसरा शबद: पहली पंक्ति'),

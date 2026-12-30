@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, P, Pill, radius, Screen, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
@@ -22,6 +22,7 @@ import { PageBar, StepBar } from '@/harmonium/StepBar';
 import { big, CheckList, Gurmukhi, HarmoniumDrawing, KeyDrawing, PumpPad, TaalPad, useDemo, WordsBox } from '@/harmonium/tutor';
 import { useHarmoniumVoice, VoiceBar } from '@/voice/components';
 import { TutorTip } from '@/harmhome/HomePanel';
+import { useScreenReader } from '@/learn/hooks';
 import { Fold } from '@/learn/home';
 import { backOr, HarmoniumButton } from '@/learn/wayOn';
 
@@ -90,26 +91,22 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
 
   // Toward kirtan (feat_harmonium_course_v2): held notes are checked on counting steps, and taal steps check that the
   // beats are even. A screen reader presses a key for a fixed moment, so holds are not checked while one is on.
-  const [reader, setReader] = useState(false);
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isScreenReaderEnabled().then((on) => { if (live) setReader(on); }).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', (on: boolean) => setReader(on));
-    return () => { live = false; sub.remove(); };
-  }, []);
+  // A browser cannot tell that one is on (it always says yes), so there the press itself tells: `tap` and `byHand` below.
+  const reader = useScreenReader();
   const holding = useRef<{ key: number; at: number; need: number } | null>(null);
   const [holdHint, setHoldHint] = useState<string | null>(null);
   const beatTimes = useRef<number[]>([]);
+  const byHand = useRef(true); // the taal beats so far were all pressed with a finger or the mouse
   const restart = useCallback(() => {
     demo.stop();
-    holding.current = null; beatTimes.current = []; setHoldHint(null);
+    holding.current = null; beatTimes.current = []; byHand.current = true; setHoldHint(null);
     tr.current = START_TUTOR; setTutor(START_TUTOR);
     coach.reset(); setShowing(false); setHeardSlow(false);
     setPhase('learn');
   }, [demo, coach]);
   const startTry = useCallback(() => {
     demo.stop();
-    holding.current = null; beatTimes.current = []; setHoldHint(null);
+    holding.current = null; beatTimes.current = []; byHand.current = true; setHoldHint(null);
     tr.current = START_TUTOR; setTutor(START_TUTOR);
     coach.reset(); setShowing(false); setHeardSlow(false);
     setPhase('try');
@@ -124,7 +121,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
     // A slip breaks the run, so evenness is judged only from the beats after it. A screen reader moves between the
     // buttons by swiping, which cannot keep an even beat, so evenness is not judged while one is on.
     if (step.tryIt.kind === 'taal' && nt.slips > before.slips) beatTimes.current = [];
-    if (step.tryIt.kind === 'taal' && nt.i > before.i && !reader) {
+    if (step.tryIt.kind === 'taal' && nt.i > before.i && !reader && byHand.current) {
       beatTimes.current = [...beatTimes.current, Date.now()];
       if (nt.done) {
         const even = steadyBeats(beatTimes.current);
@@ -152,7 +149,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   useEffect(() => {
     if (showing && !demo.playing) { setShowing(false); coach.retry(); }
   }, [showing, demo.playing, coach]);
-  const onDown = useCallback((k: number) => {
+  const onDown = useCallback((k: number, tap?: boolean) => {
     sound.down(k); hv.down();
     // Legato: the next key often goes down a moment before the held one comes up. If the hold was long enough, the
     // held note counts now; if not, it was let go too soon in effect, and this press waits for the next try.
@@ -162,7 +159,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
       if (Date.now() - h.at >= h.need) hit(h.key);
       else { const early = releasedEarly(tr.current, Math.round(cs[tr.current.i]?.beats ?? 2)); tr.current = early; setTutor(early); setHoldHint(early.hint); return; }
     }
-    const need = more && !reader && phase === 'try' ? holdFor(step, tr.current.i) : 0;
+    const need = more && !reader && !tap && phase === 'try' ? holdFor(step, tr.current.i) : 0;
     // A held note counts when the key is let go after long enough; a wrong key is a slip at once, as before.
     if (need > 0 && tutorPress(step, targets, tr.current, k, { anyOctave: f.anyOctave }).i > tr.current.i) { holding.current = { key: k, at: Date.now(), need }; return; }
     hit(k);
@@ -182,7 +179,8 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
     if (holding.current || (more && !reader && holdFor(step, tr.current.i) > 0)) return;
     hit(k);
   }, [hit, more, reader, step]);
-  const onBeat = useCallback((a: 'clap' | 'wave' | 'tap') => {
+  const onBeat = useCallback((a: 'clap' | 'wave' | 'tap', hand: boolean) => {
+    if (!hand) byHand.current = false; // tabbing between the buttons cannot keep an even beat
     const k = a === 'clap' ? MIDDLE_SA + 12 : a === 'wave' ? MIDDLE_SA - 12 : MIDDLE_SA;
     sound.down(k); setTimeout(() => sound.up(k), 160);
     hit(a);
@@ -201,7 +199,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const slowLine = ct('There is no hurry. Would you like to hear it again, slowly?');
   const nextLine = next ? ct('Next: step {n}, {title}', { n: n + 1, title: L.line(next.title) }) : ct('You have finished every step');
   const title = L.line(step.title), lead = L.line(leadLine(step)), reminderLine = L.line(step.reminder), doingLine = L.line(step.doing), recapLine = L.line(step.recap);
-  const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : backOr('/harmonium'));
+  const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : router.dismissTo('/harmonium'));
 
   // What the bar offers: hear it and try while learning, the next step once it is done. While trying, the keys are the thing to press.
   const listenBtn = { title: demo.playing ? ct('Stop') : ct('Listen'), icon: demo.playing ? 'stop' as const : 'volume-high' as const, onPress: () => (demo.playing ? demo.stop() : demo.play(step.listen, step.bpm)) };

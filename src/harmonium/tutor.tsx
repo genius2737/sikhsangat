@@ -1,7 +1,7 @@
 // Start here: the pieces of a tutor step. A drawn keyboard (not for playing) that lights the keys a step is about,
 // a drawn harmonium whose parts can be tapped, the bellows pad, the tick list, Listen, and the words boxes.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, Text, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, useTheme, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -10,6 +10,7 @@ import * as audio from './audio';
 import { PA_REVIEW, PARTS, type PartId, type Term } from './course';
 import { useHarmonium } from './hooks';
 import { KEY_COLORS } from './Keyboard';
+import { webSlideProps } from './webKeys';
 import { blackKeyNames, drawnName, drawRange, isBlack, MIDDLE_SA, midiOf, parseSargam, schedule } from './logic';
 import { useChrome } from '@/chrome/useChrome';
 import { keyFace, useKeyLabel, useSur } from './useSay';
@@ -37,7 +38,10 @@ export function useDemo() {
     sounding.current.clear();
     setNow(null);
   }, []);
-  useEffect(() => stop, [stop]);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') stop(); });
+    return () => { sub.remove(); stop(); };
+  }, [stop]);
   const play = useCallback((notation: string, bpm: number) => {
     stop();
     const p = parseSargam(notation);
@@ -189,28 +193,29 @@ export function PumpPad({ count, total, onStroke, x }: { count: number; total: n
   const strokes = ct('{n} of {total} strokes', { n: Math.min(count, total), total });
   const t = useTheme();
   const start = useRef(0);
+  const last = useRef(0);
   const [pos, setPos] = useState(0);
   const width = useRef(1);
+  const web = Platform.OS === 'web' ? webSlideProps(onStroke, onStroke) : null;
+  // A slide of a fifth of the pad or more is a stroke; a tap is not, so the hint can say to slide.
+  const end = () => { if (Math.abs(last.current - start.current) / width.current >= 0.2) onStroke(); setPos(0); };
   return (
     <View>
       <View
+        {...web}
         onLayout={(e) => { width.current = Math.max(1, e.nativeEvent.layout.width); }}
         onStartShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
-        onResponderGrant={(e) => { start.current = e.nativeEvent.locationX; setPos(e.nativeEvent.locationX / width.current); }}
-        onResponderMove={(e) => setPos(Math.max(0, Math.min(1, e.nativeEvent.locationX / width.current)))}
-        onResponderRelease={(e) => {
-          // A slide of a fifth of the pad or more is a stroke; a tap is not, so the hint can say to slide.
-          const moved = Math.abs(e.nativeEvent.locationX - start.current) / width.current;
-          if (moved >= 0.2) onStroke();
-          setPos(0);
-        }}
+        onResponderGrant={(e) => { start.current = last.current = e.nativeEvent.locationX; setPos(last.current / width.current); }}
+        onResponderMove={(e) => { last.current = e.nativeEvent.locationX; setPos(Math.max(0, Math.min(1, last.current / width.current))); }}
+        onResponderRelease={end}
+        onResponderTerminate={end}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={ct('Bellows pad. Stroke {n} of {total}. Slide across to pump.', { n: Math.min(count + 1, total), total })}
         accessibilityActions={[{ name: 'increment' }, { name: 'activate' }]}
         onAccessibilityAction={() => onStroke()}
-        style={{ height: 96, borderRadius: radius.card, borderWidth: 4, borderColor: count < total ? t.accent : t.line, backgroundColor: t.sand, overflow: 'hidden', justifyContent: 'center' }}
+        style={[{ height: 96, borderRadius: radius.card, borderWidth: 4, borderColor: count < total ? t.accent : t.line, backgroundColor: t.sand, overflow: 'hidden', justifyContent: 'center' }, web?.style]}
       >
         <View pointerEvents="none" style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
           {Array.from({ length: 12 }, (_, i) => <View key={i} style={{ width: 3, height: 56, backgroundColor: t.ink, opacity: 0.25 }} />)}
@@ -250,8 +255,10 @@ export function CheckList({ checks, at, onTap, x }: { checks: string[]; at: numb
 // The beats of the cycle are drawn in a row, the current one glowing, with what the hands do on it. Three big
 // buttons do the clap (tali), the wave (khali) and the finger tap. The step checks the order and that the beats are even.
 type Beat = 'clap' | 'wave' | 'tap';
+// A browser counts the clicks of a finger or a mouse; the click of a screen reader or of the computer's keys counts none.
+const pressedByHand = (e: GestureResponderEvent) => Platform.OS !== 'web' || ((e.nativeEvent as unknown as { detail?: number }).detail ?? 0) > 0;
 const BEAT_LABEL: Record<Beat, string> = { clap: 'Clap', wave: 'Wave', tap: 'Tap' };
-export function TaalPad({ beats, at, perCycle, onBeat, x }: { beats: Beat[]; at: number; perCycle: number; onBeat: (b: Beat) => void; x: Experience }) {
+export function TaalPad({ beats, at, perCycle, onBeat, x }: { beats: Beat[]; at: number; perCycle: number; onBeat: (b: Beat, byHand: boolean) => void; x: Experience }) {
   const ct = useChrome();
   const t = useTheme();
   const per = Math.max(1, Math.round(perCycle) || beats.length);
@@ -259,7 +266,7 @@ export function TaalPad({ beats, at, perCycle, onBeat, x }: { beats: Beat[]; at:
   const round = ct('Round {n} of {total}', { n: cycle + 1, total: Math.max(1, Math.ceil(beats.length / per)) });
   const row = beats.slice(cycle * per, cycle * per + per);
   const btn = (b: Beat, icon: 'hand-left' | 'hand-right-outline' | 'ellipse-outline', words: string) => (
-    <Pressable key={b} onPress={() => onBeat(b)} accessibilityRole="button" accessibilityLabel={ct(words)}
+    <Pressable key={b} onPress={(e) => onBeat(b, pressedByHand(e))} accessibilityRole="button" accessibilityLabel={ct(words)}
       style={({ pressed }) => ({ flex: 1, minHeight: 72, borderRadius: radius.card, borderWidth: x.highContrast ? 2 : 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 8 })}>
       <Icon name={icon} size={28} color={t.ink} />
       <Text style={[typo('bodyStrong', ct(BEAT_LABEL[b]), big(x, 16)), { color: t.ink }]}>{ct(BEAT_LABEL[b])}</Text>
@@ -301,8 +308,8 @@ export function Gurmukhi({ text, x }: { text: string; x: Experience }) {
     </View>
   );
 }
-// A glossary word's Gurmukhi beside it: left out when the word itself is already shown in Punjabi.
-export const termPa = (g: Term, shown: string) => (g.pa && !/[\u0A00-\u0A7F]/.test(shown) ? g.pa : null);
+// A glossary word's Gurmukhi beside it: for the English page only (the word itself is in Punjabi or Hindi on the others).
+export const termPa = (g: Term, shown: string) => (g.pa && !/[\u0900-\u097F\u0A00-\u0A7F]/.test(shown) ? g.pa : null);
 export function WordsBox({ title, terms, x, link }: { title: string; terms: Term[]; x: Experience; link?: boolean }) {
   const ct = useChrome();
   const L = useLesson();

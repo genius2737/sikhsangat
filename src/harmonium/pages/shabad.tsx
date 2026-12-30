@@ -17,7 +17,7 @@ import { useFeel, useHarmonium } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
 import { useClip } from '@/harmonium/clip';
 import { useHarmSay, usePitch, useSur } from '@/harmonium/useSay';
-import { checkNote, linePieceId, shabadPiece, wholePieceId, type ShabadLesson } from '@/harmonium/shabads';
+import { checkNote, linePieceId, raagName, shabadPiece, wholePieceId, type ShabadLesson } from '@/harmonium/shabads';
 import { parseSargam, SA_OPTIONS } from '@/harmonium/logic';
 import { HarmoniumButton } from '@/learn/wayOn';
 
@@ -56,7 +56,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
   const mine = SA_OPTIONS.find((o) => o.shift === state.settings.shift);
   const ragiSa = SA_OPTIONS.find((o) => o.shift === l.sa.shift);
   const same = state.settings.shift === l.sa.shift;
-  const metaLine = [l.raag ? ct('Raag {name}', { name: (lang === 'pa' && l.raag.pa) || l.raag.en }) : null, l.ragi ? ct('Sung by {name}', { name: l.ragi }) : null, l.sungBy > 1 ? ct('{n} recordings in the Library', { n: l.sungBy }) : null, ct('{n} beats a minute', { n: l.bpm })].filter(Boolean).join(' · ');
+  const metaLine = [l.raag ? raagName(l.raag, lang) : null, l.ragi ? ct('Sung by {name}', { name: l.ragi }) : null, l.sungBy > 1 ? ct('{n} recordings in the Library', { n: l.sungBy }) : null, ct('{n} beats a minute', { n: l.bpm })].filter(Boolean).join(' · ');
   return (
     <Screen>
       <Stack.Screen options={{ title: ct('Shabad') }} />

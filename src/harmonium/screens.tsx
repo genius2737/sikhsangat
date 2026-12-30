@@ -49,7 +49,7 @@ export function useKeySound() {
 }
 
 export function PlayingScreen({ title: given, sideTitle, children, dock, page, lit, onDown, onUp, follow, fingers }: {
-  title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number) => void; onUp: (k: number) => void;
+  title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number, tap?: boolean) => void; onUp: (k: number) => void; // tap: a screen reader's press
   fingers?: Record<number, number>; // feat_harm_guided: finger numbers on lit keys (alankar drills)
   sideTitle?: string; // the longer name for the bar when sideways: there the page's own heading is often scrolled away
   dock?: React.ReactNode; // buttons that stay just above the keys while the words scroll (./StepBar.tsx)
@@ -78,7 +78,7 @@ export function PlayingScreen({ title: given, sideTitle, children, dock, page, l
   const drawn = on('harm_drawn');
   const [tutor, setTutor] = useState(false);
   const [lastKey, setLastKey] = useState<number | null>(null);
-  const pressed = (k: number) => { if (tutor) setLastKey(k); onDown(k); };
+  const pressed = (k: number, tap?: boolean) => { if (tutor) setLastKey(k); onDown(k, tap); };
   const wide = width > height;
   const focus = lit && lit.length ? lit[0] : null;
   const s = Math.min(x.textScale, 1.3);

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { AppState, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GText, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
 import { Para, Words } from '@/harmonium/Words';
@@ -95,6 +95,14 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
     saved.current = false;
     setMode(next);
   }, [clearTimers, mode]);
+
+  // Another app in front: the demo and the clicks stop, and the piece waits from its start.
+  const modeNow = useRef(mode);
+  modeNow.current = mode;
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st !== 'active' && modeNow.current !== 'wait' && !m.current.done) restart('wait'); });
+    return () => sub.remove();
+  }, [restart]);
 
   // Listen: the app plays the piece and the light shows each key (follow the light).
   const listen = useCallback((sp = speed) => {
@@ -233,12 +241,12 @@ function PlayPiece({ piece }: { piece: PlayablePiece }) {
 
       {match.done ? (
         <View style={{ backgroundColor: passed ? t.mint : t.sand, borderRadius: radius.card, padding: 16, marginTop: 14 }}>
-          <Text style={[typo('heading', say(pieceMessage(x.age, match, steps)), 18 * Math.min(s, 1.3)), { color: t.ink }]}>{say(pieceMessage(x.age, match, steps))}</Text>
+          <Text style={[typo('heading', say(pieceMessage(x.age, match, steps, gOn)), 18 * Math.min(s, 1.3)), { color: t.ink }]}>{say(pieceMessage(x.age, match, steps, gOn))}</Text>
           {match.timed ? <P style={{ fontSize: 15 * s }}>{ct('{a} of {b} notes near the beat.', { a: match.onTime, b: match.timed })}</P> : null}
           {passed && following ? <P style={{ ...typo('body', followLine, 15 * s, 22 * s), marginTop: 6 }}>{followLine}</P> : null}
           <View style={{ gap: 10, marginTop: 8 }}>
-            {lesson ? <Button title={ct('Back to {name}', { name: L.chapterName(lesson.code) })} tone="ghost" onPress={() => backOr('/harmonium')} /> : null}
-            {piece.shabadId ? <Button title={ct('Back to the shabad')} tone="ghost" onPress={() => backOr('/harmonium/shabads')} /> : null}
+            {lesson ? <Button title={ct('Back')} icon="arrow-back" tone="ghost" onPress={() => backOr('/harmonium')} /> : null}
+            {piece.shabadId ? <Button title={ct('Back')} icon="arrow-back" tone="ghost" onPress={() => backOr('/harmonium/shabads')} /> : null}
           </View>
         </View>
       ) : (

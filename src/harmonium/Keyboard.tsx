@@ -32,7 +32,7 @@ type Props = {
   textScale?: number;
   compact?: boolean; // landscape: no octave buttons (the strip still moves along the keys)
   strip?: boolean; // the strip under the keys; off when every key is already in view
-  onDown: (key: number) => void;
+  onDown: (key: number, tap?: boolean) => void; // tap: a screen reader's press, which cannot be held
   onUp: (key: number) => void;
 };
 
@@ -96,9 +96,15 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
 
   // Screen reader: a double tap plays the key for a moment.
   const tap = useCallback((k: number) => {
-    handlers.current.onDown(k);
+    handlers.current.onDown(k, true);
     setDown([k]);
     setTimeout(() => { handlers.current.onUp(k); setDown([]); }, 700);
+  }, []);
+  // Web, Enter or Space on a key: it sounds until it is let go.
+  const hold = useCallback((k: number, on: boolean) => {
+    if (on === held.current.has(k)) return;
+    if (on) { held.current.add(k); handlers.current.onDown(k); } else { held.current.delete(k); handlers.current.onUp(k); }
+    setDown([...held.current]);
   }, []);
 
   // Web, moving along the keys with the arrow keys: keep the key in view.
@@ -112,7 +118,7 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
   const keys = (black: boolean) => layout.keys.filter((r) => r.black === black).map((r) => (
     <Key
       key={r.key} r={r} labels={labels} shift={shift} down={down.includes(r.key)} lit={lit.includes(r.key)} both={!!both && labels !== 'none'} finger={fingers?.[r.key] ?? null}
-      highContrast={!!highContrast} textScale={textScale} sr={sr} onTap={tap} onReach={reach}
+      highContrast={!!highContrast} textScale={textScale} sr={sr} onTap={tap} onHold={hold} onReach={reach}
     />
   ));
 
@@ -173,8 +179,8 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
 const WEB = Platform.OS === 'web';
 const NO_BROWSER_GESTURES = (WEB ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
 
-const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highContrast, textScale, sr, onTap, onReach }: {
-  r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; both: boolean; finger: number | null; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void; onReach: (k: number) => void;
+const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highContrast, textScale, sr, onTap, onHold, onReach }: {
+  r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; both: boolean; finger: number | null; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void; onHold: (k: number, down: boolean) => void; onReach: (k: number) => void;
 }) {
   const ct = useChrome();
   const keyName = useKeyName();
@@ -224,7 +230,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, both, finger, highC
       </Pressable>
     );
   }
-  const web = WEB ? webKeyProps({ k: r.key, name: keyName(r.key, shift), hint: lit ? (finger != null ? ct('This is the next note. Finger {n}', { n: finger }) : ct('This is the next note')) : undefined, tabStop: isMiddleSa, first: 0, last: KEY_COUNT - 1, play: onTap, reach: onReach }) : null;
+  const web = WEB ? webKeyProps({ k: r.key, name: keyName(r.key, shift), hint: lit ? (finger != null ? ct('This is the next note. Finger {n}', { n: finger }) : ct('This is the next note')) : undefined, tabStop: isMiddleSa, first: 0, last: KEY_COUNT - 1, play: onTap, hold: onHold, reach: onReach }) : null;
   return <View pointerEvents="none" style={style} {...web}>{body}</View>;
 });
 

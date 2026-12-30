@@ -29,6 +29,9 @@ export function makeStore<T>(key: string, empty: T, parse: (raw: string | null) 
     get: () => value,
     ready: () => loaded,
     set(next: T) { value = next; emit(); AsyncStorage.setItem(key, JSON.stringify(next)).catch(() => {}); },
+    // A change made from what is saved. Asked before the saved copy has been read (a page opened straight away), it waits
+    // for it: a change made from the empty value would be written over everything kept so far.
+    update(change: (now: T) => T) { const go = () => this.set(change(value)); if (loaded) go(); else load().then(go); },
     subscribe(l: () => void) { listeners.add(l); load(); return () => { listeners.delete(l); }; },
   };
 }
@@ -47,8 +50,7 @@ export function useHarmonium() {
   const ready = useSyncExternalStore(progress.subscribe, progress.ready);
   const data = useHarmoniumData();
   const settings = useCallback((patch: Partial<HarmoniumState['settings']>) => {
-    const cur = progress.get();
-    progress.set({ ...cur, settings: { ...cur.settings, ...patch } });
+    progress.update((cur) => ({ ...cur, settings: { ...cur.settings, ...patch } }));
   }, []);
   const played = useCallback((piece: Piece, passed: boolean, onTimeShare: number) => {
     progress.set(recordPiece(progress.get(), piece, passed, onTimeShare, data.lessons, data.pieces, dayKey()));

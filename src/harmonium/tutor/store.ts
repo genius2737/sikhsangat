@@ -7,10 +7,10 @@ import { EMPTY_PROGRESS, parseTutorProgress, type TutorProgress } from './lesson
 export const TUTOR_KEY = 'sangat-saathi:harmonium:tutor:v1';
 const store = makeStore<TutorProgress>(TUTOR_KEY, EMPTY_PROGRESS, parseTutorProgress);
 
+export const clearTutor = () => store.set(EMPTY_PROGRESS);
 export function useTutorProgress() {
   const progress = useSyncExternalStore(store.subscribe, store.get);
   const ready = useSyncExternalStore(store.subscribe, store.ready);
   const update = useCallback((fn: (p: TutorProgress) => TutorProgress) => store.set(fn(store.get())), []);
-  const clear = useCallback(() => store.set(EMPTY_PROGRESS), []);
-  return { progress, ready, update, clear };
+  return { progress, ready, update, clear: clearTutor };
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, Text, View } from 'react-native';
 import { MIN_TOUCH, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
@@ -9,6 +9,7 @@ import { useContent } from '@/content';
 import type { Experience } from '@/learn/logic';
 import { SwitchRow } from '@/learn/screens';
 import * as audio from './audio';
+import { webSlideProps } from './webKeys';
 import { useHarmonium } from './hooks';
 import { usePitch, useSur } from './useSay';
 import {
@@ -105,10 +106,17 @@ export function Bellows({ x, allowPump, onLevel }: { x: Experience; allowPump: b
   }, [pump]);
   const setFrom = (lx: number) => setVol(Math.max(0.05, Math.min(1, lx / width.current)));
   const shown = pump ? air : vol;
+  const nudge = (up: boolean) => {
+    if (pump) setAir((a) => (up ? pumpAir(a) : Math.max(0, a - 0.25)));
+    else { const v = Math.max(0.05, Math.min(1, vol + (up ? 0.1 : -0.1))); setVol(v); settings({ volume: v }); }
+  };
+  const web = Platform.OS === 'web' ? webSlideProps(nudge) : null;
+  const end = () => { if (!pump) settings({ volume: vol }); };
   return (
     <View>
       <Label x={x}>{pump ? ct('Bellows: pump to add air') : ct('Bellows (volume)')}</Label>
       <View
+        {...web}
         onLayout={(e) => { width.current = Math.max(1, e.nativeEvent.layout.width); }}
         onStartShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
@@ -117,18 +125,15 @@ export function Bellows({ x, allowPump, onLevel }: { x: Experience; allowPump: b
           const lx = e.nativeEvent.locationX;
           if (pump) { setAir((a) => pumpAir(a, Math.abs(lx - last.current) / width.current * 0.6)); last.current = lx; } else setFrom(lx);
         }}
-        onResponderRelease={() => { if (!pump) settings({ volume: vol }); }}
+        onResponderRelease={end}
+        onResponderTerminate={end}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={pump ? ct('Bellows air') : ct('Bellows volume')}
         accessibilityValue={{ min: 0, max: 100, now: Math.round(shown * 100) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={(e) => {
-          const up = e.nativeEvent.actionName === 'increment';
-          if (pump) setAir((a) => (up ? pumpAir(a) : Math.max(0, a - 0.25)));
-          else { const v = Math.max(0.05, Math.min(1, vol + (up ? 0.1 : -0.1))); setVol(v); settings({ volume: v }); }
-        }}
-        style={{ height: MIN_TOUCH + 12, borderRadius: radius.chip, backgroundColor: t.sand, overflow: 'hidden', borderWidth: x.highContrast ? 2 : 0, borderColor: t.ink }}
+        onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment')}
+        style={[{ height: MIN_TOUCH + 12, borderRadius: radius.chip, backgroundColor: t.sand, overflow: 'hidden', borderWidth: x.highContrast ? 2 : 0, borderColor: t.ink }, web?.style]}
       >
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.round(shown * 100)}%`, backgroundColor: t.accent }} />
         <View pointerEvents="none" style={{ flexDirection: 'row', flex: 1, justifyContent: 'space-evenly', alignItems: 'center' }}>
@@ -179,10 +184,11 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
   useEffect(() => {
     if (!on) { setBeat(-1); return; }
     const start = Date.now() + 150;
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout>, last = -1;
     const tick = () => {
-      const nb = nextBeat(start, bpm, Date.now());
+      const nb = nextBeat(start, bpm, Date.now(), last);
       timer = setTimeout(() => {
+        last = nb.index;
         const n = tl ? nb.index % tl.beats : nb.index % 4;
         audio.click(n === 0);
         setBeat(n);
@@ -190,7 +196,8 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
       }, Math.max(0, nb.at - Date.now()));
     };
     tick();
-    return () => clearTimeout(timer);
+    const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') setOn(false); });
+    return () => { clearTimeout(timer); sub.remove(); };
   }, [on, bpm, tl]);
   const setBpm = (n: number) => settings({ bpm: clampBpm(n) });
   const rangeLine = ct('{a} to {b}. Slow is good: start around 60.', { a: BPM_MIN, b: BPM_MAX });

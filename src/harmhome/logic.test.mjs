@@ -200,7 +200,10 @@ test('Learn Harmonium works offline: the only network call in the area is the sh
   const walk = (d) => { for (const f of readdirSync(join(root, d))) { const p = `${d}/${f}`; if (statSync(join(root, p)).isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(f)) files.push(p); } };
   for (const d of ['src/harmonium/pages', 'src/harmonium', 'src/harmhome']) walk(d);
   const net = files.filter((f) => /\bfetch\(|XMLHttpRequest|WebSocket\(|apiBase|API_URL/.test(read(f)));
-  assert.deepEqual(net, ['src/harmonium/useShabads.ts']);
+  assert.deepEqual(net, ['src/harmonium/notePlayer.web.ts', 'src/harmonium/useShabads.ts']);
+  const web = read('src/harmonium/notePlayer.web.ts'); // a browser opens the app's own sound files this way, and nothing else
+  assert.deepEqual(web.match(/\bfetch\([^)]*\)|XMLHttpRequest|WebSocket\(|apiBase|API_URL|https?:/g), ['fetch(url)']);
+  assert.match(web, /const url = Asset\.fromModule\(source\)\.uri;/);
   const u = read('src/harmonium/useShabads.ts');
   assert.match(u, /AsyncStorage\.getItem/, 'the last good shabad list is read from the phone first');
   assert.match(u, /AsyncStorage\.setItem/, 'and saved after every good answer');

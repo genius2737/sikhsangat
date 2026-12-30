@@ -74,7 +74,7 @@ const lessons = [
   '  - *stop (the knob)*: ਸਟਾਪ, ਖਿੱਚਣ ਵਾਲੀ ਕਿੱਲੀ / स्टॉप, खींचने वाली घुंडी.  *stroke of the bellows*: ਧੱਕਾ / धक्का.',
   '  - *wave (khali)*: ਖਾਲੀ is used both for the beat and for the hand movement.  *finger tap*: ਥਪਕੀ / थपकी.',
   '  - *Teentaal*: ਤੀਨ ਤਾਲ / तीनताल; *Keherva*: ਕਹਿਰਵਾ / कहरवा (or ਕਹਰਵਾ?).  *sixteen*: ਸੋਲ਼ਾਂ (or ਸੋਲਾਂ?).',
-  '  - *tivra*: ਤੀਵਰ here and on the keys, ਤੀਵ੍ਰ in the tutor. One spelling should win everywhere.',
+  '  - *tivra*: ਤੀਵਰ everywhere since 30 Dec 2026 (the tutor and the keys had ਤੀਵ੍ਰ).',
   '  - *stepping stones* and *echo* (step titles), and the names of the twelve practice melodies, are free renderings.',
   '',
   ...HARM_LESSON_GROUPS.flatMap((g) => [`### ${g.where} (${Object.keys(g.text).length})`, '', table(g.text), '']),

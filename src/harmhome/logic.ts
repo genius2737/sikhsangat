@@ -12,8 +12,8 @@ export type Entry = { id: EntryId; flag: string; route: string; icon: 'calendar'
 export const ENTRIES: Entry[] = [
   { id: 'course', flag: 'harm_course', route: '/harmonium/days', icon: 'calendar', title: '30-day course', detail: 'One short lesson a day, one after the other' },
   { id: 'guided', flag: 'harm_guided', route: '/harmonium/practice', icon: 'musical-notes', title: 'Guided play', detail: 'The keys light up and you follow, at a speed you choose' },
-  { id: 'drone', flag: 'harm_drone', route: '/harmonium/drone', icon: 'tanpura', title: 'Drone and patterns', detail: 'Practise patterns over a steady Sa drone' },
-  { id: 'game', flag: 'harm_game', route: '/harmonium/game', icon: 'game-controller', title: 'Timing game', detail: 'Press each note on the beat and beat your best score' },
+  { id: 'drone', flag: 'harm_drone', route: '/harmonium/drone', icon: 'tanpura', title: 'Drone and practice', detail: 'Practise patterns over a steady Sa drone' },
+  { id: 'game', flag: 'harm_game', route: '/harmonium/game', icon: 'game-controller', title: 'Falling notes', detail: 'Press each note on the beat and beat your best score' },
 ];
 export const visibleEntries = (config: Record<string, unknown> | undefined | null) => ENTRIES.filter((e) => flagOn(config, e.flag));
 
@@ -162,7 +162,7 @@ export const MISSED_TIP = '{name} ({octave}) is the note you have missed most, {
 export const OCTAVE_PHRASES = ['low octave', 'middle octave', 'high octave', 'top octave'] as const;
 // Key numbers follow src/harmonium/logic.ts: 0 to 11 low, 12 to 23 middle, 24 to 35 high, 36 the top Sa.
 export const octavePhrase = (key: number) => OCTAVE_PHRASES[Math.min(3, Math.max(0, Math.floor(key / 12)))];
-export const SLIPS_TIP ='Many slips are fine. Choose Waiting mode: the light waits for you and there is no clock.';
+export const SLIPS_TIP = 'Many slips are fine. Choose Learn: the light waits for you and there is no clock.';
 const MANY_SLIPS = 4;
 
 export function tutorTip(c: TipContext): Tip | null {

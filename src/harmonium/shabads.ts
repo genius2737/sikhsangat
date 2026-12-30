@@ -4,6 +4,7 @@
 // The notes were worked out by the computer from a ragi's singing. Until a teacher marks a lesson checked in the
 // dashboard, every screen that shows it says so.
 import { clampBpm, clampShift, parseSargam, type Piece } from './logic.ts';
+import { RAGAS } from '../kirtanlibrary/logic.ts';
 
 // ang: the Ang of Sri Guru Granth Sahib Ji the line is on (from BaniDB through the server), null when not known.
 export type ShabadLine = { lineId: number; gur: string; ang: number | null; rahao: boolean; notation: string; start: number | null; end: number | null; sure: boolean };
@@ -12,6 +13,12 @@ export type ShabadLesson = {
   audioUrl: string; credit: string; sa: { pc: number; name: string; shift: number }; bpm: number; sungBy: number;
   lines: ShabadLine[]; checked: boolean; checkedBy: string; checkedOn: string; edited: boolean;
 };
+
+// "Raag Sorath", in the names the Kirtan library has: its Punjabi and Hindi names hold the word raag already.
+export function raagName(raag: { en: string; pa: string }, lang: 'en' | 'pa' | 'hi'): string {
+  const own = lang === 'pa' ? raag.pa : lang === 'hi' ? RAGAS.find((r) => r.en === raag.en)?.hi : '';
+  return own || (/\braag\b/i.test(raag.en) ? raag.en : `Raag ${raag.en}`);
+}
 
 const str = (v: unknown, n = 500) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);

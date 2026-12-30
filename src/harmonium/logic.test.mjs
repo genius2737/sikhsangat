@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { experience } from '../learn/logic.ts';
-import { keyStep, webKeyProps } from './webKeys.ts';
+import { keyStep, webKeyProps, webSlideProps } from './webKeys.ts';
 import {
   BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MAX_RECORD_MS, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
   airAfter, beatMs, blackKeyNames, cleanEvents, drawnName, finishTake, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
-  lessonProgress, markLesson, matchPassed, midiOf, nextBeat, offsetText, parseHarmonium, parseRecordings, parseSargam, pieceMessage, press,
+  lessonProgress, markLesson, matchPassed, midiOf, nextBeat, freeName, offsetText, parseHarmonium, parseRecordings, parseSargam, pieceMessage, press,
   pumpAir, recordPiece, schedule, stepsOf, taalBeats, taalOf, timingWindow, toExercises, toLessons, toMelodies, westernName,
 } from './logic.ts';
 
@@ -19,6 +19,16 @@ const pieces = [...exercises, ...melodies];
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 const T = '2026-10-24';
+
+test('a slide pad on the web: arrow keys move it, Space is one stroke however long it is held, other keys are left alone', () => {
+  const got = [], pad = webSlideProps((up) => got.push(up ? 'up' : 'down'), () => got.push('press')), bar = webSlideProps((up) => got.push(up));
+  let kept = 0; const e = (key, repeat = false) => ({ key, repeat, preventDefault: () => { kept++; } });
+  for (const k of ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', ' ', 'Enter']) pad.onKeyDown(e(k));
+  pad.onKeyDown(e(' ', true)); pad.onKeyDown(e('Tab')); pad.onKeyDown(e('Home'));
+  assert.deepEqual(got, ['up', 'up', 'down', 'down', 'press', 'press']); assert.equal(kept, 7);
+  bar.onKeyDown(e(' ')); assert.equal(kept, 7, 'Space still scrolls the page where it does nothing');
+  assert.equal(pad.style.userSelect, 'none'); assert.equal(pad.style.touchAction, 'pan-y');
+});
 
 // ---------- keys, notes and the Sa selector ----------
 test('key 0 is low Sa (C3 when Sa is C); middle Sa is key 12; the keyboard has 37 keys', () => {
@@ -139,6 +149,9 @@ test('metronome beats come from a fixed start, so a late timer never drifts', ()
   assert.deepEqual(nextBeat(1000, 60, 1001), { index: 1, at: 2000 });
   assert.deepEqual(nextBeat(1000, 60, 5999), { index: 5, at: 6000 });
   assert.deepEqual(nextBeat(1000, 60, 500), { index: 0, at: 1000 }, 'before the start: the first beat');
+  // 70 a minute is 857.14 ms: the browser's timer fires at 857, a hair before the beat it was set for.
+  assert.equal(nextBeat(0, 70, 857, 0).index, 1);
+  assert.equal(nextBeat(0, 70, 857, 1).index, 2, 'the beat just struck is not struck again');
 });
 test('taal clap guide: claps, waves and taps', () => {
   const pick = (id) => taalBeats(taalOf(id)).map((b) => b.action[0]).join('');
@@ -203,6 +216,7 @@ test('slow mode: forgiving timing, half a beat (at least 400 ms) either side; 60
   assert.equal(matchPassed(m, steps), false);
   assert.match(pieceMessage('adults', m, steps), /Every note in order/);
   assert.match(pieceMessage('seniors', m, steps), /waiting mode/);
+  assert.match(pieceMessage('adults', m, steps, true), /choose Learn,/, 'with Demo, Learn and Play along on the screen, no other name is used');
 });
 
 // ---------- feel by age ----------
@@ -346,11 +360,11 @@ test('the end of a recording: held keys are let go, and one with nothing played 
   assert.match(page, /useEffect\(\(\) => \(\) => stopRef\.current\(\), \[\]\)/, 'leaving the page saves');
 });
 test('web: every key has its name and can be played by a screen reader or the computer keyboard (M32)', () => {
-  const played = [], reached = [], focused = [];
+  const played = [], heldKeys = [], reached = [], focused = [];
   const el = (tagName) => ({ tagName, parentElement: { querySelector: (q) => ({ focus: () => focused.push(q) }) } });
   const names = new Set();
   for (let k = 0; k < KEY_COUNT; k++) {
-    const p = webKeyProps({ k, name: keyName(k, 0), hint: k === 14 ? 'This is the next note' : undefined, tabStop: k === MIDDLE_SA, first: 0, last: KEY_COUNT - 1, play: (y) => played.push(y), reach: (y) => reached.push(y) });
+    const p = webKeyProps({ k, name: keyName(k, 0), hint: k === 14 ? 'This is the next note' : undefined, tabStop: k === MIDDLE_SA, first: 0, last: KEY_COUNT - 1, play: (y) => played.push(y), hold: (y, on) => heldKeys.push([y, on]), reach: (y) => reached.push(y) });
     assert.equal(p.role, 'button');
     names.add(p['aria-label']);
     assert.equal(p.tabIndex, k === MIDDLE_SA ? 0 : -1, 'one Tab stop for the whole keyboard');
@@ -360,14 +374,19 @@ test('web: every key has its name and can be played by a screen reader or the co
     let stopped = 0;
     const press = (key, tag = 'DIV', repeat = false) => p.onKeyDown({ key, repeat, currentTarget: el(tag), preventDefault: () => stopped++ });
     played.length = 0;
-    press('Enter'); press(' ');
-    assert.deepEqual(played, [5, 5]);
-    press('Enter', 'BUTTON'); press(' ', 'DIV', true); press('Tab');
-    assert.deepEqual(played, [5, 5], 'a button element clicks by itself, a held key does not repeat, Tab is left alone');
+    const letGo = (key) => p.onKeyUp({ key, preventDefault: () => stopped++ });
+    heldKeys.length = 0;
+    press('Enter', 'BUTTON'); press('Enter', 'BUTTON', true); press('Tab');
+    assert.deepEqual(heldKeys, [[5, true]], 'the note starts once and is held; a held key does not repeat, Tab is left alone');
+    letGo('Tab'); letGo('Enter'); press(' '); letGo(' ');
+    assert.deepEqual(heldKeys, [[5, true], [5, false], [5, true], [5, false]], 'let go, the note ends');
+    p.onBlur();
+    assert.deepEqual(heldKeys.at(-1), [5, false], 'and it ends when the focus moves on');
+    assert.deepEqual(played, [], 'the button does not click as well');
     press('ArrowRight'); press('ArrowLeft'); press('Home'); press('End');
     assert.deepEqual(reached, [6, 4, 0, KEY_COUNT - 1]);
     assert.deepEqual(focused, ['[data-harmkey="6"]', '[data-harmkey="4"]', '[data-harmkey="0"]', `[data-harmkey="${KEY_COUNT - 1}"]`]);
-    assert.equal(stopped, 7);
+    assert.equal(stopped, 9);
   }
   assert.equal(names.size, KEY_COUNT, 'no two keys share a name');
   assert.equal(keyStep('ArrowLeft', 0, 0, 36), 0);
@@ -376,6 +395,7 @@ test('web: every key has its name and can be played by a screen reader or the co
     const src = readFileSync(new URL('./' + f, import.meta.url), 'utf8');
     assert.match(src, /const web = WEB \? webKeyProps\(\{ k: r\.key, name: keyName\(r\.key, shift\)/, f);
     assert.match(src, /style=\{style\} \{\.\.\.web\}>/, f);
+    assert.match(src, /play: onTap, hold: onHold/, f);
     assert.match(src, /WEB \? \{ role: 'group' \} : \{ accessible: !sr \}/, `${f}: the keyboard is a group on the web, not one closed element`);
   }
 });

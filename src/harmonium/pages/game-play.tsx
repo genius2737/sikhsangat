@@ -267,7 +267,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
           <View style={{ gap: 10 }}>
             <Button title={ct('Play again at {speed}', { speed: speedLabel(speed) })} icon="refresh" tone="accent" onPress={() => start(speed)} />
             {(() => { const next = scored ? suggestSpeed(done.sum, speed) : null; return next ? <Button title={ct('Try {speed}', { speed: speedLabel(next) })} tone="ghost" onPress={() => start(next)} /> : null; })()}
-            <Button title={ct('Back to the list')} tone="ghost" onPress={back} />
+            <Button title={ct('Back to the list')} tone="ghost" onPress={() => { stop(); router.dismissTo('/harmonium/game'); }} />
           </View>
         </ScrollView>
       ) : null}

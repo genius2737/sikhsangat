@@ -22,6 +22,9 @@ export function MicStream({ onPitch, onFail }: { onPitch: (p: Pitch | null) => v
   useEffect(() => {
     if (!hasMic()) { fail.current('unavailable'); return; }
     let live = true, timer: ReturnType<typeof setInterval> | null = null, ctx: AudioContext | null = null, media: MediaStream | null = null;
+    // iPhone: the keys ask for a kind of sound (notePlayer.web.ts) in which Safari gives no microphone, so ask for both while listening.
+    const session = (navigator as any).audioSession, was = session?.type;
+    try { if (session) session.type = 'play-and-record'; } catch {}
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
       .then((m) => {
         media = m;
@@ -44,6 +47,7 @@ export function MicStream({ onPitch, onFail }: { onPitch: (p: Pitch | null) => v
       if (timer) clearInterval(timer);
       media?.getTracks().forEach((t) => t.stop());
       ctx?.close().catch(() => {});
+      try { if (session) session.type = was; } catch {}
     };
   }, []);
   return null;

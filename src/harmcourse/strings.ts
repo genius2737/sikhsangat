@@ -31,7 +31,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Hear the ragi and read the words of the shabad': { pa: 'ਰਾਗੀ ਨੂੰ ਸੁਣੋ ਅਤੇ ਸ਼ਬਦ ਪੜ੍ਹੋ', hi: 'रागी को सुनें और शबद पढ़ें' },
   'No shabad tune guide is on this phone yet, so today\'s practice is an alankar. The shabad lines appear here by themselves once the tune guide has been fetched (this needs the internet once).':
     { pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਅਜੇ ਸ਼ਬਦ ਦੀ ਧੁਨ-ਸੇਧ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਅੱਜ ਦਾ ਅਭਿਆਸ ਇੱਕ ਅਲੰਕਾਰ ਹੈ। ਧੁਨ-ਸੇਧ ਆ ਜਾਣ ਤੇ ਸ਼ਬਦ ਦੀਆਂ ਪੰਗਤੀਆਂ ਇੱਥੇ ਆਪਣੇ ਆਪ ਆ ਜਾਣਗੀਆਂ (ਇੱਕ ਵਾਰ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ)।',
-      hi: 'इस फ़ोन में अभी शबद की धुन-निर्देश नहीं है, इसलिए आज का अभ्यास एक अलंकार है। धुन-निर्देश आ जाने पर शबद की पंक्तियाँ यहाँ अपने आप आ जाएँगी (एक बार इंटरनेट चाहिए)।' },
+      hi: 'इस फ़ोन में अभी शबद का धुन-निर्देश नहीं है, इसलिए आज का अभ्यास एक अलंकार है। धुन-निर्देश आ जाने पर शबद की पंक्तियाँ यहाँ अपने आप आ जाएँगी (एक बार इंटरनेट चाहिए)।' },
   'The notes were worked out by the app from a ragi\'s singing and are waiting for a teacher to check them.': { pa: 'ਇਹ ਸੁਰ ਐਪ ਨੇ ਰਾਗੀ ਦੇ ਗਾਇਨ ਤੋਂ ਕੱਢੇ ਹਨ ਅਤੇ ਅਧਿਆਪਕ ਦੀ ਜਾਂਚ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹਨ।', hi: 'ये सुर ऐप ने रागी के गायन से निकाले हैं और शिक्षक की जाँच की प्रतीक्षा में हैं।' },
   'Read more in Start here': { pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਵਿੱਚ ਹੋਰ ਪੜ੍ਹੋ', hi: 'यहाँ से शुरू में और पढ़ें' },
   'Free play: keys, bellows, drone and metronome': { pa: 'ਖੁੱਲ੍ਹਾ ਵਜਾਉਣਾ: ਕੁੰਜੀਆਂ, ਧੌਂਕਣੀ, ਡਰੋਨ ਅਤੇ ਮੈਟਰੋਨੋਮ', hi: 'खुला वादन: कुंजियाँ, धौंकनी, ड्रोन और मेट्रोनोम' },

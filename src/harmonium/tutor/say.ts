@@ -22,7 +22,7 @@ export const NOTE_WORDS: Record<string, W> = {
   Sa: { pa: 'ਸਾ', hi: 'सा' }, Re: { pa: 'ਰੇ', hi: 'रे' }, Ga: { pa: 'ਗਾ', hi: 'ग' }, Ma: { pa: 'ਮਾ', hi: 'म' },
   Pa: { pa: 'ਪਾ', hi: 'प' }, Dha: { pa: 'ਧਾ', hi: 'ध' }, Ni: { pa: 'ਨੀ', hi: 'नि' },
 };
-export const KIND_WORDS: Record<string, W> = { komal: { pa: 'ਕੋਮਲ', hi: 'कोमल' }, tivra: { pa: 'ਤੀਵ੍ਰ', hi: 'तीव्र' } };
+export const KIND_WORDS: Record<string, W> = { komal: { pa: 'ਕੋਮਲ', hi: 'कोमल' }, tivra: { pa: 'ਤੀਵਰ', hi: 'तीव्र' } };
 // "(middle octave)" after a note, and "in the high octave".
 export const OCTAVE_WORDS: Record<string, W> = {
   low: { pa: 'ਨੀਵਾਂ ਸਪਤਕ', hi: 'निचला सप्तक' }, middle: { pa: 'ਵਿਚਕਾਰਲਾ ਸਪਤਕ', hi: 'मध्य सप्तक' },
