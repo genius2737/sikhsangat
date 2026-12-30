@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DESTINATIONS } from '../search/logic.ts';
 import { CHROME_TEXT } from './strings.ts';
+import { word } from '../savedpages/logic.ts';
 
 // The tab says ਮੁੱਖ, short; in a list of pages it is ਮੁੱਖ ਪੰਨਾ.
 const SHORT = { home: ['pa'] };
@@ -22,4 +23,8 @@ assert.ok(n > 40, `only ${n} names compared`);
 // The Seva page's own title, first one per language in its table.
 const seva = fs.readFileSync(new URL('../points/strings.ts', import.meta.url), 'utf8');
 for (const l of ['pa', 'hi']) assert.ok(seva.includes(`title: '${CHROME_TEXT['Seva and streak'][l]}'`), `Seva page (${l})`);
+// Back is one word: the arrow of every page (src/StackBack.tsx), the viewer and a saved page.
+const back = /const BACK = \{ en: 'Back', pa: '([^']+)', hi: '([^']+)' \}/.exec(fs.readFileSync(new URL('../StackBack.tsx', import.meta.url), 'utf8'));
+assert.deepEqual([word('back', 'pa'), word('back', 'hi')], [back[1], back[2]], 'a saved page');
+assert.deepEqual([CHROME_TEXT.Back.pa, CHROME_TEXT.Back.hi], [back[1], back[2]], 'the viewer');
 console.log(`${n} names compared, one name each`);
