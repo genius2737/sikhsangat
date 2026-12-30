@@ -228,9 +228,10 @@ await part('Headset keys', async () => {
   }
   say(early.every((x) => x.good), 'Pause at the very start of a track stays, four times', `${early.map((x) => x.said).join('; ')} | ${show(kirtan())}`);
   if (!early.every((x) => x.good)) note('who got the keys', adb('logcat', '-d').split('\n').filter((l) => /MediaSessionService: (Media button session|Sending KeyEvent \{ action=ACTION_DOWN)|SangatTrackButtons/.test(l)).slice(-45).map((l) => l.slice(6, 170)).join(' / '));
-  key('pause'); await until(quiet);
-  key('play');
-  say(!!(await until(() => kirtan()?.playing)), 'Play plays again', show(kirtan()));
+  // Play the moment after Pause, five times: once a late report of that Pause stopped it again (31 December 2026).
+  const quick = [];
+  for (let i = 0; i < 5; i++) { key('pause'); await until(quiet); key('play'); quick.push(!!(await until(() => kirtan()?.playing))); await wait(1500); }
+  say(quick.every(Boolean) && kirtan()?.playing, 'Play plays again', `${quick.join()} ${show(kirtan())}`);
 });
 
 const NEXT_WORDS = /^(Next|Next track|Seek to next item|Next song|Skip to next)$/i, PREV_WORDS = /^(Previous|Previous track|Seek to previous item|Previous song|Skip to previous)$/i;

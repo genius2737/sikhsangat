@@ -265,6 +265,10 @@ test('a Pause that falls inside the asking stays a Pause', () => {
   // Pause and then Play at once on the lock screen: it goes on.
   ({ p, hold } = make());
   hold.heard(now(true)); hold.heard(now(false)); hold.heard(now(true)); hold.ask(); assert.ok(p.on);
+  // The same, and the app hears of the Play before the report of that Pause (Android 16, 31 December 2026: Play did nothing).
+  ({ p, hold } = make());
+  hold.heard(now(true)); p.on = false; p.on = true; hold.ask(); hold.heard(now(false)); assert.ok(p.on, 'the late report is of the older Pause'); assert.equal(p.pauses, 0);
+  p.on = false; hold.heard(now(true)); hold.heard(now(false)); assert.ok(!p.on, 'and a Pause after it stays a Pause');
   // Pause and then Play in the app itself: the late report of that Pause stops nothing.
   ({ p, hold } = make());
   hold.heard(now(true)); p.pause(); hold.chosen(); p.play(); p.pauses = 0;

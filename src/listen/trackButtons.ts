@@ -80,7 +80,11 @@ export function soundHold(player: { readonly playing: boolean; play: () => void;
     ask() {
       if (!android) return;
       // Pause and then Play, faster than their reports: the pause from here came after that Play, which counts.
-      if (stopped) { stopped = false; asked = true; player.play(); } else ask();
+      if (stopped) { stopped = false; asked = true; player.play(); return; }
+      // Pressed while the last report still says playing: the report of an older Pause is on its way, and must not stop this Play.
+      const late = on;
+      ask();
+      if (late) asked = false;
     },
     chosen() { asked = false; stopped = false; },
   };
