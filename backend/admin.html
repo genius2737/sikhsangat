@@ -3297,7 +3297,7 @@ function fieldHtml(f, val, id, saved = false) {
   // saved: a row that is there already. What it holds is what is chosen, empty or not in the list too: the first choice
   // must never slip in, or an edit of something else would move a Gurdwara's picture to a Guru's page.
   if (f.type === 'select') {
-    const is = val == null ? '' : String(val), sel = is || (f.blankLabel || saved ? '' : f.options[0]); // String: Radio's twentyFourSeven is true or false
+    const is = typeof val === 'boolean' ? String(val) : val || '', sel = is || (f.blankLabel || saved ? '' : f.options[0]); // bool: Radio's twentyFourSeven
     const empty = f.blankLabel || (saved && !is ? 'Not set' : ''), other = is && !f.options.includes(is);
     return `<select ${a}>${empty ? `<option value="" ${sel === '' ? 'selected' : ''}>${esc(empty)}</option>` : ''}${other ? `<option selected data-ours>${esc(is)}</option>` : ''}${f.options.map((o) => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   }
