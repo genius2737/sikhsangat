@@ -270,8 +270,9 @@ function FullHome() {
   // Today (feat_home_today): the next Gurpurab, the Hukamnama's first line and the Amritvela start, right under the picture.
   // The Amritvela routine (feat_amritvela_routine) in the morning hours (2 AM to noon): Start or Resume, one tap. It sits
   // under the Today block, or under the picture when that block is off.
-  if (routine) blocks.splice(1, 0, <RoutineCard key="routine" />);
-  if (on('home_today')) blocks.splice(1, 0, <TodayBlock key="today" hukamnamaAbove={polish ? listed.includes('picture') : listed.includes('hukamnama')} />);
+  // Both obey the person's own switches (Settings, Home page sections): the Nitnem of this hour, and the coming days.
+  if (routine && !display.homeHidden.includes('nitnemNow')) blocks.splice(1, 0, <RoutineCard key="routine" />);
+  if (on('home_today')) blocks.splice(1, 0, <TodayBlock key="today" coming={!display.homeHidden.includes('listening')} hukamnamaAbove={polish ? listed.includes('picture') : listed.includes('hukamnama')} />);
 
   return (
     <Screen top grid>

@@ -79,3 +79,10 @@ test('H11: Next up shows the main days that wait for a granthi, never as confirm
   const s = readFileSync(new URL('./NextUp.tsx', import.meta.url), 'utf8');
   assert.match(s, /const when = !confirmed \? ct\('date to be confirmed'\) :/, 'no countdown to a day that may move');
 });
+test('Home page sections: a hidden part is hidden, also its card near the top (30 Dec 2026)', () => {
+  // "Listening and coming days" off still left Coming up, and "Nitnem for this time of day" off still left My Amritvela Nitnem.
+  const home = readFileSync(new URL('../../app/(tabs)/index.tsx', import.meta.url), 'utf8'), s = readFileSync(new URL('./TodayBlock.tsx', import.meta.url), 'utf8');
+  assert.match(home, /if \(routine && !display\.homeHidden\.includes\('nitnemNow'\)\) blocks\.splice\(1, 0, <RoutineCard/);
+  assert.match(home, /<TodayBlock key="today" coming=\{!display\.homeHidden\.includes\('listening'\)\}/);
+  assert.match(s, /\{coming \? <NextUp always \/> : null\}/);
+});
