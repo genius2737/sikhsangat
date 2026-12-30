@@ -112,6 +112,11 @@ const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...proces
     await go(two, '#navSettings');
     const low = await two.evaluate(() => { const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map((x) => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
       return [...document.querySelectorAll('#phone .ptile small')].map((e) => { const a = lum(getComputedStyle(e).color), b = lum(getComputedStyle(e.parentElement).backgroundColor); return [e.textContent, +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2)]; }).filter((x) => x[1] < 4.5); });
+    const reach = await two.evaluate(() => { document.querySelector('#saveCfg').focus(); return document.activeElement.id; });
+    ok(reach !== 'saveCfg', 'Save is not reached with the keyboard while nothing is changed and it is not shown');
+    const found = []; for (const q of ['radio', 'ਰੇਡੀਓ', 'ਹੁਕਮਨਾਮਾ', 'zzzz']) { await two.evaluate((v) => { const e = document.querySelector('#mq'); e.value = v; e.dispatchEvent(new Event('input')); }, q); found.push(await two.evaluate(() => [...document.querySelectorAll('nav .gitems .item')].filter((a) => !a.classList.contains('mhide')).length)); }
+    await two.evaluate(() => { const e = document.querySelector('#mq'); e.value = ''; e.dispatchEvent(new Event('input')); });
+    ok(found[0] > 0 && found[1] > 0 && found[2] > 0 && found[3] === 0, `a page of the menu is found by its English or its Punjabi name (${found})`);
     ok(!low.length, `the small names in the picture of the app can be read (too pale: ${JSON.stringify(low)})`);
     await two.context().close();
   } catch (e) { ok(false, e.message); } finally {
