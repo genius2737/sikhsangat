@@ -276,6 +276,7 @@ export const TEXT = {
   gallery: 'Photo Gallery',
   galleryDetail: (n: number) => (n ? `${n === 1 ? '1 photo' : `${n} photos`}, each with its credit` : 'Photos added by the Sangat Saathi team'),
   galleryEmpty: 'No photos yet.',
+  galleryFailed: 'The photos could not be loaded. Check the internet and try again.',
   galleryIntro: 'Photos added by the Sangat Saathi team, each with the photographer’s credit or the permission it is used with.',
   credit_: (c: string) => `Credit: ${c}`,
   ownGone: 'This item is no longer in News.',

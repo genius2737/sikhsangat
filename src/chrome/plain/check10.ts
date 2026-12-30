@@ -5,6 +5,11 @@ import type { DraftGroup } from '../shellStrings.ts';
 
 export const CHECK10_GROUPS: DraftGroup[] = [
   {
+    where: 'app/news-gallery.tsx', text: {
+      'The photos could not be loaded. Check the internet and try again.': { pa: 'ਫ਼ੋਟੋਆਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀਆਂ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'फ़ोटो नहीं खुल सकीं। इंटरनेट देखें और फिर कोशिश करें।' },
+    },
+  },
+  {
     where: 'app/kirat/post.tsx, what our server answers about a photo (backend/kirat.js)', text: {
       'That file is not a photo this app can use. Choose a JPEG, PNG or WebP picture.': { pa: 'ਇਹ ਫ਼ਾਈਲ ਅਜਿਹੀ ਫ਼ੋਟੋ ਨਹੀਂ ਜੋ ਇਹ ਐਪ ਵਰਤ ਸਕੇ। JPEG, PNG ਜਾਂ WebP ਤਸਵੀਰ ਚੁਣੋ।', hi: 'यह फ़ाइल ऐसी फ़ोटो नहीं है जो यह ऐप इस्तेमाल कर सके। JPEG, PNG या WebP तस्वीर चुनें।' },
       'The file is not the kind of picture it says it is.': { pa: 'ਇਸ ਫ਼ੋਟੋ ਦੀ ਕਿਸਮ ਇਸ ਦੇ ਨਾਂ ਨਾਲ ਨਹੀਂ ਮਿਲਦੀ। ਕੋਈ ਹੋਰ ਫ਼ੋਟੋ ਚੁਣੋ।', hi: 'इस फ़ोटो की किस्म इसके नाम से नहीं मिलती। कोई और फ़ोटो चुनें।' },

@@ -31,7 +31,7 @@ export default function NewsGallery() {
       {title}
       <P muted>{T.galleryIntro}</P>
       {state === 'loading' ? <StateNote kind="loading" body={ct('Loading…')} /> : null}
-      {state === 'failed' ? <StateNote art={EmptyOffline} body={T.failed} action={T.retry} onAction={load} /> : null}
+      {state === 'failed' ? <StateNote art={EmptyOffline} body={T.galleryFailed} action={T.retry} onAction={load} /> : null}
       {state === 'ready' && photos && !photos.length ? <StateNote art={EmptySaved} body={T.galleryEmpty} /> : null}
       <View style={{ marginTop: 16 }}><Cols>
         {(photos || []).map((p) => (

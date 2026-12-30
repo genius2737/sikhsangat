@@ -202,6 +202,10 @@ test('news-item: with no internet the story comes from the list saved on this ph
   assert.match(src, /if \(news && !find\(news\.items\)\) news = await loadNews\(true\)/, 'a story newer than the list in hand is asked for again before it is called gone');
 });
 
+test('the gallery with no internet speaks of photos, not of headlines', () => {
+  assert.match(L.TEXT.galleryFailed, /photos could not be loaded/); assert.match(read('../../app/news-gallery.tsx'), /T\.galleryFailed/);
+});
+
 test('alertLink: a tap on an alert opens only the paper\'s own https link', () => {
   assert.equal(L.alertLink({ kind: 'sangat-saathi-news', url: 'https://sgpc.net/a/' }), 'https://sgpc.net/a/');
   assert.equal(L.alertLink({ kind: 'sangat-saathi-news', url: 'javascript:alert(1)' }), null);
