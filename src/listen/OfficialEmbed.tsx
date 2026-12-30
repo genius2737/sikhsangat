@@ -7,6 +7,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
+import { embedSource } from '@/links/embedSource';
 import { embedMayLoad, isAllowedEmbed, isMapEmbed } from '@/links/embed';
 
 import { radius } from '@/theme';
@@ -20,6 +21,7 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
   const noWayOut = useNoWayOut();
   const th = useTheme(); // the frame behind the player while it loads: the card colour, so dark mode has no white flash
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
+  const source = React.useMemo(() => embedSource(url), [url]);
   // A player address off the allowlist is never loaded: the caller shows its "cannot play here" note.
   React.useEffect(() => { if (!allowed) onFailed(); }, [allowed, url]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!allowed) return null;
@@ -27,7 +29,7 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
   return (
     <View style={{ width: '100%', height, borderRadius: radius.card, overflow: 'hidden', backgroundColor: th.card }}>
       <WebView {...noWayOut}
-        source={{ uri: url }}
+        source={source}
         // originWhitelist ['*'] hands EVERY address to allow, which says no to anything but the player itself. A narrower
         // list would be worse: react-native-webview gives addresses outside its list to the phone (another app or the
         // browser) without asking allow. The tight list is the check in allow (embedMayLoad; owner v5, part 1.3).

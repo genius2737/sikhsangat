@@ -17,8 +17,8 @@ function nodes() {
   return [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => { const g = (k) => plain((n.match(new RegExp(`${k}="([^"]*)"`)) || [0, ''])[1]); const b = (n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/) || [0, 0, 0, 0, 0]).slice(1).map(Number); return { text: g('text'), desc: g('content-desc'), click: g('clickable') === 'true', x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, h: b[3] - b[1] }; });
 }
 const [W, H] = (sh('wm size').match(/(\d+)x(\d+)/) || [0, 1080, 2400]).slice(1).map(Number);
-async function find(re, tries = 12, scroll = true) {
-  for (let i = 0; i < tries; i++) { const n = nodes().find((x) => (re.test(x.desc) || re.test(x.text)) && x.h > 0 && x.y < H * 0.86 && x.y > H * 0.08); if (n) return n; if (scroll && i > 2) sh(`input swipe ${W / 2} ${H * 0.7} ${W / 2} ${H * 0.4} 300`); await wait(900); }
+async function find(re, tries = 12, scroll = true, low = 0.86) {
+  for (let i = 0; i < tries; i++) { const n = nodes().find((x) => (re.test(x.desc) || re.test(x.text)) && x.h > 0 && x.y < H * low && x.y > H * 0.08); if (n) return n; if (scroll && i > 2) sh(`input swipe ${W / 2} ${H * 0.7} ${W / 2} ${H * 0.4} 300`); await wait(900); }
 }
 let bad = 0;
 const say = (ok, what, more = '') => { if (!ok) { bad++; console.log(`::error title=Players::${what} ${more.replace(/\s+/g, ' ').slice(0, 900)}`); } console.log(`${ok ? 'ok  ' : 'FAIL'}  ${what}  ${more.slice(0, 900)}`); };
@@ -35,7 +35,7 @@ const open = async (p) => { sh(`am start -W -a android.intent.action.VIEW -d 'sa
 // The app keeps itself new (src/updates/AppUpdate.tsx): the test server has an update, made later than this APK.
 const words = () => nodes().map((n) => n.desc || n.text).filter(Boolean).join(' | ');
 await open('settings?page=about'); console.log('  About, as installed:', words().slice(-300));
-const use = await find(/^Use it now$/, 60, false); shot('update-ready');
+const use = await find(/^Use it now$/, 60, false, 0.97); shot('update-ready');
 say(!!use, 'the update is fetched, and the app says so', use ? '' : `${words()} ${adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /updates|ExpoUpdates/i.test(l)).slice(-25).join('\n')}`);
 if (use) {
   sh(`input tap ${use.x} ${use.y}`); await wait(12000); say(!!pid(), 'Use it now starts the app anew', pid() ? '' : why());
@@ -58,6 +58,7 @@ for (const [page, folder, row] of [
   if (!r) { say(false, `${name}: a row to press`, list.map((n) => n.desc || n.text).filter(Boolean).join(' | ')); continue; }
   console.log('  pressed:', r.desc || r.text); sh(`input tap ${r.x} ${r.y}`); await wait(12000); shot(name.replace(/\W+/g, '-'));
   const here = pid(); say(!!here && here === was, `${name}: the row plays here and the app stays`, here === was ? nodes().map((n) => n.desc || n.text).filter(Boolean).join(' | ').slice(-300) : why());
+  if (here === was) { const said = words(); say(/YouTube player: |YouTube Video Player/.test(said) && !/Error 1\d\d|configuration error/.test(said), `${name}: YouTube's player shows no error`, said.slice(-260)); }
   if (here === was) { // the official player's own Play, then away from the page while it is open
     sh(`input tap ${W / 2} ${H * 0.72}`); await wait(6000); say(pid() === was, `${name}: its own Play, and the app stays`, pid() === was ? '' : why()); shot(`${name.replace(/\W+/g, '-')}-play`);
     sh('input keyevent KEYCODE_BACK'); await wait(2500); say(pid() === was, `${name}: Back closes the player, and the app stays`, pid() === was ? '' : why());

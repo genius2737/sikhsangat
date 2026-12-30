@@ -2,7 +2,7 @@
 // Back and the source's name (app/view.tsx). Web pages stay in it, wherever they lead; another app's link (a phone
 // number, a store or chat app) is never opened: a card says so (30 Nov 2026: nothing leaves the app). Nothing is fetched,
 // stored or changed by us. The web version is Viewer.web.tsx.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Platform, Text, View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { Button, type, typo, useTheme, radius } from '@/ui';
@@ -10,6 +10,7 @@ import { LINK_TEXT, otherAppName, stayInViewer } from './logic';
 import { useChrome, useSaid } from '@/chrome/useChrome';
 import { crossSite, isPlayerFrame, takenByApp } from './plan';
 import { openLink } from './open';
+import { embedSource } from './embedSource';
 import { useNoWayOut } from './noWayOut';
 
 // fallback: a news headline's own story card (src/news/StoryCard.tsx), shown above Try again when the page fails.
@@ -37,6 +38,7 @@ export default function Viewer({ url, source, fallback, asPage = false }: { url:
   const loaded = useRef(false);
   const current = useRef(url);
   const [src, setSrc] = useState(url);
+  const page = useMemo(() => (isPlayerFrame(src) ? embedSource(src) : { uri: src }), [src]);
   const sent = useRef(new Map<string, number>());
   const lastSent = useRef(0);
   const noWayOut = useNoWayOut();
@@ -95,7 +97,7 @@ export default function Viewer({ url, source, fallback, asPage = false }: { url:
       ) : null}
       <WebView {...noWayOut}
         ref={web}
-        source={{ uri: src }}
+        source={page}
         // Every address goes through allow: react-native-webview hands addresses outside this list straight to the
         // phone (another app), without asking allow (review of 8181f90).
         originWhitelist={['*']}
