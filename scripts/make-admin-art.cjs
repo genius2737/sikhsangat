@@ -48,9 +48,10 @@ function markup(node) {
 }
 
 function build() {
-  const { glyphFor } = load(path.join(ROOT, 'src', 'art', 'glyphs.ts'));
+  const { glyphFor, hasGlyph } = load(path.join(ROOT, 'src', 'art', 'glyphs.ts'));
   const art = { ...load(path.join(ROOT, 'src', 'art', 'headers.tsx')), ...load(path.join(ROOT, 'src', 'art', 'objects.tsx')) };
   const css = ICONS.map((name) => {
+    if (!hasGlyph(name)) throw new Error(`src/art/glyphs.ts has no drawing named ${name}`); // the app would show an empty circle
     const g = glyphFor(name);
     const stroke = 'stroke="#000" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"';
     const d = (g.fill ? `<path d="${g.fill}" ${stroke}/>` : '') + (g.line ? `<path d="${g.line}" fill="none" ${stroke}/>` : '');

@@ -370,6 +370,20 @@
   const hidden = (why) => `<div class="pv-off">${esc(why)}</div>`;
   const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('');
   const lines = (t) => s(t).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  // The lists drawn below as their own screen in the app; every other list shows its boxes, one under the other, by their names.
+  const DRAWN = new Set(['sakhis', 'gurus', 'events', 'names', 'learn_words', 'speak_lines', 'learn_sentences', 'learn_passages', 'announcements', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'bani_audio', 'granth_audio', 'radio', 'kirtan', 'library', 'amritvela', 'tv_lists', 'affirmations']);
+  const script = (t) => (/[\u0A00-\u0A7F]/.test(t) ? ' lang="pa"' : /[\u0900-\u0963\u0966-\u097F]/.test(t) ? ' lang="hi"' : '');
+  function boxes(r, { fields, say = (t) => t }) {
+    const list = (fields || Object.keys(r).filter((k) => k !== 'id').map((key) => ({ key, label: key }))).filter((f) => s(r[f.key])), [first, ...rest] = list;
+    if (!first) return '<div class="pv-body"></div>';
+    return `<div class="pv-body"><h2 class="pv-title"${script(s(r[first.key]))}>${esc(r[first.key])}</h2>${rest.map((f) => `<div class="pv-over ink">${esc(say(f.label))}</div>${lines(r[f.key]).map((l) => `<p${script(l)}>${esc(f.options ? say(l) : l)}</p>`).join('')}`).join('')}</div>`;
+  }
+  // The part of a sheet that is shown (pictures): left, top, width and height as parts of it, and the part's own shape.
+  function cropOf(r) {
+    const n = String(r.crop || '').split(',').map(Number), size = /^(\d+)x(\d+)$/.exec(String(r.size || ''));
+    if (n.length !== 4 || !size || !n.every((v) => v >= 0 && v <= 1) || !n[2] || !n[3]) return null;
+    return { x: n[0], y: n[1], w: n[2], h: n[3], ratio: (n[2] * size[1]) / (n[3] * size[2]) };
+  }
   function previewHtml(kind, row, opts = {}) {
     const r = row || {}, now = opts.now || new Date();
     switch (kind) {
@@ -493,7 +507,7 @@
         return `<div class="pv-body"><div class="pv-over ink">THEME</div><h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${(r.lines || []).length} affirmations built into the app</p>
           <ol class="pv-list">${(r.lines || []).map((x) => `<li>${esc(x.en)}${x.pa ? `<div class="pv-gur sm">${esc(x.pa)}</div>` : ''}</li>`).join('')}</ol></div>`;
       default:
-        return `<div class="pv-body">${Object.entries(r).filter(([k]) => k !== 'id').map(([k, v]) => `<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join('')}</div>`;
+        return boxes(r, opts);
     }
   }
 
@@ -730,6 +744,19 @@
       works: ['A typed or spoken question in English, Punjabi or Hindi is answered with the words of a page of the app, with its sources and a button to that page',
         'It reads only sections that are on, and in them only what you approved: the more you approve, the more it can answer', 'With no answer it says so and shows the closest pages'] },
     // Ask Sangat Saathi: 404 while off, and also while the server has no ASK_AI_KEY (the app hides it then).
+    // The sections with three values (backend/review.js): the app gets approved items only, and only while the switch is on.
+    { flag: 'feat_sakhis_more', open: 'sakhis', review: true, counts: ['sakhis'], api: { url: '/api/sakhis', count: arr }, works: ['Every approved sakhi in Punjabi and Hindi too', 'While it is not on for everyone, only the first English sakhis show'] },
+    { flag: 'feat_historic_gurdwaras', open: 'historic-gurdwaras', review: true, counts: ['historic_gurdwaras'], api: { url: '/api/historic_gurdwaras', count: arr }, works: ['A list by country, with search', 'Each Gurdwara with its history, its place on the map and its sources'] },
+    { flag: 'feat_personalities', open: 'personalities', review: true, counts: ['personalities'], api: { url: '/api/personalities', count: arr }, works: ['A list with search and kinds', 'A short page for each person, with sources'] },
+    { flag: 'feat_sikh_terms', open: 'terms', review: true, counts: ['sikh_terms'], api: { url: '/api/sikh_terms', count: arr }, works: ['Every term in Gurmukhi with its meaning in English, Punjabi and Hindi', 'Search in any of the three'] },
+    { flag: 'feat_about_sikhism', open: 'about-sikhism', review: true, counts: ['about_sikhism'], api: { url: '/api/about_sikhism', count: arr }, works: ['A short introduction in the language of the app', 'The sources stand under each part'] },
+    { flag: 'feat_guru_facts', open: 'gurus', review: true, counts: ['guru_facts'], api: { url: '/api/guru_facts', count: arr }, works: ['Parents, family, towns and joti jot on the page of each Guru'] },
+    { flag: 'feat_pictures', open: 'pictures', review: true, counts: ['pictures'], api: { url: '/api/pictures', count: arr }, works: ['The approved paintings on the pages of the Gurus and on the Pictures page', 'The photos on the pages of the Gurdwaras', 'Maker and licence under every picture'] },
+    { flag: 'feat_questions', open: 'questions', review: true, counts: ['questions'], api: { url: '/api/questions', count: arr }, works: ['Questions by topic, each opening its short answer', 'The sources stand under each answer'] },
+    { flag: 'feat_journeys', open: 'journeys', review: true, counts: ['journeys'], api: { url: '/api/journeys', count: arr }, works: ['The stops of the journeys in order, each with its map'] },
+    { flag: 'feat_topics', open: 'topics', review: true, counts: ['topics'], api: { url: '/api/topics', count: arr }, works: ['Short pages by kind', 'A name in our own texts opens its page inside the app'] },
+    { flag: 'feat_sangrand', open: 'sangrand', review: true, note: 'No API of its own: the pauri comes from BaniDB.', works: ['The pauri of the month from Barah Maha Majh, opened from the Hukamnama page', 'A reading plays only when its address and a permission note are in App settings'] },
+    { flag: 'feat_gatka_turban', open: 'videos', review: true, api: { url: '/api/links/videos_links', count: (j) => ((j && j.items) || []).filter((x) => ['Gatka', 'Turban tying'].includes(x.section)).length }, works: ['Gatka and turban tying in Videos, in the official player, with credit', 'Only videos with a permission or licence note'] },
     { flag: 'feat_ask_ai', open: 'ask', offStatus: 404, api: { url: '/api/ask', count: (j) => ((j && j.languages) || []).length },
       note: 'Needs ASK_AI_KEY on the server: with the switch on and no key, this test shows an error (404).',
       works: ['A question in English, Punjabi or Hindi gets a short answer in the same language, from the sources found first',
@@ -875,6 +902,7 @@
     if (status < 200 || status >= 300) return { state: 'error', status, count: null, note: `HTTP ${status}${json && json.error ? `: ${json.error}` : ''}` };
     if (a.text || !a.count) return { state: 'ok', status, count: null, note: a.external ? `${a.external} answers.` : 'The API answers.' };
     const count = a.count(json);
+    if (count === 0 && feature.review && !on) return { state: 'off', status, count, note: 'Not on for everyone yet, so the app gets nothing, as it should. Its items wait in the Review queue.' };
     if (count === 0) return { state: 'empty', status, count, note: 'The API answers, but with nothing in it.' };
     // detail: a feature's own check of the answer (Granths and Banis: anything BaniDB lists that the app does not show is an Error).
     const d = a.detail ? a.detail(json) : null;
@@ -911,7 +939,7 @@
   const openLink = (route) => (route ? `sangatsaathi://${route.replace(/^\(tabs\)\//, '')}` : '');
 
   return {
-    esc, previewHtml, paragraphs, teachingsList, readingTime, gurushipLabel, nextDate, CATEGORY_COLOR, genderLabel, publicNote,
+    esc, previewHtml, DRAWN, cropOf, paragraphs, teachingsList, readingTime, gurushipLabel, nextDate, CATEGORY_COLOR, genderLabel, publicNote,
     NITNEM, ARDAS, nitnemList, BANIDB, toVerse, baniVerses, hukamVerses,
     parseSargam, harmoniumPlan, notationTokens, beatMs, clampBpm, renderNote, SOUND, HARMONIUM_MAX_VOLUME, BASE_MIDI, MIDDLE_SA,
     LOCATION_NOTICE, OVERPASS, OVERPASS_MIRROR, overpassQuery, overpassPlaces, distanceKm,

@@ -68,6 +68,7 @@
     globe.addEventListener('mousedown', keep);
     globe.addEventListener('click', () => { const el = hoverEl || active(); if (!el) return; if (panel && target === el) close(); else open(el); });
     doc.body.appendChild(globe);
+    if (win.ResizeObserver) new win.ResizeObserver(onMove).observe(doc.body); // the page grew above the box: the button goes along
   }
   const active = () => (eligible(doc.activeElement) ? doc.activeElement : null);
 

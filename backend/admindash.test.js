@@ -155,6 +155,12 @@ const storage = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m
     await run("openPage(() => showList('radio'))"); assert.match(page.$('#stationCheck').innerHTML, /No check has run yet.*Check now/s); assert.match(page.$('#tbl').innerHTML, /data-station="sikhnet-simran">Station check: Not checked yet/); assert.match(page.$('#tbl').innerHTML, /data-station="other-sikh-radio">Station check: Not checked: it is not shown in the app/);
     ok('the Radio page says what the hourly check knows of each station, with Check now');
 
+    // The searches of these pages find while the letters are typed, with no Enter key (a phone has none to see).
+    for (const [f, box, view] of [['showChanges', '#chQ', 'chView'], ['showKirat', '#kiQ', 'kiView'], ['showProfessionals', '#prQ', 'prView'], ['showGSound', '#gsQ', 'gsView']]) {
+      await run(`settingsDirty = false; openPage(${f})`); const q = page.$(box); q.value = 'zz'; assert.ok(q.listeners.input, box); q.listeners.input.forEach((g) => g({ target: q })); await settle(() => page.main.includes('value="zz"')); assert.equal(await run(view + '.q'), 'zz'); await run(`${view}.q = ''`);
+    }
+    ok('Changes, Kirat, Professionals and Gurmukhi sounds search while you type');
+
     // The other pages still draw.
     for (const f of ['showPreviews', 'showPoints', 'showKirat', 'showFeedback', 'showFeatureCheck', 'showTitles', 'showCannotPlay', 'showLibrary', 'showPothi', 'showKirtanLib', 'showNews', 'showHukam', 'showAsk', 'showOnboarding', 'showGSound', 'showHShabads', 'showStructure', 'showAccounts', 'showTvCodes']) { page.main = ''; await run(`openPage(${f})`); assert.ok(page.main && !/This page did not load/.test(page.main), f + ': ' + page.main.replace(/<[^>]*>/g, ' ').slice(0, 300)); }
     await run('openPage(showPreviews)'); assert.match(page.main, /Ardas/);

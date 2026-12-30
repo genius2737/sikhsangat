@@ -78,7 +78,7 @@
   button.danger { color:var(--danger); border-color:color-mix(in srgb, var(--danger) 55%, var(--card)); }
   button.danger:hover:not(:disabled) { background:var(--danger-soft); border-color:var(--danger); }
   button.danger.solid, button.danger.solid:hover:not(:disabled) { background:var(--danger); border-color:var(--danger); color:var(--card); }
-  button.sm { padding:0 12px; font-size:14px; }
+  button.sm { padding:0 12px; font-size:14px; vertical-align:middle; }
   button.icon { padding:0; width:44px; }
   input, textarea, select { width:100%; font:inherit; padding:8px 12px; min-height:44px; border-radius:var(--r-field); border:1px solid var(--field); background:var(--card); color:var(--ink); }
   input::placeholder, textarea::placeholder { color:var(--mute); opacity:1; }
@@ -220,6 +220,7 @@
   /* Narrower windows (a 1365 px laptop with the menu): text columns give up room first. */
   @media (max-width:1500px) { #tbl td .cell { max-width:200px; } #tbl th, #tbl td { padding:6px 8px; } #tbl td.act .wrap { max-width:290px; } #tbl .lo2 { display:none; } }
   @media (max-width:1100px) { #tbl td .cell { max-width:150px; } }
+  @media (max-width:1500px) { body.has-preview #tbl .lo { display:none; } } /* beside an open preview the name keeps its room */
   /* Seva points leaderboard: on a phone the country and day columns give way, so Hide and Remove stay in view. */
   @media (max-width:600px) { #ptRows .ptx { display:none; } #ptRows th, #ptRows td { padding:6px 4px; } #ptRows td.act .wrap { flex-direction:column; } }
   @media (max-width:600px) { #ptForm th, #ptForm td { padding:6px 4px; white-space:normal; } #ptForm td .ptW { width:60px !important; } #ptForm td .ptS { width:84px !important; } }
@@ -231,6 +232,8 @@
     #tbl thead th { border:0; }
     #tbl thead th.act { display:none; }
     #tbl .lo { display:none; }
+    #tbl tbody td.say .cell::before { content:attr(data-label); color:var(--mute); font-size:13px; margin-right:8px; }
+    #dlg .dfoot .hint { display:none; } /* Ctrl + Enter: no such keys on a phone */
     #tbl tbody tr { border-bottom:1px solid var(--line); padding:8px 0; display:flex; flex-wrap:wrap; align-items:center; }
     #tbl tbody td { flex:1 1 100%; min-width:0; }
     #tbl tbody td.ord { flex:none; padding-right:0; } /* the order arrows sit beside the name */
@@ -393,7 +396,7 @@
   .wd-side { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:4px 16px; margin-top:12px; } .wd-lbl { display:block; font-weight:600; } .wd-orig { padding:8px 0; overflow-wrap:anywhere; }
   .wd-side input, .wd-side textarea { width:100%; } .wd-pages { display:flex; gap:8px; margin:12px 0; }
   @media (max-width:820px) { .wd-find, .wd-side { grid-template-columns:minmax(0, 1fr); } .wd-words { grid-template-columns:auto minmax(0, 1fr); } .wd-was { grid-column:2; } .wd-was:empty { display:none; } }
-  .fb-acts { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .fb-acts, .acts, div.rq-acts { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .badge { display:inline-block; font-size:13px; padding:0 9px; border-radius:var(--r-mark); background:var(--sunk); color:var(--mute); white-space:nowrap; }
   .badge.ok { background:var(--ok-soft); color:var(--ok); }
   .player { position:fixed; left:0; right:0; bottom:0; z-index:9; border-radius:var(--r-sheet) var(--r-sheet) 0 0; background:var(--navy); color:var(--on-navy); box-shadow:var(--shadow); padding:10px 20px 12px; }
@@ -440,7 +443,7 @@
   .pv-phone p[lang="pa"] { line-height:1.9; }
   .pv-phone ul, .pv-phone ol { margin:6px 0 12px; padding-left:20px; }
   .pv-hero { background:var(--app-navy); color:var(--app-on-navy); padding:20px 18px 18px; }
-  .pv-body { padding:18px; }
+  .pv-body { padding:18px; overflow-wrap:anywhere; }
   .pv-center { text-align:center; }
   .pv-over { font-size:13px; font-weight:600; color:var(--app-gold); margin:2px 0 6px; }
   .pv-over.ink { color:var(--app-ink); margin-top:14px; }
@@ -638,7 +641,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="undobar" id="undoBar" role="region" aria-label="Undo" hidden><span id="undoText" role="status"></span><button type="button" id="undoBtn">Undo</button></div>
 <aside class="pv-panel" id="pvPanel" aria-labelledby="pvTitle" hidden>
-  <div class="pv-head"><div style="min-width:0"><h2 id="pvTitle">Preview</h2><span class="hint">Read-only: as the app shows it</span></div><button type="button" id="pvClose" aria-label="Close the preview"><span class="i i-close" aria-hidden="true"></span></button></div>
+  <div class="pv-head"><div style="min-width:0"><h2 id="pvTitle">Preview</h2><span class="hint" id="pvSub">Read-only: as the app shows it</span></div><button type="button" id="pvClose" aria-label="Close the preview"><span class="i i-close" aria-hidden="true"></span></button></div>
   <div class="pv-scroll" id="pvScroll"><div class="pv-tools" id="pvTools"></div><div id="pvExtra"></div><div class="pv-phone" id="pvBody"></div></div>
 </aside>
 <div class="player" id="player" role="region" aria-label="Player" hidden>
@@ -1084,7 +1087,7 @@ function ptFormula(cfg) {
     try {
       const next = ptRead();
       if (!(await ask('Save the points formula?', '<p>Everybody\'s points are worked out with these numbers from now on, in the app too. You can take it back with Undo, and later under History.</p>', 'Save formula'))) return;
-      const r = await api('PUT', '/admin/points/config', next);
+      const r = await api('PUT', '/admin/points/config', { ...next, _was: d.config });
       d.config = r.config; settingsDirty = false; ptFormula(r.config); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Formula saved. The app uses it from now.');
     } catch (x) { errAt('#ptErr', x); }
   };
@@ -1258,7 +1261,7 @@ async function go(fn) {
 // A slow page shows as busy; one that cannot load says why and offers Try again.
 let lastPage = () => showOverview(); // the page on screen, to draw it again after Undo or a change of language
 async function openPage(fn) {
-  lastPage = fn;
+  lastPage = fn; gsStop(); if (hsClip) { hsClip.pause(); hsClip = null; }
   const main = $('#main'); main.setAttribute('aria-busy', 'true');
   $$('[data-typed]', main).forEach((el) => el.removeAttribute('data-typed')); // left on purpose: these words are not kept
   let drawn; onScreen = ''; opening = true; try { drawn = fn(); } catch (e) { drawn = Promise.reject(e); } finally { opening = false; }
@@ -1667,7 +1670,7 @@ async function showAvLocal() {
   try { data = await api('GET', '/admin/amritvela-local'); } catch (e) { return pageError(e, showAvLocal); }
   const cell = (r, i) => (r.status === 'Approved'
     ? `<div class="hint">${esc(r.licenceNote)}<br><span data-ours>Proof:</span> ${esc(r.proof)}</div><button type="button" class="sm" data-avun="${i}">Remove approval</button>`
-    : `<label class="hint" for="avn${i}">Licence note</label><input id="avn${i}" maxlength="400" style="width:100%"><label class="hint" for="avp${i}">Where the proof is kept</label><input id="avp${i}" maxlength="400" style="width:100%"><button type="button" class="sm" data-avap="${i}">Approve this file</button>`);
+    : `<label class="hint" for="avn${i}">Licence note</label><input id="avn${i}" maxlength="400" style="width:100%"><label class="hint" for="avp${i}">Where the proof is kept</label><input id="avp${i}" maxlength="400" style="width:100%"><button type="button" class="sm" data-avap="${i}" style="margin-top:8px">Approve this file</button>`);
   const render = () => {
     const keep = redraw('_avlocal'); if (!keep) return;
     const rows = data.rows;
@@ -1761,7 +1764,9 @@ function openPreview(kind, row) {
   const name = row.title || row.name || row.titleEnglish || row.gurmukhi || row.code || '';
   $('#pvTitle').textContent = name ? `${previewLabel(kind)}: ${name}` : previewLabel(kind);
   $('#pvTools').innerHTML = ''; $('#pvExtra').innerHTML = '';
-  $('#pvBody').innerHTML = SCREENS[kind] ? '' : AV.previewHtml(kind, row);
+  const def = schema && schema.collections[kind], drawn = !!SCREENS[kind] || AV.DRAWN.has(kind);
+  $('#pvSub').textContent = drawn ? 'Read-only: as the app shows it' : 'Read-only: all that is written in this item';
+  $('#pvBody').innerHTML = SCREENS[kind] ? '' : AV.previewHtml(kind, row, { fields: def && def.fields, say: (t) => (pickLang() === 'pa' && AdminPageWords.say(t)) || t });
   $('#pvPanel').hidden = false; $('#pvScroll').scrollTop = 0; document.body.classList.add('has-preview');
   (SCREENS[kind] || PREVIEW_EXTRAS[kind] || (() => {}))(row, seq);
   $('#pvClose').focus();
@@ -1958,7 +1963,19 @@ const PREVIEW_EXTRAS = {
   radio: audioExtra('radio'), kirtan: audioExtra('kirtan'), vyakhya: audioExtra('vyakhya'), library: audioExtra('library'), bani_audio: audioExtra('bani_audio'), granth_audio: audioExtra('granth_audio'), amritvela: audioExtra('amritvela'),
   harmonium_exercises: harmoniumExtra, harmonium_melodies: harmoniumExtra,
   tv_lists: affirmationExtra('tv'), affirmations: affirmationExtra('phone'),
+  pictures: async (row, seq) => {
+    const box = $('#pvExtra'); box.innerHTML = '<p class="pv-status">Fetching the picture…</p>';
+    try { const src = await pictureFile(row.id); if (pvLive(seq)) box.innerHTML = pictureBox(src, AV.cropOf(row)); } catch (e) { if (pvLive(seq)) box.innerHTML = `<p class="pv-status">${esc(e.message)}</p>`; }
+  },
 };
+// A picture as the app frames it: fetched with the sign-in, shown as data.
+async function pictureFile(id) {
+  const r = await fetch('/api/admin/picture/' + encodeURIComponent(id), { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || aw('The picture could not be read just now.'));
+  const blob = await r.blob();
+  return new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
+}
+const pictureBox = (src, c) => (c ? `<div style="position:relative;overflow:hidden;width:260px;aspect-ratio:${c.ratio};margin:0 auto 16px"><img src="${src}" alt="" style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"></div>` : `<img src="${src}" alt="" style="display:block;max-width:100%;max-height:60vh;margin:0 auto 16px">`);
 
 // ---------- App screens without a dashboard list: drawn from the same source the app uses ----------
 const verseHtml = (v) => `<div class="pv-verse"><div class="pv-gur" lang="pa">${esc(v.gurmukhi)}</div>${v.translit ? `<div class="pv-mute">${esc(v.translit)}</div>` : ''}${v.english ? `<div>${esc(v.english)}</div>` : ''}</div>`;
@@ -2060,7 +2077,7 @@ async function showPreviews() {
   let lastGroup = '';
   $('#main').innerHTML = `<div class="bar"><div><h1>App screens (Preview)</h1><div class="sub">Screens that have no list here, drawn from the same source the app uses. Read-only: nothing is saved.</div></div></div>
     <div class="card section"><div class="tablewrap"><table><thead><tr><th scope="col">Screen</th><th scope="col">What it shows</th><th scope="col">In the app</th><th scope="col"><span class="sr">Preview</span></th></tr></thead><tbody>
-    ${rows.map((x) => { const head = x.group !== lastGroup; lastGroup = x.group; return `<tr data-ours><td>${head ? `<b>${esc(x.group)}</b><div class="hint">` : '<div class="hint">'}${esc(x.row.title)}</div></td><td class="hint">${esc(x.detail)}</td><td>${head ? state(x.flag) : ''}</td>
+    ${rows.map((x) => { const head = x.group !== lastGroup; lastGroup = x.group; return `<tr data-ours><td>${head ? `<b>${esc(x.group)}</b><div class="hint">${esc(x.row.title)}</div>` : `<span class="hint">${esc(x.row.title)}</span>`}</td><td class="hint">${esc(x.detail)}</td><td>${head ? state(x.flag) : ''}</td>
       <td class="act"><button class="sm" data-screen="${esc(x.key)}" aria-label="Preview ${esc(x.row.title)}">Preview</button></td></tr>`; }).join('')}
     </tbody></table></div>
     ${aff.error ? `<p class="hint" style="color:var(--danger)">Could not load the phone affirmations: ${esc(aff.error)}</p>` : ''}
@@ -2247,7 +2264,7 @@ async function showList(k) {
     </div>
     ${flag && !featureOn(k) ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>This section is hidden in the app because <b>${esc(flagLabel(flag))}</b> is off. You can still prepare content. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
     ${k === 'kirtan' ? '<div class="notice" role="note"><span class="i i-information-circle" aria-hidden="true"></span><div>These are the <b>Portals</b> of the Kirtan library (official pages and playlists). The recorded kirtan tracks, with Play, Preview, Check link and Karaoke, are in the <a id="goKirtanLib" tabindex="0">Kirtan library</a>.</div></div>' : ''}
-    ${def.notice ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}
+    ${noticeHtml(def)}
     ${k === 'affirm_lines' ? '<div class="card section" id="affirmParts" aria-live="polite" style="margin-bottom:20px"></div>' : ''}
     ${PLAY_KINDS[k] ? '<div class="pills" id="playPills"></div>' : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
@@ -3146,7 +3163,10 @@ function visibleRows() {
 }
 // Columns that give way first when the window is narrow, so Play stays on screen: the 4th and later at laptop width,
 // the 3rd and later at phone width (they stay in Preview and Edit).
-const loCls = (ci) => (ci > 2 ? ' class="lo lo2"' : ci > 1 ? ' class="lo"' : '');
+// What the app does with a row (approved, waiting, shown) stays in sight at every width, with its name beside it on a phone.
+const SAYS = new Set(['review', 'status', 'permission', 'active', 'alone']);
+const loCls = (ci, key) => (ci > 1 && SAYS.has(key) ? ' class="say"' : ci > 2 ? ' class="lo lo2"' : ci > 1 ? ' class="lo"' : '');
+const noticeHtml = (def) => (def.notice ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div>${def.howto ? '<b>Good to know:</b>' : '<b>Rights:</b>'} ${esc(def.notice)}</div></div>` : '');
 function renderTable(flashId) {
   const k = current, def = schema.collections[k];
   const cols = def.columns ? def.columns.map((key) => def.fields.find((f) => f.key === key)).filter(Boolean) : def.fields.filter((f) => f.type !== 'textarea').slice(0, 3);
@@ -3174,13 +3194,13 @@ function renderTable(flashId) {
   const arrow = (key) => view.sortKey === key ? (view.sortDir > 0 ? 'chevron-up' : 'chevron-down') : 'swap-vertical';
   $('#tbl').innerHTML = `<table>
     <thead><tr>${orderable ? '<th scope="col">Order</th>' : ''}
-      ${cols.map((c, ci) => `<th scope="col"${loCls(ci)} aria-sort="${ariaSort(c.key)}"><button class="sort" data-sort="${esc(c.key)}">${esc(c.label)} <span class="arr i i-${arrow(c.key)}" aria-hidden="true"></span></button></th>`).join('')}
+      ${cols.map((c, ci) => `<th scope="col"${loCls(ci, c.key)} aria-sort="${ariaSort(c.key)}"><button class="sort" data-sort="${esc(c.key)}">${esc(c.label)} <span class="arr i i-${arrow(c.key)}" aria-hidden="true"></span></button></th>`).join('')}
       <th scope="col" class="act"><span class="sr">Actions</span></th></tr></thead>
     <tbody>${rows.length ? rows.map(({ r, i }) => `<tr data-id="${esc(r.id)}" class="${r.id === flashId ? 'moved' : ''}">
       ${orderable ? `<td class="ord"><div class="wrap"><span class="n">${i + 1}</span>
         <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}><span class="i i-arrow-up" aria-hidden="true"></span></button>
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}><span class="i i-arrow-down" aria-hidden="true"></span></button></div></td>` : ''}
-      ${cols.map((c, ci) => `<td${loCls(ci)}><div class="cell"${c.type === 'select' ? ' data-ours' : ''} title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div>${!ci && view.hidden.has(r.id) ? '<span class="badge">Hidden in the app</span>' : ''}</td>`).join('')}
+      ${cols.map((c, ci) => `<td${loCls(ci, c.key)}><div class="cell"${SAYS.has(c.key) ? ` data-label="${esc(c.label)}"` : ''}${c.type === 'select' ? ' data-ours' : ''} title="${esc(r[c.key])}">${esc(r[c.key]) || `<span class="hint">${esc(c.blankLabel || '—')}</span>`}</div>${!ci && view.hidden.has(r.id) ? '<span class="badge">Hidden in the app</span>' : ''}</td>`).join('')}
       <td class="act"><div class="wrap">${k === 'bani_audio' || k === 'granth_audio' ? approveBtn(r) : ''}${k === 'radio' && r.status === 'hidden' ? reshowBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button>${(schema.hideable || []).includes(k) && (parityOn() || view.hidden.has(r.id)) ? `<button class="sm" data-hide="${esc(r.id)}" aria-label="${view.hidden.has(r.id) ? 'Show' : 'Hide'} ${esc(r[cols[0].key])}">${view.hidden.has(r.id) ? 'Show' : 'Hide'}</button>` : ''}<button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}${IN_APP_LISTS.has(k) ? inAppLine(k, r) : ''}${k === 'radio' ? stationLine(r) : ''}</td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}">${view.noAudio && !view.q.trim() ? emptyState('EmptySaved', 'Every item here has something to play.') : emptyState('EmptySearch', `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`)}</td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
@@ -3270,13 +3290,16 @@ async function move(id, dir) {
 }
 
 // ---------- edit dialog ----------
-function fieldHtml(f, val, id) {
+function fieldHtml(f, val, id, saved = false) {
   const v = esc(val ?? ''), a = `id="${id}" name="${esc(f.key)}" aria-describedby="${id}-err${f.hint ? ` ${id}-hint` : ''}"${f.required ? ' aria-required="true"' : ''}`;
   if (f.type === 'textarea') return `<textarea ${a}>${v}</textarea>`;
   // blankLabel: the field may be left empty (Baby names: first letter, filled in from the Gurmukhi spelling).
+  // saved: a row that is there already. What it holds is what is chosen, empty or not in the list too: the first choice
+  // must never slip in, or an edit of something else would move a Gurdwara's picture to a Guru's page.
   if (f.type === 'select') {
-    const sel = typeof val === 'boolean' ? String(val) : val || (f.blankLabel ? '' : f.options[0]); // bool: Radio's twentyFourSeven
-    return `<select ${a}>${f.blankLabel ? `<option value="" ${sel === '' ? 'selected' : ''}>${esc(f.blankLabel)}</option>` : ''}${f.options.map((o) => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    const is = typeof val === 'boolean' ? String(val) : val || '', sel = is || (f.blankLabel || saved ? '' : f.options[0]); // bool: Radio's twentyFourSeven
+    const empty = f.blankLabel || (saved && !is ? 'Not set' : ''), other = is && !f.options.includes(is);
+    return `<select ${a}>${empty ? `<option value="" ${sel === '' ? 'selected' : ''}>${esc(empty)}</option>` : ''}${other ? `<option selected data-ours>${esc(is)}</option>` : ''}${f.options.map((o) => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   }
   return `<input ${a} type="${f.type === 'url' ? 'url' : 'text'}" value="${v}"${f.type === 'url' ? ' placeholder="https://"' : ''}>`;
 }
@@ -3304,7 +3327,7 @@ const snapshot = (form) => JSON.stringify([...new FormData(form)]);
 function openForm(def, row) {
   const form = $('#form'), dlg = $('#dlg');
   form.innerHTML = `<div class="dhead"><h2 id="dlgTitle">${row ? 'Edit' : 'Add'} · ${esc(def.label)}</h2></div>
-    <div class="dbody">${def.notice ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n)}${x.hint ? `<p class="hint" id="f${n}-hint">${esc(x.hint)}</p>` : ''}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
+    <div class="dbody">${noticeHtml(def)}${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n, !!row)}${x.hint ? `<p class="hint" id="f${n}-hint">${esc(x.hint)}</p>` : ''}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
       <div class="err" id="formErr" role="alert"></div></div>
     <div class="dfoot"><div class="left"><span class="dirty" id="dirty">Unsaved changes</span><span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span></div>
       <button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">${row ? 'Save changes' : 'Add item'}</button></div>`;
@@ -3874,8 +3897,8 @@ async function showOnboarding() {
   keep();
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#obSave').onclick = async () => {
-    const texts = {}; $$('#main input[data-key]').forEach((i) => { texts[i.dataset.key] = i.value; });
-    try { await api('PUT', '/admin/onboarding', { lang: obLang, texts }); $$('#main [data-typed]').forEach(sentBoxes); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
+    const texts = {}, was = {}; $$('#main input[data-key]').filter(notSent).forEach((i) => { texts[i.dataset.key] = i.value; was[i.dataset.key] = i.defaultValue; });
+    try { await api('PUT', '/admin/onboarding', { lang: obLang, texts, was }); $$('#main [data-typed]').forEach(sentBoxes); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
   };
 }
 // Gurmukhi sounds (backend/gurmukhisound.js): the owner's own recordings of letters, vowel signs, barakhadi boxes and words.
@@ -3883,10 +3906,13 @@ async function showOnboarding() {
 const gsView = { kind: '', status: '', q: '', shown: 60, open: '' };
 const gsKinds = [['letter', 'Letters'], ['vowel', 'Vowel signs'], ['cell', 'Barakhadi boxes'], ['word', 'Words'], ['gurbani', 'Gurbani (a respected reader only)']];
 const gsStatus = { none: 'No recording', pending: 'Waiting for Approve', approved: 'Approved' };
+// One recording at a time: another one, the same button, or another page stops it.
+let gsClip = null;
+function gsStop() { const x = gsClip; gsClip = null; if (x) x.stop(); }
 async function showGSound() {
   const keep = redraw('_gsound'); if (!keep) return;
   const openForms = opening ? [] : $$('#main .gs-form').filter((f) => !f.hidden).map((f) => f.closest('.fb-item').dataset.key); // upload forms open now, with their words
-  current = '_gsound'; mark('_gsound');
+  current = '_gsound'; mark('_gsound'); gsStop();
   let d; try { d = await api('GET', '/admin/gurmukhi-sound'); } catch (e) { return pageError(e, showGSound); }
   const c = d.counts, q = gsView.q.trim().toLowerCase();
   const rows = d.items.filter((x) => (!gsView.kind || x.kind === gsView.kind) && (!gsView.status || x.status === gsView.status)
@@ -3912,6 +3938,7 @@ async function showGSound() {
   $('#gsKind').onchange = (e) => { gsView.kind = e.target.value; gsView.shown = 60; showGSound(); };
   $('#gsStatus').onchange = (e) => { gsView.status = e.target.value; gsView.shown = 60; showGSound(); };
   $('#gsQ').onchange = (e) => { gsView.q = e.target.value; gsView.shown = 60; showGSound(); };
+  searchWhileTyping('#gsQ', () => gsView.q.trim(), (q) => { gsView.q = q; gsView.shown = 60; return showGSound(); });
   const more = $('#gsMore'); if (more) more.onclick = () => { gsView.shown += 60; showGSound(); };
   $('#gsCsv').onclick = async () => {
     try {
@@ -3945,10 +3972,13 @@ async function showGSound() {
       };
     });
     act('[data-play]', async () => {
+      if (gsClip && gsClip.key === key) return gsStop();
       try {
         const r = await fetch('/api/admin/gurmukhi-sound/file/' + key, { headers: { Authorization: 'Bearer ' + token } });
         if (!r.ok) throw new Error('Could not load the recording');
-        const a = new Audio(URL.createObjectURL(await r.blob())); a.play().catch(() => toast('The browser could not play this file.', true));
+        const src = URL.createObjectURL(await r.blob()); if (current !== '_gsound') return URL.revokeObjectURL(src);
+        gsStop(); const a = new Audio(src), b = $('[data-play]', el); gsClip = { key, stop: () => { a.pause(); URL.revokeObjectURL(src); if (b) b.textContent = 'Play'; } };
+        if (b) b.textContent = 'Stop'; a.onended = gsStop; a.play().catch((e) => { if (e.name === 'AbortError') return; gsStop(); toast('The browser could not play this file.', true); });
       } catch (e) { toastErr(e); }
     });
     act('[data-ok]', async () => { try { await api('POST', '/admin/gurmukhi-sound/' + key + '/approve', { approved: item.status !== 'approved' }); toast(item.status === 'approved' ? 'Back to pending. It no longer shows in the app.' : 'Approved. It shows in the app after a refresh.'); showGSound(); } catch (e) { toastErr(e); } });
@@ -4134,6 +4164,16 @@ async function showFeedback() {
     };
   });
 }
+// A search box of a page that is drawn again by the server's answer: it searches while you type, and the letters typed
+// meanwhile and the cursor stay. Words typed elsewhere on the page and not saved are never drawn over.
+function searchWhileTyping(sel, was, run) {
+  const box = $(sel), page = current; let t = 0;
+  box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(async () => {
+    if (!box.isConnected || current !== page || box.value.trim() === was() || unsaved()) return;
+    const here = document.activeElement === box; await run(box.value.trim()); const now = $(sel); if (!now || now === box) return;
+    if (here && document.activeElement === document.body) { now.value = box.value; now.focus(); now.setSelectionRange(now.value.length, now.value.length); if (box.value.trim() !== was()) now.dispatchEvent(new Event('input')); }
+  }, 450); });
+}
 // Kirat (backend/kirat.js, feat_kirat): posts from the app wait here until approved. Approve, reject, edit and delete; reports
 // from the app show under each post. Everything shown is plain text from the server and escaped again here.
 const kiView = { status: 'pending', type: '', q: '' };
@@ -4194,6 +4234,7 @@ async function showKirat() {
   $('#kiType').onchange = (e) => { kiView.type = e.target.value; showKirat(); };
   $('#kiQ').onkeydown = (e) => { if (e.key === 'Enter') { kiView.q = e.target.value.trim(); showKirat(); } };
   $('#kiQ').onsearch = (e) => { if (!e.target.value && kiView.q) { kiView.q = ''; showKirat(); } };
+  searchWhileTyping('#kiQ', () => kiView.q, (q) => { kiView.q = q; return showKirat(); });
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $$('.fb-item').forEach((el) => {
     const id = el.dataset.id, x = d.items.find((i) => i.id === id), path = '/admin/kirat/' + encodeURIComponent(id);
@@ -4259,6 +4300,7 @@ async function showProfessionals() {
   $('#prStatus').onchange = (e) => { prView.status = e.target.value; showProfessionals(); };
   $('#prQ').onkeydown = (e) => { if (e.key === 'Enter') { prView.q = e.target.value.trim(); showProfessionals(); } };
   $('#prQ').onsearch = (e) => { if (!e.target.value && prView.q) { prView.q = ''; showProfessionals(); } };
+  searchWhileTyping('#prQ', () => prView.q, (q) => { prView.q = q; return showProfessionals(); });
   $('#prSaveList').onclick = async () => {
     const professions = prProfessions($('#prList').value, d.professions);
     const renamed = professions.flatMap((p) => { const was = p.id && d.professions.find((x) => x.id === p.id); return was && was.en !== p.en ? [`<li><b>${esc(was.en)}</b> becomes <b>${esc(p.en)}</b></li>`] : []; });
@@ -4560,19 +4602,13 @@ async function showReviewQueue() {
       showReviewQueue();
     } catch (e) { toastErr(e); }
   };
-  // A picture is approved by eye: the part the app shows, as the app shows it (fetched with the sign-in, shown as data).
-  const rqFile = async (id) => {
-    const r = await fetch('/api/admin/picture/' + encodeURIComponent(id), { headers: { Authorization: 'Bearer ' + token } });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || aw('The picture could not be read just now.'));
-    const blob = await r.blob();
-    return new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
-  };
+  // A picture is approved by eye: the part the app shows, as the app shows it.
   $$('[data-rqpic]').forEach((b) => { b.onclick = async () => {
     b.disabled = true;
     try {
-      const src = await rqFile(b.dataset.rqpic);
+      const src = await pictureFile(b.dataset.rqpic);
       const item = q.sections.find((x) => x.collection === 'pictures').items.find((x) => x.id === b.dataset.rqpic), c = item.crop;
-      const box = c ? `<div style="position:relative;overflow:hidden;width:260px;aspect-ratio:${c.ratio};margin:0 auto"><img src="${src}" alt="" style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"></div>` : `<img src="${src}" alt="" style="display:block;max-width:100%;max-height:60vh;margin:0 auto">`;
+      const box = pictureBox(src, c);
       await ask(item.title, `${box}<p class="hint">${esc([item.maker, item.date, item.licence].filter(Boolean).join(' · '))}</p>${item.note ? `<p class="hint">${esc(item.note)}</p>` : ''}`, 'OK');
     } catch (e) { toastErr(e); } finally { b.disabled = false; }
   }; });
@@ -4587,7 +4623,7 @@ async function showReviewQueue() {
     $('#askYes').disabled = true;
     const seen = await Promise.race([answer.then(() => null), Promise.all(list.map(async (i) => {
       try {
-        if (!files.has(i.file)) files.set(i.file, rqFile(i.file));
+        if (!files.has(i.file)) files.set(i.file, pictureFile(i.file));
         const src = await files.get(i.file), c = i.crop, box = $(`[data-rqg="${i.id}"]`); if (!box) return false;
         const wide = c && c.ratio > 5 / 6;
         box.innerHTML = c ? `<div style="position:relative;overflow:hidden;aspect-ratio:${c.ratio};${wide ? 'width:100%' : 'height:100%'}"><img alt="" style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"></div>` : '<img alt="" style="width:100%;height:100%;object-fit:contain">';
@@ -4636,7 +4672,7 @@ async function showTitles() {
   const q = { kind: '', q: '' };
   const load = async () => api('GET', '/admin/titles?kind=' + encodeURIComponent(q.kind) + '&q=' + encodeURIComponent(q.q));
   let d; try { d = await load(); } catch (e) { return pageError(e, showTitles); }
-  $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub">${d.total} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here.</div></div></div>
+  $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub" id="tiSub"></div></div></div>
     <div class="card section" data-typed><h2>Add or change a title</h2>
       <label for="tiKind">Kind</label><select id="tiKind">${d.kinds.map((k) => `<option>${esc(k)}</option>`).join('')}</select>
       <label for="tiId">Id: for a track its id; for an album its exact name as the app shows it; for a ragi the name in small letters with dashes (bhai-harjinder-singh-sri-nagar-wale), as in the address of the ragi's page</label><input id="tiId" maxlength="160">
@@ -4647,7 +4683,7 @@ async function showTitles() {
       <button id="tiSuggest" type="button">Show machine suggestion</button> <button id="tiSave" type="button" class="primary">Save</button></div>
     <div class="card section"><label for="tiFind">Search typed titles</label><input id="tiFind" type="search" aria-label="Search typed titles" value="${esc(q.q)}"></div>
     <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Kind and id</th><th scope="col">English</th><th scope="col">Punjabi</th><th scope="col">Hindi</th><th scope="col"></th></tr></thead><tbody id="tiBody"></tbody></table></div></div>`;
-  const draw = () => { $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td lang="pa">${esc(r.pa || '')}</td><td lang="hi">${esc(r.hi || '')}</td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint" data-ours>No titles typed yet.</td></tr>'; };
+  const draw = () => { if (!$('#tiBody')) return; $('#tiSub').textContent = `${d.total} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here.`; $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td><span lang="pa">${esc(r.pa || '')}</span></td><td><span lang="hi">${esc(r.hi || '')}</span></td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint" data-ours>No titles typed yet.</td></tr>'; };
   draw();
   $('#tiBody').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = d.rows[+b.dataset.i]; const k = r.key.split(':'); $('#tiKind').value = k[0]; $('#tiId').value = k.slice(1).join(':'); $('#tiEn').value = r.en || ''; $('#tiPa').value = r.pa || ''; $('#tiHi').value = r.hi || ''; sentBoxes($('#tiId').parentNode); $('#tiId').focus(); };
   let finding = 0;
@@ -4658,7 +4694,7 @@ async function showTitles() {
   };
   $('#tiSave').onclick = async () => {
     const body = { kind: $('#tiKind').value, id: $('#tiId').value, en: $('#tiEn').value, pa: $('#tiPa').value, hi: $('#tiHi').value };
-    try { d = await api('PUT', '/admin/titles', body); sentBoxes($('#tiId').parentNode); draw(); toast('Saved. The app sees it within a minute.'); } catch (x) { toastErr(x); }
+    try { await api('PUT', '/admin/titles', body); sentBoxes($('#tiId').parentNode); d = await load(); draw(); toast('Saved. The app sees it within a minute.'); } catch (x) { toastErr(x); }
   };
 }
 async function showCannotPlay() {
@@ -4668,7 +4704,7 @@ async function showCannotPlay() {
   const counts = {}; for (const i of d.items) counts[i.listLabel] = (counts[i.listLabel] || 0) + 1;
   const where = (i) => [i.hiddenFromApp ? 'hidden in the app' : '', i.hiddenOnWeb ? 'hidden on the website' : '', i.shownAs ? 'shown as: ' + i.shownAs : ''].filter(Boolean).join(' · ');
   $('#main').innerHTML = `<div class="bar"><div><h1>Cannot play inside</h1><div class="sub">${d.items.length} sources cannot play inside the app or website. They are never opened outside it: hidden, or shown as a page to read. Fix a row in its own list (an https stream, or an allowed player) and it leaves this report.</div></div>
-      <div><label class="sr" for="cpList">List</label>${parityOn() ? '<div class="search" style="display:inline-block;margin-right:8px"><input id="cpQ" type="search" placeholder="Search sources" aria-label="Search sources"></div>' : ''}<select id="cpList" style="width:auto"><option value="">All lists</option>${lists.map((l) => `<option>${esc(l)}</option>`).join('')}</select></div></div>
+      <div class="tools"><label class="sr" for="cpList">List</label>${parityOn() ? '<div class="search"><input id="cpQ" type="search" placeholder="Search sources" aria-label="Search sources"></div>' : ''}<select id="cpList" style="width:auto"><option value="">All lists</option>${lists.map((l) => `<option>${esc(l)}</option>`).join('')}</select></div></div>
     <div class="card section"><div class="sub">${Object.entries(counts).map(([k, n]) => `${esc(k)}: <b>${n}</b>`).join(' · ')}</div></div>
     <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">List</th><th scope="col">Source</th><th scope="col">Reason</th><th scope="col">What the app does</th></tr></thead><tbody id="cpBody"></tbody></table></div></div>`;
   const draw = () => {

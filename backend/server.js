@@ -233,7 +233,7 @@ const PIECE_TEMPO = { key: 'tempo', label: 'Tempo (beats per minute, 30 to 200)'
 const PIECE_LICENCE = { key: 'licence', label: 'Licence: who wrote it and on what terms', type: 'text', required: true, hint: HARMONIUM_LICENCE_HINT };
 // The owner's own Punjabi and Hindi for a harmonium row, all optional: titlePa, titleHi ... An empty box shows the app's draft.
 const OWN_WORDS_HINT = 'Optional. Leave it empty to show the app\'s own draft where there is one, or else the English. If you change the English above, change this too.';
-const ownWords = (keys) => [['Pa', 'Punjabi (Gurmukhi)'], ['Hi', 'Hindi']].flatMap(([l, name]) => keys.map(([key, label, type]) => ({ key: key + l, label: `${label} in ${name}`, type, hint: OWN_WORDS_HINT })));
+const ownWords = (keys) => ['Pa', 'Hi'].flatMap((l) => keys.map(([key, label, type]) => ({ key: key + l, label: l === 'Pa' ? `${label} in Punjabi (Gurmukhi)` : `${label} in Hindi`, type, hint: OWN_WORDS_HINT })));
 const GURU_IDS = Array.from({ length: 10 }, (_, i) => `g${i + 1}`);
 const FACT_FIELDS = [['father', 'Father'], ['mother', 'Mother'], ['wife', 'Married to'], ['children', 'Children'], ['towns', 'Towns and places'], ['jotiJot', 'Joti jot (or shaheedi), date and place'], ['bani', 'Bani']];
 const PICTURE_KINDS = ['Guru painting', 'Heritage', 'Topic'];
@@ -242,7 +242,7 @@ const QUESTION_TOPICS = ['Beliefs', 'Guru Granth Sahib Ji', 'Daily life', 'At th
 const JOURNEY_PARTS = ['Start', 'East', 'South', 'North', 'West', 'Home'];
 // Field definitions drive both validation and the admin form.
 const SCHEMA = {
-  sakhis: { label: 'Sakhis', fields: [
+  sakhis: { label: 'Sakhis', columns: ['title', 'guru', 'summary', 'review'], fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'guru', label: 'Guru / Person', type: 'text' },
     { key: 'summary', label: 'One-line summary', type: 'text' },
@@ -284,7 +284,7 @@ const SCHEMA = {
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'gurmukhi', label: 'Name in Gurmukhi', type: 'text' },
     { key: 'years', label: 'Years (as the sources give them; write c. or "dates differ" when unsure)', type: 'text' },
-    { key: 'kind', label: 'Kind', type: 'select', options: ['Martyr', 'Warrior', 'Scholar', 'Sevadar', 'Leader'] },
+    { key: 'kind', label: 'Kind', type: 'select', options: ['Martyr', 'Warrior', 'Scholar', 'Sevadar', 'Leader'], blankLabel: 'Not set' },
     { key: 'summary', label: 'One line', type: 'text', required: true },
     { key: 'summaryPa', label: 'One line in Punjabi (ਪੰਜਾਬੀ; blank = English is shown)', type: 'text' },
     { key: 'summaryHi', label: 'One line in Hindi (हिंदी; blank = English is shown)', type: 'text' },
@@ -303,7 +303,7 @@ const SCHEMA = {
     { key: 'hi', label: 'Meaning in Hindi', type: 'textarea' },
     { key: 'sources', label: 'Sources (one per line)', type: 'textarea', hint: SOURCES_HINT },
     { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
-  about_sikhism: { label: 'About Sikhism', fields: [
+  about_sikhism: { label: 'About Sikhism', columns: ['heading', 'headingPa', 'review'], fields: [
     { key: 'heading', label: 'Heading (English)', type: 'text', required: true },
     { key: 'en', label: 'Text in English (blank line = new paragraph)', type: 'textarea', required: true },
     { key: 'headingPa', label: 'Heading in Punjabi', type: 'text' },
@@ -326,7 +326,7 @@ const SCHEMA = {
     { key: 'titlePa', label: 'What it shows, in Punjabi', type: 'text' },
     { key: 'titleHi', label: 'What it shows, in Hindi', type: 'text' },
     { key: 'kind', label: 'Kind', type: 'select', options: PICTURE_KINDS, required: true },
-    { key: 'guru', label: 'On the page of which Guru (g1 to g10; blank for a place)', type: 'select', options: GURU_IDS },
+    { key: 'guru', label: 'On the page of which Guru (g1 to g10; blank for a place)', type: 'select', options: GURU_IDS, blankLabel: 'None (a place)' },
     { key: 'gurdwara', label: 'On which historical Gurdwara (its id there, like "hg-patna"; blank = none)', type: 'text', check: (v) => (!v || /^[\w-]{1,60}$/.test(v) ? '' : 'an id like "hg-patna"') },
     { key: 'image', label: 'Address of the picture file', type: 'text', required: true, check: (v) => (pictures.imageOk(v) ? '' : 'must start with https://commons.wikimedia.org/ or https://upload.wikimedia.org/') },
     { key: 'size', label: 'Size of the whole picture, when only a part is shown (width x height)', type: 'text', check: (v) => (!v || /^\d{2,5}x\d{2,5}$/.test(v) ? '' : 'like 1920x1473') },
@@ -453,13 +453,13 @@ const SCHEMA = {
     { key: 'origin', label: 'Origin (e.g. Gurbani word, Sikh history, Punjabi tradition)', type: 'text' },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the spelling in English letters and the meaning.' } ] },
   // Learn Gurmukhi / Punjabi (feat_games). Every seed row says "needs review" until a Punjabi speaker checks it.
-  learn_words: { label: 'Learn: words', fields: [
+  learn_words: { label: 'Learn: words', columns: ['gurmukhi', 'roman', 'english', 'review'], fields: [
     { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
     { key: 'roman', label: 'Spelling in English letters (e.g. paani)', type: 'text', required: true },
     { key: 'english', label: 'English meaning', type: 'text', required: true },
     { key: 'theme', label: 'Theme', type: 'select', options: LEARN_THEMES, required: true },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
-  learn_sentences: { label: 'Learn: sentences', fields: [
+  learn_sentences: { label: 'Learn: sentences', columns: ['gurmukhi', 'english', 'theme', 'review'], fields: [
     { key: 'gurmukhi', label: 'Sentence in Gurmukhi (end with । or ?)', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The sentence') },
     { key: 'split', label: 'Word bubbles separated by | (optional; blank = one bubble per word)', type: 'text', check: (v, row) => checkSplit(v, row.gurmukhi),
       hint: 'Only needed when a bubble should hold more than one word, e.g. ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ|ਜੀ. The bubbles joined with spaces must give the sentence without its end mark.' },
@@ -477,7 +477,7 @@ const SCHEMA = {
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
   // Speak Punjabi (feat_speak): every line of the talking lessons (src/learn/speak.ts). The app asks for it on its own
   // (/api/speak_lines), never in /api/content. The order of the rows is the order in the lesson.
-  speak_lines: { label: 'Learn: speaking lines', fields: [
+  speak_lines: { label: 'Learn: speaking lines', columns: ['gurmukhi', 'english', 'lesson', 'review'], fields: [
     { key: 'lesson', label: 'Lesson', type: 'select', options: SPEAK_LESSON_IDS, required: true },
     { key: 'part', label: 'Part of the lesson', type: 'select', options: SPEAK_PARTS, required: true, hint: 'The first kind is heard, said, then said from memory. The second has one word changed. The last two are the talk at the end, in the order of the rows.' },
     { key: 'gurmukhi', label: 'Line in Gurmukhi (no Gurbani: it is never used for practice)', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The line') },
@@ -518,14 +518,14 @@ const SCHEMA = {
     ...ownWords([['title', 'Title', 'text'], ['about', 'Short description', 'text']]),
     PIECE_LICENCE ] },
   // Vyakhya (feat_vyakhya): katha links by bani or Ang range, and the sources they come from. Links only, with credit.
-  vyakhya: { label: 'Vyakhya: katha links', notice: vyakhya.VYAKHYA_NOTICE, check: vyakhya.checkVyakhya,
+  vyakhya: { label: 'Vyakhya: katha links', columns: ['title', 'speaker', 'baniId', 'status'], notice: vyakhya.VYAKHYA_NOTICE, check: vyakhya.checkVyakhya,
     fields: vyakhya.VYAKHYA_FIELDS.map((f) => (f.key === 'status' ? { ...f, default: 'needs review' } : f)) },
   // Permission notes are for the dashboard only: the public API sends name, kind and address (vyakhya.publicView).
-  sources: { label: 'Vyakhya: sources', notice: vyakhya.SOURCES_NOTICE, unique: 'name', private: true,
+  sources: { label: 'Vyakhya: sources', columns: ['name', 'kind', 'permission'], notice: vyakhya.SOURCES_NOTICE, unique: 'name', private: true,
     fields: vyakhya.SOURCE_FIELDS.map((f) => (f.key === 'permission' ? { ...f, default: 'not asked' } : f.key === 'hidden' ? { ...f, default: 'no' } : f)) },
   // TV app (tv/): its own lists, separate from the phone's Subliminal Affirmation. Not sent in /api/content.
   // private: the dashboard reads every row (hidden ones too) from /api/admin/tv_lists; the TV reads the shown ones.
-  tv_lists: { label: 'TV: affirmation lists', private: true, notice: tvsync.TV_LIST_NOTICE, check: tvsync.checkTvList, fields: tvsync.TV_LIST_FIELDS },
+  tv_lists: { label: 'TV: affirmation lists', howto: true, private: true, notice: tvsync.TV_LIST_NOTICE, check: tvsync.checkTvList, fields: tvsync.TV_LIST_FIELDS },
   // Paath audio (feat_paath_audio): links to each bani's official player, with credit. private: the dashboard reads
   // every row (pending ones and permission notes too) from /api/admin/bani_audio; the app gets approved rows only.
   bani_audio: { label: 'Paath audio', private: true, notice: paathaudio.NOTICE, columns: ['title', 'artist', 'baniId', 'permission'],
@@ -545,7 +545,7 @@ const SCHEMA = {
       ? { field: 'license', msg: 'Gatka and Turban tying videos need a permission or licence note (who allows it, and how) before they can be shown. Set Status to needs review until then.' } : null) } : {}) }])),
   // Positive affirmations (feat_affirm_everywhere): the owner's own short lines, shown faintly behind every screen.
   // Never Gurbani: verse marks and the Ik Onkar sign are refused here, and the app drops them again on its side.
-  affirm_lines: { label: 'Positive affirmations', notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
+  affirm_lines: { label: 'Positive affirmations', howto: true, notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
     { key: 'text', label: 'Line', type: 'text', required: true,
       check: (v) => (String(v || '').trim().length > 60 ? 'Keep it to 60 letters or fewer.'
         : /[॥ੴ]/.test(String(v || '')) ? 'Gurbani is never used here (no verse marks or Ik Onkar sign). Write your own words.' : null) },
@@ -553,7 +553,7 @@ const SCHEMA = {
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
   // Pangti of the day and status cards (feat_daily_quote, feat_status_cards): which lines may stand alone on a card. It
   // starts empty; the app's own block (src/dailyquote/alone.ts) holds until a granthi has filled it. docs/PANGTI-LINES.md.
-  pangti_lines: { label: 'Pangti lines', notice: 'Which Gurbani lines may be shown alone on a card or wallpaper. Paste each line exactly as BaniDB writes it. "yes" counts only with the name of the granthi who approved it, and on a day that has approved lines only those are offered. "no" holds a line back for good. With nothing here, the app leaves out lines that name a caste, a community or use harsh words, and every card links to the full shabad.', fields: [
+  pangti_lines: { label: 'Pangti lines', howto: true, notice: 'Which Gurbani lines may be shown alone on a card or wallpaper. Paste each line exactly as BaniDB writes it. "yes" counts only with the name of the granthi who approved it, and on a day that has approved lines only those are offered. "no" holds a line back for good. With nothing here, the app leaves out lines that name a caste, a community or use harsh words, and every card links to the full shabad.', fields: [
     { key: 'line', label: 'Line in Gurmukhi (pasted from BaniDB)', type: 'text', required: true, check: (v) => (/[਀-੿]/.test(String(v)) ? null : 'Paste the line in Gurmukhi.') },
     { key: 'alone', label: 'May it stand alone?', type: 'select', options: ['no', 'yes'], required: true },
     { key: 'by', label: 'Granthi who approved it (needed for yes; stays in this dashboard)', type: 'text' },
@@ -561,7 +561,7 @@ const SCHEMA = {
     { key: 'note', label: 'Note (optional; stays in this dashboard)', type: 'text' } ],
     check: (row) => (row.alone === 'yes' && !row.by ? { field: 'by', msg: 'A line can be marked yes only with the name of the granthi who approved it.' } : null) },
   // The owner's own checked Gurdwaras by city (src/gurdwaras/checked.ts, docs/CITY-GURDWARAS.md). It starts empty.
-  city_gurdwaras: { label: 'Gurdwaras by city', notice: 'Your own checked list for the Gurdwaras page, for example the well-known ones of your city. It shows above the map results, whatever the map says. Add a Gurdwara only when you or someone you trust has checked its name, address and place on the map, and write who.', columns: ['city', 'name', 'by'], fields: [
+  city_gurdwaras: { label: 'Gurdwaras by city', howto: true, notice: 'Your own checked list for the Gurdwaras page, for example the well-known ones of your city. It shows above the map results, whatever the map says. Add a Gurdwara only when you or someone you trust has checked its name, address and place on the map, and write who.', columns: ['city', 'name', 'by', 'active'], fields: [
     { key: 'city', label: 'City or town, as people type it', type: 'text', required: true },
     { key: 'name', label: 'Name of the Gurdwara', type: 'text', required: true },
     { key: 'gurmukhi', label: 'Name in Gurmukhi (optional)', type: 'text' },
@@ -570,7 +570,7 @@ const SCHEMA = {
     { key: 'lon', label: 'Longitude (decimal degrees, from the map)', type: 'text', required: true, check: (v) => (/^-?\d+(\.\d+)?$/.test(v) && Math.abs(+v) <= 180 ? '' : 'a number from -180 to 180') },
     { key: 'by', label: 'Who checked it, and when (stays in this dashboard)', type: 'text', required: true },
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
-  announcements: { label: 'Announcements', fields: [
+  announcements: { label: 'Announcements', columns: ['title', 'body', 'active'], fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
@@ -1394,6 +1394,10 @@ function publicRows(c) {
   return review.gateRows(c, load(c), loadConfig());
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
+// A saved row that says the same as the one that was there keeps it as it was: a box left empty is no change.
+const keptIfSame = (was, row) => (was && [...new Set([...Object.keys(was), ...Object.keys(row)])].every((k) => (typeof was[k] === 'object' && was[k] ? JSON.stringify(was[k]) === JSON.stringify(row[k]) : String(was[k] ?? '') === String(row[k] ?? ''))) ? was : row);
+// An id comes back as it was: the official links have long ones, and favourites, counts and the starter lists go by it.
+const ROW_ID = /^[A-Za-z0-9_-]{1,120}$/;
 // Collections with a `unique` field (harmonium lesson codes) may hold each value once.
 function checkUnique(c, rows, row, id) {
   const k = SCHEMA[c].unique;
@@ -1425,12 +1429,12 @@ function importAll(input) {
   for (const [c, rows] of Object.entries(input.collections)) {
     if (!isCollection(c)) throw new Error(`Unknown collection "${c}"`);
     if (!Array.isArray(rows)) throw new Error(`${SCHEMA[c].label} must be a list`);
-    const seen = new Set();
+    const seen = new Set(); let was = new Map(); try { was = new Map(load(c).map((x) => [x.id, x])); } catch { /* a damaged list: the file takes its place */ }
     staged[c] = rows.map((r, i) => {
       let row; try { row = clean(c, r); } catch (e) { throw new Error(`${SCHEMA[c].label} #${i + 1}: ${e.message}`); }
-      let id = typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) ? r.id : newId();
+      let id = typeof r.id === 'string' && ROW_ID.test(r.id) ? r.id : newId();
       if (seen.has(id)) throw new Error(`${SCHEMA[c].label} #${i + 1}: duplicate id "${id}"`);
-      seen.add(id); return { id, ...row };
+      seen.add(id); return keptIfSame(was.get(id), { id, ...row });
     });
     staged[c].forEach((row, i) => { try { checkUnique(c, staged[c].slice(0, i), row, row.id); } catch (e) { throw new Error(`${SCHEMA[c].label} #${i + 1}: ${e.message}`); } });
   }
@@ -1996,7 +2000,7 @@ function writeDownWhenDone(req, res, parts, by) {
     if (!done && code < 400) {
       done = true;
       try {
-        const steps = changes.steps(), nothing = steps.length === 0 && (parts[2] === 'config' || parts[2] === 'review-queue');
+        const steps = changes.steps(), nothing = steps.length === 0 && (parts[2] === 'config' || parts[2] === 'review-queue' || (isCollection(parts[2]) && !changes.said().what));
         if (!nothing) {
           const said = changes.said(), area = res.logArea || changelog.areaFor(parts), ownArea = ['points', 'kirat', 'professionals', 'news', 'feedback', 'onboarding', 'import', 'paste'].includes(area);
           const x = changes.add({ by, what: res.logAs || said.what || changelog.describe({ method: req.method, parts, body: req.given, steps, labels: LOG_LABELS }), undo: steps, undoes: res.undoes,
@@ -2295,7 +2299,7 @@ async function adminRoute(req, res, parts, url, by) {
         } else if (req.method === 'POST' && parts[4] === 'bulk') {
           const { text = '' } = await body(req, 2_000_000);
           const { changes, errors } = artists.parseBulk(text, ids);
-          if (errors.length) return send(res, 400, { error: `${errors.length} line${errors.length === 1 ? '' : 's'} need fixing; nothing was changed`, field: 'text', errors: errors.slice(0, 100) });
+          if (errors.length) return send(res, 400, { error: `${errors.length} ${errors.length === 1 ? 'line needs' : 'lines need'} fixing; nothing was changed`, field: 'text', errors: errors.slice(0, 100) });
           if (!changes.length) return send(res, 400, { error: 'No lines to apply', field: 'text' });
           saveLibraryCredits(artists.applyBulk(libraryCredits(), changes));
           return send(res, 200, { ok: true, updated: changes.length, ...library().credits() });
@@ -2469,7 +2473,7 @@ async function adminRoute(req, res, parts, url, by) {
       if (i < 0) return send(res, 404, { error: 'not found' });
       // The dashboard sends the row as it was opened (_was): a row somebody else saved since is not written over without a word.
       if (req.method === 'PUT' && input && input._was && typeof input._was === 'object' && SCHEMA[c].fields.some((f) => String(rows[i][f.key] ?? '') !== String(input._was[f.key] ?? ''))) return send(res, 409, { error: 'Somebody else changed this item after this page was opened. Nothing was saved. Open the list again to see it as it is now.', now: rows[i] });
-      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); const was = rows[i]; rows[i] = row; save(c, rows); if (c === 'radio') radioCheckApi.ownerSaved(was, row); return send(res, 200, rows[i]); }
+      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, input) }; checkUnique(c, rows, row, row.id); const was = rows[i]; rows[i] = keptIfSame(was, row); save(c, rows); if (c === 'radio') radioCheckApi.ownerSaved(was, row); return send(res, 200, rows[i]); }
       if (req.method === 'DELETE') { rows.splice(i, 1); save(c, rows); return send(res, 200, { ok: true }); }
   return send(res, 404, { error: 'not found' });
 }

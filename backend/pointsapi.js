@@ -234,7 +234,10 @@ function routes({ dataDir, send, body, config, who, clientIp, changes = NO_LOG }
       if (!PERIODS.includes(period)) throw err('period', 'Period must be week, month, season or all.');
       if (req.method === 'GET' && what === 'config') return send(res, 200, { on: on(), config: cfg, defaults: P.DEFAULT_CONFIG, season: { no: state.seasonNo, start: state.seasonStart }, banis }, { 'Cache-Control': 'no-store' });
       if (req.method === 'PUT' && what === 'config') {
-        const before = saveConfig(P.cleanConfig(await body(req, 200_000)));
+        // _was: the numbers the page was opened with. Somebody else's newer formula is not written over without a word.
+        const b = await body(req, 200_000), next = P.cleanConfig(b), same = (x) => !diff(x, cfg).length;
+        if (b._was && !same(P.cleanConfig(b._was)) && !same(next)) throw Object.assign(new Error('Somebody else changed the points formula after you opened this page. Nothing was saved. Open the page again to see it as it is now.'), { status: 409 });
+        const before = saveConfig(next);
         const said = diff(before, cfg).map((s) => `${numberName(s.p)}: ${s.b ?? 'empty'} → ${s.a ?? 'empty'}`);
         changes.say(`Seva points formula: ${said.length ? said.slice(0, 5).join('; ') + (said.length > 5 ? ` and ${said.length - 5} more` : '') : 'saved, nothing was different'}`);
         return send(res, 200, { on: on(), config: cfg });

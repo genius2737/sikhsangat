@@ -160,12 +160,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // ---------- Feature check ----------
   const serverJs = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
   const flags = [...serverJs.matchAll(/key: '(feat_[a-z0-9_]+)'/g)].map((m) => m[1]);
-  const covered = new Set(V.FEATURES.map((f) => f.flag));
+  flags.push(...require('./review').KEYS); const covered = new Set(V.FEATURES.map((f) => f.flag)); // the sections with three values too
   ok(flags.length >= 20 && flags.every((f) => covered.has(f)), `every switch in server.js has a Feature check row (${flags.length} switches)`);
   ok(V.FEATURES.every((f) => f.works && f.works.length && (f.tv || f.open || f.admin)), 'every row lists what should work and where it opens in the app (or that it is in this dashboard)');
   const f = (flag) => V.FEATURES.find((x) => x.flag === flag);
   ok(V.checkResult(f('feat_sakhis'), 200, [{}, {}]).state === 'ok' && V.checkResult(f('feat_sakhis'), 200, [{}, {}]).count === 2, 'a list with items is OK, with its count');
   ok(V.checkResult(f('feat_sakhis'), 200, []).state === 'empty', 'an empty list is Empty');
+  ok(V.checkResult(f('feat_topics'), 200, [], { on: false }).state === 'off' && V.checkResult(f('feat_topics'), 200, []).state === 'empty', 'a section that waits for review is Off, not Empty; switched on with nothing approved it is Empty');
   ok(V.checkResult(f('feat_sakhis'), 500, { error: 'boom' }).state === 'error' && V.checkResult(f('feat_sakhis'), 500, { error: 'boom' }).note.includes('HTTP 500: boom'), 'a failing API is Error with its HTTP status');
   ok(V.checkResult(f('feat_hukamnama'), 0, null).state === 'error' && V.checkResult(f('feat_hukamnama'), 0, null).note.includes('BaniDB'), 'no answer at all is Error, naming the outside service');
   ok(V.checkResult(f('feat_library'), 404, {}, { on: false }).state === 'off' && V.checkResult(f('feat_library'), 404, {}, { on: true }).state === 'error', 'a switched-off Library answering 404 is Off; switched on, it is an Error');
