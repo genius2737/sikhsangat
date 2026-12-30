@@ -193,6 +193,8 @@
         if (i === s.length) out = got.join(' ');
       }
     }
+    // A button for one thing ("Preview Sultanpur Lodhi, Punjab") names it whole: a comma in the name does not part it.
+    if (out === null && /^(?:Preview|Edit|Play|Delete|Remove|Open|Rename|Hide|Show)(?::| )[^·>;]+, [^·>;]+$/.test(t)) out = long(t, true) ?? rule(t, NAMED);
     if (out === null) for (const by of [' · ', ' > ', '; ', ', ']) { const s = t.split(by); if (s.length < 2 || s.length > 200) continue; const got = s.map((x) => (/[A-Za-z]/.test(x) && !/^HTTP \d{3}$/.test(x) ? said1(x) : x)); if (got.every((x) => x !== null)) { out = got.join(by); break; } }
     out ??= long(t, true) ?? rule(t, NAMED);
     if (said.size > 5000) said = new Map(); said.set(key, out); return out;

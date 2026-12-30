@@ -72,12 +72,19 @@
   }
   const active = () => (eligible(doc.activeElement) ? doc.activeElement : null);
 
+  // The words of the box, and its clear sign, end before the button.
+  let roomIn = null;
+  function room(el) {
+    if (el === roomIn) return;
+    if (roomIn) roomIn.style.paddingRight = '';
+    roomIn = el && el.tagName === 'INPUT' ? el : null;
+    if (roomIn) roomIn.style.paddingRight = `${globe.offsetWidth + 2}px`;
+  }
   function placeGlobe(el) {
     if (!globe) return;
-    if (!enabled || !el || !el.isConnected) { globe.style.display = 'none'; return; }
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) { globe.style.display = 'none'; return; }
-    globe.style.display = 'flex';
+    const r = enabled && el && el.isConnected ? el.getBoundingClientRect() : null;
+    if (!r || !r.width || !r.height) { globe.style.display = 'none'; room(null); return; }
+    globe.style.display = 'flex'; room(el);
     // Text size: the button is drawn in the enlarged page, so its place is told in that page's own measure.
     const z = globe.currentCSSZoom || Number(win.getComputedStyle(doc.body).zoom) || 1;
     globe.style.left = `${Math.round(r.right / z - globe.offsetWidth)}px`;
@@ -284,7 +291,7 @@
       doc.removeEventListener('keydown', onEscape);
       win.removeEventListener('scroll', onMove, true);
       win.removeEventListener('resize', onMove);
-      if (globe) globe.style.display = 'none';
+      if (globe) { globe.style.display = 'none'; room(null); }
     }
   }
 

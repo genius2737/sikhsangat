@@ -163,6 +163,16 @@ async function openList(page, k, filter) {
     await wait(150);
     ok(!(await visible(page, '#player')), 'keyboard: Enter on Stop stops and closes the bar');
 
+    // A recording that does not come: the bar says so and offers Try again, which plays it once it comes.
+    let gone = true; await page.route('https://audio.test/b.wav', (r) => (gone ? r.abort('failed') : r.fallback()));
+    await page.click(`${rowOf('Test stream B')} button.play`);
+    await page.waitForFunction(() => /could not be played/.test(document.querySelector('#plNote').textContent), null, { timeout: 8000 }).catch(() => {}); await wait(200);
+    ok(/Try again/.test(await page.textContent('#plToggle')) && await page.isEnabled('#plToggle') && /Try again/.test(await page.textContent(`${rowOf('Test stream B')} button.play`)), `a recording that does not come: Try again in the bar and in the row (${(await page.textContent('#plToggle')).trim()})`);
+    gone = false; await page.click('#plToggle', { timeout: 2000 }).catch(() => {});
+    await page.waitForFunction(() => /Pause/.test(document.querySelector('#plToggle').textContent) && !/could not/.test(document.querySelector('#plNote').textContent), null, { timeout: 5000 }).catch(() => {});
+    ok(/Pause/.test(await page.textContent('#plToggle')) && !/could not/.test(await page.textContent('#plNote')), 'Try again plays it when it comes');
+    await page.click('#plStop');
+
     // a row that only opens the official page
     await page.fill('#q', 'Test official'); await wait(150);
     const off = `${rowOf('Test official page')} button.play`;

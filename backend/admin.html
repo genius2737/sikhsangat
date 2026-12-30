@@ -325,8 +325,8 @@
   .phone.pdark .ptile { background:var(--app-d-card); border-color:var(--app-d-line); }
   .phone .pmode { display:block; font-size:12px; color:var(--app-d-sub); margin-bottom:8px; }
   .contrast { margin-top:12px; }
-  .savebar { position:sticky; bottom:16px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:10px 12px 10px 20px; margin-top:8px; background:var(--navy); color:var(--on-navy); border-radius:var(--r-card); box-shadow:var(--shadow); transform:translateY(8px); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; }
-  .savebar.show { transform:none; opacity:1; pointer-events:auto; }
+  .savebar { position:sticky; visibility:hidden; bottom:16px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:10px 12px 10px 20px; margin-top:8px; background:var(--navy); color:var(--on-navy); border-radius:var(--r-card); box-shadow:var(--shadow); transform:translateY(8px); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; }
+  .savebar.show { transform:none; opacity:1; visibility:visible; pointer-events:auto; }
   .savebar .err { margin:0; color:var(--on-navy); }
   .savebar, .toast, .player { --focus:var(--marigold); }
   .savebar button, .player button, .player a.btn { color:var(--on-navy); border-color:color-mix(in srgb, var(--on-navy) 40%, var(--navy)); }
@@ -1254,7 +1254,7 @@ function groupMenu() {
     menu.querySelectorAll('details.grp').forEach((d) => {
       if (q && !opened.has(d)) opened.set(d, d.open); // remember how it was, to put it back when the box is cleared
       let hit = 0;
-      d.querySelectorAll('.item').forEach((a) => { const m = !q || (a.textContent + ' ' + pageWords.english(a)).toLowerCase().includes(q); a.classList.toggle('mhide', !m); if (m) hit++; });
+      d.querySelectorAll('.item').forEach((a) => { const m = !q || (a.textContent + ' ' + pageWords.english(a) + ' ' + (AdminPageWords.say(a.querySelector('.lbl').textContent) || '')).toLowerCase().includes(q); a.classList.toggle('mhide', !m); if (m) hit++; });
       d.hidden = !!q && !hit; if (q) d.open = hit > 0; else if (opened.has(d)) { d.open = opened.get(d); opened.delete(d); }
       any = any || hit > 0;
     });
@@ -1403,10 +1403,12 @@ const playKey = (kind, id) => `${kind}:${id}`;
 // The row's own button: shows Pause while its item plays, Stop while made-in-the-browser sound runs.
 function syncPlayButtons() {
   const playing = !!player.audio && !player.audio.paused, mode = player.info ? player.info.mode : '';
+  const word = player.failed ? 'Try again' : playing ? 'Pause' : 'Play', toggle = `<span class="i i-${player.failed ? 'play' : word.toLowerCase()}" aria-hidden="true"></span> ${word}`;
+  $('#plToggle').innerHTML = toggle; $('#plToggle').setAttribute('aria-label', word);
   $$('[data-pkey]').forEach((b) => {
     const on = b.dataset.pkey === player.key;
     b.classList.toggle('on', on);
-    if (on && mode === 'audio') b.innerHTML = playing ? '<span class="i i-pause" aria-hidden="true"></span> Pause' : '<span class="i i-play" aria-hidden="true"></span> Play';
+    if (on && mode === 'audio') b.innerHTML = toggle;
     else if (on && (mode === 'synth' || mode === 'flash') && player.stopSound) b.innerHTML = '<span class="i i-stop" aria-hidden="true"></span> Stop';
     else if (on && mode === 'embed') b.innerHTML = 'Showing';
     else b.innerHTML = b.dataset.plabel;
@@ -1421,12 +1423,19 @@ const playBtn = (kind, row, info) => {
 };
 // Rows with nothing to play: a quiet badge in place of the Play button.
 const noPlayBadge = (info) => (info && !AP.hasPlay(info) ? `<span class="badge" title="${esc(info.note)}">No audio</span>` : '');
+// It did not come: say so, and let the same button try once more.
+function playFailed() { player.failed = true; $('#plNote').textContent = AP.NOTE.failed; syncPlayButtons(); }
+function playOrPause() {
+  const a = player.audio, again = player.failed;
+  if (again) { player.failed = false; $('#plNote').textContent = (player.info && player.info.note) || ''; a.load(); }
+  if (a.paused || again) a.play().catch((e) => { if (e && e.name !== 'AbortError' && player.info) playFailed(); }); else a.pause();
+  syncPlayButtons();
+}
 function playerAudio() {
   if (player.audio) return player.audio;
   const a = new Audio(); a.preload = 'none';
   const note = (t) => { $('#plNote').textContent = t; };
-  a.addEventListener('play', () => { $('#plToggle').innerHTML = '<span class="i i-pause" aria-hidden="true"></span> Pause'; $('#plToggle').setAttribute('aria-label', 'Pause'); syncPlayButtons(); });
-  a.addEventListener('pause', () => { $('#plToggle').innerHTML = '<span class="i i-play" aria-hidden="true"></span> Play'; $('#plToggle').setAttribute('aria-label', 'Play'); syncPlayButtons(); });
+  a.addEventListener('play', syncPlayButtons); a.addEventListener('pause', syncPlayButtons);
   a.addEventListener('waiting', () => note('Loading from the source…'));
   a.addEventListener('playing', () => note(player.info && player.info.live && !Number.isFinite(a.duration) ? 'Live: no seeking.' : ''));
   a.addEventListener('durationchange', () => {
@@ -1440,7 +1449,7 @@ function playerAudio() {
   });
   a.addEventListener('error', () => {
     if (!a.getAttribute('src')) return;
-    note(AP.NOTE.failed); $('#plToggle').disabled = true; syncPlayButtons();
+    playFailed();
   });
   player.audio = a; applyVolume(); return a;
 }
@@ -1479,7 +1488,7 @@ async function playRow(kind, row) {
   if (!row) return;
   const key = playKey(kind, row.id);
   if (key === player.key && player.info && player.info.mode === 'audio' && player.audio) {
-    if (player.audio.paused) player.audio.play().catch(() => {}); else player.audio.pause();
+    playOrPause();
     return;
   }
   if (key === player.key && player.stopSound) { stopPlayer(); return; }
@@ -1489,18 +1498,17 @@ async function playRow(kind, row) {
   if (info.mode === 'flash' && !(await affirmationWarn('tv'))) return;
   if (pv.stop) { try { pv.stop(); } catch {} } // one sound at a time: a Preview's own harmonium or flashes stop
   stopPlayer();
-  player.key = key; player.info = info; player.row = row;
+  player.key = key; player.info = info; player.row = row; player.failed = false;
   $('#player').hidden = false; document.body.classList.add('has-player');
   $('#plTitle').textContent = info.title || '(untitled)';
   $('#plBy').textContent = [info.by, info.credit && !info.by.split(' · ').includes(info.credit) ? info.credit : ''].filter(Boolean).join(' · ');
   const open = $('#plOpen'); open.hidden = !info.open; if (info.open) { open.href = info.open; open.title = info.open; }
   $('#plNote').textContent = info.note || '';
-  $('#plToggle').disabled = false; $('#plToggle').innerHTML = '<span class="i i-play" aria-hidden="true"></span> Play'; $('#plToggle').setAttribute('aria-label', 'Play');
   $('#plToggle').hidden = info.mode !== 'audio'; $('#plSeekWrap').hidden = true;
   $('#plNow').textContent = '0:00'; $('#plDur').textContent = '--:--'; $('#plSeek').value = '0';
   if (info.mode === 'audio') {
     const a = playerAudio(); a.src = info.src; applyVolume();
-    a.play().catch((e) => { if (e && e.name !== 'AbortError' && player.key === key) { $('#plNote').textContent = AP.NOTE.failed; $('#plToggle').disabled = true; } });
+    a.play().catch((e) => { if (e && e.name !== 'AbortError' && player.key === key) playFailed(); });
   } else if (info.mode === 'embed') {
     const f = document.createElement('iframe');
     if (!self.MediaResolve.isAllowedEmbed(info.embed)) { $('#plNote').textContent = 'This source cannot play inside the dashboard (see Cannot play inside).'; return; }
@@ -1562,7 +1570,7 @@ function showLine(t) {
   const cur = id != null && $(`p[data-line="${CSS.escape(String(id))}"]`, box);
   if (cur) box.scrollTop = Math.max(0, cur.offsetTop - box.clientHeight / 2 + cur.offsetHeight / 2);
 }
-$('#plToggle').onclick = () => { const a = player.audio; if (!a || !player.info || player.info.mode !== 'audio') return; if (a.paused) a.play().catch(() => {}); else a.pause(); };
+$('#plToggle').onclick = () => { const a = player.audio; if (!a || !player.info || player.info.mode !== 'audio') return; playOrPause(); };
 $('#plSeek').oninput = (e) => { const a = player.audio; if (a && Number.isFinite(a.duration)) a.currentTime = Number(e.target.value); };
 $('#plStop').onclick = stopPlayer;
 document.addEventListener('keydown', (e) => {
