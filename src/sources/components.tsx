@@ -16,7 +16,7 @@ import type { ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, useSources, type Last } from './api';
 import {
-  PACES, SEARCH_SOURCES, SOURCES, lastHref, lastPlace, lineMs, problemOf, unitOf,
+  KABIT, PACES, SEARCH_SOURCES, SOURCES, hitTarget, isKabit, lastHref, lastPlace, lineMs, problemOf, unitOf,
   type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
 import { openTarget, useLoad } from './load';
@@ -73,10 +73,10 @@ export function ContinueRow({ src }: { src: SourceId }) {
 }
 
 // A small label naming the source of a line, on every search result (never unlabelled mixing).
-export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang }) {
+export function SourceBadge({ src, lang, own }: { src: SourceId | null; lang: Lang; own?: string }) {
   const hideDev = useHideDevNotes();
   const t = useTheme();
-  const name = src ? SOURCES[src][lang] : unknownSource(hideDev);
+  const name = own ?? (src ? SOURCES[src][lang] : unknownSource(hideDev));
   if (!name) return null; // Hide developer notes: no bare '?' badge
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
@@ -106,13 +106,6 @@ export function useReaderExtras() {
     // The bottom bar speaks the same language as the rest of this screen.
     autoScroll: tr('barAuto', lang), stopScroll: tr('barStop', lang), save: tr('barSave', lang), saved: tr('barSaved', lang) };
   return { follow, text, errorOf: (e: unknown) => L.problems[problemOf(e)] };
-}
-
-// Where a search hit opens: a page of G, D, B or S at that line, or the shabad of N or R.
-export function hitTarget(h: Hit): Target | null {
-  if (h.source && ['G', 'D', 'B', 'S'].includes(h.source) && typeof h.ang === 'number') return { kind: 'page', src: h.source, n: h.ang };
-  if ((h.source === 'N' || h.source === 'R') && h.shabadId) return { kind: 'shabad', src: h.source, n: h.shabadId };
-  return null;
 }
 
 // A line of Guru Granth Sahib opens in its own reader, where every other way to an Ang leads: one place, one Saved Ang.
@@ -211,7 +204,8 @@ export function SourceSearch() {
       {status.kind === 'done' ? status.hits.map((h, i) => {
         const to = hitTarget(h);
         // A Vaar is called a Vaar here too, as on its own page.
-        const where = h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang !== 'number' || !h.source || h.source === 'N' || h.source === 'R' ? ''
+        const kabit = isKabit(h) ? KABIT[lang] : undefined;
+        const where = kabit ? '' : h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang !== 'number' || !h.source || h.source === 'N' || h.source === 'R' ? ''
           : unitName(unitOf(h.source), h.ang, L);
         return (
           <Pressable
@@ -219,13 +213,13 @@ export function SourceSearch() {
             onPress={to ? () => openHit(to, h.id) : undefined}
             disabled={!to}
             accessibilityRole="button"
-            accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source][lang] : ''} ${where}`}
+            accessibilityLabel={`${h.gurmukhi}. ${kabit ?? (h.source ? SOURCES[h.source][lang] : '')} ${where}`}
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{joinClosingMarks(h.gurmukhi)}</Text>
             <AidLines line={h} lines={2} />
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <SourceBadge src={h.source} lang={lang} />
+              <SourceBadge src={h.source} lang={lang} own={kabit} />
               {where ? <Text style={[typo('small', where), { color: t.sub, marginTop: 4 }]}>{where}</Text> : null}
             </View>
           </Pressable>

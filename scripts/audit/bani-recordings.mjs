@@ -63,10 +63,10 @@ export function buildDoc() {
   p();
   p('| Granth | Pages | Recordings | Waiting |');
   p('|---|---|---|---|');
-  const span = (k) => (PAGES[k] ? `${PAGES[k].unit === 'vaar' ? 'Vaar' : k === 'G' ? 'Ang' : 'Page'} ${PAGES[k].first} to ${PAGES[k].last}` : 'section by section');
+  const span = (k) => (PAGES[k] ? `${k === 'G' ? 'Ang' : { vaar: 'Vaar', pauri: 'Pauri', page: 'Page' }[PAGES[k].unit]} ${Math.max(1, PAGES[k].first)} to ${PAGES[k].last}` : 'section by section');
   p(`| ${SOURCES.G.en} | ${span('G')} | Sehaj Paath for every Ang the server has the file of; official pages on the Angs below | |`);
   p(`| ${SOURCES.D.en} | ${span('D')} | none of a single page. The page says so and names recordings of whole Dasam banis (Akal Ustat, Bachittar Natak, Chandi Charitar, Chandi di Vaar, Nehaklank Avtar, Shabad Hazare Patshahi 10). Zafarnama has none | ${waits('D', from(PAGES.D.first, PAGES.D.last), 'pages')} |`);
-  // The two opening lines before Vaar 1 (BaniDB's page 0) are not counted as a Vaar.
+  // BaniDB's page 0 of the Vaaran is two single lines of two Kabits: not a Vaar, and not shown.
   for (const [k, all, unit] of [['B', from(1, PAGES.B.last), 'Vaaran'], ['S', from(PAGES.S.first, PAGES.S.last), 'pauris'], ...['N', 'R'].map((x) => [x, SHABAD_RUNS[x].flatMap((r) => r.ids), 'sections'])]) p(`| ${SOURCES[k].en} | ${span(k)} | none | ${waits(k, all, unit)} |`);
   p(`| ${SOURCES.A?.en ?? 'Amrit Keertan'} | shabad by shabad | Sehaj Paath by its Angs when the shabad is of Sri Guru Granth Sahib | |`);
   p();

@@ -12,7 +12,7 @@ import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { sourceLine } from '@/devnotes/logic';
 import { DEBUG } from '@/debug';
 import { getMaryadas } from '@/sources/api';
-import { CHANDI_DI_VAAR, DASAM_STARTS, NANDLAL_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
+import { CHANDI_DI_VAAR, DASAM_STARTS, NANDLAL_STARTS, PAGES, SHABAD_RUNS, SOURCES, inPages, isSourceId, type SourceId } from '@/sources/logic';
 import { ContinueRow, LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
 import { unitName } from '@/sources/strings';
 import { BadLink } from '@/sources/BadLink';
@@ -91,7 +91,7 @@ function Vaaran({ src }: { src: 'B' | 'S' }) {
   const more = useMoreTree();
   return (
     <ListGroup>
-      {arrange(more, src === 'B' ? 's:vaar-b' : 's:vaar-s', range(pages.first, pages.last), (n) => ID.vaar(src, n)).map((n) => (
+      {arrange(more, src === 'B' ? 's:vaar-b' : 's:vaar-s', range(pages.first, pages.last).filter((n) => inPages(src, n)), (n) => ID.vaar(src, n)).map((n) => (
         <ListItem key={n} label={renamedAs(more, ID.vaar(src, n), lang) ?? unitName(pages.unit, n, L)} onPress={() => openTarget({ kind: 'page', src, n })} />
       ))}
     </ListGroup>

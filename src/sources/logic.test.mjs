@@ -8,7 +8,7 @@ import {
   API_BANI_COUNT, CHANDI_DI_VAAR, DASAM_FEATURED, DASAM_IDS, DASAM_REVIEW_IDS, DASAM_STARTS, MIN_LINE_MS, NITNEM_IDS, PAGES, SEARCH_SOURCES,
   SHABAD_RUNS, SOURCES, aidsOf, buildFolders, chapterText, completeness, inPages, lengthChoices, lineMs, pageOf, parseLine, parseReaderKey,
   parseSearch, parseTarget, problemOf, readerKey, savedTitle, searchPath, sectionsOf, shabadPage, targetParams, touchKey, baniVerses,
-  NANDLAL_STARTS, chapters, cleanLast, lastHref, lastPlace, unitOf,
+  NANDLAL_STARTS, hitTarget, isKabit, chapters, cleanLast, lastHref, lastPlace, unitOf,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
 import { S, unitName } from './strings.ts';
@@ -122,8 +122,9 @@ test('sections: a bani\'s header-2 lines, and each pauri of a Bhai Gurdas Ji Vaa
   assert.deepEqual(sectionsOf(v, 'D'), []);
 });
 
-test('pages: D 1 to 1428 (Bachittar Natak and Zafarnama inside), B 0 to 40, S 1 to 28', () => {
+test('pages: D 1 to 1428 (Bachittar Natak and Zafarnama inside), B 1 to 40 (its page 0 is not shown), S 1 to 28', () => {
   assert.deepEqual([PAGES.D.first, PAGES.D.last, PAGES.B.first, PAGES.B.last, PAGES.S.last], [1, 1428, 0, 40, 28]);
+  assert.ok(!inPages('B', 0), 'BaniDB\'s page 0 is two lines of two Kabits, not an opening of the Vaaran');
   assert.ok(DASAM_STARTS.every((s) => inPages('D', s.page)));
   assert.ok(!inPages('D', 1429) && !inPages('A', 1));
 });
@@ -144,7 +145,7 @@ test('a shabad page: verses and BaniDB\'s links', () => {
 });
 
 test('targets: route params and reader keys round-trip; bad ones are refused', () => {
-  const ts = [{ kind: 'page', src: 'D', n: 39 }, { kind: 'page', src: 'B', n: 0 }, { kind: 'shabad', src: 'N', n: 30001 }, { kind: 'bani', n: 13, len: 'm' }, { kind: 'keertan', n: 816 }];
+  const ts = [{ kind: 'page', src: 'D', n: 39 }, { kind: 'page', src: 'B', n: 1 }, { kind: 'shabad', src: 'B', n: 41150 }, { kind: 'shabad', src: 'N', n: 30001 }, { kind: 'bani', n: 13, len: 'm' }, { kind: 'keertan', n: 816 }];
   for (const t of ts) {
     assert.deepEqual(parseReaderKey(readerKey(t)), t);
     assert.deepEqual(parseTarget(targetParams(t)), t);
@@ -224,7 +225,7 @@ test('a line of Guru Granth Sahib found here opens in its own reader; a Vaar is 
   assert.equal(unitOf('B'), 'vaar'); assert.equal(unitOf('S'), 'pauri'); assert.equal(unitOf('D'), 'page'); assert.equal(unitOf('N'), null);
   assert.match(s, /unitName\(unitOf\(h\.source\), h\.ang, L\)/);
   // Bhai Gurdas Singh Ji wrote one Vaar: BaniDB's 28 pages of it are its pauris.
-  assert.deepEqual([['vaar', 5], ['vaar', 0], ['pauri', 28], ['page', 39]].map(([u, n]) => unitName(u, n, S.en)), ['Vaar 5', 'Opening lines', 'Pauri 28', 'Page 39']);
+  assert.deepEqual([['vaar', 5], ['pauri', 28], ['page', 39]].map(([u, n]) => unitName(u, n, S.en)), ['Vaar 5', 'Pauri 28', 'Page 39']);
   assert.equal(savedTitle({ kind: 'page', src: 'S', n: 28 }), 'Bhai Gurdas Singh Ji Vaaran, pauri 28');
   assert.equal(savedTitle({ kind: 'page', src: 'D', n: 39 }), 'Dasam Bani, page 39');
   assert.equal(savedTitle({ kind: 'shabad', src: 'N', n: 32001 }), 'Bhai Nand Lal Ji, section 65', 'the number its own page gives it, not BaniDB\'s');
@@ -252,6 +253,21 @@ test('the small player never lies over the end of a page: each page leaves room 
     assert.match(s, /const extra = useMiniPlayerSpace\(\);/, f);
     assert.doesNotMatch(s, /paddingBottom: (48|56) }/, f);
   }
+});
+
+test('a line of a Kabit of Bhai Gurdas Ji is called that and opens; it has no page, and was a dead result', () => {
+  // BaniDB, 30 Dec 2026: /search with source B gives these with pageNo null, or 0 for shabads 41065 and 41531.
+  const [kabit, zero, vaar] = parseSearch({ verses: [
+    { verseId: 208250, shabadId: 41150, pageNo: null, verse: { unicode: 'ਤੁਸ' }, source: { sourceId: 'B' } },
+    { verseId: 207910, shabadId: 41065, pageNo: 0, verse: { unicode: 'ਨਿਰਗੁਨ' }, source: { sourceId: 'B' } },
+    { verseId: 200949, shabadId: 40111, pageNo: 5, verse: { unicode: 'ੴ' }, source: { sourceId: 'B' } }] }).hits;
+  assert.deepEqual([kabit, zero, vaar].map(isKabit), [true, true, false]);
+  assert.deepEqual([kabit, zero, vaar].map(hitTarget), [{ kind: 'shabad', src: 'B', n: 41150 }, { kind: 'shabad', src: 'B', n: 41065 }, { kind: 'page', src: 'B', n: 5 }]);
+  assert.match(savedTitle(hitTarget(kabit)), /Kabit Savaiye/);
+  assert.match(code('src/sources/components.tsx'), /own=\{kabit\}/);
+});
+test('one name for the Rehitnamas: on the tile, their page, the search list and a result', () => {
+  for (const l of ['en', 'pa', 'hi']) assert.equal(SOURCES.R[l], S[l].rehit);
 });
 
 console.log(`\nsources: ${n} passed`);

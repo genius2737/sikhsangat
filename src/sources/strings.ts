@@ -151,5 +151,6 @@ export const S: Record<Lang, Strings> = {
 };
 
 // What a page of a source is called: a page, a Vaar (B; its page 0 is not one), a pauri (S).
-export const unitName = (unit: Unit | null, n: number, L: Pick<Strings, 'vaarN' | 'pauriN' | 'pageN' | 'opening'>) =>
-  (unit === 'vaar' ? (n === 0 ? L.opening : L.vaarN(n)) : unit === 'pauri' ? L.pauriN(n) : L.pageN(n));
+// `opening` is only the dashboard's name for that page 0 (backend/structuremore.js OPENING; its test compares the two).
+export const unitName = (unit: Unit | null, n: number, L: Pick<Strings, 'vaarN' | 'pauriN' | 'pageN'>) =>
+  (unit === 'vaar' ? L.vaarN(n) : unit === 'pauri' ? L.pauriN(n) : L.pageN(n));

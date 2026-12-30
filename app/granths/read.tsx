@@ -13,7 +13,7 @@ import { useContent } from '@/content';
 import { savePosition } from '@/readerState';
 import { baniText, getBani, getKeertanShabad, getPage, getShabad, setLast } from '@/sources/api';
 import {
-  PAGES, SHABAD_RUNS, SOURCES, parseTarget, readerKey, sectionsOf, targetParams,
+  KABIT, PAGES, SHABAD_RUNS, SOURCES, inPages, isKabit, parseTarget, readerKey, sectionsOf, targetParams,
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
@@ -71,11 +71,18 @@ export default function Read() {
       out = u.verses;
       next = {
         ...EMPTY, title: srcName(target.src), sub: unitLabel(target.n), source: target.src, fromCache: u.fromCache,
-        prev: target.n > pages.first ? { ...target, n: target.n - 1 } : null,
+        prev: inPages(target.src, target.n - 1) ? { ...target, n: target.n - 1 } : null,
         next: target.n < pages.last ? { ...target, n: target.n + 1 } : null,
         sections: sectionsOf(out, target.src),
       };
       setLast(target.src, unitLabel(target.n), { target });
+    } else if (target.kind === 'shabad' && target.src === 'B') {
+      // A Kabit, found by searching: BaniDB names the ones beside it. It is no Vaar, so it is not where the Vaaran go on.
+      const u = await getShabad(target.n, 'B');
+      out = u.verses;
+      if (!isKabit({ source: 'B', ang: out[0]?.ang })) throw Object.assign(new Error('Not a Kabit'), { status: 404 });
+      const [by, work] = KABIT[lang].split(', ');
+      next = { ...EMPTY, title: by, sub: work, fromCache: u.fromCache, prev: u.previous ? { ...target, n: u.previous } : null, next: u.next ? { ...target, n: u.next } : null };
     } else if (target.kind === 'shabad') {
       const u = await getShabad(target.n, target.src);
       const ids = shabadList(target.src as 'N' | 'R');

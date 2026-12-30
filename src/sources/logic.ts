@@ -20,7 +20,8 @@ export const LANGS: Lang[] = ['pa', 'en', 'hi'];
 
 // BaniDB's own names for its sources (GET /v2/sources), unchanged, but for N: BaniDB calls it "Bhai Nand Lal Ji Vaaran",
 // and his writings are not Vaaran (M12). Only the writer's name is shown until a scholar has given the right title.
-// D is shown as BaniDB names it: Dasam Bani.
+// D is shown as BaniDB names it: Dasam Bani. R has the name of its own page and tile (BaniDB: "Codes of Conduct and Other
+// Panthic Sources"), so it is one thing with one name.
 // The Hindi names are the ones the Search screen already shows (SOURCE_LABEL in src/search/logic.ts).
 export const SOURCES: Record<SourceId, { en: string; pa: string; hi: string }> = {
   G: { en: 'Sri Guru Granth Sahib Ji', pa: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ', hi: 'श्री गुरु ग्रंथ साहिब जी' },
@@ -29,13 +30,15 @@ export const SOURCES: Record<SourceId, { en: string; pa: string; hi: string }> =
   S: { en: 'Bhai Gurdas Singh Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', hi: 'भाई गुरदास सिंह जी वारां' },
   N: { en: 'Bhai Nand Lal Ji', pa: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', hi: 'भाई नंद लाल जी' },
   A: { en: 'Amrit Keertan', pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', hi: 'अमृत कीर्तन' },
-  R: { en: 'Codes of Conduct and Other Panthic Sources', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖ਼ਤਾਂ', hi: 'रहितनामे और पंथक लिखतें' },
+  R: { en: 'Rehitnamas and other Panthic writings', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', hi: 'रहितनामे और अन्य पंथक लिखतें' },
 };
 export const SOURCE_IDS = Object.keys(SOURCES) as SourceId[];
 export const isSourceId = (v: unknown): v is SourceId => typeof v === 'string' && (SOURCE_IDS as string[]).includes(v);
 
 // Page-numbered sources and the pages BaniDB answers for (checked 2026-11-20). G is read in the Guru Granth Sahib reader.
-// B page 0 is two opening lines before Vaar 1; B pages 1 to 40 are the 40 Vaaran.
+// B pages 1 to 40 are the 40 Vaaran. BaniDB also answers for a page 0, but that is no opening: two single lines of two
+// different Kabits of Bhai Gurdas Ji (shabads 41065 and 41531, asked 30 Dec 2026), so nothing here lists or opens it (inPages).
+// `first` stays 0 while the dashboard's list has it (backend/structuremore.js VAARAN; the test there compares the two).
 export type Unit = 'page' | 'vaar' | 'pauri';
 export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit: Unit }>> = {
   G: { first: 1, last: 1430, unit: 'page' },
@@ -44,6 +47,9 @@ export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit
   // One Vaar of 28 pauris, one on each page: BaniDB's own text ends "॥੨੮॥੪੧॥", the 28th pauri of the 41st Vaar (read 30 Dec 2026).
   S: { first: 1, last: 28, unit: 'pauri' },
 };
+// BaniDB keeps Bhai Gurdas Ji's Kabit Savaiye in source B too, one shabad each and with no page: a search finds their lines.
+export const KABIT = { en: 'Bhai Gurdas Ji, Kabit Savaiye', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ, ਕਬਿੱਤ ਸਵੱਯੇ', hi: 'भाई गुरदास जी, कबित्त सवैये' };
+export const isKabit = (v: { source?: SourceId | null; ang?: number | null }) => v.source === 'B' && !(Number(v.ang) >= 1);
 export const unitOf = (src: SourceId) => PAGES[src]?.unit ?? null;
 // Shabad-numbered sources (N and R have no page numbers in BaniDB): read one shabad at a time, in BaniDB's own order,
 // following its previous / next links. The first shabad of each was found by walking those links.
@@ -249,7 +255,7 @@ export function pageOf(j: any): { verses: SourceVerse[]; nav: Nav } {
   const num = (v: unknown) => (Number.isInteger(v) ? (v as number) : null);
   return { verses: parseLines(j?.page), nav: { previous: num(nav.previous), next: num(nav.next) } };
 }
-export const inPages = (src: SourceId, n: number) => { const p = PAGES[src]; return !!p && Number.isInteger(n) && n >= p.first && n <= p.last; };
+export const inPages = (src: SourceId, n: number) => { const p = PAGES[src]; return !!p && Number.isInteger(n) && n >= Math.max(1, p.first) && n <= p.last; };
 
 export type KeertanHeader = { id: number; gurmukhi: string; translit: string };
 export const keertanHeaders = (j: any): KeertanHeader[] =>
@@ -333,7 +339,7 @@ export function parseTarget(p: { kind?: unknown; src?: unknown; n?: unknown; len
   const n = int(p.n);
   if (n == null) return null;
   if (p.kind === 'page' && isSourceId(p.src) && inPages(p.src, n)) return { kind: 'page', src: p.src, n };
-  if (p.kind === 'shabad' && (p.src === 'N' || p.src === 'R') && n > 0) return { kind: 'shabad', src: p.src, n };
+  if (p.kind === 'shabad' && (p.src === 'N' || p.src === 'R' || p.src === 'B') && n > 0) return { kind: 'shabad', src: p.src, n };
   if (p.kind === 'bani' && n > 0) return { kind: 'bani', n, len: (LENGTHS as unknown[]).includes(p.len) ? (p.len as BaniLength) : 's' };
   if (p.kind === 'keertan' && n > 0) return { kind: 'keertan', n };
   return null;
@@ -371,10 +377,19 @@ export function lastPlace(to: LastTo): { unit: Unit; n: number } | { section: nu
 }
 // A plain title for Saved; the reader's own header shows BaniDB's names.
 export function savedTitle(t: Target, baniName?: string): string {
-  if (t.kind === 'page') { const u = unitOf(t.src); return `${SOURCES[t.src].en}, ${u === 'vaar' ? (t.n === 0 ? 'opening lines' : `Vaar ${t.n}`) : `${u} ${t.n}`}`; }
+  if (t.kind === 'page') { const u = unitOf(t.src); return `${SOURCES[t.src].en}, ${u === 'vaar' ? `Vaar ${t.n}` : `${u} ${t.n}`}`; }
+  if (t.kind === 'shabad' && t.src === 'B') return `${KABIT.en}, shabad ${t.n}`;
   if (t.kind === 'shabad') { const p = lastPlace({ target: t }); return `${SOURCES[t.src].en}, ${p && 'section' in p ? `section ${p.section}` : `shabad ${t.n}`}`; }
   if (t.kind === 'bani') return baniName || `Bani ${t.n}`;
   return `${SOURCES.A.en}, shabad ${t.n}`;
+}
+
+// Where a search hit opens: a page of G, D, B or S at that line, or the shabad of N or R (and of B's Kabits).
+export function hitTarget(h: Hit): Target | null {
+  if (isKabit(h)) return h.shabadId ? { kind: 'shabad', src: 'B', n: h.shabadId } : null;
+  if (h.source && ['G', 'D', 'B', 'S'].includes(h.source) && typeof h.ang === 'number') return { kind: 'page', src: h.source, n: h.ang };
+  if ((h.source === 'N' || h.source === 'R') && h.shabadId) return { kind: 'shabad', src: h.source, n: h.shabadId };
+  return null;
 }
 
 // ---------- offline copies ----------
