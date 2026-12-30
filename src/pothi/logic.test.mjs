@@ -330,5 +330,8 @@ test('a full list, or as many lists as there can be, is said in the sheet and ne
 test('deleting a list on a page opened by its address leads to My Gutka, never to Home', () => {
   assert.match(readFileSync(new URL('../../app/pothi/list.tsx', import.meta.url), 'utf8'), /deleteList\(s, list\.id\)\); router\.dismissTo\('\/pothi\/gutka' as never\);/);
 });
+test('the words box writes each language in its own letters', () => {
+  assert.match(readFileSync(new URL('../../app/pothi/index.tsx', import.meta.url), 'utf8'), /typo\('body', words \|\| S\.wordsPlaceholder\)\.fontFamily/);
+});
 
 console.log(`\n${n} tests passed`);

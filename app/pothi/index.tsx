@@ -137,7 +137,7 @@ export default function Pothi() {
               autoCapitalize="none"
               returnKeyType="search"
               accessibilityLabel={S.byWords}
-              style={{ minHeight: 52, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18 }}
+              style={{ minHeight: 52, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: typo('body', words || S.wordsPlaceholder).fontFamily, fontSize: 18 }}
             />
             <LangHint />
             {wordsMode(wq, false) !== 'gurmukhi' ? <View style={{ flexDirection: 'row' }}><Pill label={S.wordsEnglish} active={english} onPress={() => setEnglish(!english)} /></View> : null}
