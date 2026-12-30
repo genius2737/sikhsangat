@@ -97,6 +97,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/dailyhukamnama/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/dailyquote/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/dailyquote/meaning.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/dailyquote/remind.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/favourites/savedHukam.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/home/today.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/home/places.test.mjs",

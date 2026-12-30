@@ -15,7 +15,7 @@ import { apiBase } from '@/apiBase';
 // The same server address as src/content.tsx's API_URL (read here so this file runs under the plain Node tests).
 const apiUrl = () => apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
 import { type CalEvent, reminderId } from './logic.ts';
-import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, draftForEvent, firesBetween, newId, nextFires, refresh, scheduleKey, title as titleOf } from './remind.ts';
+import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, draftForEvent, firesBetween, newId, nextFires, refresh, scheduleKey, title as titleOf, titleIn } from './remind.ts';
 import { reminderWords } from './remindStrings.ts';
 import { webSubscription } from '../alerts/webpush.ts';
 
@@ -53,9 +53,12 @@ function load() {
 
 const persist = () => AsyncStorage.setItem(KEY, JSON.stringify(list)).catch(() => {});
 
-export const textFor = (r: Reminder, lang: Parameters<typeof reminderWords>[0] = 'en', date?: Date) => {
-  const w = reminderWords(lang);
-  return { title: titleOf(r, w), body: r.leadDays === 1 ? w.bodyTomorrow(r.title) : w.bodyToday(r.title) };
+// The calendar as last seen: a reminder saved now gets its dates at once, and a day of it is named in the reader's language.
+let calendarDays: CalEvent[] = [];
+
+export const textFor = (r: Reminder, lang: Parameters<typeof reminderWords>[0] = 'en') => {
+  const w = reminderWords(lang), name = titleIn(r, calendarDays, lang);
+  return { title: titleOf({ ...r, title: name }, w), body: r.leadDays === 1 ? w.bodyTomorrow(name) : w.bodyToday(name) };
 };
 
 // ---- Phone: schedule ----
@@ -163,9 +166,6 @@ export async function remove(id: string) {
 export function dismissAlert(key: string) { alerts = alerts.filter((a) => a.key !== key); emit(); }
 
 // ---- Keeping up with the calendar ----
-
-// The calendar as last seen, so a reminder saved now gets its dates at once.
-let calendarDays: CalEvent[] = [];
 
 // Takes the dashboard's current dates and names; reschedules when anything changed.
 export async function syncWithEvents(events: CalEvent[]) {

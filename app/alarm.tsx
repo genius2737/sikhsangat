@@ -2,7 +2,7 @@
 // With "Open my Amritvela routine" on (feat_amritvela_routine): an alarm with no kirtan opens the routine straight away;
 // with a kirtan, the kirtan starts and a button opens the routine (the kirtan keeps playing while you read).
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, Card, P, Screen, useTheme, type, typo } from '@/ui';
 import { useContent } from '@/content';
@@ -77,8 +77,11 @@ export default function AlarmScreen() {
     );
   }
   // Not opened by the alarm: say what is set, or that nothing is, with the way to set it (L8). Nothing starts to play.
-  const shows = alarmPage(alarm, key);
+  const shows = alarmPage(alarm, key, Platform.OS === 'web');
   if (shows === 'loading' && !key) return <Screen>{null}</Screen>;
+  if (shows === 'web') {
+    return <Screen><P muted>{at('The Gurbani alarm works in the Sangat Saathi app on your phone. A web page cannot wake you while it is closed.')}</P><HomeButton /></Screen>;
+  }
   if (alarm && (shows === 'none' || shows === 'set')) {
     return (
       <Screen>

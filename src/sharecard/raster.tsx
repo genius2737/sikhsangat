@@ -3,13 +3,15 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { pngBase64, rasterHtml } from './logic';
+import { CARD_H, CARD_W, pngBase64, rasterHtml } from './logic';
+import { withFonts } from './fonts';
 import { useNoWayOut } from '@/links/noWayOut';
 
 type Job = { html: string; done: (message: string) => void };
 let show: ((job: Job | null) => void) | null = null;
 
-export function renderPng(svg: string): Promise<string> {
+export async function renderPng(card: string, w = CARD_W, h = CARD_H): Promise<string> {
+  const svg = await withFonts(card);
   return new Promise((ok, bad) => {
     if (!show) { bad(new Error('card')); return; }
     const timer = setTimeout(() => done('error'), 10000);
@@ -19,7 +21,7 @@ export function renderPng(svg: string): Promise<string> {
       const png = pngBase64(message);
       if (png) ok(png); else bad(new Error('card'));
     };
-    show({ html: rasterHtml(svg), done });
+    show({ html: rasterHtml(svg, w, h), done });
   });
 }
 

@@ -202,7 +202,7 @@ function NoteLine({ note, onSave }: { note: string; onSave: (s: string) => void 
           accessibilityLabel={ct('Your line under the count')}
           returnKeyType="done"
           onSubmitEditing={() => { onSave(cleanNote(draft)); setEditing(false); }}
-          style={[type.body, { width: '100%', minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, textAlign: 'center' }]}
+          style={[type.body, { fontFamily: typo('body', draft || ct('e.g. Waheguru ji')).fontFamily, width: '100%', minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, textAlign: 'center' }]}
         />
         <Row style={{ justifyContent: 'center', marginTop: 10 }}>
           <Pill label={ct('Cancel')} onPress={() => setEditing(false)} />

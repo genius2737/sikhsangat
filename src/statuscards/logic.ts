@@ -5,11 +5,11 @@
 //   - cardSvg(): the picture as SVG text; sharecard/share.ts-style code turns it into a PNG.
 // Original design: one flat colour, a thin rule, large Gurmukhi. No gradient, no emoji, no Khanda or Ik Onkar, and no
 // photo or name ever sits behind or over the Gurbani: the photo has its own space above it, the name its own line below.
-import { wrap, esc, APP_NAME, CARD_W, CARD_H } from '../sharecard/logic.ts';
+import { wrap, esc, cardFont, cardMeaning, GURBANI_FONT, isIndic, APP_NAME, CARD_W, CARD_H } from '../sharecard/logic.ts';
 import { joinClosingMarks } from '../reader/closing.ts';
 import { headingFrom, aidsFor, type Lang, type HukamLine } from '../dailyhukamnama/logic.ts';
 import { NO_RULE, aloneLines, type Rule } from '../dailyquote/alone.ts';
-import { type CalEvent, type Category, upcoming } from '../calendar/logic.ts';
+import { type CalEvent, type Category, eventTitle, upcoming } from '../calendar/logic.ts';
 
 export const FLAG = 'status_cards';
 export const NAME_KEY = 'sangat-saathi:status-cards:v1';
@@ -74,7 +74,7 @@ export function occasions(events: CalEvent[], now: Date, windowDays = EVENT_WIND
 
 export const MAX_GURMUKHI = 110; // longer lines do not fit at a readable size, so they are not chosen
 export type BaniLine = { gurmukhi: string; ang?: number; line?: number; header?: number; english?: string; punjabi?: string; hindi?: string };
-export type Picked = { gurmukhi: string; meaning: string; ang: number | null };
+export type Picked = { gurmukhi: string; meaning: string; ang: number | null; of: number }; // of: how many lines there are to choose from
 
 const seedOf = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
@@ -95,7 +95,7 @@ export function pickLine(lines: BaniLine[], seed: string, lang: Lang, variant = 
   const ok = aloneLines(lines.filter((l) => !headingFrom({ ...l, meant: l.punjabi ? true : null }) && hasSggsAng(l) && fitsCard(l.gurmukhi)), rule);
   if (!ok.length) return null;
   const l = ok[(seedOf(seed) + Math.max(0, Math.floor(variant))) % ok.length];
-  return { gurmukhi: l.gurmukhi, meaning: meaningOf(l, lang), ang: l.ang ?? null };
+  return { gurmukhi: l.gurmukhi, meaning: meaningOf(l, lang), ang: l.ang ?? null, of: ok.length };
 }
 
 // The same for the lines of today's Hukamnama (the shape src/dailyhukamnama uses).
@@ -103,7 +103,7 @@ export function pickHukamLine(lines: HukamLine[], day: string, ang: number | nul
   const ok = aloneLines(lines.filter((l) => !l.heading && fitsCard(l.gurmukhi)), rule);
   if (!ok.length) return null;
   const l = ok[(seedOf('today:' + day) + Math.max(0, Math.floor(variant))) % ok.length];
-  return { gurmukhi: l.gurmukhi, meaning: aidsFor(l, lang).meaning, ang: l.ang ?? ang };
+  return { gurmukhi: l.gurmukhi, meaning: aidsFor(l, lang).meaning, ang: l.ang ?? ang, of: ok.length };
 }
 
 // ---------- looks ----------
@@ -146,8 +146,6 @@ export type Who = { name: string; photo: string | null };
 
 // ---------- the picture ----------
 
-export const GURMUKHI_FONT = "'Noto Sans Gurmukhi', 'Raavi', 'Gurmukhi MN', sans-serif";
-export const LATIN_FONT = "'DM Sans', 'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif";
 const SIZES = [104, 92, 82, 72, 64, 56]; // Gurmukhi sizes tried, biggest first; the line height is always 1.95 times the size
 const LH = 1.95;
 const MARGIN = 96;
@@ -163,9 +161,10 @@ function area(layout: LayoutId, photo: boolean): Area {
 }
 
 // The biggest size at which the whole line fits the area; never cut (null when even the smallest does not fit).
-function layoutFor(text: string, layout: LayoutId, photo: boolean, meaningRows = 0): (Fit & { area: Area }) | null {
+// `under`: the height kept free below it for the meaning.
+function layoutFor(text: string, layout: LayoutId, photo: boolean, under = 0): (Fit & { area: Area }) | null {
   const a = area(layout, photo);
-  const room = a.bottom - a.top - (meaningRows ? meaningRows * 46 + 40 : 0);
+  const room = a.bottom - a.top - under;
   const width = a.right - a.left - (layout === 'frame' ? 60 : 0);
   for (const size of SIZES) {
     const rows = wrap(text, Math.max(6, Math.floor(width / (size * 0.52))));
@@ -173,6 +172,22 @@ function layoutFor(text: string, layout: LayoutId, photo: boolean, meaningRows =
   }
   return null;
 }
+
+// The meaning under the line, always whole: the sizes that leave the Gurmukhi biggest are taken. null when it does not fit
+// even at the smallest; the card is then without it and the page says so.
+type Meaning = { rows: string[]; size: number; gap: number; h: number };
+const MEANING_SIZES = [36, 32, 28, 25];
+function withMeaning(g: string, meaning: string, layout: LayoutId, photo: boolean) {
+  let best: { fit: Fit & { area: Area }; m: Meaning } | null = null;
+  const text = cardMeaning(meaning), a = area(layout, photo), width = a.right - a.left - (layout === 'frame' ? 60 : 0);
+  for (const size of MEANING_SIZES) {
+    const rows = wrap(text, Math.floor(width / (size * 0.56))), gap = Math.round(size * (isIndic(text) ? 1.9 : 1.6)), h = rows.length * gap + 40;
+    const fit = layoutFor(g, layout, photo, h);
+    if (fit && (!best || fit.size > best.fit.size)) best = { fit, m: { rows, size, gap, h } };
+  }
+  return best;
+}
+export const meaningFits = (c: Pick<CardContent, 'gurmukhi' | 'meaning'>, layout: LayoutId, photo: boolean) => !c.meaning || !!withMeaning(joinClosingMarks(c.gurmukhi), c.meaning, layout, photo);
 
 export type CardContent = {
   gurmukhi: string;
@@ -186,27 +201,30 @@ export type CardContent = {
 
 export const CREDIT = { pa: 'ਗੁਰਬਾਣੀ: BaniDB (api.banidb.com)', en: 'Gurbani: BaniDB (api.banidb.com)', hi: 'गुरबाणी: BaniDB (api.banidb.com)' } as const;
 
-const text = (s: string, x: number, y: number, size: number, fill: string, font: string, anchor: string, weight = 400) =>
-  `<text x="${x}" y="${y}" font-size="${size}" font-family="${font}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`;
+const text = (s: string, x: number, y: number, size: number, fill: string, anchor: string, strong = false, font = cardFont(s, strong)) =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-family="${font}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`;
+
+// A line at the top or the foot stands in one row: a long day's name or a long name is written smaller, never past the edge.
+const oneRow = (s: string, size: number, room: number, wide: number) => Math.min(size, Math.floor(room / (Math.max(1, [...s].length) * wide)));
 
 export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who: Who): string {
   const th = themeOf(themeId);
   const photo = cleanPhoto(who.photo);
   const name = cleanName(who.name);
   const g = joinClosingMarks(c.gurmukhi);
-  const mRows = c.meaning ? wrap(c.meaning, 44).slice(0, 3) : [];
-  // The meaning is optional: it is dropped, not squeezed, when the Gurmukhi would then have to be smaller.
-  let fit = layoutFor(g, layout, !!photo, mRows.length);
-  let meaning = mRows;
-  if (!fit || (mRows.length && fit.size < (layoutFor(g, layout, !!photo)?.size ?? 0))) { meaning = []; fit = layoutFor(g, layout, !!photo); }
+  const both = c.meaning ? withMeaning(g, c.meaning, layout, !!photo) : null;
+  const meaning = both?.m;
+  let fit = both?.fit ?? layoutFor(g, layout, !!photo);
   if (!fit) fit = { size: SIZES[SIZES.length - 1], rows: wrap(g, 14), gap: Math.round(SIZES[SIZES.length - 1] * LH), area: area(layout, !!photo) };
   const { area: a } = fit;
   const anchor = layout === 'side' ? 'start' : 'middle';
   const x = layout === 'side' ? a.left : CARD_W / 2;
   const blockH = fit.rows.length * fit.gap;
   // Centre the block in the room between the top of the area and the meaning rows.
-  const room = a.bottom - a.top - (meaning.length ? meaning.length * 46 + 40 : 0);
+  const room = a.bottom - a.top - (meaning?.h ?? 0);
   const y0 = a.top + Math.max(0, Math.round((room - blockH) / 2)) + Math.round(fit.size * 1.15);
+  const across = a.right - a.left;
+  const foot = layout === 'frame' ? 1290 : 1318; // inside the frame's line, which stands at 1306
   const parts: string[] = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">`);
   parts.push(`<rect width="${CARD_W}" height="${CARD_H}" fill="${th.bg}"/>`);
@@ -214,7 +232,7 @@ export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who:
   if (layout === 'side') parts.push(`<rect x="96" y="${a.top}" width="8" height="${a.bottom - a.top}" fill="${th.accent}"/>`);
   // Top: the occasion, and the person's photo in a space of its own above the Gurbani.
   const labelX = layout === 'side' ? a.left : CARD_W / 2;
-  parts.push(text(c.label, labelX, 150, 48, th.sub, LATIN_FONT, anchor, 700));
+  parts.push(text(c.label, labelX, 150, oneRow(c.label, 48, across, 0.5), th.sub, anchor, true));
   if (photo) {
     const cx = layout === 'side' ? a.left + 130 : CARD_W / 2, cy = 360, r = 130;
     parts.push(`<defs><clipPath id="ph"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>`);
@@ -224,18 +242,18 @@ export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who:
     parts.push(`<rect x="${CARD_W / 2 - 100}" y="205" width="200" height="6" fill="${th.accent}"/>`);
   }
   // Middle: the Gurbani, exactly as BaniDB gives it (only joined at its closing marks and XML-escaped), never cut.
-  fit.rows.forEach((row, i) => parts.push(text(row, x, y0 + i * fit.gap, fit.size, th.ink, GURMUKHI_FONT, anchor, 700)));
-  if (meaning.length) {
-    const my = a.bottom - meaning.length * 46 + 20;
-    meaning.forEach((row, i) => parts.push(text(row, x, my + i * 46, 36, th.sub, LATIN_FONT, anchor)));
+  fit.rows.forEach((row, i) => parts.push(text(row, x, y0 + i * fit.gap, fit.size, th.ink, anchor, false, GURBANI_FONT)));
+  if (meaning) {
+    const my = a.bottom - (meaning.rows.length - 1) * meaning.gap - 6;
+    meaning.rows.forEach((row, i) => parts.push(text(row, x, my + i * meaning.gap, meaning.size, th.sub, anchor)));
   }
   // Foot: the Ang and the bani, the person's name, then the credits.
   const ref = [c.ang ? `${c.angWord} ${c.ang}` : '', c.source].filter(Boolean).join('  ·  ');
   parts.push(`<rect x="${layout === 'side' ? a.left : CARD_W / 2 - 60}" y="1086" width="120" height="4" fill="${th.accent}"/>`);
-  parts.push(text(ref, labelX, 1150, 40, th.ink, LATIN_FONT, anchor, 700));
-  if (name) parts.push(text(name, labelX, 1214, 38, th.sub, LATIN_FONT, anchor));
-  parts.push(text(c.credit, labelX, 1280, 28, th.sub, LATIN_FONT, anchor));
-  parts.push(text(APP_NAME, layout === 'side' ? CARD_W - MARGIN : CARD_W - MARGIN, 1318, 24, th.sub, LATIN_FONT, 'end'));
+  parts.push(text(ref, labelX, 1150, 40, th.ink, anchor, true));
+  if (name) parts.push(text(name, labelX, layout === 'frame' ? 1206 : 1214, oneRow(name, 38, across, 0.62), th.sub, anchor));
+  parts.push(text(c.credit, labelX, foot - 38, 28, th.sub, anchor));
+  parts.push(text(APP_NAME, CARD_W - MARGIN, foot, 24, th.sub, 'end'));
   parts.push('</svg>');
   return parts.join('');
 }
@@ -245,13 +263,15 @@ export const cardFile = (kind: CardKind, when = new Date()) =>
 
 // ---------- saved choices ----------
 
-export type Prefs = { lang: Lang; theme: ThemeId; layout: LayoutId; name: string; meaning: boolean };
-export const DEFAULT_PREFS: Prefs = { lang: 'en', theme: 'paper', layout: 'centre', name: '', meaning: false };
+// own: the language was chosen on this page; without it the page follows the app language, whatever else is saved.
+export type Prefs = { lang: Lang; own: boolean; theme: ThemeId; layout: LayoutId; name: string; meaning: boolean };
+export const DEFAULT_PREFS: Prefs = { lang: 'en', own: false, theme: 'paper', layout: 'centre', name: '', meaning: false };
 export function cleanPrefs(raw: unknown): Prefs {
   let r: any = raw;
   if (typeof raw === 'string') { try { r = JSON.parse(raw); } catch { r = null; } }
   return {
     lang: r?.lang === 'pa' || r?.lang === 'hi' || r?.lang === 'en' ? r.lang : DEFAULT_PREFS.lang,
+    own: r?.own === true && (r?.lang === 'pa' || r?.lang === 'hi' || r?.lang === 'en'),
     theme: themeOf(r?.theme).id,
     layout: isLayout(r?.layout) ? r.layout : DEFAULT_PREFS.layout,
     name: cleanName(r?.name),
@@ -290,6 +310,8 @@ export const TEXT = {
   // DRAFT for a native reader (Punjabi, Hindi), 24 Dec 2026: the link under every card.
   fullShabad: { pa: 'ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ', en: 'Read the full shabad', hi: 'पूरा शबद पढ़ें' },
   fullBani: { pa: 'ਪੂਰੀ ਬਾਣੀ ਪੜ੍ਹੋ', en: 'Read the full bani', hi: 'पूरी बाणी पढ़ें' },
+  // DRAFT for a native reader (Punjabi, Hindi), 30 Dec 2026: "Meaning on the card" is on, but it is too long to stand there whole.
+  meaningLong: { pa: 'ਇਸ ਪੰਗਤੀ ਦਾ ਅਰਥ ਲੰਮਾ ਹੈ, ਇਸ ਲਈ ਕਾਰਡ ਉੱਤੇ ਪੂਰਾ ਨਹੀਂ ਆਉਂਦਾ।', en: 'The meaning of this line is too long to stand whole on the card, so it is left out.', hi: 'इस पंक्ति का अर्थ लंबा है, इसलिए कार्ड पर पूरा नहीं आता।' },
   dayNote: { pa: 'ਪਿਛਲੇ ਦਿਨ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚੋਂ ਹੈ।', en: 'From an earlier day’s Hukamnama.', hi: 'पिछले दिन के हुकमनामे से।' },
   hukamSource: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', en: 'Today’s Hukamnama', hi: 'आज का हुकमनामा' },
   today: { pa: 'ਅੱਜ', en: 'today', hi: 'आज' },
@@ -308,8 +330,8 @@ export function whenWords(days: number, lang: Lang): string {
   return lang === 'en' ? `in ${days} days` : lang === 'pa' ? `${days} ${TEXT.inDays[lang]}` : `${days} ${TEXT.inDays[lang]}`;
 }
 
-// The occasion line printed on the card: the Calendar's own title for an event, else the kind's words in the card's language.
+// The occasion line printed on the card: an event's title as the Calendar shows it in the card's language, else the kind's words.
 export function labelFor(o: Occasion, lang: Lang): string {
-  if (o.eventId) return lang === 'pa' && o.gurmukhi ? o.gurmukhi : o.title;
+  if (o.eventId) return eventTitle(o, lang);
   return KIND_WORDS[o.kind][lang];
 }

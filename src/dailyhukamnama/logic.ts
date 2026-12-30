@@ -183,6 +183,8 @@ export function dayLabel(date: string, locale?: string, parts: Parts = { weekday
 }
 // The recording's name in the player and on Continue listening: "Hukamnama, 24 December, Ang 616" (critique M23).
 const RECORDING_NAME = { en: 'Hukamnama', pa: 'ਹੁਕਮਨਾਮਾ', hi: 'हुकमनामा' };
+// "Hukamnama, 24 December 2026": an earlier day's, by its date.
+export const hukamOf = (date: string, lang: Lang, locale?: string) => `${RECORDING_NAME[lang]}, ${dayLabel(date, locale, { year: true })}`;
 export function recordingTitle(kind: 'hukamnama' | 'katha', day: { date: string; ang?: number | null }, lang: Lang, locale?: string): string {
   return [kind === 'katha' ? TEXT.katha[lang] : '', RECORDING_NAME[lang], dayLabel(day.date, locale, {}), day.ang ? `${TEXT.ang[lang]} ${day.ang}` : ''].filter(Boolean).join(', ');
 }
@@ -197,6 +199,21 @@ export function previousDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   const p = new Date(Date.UTC(y, m - 1, d - 1));
   return `${p.getUTCFullYear()}-${String(p.getUTCMonth() + 1).padStart(2, '0')}-${String(p.getUTCDate()).padStart(2, '0')}`;
+}
+
+// The day after an earlier day, when that is an earlier day too (null from yesterday on: "Back to today's" leads there).
+export function nextDate(date: string, today = indiaDate()): string | null {
+  const [y, m, d] = date.split('-').map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+  return next < today ? next : null;
+}
+
+// The earlier day a page address asks for; null for today's: also for today's own date, a day still to come and a date that
+// is none (30 February), which showed another day's shabad under a wrong date.
+export function askedDay(date: unknown, today = indiaDate()): string | null {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date >= today) return null;
+  const d = new Date(date + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date ? date : null;
 }
 
 // The saved reminder time as HH:MM for the remind / remindOn words; an unusable value falls back to the default 06:00.

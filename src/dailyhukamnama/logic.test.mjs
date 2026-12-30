@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { withRecord,
-  LANGS, TEXT, aidsFor, archiveRows, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, indiaDate, previousDate, recordingTitle, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId, titleDate,
+  LANGS, TEXT, aidsFor, archiveRows, cleanArchive, cleanDay, cleanPrefs, dayFromVerses, dayLabel, followLines, headingFrom, askedDay, indiaDate, nextDate, previousDate, recordingTitle, isHeading, isSgpcAudio, karaokeMode, lineIndex, savedFirst, scrollForLine, timingsId, titleDate,
 } from './logic.ts';
 import { pageLocale } from '../chrome/dates.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
@@ -309,6 +309,14 @@ console.log(`\nall ${tests.length} daily hukamnama app tests passed`);
 
 assert.equal(previousDate('2026-03-01'), '2026-02-28');
 assert.equal(previousDate('2027-01-01'), '2026-12-31');
+assert.equal(nextDate('2026-12-31', '2027-01-04'), '2027-01-01');
+assert.equal(nextDate('2026-02-28', '2026-12-30'), '2026-03-01');
+assert.equal(nextDate('2027-01-03', '2027-01-04'), null, 'the next one is today: the way back to today is there already');
+assert.equal(nextDate('2027-01-04', '2027-01-04'), null);
+assert.equal(askedDay('2027-01-03', '2027-01-04'), '2027-01-03');
+for (const d of ['2027-01-04', '2030-01-01', '2026-02-30', 'abc', '', undefined]) assert.equal(askedDay(d, '2027-01-04'), null, `${d}: today's`);
+assert.match(read('../../app/hukamnama.tsx'), /const want = askedDay\(date\);/);
+assert.match(read('../../app/hukamnama.tsx'), /onPress=\{\(\) => openDay\(after\)\}/, 'the page offers the day after');
 for (const k of ['bringing', 'yesterday', 'remind', 'remindOn']) for (const l of LANGS) assert.ok(TEXT[k][l].length > 0, k + ' ' + l);
 console.log('ok  : previous date and the not-yet wording');
 

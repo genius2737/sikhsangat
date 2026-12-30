@@ -77,4 +77,13 @@ await test('H24: exact alarms: warned only when the phone says no', async () => 
   assert.match(set, /onPress=\{openExact\}/);
   assert.match(mod, /Function\("openExactAlarmSettings"\)[\s\S]{0,160}ACTION_REQUEST_SCHEDULE_EXACT_ALARM/);
 });
+await test('the alarm\'s own line in the phone\'s notification settings is in the app language', async () => {
+  const { alarmText } = await import('./strings.ts');
+  n.channels = [];
+  await S.syncAlarmOnStart();
+  await S.applyAlarm(alarm, true, (en, v) => alarmText('pa', en, v));
+  const [, c] = n.channels.filter(([id]) => id === 'kirtan-alarm').at(-1);
+  assert.match(c.name, /[\u0A00-\u0A7F]/); assert.match(c.description, /[\u0A00-\u0A7F]/);
+  assert.doesNotMatch(c.name + c.description, /[A-Za-z]/);
+});
 console.log(`alarm schedule: ${count} tests passed`);

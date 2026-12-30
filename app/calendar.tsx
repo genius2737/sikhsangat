@@ -12,7 +12,7 @@ import { Icon } from '@/art/Icon';
 import { EventDetail, ReminderSwitch } from '@/calendar/EventDetail';
 import { CategoryDot, ReviewNote, VerifyNote } from '@/calendar/notes';
 import { useEventReminderSync, useEvents, useNow } from '@/calendar/hooks';
-import { RemindersPanel } from '@/calendar/RemindersPanel';
+import { DueReminders, RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';
 import { nanakshahiSpan } from '@/calendar/nanakshahi';
 import { calendarLine, monthsLine } from '@/review/sangrand';
@@ -234,6 +234,7 @@ function CalendarScreen() {
 
   return (
     <Screen grid>
+      {remindersFix ? <DueReminders /> : null}
       <Text accessibilityRole="header" style={[typo('heading', today), { color: t.ink }]}>{today}</Text>
       <Text style={[typo('small', todayLine), { color: t.sub, marginBottom: 12 }]}>{todayLine}</Text>
       {lay && hero && !find.active ? <NextHero occ={hero} onOpen={() => setOpen(hero.event)} /> : null}

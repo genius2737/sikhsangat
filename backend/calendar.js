@@ -1,12 +1,18 @@
 // Calendar events: adding the generated Sikh calendar (src/data/seed/events.json) to the dashboard's own list
-// without ever changing or bringing back what the owner edited or deleted. Used by scripts/seed-calendar.js and tests.
+// without ever changing or bringing back what the owner edited or deleted. Used by the server's start (syncCalendar),
+// scripts/seed-calendar.js and tests.
 //
 // The seed state file remembers a fingerprint of every row the seed wrote. On the next run a stored row is
 //   - left alone if the owner changed it (its fingerprint no longer matches) or deleted it (its id is remembered),
 //   - refreshed if the owner never touched it and the seed now has a better version (e.g. a corrected note),
 //   - added if it is new.
 // The three placeholder rows of the first release (e1, e2, e3) are removed only while they are exactly as shipped.
+// Until 30 December 2026 this ran only by hand (npm run seed:calendar), so a server that had its list since November went on
+// showing the names of then ("Puranmashi (Poh)", in English on a Hindi page). syncCalendar does the same at each server start.
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const { writeAtomic, writeVersion } = require('./atomicjson');
 
 // The fields the dashboard stores for an event; missing ones count as empty, as after a save in the dashboard.
 const FIELDS = ['date', 'title', 'gurmukhi', 'category', 'note', 'checked', 'review'];
@@ -38,12 +44,18 @@ function isLegacy(r) {
 
 const sameDay =(a, b) => a.date === b.date && String(a.title || '').trim().toLowerCase() === String(b.title || '').trim().toLowerCase();
 
-// stored: the dashboard's rows; seed: the generated rows; applied: { id: fingerprint } from the last run.
+// The calendar as first shipped (commit 5af0de3, 20 November 2026): { id: fingerprint }. A server that copied that list by
+// itself has no record of it, so these say which of its rows are still exactly ours.
+const SHIPPED = require('./calendar-shipped.json');
+
+// stored: the dashboard's rows; seed: the generated rows; applied: { id: fingerprint } from the last run (null: no run yet).
 // Returns the new rows, what changed, and the new `applied` map. Stored rows keep their order; new rows go at the end.
 function mergeSeed(stored, seed, applied = {}) {
   const done = { ...(applied && typeof applied === 'object' && !Array.isArray(applied) ? applied : {}) };
   let rows = Array.isArray(stored) ? stored.slice() : [];
   let added = 0, updated = 0, removed = 0, kept = 0;
+  // A list with the first shipped calendar in it but no record: a shipped row that is missing was deleted by the owner.
+  const copied = !applied && rows.some((r) => r && SHIPPED[r.id]);
 
   rows = rows.filter((r) => {
     if (isLegacy(r)) { removed++; return false; }
@@ -56,16 +68,18 @@ function mergeSeed(stored, seed, applied = {}) {
     const fp = fingerprint(s);
     const at = index.get(s.id);
     if (at !== undefined) {
-      const mine = done[s.id];
+      const now = fingerprint(rows[at]);
+      const mine = done[s.id] || (now === SHIPPED[s.id] ? now : undefined);
       // Copied by the server on its first start (exactly the seed row): ours, so later runs may refresh it.
-      if (!mine && fingerprint(rows[at]) === fp) { done[s.id] = fp; continue; }
-      if (mine && fingerprint(rows[at]) === mine) {
-        if (mine !== fp) { rows[at] = { ...s }; updated++; }
+      if (!mine && now === fp) { done[s.id] = fp; continue; }
+      if (mine && now === mine) {
+        if (mine !== fp) { rows[at] = { ...rows[at], ...s }; updated++; }
         done[s.id] = fp;
       } else kept++; // edited by the owner, or added by hand under the same id: never overwritten
       continue;
     }
     if (done[s.id]) { kept++; continue; } // the owner deleted it
+    if (copied && SHIPPED[s.id]) { kept++; done[s.id] = fp; continue; } // deleted before there was a record
     if (rows.some((r) => sameDay(r, s))) { kept++; done[s.id] = fp; continue; } // the owner already has this day
     rows.push({ ...s });
     index.set(s.id, rows.length - 1);
@@ -73,6 +87,24 @@ function mergeSeed(stored, seed, applied = {}) {
     added++;
   }
   return { rows, added, updated, removed, kept, applied: done };
+}
+
+// Brings the server's own list up to date with the generated calendar, before it answers anything (server.js). The rules
+// are mergeSeed's, and the record is the one `npm run seed:calendar` keeps. A list the owner emptied stays empty; a damaged
+// file is left alone. Returns { added, updated, removed } when something changed, else null.
+function syncCalendar(dataDir, seedDir) {
+  const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
+  try {
+    const file = path.join(dataDir, 'events.json'), recFile = path.join(dataDir, 'events-seed.json');
+    const stored = read(file), seed = read(path.join(seedDir, 'events.json')), rec = read(recFile);
+    if (!Array.isArray(stored) || !stored.length || !Array.isArray(seed)) return null; // no list yet: the server copies the whole calendar when it is first read
+    const before = rec && rec.applied && typeof rec.applied === 'object' ? rec.applied : null;
+    const r = mergeSeed(stored, seed, before);
+    const changed = r.added || r.updated || r.removed;
+    if (changed) { writeAtomic(file, JSON.stringify(r.rows, null, 2)); writeVersion(dataDir); }
+    if (!before || JSON.stringify(before) !== JSON.stringify(r.applied)) writeAtomic(recFile, JSON.stringify({ applied: r.applied, updatedAt: new Date().toISOString() }, null, 2));
+    return changed ? { added: r.added, updated: r.updated, removed: r.removed } : null;
+  } catch (e) { console.error('The calendar was not brought up to date:', e.code || e.message); return null; }
 }
 
 // When the calendar's dates run out (M38), so the dashboard can say so half a year before. The rows are for one year each;
@@ -96,4 +128,4 @@ function datesEnd(rows, now = new Date()) {
   return { last, warn: now >= from, ended: last < today };
 }
 
-module.exports = { FIELDS, LEGACY, fingerprint, mergeSeed, datesEnd, WARN_MONTHS };
+module.exports = { FIELDS, LEGACY, SHIPPED, fingerprint, mergeSeed, syncCalendar, datesEnd, WARN_MONTHS };

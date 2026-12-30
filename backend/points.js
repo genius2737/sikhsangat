@@ -242,14 +242,26 @@ function breakdown(ledger, from = 0) {
 }
 
 // What the Seva screen shows. The server sends it for an account; the phone works it out for a guest.
-function overview(result, now = Date.now()) {
+// "This week" and "this month" are the person's own: they turn at midnight where the person is. (The leaderboard keeps one
+// window for everybody, in UTC, so nobody's place turns on where they live.)
+function overview(result) {
   const { ledger, streak, day, done } = result;
+  const monday = new Date((dayNumber(day) - ((dayNumber(day) + 3) % 7)) * DAY_MS).toISOString().slice(0, 10); // day 0 was a Thursday
+  const since = (from) => breakdown(ledger.filter((x) => x.day >= from));
   return {
     day, streak,
     today: { points: result.today, ...(done[day] || { paath: 0, mala: 0 }) },
-    breakdown: { week: breakdown(ledger, weekStart(now)), month: breakdown(ledger, monthStart(now)), all: breakdown(ledger) },
+    breakdown: { week: since(monday), month: since(day.slice(0, 7)), all: breakdown(ledger) },
     days: Object.keys(done).sort().slice(-400),
   };
+}
+
+// Figures kept from an earlier day (the server's last answer, while the phone is offline or a page stays open past
+// midnight): nothing of that day is "today" any more. A streak not carried on by yesterday has ended.
+function onDay(o, day) {
+  if (!o || day <= o.day) return o;
+  const last = o.streak.lastDay, alive = last && dayNumber(day) - dayNumber(last) <= 1;
+  return { ...o, day, today: { points: 0, paath: 0, mala: 0 }, streak: alive ? o.streak : { ...o.streak, current: 0 } };
 }
 
 // The dashboard's "what would this person score": one day, through the same formula as everyone's points.
@@ -277,4 +289,4 @@ function preview(cfg, { paaths = [], malas = 0, streakDays = 1, amritvela = fals
 function weekStart(now) { const d = new Date(now); d.setUTCHours(0, 0, 0, 0); return d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY_MS; }
 function monthStart(now) { const d = new Date(now); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); }
 
-module.exports = { DEFAULT_CONFIG, WEIGHTS, MIN_SECONDS, DAY_MS, MAX_AGE_MS, MAX_AHEAD_MS, cleanConfig, weightOf, minSecondsOf, zoneOk, localParts, inAmritvela, cleanEvent, compute, pointsBetween, breakdown, overview, preview, weekStart, monthStart };
+module.exports = { DEFAULT_CONFIG, WEIGHTS, MIN_SECONDS, DAY_MS, MAX_AGE_MS, MAX_AHEAD_MS, cleanConfig, weightOf, minSecondsOf, zoneOk, localParts, inAmritvela, cleanEvent, compute, pointsBetween, breakdown, overview, onDay, preview, weekStart, monthStart };

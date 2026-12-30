@@ -51,9 +51,9 @@ export type ExactState = 'ok' | 'late' | 'unknown';
 export const exactState = (allowed: boolean | null): ExactState => (allowed === null ? 'unknown' : allowed ? 'ok' : 'late');
 
 // What the alarm page shows. `key`: the kirtan named by the notification that opened it. Opened any other way it does not start
-// anything: it says which alarm is set, or that none is (L8).
-export type AlarmPage = 'loading' | 'ring' | 'set' | 'none';
-export const alarmPage = (a: Alarm | null, key: string | undefined): AlarmPage => (!a ? 'loading' : key ? 'ring' : a.enabled ? 'set' : 'none');
+// anything: it says which alarm is set, or that none is (L8). On the website, where no alarm can be set, it says that.
+export type AlarmPage = 'loading' | 'ring' | 'set' | 'none' | 'web';
+export const alarmPage = (a: Alarm | null, key: string | undefined, web = false): AlarmPage => (!a ? 'loading' : key ? 'ring' : a.enabled ? 'set' : web ? 'web' : 'none');
 
 export const snoozeDate = (now: number, minutes: number) => new Date(now + clampInt(minutes, 1, 60, DEFAULT_SNOOZE) * 60000);
 

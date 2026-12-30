@@ -77,6 +77,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'The alarm is off: choose a kirtan to switch it on again.': { pa: 'ਅਲਾਰਮ ਬੰਦ ਹੈ: ਇਸ ਨੂੰ ਮੁੜ ਚਾਲੂ ਕਰਨ ਲਈ ਕੋਈ ਕੀਰਤਨ ਚੁਣੋ।', hi: 'अलार्म बंद है: इसे फिर से चालू करने के लिए कोई कीर्तन चुनें।' },
   'The alarm notification arrives in about 5 seconds. Tap it to open your Amritvela routine.': { pa: 'ਅਲਾਰਮ ਦੀ ਸੂਚਨਾ ਲਗਭਗ 5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਆਵੇਗੀ। ਆਪਣਾ ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ ਖੋਲ੍ਹਣ ਲਈ ਇਸ ਨੂੰ ਛੂਹੋ।', hi: 'अलार्म की सूचना लगभग 5 सेकंड में आएगी। अपना अमृत वेले का नियम खोलने के लिए इसे छुएँ।' },
   'then your Amritvela routine': { pa: 'ਫਿਰ ਤੁਹਾਡਾ ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ', hi: 'फिर आपका अमृत वेले का नियम' },
+  'Wake up to kirtan or your Amritvela routine': { pa: 'ਕੀਰਤਨ ਜਾਂ ਆਪਣੇ ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦੇ ਨੇਮ ਨਾਲ ਜਾਗੋ', hi: 'कीर्तन या अपने अमृत वेले के नियम के साथ जागें' }, // the alarm's own line in the phone's notification settings
   'Your Amritvela Nitnem. Tap to start.': { pa: 'ਤੁਹਾਡਾ ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨਿਤਨੇਮ। ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਛੂਹੋ।', hi: 'आपका अमृत वेले का नितनेम। शुरू करने के लिए छुएँ।' },
   'Opening your Amritvela routine…': { pa: 'ਤੁਹਾਡਾ ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…', hi: 'आपका अमृत वेले का नियम खुल रहा है…' },
   'The Amritvela routine is not switched on in this app now. Choose a kirtan for the alarm in Settings.': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ ਹੁਣ ਇਸ ਐਪ ਵਿੱਚ ਚਾਲੂ ਨਹੀਂ ਹੈ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਅਲਾਰਮ ਲਈ ਕੋਈ ਕੀਰਤਨ ਚੁਣੋ।', hi: 'अमृत वेले का नियम अभी इस ऐप में चालू नहीं है। सेटिंग्स में अलार्म के लिए कोई कीर्तन चुनें।' },

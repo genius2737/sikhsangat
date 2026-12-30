@@ -110,7 +110,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
     currentPermission().then(setPerm);
   }, [start]);
   // Only days still ahead, the next one first (H12).
-  const matches = useMemo(() => reminderChoices(events, new Date(), q), [events, q, start]);
+  const matches = useMemo(() => reminderChoices(events, new Date(), q, (e) => `${eventTitle(e, lang)} ${ct(e.category)}`), [events, q, start, lang, ct]);
   const title = titleIn(d, events, lang);
   const put = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   const submit = async () => {
@@ -140,7 +140,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
           </View>}
           {only ? <Text style={[typo('heading', title), { color: t.ink }]}>{title}</Text> : mode === 'event' ? (
             <View style={{ gap: 8 }}>
-              <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
+              <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, fontFamily: typo('body', q || w.search).fontFamily, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               {matches.length === 0 ? <P muted>{w.noMatch}</P> : (
                 <ListGroup>
                   {matches.map(({ event: e, date }) => {
@@ -163,7 +163,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
             <View style={{ gap: 8 }}>
               <Text style={[typo('label', w.name), { color: t.ink }]}>{w.name}</Text>
               <TextBox value={d.title} onChangeText={(v) => put({ title: v.slice(0, TITLE_MAX) })} placeholder={w.namePlaceholder} accessibilityLabel={w.name} maxLength={TITLE_MAX}
-                style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
+                style={{ minHeight: MIN_TOUCH, fontFamily: typo('body', d.title || w.namePlaceholder).fontFamily, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               <Text style={[typo('label', w.date), { color: t.ink }]}>{w.date}</Text>
               <DateChoice parts={parts} yearly={d.yearly} onChange={(p) => { setParts(p); put({ date: dateOf(p) }); setError(''); }} />
             </View>
@@ -190,21 +190,14 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
   );
 }
 
-// The whole panel. `events` are the calendar's events (for the picker).
-export function RemindersPanel({ events }: { events: CalEvent[] }) {
+// A reminder that came due while the page is open or was closed (website): first on the calendar, not in the list far below,
+// because a browser with notifications off shows it nowhere else.
+export function DueReminders() {
   const w = useWords();
-  const lang = useChromeLang();
   const t = useTheme();
-  const { list, alerts, ready, setOn, remove, dismissAlert } = useReminderList();
-  const [editing, setEditing] = useState<{ draft: Draft; id?: string } | null>(null);
-  const [message, setMessage] = useState('');
-  const test = async () => {
-    const p = await sendTestIn1Minute();
-    setMessage(p === 'granted' || (isWeb && p === 'unsupported') ? w.testSent(isWeb && currentWebPush() !== 'on') : p === 'blocked' ? w.blocked : p === 'unsupported' ? w.unsupported : w.denied);
-  };
+  const { alerts, dismissAlert } = useReminderList();
   return (
-    <View accessibilityLabel={w.heading}>
-      <SectionTitle title={w.heading} />
+    <>
       {alerts.map((a) => (
         <Card key={a.key} tone="sand" style={{ marginBottom: 8 }}>
           <Text accessibilityLiveRegion="polite" style={[typo('label', `${w.missed}${a.title}`), { color: t.ink }]}>{a.missed ? `${w.missed}: ` : ''}{a.title}</Text>
@@ -214,6 +207,25 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
           </Pressable>
         </Card>
       ))}
+    </>
+  );
+}
+
+// The whole panel. `events` are the calendar's events (for the picker).
+export function RemindersPanel({ events }: { events: CalEvent[] }) {
+  const w = useWords();
+  const lang = useChromeLang();
+  const t = useTheme();
+  const { list, ready, setOn, remove } = useReminderList();
+  const [editing, setEditing] = useState<{ draft: Draft; id?: string } | null>(null);
+  const [message, setMessage] = useState('');
+  const test = async () => {
+    const p = await sendTestIn1Minute();
+    setMessage(p === 'granted' || (isWeb && p === 'unsupported') ? w.testSent(isWeb && currentWebPush() !== 'on') : p === 'blocked' ? w.blocked : p === 'unsupported' ? w.unsupported : w.denied);
+  };
+  return (
+    <View accessibilityLabel={w.heading}>
+      <SectionTitle title={w.heading} />
       {!ready ? <P muted>{w.loading}</P> : list.length === 0 ? <P muted>{w.empty}</P> : (
         <ListGroup>
           {list.map((r) => (

@@ -12,7 +12,7 @@ import { API_URL, useContent } from '@/content';
 import { usePaathPrefs } from '@/paath/hooks';
 import { PageLanguage } from '@/listen/PageLanguage';
 import { leaderboard, saveProfile, sync, usePoints } from '@/points/store';
-import { WORDS, type Words } from '@/points/strings';
+import { nickProblem, WORDS, type Words } from '@/points/strings';
 import { HomeButton } from '@/page/WayOn';
 
 type Period = 'week' | 'month' | 'season' | 'all';
@@ -74,7 +74,7 @@ export default function SevaBoard() {
                   </ListGroup>
                 )}
         <View style={{ height: 20 }} />
-        <Join w={w} username={p.username} hidden={!!p.me?.hiddenByAdmin} nickname={mine} onSaved={again} />
+        <Join w={w} lang={lang} username={p.username} hidden={!!p.me?.hiddenByAdmin} nickname={mine} onSaved={again} />
         <PageLanguage lang={lang} setLang={setLang} />
       </Screen>
       {board ? (
@@ -87,7 +87,7 @@ export default function SevaBoard() {
 }
 
 // Opt in with a nickname, change it, or leave. Leaving takes effect at once.
-function Join({ w, username, hidden, nickname, onSaved }: { w: Words; username: string; hidden: boolean; nickname: string; onSaved: () => void }) {
+function Join({ w, lang, username, hidden, nickname, onSaved }: { w: Words; lang: keyof typeof WORDS; username: string; hidden: boolean; nickname: string; onSaved: () => void }) {
   const t = useTheme();
   const { on } = useContent();
   const [asked, setAsked] = useState(false);
@@ -113,8 +113,8 @@ function Join({ w, username, hidden, nickname, onSaved }: { w: Words; username: 
       if (!optIn) { setAsked(false); setName(''); }
       onSaved();
     } catch (e) {
-      // The server's own words say what is wrong with a nickname (taken, an address, too short).
-      setNote(e instanceof Error && e.message ? e.message : w.couldNot);
+      // What is wrong with a nickname (taken, an address, too short), in the page's language.
+      setNote(nickProblem(lang, e instanceof Error ? e.message : ''));
     } finally { setBusy(false); }
   };
   return (
@@ -127,7 +127,7 @@ function Join({ w, username, hidden, nickname, onSaved }: { w: Words; username: 
           <Text style={[typo('label', w.nickname), { color: t.ink, marginBottom: 6 }]}>{w.nickname}</Text>
           <TextBox value={name} onChangeText={setName} maxLength={20} autoCorrect={false} accessibilityLabel={w.nickname} accessibilityHint={w.nicknameHelp}
             returnKeyType="done" onSubmitEditing={() => { if (ready) save(true); }}
-            style={[type.body, { minHeight: MIN_TOUCH, color: t.ink, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, backgroundColor: t.card, paddingHorizontal: 12 }]} />
+            style={[type.body, { fontFamily: typo('body', name).fontFamily, minHeight: MIN_TOUCH, color: t.ink, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, backgroundColor: t.card, paddingHorizontal: 12 }]} />
           <Text style={[typo('small', w.nicknameHelp), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{w.nicknameHelp}</Text>
           <Button title={w.save} disabled={!ready} onPress={() => save(true)} />
         </View>

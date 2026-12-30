@@ -91,6 +91,37 @@ test('seed script: dry run, real run, idempotent, keeps owner edits', () => {
     assert.ok(!last.some((x) => x.id === gone.id));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+// 30 Dec 2026: the live Calendar still showed the names of November ("Puranmashi (Poh)"), in English on a Hindi page.
+test('a server with the calendar of November gets the names of today; an edited, hidden or deleted day stays as the owner left it', () => {
+  assert.equal(Object.keys(C.SHIPPED).length, 184);
+  const shipped = { id: 'c26-masya-11', date: '2026-01-18', title: 'Masya (Magh)', gurmukhi: 'ਮੱਸਿਆ (ਮਾਘ)', category: 'Masya', checked: 'no', review: '',
+    note: 'The new moon day. Many sangats gather for kirtan, and large melas are held at places such as Sri Tarn Taran Sahib.\n\nDate rule: Masya of Magh, the day that begins with the new moon tithi at sunrise in Amritsar (worked out by the app from the sun and moon).' };
+  const panch = { id: 'c26-panch-11', date: '2026-01-23', title: 'Panchami (Magh)', gurmukhi: 'ਪੰਚਮੀ (ਮਾਘ)', category: 'Panchami', checked: 'no', review: '',
+    note: 'The fifth day of the bright half of the month. Some Gurdwaras hold a special diwan on Panchami.\n\nDate rule: Panchami of Magh, the day that begins with the fifth tithi at sunrise in Amritsar (worked out by the app from the sun and moon).' };
+  for (const r of [shipped, panch]) assert.equal(C.fingerprint(r), C.SHIPPED[r.id], `${r.id} is the row of the first release`);
+  const edited = { ...panch, note: 'Our sangat keeps this day at home.' }, own = row('own', { title: 'Local Nagar Kirtan' });
+  const now = (id) => seed.find((x) => x.id === id);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-calsync-')), seeds = path.dirname(seedFile);
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  try {
+    assert.equal(C.syncCalendar(dir, seeds), null, 'no list yet: nothing to do');
+    fs.writeFileSync(path.join(dir, 'events.json'), JSON.stringify([{ ...shipped, status: 'hidden' }, edited, own]));
+    assert.deepEqual(C.syncCalendar(dir, seeds), { added: 0, updated: 1, removed: 0 });
+    assert.deepEqual(read('events.json'), [{ ...now('c26-masya-11'), status: 'hidden' }, edited, own], 'today\'s words, still hidden; the edited day and the own day untouched; no deleted day back');
+    assert.ok(fs.existsSync(path.join(dir, 'version.json')), 'the app is told to refresh');
+    assert.equal(C.syncCalendar(dir, seeds), null, 'the next start changes nothing');
+    // The next year's rows arrive by themselves; a day already deleted does not.
+    const more = path.join(dir, 'seeds'); fs.mkdirSync(more);
+    fs.writeFileSync(path.join(more, 'events.json'), JSON.stringify([...seed, row('c28-new', { date: '2028-01-05' })]));
+    assert.deepEqual(C.syncCalendar(dir, more), { added: 1, updated: 0, removed: 0 });
+    // A record from `npm run seed:calendar` of November does the same.
+    fs.writeFileSync(path.join(dir, 'events.json'), JSON.stringify([shipped, panch]));
+    fs.writeFileSync(path.join(dir, 'events-seed.json'), JSON.stringify({ applied: C.SHIPPED }));
+    assert.deepEqual(C.syncCalendar(dir, seeds), { added: 0, updated: 2, removed: 0 });
+    assert.deepEqual(read('events.json').map((r) => r.title), ['Masya of Magh (lunar month)', 'Panchami of Magh (lunar month)']);
+    for (const bad of ['[]', 'not json']) { fs.writeFileSync(path.join(dir, 'events.json'), bad); const err = console.error; console.error = () => {}; try { assert.equal(C.syncCalendar(dir, seeds), null); } finally { console.error = err; } assert.equal(fs.readFileSync(path.join(dir, 'events.json'), 'utf8'), bad, 'an emptied or damaged list is left alone'); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
 // M38: the dashboard warns half a year before the dates run out.
 test('the end of the dates: warned six months before, still there after, and not hidden by one far-off row', () => {
   const at = (y, m, d) => C.datesEnd(seed, new Date(y, m - 1, d));

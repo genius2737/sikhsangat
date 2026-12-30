@@ -4,7 +4,7 @@ import { Modal } from '@/page/Modal';
 import { shareWords } from '@/share';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, GText, MIN_TOUCH, P, column, type, typo, useTheme } from '@/ui';
-import { useChrome, useSaid } from '@/chrome/useChrome';
+import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { FactChip } from './Layout';
 import { Icon } from '@/art/Icon';
@@ -13,6 +13,18 @@ import { useApp } from '@/store';
 import { type BabyName, favKey, genderLabel, shareText } from './logic';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
+
+// The name at the top of the sheet: a Punjabi reader reads the Gurmukhi first, as in the list (./NameRow.tsx).
+function Title({ n }: { n: BabyName }) {
+  const t = useTheme();
+  const own = useChromeLang() === 'pa' && !!n.gurmukhi;
+  return (
+    <View accessible accessibilityRole="header" accessibilityLabel={own ? `${n.gurmukhi}, ${n.name}` : n.name}>
+      {own ? <GText size={36} style={{ textAlign: 'center' }}>{n.gurmukhi}</GText> : <Text style={[typo('display', n.name), { color: t.ink, textAlign: 'center' }]}>{n.name}</Text>}
+      {own ? <Text style={[type.title, { color: t.sub, textAlign: 'center' }]}>{n.name}</Text> : n.gurmukhi ? <GText size={30} style={{ textAlign: 'center' }}>{n.gurmukhi}</GText> : null}
+    </View>
+  );
+}
 
 // Sheet with one name's meaning, Gurmukhi spelling and pronunciation. `name` null closes it.
 export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: () => void }) {
@@ -41,8 +53,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
               <Icon name="close" size={26} color={t.ink} />
             </Pressable>
             <ArchCrown style={{ maxWidth: 320, alignSelf: 'center' }} />
-            <Text accessibilityRole="header" style={[typo('display', n.name), { color: t.ink, textAlign: 'center' }]}>{n.name}</Text>
-            {n.gurmukhi ? <GText size={30} style={{ textAlign: 'center' }}>{n.gurmukhi}</GText> : null}
+            <Title n={n} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12, marginBottom: 20 }}>
               <FactChip label={ct(genderLabel(n.gender))} a11y={ct(genderLabel(n.gender))} />
               {n.letter ? <FactChip label={ct('First letter')} gurmukhi={n.letter} a11y={ct('First letter {letter}, for Naam Karan', { letter: n.letter })} /> : null}
@@ -97,8 +108,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
               <Icon name="close" size={26} color={t.ink} />
             </Pressable>
             <ArchCrown style={{ maxWidth: 320, alignSelf: 'center' }} />
-            <Text accessibilityRole="header" style={[typo('display', n.name), { color: t.ink, textAlign: 'center' }]}>{n.name}</Text>
-            {n.gurmukhi ? <GText size={30} style={{ textAlign: 'center' }}>{n.gurmukhi}</GText> : null}
+            <Title n={n} />
             <Text style={[typo('body', ct(genderLabel(n.gender))), { color: t.sub, textAlign: 'center' }]}>{ct(genderLabel(n.gender))}</Text>
           </View>
           <View style={{ paddingHorizontal: 20 }}>

@@ -21,6 +21,9 @@ assert(svg.includes(`viewBox="0 0 ${WALL_W} ${WALL_H}"`) && svg.includes('Sangat
 assert.equal(cardFileName('wallpaper', new Date(2026, 11, 14)), 'sangat-saathi-wallpaper-20261214');
 assert.deepEqual(cleanPrefs('nonsense'), DEFAULT_PREFS);
 assert.equal(cleanPrefs({ lang: 'xx', reminder: { enabled: true, hour: 99, minute: -4 } }).reminder.hour, 23);
+// A saved reminder no longer fixes the page's language: only one chosen on the page (own) stays (30 Dec 2026).
+assert.equal(cleanPrefs({ lang: 'pa' }).own, false); assert.equal(cleanPrefs({ lang: 'pa', own: true }).own, true); assert.equal(cleanPrefs({ lang: 'xx', own: true }).own, false);
+assert.equal(toCardVerse(p, 'pa').angWord, 'ਅੰਗ');
 assert.equal(cleanPrefs({ reminder: { enabled: 'yes' } }).reminder.enabled, false);
 for (const k of Object.keys(TEXT)) for (const l of ['pa', 'en', 'hi']) assert(tr(k, l).length > 0, k + l);
 // One day for every screen: the Pangti screen takes its day from loadCurrent, like both Hukamnama screens, and never

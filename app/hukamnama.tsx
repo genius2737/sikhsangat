@@ -4,13 +4,14 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Reader, type ReaderFollow } from '@/Reader';
 import type { Verse } from '@/api/banidb';
-import { dateOfKey, dropSaved, hukamKey, justUnsaved, keepSaved } from '@/favourites/savedHukam';
+import { dropSaved, hukamKey, justUnsaved, keepSaved } from '@/favourites/savedHukam';
 import { NotYet, loadArchive } from '@/dailyhukamnama/api';
 import { openDate, openToday, type Opened } from '@/dailyhukamnama/current';
-import { dayLabel, indiaDate, isStale, previousDate, reminderTime, titleDate, tr, type ArchiveItem } from '@/dailyhukamnama/logic';
+import { askedDay, dayLabel, indiaDate, isStale, nextDate, previousDate, reminderTime, titleDate, tr, type ArchiveItem } from '@/dailyhukamnama/logic';
 import { DayAudioRow, EarlierDays } from '@/dailyhukamnama/parts';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useDayAudio } from '@/dailyhukamnama/useDayAudio';
+import { useStale } from '@/dailyhukamnama/useStale';
 import { useAppLang } from '@/onboarding/store';
 import { useApp } from '@/store';
 import { column, ListGroup, ListItem, Pill, Screen, typo, usePolish, useTheme } from '@/ui';
@@ -57,7 +58,7 @@ function Hukamnama() {
   const locale = pageLocale(lang);
   const pageWords = (en: string, v?: Record<string, string | number>) => chromeText(lang, en, v);
   const { date } = useLocalSearchParams<{ date?: string }>();
-  const want = typeof date === 'string' ? dateOfKey(hukamKey(date)) : null; // an earlier day; null: today's
+  const want = askedDay(date); // an earlier day; null: today's
   const serverOn = on('daily_hukamnama');
   const withServer = serverOn && !!API_URL;
 
@@ -99,6 +100,13 @@ function Hukamnama() {
   const onDate = want ?? day?.date ?? indiaDate();
   useEffect(() => { setNow(null); setProblem(''); return () => { asked.current++; }; }, [want, serverOn]);
   const retry = () => { setProblem(''); setAgain((n) => n + 1); };
+  // Yesterday's still on the page the next morning: today's is asked for behind it and opens when it is there.
+  useStale(want ? null : day?.date ?? null, !!problem && !shown, () => {
+    if (problem && !shown) { retry(); return; }
+    const mine = asked.current, had = day?.date ?? '';
+    const take = (f: Opened) => { if (mine === asked.current && f.day.date > had) { fresh.current = f; setNow(f); setAgain((n) => n + 1); } };
+    openToday(serverOn, take).then(take, () => {});
+  });
 
   const [archive, setArchive] = useState<{ items: ArchiveItem[]; asOf: string }>({ items: [], asOf: '' });
   useEffect(() => { if (withServer) loadArchive().then(setArchive).catch(() => {}); else setArchive({ items: [], asOf: '' }); }, [withServer, want]);
@@ -178,6 +186,7 @@ function Hukamnama() {
   }
 
   // The date, the place, the Ang and the time of issue crown the page, as a heading would at the top of a manuscript leaf.
+  const after = want ? nextDate(want) : null;
   const header = day ? (
     <View style={{ marginBottom: 24, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320 }} />
@@ -190,6 +199,7 @@ function Hukamnama() {
       {/* The day before, and the day after an earlier one: the whole list is under the shabad. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 }}>
         <Pill label={dayLabel(previousDate(day.date), locale, {})} icon="chevron-back" accessibilityLabel={ct('Hukamnama of {date}', { date: dayLabel(previousDate(day.date), locale) })} onPress={() => openDay(previousDate(day.date))} />
+        {after ? <Pill label={dayLabel(after, locale, {})} icon="chevron-forward" accessibilityLabel={ct('Hukamnama of {date}', { date: dayLabel(after, locale) })} onPress={() => openDay(after)} /> : null}
         {want ? <Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => openDay('')} /> : null}
       </View>
       {month?.isToday ? sangrand : null}

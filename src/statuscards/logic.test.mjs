@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {
   THEMES, LAYOUTS, KINDS, SOURCES, KIND_WORDS, TEXT, CREDIT, MAX_NAME, MAX_GURMUKHI, CARD_W, CARD_H,
   occasions, pickLine, pickHukamLine, hasSggsAng, fitsCard, cardSvg, cleanName, cleanPhoto, photoUri, cleanPrefs, DEFAULT_PREFS,
-  cardFile, whenWords, labelFor,
+  cardFile, whenWords, labelFor, meaningFits,
 } from './logic.ts';
 import { rasterHtml } from '../sharecard/logic.ts';
 
@@ -118,6 +118,40 @@ assert.equal(cardFile('sukh', new Date(2026, 0, 5)), 'sangat-saathi-sukh-2026010
 
 // ---- saved choices ----
 assert.deepEqual(cleanPrefs(null), DEFAULT_PREFS); assert.deepEqual(cleanPrefs('not json'), DEFAULT_PREFS);
-assert.deepEqual(cleanPrefs(JSON.stringify({ lang: 'hi', theme: 'sage', layout: 'frame', name: ' Gur ', meaning: true })), { lang: 'hi', theme: 'sage', layout: 'frame', name: 'Gur', meaning: true });
+assert.deepEqual(cleanPrefs(JSON.stringify({ lang: 'hi', theme: 'sage', layout: 'frame', name: ' Gur ', meaning: true })), { lang: 'hi', own: false, theme: 'sage', layout: 'frame', name: 'Gur', meaning: true });
 assert.deepEqual(cleanPrefs({ lang: 'xx', theme: 'nope', layout: 5, name: 3, meaning: 'yes' }), DEFAULT_PREFS);
+// 30 Dec 2026: a colour or a name saved while the app was in English kept this page in English after the app was turned to
+// Punjabi. Only a language chosen on the page itself stays.
+assert.equal(cleanPrefs({ lang: 'pa', own: true }).own, true); assert.equal(cleanPrefs({ lang: 'xx', own: true }).own, false); assert.equal(cleanPrefs({ lang: 'en', theme: 'sage' }).own, false);
+// An event's name on the card is the Calendar's own, in Hindi too (it stood there in English).
+await (await import('../words/words.ts')).loadWords('hi');
+const gp = occasions([ev('g', 'Prakash Purab: Guru Gobind Singh Ji', '2026-12-25', 'Gurpurab', { gurmukhi: 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ' })], now)[1];
+assert.equal(labelFor(gp, 'pa'), 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ'); assert.equal(labelFor(gp, 'en'), gp.title); assert(/^[^A-Za-z]+$/.test(labelFor(gp, 'hi')), labelFor(gp, 'hi'));
+// How many lines there are to choose from: with one, the page offers no "Another line".
+assert.equal(p.of, 2); assert.equal(pickLine([line(w(3))], 's', 'en').of, 1); assert.equal(hp.of, 1);
+// The meaning on the card is whole or not there: a third line of it used to be the last, cut without a word.
+const meant = (n) => Array(n).fill('meaning').join(' ');
+for (const l of LAYOUTS) for (const photo of [null, PNG]) for (const words of [3, 12, 25, 40, 200]) for (const n of [2, 8, 14]) {
+  const c = content({ gurmukhi: w(n), meaning: meant(words) }), all = rows(cardSvg(c, 'paper', l.id, { name: '', photo }));
+  const gur = all.filter((x) => /[ਕ]/.test(x.text)), said = all.filter((x) => x.text.startsWith('meaning'));
+  assert.equal(gur.map((x) => x.text).join(' '), w(n)); assert(gur.every((x) => x.size >= 56));
+  assert.equal(said.map((x) => x.text).join(' '), meaningFits(c, l.id, !!photo) ? meant(words) : '', `${l.id} ${words} words`);
+  if (said.length) assert(said[0].y - said[0].size > gur[gur.length - 1].y && said[said.length - 1].y <= 1060, 'under the line, above the rule at the foot');
+}
+assert(meaningFits(content({ gurmukhi: w(8), meaning: meant(25) }), 'centre', false), 'an ordinary meaning of four lines stands on the card');
+assert(!meaningFits(content({ meaning: meant(200) }), 'centre', false)); assert(meaningFits(content({ meaning: '' }), 'centre', true));
+// Every text on the card names an app font that has its letters (src/sharecard/logic.ts cardFont).
+for (const c of [content({}), content({ label: 'आज', source: 'आज का हुकमनामा', angWord: 'अंग', meaning: 'अर्थ' })]) {
+  for (const [, font, text] of cardSvg(c, 'paper', 'centre', { name: 'आशा', photo: null }).matchAll(/font-family="([^",]+)[^>]*>([^<]*)</g)) {
+    assert.match(font, /[\u0904-\u0939]/.test(text) ? /^Mukta_400Regular$/ : /^(TiroGurmukhi|MuktaMahee)_/, text);
+  }
+}
+// The frame's line runs through no word (it went through the app's name), and a long day's or person's name stays on the card.
+for (const l of LAYOUTS) for (const label of ['Sukh', 'Shaheedi: Chhote Sahibzade and Mata Gujri Ji']) for (const name of ['Gur', 'W'.repeat(40)]) {
+  const svg = cardSvg(content({ label }), 'paper', l.id, { name, photo: null }), box = /<rect x="44" y="(\d+)" width="\d+" height="(\d+)"/.exec(svg), all = rows(svg);
+  const end = box ? +box[1] + +box[2] : CARD_H; assert(all.every((r) => r.y + r.size * 0.3 < end), `${l.id}: every word above the frame's line`);
+  const foot = all.slice(-4); for (let i = 1; i < foot.length; i++) assert(foot[i].y - foot[i - 1].y >= foot[i].size + 6, 'lines at the foot stand apart');
+  const top = all.find((r) => r.text === label), who = all.find((r) => r.text === name), room = l.id === 'side' ? 834 : 888;
+  assert(label.length * top.size * 0.46 <= room, 'the label'); assert(name.length * who.size * 0.62 <= room, 'the name');
+}
 console.log('statuscards ok');

@@ -107,10 +107,20 @@ const total = (events, c = cfg, o = {}) => P.compute(events, c, { now: ist('2026
 {
   const now = ist('2026-12-03', '20:00');
   const r = P.compute([ev('paath', ist('2026-12-03', '04:30')), ev('mala', ist('2026-12-02', '10:00'))], cfg, { now });
-  const o = P.overview(r, now);
+  const o = P.overview(r);
   ok(o.breakdown.all.paath === 5 && o.breakdown.all.amritvela === 3 && o.breakdown.all.mala === 2 && o.breakdown.all.streak === 3, 'overview: the Amritvela part is shown on its own');
   ok(o.breakdown.all.total === r.total && o.breakdown.week.total === r.total, 'overview: the parts add up to the total');
   ok(o.today.paath === 1 && o.today.mala === 0 && o.days.join() === '2026-12-02,2026-12-03', 'overview: today and the calendar days');
+  // Midnight where the person is, not in UTC: 4:30 on the 1st in India is still the month before in UTC, and 21:00 in Toronto is already the next day there.
+  for (const [zone, off, at, before] of [[IST, 330, ist('2027-01-01', '04:30'), ist('2026-12-31', '20:00')], ['America/Toronto', -300, Date.parse('2027-01-01T05:30:00Z'), Date.parse('2027-01-01T02:00:00Z')]]) {
+    const m = P.overview(P.compute([ev('mala', before, { tz: zone, tzOffsetMin: off })], cfg, { now: at, tz: zone, tzOffsetMin: off }));
+    ok(m.day === '2027-01-01' && m.breakdown.month.total === 0 && m.breakdown.week.total === 3 && m.today.mala === 0, `overview: a new month starts at the person's own midnight (${zone})`);
+  }
+  const mon = P.overview(P.compute([ev('mala', ist('2026-12-06', '21:00'))], cfg, { now: ist('2026-12-07', '04:00') }));
+  ok(mon.breakdown.week.total === 0 && mon.breakdown.month.total === 3, 'overview: a new week starts on Monday at the person\'s own midnight');
+  const next = P.onDay(o, '2026-12-04'), later = P.onDay(o, '2026-12-08');
+  ok(next.today.paath === 0 && next.today.points === 0 && next.streak.current === 2 && next.days === o.days, 'yesterday\'s figures: nothing of them is today, the streak waits');
+  ok(later.streak.current === 0 && later.streak.longest === 2 && P.onDay(o, '2026-12-03') === o, 'figures of days ago: the streak has ended; the same day is left alone');
   ok(P.preview(cfg, { paaths: [{ baniId: 2, count: 5 }], malas: 2, streakDays: 3 }).total === 15 + 4 + 3, 'preview: caps, malas and streak as in the formula');
   ok(P.preview(cfg, { paaths: [{ baniId: 2, count: 1 }], amritvela: true }).amritvela === 3, 'preview: Amritvela bonus');
   ok(P.preview(P.cleanConfig({ amritvela: { startMinute: 600, endMinute: 900 } }), { malas: 1 }).amritvela === 0, 'preview: outside the window when not asked for, whatever the window is');

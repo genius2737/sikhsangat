@@ -45,6 +45,12 @@ test('a reminder of a calendar day is named in the reader\'s language, the perso
   assert.equal(R.titleIn(r, ev, 'pa'), ev[0].gurmukhi); assert.equal(R.titleIn(r, ev, 'en'), ev[0].title); assert.match(R.titleIn(r, ev, 'hi'), /[\u0900-\u097F]/);
   assert.equal(R.titleIn(r, [], 'pa'), ev[0].title, 'the day is not in the calendar any more'); assert.equal(R.titleIn({ eventId: null, title: 'Birthday' }, ev, 'pa'), 'Birthday');
 });
+test('a day is found by its name and kind as the page shows them, in Hindi too', () => {
+  const ev = [{ id: 'e1', title: 'Hola Mohalla', gurmukhi: 'ਹੋਲਾ ਮਹੱਲਾ', category: 'Historical', month: 3, day: 24, year: 2027 }];
+  const shown = () => 'होला मोहल्ला ऐतिहासिक';
+  assert.equal(R.reminderChoices(ev, now, 'मोहल्ला').length, 0, 'the list itself holds no Hindi');
+  assert.equal(R.reminderChoices(ev, now, 'मोहल्ला', shown).length, 1); assert.equal(R.reminderChoices(ev, now, 'hola', shown).length, 1); assert.equal(R.reminderChoices(ev, now, 'दीवाली', shown).length, 0);
+});
 test('yearly 29 Feb skips non-leap years', () => {
   const { reminder } = R.build({ ...base, date: '02-29', leadDays: 0 }, now, 'a4');
   const f = R.nextFires(reminder, now, 2);

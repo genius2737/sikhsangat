@@ -7,6 +7,7 @@
 import { Platform } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { Directory, File, Paths } from 'expo-file-system';
+import { withFonts } from '@/sharecard/fonts';
 import { renderPng } from '@/sharecard/raster';
 import { shareCard as downloadPng } from '@/sharecard/share'; // on the website this downloads the PNG
 import { CARD_H, CARD_W } from './logic';
@@ -14,7 +15,7 @@ import { CARD_H, CARD_W } from './logic';
 export type SaveResult = 'saved' | 'cancelled';
 
 async function webPng(svg: string): Promise<Blob> {
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const url = URL.createObjectURL(new Blob([await withFonts(svg)], { type: 'image/svg+xml' }));
   try {
     const img = new Image();
     await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('card')); img.src = url; });

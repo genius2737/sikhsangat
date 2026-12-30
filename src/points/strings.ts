@@ -34,6 +34,7 @@ const en = {
   weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   onPhone: 'Your points are kept on this phone.',
+  daysOnPhone: 'Your days are kept on this phone.', // the private diary shows no points
   makeAccount: 'Save them online',
   offline: 'The server cannot be reached. This shows what is saved on this phone.',
   willSend: (n: number) => `${n} waiting to be sent. They go when the phone is online.`,
@@ -54,6 +55,7 @@ const en = {
   signIn: 'Sign in',
   hidden: 'Your name is not shown on the board at present. Your points are yours as before.',
   couldNot: 'Could not save. Please try again.',
+  taken: 'That nickname is taken. Try another.',
   search: 'Search nicknames',
   empty: 'No one is on the board for this time yet.',
   noMatch: 'No nickname matches.',
@@ -99,6 +101,7 @@ const pa: Words = {
   weekdays: ['ਸੋਮ', 'ਮੰਗਲ', 'ਬੁੱਧ', 'ਵੀਰ', 'ਸ਼ੁੱਕਰ', 'ਸ਼ਨੀ', 'ਐਤ'],
   months: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'],
   onPhone: 'ਤੁਹਾਡੇ ਅੰਕ ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੇ ਹਨ।',
+  daysOnPhone: 'ਤੁਹਾਡੇ ਦਿਨ ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੇ ਹਨ।',
   makeAccount: 'ਆਨਲਾਈਨ ਸੰਭਾਲੋ',
   offline: 'ਸਰਵਰ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਇਸ ਫ਼ੋਨ ਤੇ ਸੰਭਾਲਿਆ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।',
   willSend: (n) => `${n} ਭੇਜਣੇ ਬਾਕੀ ਹਨ। ਫ਼ੋਨ ਆਨਲਾਈਨ ਹੋਣ ਤੇ ਚਲੇ ਜਾਣਗੇ।`,
@@ -119,6 +122,7 @@ const pa: Words = {
   signIn: 'ਸਾਈਨ ਇਨ',
   hidden: 'ਫ਼ਿਲਹਾਲ ਤੁਹਾਡਾ ਨਾਮ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ। ਤੁਹਾਡੇ ਅੰਕ ਪਹਿਲਾਂ ਵਾਂਗ ਤੁਹਾਡੇ ਹਨ।',
   couldNot: 'ਸੰਭਾਲ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+  taken: 'ਇਹ ਉਪਨਾਮ ਕਿਸੇ ਹੋਰ ਨੇ ਲਿਆ ਹੋਇਆ ਹੈ। ਕੋਈ ਹੋਰ ਵਰਤੋ।',
   search: 'ਉਪਨਾਮ ਲੱਭੋ',
   empty: 'ਇਸ ਸਮੇਂ ਲਈ ਅਜੇ ਸੂਚੀ ਵਿੱਚ ਕੋਈ ਨਹੀਂ।',
   noMatch: 'ਕੋਈ ਉਪਨਾਮ ਨਹੀਂ ਮਿਲਿਆ।',
@@ -162,6 +166,7 @@ const hi: Words = {
   weekdays: ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'],
   months: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्तूबर', 'नवंबर', 'दिसंबर'],
   onPhone: 'आपके अंक इसी फ़ोन पर रखे हैं।',
+  daysOnPhone: 'आपके दिन इसी फ़ोन पर रखे हैं।',
   makeAccount: 'ऑनलाइन सहेजें',
   offline: 'सर्वर से संपर्क नहीं हो सका। इस फ़ोन पर सहेजा हुआ दिखाया जा रहा है।',
   willSend: (n) => `${n} भेजने बाक़ी हैं। फ़ोन ऑनलाइन होते ही चले जाएँगे।`,
@@ -182,6 +187,7 @@ const hi: Words = {
   signIn: 'साइन इन',
   hidden: 'अभी आपका नाम सूची में नहीं दिखाया जा रहा। आपके अंक पहले की तरह आपके हैं।',
   couldNot: 'सहेजा नहीं जा सका। फिर कोशिश करें।',
+  taken: 'यह उपनाम किसी और ने ले रखा है। कोई दूसरा आज़माएँ।',
   search: 'उपनाम खोजें',
   empty: 'इस समय के लिए अभी सूची में कोई नहीं।',
   noMatch: 'कोई उपनाम नहीं मिला।',
@@ -195,3 +201,10 @@ const hi: Words = {
 };
 
 export const WORDS: Record<Lang, Words> = { en, pa, hi };
+
+// What is wrong with a nickname, in the page's language. English keeps the server's own words (backend/pointsapi.js cleanProfile).
+export function nickProblem(lang: Lang, message: string): string {
+  const w = WORDS[lang];
+  if (lang === 'en') return message || w.couldNot;
+  return /nickname is taken/.test(message) ? w.taken : /nickname/i.test(message) ? w.nicknameHelp : w.couldNot;
+}

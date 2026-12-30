@@ -28,8 +28,8 @@ function run() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const stored = readJson(FILE, []);
   if (!Array.isArray(stored)) throw new Error(`${FILE} must be a list`);
-  const before = readJson(APPLIED, { applied: {} });
-  const r = mergeSeed(stored, seed, before.applied);
+  const before = readJson(APPLIED, null);
+  const r = mergeSeed(stored, seed, before && before.applied);
   console.log(`${r.added} events added, ${r.updated} refreshed, ${r.removed} old placeholders removed, ${r.kept} kept as the owner left them; ${r.rows.length} events stored.`);
   if (DRY) { console.log('Dry run: nothing written.'); return; }
   if (r.added || r.updated || r.removed || !fs.existsSync(FILE)) {
