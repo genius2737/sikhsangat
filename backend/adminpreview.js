@@ -723,6 +723,19 @@
         'Lines light in time where the PC made graded A or B line timings for that day, else Follow along at a reading pace',
         'Nothing but the date, the Ang and the two links is read from the SGPC page; no audio is downloaded, stored or proxied by the server',
         'Dashboard: the Daily Hukamnama page shows every saved day and refetches one'] },
+    // The sections with three values (backend/review.js): the app gets approved items only, and only while the switch is on.
+    { flag: 'feat_sakhis_more', open: 'sakhis', review: true, counts: ['sakhis'], api: { url: '/api/sakhis', count: arr }, works: ['Every approved sakhi in Punjabi and Hindi too', 'While it is not on for everyone, only the first English sakhis show'] },
+    { flag: 'feat_historic_gurdwaras', open: 'historic-gurdwaras', review: true, counts: ['historic_gurdwaras'], api: { url: '/api/historic_gurdwaras', count: arr }, works: ['A list by country, with search', 'Each Gurdwara with its history, its place on the map and its sources'] },
+    { flag: 'feat_personalities', open: 'personalities', review: true, counts: ['personalities'], api: { url: '/api/personalities', count: arr }, works: ['A list with search and kinds', 'A short page for each person, with sources'] },
+    { flag: 'feat_sikh_terms', open: 'terms', review: true, counts: ['sikh_terms'], api: { url: '/api/sikh_terms', count: arr }, works: ['Every term in Gurmukhi with its meaning in English, Punjabi and Hindi', 'Search in any of the three'] },
+    { flag: 'feat_about_sikhism', open: 'about-sikhism', review: true, counts: ['about_sikhism'], api: { url: '/api/about_sikhism', count: arr }, works: ['A short introduction in the language of the app', 'The sources stand under each part'] },
+    { flag: 'feat_guru_facts', open: 'gurus', review: true, counts: ['guru_facts'], api: { url: '/api/guru_facts', count: arr }, works: ['Parents, family, towns and joti jot on the page of each Guru'] },
+    { flag: 'feat_pictures', open: 'pictures', review: true, counts: ['pictures'], api: { url: '/api/pictures', count: arr }, works: ['The approved paintings on the pages of the Gurus and on the Pictures page', 'The photos on the pages of the Gurdwaras', 'Maker and licence under every picture'] },
+    { flag: 'feat_questions', open: 'questions', review: true, counts: ['questions'], api: { url: '/api/questions', count: arr }, works: ['Questions by topic, each opening its short answer', 'The sources stand under each answer'] },
+    { flag: 'feat_journeys', open: 'journeys', review: true, counts: ['journeys'], api: { url: '/api/journeys', count: arr }, works: ['The stops of the journeys in order, each with its map'] },
+    { flag: 'feat_topics', open: 'topics', review: true, counts: ['topics'], api: { url: '/api/topics', count: arr }, works: ['Short pages by kind, with search', 'A name in our own texts opens its page inside the app'] },
+    { flag: 'feat_sangrand', open: 'sangrand', review: true, note: 'No API of its own: the pauri comes from BaniDB.', works: ['The pauri of the month from Barah Maha Majh, opened from the Hukamnama page', 'A reading plays only when its address and a permission note are in App settings'] },
+    { flag: 'feat_gatka_turban', open: 'videos', review: true, api: { url: '/api/links/videos_links', count: (j) => ((j && j.items) || []).filter((x) => ['Gatka', 'Turban tying'].includes(x.section)).length }, works: ['Gatka and turban tying in Videos, in the official player, with credit', 'Only videos with a permission or licence note'] },
     { flag: 'feat_ask_pages', open: 'ask', note: 'No API and no key: the phone finds the answer in the lists you approved.',
       works: ['A typed or spoken question in English, Punjabi or Hindi is answered with the words of a page of the app, with its sources and a button to that page',
         'It reads only sections that are on, and in them only what you approved: the more you approve, the more it can answer', 'With no answer it says so and shows the closest pages'] },
@@ -872,6 +885,7 @@
     if (status < 200 || status >= 300) return { state: 'error', status, count: null, note: `HTTP ${status}${json && json.error ? `: ${json.error}` : ''}` };
     if (a.text || !a.count) return { state: 'ok', status, count: null, note: a.external ? `${a.external} answers.` : 'The API answers.' };
     const count = a.count(json);
+    if (count === 0 && feature.review && !on) return { state: 'off', status, count, note: 'Not on for everyone yet, so the app gets nothing, as it should. Its items wait in the Review queue.' };
     if (count === 0) return { state: 'empty', status, count, note: 'The API answers, but with nothing in it.' };
     // detail: a feature's own check of the answer (Granths and Banis: anything BaniDB lists that the app does not show is an Error).
     const d = a.detail ? a.detail(json) : null;
