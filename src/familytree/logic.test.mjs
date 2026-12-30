@@ -553,4 +553,10 @@ test('Start the tree from this person leads to the tree, and Remove and Save lea
   assert.doesNotMatch(page + readFileSync(new URL('../../app/familytree/edit.tsx', import.meta.url), 'utf8'), /router\.back\(\)/, 'on a page opened by its address Back is Home');
 });
 
+test('labels keep to one script, and a box shows Punjabi and Hindi in their own letters', () => {
+  assert.deepEqual([HI.addGurmukhi, HI.nameGurmukhi].filter((x) => /[\u0A00-\u0A7F]/.test(x)), [], 'the label font has no Gurmukhi beside Hindi');
+  assert.doesNotMatch(PA.nameGurmukhi, /\(/, 'the word was there twice');
+  assert.match(readFileSync(new URL('./components.tsx', import.meta.url), 'utf8'), /typo\('body', value \|\| placeholder\)\.fontFamily/);
+});
+
 console.log(`\n${n} family tree tests passed`);

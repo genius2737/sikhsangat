@@ -136,7 +136,7 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
         style={{
           minHeight: multiline ? 88 : Math.max(MIN_TOUCH + 4, look.fs(48)), borderRadius: radius.chip, borderWidth: error ? 2 : look.border, borderColor: error ? t.danger : look.line,
           backgroundColor: t.card, color: t.ink, paddingHorizontal: 14, paddingVertical: 10, textAlignVertical: multiline ? 'top' : 'center',
-          fontFamily: gurmukhi ? fonts.gurmukhi : fonts.body, fontSize: look.fs(gurmukhi ? 18 : 16),
+          fontFamily: gurmukhi ? fonts.gurmukhi : typo('body', value || placeholder).fontFamily, fontSize: look.fs(gurmukhi ? 18 : 16),
         }}
       />
       {!keyboard || keyboard === 'default' ? <LangHint color={look.sub} /> : null}
