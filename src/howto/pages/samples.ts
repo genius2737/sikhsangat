@@ -28,16 +28,16 @@ export default [
       'सुबह के समय यह कार्ड इस पेज पर रहता है। शुरू दबाएँ, सुबह की बाणियाँ एक के बाद एक खुलेंगी। बाणियाँ आप ख़ुद भी चुन सकते हैं।'), { at: 'middle', on: ['amritvela_routine', 'nitnem'] }),
     s('Live kirtan', { k: 'rows', items: ['Radio', 'Amritvela Trust'], icon: 'radio' }, w(
       'Live kirtan is one press away: Radio, or Amritvela Trust to watch.',
-      'ਸਿੱਧਾ ਕੀਰਤਨ ਇੱਕ ਵਾਰ ਦਬਾਉਣ ’ਤੇ: ਸੁਣਨ ਲਈ ਰੇਡੀਓ, ਵੇਖਣ ਲਈ ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ।',
-      'सीधा कीर्तन एक बार दबाने पर: सुनने के लिए रेडियो, देखने के लिए अमृतवेला ट्रस्ट।'), { at: 'middle', on: ['home_live_kirtan'] }),
+      'ਲਾਈਵ ਕੀਰਤਨ ਇੱਕ ਵਾਰ ਦਬਾਉਣ ’ਤੇ: ਸੁਣਨ ਲਈ ਰੇਡੀਓ, ਵੇਖਣ ਲਈ ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ।',
+      'लाइव कीर्तन एक बार दबाने पर: सुनने के लिए रेडियो, देखने के लिए अमृतवेला ट्रस्ट।'), { at: 'middle', on: ['home_live_kirtan'] }),
     s('Search', { k: 'icon', icon: 'search', bar: 'Home' }, w(
       'Looking for something? Press Search at the top and type its name in Punjabi, Hindi or English.',
       'ਕੁਝ ਲੱਭ ਰਹੇ ਹੋ? ਉੱਪਰ ਖੋਜ ਦਬਾਓ ਅਤੇ ਨਾਂ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਲਿਖੋ।',
       'कुछ ढूँढ रहे हैं? ऊपर खोज दबाएँ और नाम पंजाबी, हिंदी या अंग्रेज़ी में लिखें।'), { at: 'bar', on: ['search'] }),
     s('Settings', { k: 'icon', icon: 'settings', bar: 'Home' }, w(
       'The wheel at the top changes the language, the size of the letters, dark mode and your reminders.',
-      'ਉੱਪਰਲਾ ਪਹੀਆ ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਸਾਈਜ਼, ਗੂੜ੍ਹਾ ਰੂਪ ਅਤੇ ਰਿਮਾਈਂਡਰ ਬਦਲਦਾ ਹੈ।',
-      'ऊपर का पहिया भाषा, अक्षरों का साइज़, गहरा रूप और याद दिलाने के समय बदलता है।'), { at: 'bar' }),
+      'ਉੱਪਰਲਾ ਪਹੀਆ ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਸਾਈਜ਼, ਡਾਰਕ ਮੋਡ ਅਤੇ ਰਿਮਾਈਂਡਰ ਬਦਲਦਾ ਹੈ।',
+      'ऊपर का पहिया भाषा, अक्षरों का साइज़, डार्क मोड और रिमाइंडर बदलता है।'), { at: 'bar' }),
     s(w('The five buttons at the bottom', 'ਹੇਠਲੇ ਪੰਜ ਬਟਨ', 'नीचे के पाँच बटन'), { k: 'tiles', items: [['home', 'Home'], ['book', 'Nitnem'], ['musical-notes', 'Listen'], ['mala', 'Simran'], ['grid', 'More']], pick: 4 }, w(
       'They are always there. Home brings you back here, and More opens every page of the app.',
       'ਇਹ ਹਮੇਸ਼ਾ ਹੇਠਾਂ ਰਹਿੰਦੇ ਹਨ। “ਮੁੱਖ” ਤੁਹਾਨੂੰ ਇੱਥੇ ਵਾਪਸ ਲਿਆਉਂਦਾ ਹੈ, ਅਤੇ “ਹੋਰ” ਵਿੱਚ ਐਪ ਦਾ ਹਰ ਪੇਜ ਹੈ।',
@@ -62,8 +62,8 @@ export default [
       'गुरमुखी, हिंदी या अंग्रेज़ी अक्षर चुनें, और हर लाइन के नीचे पंजाबी, हिंदी या अंग्रेज़ी अर्थ। यह पाठ के ऊपर है और T में भी।'), { at: 'top' }),
     s(w('Larivaar', 'ਲੜੀਵਾਰ', 'लड़ीवार'), { k: 'reading', does: 'join', by: 'text' }, w(
       'Under T: the words are written joined together, without gaps, as in the old hand-written birs.',
-      'T ਹੇਠਾਂ: ਸ਼ਬਦ ਬਿਨਾਂ ਵਿੱਥ, ਜੁੜੇ ਹੋਏ ਲਿਖੇ ਜਾਂਦੇ ਹਨ, ਜਿਵੇਂ ਪੁਰਾਤਨ ਹੱਥ ਲਿਖਤ ਬੀੜਾਂ ਵਿੱਚ।',
-      'T के नीचे: शब्द बिना जगह छोड़े, जुड़े हुए लिखे जाते हैं, जैसे पुरानी हस्तलिखित बीड़ों में।'), { at: 'foot' }),
+      'T ਹੇਠਾਂ: ਸ਼ਬਦ ਬਿਨਾਂ ਥਾਂ ਛੱਡੇ, ਜੁੜੇ ਹੋਏ ਲਿਖੇ ਜਾਂਦੇ ਹਨ, ਜਿਵੇਂ ਹੱਥ ਨਾਲ ਲਿਖੀਆਂ ਪੁਰਾਣੀਆਂ ਬੀੜਾਂ ਵਿੱਚ।',
+      'T के नीचे: शब्द बिना जगह छोड़े, जुड़े हुए लिखे जाते हैं, जैसे हाथ से लिखी पुरानी बीड़ों में।'), { at: 'foot' }),
     s(w('Sections', 'ਭਾਗ', 'भाग'), { k: 'reading', does: 'jump', by: 'list', then: w('You are at that part', 'ਤੁਸੀਂ ਉਸ ਭਾਗ ’ਤੇ ਹੋ', 'आप उस भाग पर हैं') }, w(
       'A list of all the parts opens at the side. Press one to go straight to it, or type its number.',
       'ਪਾਸੇ ਸਾਰੇ ਭਾਗਾਂ ਦੀ ਲਿਸਟ ਖੁੱਲ੍ਹਦੀ ਹੈ। ਕਿਸੇ ਨੂੰ ਦਬਾ ਕੇ ਸਿੱਧਾ ਉੱਥੇ ਜਾਓ, ਜਾਂ ਉਸਦਾ ਨੰਬਰ ਲਿਖੋ।',
@@ -96,12 +96,12 @@ export default [
 
   guide('radio', 'Radio', 'radio', w(
     'Live kirtan and katha, day and night. It goes on playing while you use other pages.',
-    'ਸਿੱਧਾ ਕੀਰਤਨ ਅਤੇ ਕਥਾ, ਦਿਨ ਰਾਤ। ਹੋਰ ਪੇਜ ਵਰਤਦੇ ਹੋਏ ਵੀ ਇਹ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ।',
-    'सीधा कीर्तन और कथा, दिन-रात। दूसरे पेज खोलने पर भी यह चलता रहता है।'), [
+    'ਲਾਈਵ ਕੀਰਤਨ ਅਤੇ ਕਥਾ, ਦਿਨ ਰਾਤ। ਹੋਰ ਪੇਜ ਵਰਤਦੇ ਹੋਏ ਵੀ ਇਹ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ।',
+    'लाइव कीर्तन और कथा, दिन-रात। दूसरे पेज खोलने पर भी यह चलता रहता है।'), [
     s('Listen live', { k: 'button', icon: 'play', then: w('Kirtan from Amritsar plays', 'ਅੰਮ੍ਰਿਤਸਰ ਤੋਂ ਕੀਰਤਨ ਚੱਲਦਾ ਹੈ', 'अमृतसर से कीर्तन चलता है') }, w(
       'One press plays live kirtan straight from Sri Harmandir Sahib.',
-      'ਇੱਕ ਵਾਰ ਦਬਾਉਣ ’ਤੇ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਕੀਰਤਨ ਚੱਲਦਾ ਹੈ।',
-      'एक बार दबाने पर श्री हरिमंदर साहिब से सीधा कीर्तन चलता है।'), { at: 'top' }),
+      'ਇੱਕ ਵਾਰ ਦਬਾਉਣ ’ਤੇ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਲਾਈਵ ਕੀਰਤਨ ਚੱਲਦਾ ਹੈ।',
+      'एक बार दबाने पर श्री हरिमंदर साहिब से लाइव कीर्तन चलता है।'), { at: 'top' }),
     s(w('Radio stations', 'ਰੇਡੀਓ ਸਟੇਸ਼ਨ', 'रेडियो स्टेशन'), { k: 'rows', items: ['SGPC Live Kirtan', 'All Gurbani Styles', 'Harman Radio'], right: 'play', pick: 1 }, w(
       'Press a station to play it. Press the same station again to pause.',
       'ਕਿਸੇ ਸਟੇਸ਼ਨ ਨੂੰ ਚਲਾਉਣ ਲਈ ਦਬਾਓ। ਰੋਕਣ ਲਈ ਉਸੇ ਨੂੰ ਫਿਰ ਦਬਾਓ।',

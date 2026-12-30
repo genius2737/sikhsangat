@@ -1,7 +1,7 @@
 // "How this works": Learn Gurmukhi / Punjabi, Hear your lessons and Learn Harmonium. Punjabi and Hindi are drafts until a native reader has checked them.
 import { guide, s, w, type Slide } from '../make.ts';
 
-const PAINTI = w('Painti Akhri', 'ਪੈਂਤੀ ਅੱਖਰੀ', 'पैंती अखरी');
+const PAINTI = w('Painti Akhri', 'ਪੈਂਤੀ ਅੱਖਰੀ', 'पैंती अक्खरी');
 const PLAY_HARM = w('Play the harmonium', 'ਹਾਰਮੋਨੀਅਮ ਵਜਾਓ', 'हारमोनियम बजाएँ');
 const SA = w('Sa', 'ਸਾ', 'सा'), RE = w('Re', 'ਰੇ', 'रे'), GA = w('Ga', 'ਗਾ', 'गा');
 const ALANKAR = w('Alankar 1', 'ਅਲੰਕਾਰ 1', 'अलंकार 1');
@@ -17,8 +17,8 @@ const listenToMe: Slide = s('Listen to me', { k: 'record', label: 'Listen to me'
   'गाएँ, या फ़ोन के पास असली हारमोनियम बजाएँ, ऐप बताएगा कि कौन-सा सुर सुना। पहले माइक्रोफ़ोन की परमिशन माँगेगा। कुछ रिकॉर्ड नहीं होता।'), { at: 'end' });
 const saPicker: Slide = s('Sa (scale)', { k: 'stepper', from: 'C', to: 'D' }, w(
   'Press plus or minus until Sa suits your voice. The keys you press stay the same, only the sound goes higher or lower.',
-  'ਪਲੱਸ ਜਾਂ ਮਾਈਨਸ ਦਬਾਓ, ਜਦ ਤੱਕ ਸਾ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨੂੰ ਠੀਕ ਨਾ ਬੈਠੇ। ਕੁੰਜੀਆਂ ਉਹੀ ਰਹਿੰਦੀਆਂ ਹਨ, ਸਿਰਫ਼ ਆਵਾਜ਼ ਉੱਚੀ ਜਾਂ ਨੀਵੀਂ ਹੁੰਦੀ ਹੈ।',
-  'प्लस या माइनस दबाएँ, जब तक सा आपकी आवाज़ को ठीक न बैठे। कुंजियाँ वही रहती हैं, सिर्फ़ आवाज़ ऊँची या नीची होती है।'), { at: 'top' });
+  'ਪਲੱਸ ਜਾਂ ਮਾਈਨਸ ਦਬਾਓ, ਜਦ ਤੱਕ ਸਾ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਾਲ ਠੀਕ ਨਾ ਬੈਠੇ। ਕੁੰਜੀਆਂ ਉਹੀ ਰਹਿੰਦੀਆਂ ਹਨ, ਸਿਰਫ਼ ਆਵਾਜ਼ ਉੱਚੀ ਜਾਂ ਨੀਵੀਂ ਹੁੰਦੀ ਹੈ।',
+  'प्लस या माइनस दबाएँ, जब तक सा आपकी आवाज़ के साथ ठीक न बैठे। कुंजियाँ वही रहती हैं, सिर्फ़ आवाज़ ऊँची या नीची होती है।'), { at: 'top' });
 const drone: Slide = s('Drone', { k: 'pills', items: [w('Drone off', 'ਡਰੋਨ ਬੰਦ', 'ड्रोन बंद'), SA, w('Pa', 'ਪਾ', 'पा')], pick: 1 }, w(
   'Press Sa, or Pa too, and that note goes on sounding while you play. The two speaker buttons beside them make it softer or louder.',
   'ਸਾ ਦਬਾਓ, ਚਾਹੋ ਤਾਂ ਪਾ ਵੀ। ਉਹ ਸੁਰ ਵਜਾਉਂਦੇ ਸਮੇਂ ਲਗਾਤਾਰ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ। ਨਾਲ ਦੇ ਦੋ ਬਟਨ ਉਸਨੂੰ ਹੌਲੀ ਜਾਂ ਉੱਚਾ ਕਰਦੇ ਹਨ।',
@@ -89,8 +89,8 @@ export default [
       'पहली बार बताएँ कि कौन सीख रहा है। इससे अक्षरों का साइज़ और स्पीड तय होती है। किसी खाते की ज़रूरत नहीं।'), { at: 'top' }),
     s('Start step 1', { k: 'button', icon: 'arrow-forward', then: w('The next lesson opens', 'ਅਗਲਾ ਲੈਸਨ ਖੁੱਲ੍ਹਦਾ ਹੈ', 'अगला पाठ खुलता है') }, w(
       'The gold button always opens your next lesson. The line under it shows how many steps you have done.',
-      'ਸੁਨਹਿਰੀ ਬਟਨ ਹਮੇਸ਼ਾ ਤੁਹਾਡਾ ਅਗਲਾ ਲੈਸਨ ਖੋਲ੍ਹਦਾ ਹੈ। ਨਾਲ ਦੀ ਲਾਈਨ ਦੱਸਦੀ ਹੈ ਕਿ ਕਿੰਨੇ ਕਦਮ ਪੂਰੇ ਹੋਏ।',
-      'सुनहरा बटन हमेशा आपका अगला पाठ खोलता है। साथ की लाइन बताती है कि कितने कदम पूरे हुए।'), { at: 'top', on: ['learn_gurmukhi_v2'] }),
+      'ਸੁਨਹਿਰੀ ਬਟਨ ਹਮੇਸ਼ਾ ਤੁਹਾਡਾ ਅਗਲਾ ਲੈਸਨ ਖੋਲ੍ਹਦਾ ਹੈ। ਹੇਠਲੀ ਲਾਈਨ ਦੱਸਦੀ ਹੈ ਕਿ ਕਿੰਨੇ ਕਦਮ ਪੂਰੇ ਹੋਏ।',
+      'सुनहरा बटन हमेशा आपका अगला पाठ खोलता है। नीचे की लाइन बताती है कि कितने कदम पूरे हुए।'), { at: 'top', on: ['learn_gurmukhi_v2'] }),
     s('Speak Punjabi', { k: 'rows', items: ['Speak Punjabi'], icon: 'mic' }, w(
       'Short daily lessons for talking. Hear a line, say it, then have a small talk.',
       'ਬੋਲਣ ਲਈ ਰੋਜ਼ ਦੇ ਛੋਟੇ ਪਾਠ। ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਛੋਟੀ ਗੱਲਬਾਤ ਕਰੋ।',
@@ -121,8 +121,8 @@ export default [
       'पंजाबी, हिंदी या अंग्रेज़ी में शब्द लिखें। उससे जुड़े पाठ और शब्द का अर्थ मिलेगा।'), { at: 'end', on: ['search_scopes'] }),
     s('Practice levels', { k: 'rows', items: ['Sounds', 'Letters', 'Words'], numbers: true }, w(
       'Ten levels, from sounds to reading. Press an open one. The next opens as you pass the steps, or at 80 percent.',
-      'ਦਸ ਲੈਵਲ, ਆਵਾਜ਼ਾਂ ਤੋਂ ਪੜ੍ਹਨ ਤੱਕ। ਖੁੱਲ੍ਹੇ ਲੈਵਲ ਨੂੰ ਦਬਾਓ। ਅਗਲਾ ਕਦਮ ਪਾਸ ਕਰਨ ’ਤੇ, ਜਾਂ 80 ਪਰਸੈਂਟ ’ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
-      'दस लेवल, आवाज़ों से पढ़ने तक। खुले लेवल को दबाएँ। अगला कदम पास करने पर, या 80 परसेंट पर खुलता है।'), { at: 'end' }),
+      'ਦਸ ਲੈਵਲ, ਆਵਾਜ਼ਾਂ ਤੋਂ ਪੜ੍ਹਨ ਤੱਕ। ਖੁੱਲ੍ਹੇ ਲੈਵਲ ਨੂੰ ਦਬਾਓ। ਕਦਮ ਪਾਸ ਕਰਨ ’ਤੇ, ਜਾਂ 80 ਪਰਸੈਂਟ ਸਹੀ ਹੋਣ ’ਤੇ ਅਗਲਾ ਲੈਵਲ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
+      'दस लेवल, आवाज़ों से पढ़ने तक। खुले लेवल को दबाएँ। कदम पास करने पर, या 80 परसेंट सही होने पर अगला लेवल खुलता है।'), { at: 'end' }),
     s('Games', { k: 'tiles', items: [['ellipse', 'Letter Pop'], ['construct', 'Word Builder'], ['chatbubbles', 'Sentence Bubbles'], ['git-compare', 'Match Pairs'], ['brush', 'Trace It'], ['color-wand', 'Sign Mixer']], pick: 0 }, w(
       'Six small games with letters and words. The last tile here, “My progress in the games”, shows how far you have come.',
       'ਅੱਖਰਾਂ ਅਤੇ ਸ਼ਬਦਾਂ ਦੀਆਂ ਛੇ ਛੋਟੀਆਂ ਖੇਡਾਂ। ਆਖ਼ਰੀ ਖਾਨਾ “ਖੇਡਾਂ ਵਿੱਚ ਮੇਰੀ ਤਰੱਕੀ” ਦੱਸਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕਿੱਥੇ ਪਹੁੰਚੇ।',
@@ -138,7 +138,7 @@ export default [
     s('Record the letters', { k: 'record' }, w(
       'Only for the person chosen to record the sounds of the letters. It opens with a recorder code.',
       'ਸਿਰਫ਼ ਉਸ ਲਈ ਜਿਸਨੂੰ ਅੱਖਰਾਂ ਦੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਚੁਣਿਆ ਗਿਆ ਹੈ। ਇਹ ਰਿਕਾਰਡਰ ਕੋਡ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
-      'सिर्फ़ उस के लिए जिसे अक्षरों की आवाज़ रिकॉर्ड करने के लिए चुना गया है। यह रिकॉर्डर कोड से खुलता है।'), { at: 'end', on: ['gurmukhi_record', 'gurmukhi_sound'] }),
+      'सिर्फ़ उसके लिए जिसे अक्षरों की आवाज़ रिकॉर्ड करने के लिए चुना गया है। यह रिकॉर्डर कोड से खुलता है।'), { at: 'end', on: ['gurmukhi_record', 'gurmukhi_sound'] }),
   ], ['Letters', 'Words', 'Games']),
 
   guide('learn/letters', 'Alphabet and sounds', 'text', w(
@@ -147,7 +147,7 @@ export default [
     'पंजाबी के सारे 35 अक्षर और मात्राएँ, देखने, सुनने और अभ्यास के लिए।'), [
     s('The 35 letters', { k: 'letters', items: ['ੳ', 'ਅ', 'ੲ', 'ਸ', 'ਹ', 'ਕ'], pick: 5 }, w(
       'Press a letter to see it large with its name, its sound and some words. Where there is a sound, you hear it too.',
-      'ਅੱਖਰ ਦਬਾਓ, ਉਹ ਵੱਡਾ ਦਿਸੇਗਾ, ਨਾਂ, ਆਵਾਜ਼ ਅਤੇ ਕੁਝ ਸ਼ਬਦਾਂ ਨਾਲ। ਜਿੱਥੇ ਆਵਾਜ਼ ਹੈ, ਉਹ ਵੀ ਸੁਣੇਗੀ।',
+      'ਅੱਖਰ ਦਬਾਓ, ਉਹ ਵੱਡਾ ਦਿਸੇਗਾ, ਨਾਂ, ਆਵਾਜ਼ ਅਤੇ ਕੁਝ ਸ਼ਬਦਾਂ ਨਾਲ। ਜਿੱਥੇ ਆਵਾਜ਼ ਹੈ, ਉਹ ਵੀ ਸੁਣਾਈ ਦੇਵੇਗੀ।',
       'अक्षर दबाएँ, वह बड़ा दिखेगा, नाम, आवाज़ और कुछ शब्दों के साथ। जहाँ आवाज़ है, वह भी सुनाई देगी।'), { at: 'top' }),
     s('Mark as learned', { k: 'button', tone: 'ghost', icon2: 'checkmark-circle' }, w(
       'On the large letter. Press it when you know the letter, and it is counted on this page. “Next letter” goes on to the next.',
@@ -193,7 +193,7 @@ export default [
       'अक्षर ऊपर एक कतार में हैं। कतार को बगल में सरकाएँ और जो चाहिए वह दबाएँ।'), { at: 'top' }),
     s(w('Letter with a sign', 'ਲਗ ਨਾਲ ਅੱਖਰ', 'मात्रा के साथ अक्षर'), { k: 'letters', items: ['ਕ', 'ਕਾ', 'ਕਿ', 'ਕੀ', 'ਕੁ', 'ਕੂ'], pick: 1 }, w(
       'Press a box to see it large, with its sound written in English letters. You hear it too, once a recording is added.',
-      'ਖਾਨਾ ਦਬਾਓ, ਉਹ ਵੱਡਾ ਦਿਸੇਗਾ, ਆਵਾਜ਼ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖੀ ਹੋਈ। ਰਿਕਾਰਡਿੰਗ ਜੁੜਨ ’ਤੇ ਆਵਾਜ਼ ਵੀ ਸੁਣੇਗੀ।',
+      'ਖਾਨਾ ਦਬਾਓ, ਉਹ ਵੱਡਾ ਦਿਸੇਗਾ, ਆਵਾਜ਼ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖੀ ਹੋਈ। ਰਿਕਾਰਡਿੰਗ ਜੁੜਨ ’ਤੇ ਆਵਾਜ਼ ਵੀ ਸੁਣਾਈ ਦੇਵੇਗੀ।',
       'खाना दबाएँ, वह बड़ा दिखेगा, आवाज़ अंग्रेज़ी अक्षरों में लिखी हुई। रिकॉर्डिंग जुड़ने पर आवाज़ भी सुनाई देगी।'), { at: 'middle' }),
     s(w('Practise this letter', 'ਇਸ ਅੱਖਰ ਦਾ ਅਭਿਆਸ ਕਰੋ', 'इस अक्षर का अभ्यास करें'), { k: 'button', icon: 'play', label: w('Practise sassa', 'ਸੱਸਾ ਦਾ ਅਭਿਆਸ ਕਰੋ', 'ससा का अभ्यास करें') }, w(
       'A short round of questions about this letter. Press the sound you think is right and see your score at the end.',
@@ -231,7 +231,7 @@ export default [
       'कदम क्रम से करें, या कोई भी कदम दबाकर खोलें। पूरे हुए कदम पर सही का निशान लगता है।'), { at: 'middle' }),
     s('Clear my step-by-step progress', { k: 'button', tone: 'ghost', label: 'Clear steps' }, w(
       'At the very end. It starts every step again from the beginning. The app asks first, and your game levels stay.',
-      'ਸਭ ਤੋਂ ਅੰਤ ਵਿੱਚ। ਇਹ ਹਰ ਕਦਮ ਮੁੱਢੋਂ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ। ਐਪ ਪਹਿਲਾਂ ਪੁੱਛਦੀ ਹੈ, ਅਤੇ ਖੇਡਾਂ ਦੇ ਲੈਵਲ ਰਹਿੰਦੇ ਹਨ।',
+      'ਸਭ ਤੋਂ ਅੰਤ ਵਿੱਚ। ਇਹ ਹਰ ਕਦਮ ਫਿਰ ਸ਼ੁਰੂ ਤੋਂ ਚਾਲੂ ਕਰਦਾ ਹੈ। ਐਪ ਪਹਿਲਾਂ ਪੁੱਛਦੀ ਹੈ, ਅਤੇ ਖੇਡਾਂ ਦੇ ਲੈਵਲ ਰਹਿੰਦੇ ਹਨ।',
       'सबसे अंत में। यह हर कदम शुरू से चालू करता है। ऐप पहले पूछता है, और खेलों के लेवल बने रहते हैं।'), { at: 'end' }),
   ]),
 
@@ -253,8 +253,8 @@ export default [
       'पाठ के बीच में एक छोटा सवाल। आज़माने के लिए जवाब दबाएँ। इसके अंक नहीं गिने जाते।'), { at: 'middle' }),
     s('Read more', { k: 'rows', items: ['Read more'], right: 'chevron-down', detail: 'New words' }, w(
       'Press it for the rest of the explanation, and for new words with their meaning.',
-      'ਬਾਕੀ ਸਮਝਾਉਣੀ, ਅਤੇ ਨਵੇਂ ਸ਼ਬਦ ਅਰਥਾਂ ਨਾਲ ਵੇਖਣ ਲਈ ਦਬਾਓ।',
-      'बाकी समझाने वाली बात, और नए शब्द अर्थ के साथ देखने के लिए दबाएँ।'), { at: 'middle' }),
+      'ਬਾਕੀ ਗੱਲ ਸਮਝਣ, ਅਤੇ ਨਵੇਂ ਸ਼ਬਦ ਅਰਥਾਂ ਨਾਲ ਵੇਖਣ ਲਈ ਦਬਾਓ।',
+      'बाकी बात समझने, और नए शब्द अर्थ के साथ देखने के लिए दबाएँ।'), { at: 'middle' }),
     s('Hear your lessons', { k: 'button', icon: 'volume-medium', tone: 'ghost' }, w(
       'A voice reads the lesson aloud in Hindi or English, and the words light up as it speaks.',
       'ਇੱਕ ਆਵਾਜ਼ ਲੈਸਨ ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਪੜ੍ਹ ਕੇ ਸੁਣਾਉਂਦੀ ਹੈ, ਅਤੇ ਬੋਲਦੇ ਸਮੇਂ ਸ਼ਬਦ ਚਮਕਦੇ ਹਨ।',
@@ -291,8 +291,8 @@ export default [
     'एक लेवल: यह क्या सिखाता है, आप कहाँ हैं, और अभ्यास के लिए बटन।'), [
     s('Practise this level', { k: 'button', icon: 'play' }, w(
       'Starts a round of questions. When 80 percent of your last 20 answers are right, the next level opens.',
-      'ਸਵਾਲਾਂ ਦਾ ਇੱਕ ਗੇੜ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਆਖ਼ਰੀ 20 ਜਵਾਬਾਂ ਵਿੱਚੋਂ 80 ਪਰਸੈਂਟ ਸਹੀ ਹੋਣ ਤਾਂ ਅਗਲਾ ਲੈਵਲ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
-      'सवालों का एक दौर शुरू होता है। आख़िरी 20 जवाबों में से 80 परसेंट सही हों तो अगला लेवल खुलता है।'), { at: 'top' }),
+      'ਸਵਾਲਾਂ ਦਾ ਇੱਕ ਰਾਊਂਡ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਆਖ਼ਰੀ 20 ਜਵਾਬਾਂ ਵਿੱਚੋਂ 80 ਪਰਸੈਂਟ ਸਹੀ ਹੋਣ ਤਾਂ ਅਗਲਾ ਲੈਵਲ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
+      'सवालों का एक राउंड शुरू होता है। आख़िरी 20 जवाबों में से 80 परसेंट सही हों तो अगला लेवल खुलता है।'), { at: 'top' }),
     s('Find your level', { k: 'button', icon: 'arrow-forward' }, w(
       'If a level is not open yet, this takes you to a short check that can open it for you.',
       'ਜੇ ਲੈਵਲ ਅਜੇ ਖੁੱਲ੍ਹਾ ਨਹੀਂ, ਤਾਂ ਇਹ ਇੱਕ ਛੋਟੀ ਜਾਂਚ ’ਤੇ ਲੈ ਜਾਂਦਾ ਹੈ, ਜੋ ਇਸਨੂੰ ਖੋਲ੍ਹ ਸਕਦੀ ਹੈ।',
@@ -303,8 +303,8 @@ export default [
       'पहले दो लेवलों में अक्षर दबाएँ, उसका नाम, आवाज़ और कुछ शब्द ऊपर दिखेंगे।'), { at: 'middle' }),
     s('Pronunciation tutor', { k: 'button', icon: 'volume-high', tone: 'ghost' }, w(
       'In level 1 it opens the page of letters and sounds, where you can listen and record yourself.',
-      'ਲੈਵਲ 1 ਵਿੱਚ ਇਹ ਅੱਖਰਾਂ ਅਤੇ ਬੋਲਣ ਦੇ ਤਰੀਕੇ ਦਾ ਪੇਜ ਖੋਲ੍ਹਦਾ ਹੈ, ਜਿੱਥੇ ਤੁਸੀਂ ਸੁਣ ਅਤੇ ਰਿਕਾਰਡ ਕਰ ਸਕਦੇ ਹੋ।',
-      'लेवल 1 में यह अक्षर और बोलने के तरीके का पेज खोलता है, जहाँ आप सुन और रिकॉर्ड कर सकते हैं।'), { at: 'middle', on: ['gurmukhi_sound'] }),
+      'ਲੈਵਲ 1 ਵਿੱਚ ਇਹ ਅੱਖਰਾਂ ਅਤੇ ਆਵਾਜ਼ਾਂ ਦਾ ਪੇਜ ਖੋਲ੍ਹਦਾ ਹੈ, ਜਿੱਥੇ ਤੁਸੀਂ ਸੁਣ ਅਤੇ ਰਿਕਾਰਡ ਕਰ ਸਕਦੇ ਹੋ।',
+      'लेवल 1 में यह अक्षरों और आवाज़ों का पेज खोलता है, जहाँ आप सुन और रिकॉर्ड कर सकते हैं।'), { at: 'middle', on: ['gurmukhi_sound'] }),
     s('Hear', { k: 'rows', items: ['Vowel signs', 'Special signs', 'Words'], right: 'play' }, w(
       'Lists of signs, words and sentences. Press Hear beside a line, if your phone has a Punjabi voice.',
       'ਲਗਾਂ, ਸ਼ਬਦਾਂ ਅਤੇ ਵਾਕਾਂ ਦੀਆਂ ਲਿਸਟਾਂ। ਜੇ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਹੈ, ਤਾਂ ਕਤਾਰ ਨਾਲ “ਸੁਣੋ” ਦਬਾਓ।',
@@ -325,8 +325,8 @@ export default [
 
   guide('learn/play', 'Games', 'game-controller', w(
     'A round of a game or of a level. Answer the questions one by one, with no hurry.',
-    'ਖੇਡ ਜਾਂ ਲੈਵਲ ਦਾ ਇੱਕ ਗੇੜ। ਇੱਕ-ਇੱਕ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿਓ, ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ।',
-    'खेल या लेवल का एक दौर। एक-एक सवाल का जवाब दें, कोई जल्दी नहीं।'), [
+    'ਖੇਡ ਜਾਂ ਲੈਵਲ ਦਾ ਇੱਕ ਰਾਊਂਡ। ਇੱਕ-ਇੱਕ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿਓ, ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ।',
+    'खेल या लेवल का एक राउंड। एक-एक सवाल का जवाब दें, कोई जल्दी नहीं।'), [
     s('Letter Pop', { k: 'letters', items: ['ਕ', 'ਝ', 'ਵ', 'ਯ'], pick: 0 }, w(
       'Read the question, then press the bubble that matches it.',
       'ਸਵਾਲ ਪੜ੍ਹੋ, ਫਿਰ ਉਸ ਨਾਲ ਮਿਲਦਾ ਬੁਲਬੁਲਾ ਦਬਾਓ।',
@@ -353,12 +353,12 @@ export default [
       'पढ़ने वाले लेवल में कोई भी शब्द दबाकर अर्थ देखें। दो बटन अंग्रेज़ी अक्षर या मतलब दिखाते हैं।'), { at: 'middle' }),
     s('Hint', { k: 'button', icon: 'bulb', tone: 'ghost' }, w(
       'Stuck? Press Hint and the choice gets easier. If you miss, the app shows what to look for, and you try again.',
-      'ਅਟਕ ਗਏ? “ਸੰਕੇਤ” ਦਬਾਓ, ਆਪਸ਼ਨ ਸੌਖੀ ਹੋ ਜਾਵੇਗੀ। ਗਲਤੀ ਹੋਵੇ ਤਾਂ ਐਪ ਸਮਝਾਉਂਦੀ ਹੈ, ਅਤੇ ਤੁਸੀਂ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰਦੇ ਹੋ।',
+      'ਅਟਕ ਗਏ? “ਸੰਕੇਤ” ਦਬਾਓ, ਚੁਣਨਾ ਸੌਖਾ ਹੋ ਜਾਵੇਗਾ। ਗਲਤੀ ਹੋਵੇ ਤਾਂ ਐਪ ਸਮਝਾਉਂਦੀ ਹੈ, ਅਤੇ ਤੁਸੀਂ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰਦੇ ਹੋ।',
       'अटक गए? “संकेत” दबाएँ, चुनना आसान हो जाएगा। ग़लती हो तो ऐप समझाता है, और आप फिर कोशिश करते हैं।'), { at: 'middle' }),
     s('Next', { k: 'button', icon: 'arrow-forward' }, w(
       'After each answer press Next. “End round” at the bottom stops the round whenever you like.',
-      'ਹਰ ਜਵਾਬ ਤੋਂ ਬਾਅਦ “ਅਗਲੀ” ਦਬਾਓ। ਹੇਠਾਂ “ਗੇੜ ਮੁਕਾਓ” ਜਦੋਂ ਚਾਹੋ ਗੇੜ ਰੋਕ ਦਿੰਦਾ ਹੈ।',
-      'हर जवाब के बाद “अगली” दबाएँ। नीचे “दौर समाप्त करें” जब चाहें दौर रोक देता है।'), { at: 'end' }),
+      'ਹਰ ਜਵਾਬ ਤੋਂ ਬਾਅਦ “ਅਗਲੀ” ਦਬਾਓ। ਹੇਠਾਂ “ਗੇੜ ਮੁਕਾਓ” ਜਦੋਂ ਚਾਹੋ ਰਾਊਂਡ ਰੋਕ ਦਿੰਦਾ ਹੈ।',
+      'हर जवाब के बाद “अगली” दबाएँ। नीचे “दौर समाप्त करें” जब चाहें राउंड रोक देता है।'), { at: 'end' }),
     s('Hear your lessons', { k: 'button', icon: 'volume-medium', tone: 'ghost' }, w(
       'At the top of a game. A voice tells you how to play it.',
       'ਖੇਡ ਦੇ ਉੱਪਰ। ਇੱਕ ਆਵਾਜ਼ ਦੱਸਦੀ ਹੈ ਕਿ ਇਹ ਕਿਵੇਂ ਖੇਡਣੀ ਹੈ।',
@@ -369,8 +369,8 @@ export default [
       'खेल अपने आप आपके साथ बढ़ता है; अंत के बिंदु बताते हैं कि कितना मुश्किल है। और अक्षर मिलने पर “हाँ” दबाएँ या यहीं रहें।'), { at: 'end' }),
     s('See my progress', { k: 'button', icon: 'stats-chart', tone: 'ghost' }, w(
       'When the round is over you see your score. From there open your progress, or play again.',
-      'ਗੇੜ ਪੂਰਾ ਹੋਣ ’ਤੇ ਤੁਹਾਡੇ ਅੰਕ ਦਿਸਦੇ ਹਨ। ਉੱਥੋਂ ਆਪਣੀ ਤਰੱਕੀ ਵੇਖੋ, ਜਾਂ ਫਿਰ ਖੇਡੋ।',
-      'दौर पूरा होने पर आपके अंक दिखते हैं। वहाँ से अपनी प्रोग्रेस देखें, या फिर खेलें।'), { at: 'end' }),
+      'ਰਾਊਂਡ ਪੂਰਾ ਹੋਣ ’ਤੇ ਤੁਹਾਡੇ ਅੰਕ ਦਿਸਦੇ ਹਨ। ਉੱਥੋਂ ਆਪਣੀ ਤਰੱਕੀ ਵੇਖੋ, ਜਾਂ ਫਿਰ ਖੇਡੋ।',
+      'राउंड पूरा होने पर आपके अंक दिखते हैं। वहाँ से अपनी प्रोग्रेस देखें, या फिर खेलें।'), { at: 'end' }),
   ]),
 
   guide('learn/placement', 'Find your level', 'checkmark-circle', w(
@@ -393,12 +393,12 @@ export default [
 
   guide('learn/progress', 'My progress', 'stats-chart', w(
     'How far you have come in each game, and the rounds you have finished.',
-    'ਹਰ ਖੇਡ ਵਿੱਚ ਤੁਸੀਂ ਕਿੱਥੇ ਪਹੁੰਚੇ, ਅਤੇ ਕਿਹੜੇ ਗੇੜ ਪੂਰੇ ਕੀਤੇ।',
-    'हर खेल में आप कहाँ पहुँचे, और कौन-से दौर पूरे किए।'), [
+    'ਹਰ ਖੇਡ ਵਿੱਚ ਤੁਸੀਂ ਕਿੱਥੇ ਪਹੁੰਚੇ, ਅਤੇ ਕਿਹੜੇ ਰਾਊਂਡ ਪੂਰੇ ਕੀਤੇ।',
+    'हर खेल में आप कहाँ पहुँचे, और कौन-से राउंड पूरे किए।'), [
     s('Finished rounds', { k: 'rows', items: ['Letter Pop', 'Word Builder'], right: 'none', icon: 'checkmark-circle', detail: w('8 of 10, today', '10 ਵਿੱਚੋਂ 8, ਅੱਜ', '10 में से 8, आज') }, w(
       'Your last rounds stand at the top, each with its score and its day.',
-      'ਤੁਹਾਡੇ ਪਿਛਲੇ ਗੇੜ ਉੱਪਰ ਹਨ, ਹਰ ਇੱਕ ਆਪਣੇ ਅੰਕਾਂ ਅਤੇ ਦਿਨ ਨਾਲ।',
-      'आपके पिछले दौर ऊपर हैं, हर एक अपने अंकों और दिन के साथ।'), { at: 'top' }),
+      'ਤੁਹਾਡੇ ਪਿਛਲੇ ਰਾਊਂਡ ਉੱਪਰ ਹਨ, ਹਰ ਇੱਕ ਆਪਣੇ ਅੰਕਾਂ ਅਤੇ ਦਿਨ ਨਾਲ।',
+      'आपके पिछले राउंड ऊपर हैं, हर एक अपने अंकों और दिन के साथ।'), { at: 'top' }),
     s('Games', { k: 'button', icon: 'play', label: 'Play', tone: 'ghost' }, w(
       'Each game shows its bar, and each letter how well you know it. Press Start or Play under a game to open it.',
       'ਹਰ ਖੇਡ ਆਪਣੀ ਪੱਟੀ ਵਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਹਰ ਅੱਖਰ ਕਿ ਉਹ ਕਿੰਨਾ ਆਉਂਦਾ ਹੈ। ਖੋਲ੍ਹਣ ਲਈ ਖੇਡ ਹੇਠਾਂ “ਸ਼ੁਰੂ ਕਰੋ” ਜਾਂ “ਚਲਾਓ” ਦਬਾਓ।',
@@ -419,8 +419,8 @@ export default [
       'सही जवाब दबाएँ। अक्षर अच्छी तरह आ जाए तो लिस्ट से निकल जाता है। “अभी के लिए रुकें” बाकी बाद के लिए रखता है।'), { at: 'middle' }),
     s('Practise again', { k: 'button', icon: 'refresh' }, w(
       'After the round, press this if some are still on your list.',
-      'ਗੇੜ ਤੋਂ ਬਾਅਦ, ਜੇ ਲਿਸਟ ਵਿੱਚ ਕੁਝ ਬਾਕੀ ਹਨ ਤਾਂ ਇਹ ਦਬਾਓ।',
-      'दौर के बाद, अगर लिस्ट में कुछ बाकी हैं तो यह दबाएँ।'), { at: 'middle' }),
+      'ਰਾਊਂਡ ਤੋਂ ਬਾਅਦ, ਜੇ ਲਿਸਟ ਵਿੱਚ ਕੁਝ ਬਾਕੀ ਹਨ ਤਾਂ ਇਹ ਦਬਾਓ।',
+      'राउंड के बाद, अगर लिस्ट में कुछ बाकी हैं तो यह दबाएँ।'), { at: 'middle' }),
     s('Clear my list', { k: 'button', tone: 'ghost', then: w('Undo brings it back', '“ਵਾਪਸ ਲਿਆਓ” ਮੋੜ ਦਿੰਦਾ ਹੈ', '“वापस लाएँ” लौटा देता है') }, w(
       'Empties the list. If you pressed it by mistake, press Undo at once.',
       'ਲਿਸਟ ਖਾਲੀ ਕਰਦਾ ਹੈ। ਗਲਤੀ ਨਾਲ ਦਬਾਇਆ ਹੋਵੇ ਤਾਂ ਤੁਰੰਤ “ਵਾਪਸ ਲਿਆਓ” ਦਬਾਓ।',
@@ -456,7 +456,7 @@ export default [
   guide('learn/talk', w('A speaking lesson', 'ਬੋਲਣ ਦਾ ਪਾਠ', 'बोलने का पाठ'), 'chatbubbles', w(
     'One lesson, card by card. You hear a line, say it, and then use it in a talk.',
     'ਇੱਕ ਪਾਠ, ਇੱਕ-ਇੱਕ ਕਾਰਡ ਕਰਕੇ। ਵਾਕ ਸੁਣੋ, ਬੋਲੋ, ਫਿਰ ਗੱਲਬਾਤ ਵਿੱਚ ਵਰਤੋ।',
-    'एक पाठ, एक-एक कार्ड करके। वाक्य सुनें, बोलें, फिर बातचीत में काम में लें।'), [
+    'एक पाठ, एक-एक कार्ड करके। वाक्य सुनें, बोलें, फिर बातचीत में इस्तेमाल करें।'), [
     s('Hear it and say it', { k: 'pills', items: ['Hear it', 'Hear it slowly'], pick: 1 }, w(
       'Press Hear it, or hear it slowly, then say it aloud. It speaks when your phone has a Punjabi voice.',
       '“ਸੁਣੋ” ਜਾਂ “ਹੌਲੀ ਸੁਣੋ” ਦਬਾਓ, ਫਿਰ ਉੱਚੀ ਬੋਲੋ। ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਇਹ ਬੋਲਦਾ ਹੈ।',
@@ -486,7 +486,7 @@ export default [
   guide('learn/record', 'Record the letters', 'mic', w(
     'For the person chosen to record the letters, so that learners hear a real voice.',
     'ਉਸ ਲਈ ਜਿਸਨੂੰ ਅੱਖਰ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਚੁਣਿਆ ਗਿਆ ਹੈ, ਤਾਂ ਜੋ ਸਿੱਖਣ ਵਾਲੇ ਅਸਲੀ ਆਵਾਜ਼ ਸੁਣਨ।',
-    'उस के लिए जिसे अक्षर रिकॉर्ड करने के लिए चुना गया है, ताकि सीखने वाले असली आवाज़ सुनें।'), [
+    'उसके लिए जिसे अक्षर रिकॉर्ड करने के लिए चुना गया है, ताकि सीखने वाले असली आवाज़ सुनें।'), [
     s('Recorder code', { k: 'form', fields: ['Recorder code'], send: 'Start recording' }, w(
       'Type the code you were given and press “Start recording”. This phone remembers it until you sign out here.',
       'ਮਿਲਿਆ ਹੋਇਆ ਕੋਡ ਲਿਖੋ ਅਤੇ “ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਕਰੋ” ਦਬਾਓ। ਸਾਈਨ ਆਊਟ ਕਰਨ ਤੱਕ ਇਹ ਫ਼ੋਨ ਇਸਨੂੰ ਯਾਦ ਰੱਖਦਾ ਹੈ।',
@@ -595,7 +595,7 @@ export default [
       'Notes you pressed wrong are kept here. Play each one right and it leaves the list.',
       'ਜਿਹੜੇ ਸੁਰ ਗਲਤ ਦਬਾਏ, ਉਹ ਇੱਥੇ ਰਹਿੰਦੇ ਹਨ। ਹਰ ਇੱਕ ਨੂੰ ਸਹੀ ਵਜਾਓ, ਉਹ ਲਿਸਟ ਵਿੱਚੋਂ ਨਿਕਲ ਜਾਵੇਗਾ।',
       'जो सुर ग़लत दबाए, वे यहाँ रहते हैं। हर एक को सही बजाएँ, वह लिस्ट से निकल जाएगा।'), { at: 'end' }),
-    s(w('Words and notation', 'ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਹਿੰਟ', 'शब्दावली और हिंट'), { k: 'rows', items: [w('Words', 'ਸ਼ਬਦਾਵਲੀ', 'शब्दावली'), 'Notation key'], icon: 'book' }, w(
+    s(w('Words and notation', 'ਸ਼ਬਦ ਅਤੇ ਸੁਰਾਂ ਦੇ ਨਿਸ਼ਾਨ', 'शब्द और सुरों के निशान'), { k: 'rows', items: [w('Words', 'ਸ਼ਬਦਾਵਲੀ', 'शब्दावली'), 'Notation key'], icon: 'book' }, w(
       '“Words” explains each music word simply. “Notation key” shows how the notes are written.',
       '“ਸ਼ਬਦਾਵਲੀ” ਸੰਗੀਤ ਦੇ ਹਰ ਸ਼ਬਦ ਨੂੰ ਸੌਖੇ ਢੰਗ ਨਾਲ ਸਮਝਾਉਂਦੀ ਹੈ। “ਸੰਕੇਤਾਂ ਦੀ ਕੁੰਜੀ” ਦੱਸਦੀ ਹੈ ਕਿ ਸੁਰ ਕਿਵੇਂ ਲਿਖੇ ਜਾਂਦੇ ਹਨ।',
       '“शब्दावली” संगीत के हर शब्द को आसान ढंग से समझाती है। “संकेतों की कुंजी” बताती है कि सुर कैसे लिखे जाते हैं।'), { at: 'end' }),
@@ -621,7 +621,7 @@ export default [
     saPicker, drone,
     s('Metronome', { k: 'stepper', from: '70', to: '75' }, w(
       'Press Start for a steady click. Plus and minus change how fast. Under it choose a taal: Dadra, Rupak, Keherva or Teentaal.',
-      'ਇਕਸਾਰ ਟਿੱਕ-ਟਿੱਕ ਲਈ “ਸ਼ੁਰੂ ਕਰੋ” ਦਬਾਓ। ਪਲੱਸ-ਮਾਈਨਸ ਸਪੀਡ ਬਦਲਦੇ ਹਨ। ਹੇਠਾਂ ਤਾਲ ਚੁਣੋ: ਦਾਦਰਾ, ਰੂਪਕ, ਕਹਿਰਵਾ ਜਾਂ ਤੀਨ ਤਾਲ।',
+      'ਇੱਕੋ ਜਿਹੀ ਟਿੱਕ-ਟਿੱਕ ਲਈ “ਸ਼ੁਰੂ ਕਰੋ” ਦਬਾਓ। ਪਲੱਸ-ਮਾਈਨਸ ਸਪੀਡ ਬਦਲਦੇ ਹਨ। ਹੇਠਾਂ ਤਾਲ ਚੁਣੋ: ਦਾਦਰਾ, ਰੂਪਕ, ਕਹਿਰਵਾ ਜਾਂ ਤੀਨ ਤਾਲ।',
       'एक-सी टिक-टिक के लिए “शुरू करें” दबाएँ। प्लस-माइनस स्पीड बदलते हैं। नीचे ताल चुनें: दादरा, रूपक, कहरवा या तीनताल।'), { at: 'middle' }),
     bellows, keyOptions, listenToMe,
     s('Start recording', { k: 'button', icon: 'radio-button-on', icon2: 'stop' }, w(
@@ -695,7 +695,7 @@ export default [
     listenToMe,
     s('Read more', { k: 'rows', items: ['Read more'], icon: 'book', right: 'chevron-down', detail: 'New words' }, w(
       'Press it for the whole explanation, and the new music words in simple language.',
-      'ਪੂਰੀ ਸਮਝਾਉਣੀ, ਅਤੇ ਸੰਗੀਤ ਦੇ ਨਵੇਂ ਸ਼ਬਦ ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ ਪੜ੍ਹਨ ਲਈ ਦਬਾਓ।',
+      'ਪੂਰੀ ਗੱਲ ਸਮਝਣ, ਅਤੇ ਸੰਗੀਤ ਦੇ ਨਵੇਂ ਸ਼ਬਦ ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ ਪੜ੍ਹਨ ਲਈ ਦਬਾਓ।',
       'पूरी बात समझने, और संगीत के नए शब्द आसान भाषा में पढ़ने के लिए दबाएँ।'), { at: 'middle' }),
     s('Hear your lessons', { k: 'button', icon: 'volume-medium', tone: 'ghost' }, w(
       'A voice reads the step aloud in Hindi or English, so you can keep your eyes on the keys.',
@@ -737,8 +737,8 @@ export default [
     'शबद जो आप बजा सकते हैं, हर एक असली रिकॉर्डिंग से सिखाया जाता है।'), [
     s(w('Open a shabad', 'ਸ਼ਬਦ ਖੋਲ੍ਹੋ', 'शबद खोलें'), { k: 'rows', items: [w('A shabad in Raag Sorath', 'ਰਾਗ ਸੋਰਠਿ ਦਾ ਸ਼ਬਦ', 'राग सोरठि का शबद'), w('A shabad in Raag Asa', 'ਰਾਗ ਆਸਾ ਦਾ ਸ਼ਬਦ', 'राग आसा का शबद')], icon: 'musical-note' }, w(
       'Each one shows its raag, the ragi and how many lines have notes. Press it to learn it line by line.',
-      'ਹਰ ਇੱਕ ’ਤੇ ਰਾਗ, ਰਾਗੀ ਅਤੇ ਕਿੰਨੀਆਂ ਪੰਗਤੀਆਂ ਦੇ ਸੁਰ ਹਨ, ਲਿਖਿਆ ਹੈ। ਪੰਗਤੀ-ਪੰਗਤੀ ਸਿੱਖਣ ਲਈ ਦਬਾਓ।',
-      'हर एक पर राग, रागी और कितनी लाइनों के सुर हैं, लिखा है। लाइन-लाइन सीखने के लिए दबाएँ।'), { at: 'middle', on: ['harmonium_shabads'] }),
+      'ਹਰ ਇੱਕ ’ਤੇ ਲਿਖਿਆ ਹੈ: ਰਾਗ, ਰਾਗੀ, ਅਤੇ ਕਿੰਨੀਆਂ ਪੰਗਤੀਆਂ ਦੇ ਸੁਰ ਹਨ। ਪੰਗਤੀ-ਪੰਗਤੀ ਸਿੱਖਣ ਲਈ ਦਬਾਓ।',
+      'हर एक पर लिखा है: राग, रागी, और कितनी लाइनों के सुर हैं। लाइन-लाइन सीखने के लिए दबाएँ।'), { at: 'middle', on: ['harmonium_shabads'] }),
     s(w('Checked by a teacher', 'ਉਸਤਾਦ ਵੱਲੋਂ ਜਾਂਚਿਆ', 'उस्ताद द्वारा जाँचा'), { k: 'rows', items: [w('To be checked', 'ਜਾਂਚ ਬਾਕੀ ਹੈ', 'जाँच बाकी है'), w('Checked by a teacher', 'ਉਸਤਾਦ ਵੱਲੋਂ ਜਾਂਚਿਆ', 'उस्ताद द्वारा जाँचा')], right: 'none', pick: 1, icon: 'checkmark-circle' }, w(
       'The app worked the notes out from the singing. The last line of each shabad says whether a teacher has checked them.',
       'ਸੁਰ ਐਪ ਨੇ ਗਾਉਣ ਤੋਂ ਕੱਢੇ ਹਨ। ਹਰ ਸ਼ਬਦ ਦੀ ਆਖ਼ਰੀ ਲਾਈਨ ਦੱਸਦੀ ਹੈ ਕਿ ਉਸਤਾਦ ਨੇ ਜਾਂਚੇ ਹਨ ਜਾਂ ਨਹੀਂ।',
@@ -857,8 +857,8 @@ export default [
       'खेल आपका इंतज़ार करता है। वहाँ भी स्पीड बदल सकते हैं, फिर “शुरू करें” दबाएँ।'), { at: 'middle', on: ['harm_game'] }),
     s(w('Press as the note lands', 'ਸੁਰ ਡਿੱਗੇ ਤਾਂ ਦਬਾਓ', 'सुर गिरे तो दबाएँ'), { k: 'keys', press: [2, 4, 5] }, w(
       'Press the key just when its note touches it. “Stop” at the top ends the round at any time.',
-      'ਸੁਰ ਕੁੰਜੀ ਨੂੰ ਛੂਹੇ, ਉਸੇ ਵੇਲੇ ਉਹ ਦਬਾਓ। ਉੱਪਰ “ਰੋਕੋ” ਕਦੇ ਵੀ ਗੇੜ ਖ਼ਤਮ ਕਰ ਦਿੰਦਾ ਹੈ।',
-      'सुर कुंजी को छुए, उसी समय उसे दबाएँ। ऊपर “रोकें” कभी भी दौर ख़त्म कर देता है।'), { at: 'foot', on: ['harm_game'] }),
+      'ਸੁਰ ਕੁੰਜੀ ਨੂੰ ਛੂਹੇ, ਉਸੇ ਵੇਲੇ ਉਹ ਦਬਾਓ। ਉੱਪਰ “ਰੋਕੋ” ਕਦੇ ਵੀ ਰਾਊਂਡ ਖ਼ਤਮ ਕਰ ਦਿੰਦਾ ਹੈ।',
+      'सुर कुंजी को छुए, उसी समय उसे दबाएँ। ऊपर “रोकें” कभी भी राउंड ख़त्म कर देता है।'), { at: 'foot', on: ['harm_game'] }),
     s(w('Your score', 'ਤੁਹਾਡੇ ਅੰਕ', 'आपके अंक'), { k: 'rows', items: ['Accuracy', 'Notes hit', 'Early or late'], right: 'none', icon: 'stats-chart' }, w(
       'At the end see how many notes you hit in time. Play again, or try the speed the app suggests.',
       'ਅੰਤ ਵਿੱਚ ਵੇਖੋ ਕਿ ਕਿੰਨੇ ਸੁਰ ਸਮੇਂ ਸਿਰ ਲੱਗੇ। ਫਿਰ ਖੇਡੋ, ਜਾਂ ਐਪ ਦੀ ਦੱਸੀ ਸਪੀਡ ਅਜ਼ਮਾਓ।',
@@ -888,14 +888,14 @@ export default [
     ...TUTOR_PLAY.map((x) => ({ ...x, on: ['harm_tutor'] })),
     s('Clear my tutor progress', { k: 'button', tone: 'ghost', icon: 'trash' }, w(
       'At the very end. It closes every level except the first and clears your marks, after asking you.',
-      'ਸਭ ਤੋਂ ਅੰਤ ਵਿੱਚ। ਪੁੱਛਣ ਤੋਂ ਬਾਅਦ ਇਹ ਪਹਿਲੇ ਤੋਂ ਬਿਨਾਂ ਸਾਰੇ ਲੈਵਲ ਬੰਦ ਕਰਦਾ ਅਤੇ ਅੰਕ ਮਿਟਾਉਂਦਾ ਹੈ।',
-      'सबसे अंत में। पूछने के बाद यह पहले के सिवा सारे लेवल बंद करता और अंक मिटाता है।'), { at: 'end', on: ['harm_tutor'] }),
+      'ਸਭ ਤੋਂ ਅੰਤ ਵਿੱਚ। ਪੁੱਛਣ ਤੋਂ ਬਾਅਦ ਇਹ ਪਹਿਲੇ ਨੂੰ ਛੱਡ ਕੇ ਸਾਰੇ ਲੈਵਲ ਬੰਦ ਕਰਦਾ ਅਤੇ ਅੰਕ ਮਿਟਾਉਂਦਾ ਹੈ।',
+      'सबसे अंत में। पूछने के बाद यह पहले को छोड़कर सारे लेवल बंद करता और अंक मिटाता है।'), { at: 'end', on: ['harm_tutor'] }),
   ]),
 
   guide('harmonium/tutor-play', w('A tutor level', 'ਟਿਊਟਰ ਦਾ ਲੈਵਲ', 'टीचर का लेवल'), 'school', w(
     'One level of the tutor. Press the keys that glow, calmly and evenly.',
-    'ਟਿਊਟਰ ਦਾ ਇੱਕ ਲੈਵਲ। ਜਿਹੜੀਆਂ ਕੁੰਜੀਆਂ ਚਮਕਣ, ਉਹ ਸ਼ਾਂਤੀ ਨਾਲ ਅਤੇ ਇੱਕਸਾਰ ਦਬਾਓ।',
-    'टीचर का एक लेवल। जो कुंजियाँ चमकें, उन्हें शांति से और एक-सा दबाएँ।'), [
+    'ਟਿਊਟਰ ਦਾ ਇੱਕ ਲੈਵਲ। ਜਿਹੜੀਆਂ ਕੁੰਜੀਆਂ ਚਮਕਣ, ਉਹ ਆਰਾਮ ਨਾਲ, ਇੱਕੋ ਜਿਹੀ ਸਪੀਡ ’ਤੇ ਦਬਾਓ।',
+    'टीचर का एक लेवल। जो कुंजियाँ चमकें, उन्हें आराम से, एक जैसी स्पीड पर दबाएँ।'), [
     ...TUTOR_PLAY.map((x) => ({ ...x, on: ['harm_tutor'] })),
     s('Stop and start again', { k: 'button', icon: 'stop', tone: 'ghost' }, w(
       'While you play, this takes you back to the start of the level. “Back to the levels” shows the whole list.',

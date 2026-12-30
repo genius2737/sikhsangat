@@ -35,8 +35,8 @@ export default [
       'आज का हुकमनामा, बाणियाँ, गुटके, ज़रूरत के हिसाब से शबद और ग्रंथ पढ़ें। अलग-अलग आवाज़ों में पाठ सुनें, और लाइन वाले कार्ड दूसरों को भेजें।'), { at: 'top' }),
     s('Listen', { k: 'tiles', items: [['radio', 'Radio'], ['sunrise', 'Amritvela Trust'], ['flower', 'Meditative Gurbani'], ['tanpura', 'Kirtan library'], ['recording', 'Sing Kirtan']], pick: 3 }, w(
       'Live kirtan on Radio and Amritvela Trust, calm simran, and shabads by ragi or raag. Sing Kirtan shows the words while you sing.',
-      'ਰੇਡੀਓ ਅਤੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਦਾ ਸਿੱਧਾ ਕੀਰਤਨ, ਸ਼ਾਂਤ ਸਿਮਰਨ, ਅਤੇ ਰਾਗੀ ਜਾਂ ਰਾਗ ਦੇ ਹਿਸਾਬ ਨਾਲ ਸ਼ਬਦ। “ਕੀਰਤਨ ਗਾਓ” ਵਿੱਚ ਗਾਉਂਦੇ ਸਮੇਂ ਬੋਲ ਸਾਹਮਣੇ ਦਿਸਦੇ ਹਨ।',
-      'रेडियो और अमृत वेला ट्रस्ट का सीधा कीर्तन, शांत सिमरन, और रागी या राग के हिसाब से शबद। “कीर्तन गाएँ” में गाते समय बोल सामने दिखते हैं।'), { at: 'top' }),
+      'ਰੇਡੀਓ ਅਤੇ ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਦਾ ਲਾਈਵ ਕੀਰਤਨ, ਸ਼ਾਂਤ ਸਿਮਰਨ, ਅਤੇ ਰਾਗੀ ਜਾਂ ਰਾਗ ਦੇ ਹਿਸਾਬ ਨਾਲ ਸ਼ਬਦ। “ਕੀਰਤਨ ਗਾਓ” ਵਿੱਚ ਗਾਉਂਦੇ ਸਮੇਂ ਬੋਲ ਸਾਹਮਣੇ ਦਿਸਦੇ ਹਨ।',
+      'रेडियो और अमृत वेला ट्रस्ट का लाइव कीर्तन, शांत सिमरन, और रागी या राग के हिसाब से शबद। “कीर्तन गाएँ” में गाते समय बोल सामने दिखते हैं।'), { at: 'top' }),
     s('Katha and videos', { k: 'tiles', items: [['mic', 'Katha'], ['videocam', 'Videos'], ['musical-note', 'Dhadi Vaar and SikhSong'], ['megaphone', 'Speeches']] }, w(
       'Hear Gurbani explained by a speaker or for one bani. Watch videos, and hear dhadi vaars, Sikh songs and speeches.',
       'ਕਥਾਵਾਚਕ ਜਾਂ ਬਾਣੀ ਦੇ ਹਿਸਾਬ ਨਾਲ ਗੁਰਬਾਣੀ ਦੀ ਕਥਾ ਸੁਣੋ। ਵੀਡੀਓ ਵੇਖੋ, ਅਤੇ ਢਾਡੀ ਵਾਰਾਂ, ਸਿੱਖ ਗੀਤ ਅਤੇ ਭਾਸ਼ਣ ਸੁਣੋ।',
@@ -52,11 +52,11 @@ export default [
     s('Calendar and news', { k: 'tiles', items: [['calendar', 'Calendar'], ['newspaper', 'News']] }, w(
       'See the dates of Gurpurabs and special days, and read headlines from Punjabi and Sikh papers.',
       'ਗੁਰਪੁਰਬਾਂ ਅਤੇ ਖ਼ਾਸ ਦਿਨਾਂ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਵੇਖੋ, ਅਤੇ ਪੰਜਾਬੀ ਤੇ ਸਿੱਖ ਅਖ਼ਬਾਰਾਂ ਦੀਆਂ ਹੈੱਡਲਾਈਨਾਂ ਪੜ੍ਹੋ।',
-      'गुरपुरब और ख़ास दिनों की तारीख़ें देखें, और पंजाबी तथा सिख अख़बारों की हेडलाइनें पढ़ें।'), { at: 'middle' }),
+      'गुरपुरब और ख़ास दिनों की तारीख़ें देखें, और पंजाबी और सिख अख़बारों की हेडलाइनें पढ़ें।'), { at: 'middle' }),
     s('Sangat', { k: 'tiles', items: [['business', 'Kirat Kamai'], ['person-add', PRO], ['happy', 'Baby names']] }, w(
       'Find work, a service or seva in Kirat Kamai, and a doctor or advocate in the list of professionals. Baby names gives names with meanings.',
-      '“ਕਿਰਤ ਕਮਾਈ” ਵਿੱਚ ਕੰਮ, ਸੇਵਾਵਾਂ ਜਾਂ ਸੇਵਾ ਲੱਭੋ, ਅਤੇ ਪ੍ਰੋਫ਼ੈਸ਼ਨਲ ਲੋਕਾਂ ਦੀ ਲਿਸਟ ਵਿੱਚ ਡਾਕਟਰ ਜਾਂ ਵਕੀਲ। “ਬੱਚਿਆਂ ਦੇ ਨਾਮ” ਵਿੱਚ ਨਾਮ ਅਰਥਾਂ ਸਮੇਤ ਹਨ।',
-      '“किरत कमाई” में काम, सेवाएँ या सेवा खोजें, और प्रोफ़ेशनल लोगों की लिस्ट में डॉक्टर या वकील। “बच्चों के नाम” में नाम अर्थ के साथ हैं।'), { at: 'end' }),
+      '“ਕਿਰਤ ਕਮਾਈ” ਵਿੱਚ ਕੰਮ, ਸਰਵਿਸ ਜਾਂ ਸੇਵਾ ਲੱਭੋ, ਅਤੇ ਪ੍ਰੋਫ਼ੈਸ਼ਨਲ ਲੋਕਾਂ ਦੀ ਲਿਸਟ ਵਿੱਚ ਡਾਕਟਰ ਜਾਂ ਵਕੀਲ। “ਬੱਚਿਆਂ ਦੇ ਨਾਮ” ਵਿੱਚ ਨਾਮ ਅਰਥਾਂ ਸਮੇਤ ਹਨ।',
+      '“किरत कमाई” में काम, सर्विस या सेवा खोजें, और प्रोफ़ेशनल लोगों की लिस्ट में डॉक्टर या वकील। “बच्चों के नाम” में नाम अर्थ के साथ हैं।'), { at: 'end' }),
     s('Your things', { k: 'tiles', items: [['heart', 'Saved'], ['diya', 'Seva and streak'], ['leaf', 'Positive affirmations'], ['git-network', 'Family tree'], ['cloud-upload', 'Save my progress online']] }, w(
       'What you saved, the days you did paath, kind words for the day, and your family tree. You can also keep your lessons online for a new phone.',
       'ਤੁਹਾਡੀਆਂ ਸੇਵ ਕੀਤੀਆਂ ਚੀਜ਼ਾਂ, ਪਾਠ ਦੇ ਦਿਨ, ਦਿਨ ਲਈ ਚੰਗੇ ਬੋਲ, ਅਤੇ ਫ਼ੈਮਿਲੀ ਟ੍ਰੀ। ਨਵੇਂ ਫ਼ੋਨ ਲਈ ਲੈਸਨ ਆਨਲਾਈਨ ਵੀ ਰੱਖ ਸਕਦੇ ਹੋ।',
@@ -101,8 +101,8 @@ export default [
       'आपकी पिछली खोजें और खोले हुए पेज यहाँ रहते हैं। फिर इस्तेमाल के लिए दबाएँ, या हटाने के लिए पास का क्रॉस दबाएँ।'), { at: 'middle' }),
     s(w('Clear all', 'ਸਭ ਮਿਟਾਓ', 'सब मिटाएँ'), { k: 'button', icon: 'trash', tone: 'ghost', then: w('Undo brings them back', '“ਵਾਪਸ ਲਿਆਓ” ਨਾਲ ਮੁੜ ਆਉਂਦੇ ਹਨ', '“वापस लाएँ” से लौट आते हैं') }, w(
       'It clears your whole history at once. Pressed by mistake? Press Undo right away. Your history stays on this phone only.',
-      'ਇਹ ਸਾਰਾ ਇਤਿਹਾਸ ਇੱਕੋ ਵਾਰ ਮਿਟਾਉਂਦਾ ਹੈ। ਗ਼ਲਤੀ ਨਾਲ ਦਬਿਆ? ਤੁਰੰਤ “ਵਾਪਸ ਲਿਆਓ” ਦਬਾਓ। ਇਤਿਹਾਸ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ।',
-      'यह सारा इतिहास एक साथ मिटा देता है। गलती से दब गया? तुरंत “वापस लाएँ” दबाएँ। इतिहास सिर्फ़ इसी फ़ोन में रहता है।'), { at: 'end' }),
+      'ਇਹ ਸਾਰੀ ਹਿਸਟਰੀ ਇੱਕੋ ਵਾਰ ਮਿਟਾਉਂਦਾ ਹੈ। ਗ਼ਲਤੀ ਨਾਲ ਦਬਿਆ? ਤੁਰੰਤ “ਵਾਪਸ ਲਿਆਓ” ਦਬਾਓ। ਹਿਸਟਰੀ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ।',
+      'यह सारी हिस्ट्री एक साथ मिटा देता है। गलती से दब गया? तुरंत “वापस लाएँ” दबाएँ। हिस्ट्री सिर्फ़ इसी फ़ोन में रहती है।'), { at: 'end' }),
   ], ['Banis', 'Kirtan', 'Sakhis']),
 
   guide('settings', 'Settings', 'settings', w(
@@ -111,8 +111,8 @@ export default [
     'ऐप को अपनी पसंद के हिसाब से बनाएँ। पेज खोलने के लिए लाइन दबाएँ।'), [
     s('Text size and appearance', { k: 'rows', items: ['Text size and appearance', 'Reading and Simran', 'Language and typing'], icon: 'brush' }, w(
       'Here you make the words and the Gurbani bigger, choose a light or dark screen, and switch on Easy mode.',
-      'ਇੱਥੇ ਸ਼ਬਦ ਅਤੇ ਗੁਰਬਾਣੀ ਵੱਡੇ ਕਰੋ, ਹਲਕੀ ਜਾਂ ਗੂੜ੍ਹੀ ਸਕਰੀਨ ਚੁਣੋ, ਅਤੇ ਸੌਖਾ ਮੋਡ ਚਾਲੂ ਕਰੋ।',
-      'यहाँ शब्द और गुरबाणी बड़े करें, हल्की या गहरी स्क्रीन चुनें, और आसान मोड चालू करें।'), { at: 'top' }),
+      'ਇੱਥੇ ਐਪ ਅਤੇ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਵੱਡੇ ਕਰੋ, ਲਾਈਟ ਜਾਂ ਡਾਰਕ ਸਕਰੀਨ ਚੁਣੋ, ਅਤੇ ਸੌਖਾ ਮੋਡ ਚਾਲੂ ਕਰੋ।',
+      'यहाँ ऐप और गुरबाणी के अक्षर बड़े करें, लाइट या डार्क स्क्रीन चुनें, और आसान मोड चालू करें।'), { at: 'top' }),
     s('Reading and Simran', { k: 'rows', items: ['Text size and appearance', 'Reading and Simran', 'Language and typing'], pick: 1, icon: 'book' }, w(
       'Choose the letters and meanings of the Gurbani, and how much simran you want to do each day.',
       'ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਅਤੇ ਅਰਥ ਚੁਣੋ, ਅਤੇ ਇਹ ਕਿ ਤੁਸੀਂ ਹਰ ਦਿਨ ਕਿੰਨਾ ਸਿਮਰਨ ਕਰਨਾ ਹੈ।',
@@ -143,8 +143,8 @@ export default [
       'चाहें तो यहाँ खाता बनाएँ। फिर आपके हारमोनियम और पंजाबी के लेसन नए फ़ोन में भी मिलेंगे।'), { at: 'end', on: ['accounts'] }),
     s('My private library', { k: 'rows', items: ['My private library'], icon: 'musical-notes' }, w(
       'This row is only for the owner of the app, for their own recordings. Everyone else can leave it alone.',
-      'ਇਹ ਕਤਾਰ ਸਿਰਫ਼ ਐਪ ਦੇ ਮਾਲਕ ਲਈ ਹੈ, ਉਨ੍ਹਾਂ ਦੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਵਾਸਤੇ। ਬਾਕੀ ਸਭ ਇਸਨੂੰ ਛੱਡ ਸਕਦੇ ਹਨ।',
-      'यह लाइन सिर्फ़ ऐप के मालिक के लिए है, उनकी अपनी रिकॉर्डिंग के वास्ते। बाकी सब इसे छोड़ सकते हैं।'), { at: 'end', on: ['local_library'] }),
+      'ਇਹ ਕਤਾਰ ਸਿਰਫ਼ ਐਪ ਦੇ ਮਾਲਕ ਲਈ ਹੈ, ਉਨ੍ਹਾਂ ਦੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ। ਬਾਕੀ ਸਭ ਇਸਨੂੰ ਛੱਡ ਸਕਦੇ ਹਨ।',
+      'यह लाइन सिर्फ़ ऐप के मालिक के लिए है, उनकी अपनी रिकॉर्डिंग के लिए। बाकी सब इसे छोड़ सकते हैं।'), { at: 'end', on: ['local_library'] }),
   ]),
 
   guide('settings?page=display', 'Text size and appearance', 'brush', w(
@@ -169,8 +169,8 @@ export default [
       'रात को “गहरा” आँखों के लिए आसान है। “फ़ोन जैसा” आपके फ़ोन के साथ चलता है।'), { at: 'middle', on: ['display_settings'] }),
     s('Dark mode', { k: 'switch', label: 'Dark mode' }, w(
       'Switch it on for a dark screen, which is easier on the eyes at night.',
-      'ਗੂੜ੍ਹੀ ਸਕਰੀਨ ਲਈ ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ। ਰਾਤ ਨੂੰ ਇਹ ਅੱਖਾਂ ਲਈ ਸੌਖੀ ਹੈ।',
-      'गहरी स्क्रीन के लिए इसे चालू करें। रात को यह आँखों के लिए आसान है।'), { at: 'middle', off: ['display_settings'] }),
+      'ਡਾਰਕ ਸਕਰੀਨ ਲਈ ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ। ਰਾਤ ਨੂੰ ਇਹ ਅੱਖਾਂ ਲਈ ਸੌਖੀ ਹੈ।',
+      'डार्क स्क्रीन के लिए इसे चालू करें। रात को यह आँखों के लिए आसान है।'), { at: 'middle', off: ['display_settings'] }),
     s('Size of the meanings', { k: 'pills', items: ['Normal', 'Large', 'Larger'], pick: 1 }, w(
       'Under More options. Make the meaning under each line bigger, and with Line spacing put more room between the lines.',
       '“ਹੋਰ ਚੋਣਾਂ” ਹੇਠਾਂ। ਹਰ ਪੰਗਤੀ ਹੇਠਲਾ ਅਰਥ ਵੱਡਾ ਕਰੋ, ਅਤੇ “ਸਤਰਾਂ ਵਿਚਲੀ ਦੂਰੀ” ਨਾਲ ਪੰਗਤੀਆਂ ਵਿਚਕਾਰ ਥਾਂ ਵਧਾਓ।',
@@ -207,7 +207,7 @@ export default [
       'अर्थ पंजाबी, हिंदी या अंग्रेज़ी में चुनें: एक, दो, तीनों या कोई नहीं।'), { at: 'top' }),
     s('Larivaar', { k: 'reading', does: 'join' }, w(
       'Switch it on and the words of a line are written joined together, with no space between them.',
-      'ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ, ਤਾਂ ਪੰਗਤੀ ਦੇ ਸ਼ਬਦ ਬਿਨਾਂ ਵਿੱਥ, ਜੁੜੇ ਹੋਏ ਲਿਖੇ ਜਾਂਦੇ ਹਨ।',
+      'ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ, ਤਾਂ ਪੰਗਤੀ ਦੇ ਸ਼ਬਦ ਬਿਨਾਂ ਥਾਂ ਛੱਡੇ, ਜੁੜੇ ਹੋਏ ਲਿਖੇ ਜਾਂਦੇ ਹਨ।',
       'इसे चालू करें, तो लाइन के शब्द बिना जगह छोड़े, जुड़े हुए लिखे जाते हैं।'), { at: 'middle' }),
     s('Keep screen on while reading', { k: 'switch', label: 'Keep screen on while reading' }, w(
       'The screen does not go dark by itself in the middle of your paath.',
@@ -237,8 +237,8 @@ export default [
       'पंजाबी, हिंदी या अंग्रेज़ी दबाएँ। ऐप के सारे शब्द तुरंत बदल जाते हैं।'), { at: 'top', on: ['onboarding'] }),
     s('Repeat the welcome tour', { k: 'rows', items: ['Repeat the welcome tour'], icon: 'repeat' }, w(
       'The first pages you saw when the app was new come again: language, text size, reminders and a short tour.',
-      'ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੋਲ੍ਹਣ ਵਾਲੇ ਪੇਜ ਫਿਰ ਆਉਂਦੇ ਹਨ: ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਸਾਈਜ਼, ਰਿਮਾਈਂਡਰ ਅਤੇ ਛੋਟਾ ਦੌਰਾ।',
-      'पहली बार ऐप खोलने वाले पेज फिर आते हैं: भाषा, अक्षरों का साइज़, रिमाइंडर और छोटा दौरा।'), { at: 'top', on: ['onboarding'] }),
+      'ਐਪ ਪਹਿਲੀ ਵਾਰ ਖੋਲ੍ਹਣ ’ਤੇ ਜੋ ਪੇਜ ਆਏ ਸਨ, ਉਹ ਫਿਰ ਆਉਂਦੇ ਹਨ: ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਸਾਈਜ਼, ਰਿਮਾਈਂਡਰ ਅਤੇ ਛੋਟਾ ਟੂਰ।',
+      'पहली बार ऐप खोलने पर जो पेज आए थे, वे फिर आते हैं: भाषा, अक्षरों का साइज़, रिमाइंडर और छोटा टूर।'), { at: 'top', on: ['onboarding'] }),
     s('Use the in-app keyboard on every text box', { k: 'switch', label: 'Typing' }, w(
       'Switched on, the app’s own Punjabi, Hindi and English keys open wherever you type. Switched off, press the globe in a box to use them.',
       'ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਜਿੱਥੇ ਵੀ ਲਿਖੋ, ਐਪ ਦੇ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਬੰਦ ਹੋਵੇ ਤਾਂ ਡੱਬੇ ਵਿੱਚ ਗਲੋਬ ਦਬਾਓ।',
@@ -255,7 +255,7 @@ export default [
       'समय चुनें और चालू करें। उस समय फ़ोन पर नोटिफ़िकेशन आती है। उसे दबाएँ, आपका कीर्तन शुरू हो जाएगा।'), { at: 'top', on: ['kirtan_alarm'], only: 'phone' }),
     s(w('Days of the alarm', 'ਅਲਾਰਮ ਦੇ ਦਿਨ', 'अलार्म के दिन'), { k: 'pills', items: [w('Mon', 'ਸੋਮ', 'सोम'), w('Tue', 'ਮੰਗਲ', 'मंगल'), w('Wed', 'ਬੁੱਧ', 'बुध')], pick: 2 }, w(
       'Press the days on which the alarm should come. Press a day again to leave it out.',
-      'ਉਹ ਦਿਨ ਦਬਾਓ ਜਿਨ੍ਹਾਂ ਨੂੰ ਅਲਾਰਮ ਆਉਣਾ ਚਾਹੀਦਾ ਹੈ। ਕਿਸੇ ਦਿਨ ਨੂੰ ਕੱਢਣ ਲਈ ਫਿਰ ਦਬਾਓ।',
+      'ਜਿਸ-ਜਿਸ ਦਿਨ ਅਲਾਰਮ ਚਾਹੀਦਾ ਹੈ, ਉਹ ਦਿਨ ਦਬਾਓ। ਕਿਸੇ ਦਿਨ ਨੂੰ ਕੱਢਣ ਲਈ ਫਿਰ ਦਬਾਓ।',
       'वे दिन दबाएँ जिन पर अलार्म आना चाहिए। किसी दिन को निकालने के लिए उसे फिर दबाएँ।'), { at: 'top', on: ['kirtan_alarm'], only: 'phone' }),
     s(w('Choose a kirtan', 'ਕੀਰਤਨ ਚੁਣੋ', 'कीर्तन चुनें'), { k: 'button', icon: 'musical-notes', tone: 'ghost' }, w(
       'Choose the kirtan or radio station you want to wake up to. Type its name to find it.',
@@ -287,7 +287,7 @@ export default [
       'इसे चालू करें, ऐप हर रोज़ नितनेम की याद दिलाएगा।'), { at: 'middle', on: ['reminders_fix'] }),
     s('Change the time', { k: 'stepper', from: '6:00', to: '6:30' }, w(
       'It stands under each reminder. Open it and set the hour and the minutes.',
-      'ਇਹ ਹਰ ਯਾਦ ਦੇ ਹੇਠਾਂ ਹੈ। ਇਸਨੂੰ ਖੋਲ੍ਹੋ ਅਤੇ ਘੰਟਾ ਤੇ ਮਿੰਟ ਚੁਣੋ।',
+      'ਇਹ ਹਰ ਰਿਮਾਈਂਡਰ ਦੇ ਹੇਠਾਂ ਹੈ। ਇਸਨੂੰ ਖੋਲ੍ਹੋ ਅਤੇ ਘੰਟਾ ਤੇ ਮਿੰਟ ਚੁਣੋ।',
       'यह हर रिमाइंडर के नीचे है। इसे खोलें और घंटा और मिनट चुनें।'), { at: 'middle' }),
     s('Send test notification', { k: 'button', icon: 'notifications', tone: 'ghost', then: w('One comes in about 5 seconds', '5 ਕੁ ਸਕਿੰਟਾਂ ਵਿੱਚ ਇੱਕ ਆਉਂਦੀ ਹੈ', 'करीब 5 सेकंड में एक आती है') }, w(
       'Press it to see whether reminders reach your phone. If they are not allowed, the app tells you what to do.',
@@ -365,8 +365,8 @@ export default [
 
   guide('feedback', 'Send feedback', 'chatbox-ellipses', w(
     'Tell us about a mistake, something that does not work, or an idea. Every message is read.',
-    'ਕੋਈ ਗ਼ਲਤੀ, ਜੋ ਨਹੀਂ ਚੱਲਦਾ, ਜਾਂ ਕੋਈ ਸੁਝਾਅ ਸਾਨੂੰ ਦੱਸੋ। ਹਰ ਮੈਸੇਜ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।',
-    'कोई गलती, जो नहीं चलता, या कोई सुझाव हमें बताएँ। हर मैसेज पढ़ा जाता है।'), [
+    'ਕੋਈ ਗ਼ਲਤੀ, ਕੋਈ ਚੀਜ਼ ਜੋ ਨਹੀਂ ਚੱਲਦੀ, ਜਾਂ ਕੋਈ ਸੁਝਾਅ ਸਾਨੂੰ ਦੱਸੋ। ਹਰ ਮੈਸੇਜ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।',
+    'कोई गलती, कोई चीज़ जो नहीं चलती, या कोई सुझाव हमें बताएँ। हर मैसेज पढ़ा जाता है।'), [
     s(w('What is it about?', 'ਇਹ ਕਿਸ ਬਾਰੇ ਹੈ?', 'यह किस बारे में है?'), { k: 'dropdown', label: w('What is it about?', 'ਇਹ ਕਿਸ ਬਾਰੇ ਹੈ?', 'यह किस बारे में है?'), items: [w('Gurbani or text mistake', 'ਗੁਰਬਾਣੀ ਜਾਂ ਲਿਖਤ ਦੀ ਗ਼ਲਤੀ', 'गुरबाणी या लिखावट की गलती'), w('Kirtan or audio problem', 'ਕੀਰਤਨ ਜਾਂ ਆਵਾਜ਼ ਦੀ ਸਮੱਸਿਆ', 'कीर्तन या आवाज़ की समस्या'), w('Idea', 'ਵਿਚਾਰ', 'विचार')] }, w(
       'Press here first and choose: a mistake in the text, a sound problem, an app problem or an idea.',
       'ਪਹਿਲਾਂ ਇੱਥੇ ਦਬਾਓ ਅਤੇ ਚੁਣੋ: ਲਿਖਤ ਦੀ ਗ਼ਲਤੀ, ਆਵਾਜ਼ ਦੀ ਸਮੱਸਿਆ, ਐਪ ਵਿੱਚ ਨੁਕਸ ਜਾਂ ਸੁਝਾਅ।',
@@ -570,7 +570,7 @@ export default [
     s(w('Choose a topic', 'ਵਿਸ਼ਾ ਚੁਣੋ', 'विषय चुनें'), { k: 'pills', items: ['All', 'Sikh news', 'Diaspora', 'Events'], pick: 1 }, w(
       'Press a topic at the top to see only its news. All shows everything again.',
       'ਸਿਰਫ਼ ਇੱਕ ਟੌਪਿਕ ਦੀਆਂ ਖ਼ਬਰਾਂ ਵੇਖਣ ਲਈ ਉੱਪਰ ਉਸਨੂੰ ਦਬਾਓ। “ਸਭ” ਫਿਰ ਸਭ ਕੁਝ ਵਿਖਾਉਂਦਾ ਹੈ।',
-      'सिर्फ़ एक टॉपिक के न्यूज़ देखने के लिए ऊपर उसे दबाएँ। “सभी” फिर सब कुछ दिखाता है।'), { at: 'top' }),
+      'सिर्फ़ एक टॉपिक की न्यूज़ देखने के लिए ऊपर उसे दबाएँ। “सभी” फिर सब कुछ दिखाता है।'), { at: 'top' }),
     s('Alerts and choices', { k: 'button', icon: 'options', tone: 'ghost', then: w('Topics and papers open', 'ਟੌਪਿਕ ਅਤੇ ਅਖ਼ਬਾਰ ਖੁੱਲ੍ਹਦੇ ਹਨ', 'टॉपिक और अख़बार खुलते हैं') }, w(
       'Switch off the topics and the papers you do not want to see. Press Done when you are ready.',
       'ਜਿਹੜੇ ਟੌਪਿਕ ਅਤੇ ਅਖ਼ਬਾਰ ਨਹੀਂ ਵੇਖਣੇ, ਉਹ ਬੰਦ ਕਰੋ। ਪੂਰਾ ਹੋਣ ’ਤੇ “ਹੋ ਗਿਆ” ਦਬਾਓ।',
@@ -635,8 +635,8 @@ export default [
 
   guide('kirat', 'Kirat Kamai', 'business', w(
     'The sangat’s notice board: work, services, seva, satsang and ardas. There is no money in it.',
-    'ਸੰਗਤ ਦਾ ਨੋਟਿਸ ਬੋਰਡ: ਕੰਮ, ਸੇਵਾਵਾਂ, ਸੇਵਾ, ਸਤਸੰਗ ਅਤੇ ਅਰਦਾਸ। ਇਸ ਵਿੱਚ ਪੈਸੇ ਦਾ ਕੋਈ ਲੈਣ-ਦੇਣ ਨਹੀਂ।',
-    'संगत का नोटिस बोर्ड: काम, सेवाएँ, सेवा, सत्संग और अरदास। इसमें पैसे का कोई लेन-देन नहीं।'), [
+    'ਸੰਗਤ ਦਾ ਨੋਟਿਸ ਬੋਰਡ: ਕੰਮ, ਸਰਵਿਸ, ਸੇਵਾ, ਸਤਸੰਗ ਅਤੇ ਅਰਦਾਸ। ਇਸ ਵਿੱਚ ਪੈਸੇ ਦਾ ਕੋਈ ਲੈਣ-ਦੇਣ ਨਹੀਂ।',
+    'संगत का नोटिस बोर्ड: काम, सर्विस, सेवा, सत्संग और अरदास। इसमें पैसे का कोई लेन-देन नहीं।'), [
     s('Post to Kirat', { k: 'button', icon: 'add' }, w(
       'Press it to write your own post, for example that you need work or can help someone.',
       'ਆਪਣੀ ਪੋਸਟ ਲਿਖਣ ਲਈ ਦਬਾਓ, ਜਿਵੇਂ ਕਿ ਤੁਹਾਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ ਜਾਂ ਤੁਸੀਂ ਕਿਸੇ ਦੀ ਮਦਦ ਕਰ ਸਕਦੇ ਹੋ।',
@@ -647,12 +647,12 @@ export default [
       'यह इस फ़ोन से भेजी आपकी पोस्ट दिखाता है। वहाँ आप उन्हें बदल या मिटा सकते हैं।'), { at: 'top' }),
     s('Jobs', { k: 'pills', items: ['Jobs', 'Businesses and Services', 'Requests'], pick: 1 }, w(
       'Jobs has work and workers. Businesses and Services has shops and people who do work for you. In Requests someone asks for a service.',
-      '“ਨੌਕਰੀਆਂ” ਵਿੱਚ ਕੰਮ ਅਤੇ ਕਾਮੇ ਹਨ। “ਕਾਰੋਬਾਰ ਅਤੇ ਸੇਵਾਵਾਂ” ਵਿੱਚ ਕੰਮ ਕਰਕੇ ਦੇਣ ਵਾਲੇ। “ਬੇਨਤੀਆਂ” ਵਿੱਚ ਲੋਕ ਕੰਮ ਲਈ ਮਦਦ ਮੰਗਦੇ ਹਨ।',
+      '“ਨੌਕਰੀਆਂ” ਵਿੱਚ ਕੰਮ ਅਤੇ ਕੰਮ ਕਰਨ ਵਾਲੇ ਹਨ। “ਕਾਰੋਬਾਰ ਅਤੇ ਸੇਵਾਵਾਂ” ਵਿੱਚ ਕੰਮ ਕਰਕੇ ਦੇਣ ਵਾਲੇ। “ਬੇਨਤੀਆਂ” ਵਿੱਚ ਲੋਕ ਕੰਮ ਲਈ ਮਦਦ ਮੰਗਦੇ ਹਨ।',
       '“नौकरियाँ” में काम और काम करने वाले हैं। “कारोबार और सेवाएँ” में काम करके देने वाले। “अनुरोध” में लोग काम के लिए मदद माँगते हैं।'), { at: 'top' }),
     s('Seva', { k: 'pills', items: ['Seva', 'Satsang', 'Ardas'], pick: 1 }, w(
       'Seva is for giving or asking for free help. Satsang tells of gatherings with the day and place. Ardas has requests for an ardas.',
-      '“ਸੇਵਾ” ਨਿਸ਼ਕਾਮ ਮਦਦ ਦੇਣ ਜਾਂ ਮੰਗਣ ਲਈ ਹੈ। “ਸਤਸੰਗ” ਵਿੱਚ ਇਕੱਠ ਦਾ ਦਿਨ ਅਤੇ ਥਾਂ ਹੈ। “ਅਰਦਾਸ” ਵਿੱਚ ਅਰਦਾਸ ਲਈ ਬੇਨਤੀਆਂ ਹਨ।',
-      '“सेवा” निष्काम मदद देने या माँगने के लिए है। “सत्संग” में सभा का दिन और जगह है। “अरदास” में अरदास के लिए विनतियाँ हैं।'), { at: 'top' }),
+      '“ਸੇਵਾ” ਬਿਨਾਂ ਪੈਸੇ ਮਦਦ ਦੇਣ ਜਾਂ ਮੰਗਣ ਲਈ ਹੈ। “ਸਤਸੰਗ” ਵਿੱਚ ਇਕੱਠ ਦਾ ਦਿਨ ਅਤੇ ਥਾਂ ਹੈ। “ਅਰਦਾਸ” ਵਿੱਚ ਅਰਦਾਸ ਲਈ ਬੇਨਤੀਆਂ ਹਨ।',
+      '“सेवा” बिना पैसे मदद देने या माँगने के लिए है। “सत्संग” में सभा का दिन और जगह है। “अरदास” में अरदास के लिए विनतियाँ हैं।'), { at: 'top' }),
     s('Search posts', { k: 'search', typed: 'Cook', found: [COOK] }, w(
       'Type a word, like cook or driver, and only the posts with that word stay.',
       'ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ, ਜਿਵੇਂ ਰਸੋਈਆ ਜਾਂ ਡਰਾਈਵਰ, ਸਿਰਫ਼ ਉਸ ਸ਼ਬਦ ਵਾਲੀਆਂ ਪੋਸਟਾਂ ਰਹਿਣਗੀਆਂ।',
@@ -669,8 +669,8 @@ export default [
 
   guide('kirat/[id]', w('One post', 'ਇੱਕ ਪੋਸਟ', 'एक पोस्ट'), 'business', w(
     'The whole post, with its photos, and how to reach the person who wrote it.',
-    'ਪੂਰੀ ਪੋਸਟ, ਤਸਵੀਰਾਂ ਸਮੇਤ, ਅਤੇ ਲਿਖਣ ਵਾਲੇ ਨਾਲ ਸੰਪਰਕ ਕਿਵੇਂ ਕਰਨਾ ਹੈ।',
-    'पूरी पोस्ट, तस्वीरों के साथ, और लिखने वाले से संपर्क कैसे करना है।'), [
+    'ਪੂਰੀ ਪੋਸਟ, ਤਸਵੀਰਾਂ ਸਮੇਤ, ਅਤੇ ਲਿਖਣ ਵਾਲੇ ਨਾਲ ਗੱਲ ਕਿਵੇਂ ਕਰਨੀ ਹੈ।',
+    'पूरी पोस्ट, तस्वीरों के साथ, और लिखने वाले से बात कैसे करनी है।'), [
     s('Watch the video', { k: 'button', icon: 'videocam' }, w(
       'If the person added a video, press this to see it here in the app. You can also copy its link.',
       'ਜੇ ਵੀਡੀਓ ਪਾਈ ਗਈ ਹੈ, ਤਾਂ ਐਪ ਵਿੱਚ ਹੀ ਵੇਖਣ ਲਈ ਇਹ ਦਬਾਓ। ਉਸਦਾ ਲਿੰਕ ਕਾਪੀ ਵੀ ਕਰ ਸਕਦੇ ਹੋ।',
@@ -692,11 +692,11 @@ export default [
   guide('kirat/post', 'Post to Kirat', 'add-circle', w(
     'Write your post here, step by step. A person reads it before anyone else sees it.',
     'ਆਪਣੀ ਪੋਸਟ ਇੱਥੇ ਕਦਮ-ਕਦਮ ਲਿਖੋ। ਕਿਸੇ ਨੂੰ ਵਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਇਸਨੂੰ ਪੜ੍ਹਦਾ ਹੈ।',
-    'अपनी पोस्ट यहाँ क़दम-क़दम लिखें। किसी को दिखाने से पहले कोई इसे पढ़ता है।'), [
+    'अपनी पोस्ट यहाँ एक-एक कदम करके लिखें। किसी को दिखाने से पहले कोई इसे पढ़ता है।'), [
     s('I want to post', { k: 'dropdown', label: 'I want to post', items: ['I am hiring', 'I am looking for work', 'I can offer seva'], pick: 1 }, w(
       'First choose what it is: hiring, looking for work, a business, a service, seva, a satsang or an ardas. The boxes below change with it.',
-      'ਪਹਿਲਾਂ ਚੁਣੋ ਕਿ ਇਹ ਕੀ ਹੈ: ਕੰਮ ਦੇਣਾ, ਕੰਮ ਲੱਭਣਾ, ਕਾਰੋਬਾਰ, ਸੇਵਾ, ਸਤਸੰਗ ਜਾਂ ਅਰਦਾਸ। ਹੇਠਲੇ ਡੱਬੇ ਉਸ ਦੇ ਹਿਸਾਬ ਨਾਲ ਬਦਲਦੇ ਹਨ।',
-      'पहले चुनें कि यह क्या है: काम देना, काम ढूँढना, कारोबार, सेवा, सत्संग या अरदास। नीचे के डिब्बे उसी के हिसाब से बदलते हैं।'), { at: 'top' }),
+      'ਪਹਿਲਾਂ ਚੁਣੋ ਕਿ ਇਹ ਕੀ ਹੈ: ਕੰਮ ਦੇਣਾ, ਕੰਮ ਲੱਭਣਾ, ਕਾਰੋਬਾਰ, ਸਰਵਿਸ, ਸੇਵਾ, ਸਤਸੰਗ ਜਾਂ ਅਰਦਾਸ। ਹੇਠਲੇ ਡੱਬੇ ਉਸ ਦੇ ਹਿਸਾਬ ਨਾਲ ਬਦਲਦੇ ਹਨ।',
+      'पहले चुनें कि यह क्या है: काम देना, काम ढूँढना, कारोबार, सर्विस, सेवा, सत्संग या अरदास। नीचे के डिब्बे उसी के हिसाब से बदलते हैं।'), { at: 'top' }),
     s('Title', { k: 'form', fields: ['Title', 'Description'] }, w(
       'Write a short title, like Cook needed. In the second box say what the work is, the hours, and what people should know.',
       'ਛੋਟਾ ਟਾਈਟਲ ਲਿਖੋ, ਜਿਵੇਂ “ਰਸੋਈਏ ਦੀ ਲੋੜ ਹੈ”। ਦੂਜੇ ਡੱਬੇ ਵਿੱਚ ਦੱਸੋ ਕਿ ਕੰਮ ਕੀ ਹੈ, ਸਮਾਂ, ਅਤੇ ਹੋਰ ਜ਼ਰੂਰੀ ਗੱਲਾਂ।',
