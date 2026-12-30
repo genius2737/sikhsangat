@@ -15,7 +15,7 @@ import { EmptyOffline, EmptySearch } from '@/art';
 import { Credit, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, shownTopic, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
+import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT, calmList, cleanPrefs, readCache, savedFirst, hasGurmukhi, parseNews, shownHeadline, shownTopic, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { loadNews } from '@/news/feed';
 import { NewsAlerts } from '@/alerts/NewsAlerts';
 import { syncAlerts } from '@/alerts/store';
@@ -26,7 +26,7 @@ import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { HomeButton } from '@/page/WayOn';
-import { useChrome, useHeaderTitle, useSaid, useWords } from '@/chrome/useChrome';
+import { dateLocale, useChrome, useChromeLang, useHeaderTitle, useSaid, useWords } from '@/chrome/useChrome';
 
 // The search box names this page (M22), and still offers to search everywhere.
 const NAME = { en: 'News', pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' };
@@ -37,6 +37,8 @@ const HINDI_LINE_18 = Math.round(18 * 1.7);
 export default function NewsScreen() {
   const t = useTheme();
   const T = useWords(TEXT), ct = useChrome(), say = useSaid();
+  const locale = dateLocale(useChromeLang());
+  const ago = (iso: string) => timeAgo(iso, Date.now(), locale);
   const tr = useHeaderTitle();
   const lines = useLines();
   const { on } = useContent();
@@ -84,7 +86,7 @@ export default function NewsScreen() {
   const open = (i: Item) => {
     setLinkError(false);
     if (i.own) { router.push({ pathname: '/news-item', params: { id: i.id } }); return; }
-    if (!openLink(i.link, { title: i.title, source: i.sourceName, snippet: i.snippet, published: i.published })) setLinkError(true);
+    if (!openLink(i.link, { title: shownHeadline(i.title, locale, say), source: i.sourceName, snippet: i.snippet, published: i.published })) setLinkError(true);
   };
 
   const search = scopes || on(LIST_SEARCH_FLAG);
@@ -139,11 +141,11 @@ export default function NewsScreen() {
       ) : null}
       {linkError ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', T.linkFailed, type.small.fontSize, type.small.lineHeight), { color: t.ink }]}>{T.linkFailed}</Text> : null}
       {state === 'loading' && news && !savedAt ? <Text accessibilityLiveRegion="polite" style={[typo('small', T.refreshing), { color: t.sub }]}>{T.refreshing}</Text> : null}
-      {savedAt ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', T.offlineNote(timeAgo(new Date(savedAt).toISOString(), Date.now())), type.small.fontSize, type.small.lineHeight), { color: t.ink }]}>{T.offlineNote(timeAgo(new Date(savedAt).toISOString(), Date.now()))}</Text> : null}
+      {savedAt ? <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', T.offlineNote(ago(new Date(savedAt).toISOString())), type.small.fontSize, type.small.lineHeight), { color: t.ink }]}>{T.offlineNote(ago(new Date(savedAt).toISOString()))}</Text> : null}
 
       {news ? (
         <>
-          {state === 'loading' ? null : <Aside text={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={T.refresh} onPress={() => refresh(true)} />}
+          {state === 'loading' ? null : <Aside text={news.fetchedAt ? T.updated(ago(news.fetchedAt)) : T.latest} action={T.refresh} onPress={() => refresh(true)} />}
           {scopes ? <ScopedBox scope="other" name={NAME} query={find.query} setQuery={find.setQuery} placeholder={ct('Search headlines')} count={q ? items.length : null} />
             : search ? <SearchBox value={typed} onChange={setQ} placeholder={ct('Search headlines')} /> : null}
           {calm.hidden ? <Aside text={T.calmHidden(calm.hidden)} action={T.showAll} onPress={() => save({ ...prefs, calm: false })} /> : null}
@@ -151,14 +153,15 @@ export default function NewsScreen() {
           {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? ct('Nothing matches.') : !news.sikh || (!topic && news.items.length && !calm.hidden) ? T.empty : topic ? T.sikhEmpty : T.sikhNone} /> : (
             <ListGroup top>
               {items.map((i) => {
-                const g = hasGurmukhi(i.title);
-                const when = say(timeAgo(i.published, Date.now()));
+                const headline = shownHeadline(i.title, locale, say);
+                const g = hasGurmukhi(headline);
+                const paper = ct(i.sourceName), when = say(ago(i.published));
                 return (
-                  <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${i.title}. ${i.sourceName}. ${when}`} accessibilityHint={i.own ? T.opensOwn : news.sikh ? T.readFullHint(i.sourceName) : T.opensSite(i.sourceName)}
+                  <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${headline}. ${paper}. ${when}`} accessibilityHint={i.own ? T.opensOwn : news.sikh ? T.readFullHint(paper) : T.opensSite(paper)}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 6, paddingVertical: 16, backgroundColor: pressed ? t.sand : 'transparent' })}>
-                    <Text style={[typo('heading', i.title), { color: t.ink, fontSize: 18, lineHeight: g ? GURMUKHI_LINE(18) : latinText(i.title) ? 26 : HINDI_LINE_18 }]}>{i.title}</Text>
+                    <Text style={[typo('heading', headline), { color: t.ink, fontSize: 18, lineHeight: g ? GURMUKHI_LINE(18) : latinText(headline) ? 26 : HINDI_LINE_18 }]}>{headline}</Text>
                     {i.snippet ? <Text numberOfLines={lines(2)} style={[typo('small', i.snippet), { color: t.sub, marginTop: 4 }]}>{i.snippet}</Text> : null}
-                    <Text style={[typo('label', [i.sourceName, when].filter(Boolean).join(' · '), type.small.fontSize, type.small.lineHeight), { color: t.icon, marginTop: 6 }]}>{[i.sourceName, when].filter(Boolean).join(' · ')}</Text>
+                    <Text style={[typo('label', [paper, when].filter(Boolean).join(' · '), type.small.fontSize, type.small.lineHeight), { color: t.icon, marginTop: 6 }]}>{[paper, when].filter(Boolean).join(' · ')}</Text>
                     {news.sikh ? <Text style={[typo('bodyStrong', T.readFull, type.small.fontSize, type.small.lineHeight), { color: t.ink, marginTop: 6 }]}>{T.readFull}</Text> : null}
                   </Pressable>
                 );

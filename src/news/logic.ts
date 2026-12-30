@@ -2,7 +2,7 @@
 // directly. The server (backend/news.js) reads the papers' feeds; this file checks what comes back, keeps the phone's
 // own choices (topics, sources) and filters the list. Every item opens the paper's own page.
 
-import { localDate } from '../chrome/dates.ts';
+import { dateIn, localDate } from '../chrome/dates.ts';
 
 export type Topic = { id: string; label: string };
 export type Source = { id: string; name: string; lang: string; site: string; official: boolean };
@@ -204,8 +204,8 @@ export function visibleItems(items: Item[], prefs: Prefs, topic: string | null):
   return items.filter((i) => !prefs.hiddenSources.includes(i.source) && !prefs.hiddenTopics.includes(i.topic) && (!topic || i.topic === topic));
 }
 
-// "5 min ago", "3 h ago", "2 days ago", or the date. Plain and neutral.
-export function timeAgo(iso: string, now: number): string {
+// "5 min ago", "3 h ago", "2 days ago", or the date in words ("20 December 2026"). Plain and neutral.
+export function timeAgo(iso: string, now: number, locale?: string): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const m = Math.max(0, Math.round((now - t) / 60000));
@@ -215,7 +215,16 @@ export function timeAgo(iso: string, now: number): string {
   if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
   if (d < 7) return d === 1 ? 'yesterday' : `${d} days ago`;
-  return new Date(t).toISOString().slice(0, 10);
+  return localDate(new Date(t), locale, { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+// The headline as shown. "Hukamnama, 24 December" is written by our own server (shownTitle in backend/news.js), so it follows the
+// app language; every other headline is the paper's own and stays as it is.
+const HUKAMNAMA_DAY = /^Hukamnama, (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)$/;
+export function shownHeadline(title: string, locale: string | undefined, say: (s: string) => string): string {
+  const m = HUKAMNAMA_DAY.exec(title);
+  if (!m || !locale) return title;
+  return `${say('Hukamnama')}, ${dateIn({ y: 2024, m: new Date(`${m[2]} 1, 2024`).getMonth() + 1, d: Number(m[1]) }, locale)}`;
 }
 
 export const hasGurmukhi = (v: string) => /[਀-੿]/.test(v);

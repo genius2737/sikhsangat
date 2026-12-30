@@ -13,7 +13,7 @@ import { EmptyOffline } from '@/art';
 import { API_URL, useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { HomeButton } from '@/page/WayOn';
-import { LANGUAGES, draftOf, draftProblem, emptyDraft, failKey, missing, nameIn, parseMineReply, payload, w, type Draft, type Lang, type MineEntry, type Profession } from '@/professionals/logic';
+import { LANGUAGES, draftOf, draftProblem, emptyDraft, failKey, missing, nameIn, parseMineReply, payload, w, yearsTyped, type Draft, type Lang, type MineEntry, type Profession } from '@/professionals/logic';
 import { keepMine, loadMine } from '@/professionals/mine';
 
 export default function RegisterProfessional() {
@@ -84,7 +84,7 @@ export default function RegisterProfessional() {
         {label('name')}<TextBox value={d.name} onChangeText={set('name')} accessibilityLabel={w('name', lang)} maxLength={80} style={input} />{fill('name')}
         {label('profession')}<Dropdown label={w('profession', lang)} value={d.profession || null} placeholder={d.profession ? undefined : w('choose', lang)} choices={professions.map((p) => ({ value: p.id, label: nameIn(p, lang) }))} onChange={(v) => setD((x) => ({ ...x, profession: v }))} />{fill('profession')}
         {label('city')}<TextBox value={d.city} onChangeText={set('city')} accessibilityLabel={w('city', lang)} maxLength={60} style={input} />{fill('city')}
-        {label('experience')}<TextBox value={d.experience} onChangeText={(v) => set('experience')(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" accessibilityLabel={w('experience', lang)} style={input} />{fill('experience')}
+        {label('experience')}<TextBox value={d.experience} onChangeText={(v) => set('experience')(yearsTyped(v))} keyboardType="number-pad" accessibilityLabel={w('experience', lang)} style={input} />{fill('experience')}
         {label('speaks')}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{LANGUAGES.map((l) => choice(nameIn(l, lang), d.languages.includes(l.id), () => toggle(l.id), l.id))}</View>{fill('languages')}
         {label('phone')}<TextBox value={d.phone} onChangeText={set('phone')} keyboardType="phone-pad" accessibilityLabel={w('phone', lang)} maxLength={20} style={input} />{fill('phone')}
         {label('registration')}<TextBox value={d.registration} onChangeText={set('registration')} accessibilityLabel={w('registration', lang)} maxLength={40} autoCapitalize="characters" style={input} />{fill('registration')}
