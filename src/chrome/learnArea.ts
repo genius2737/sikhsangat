@@ -158,14 +158,6 @@ export const LEARN_AREA: Record<string, Words> = {
     'Practice': { pa: 'ਅਭਿਆਸ', hi: 'अभ्यास' },
     'Sound quiz': { pa: 'ਆਵਾਜ਼ ਵਾਲੀ ਪ੍ਰਸ਼ਨੋਤਰੀ', hi: 'आवाज़ वाली प्रश्नोत्तरी' },
     'Back to letters': { pa: 'ਅੱਖਰਾਂ ਤੇ ਵਾਪਸ', hi: 'अक्षरों पर वापस' },
-    'Tap a letter to see it large, hear how it sounds in English letters, and try some words.': {
-      pa: 'ਕਿਸੇ ਅੱਖਰ ਨੂੰ ਵੱਡਾ ਵੇਖਣ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਉਸ ਦੀ ਧੁਨੀ ਜਾਣਨ ਅਤੇ ਕੁਝ ਸ਼ਬਦ ਅਜ਼ਮਾਉਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ।',
-      hi: 'किसी अक्षर को बड़ा देखने, अंग्रेज़ी अक्षरों में उसकी ध्वनि जानने और कुछ शब्द आज़माने के लिए उसे दबाएँ।',
-    },
-    'Tap a letter to see it large, hear how it sounds in English letters, and try some words. Audio may come in a later update.': {
-      pa: 'ਕਿਸੇ ਅੱਖਰ ਨੂੰ ਵੱਡਾ ਵੇਖਣ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਉਸ ਦੀ ਧੁਨੀ ਜਾਣਨ ਅਤੇ ਕੁਝ ਸ਼ਬਦ ਅਜ਼ਮਾਉਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ। ਆਵਾਜ਼ ਕਿਸੇ ਅਗਲੇ ਅੱਪਡੇਟ ਵਿੱਚ ਆ ਸਕਦੀ ਹੈ।',
-      hi: 'किसी अक्षर को बड़ा देखने, अंग्रेज़ी अक्षरों में उसकी ध्वनि जानने और कुछ शब्द आज़माने के लिए उसे दबाएँ। आवाज़ किसी अगले अपडेट में आ सकती है।',
-    },
     'Practice: {n} questions': { pa: 'ਅਭਿਆਸ: {n} ਸਵਾਲ', hi: 'अभ्यास: {n} सवाल' },
     'Each sign is shown on ਕ. With no sign (mukta), ਕ reads "ka".': {
       pa: 'ਹਰ ਲਗ ਕ ਉੱਤੇ ਦਿਖਾਈ ਗਈ ਹੈ। ਬਿਨਾਂ ਲਗ (ਮੁਕਤਾ) ਤੋਂ ਕ ਨੂੰ "ka" ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।',

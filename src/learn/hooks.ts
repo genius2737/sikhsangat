@@ -8,6 +8,7 @@ import { useDisplay } from '@/display/context';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '@/data/course';
 import { useTheme } from '@/ui';
+import { keepSame } from './kept';
 import { sayAloud } from './say';
 import { drop, take } from '@/voice/floor';
 import {
@@ -135,12 +136,13 @@ export function useToday() {
 }
 
 // ---------- content: admin lists (or the bundled seed) plus the letter data ----------
+const learnData = keepSame((words, sentences, passages): LearnData => ({
+  letters: LETTERS, vowels: VOWELS, signs: SIGNS, nukta: NUKTA_LETTERS, base: BASE_SOUND,
+  words: toWords(words), sentences: toSentences(sentences), passages: toPassages(passages),
+}));
 export function useLearnData(): LearnData {
   const { content } = useContent();
-  return useMemo(() => ({
-    letters: LETTERS, vowels: VOWELS, signs: SIGNS, nukta: NUKTA_LETTERS, base: BASE_SOUND,
-    words: toWords(content.learn_words), sentences: toSentences(content.learn_sentences), passages: toPassages(content.learn_passages),
-  }), [content.learn_words, content.learn_sentences, content.learn_passages]);
+  return useMemo(() => learnData(content.learn_words, content.learn_sentences, content.learn_passages), [content.learn_words, content.learn_sentences, content.learn_passages]);
 }
 
 // ---------- how the games feel for this learner ----------

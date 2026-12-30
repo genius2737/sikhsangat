@@ -55,7 +55,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   // Bumped by Discard and by leaving: a start still waiting (the permission question, the recorder being prepared)
   // then records nothing, so the microphone never opens after the card has gone.
   const gen = useRef(0);
-  useEffect(() => { live.current = true; return () => { live.current = false; leaveFloor(id); gen.current++; haltRef.current().finally(drop); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { live.current = true; return () => { live.current = false; gen.current++; leaveFloor(id); haltRef.current().finally(drop); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (playing && status.didJustFinish) setPlaying(false); }, [status.didJustFinish, playing]);
 
   const stop = useCallback(async () => {

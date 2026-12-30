@@ -61,10 +61,11 @@ export function SpeakRow({ sound, text, name, center, rate = 1, scale = 1 }: { s
     // sized() needs only the script, which is the same for the three lines (all three are in the table)
     return <P muted style={{ textAlign: center ? 'center' : 'left', ...sized(ct(S.none)) }}>{ct(sound.state === 'loading' ? S.loading : sound.state === 'offline' ? S.offline : S.none)}</P>;
   }
-  const Btn = ({ speed }: { speed: Speed }) => {
+  const button = (speed: Speed) => {
     const word = ct(speed === 'slow' ? S.slow : S.hear);
     return (
       <Pressable
+        key={speed}
         onPress={() => sound.play(text, speed, rate)}
         accessibilityRole="button"
         accessibilityLabel={speed === 'slow' ? ct('Hear {name} slowly', { name }) : ct('Hear {name}', { name })}
@@ -79,8 +80,8 @@ export function SpeakRow({ sound, text, name, center, rate = 1, scale = 1 }: { s
   return (
     <View style={{ alignItems: center ? 'center' : 'flex-start', gap: 6 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: center ? 'center' : 'flex-start' }}>
-        <Btn speed="normal" />
-        <Btn speed="slow" />
+        {button('normal')}
+        {button('slow')}
       </View>
       <P muted style={sized(from)}>{from}</P>
       <SoundFailed sound={sound} text={text} center={center} />

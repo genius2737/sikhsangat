@@ -49,7 +49,7 @@ export default function Letters() {
       <Tabs role="button" fill items={[{ key: 'letters', label: ct('Letters') }, { key: 'practice', label: ct('Practice') }, ...(sound.enabled ? [{ key: 'sound', label: ct('Sound quiz') }] : [])]} value={mode} onChange={(k) => setMode(k as typeof mode)} style={{ marginBottom: 14 }} />
 
       {mode === 'sound' ? (
-        soundPool(sound).length >= 4 ? <Practice best={progress.best} onFinish={() => {}} onExit={() => setMode('letters')} sound={sound} /> : (
+        soundPool(sound).length >= 4 ? <Practice onFinish={(n) => saveRound(ct('Sound quiz'), n, ROUND_LENGTH)} onExit={() => setMode('letters')} sound={sound} /> : (
           <View><P muted>{ct(sound.state === 'loading' ? SOUND.loading : SOUND.quizNone)}</P><Button title={ct('Back to letters')} tone="ghost" onPress={() => setMode('letters')} style={{ marginTop: 10 }} /></View>
         )
       ) : mode === 'practice' ? (
@@ -57,7 +57,7 @@ export default function Letters() {
       ) : (
         <>
           {/* The letters first: one short line, then the grid. A tap plays the letter where there is a sound and opens it large. */}
-          <P style={{ marginBottom: 10 }}>{canHear ? ct('Tap a letter to hear it and see it large.') : ct('Tap a letter to see it large, hear how it sounds in English letters, and try some words. Audio may come in a later update.')}</P>
+          <P style={{ marginBottom: 10 }}>{canHear ? ct('Tap a letter to hear it and see it large.') : ct('Tap a letter to see it large, with its sound in English letters and some words to try.')}</P>
           <LetterGrid learned={progress.learned} onOpen={openLetter} />
           <Text style={[typo('small', learnedLine), { color: t.sub, marginBottom: 6 }]}>{learnedLine}</Text>
           <View style={{ marginBottom: 14 }}><ProgressBar value={learnedCount / LETTERS.length} /></View>

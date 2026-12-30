@@ -13,7 +13,8 @@ import type { Sound } from './useSound';
 // The letters that can be played, so a sound question never has nothing to hear. Under four, the quiz is not offered.
 export const soundPool = (sound: Sound): Letter[] => LETTERS.filter((l) => sound.source(l.glyph).kind !== 'none');
 
-type Props = { best: number; onFinish: (score: number) => void; onExit: () => void; sound?: Sound; beginner?: boolean };
+// best: the best letter practice so far, for the round's end; the sound quiz has none and says nothing of one.
+type Props = { best?: number; onFinish: (score: number) => void; onExit: () => void; sound?: Sound; beginner?: boolean };
 
 export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
   const toTop = useScrollTop();
@@ -47,7 +48,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
           {done.score} / {ROUND_LENGTH}
         </Text>
         <P style={{ textAlign: 'center' }}>{message}</P>
-        <P muted style={{ marginTop: 6 }}>{done.newBest ? ct('New best score!') : ct('Best score: {best} / {total}', { best: Math.max(best, done.score), total: ROUND_LENGTH })}</P>
+        {best === undefined ? null : <P muted style={{ marginTop: 6 }}>{done.newBest ? ct('New best score!') : ct('Best score: {best} / {total}', { best: Math.max(best, done.score), total: ROUND_LENGTH })}</P>}
         <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 20 }}>
           <Button title={ct('Play again')} onPress={restart} />
           <Button title={ct('Back to letters')} tone="ghost" onPress={onExit} />
@@ -73,7 +74,7 @@ export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
       return;
     }
     // score already includes this question: it is updated when an option is picked
-    setDone({ score, newBest: score > best });
+    setDone({ score, newBest: best !== undefined && score > best });
     onFinish(score);
   };
 

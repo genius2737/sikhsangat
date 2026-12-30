@@ -31,7 +31,7 @@ function Play() {
   const said = useSaid('learn'); // what the coach and the harder and easier games say (src/learn/adapt.ts)
   const { level: rawLevel, game: rawGame, passage, step: rawStep, review } = useLocalSearchParams<{ level?: string; game?: string; passage?: string; step?: string; review?: string }>();
   const game = GAMES.find((g) => g.id === rawGame)?.id as GameId | undefined;
-  const level = Math.min(LAST_LEVEL, Math.max(1, Number(rawLevel) || 1));
+  const level = Math.min(LAST_LEVEL, Math.max(1, Math.floor(Number(rawLevel)) || 1));
   const { state, ready: learnReady, answer: learnAnswer } = useLearn();
   // From the step-by-step course (?step=): only what has been learned so far, saved to the course's review boxes.
   const cd = useCourseData();

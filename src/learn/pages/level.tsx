@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, fonts, GText, GURMUKHI_LINE, P, Pill, ProgressBar, Row, Screen, type, typo, useTheme } from '@/ui';
+import { Button, fonts, GText, GURMUKHI_LINE, P, ProgressBar, Screen, type, typo, useTheme } from '@/ui';
 import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { LHeading, LearnRow } from '@/learn/components';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
 import { useExperience, useCoursePath, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
@@ -20,7 +21,7 @@ function LevelPage() {
   const t = useTheme();
   const ct = useChrome();
   const { n: raw } = useLocalSearchParams<{ n?: string }>();
-  const n = Math.min(LAST_LEVEL, Math.max(1, Number(raw) || 1));
+  const n = Math.min(LAST_LEVEL, Math.max(1, Math.floor(Number(raw)) || 1));
   const level = LEVELS[n - 1];
   const { state, ready, skipTrace } = useLearn();
   const path = useCoursePath(); // feat_learn_gurmukhi_v2: levels the course has opened are open here too
@@ -128,9 +129,8 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
     return (
       <>
         <LHeading x={x}>{n === 5 ? ct('Words by theme') : ct('Sentences by theme')}</LHeading>
-        <Row gap={8} style={{ marginBottom: 12 }}>
-          {themes.map((th) => <Pill key={th} label={ct(th === 'home' ? 'The home' : th[0].toUpperCase() + th.slice(1))} active={th === shown} onPress={() => setTheme(th)} />)}
-        </Row>
+        <Dropdown style={{ marginBottom: 12, maxWidth: 420 }} label={ct('Word topic')} value={shown} onChange={setTheme}
+          choices={themes.map((th) => ({ value: th, label: ct(th === 'home' ? 'The home' : th[0].toUpperCase() + th.slice(1)) }))} />
         {n === 5
           ? d.words.filter((w) => w.theme === shown).map((w) => row(w.id, w.gurmukhi, [meaning(w.english), w.roman], w.gurmukhi))
           : d.sentences.filter((w) => w.theme === shown).map((w) => (
