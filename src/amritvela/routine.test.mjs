@@ -49,7 +49,7 @@ t('a bani is done when it is in today\'s Read today list (the Nitnem tab\'s stor
   assert.equal(R.baniKey(2), 'bani:2', 'the same key as the reader (app/bani/[id].tsx)');
   assert.equal(R.baniKey(ARDAS.id), 'src:bani:24:s', 'Ardas keeps the Gutkas reader\'s key, as the Nitnem tab opens it');
   assert.ok(R.inNitnemReader(2) && !R.inNitnemReader(ARDAS.id));
-  assert.match(read('../../app/bani/[id].tsx'), /id=\{readerId \?\? 'bani:' \+ id\}/);
+  assert.match(read('../../app/bani/[id].tsx'), /const known = Number\(id\) > 0 \? baniKey\(Number\(id\)\)/); assert.match(read('../../app/bani/[id].tsx'), /<Reader id=\{readerId \?\? known\}/);
 });
 
 t('Start opens the first step; Resume opens where the person stopped today', () => {
