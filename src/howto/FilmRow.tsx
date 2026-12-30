@@ -2,13 +2,12 @@
 // then at the end of Home. Nothing shows until the owner has put in the links of all three languages (./video.ts).
 import React from 'react';
 import { Text, View } from 'react-native';
-import { router } from 'expo-router';
 import { useContent } from '@/content';
 import { useChromeLang } from '@/chrome/useChrome';
 import { HomeRow } from '@/home/HomeRow';
 import { typo, useTheme } from '@/ui';
 import { HOWTO_FLAG } from './logic';
-import { useHowto } from './store';
+import { openHow, useHowto } from './store';
 import { FILM, filmsOf } from './video';
 
 export const SEE = { en: 'See how the app works', pa: 'ਵੇਖੋ ਐਪ ਕਿਵੇਂ ਚੱਲਦੀ ਹੈ', hi: 'देखें ऐप कैसे चलता है' };
@@ -19,7 +18,7 @@ export function FilmRow({ at }: { at: 'top' | 'end' }) {
   if (!ready || !on(HOWTO_FLAG) || kept.seen.includes(FILM) !== (at === 'end') || !filmsOf(content.config)) return null;
   return (
     <View style={{ marginTop: at === 'top' ? 10 : 16 }}>
-      <HomeRow icon="play-circle-outline" onPress={() => router.push('/how-video' as never)} accessibilityLabel={`${SEE[lang]}. ${MORE[lang]}`}>
+      <HomeRow icon="play-circle-outline" onPress={() => openHow(FILM)} accessibilityLabel={`${SEE[lang]}. ${MORE[lang]}`}>
         <Text style={[typo('heading', SEE[lang]), { color: t.ink }]}>{SEE[lang]}</Text>
         <Text style={[typo('small', MORE[lang]), { color: t.sub }]}>{MORE[lang]}</Text>
       </HomeRow>

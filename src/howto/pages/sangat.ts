@@ -195,8 +195,8 @@ export default [
 
   guide('settings?page=reading', 'Reading and Simran', 'book', w(
     'Choose how Gurbani looks on every page, and your goal for simran.',
-    'ਚੁਣੋ ਕਿ ਹਰ ਪੇਜ ’ਤੇ ਗੁਰਬਾਣੀ ਕਿਵੇਂ ਦਿਸੇ, ਅਤੇ ਸਿਮਰਨ ਦਾ ਟਾਰਗੇਟ ਕਿੰਨਾ ਹੋਵੇ।',
-    'चुनें कि हर पेज पर गुरबाणी कैसे दिखे, और सिमरन का टारगेट कितना हो।'), [
+    'ਚੁਣੋ ਕਿ ਹਰ ਪੇਜ ’ਤੇ ਗੁਰਬਾਣੀ ਕਿਵੇਂ ਦਿਸੇ, ਅਤੇ ਸਿਮਰਨ ਦਾ ਟੀਚਾ ਕਿੰਨਾ ਹੋਵੇ।',
+    'चुनें कि हर पेज पर गुरबाणी कैसे दिखे, और सिमरन का लक्ष्य कितना हो।'), [
     s(w('Read the Gurbani in', 'ਗੁਰਬਾਣੀ ਪੜ੍ਹੋ', 'गुरबाणी पढ़ें'), { k: 'pills', items: ['Gurmukhi', w('Hindi letters', 'ਹਿੰਦੀ ਅੱਖਰ', 'हिंदी अक्षर'), w('English letters', 'ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ', 'अंग्रेज़ी अक्षर')], pick: 1 }, w(
       'Choose the letters you can read. You can have more than one at the same time. It works on every Gurbani page.',
       'ਉਹ ਅੱਖਰ ਚੁਣੋ ਜੋ ਤੁਸੀਂ ਪੜ੍ਹ ਸਕਦੇ ਹੋ। ਇੱਕ ਤੋਂ ਵੱਧ ਵੀ ਚੁਣ ਸਕਦੇ ਹੋ। ਇਹ ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੇਜ ’ਤੇ ਲੱਗਦਾ ਹੈ।',
@@ -736,7 +736,7 @@ export default [
     'ਇਸ ਫ਼ੋਨ ਤੋਂ ਭੇਜੀਆਂ ਤੁਹਾਡੀਆਂ ਪੋਸਟਾਂ। ਹਰ ਇੱਕ ’ਤੇ ਲਿਖਿਆ ਹੈ ਕਿ ਉਹ ਉਡੀਕ ਵਿੱਚ ਹੈ, ਦਿਸ ਰਹੀ ਹੈ ਜਾਂ ਖ਼ਤਮ ਹੋਈ।',
     'इस फ़ोन से भेजी आपकी पोस्ट। हर एक पर लिखा है कि वह इंतज़ार में है, दिख रही है या ख़त्म हुई।'), [
     s('Open', { k: 'button', tone: 'ghost' }, w(
-      'When a post is shown to everyone, press Open to see it as others see it.',
+      'When your post is up, press Open to see it as others see it.',
       'ਜਦੋਂ ਪੋਸਟ ਸਭ ਨੂੰ ਦਿਸ ਰਹੀ ਹੋਵੇ, ਉਸਨੂੰ ਦੂਜਿਆਂ ਵਾਂਗ ਵੇਖਣ ਲਈ “ਖੋਲ੍ਹੋ” ਦਬਾਓ।',
       'जब पोस्ट सबको दिख रही हो, उसे दूसरों की तरह देखने के लिए “खोलें” दबाएँ।'), { at: 'middle' }),
     s('Change', { k: 'button', icon: 'create', tone: 'ghost' }, w(

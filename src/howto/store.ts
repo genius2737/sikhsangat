@@ -15,6 +15,5 @@ const listen = (f: () => void) => { heard.add(f); return () => { heard.delete(f)
 export const useHowto = (): Now => useSyncExternalStore(listen, () => now, () => now);
 export const openHow = (key: string) => set({ open: key });
 /** Closing marks the page as seen: from then on its button is the question mark in the top bar. */
-export const closeHow = () => { const k = now.open; set({ open: null }); if (k) sawHow(k); };
-export const sawHow = (k: string) => { if (!now.kept.seen.includes(k)) keep({ ...now.kept, seen: [...now.kept.seen, k] }); };
+export const closeHow = () => { const k = now.open; set({ open: null }); if (k && !now.kept.seen.includes(k)) keep({ ...now.kept, seen: [...now.kept.seen, k] }); };
 export const hideStrips = () => keep({ ...now.kept, strip: false });

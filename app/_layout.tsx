@@ -188,7 +188,6 @@ function Shell() {
         <Stack.Screen name="about-sikhism" options={{ title: tr('About Sikhism') }} />
         <Stack.Screen name="view" options={{ title: tr('Page') }} />
         <Stack.Screen name="saved-page" options={{ title: tr('Page') }} />
-        <Stack.Screen name="how-video" options={{ title: '' }} />
         <Stack.Screen name="vyakhya/index" options={{ title: tr('Vyakhya') }} />
         <Stack.Screen name="paath/index" options={{ title: tr('Paath audio') }} />
         <Stack.Screen name="sehaj-paath" options={{ title: tr('Sehaj Paath') }} />
