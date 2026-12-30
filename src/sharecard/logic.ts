@@ -9,8 +9,21 @@ export const CARD_H = 1350;
 export const WALL_W = 1080; // phone wallpaper (feat_daily_quote), a tall 9:19.5 picture
 export const WALL_H = 2340;
 const CREAM = '#F5EFE4', NAVY = '#12303F', GOLD = '#F2B134';
-const GURMUKHI_FONT = "'Noto Sans Gurmukhi', 'Raavi', 'Gurmukhi MN', sans-serif";
-const LATIN_FONT = "'DM Sans', 'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif";
+
+// The app's own letters first (src/theme.ts fonts), the device's behind them: Gurbani in the reading face, everything else
+// in the plain one, Hindi in its own. Each family carries its own weight, so no weight is written beside it.
+export const CARD_FONTS = ['TiroGurmukhi_400Regular', 'MuktaMahee_400Regular', 'MuktaMahee_600SemiBold', 'Mukta_400Regular'] as const;
+export type CardFont = (typeof CARD_FONTS)[number];
+export const GURBANI_FONT = "TiroGurmukhi_400Regular, 'Noto Sans Gurmukhi', Raavi, 'Gurmukhi MN', serif";
+export const cardFont = (words: string, strong = false) => (/[\u0904-\u0939\u093E-\u094D]/.test(words)
+  ? "Mukta_400Regular, 'Noto Sans Devanagari', Mangal, sans-serif"
+  : `${strong ? 'MuktaMahee_600SemiBold' : 'MuktaMahee_400Regular'}, 'Noto Sans Gurmukhi', Raavi, 'Gurmukhi MN', 'Segoe UI', Arial, sans-serif`);
+export const fontsIn = (svg: string): CardFont[] => CARD_FONTS.filter((f) => svg.includes(`font-family="${f}`));
+// The font files written into the picture itself (base64), so it draws the same on every device.
+export const putFonts = (svg: string, data: Partial<Record<CardFont, string>>) => {
+  const faces = CARD_FONTS.filter((f) => data[f]).map((f) => `@font-face{font-family:${f};src:url(data:font/ttf;base64,${data[f]}) format('truetype')}`).join('');
+  return faces ? svg.replace(/^<svg[^>]*>/, (open) => `${open}<defs><style>${faces}</style></defs>`) : svg;
+};
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -25,18 +38,18 @@ export function wrap(text: string, max: number): string[] {
   return out;
 }
 
-const lines = (rows: string[], x: number, y: number, size: number, gap: number, fill: string, font: string, weight = 400) =>
-  rows.map((r, i) => `<text x="${x}" y="${y + i * gap}" font-size="${size}" font-family="${font}" font-weight="${weight}" fill="${fill}" text-anchor="middle">${esc(r)}</text>`).join('');
+const lines = (rows: string[], x: number, y: number, size: number, gap: number, fill: string, font?: string) =>
+  rows.map((r, i) => `<text x="${x}" y="${y + i * gap}" font-size="${size}" font-family="${font ?? cardFont(r)}" fill="${fill}" text-anchor="middle">${esc(r)}</text>`).join('');
 
 function frame(inner: string, caption: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">`
     + `<rect width="${CARD_W}" height="${CARD_H}" fill="${CREAM}"/>`
     + `<rect x="0" y="0" width="${CARD_W}" height="150" fill="${NAVY}"/>`
-    + `<text x="${CARD_W / 2}" y="94" font-size="48" font-family="${LATIN_FONT}" font-weight="700" fill="${CREAM}" text-anchor="middle">${esc(APP_NAME)}</text>`
+    + `<text x="${CARD_W / 2}" y="94" font-size="48" font-family="${cardFont(APP_NAME, true)}" fill="${CREAM}" text-anchor="middle">${esc(APP_NAME)}</text>`
     + `<rect x="440" y="150" width="200" height="8" fill="${GOLD}"/>`
     + inner
     + `<rect x="0" y="${CARD_H - 120}" width="${CARD_W}" height="120" fill="${NAVY}"/>`
-    + `<text x="${CARD_W / 2}" y="${CARD_H - 50}" font-size="32" font-family="${LATIN_FONT}" fill="${CREAM}" text-anchor="middle">${esc(caption)}</text>`
+    + `<text x="${CARD_W / 2}" y="${CARD_H - 50}" font-size="32" font-family="${cardFont(caption)}" fill="${CREAM}" text-anchor="middle">${esc(caption)}</text>`
     + `</svg>`;
 }
 
@@ -73,8 +86,8 @@ export type CardVerse = { gurmukhi: string; english?: string; ang?: number; angW
 export function verseCardSvg(v: CardVerse): string {
   const gy = 330;
   const { g, e, ey } = pair(v, gy, CARD_H - 120, { width: 22, sizes: [84, 74, 64, 56, 48], leading: 1.43 }, { width: 46, sizes: [36, 32, 28, 24], leading: 1.5 }, [720, 600, 500, 420, 340], 40);
-  const inner = lines(g.rows, CARD_W / 2, gy, g.size, g.gap, NAVY, GURMUKHI_FONT, 700)
-    + (e ? lines(e.rows, CARD_W / 2, ey, e.size, e.gap, '#4A5B66', LATIN_FONT) : '');
+  const inner = lines(g.rows, CARD_W / 2, gy, g.size, g.gap, NAVY, GURBANI_FONT)
+    + (e ? lines(e.rows, CARD_W / 2, ey, e.size, e.gap, '#4A5B66') : '');
   return frame(inner, v.ang ? `${v.angWord ?? 'Ang'} ${v.ang}` : 'Gurbani');
 }
 
@@ -85,10 +98,10 @@ export function wallpaperSvg(v: CardVerse): string {
   const { g, e, ey } = pair(v, gy, WALL_H - 240, { width: 20, sizes: [88, 78, 68, 60, 52], leading: 1.46 }, { width: 38, sizes: [38, 34, 30, 26], leading: 1.53 }, [900, 760, 640, 520], 50);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WALL_W}" height="${WALL_H}" viewBox="0 0 ${WALL_W} ${WALL_H}">`
     + `<rect width="${WALL_W}" height="${WALL_H}" fill="${NAVY}"/>`
-    + lines(g.rows, WALL_W / 2, gy, g.size, g.gap, CREAM, GURMUKHI_FONT, 700)
+    + lines(g.rows, WALL_W / 2, gy, g.size, g.gap, CREAM, GURBANI_FONT)
     + `<rect x="440" y="${gy - 150}" width="200" height="8" fill="${GOLD}"/>`
-    + (e ? lines(e.rows, WALL_W / 2, ey, e.size, e.gap, '#D9D2C2', LATIN_FONT) : '')
-    + `<text x="${WALL_W / 2}" y="${WALL_H - 200}" font-size="34" font-family="${LATIN_FONT}" fill="${GOLD}" text-anchor="middle">${esc((v.ang ? `${v.angWord ?? 'Ang'} ${v.ang}  ·  ` : '') + APP_NAME)}</text>`
+    + (e ? lines(e.rows, WALL_W / 2, ey, e.size, e.gap, '#D9D2C2') : '')
+    + `<text x="${WALL_W / 2}" y="${WALL_H - 200}" font-size="34" font-family="${cardFont(v.angWord ?? '')}" fill="${GOLD}" text-anchor="middle">${esc((v.ang ? `${v.angWord ?? 'Ang'} ${v.ang}  ·  ` : '') + APP_NAME)}</text>`
     + `</svg>`;
 }
 export type CardProgress = { title: string; done: number; total: number; line?: string };
@@ -96,11 +109,11 @@ export type CardProgress = { title: string; done: number; total: number; line?: 
 export function progressCardSvg(p: CardProgress): string {
   const total = Math.max(1, p.total), done = Math.max(0, Math.min(p.done, total));
   const barX = 140, barW = CARD_W - 280, barY = 640;
-  const inner = `<text x="${CARD_W / 2}" y="400" font-size="44" font-family="${LATIN_FONT}" fill="#4A5B66" text-anchor="middle">${esc(p.title)}</text>`
-    + `<text x="${CARD_W / 2}" y="560" font-size="140" font-family="${LATIN_FONT}" font-weight="700" fill="${NAVY}" text-anchor="middle">${done} / ${total}</text>`
+  const inner = `<text x="${CARD_W / 2}" y="400" font-size="44" font-family="${cardFont(p.title)}" fill="#4A5B66" text-anchor="middle">${esc(p.title)}</text>`
+    + `<text x="${CARD_W / 2}" y="560" font-size="140" font-family="${cardFont('', true)}" fill="${NAVY}" text-anchor="middle">${done} / ${total}</text>`
     + `<rect x="${barX}" y="${barY}" width="${barW}" height="36" rx="18" fill="#E3D9C4"/>`
     + `<rect x="${barX}" y="${barY}" width="${Math.round(barW * done / total)}" height="36" rx="18" fill="${GOLD}"/>`
-    + (p.line ? lines(wrap(p.line, 40).slice(0, 3), CARD_W / 2, 780, 38, 56, NAVY, LATIN_FONT) : '');
+    + (p.line ? lines(wrap(p.line, 40).slice(0, 3), CARD_W / 2, 780, 38, 56, NAVY) : '');
   return frame(inner, 'Learning on ' + APP_NAME);
 }
 

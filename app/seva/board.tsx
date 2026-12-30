@@ -127,7 +127,7 @@ function Join({ w, lang, username, hidden, nickname, onSaved }: { w: Words; lang
           <Text style={[typo('label', w.nickname), { color: t.ink, marginBottom: 6 }]}>{w.nickname}</Text>
           <TextBox value={name} onChangeText={setName} maxLength={20} autoCorrect={false} accessibilityLabel={w.nickname} accessibilityHint={w.nicknameHelp}
             returnKeyType="done" onSubmitEditing={() => { if (ready) save(true); }}
-            style={[type.body, { minHeight: MIN_TOUCH, color: t.ink, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, backgroundColor: t.card, paddingHorizontal: 12 }]} />
+            style={[type.body, { fontFamily: typo('body', name).fontFamily, minHeight: MIN_TOUCH, color: t.ink, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, backgroundColor: t.card, paddingHorizontal: 12 }]} />
           <Text style={[typo('small', w.nicknameHelp), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{w.nicknameHelp}</Text>
           <Button title={w.save} disabled={!ready} onPress={() => save(true)} />
         </View>

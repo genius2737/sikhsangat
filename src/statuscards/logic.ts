@@ -5,7 +5,7 @@
 //   - cardSvg(): the picture as SVG text; sharecard/share.ts-style code turns it into a PNG.
 // Original design: one flat colour, a thin rule, large Gurmukhi. No gradient, no emoji, no Khanda or Ik Onkar, and no
 // photo or name ever sits behind or over the Gurbani: the photo has its own space above it, the name its own line below.
-import { wrap, esc, cardMeaning, isIndic, APP_NAME, CARD_W, CARD_H } from '../sharecard/logic.ts';
+import { wrap, esc, cardFont, cardMeaning, GURBANI_FONT, isIndic, APP_NAME, CARD_W, CARD_H } from '../sharecard/logic.ts';
 import { joinClosingMarks } from '../reader/closing.ts';
 import { headingFrom, aidsFor, type Lang, type HukamLine } from '../dailyhukamnama/logic.ts';
 import { NO_RULE, aloneLines, type Rule } from '../dailyquote/alone.ts';
@@ -146,8 +146,6 @@ export type Who = { name: string; photo: string | null };
 
 // ---------- the picture ----------
 
-export const GURMUKHI_FONT = "'Noto Sans Gurmukhi', 'Raavi', 'Gurmukhi MN', sans-serif";
-export const LATIN_FONT = "'DM Sans', 'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif";
 const SIZES = [104, 92, 82, 72, 64, 56]; // Gurmukhi sizes tried, biggest first; the line height is always 1.95 times the size
 const LH = 1.95;
 const MARGIN = 96;
@@ -203,8 +201,8 @@ export type CardContent = {
 
 export const CREDIT = { pa: 'ਗੁਰਬਾਣੀ: BaniDB (api.banidb.com)', en: 'Gurbani: BaniDB (api.banidb.com)', hi: 'गुरबाणी: BaniDB (api.banidb.com)' } as const;
 
-const text = (s: string, x: number, y: number, size: number, fill: string, font: string, anchor: string, weight = 400) =>
-  `<text x="${x}" y="${y}" font-size="${size}" font-family="${font}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`;
+const text = (s: string, x: number, y: number, size: number, fill: string, anchor: string, strong = false, font = cardFont(s, strong)) =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-family="${font}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`;
 
 export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who: Who): string {
   const th = themeOf(themeId);
@@ -229,7 +227,7 @@ export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who:
   if (layout === 'side') parts.push(`<rect x="96" y="${a.top}" width="8" height="${a.bottom - a.top}" fill="${th.accent}"/>`);
   // Top: the occasion, and the person's photo in a space of its own above the Gurbani.
   const labelX = layout === 'side' ? a.left : CARD_W / 2;
-  parts.push(text(c.label, labelX, 150, 48, th.sub, LATIN_FONT, anchor, 700));
+  parts.push(text(c.label, labelX, 150, 48, th.sub, anchor, true));
   if (photo) {
     const cx = layout === 'side' ? a.left + 130 : CARD_W / 2, cy = 360, r = 130;
     parts.push(`<defs><clipPath id="ph"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>`);
@@ -239,18 +237,18 @@ export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who:
     parts.push(`<rect x="${CARD_W / 2 - 100}" y="205" width="200" height="6" fill="${th.accent}"/>`);
   }
   // Middle: the Gurbani, exactly as BaniDB gives it (only joined at its closing marks and XML-escaped), never cut.
-  fit.rows.forEach((row, i) => parts.push(text(row, x, y0 + i * fit.gap, fit.size, th.ink, GURMUKHI_FONT, anchor, 700)));
+  fit.rows.forEach((row, i) => parts.push(text(row, x, y0 + i * fit.gap, fit.size, th.ink, anchor, false, GURBANI_FONT)));
   if (meaning) {
     const my = a.bottom - (meaning.rows.length - 1) * meaning.gap - 6;
-    meaning.rows.forEach((row, i) => parts.push(text(row, x, my + i * meaning.gap, meaning.size, th.sub, LATIN_FONT, anchor)));
+    meaning.rows.forEach((row, i) => parts.push(text(row, x, my + i * meaning.gap, meaning.size, th.sub, anchor)));
   }
   // Foot: the Ang and the bani, the person's name, then the credits.
   const ref = [c.ang ? `${c.angWord} ${c.ang}` : '', c.source].filter(Boolean).join('  ·  ');
   parts.push(`<rect x="${layout === 'side' ? a.left : CARD_W / 2 - 60}" y="1086" width="120" height="4" fill="${th.accent}"/>`);
-  parts.push(text(ref, labelX, 1150, 40, th.ink, LATIN_FONT, anchor, 700));
-  if (name) parts.push(text(name, labelX, 1214, 38, th.sub, LATIN_FONT, anchor));
-  parts.push(text(c.credit, labelX, 1280, 28, th.sub, LATIN_FONT, anchor));
-  parts.push(text(APP_NAME, layout === 'side' ? CARD_W - MARGIN : CARD_W - MARGIN, 1318, 24, th.sub, LATIN_FONT, 'end'));
+  parts.push(text(ref, labelX, 1150, 40, th.ink, anchor, true));
+  if (name) parts.push(text(name, labelX, 1214, 38, th.sub, anchor));
+  parts.push(text(c.credit, labelX, 1280, 28, th.sub, anchor));
+  parts.push(text(APP_NAME, layout === 'side' ? CARD_W - MARGIN : CARD_W - MARGIN, 1318, 24, th.sub, 'end'));
   parts.push('</svg>');
   return parts.join('');
 }

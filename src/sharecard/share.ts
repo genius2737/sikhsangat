@@ -4,13 +4,14 @@ import { Platform } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { CARD_H, CARD_W } from './logic';
+import { withFonts } from './fonts';
 import { renderPng } from './raster';
 import { chromeText } from '@/words/words';
 import { reminderLang } from '@/calendar/remindStore';
 
 export async function shareCard(svg: string, name: string, w = CARD_W, h = CARD_H): Promise<void> {
   if (Platform.OS === 'web') {
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const url = URL.createObjectURL(new Blob([await withFonts(svg)], { type: 'image/svg+xml' }));
     try {
       const img = new Image();
       await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('card')); img.src = url; });

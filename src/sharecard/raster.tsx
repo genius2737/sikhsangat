@@ -4,12 +4,14 @@ import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { CARD_H, CARD_W, pngBase64, rasterHtml } from './logic';
+import { withFonts } from './fonts';
 import { useNoWayOut } from '@/links/noWayOut';
 
 type Job = { html: string; done: (message: string) => void };
 let show: ((job: Job | null) => void) | null = null;
 
-export function renderPng(svg: string, w = CARD_W, h = CARD_H): Promise<string> {
+export async function renderPng(card: string, w = CARD_W, h = CARD_H): Promise<string> {
+  const svg = await withFonts(card);
   return new Promise((ok, bad) => {
     if (!show) { bad(new Error('card')); return; }
     const timer = setTimeout(() => done('error'), 10000);

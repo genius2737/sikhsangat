@@ -140,7 +140,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
           </View>}
           {only ? <Text style={[typo('heading', title), { color: t.ink }]}>{title}</Text> : mode === 'event' ? (
             <View style={{ gap: 8 }}>
-              <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
+              <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, fontFamily: typo('body', q || w.search).fontFamily, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               {matches.length === 0 ? <P muted>{w.noMatch}</P> : (
                 <ListGroup>
                   {matches.map(({ event: e, date }) => {
@@ -163,7 +163,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
             <View style={{ gap: 8 }}>
               <Text style={[typo('label', w.name), { color: t.ink }]}>{w.name}</Text>
               <TextBox value={d.title} onChangeText={(v) => put({ title: v.slice(0, TITLE_MAX) })} placeholder={w.namePlaceholder} accessibilityLabel={w.name} maxLength={TITLE_MAX}
-                style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
+                style={{ minHeight: MIN_TOUCH, fontFamily: typo('body', d.title || w.namePlaceholder).fontFamily, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
               <Text style={[typo('label', w.date), { color: t.ink }]}>{w.date}</Text>
               <DateChoice parts={parts} yearly={d.yearly} onChange={(p) => { setParts(p); put({ date: dateOf(p) }); setError(''); }} />
             </View>

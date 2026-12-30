@@ -152,7 +152,7 @@ export default function StatusCards() {
         placeholderTextColor={t.sub}
         maxLength={MAX_NAME}
         autoCorrect={false}
-        style={{ minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, color: t.ink, fontSize: 18 }}
+        style={{ minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, color: t.ink, fontFamily: typo('body', prefs.name || tr('namePlaceholder', lang)).fontFamily, fontSize: 18 }}
       />
 
       <SectionTitle title={tr('photo', lang)} />

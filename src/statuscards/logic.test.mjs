@@ -140,4 +140,10 @@ for (const l of LAYOUTS) for (const photo of [null, PNG]) for (const words of [3
 }
 assert(meaningFits(content({ gurmukhi: w(8), meaning: meant(25) }), 'centre', false), 'an ordinary meaning of four lines stands on the card');
 assert(!meaningFits(content({ meaning: meant(200) }), 'centre', false)); assert(meaningFits(content({ meaning: '' }), 'centre', true));
+// Every text on the card names an app font that has its letters (src/sharecard/logic.ts cardFont).
+for (const c of [content({}), content({ label: 'आज', source: 'आज का हुकमनामा', angWord: 'अंग', meaning: 'अर्थ' })]) {
+  for (const [, font, text] of cardSvg(c, 'paper', 'centre', { name: 'आशा', photo: null }).matchAll(/font-family="([^",]+)[^>]*>([^<]*)</g)) {
+    assert.match(font, /[\u0904-\u0939]/.test(text) ? /^Mukta_400Regular$/ : /^(TiroGurmukhi|MuktaMahee)_/, text);
+  }
+}
 console.log('statuscards ok');

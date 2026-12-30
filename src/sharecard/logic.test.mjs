@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { wallpaperSvg, WALL_W, WALL_H, CARD_W, CARD_H, verseCardSvg, progressCardSvg, wrap, esc, cardFileName, rasterHtml, pngBase64, APP_NAME } from './logic.ts';
+import { wallpaperSvg, WALL_W, WALL_H, CARD_W, CARD_H, verseCardSvg, progressCardSvg, wrap, esc, cardFileName, rasterHtml, pngBase64, APP_NAME, cardFont, fontsIn, putFonts, CARD_FONTS } from './logic.ts';
 
 const g = 'ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖਾਲਸਾ & <ਫਤਹਿ>';
 const v = verseCardSvg({ gurmukhi: g, english: 'Truth is first', ang: 1 });
@@ -42,4 +42,19 @@ for (const word of ['ਕਖ', 'ਕਖਗਘ', 'ਕਖਗਘਙਚ', 'ਕਖਗ�
 assert(rasterHtml(wallpaperSvg({ gurmukhi: g }), WALL_W, WALL_H).includes(`c.width = ${WALL_W}; c.height = ${WALL_H}`));
 assert(html.includes(`c.width = ${CARD_W}; c.height = ${CARD_H}`));
 assert(/renderPng\(svg, w, h\)/.test(readFileSync(new URL('./share.ts', import.meta.url), 'utf8')) && /rasterHtml\(svg, w, h\)/.test(readFileSync(new URL('./raster.tsx', import.meta.url), 'utf8')), 'the size asked for reaches the phone\'s picture maker');
+// The app's own letters: on a device with no Gurmukhi or Hindi letters the picture showed empty boxes. Each text names the
+// app's font that has its letters, and the files are written into the picture before it is drawn.
+const has = (font, text) => (/[\u0904-\u0939]/.test(text) ? /^Mukta_/ : /^(TiroGurmukhi|MuktaMahee)_/).test(font);
+const named = (svg) => [...svg.matchAll(/font-family="([^",]+)[^>]*>([^<]*)</g)].map((m) => ({ font: m[1], text: m[2] }));
+for (const svg of [v, verseCardSvg({ gurmukhi: 'ਵਾਹਿਗੁਰੂ', english: 'वाहेगुरु', ang: 1, angWord: 'अंग' }), wallpaperSvg({ gurmukhi: 'ਵਾਹਿਗੁਰੂ', english: 'ਅਰਥ', ang: 1, angWord: 'ਅੰਗ' }), p]) {
+  for (const { font, text } of named(svg)) assert(CARD_FONTS.includes(font) && has(font, text), `${text}: ${font}`);
+  assert.doesNotMatch(svg, /font-weight/, 'each family carries its own weight');
+}
+const inside = putFonts(verseCardSvg({ gurmukhi: 'ਵਾਹਿਗੁਰੂ', english: 'वाहेगुरु' }), Object.fromEntries(CARD_FONTS.map((f) => [f, 'QUJD'])));
+assert.match(inside, /^<svg[^>]*><defs><style>@font-face\{font-family:TiroGurmukhi_400Regular;src:url\(data:font\/ttf;base64,QUJD\)/);
+assert.deepEqual(fontsIn(verseCardSvg({ gurmukhi: 'ਵਾਹਿਗੁਰੂ', english: 'one' })), ['TiroGurmukhi_400Regular', 'MuktaMahee_400Regular', 'MuktaMahee_600SemiBold'], 'the Hindi font is read only for Hindi');
+assert.equal(putFonts(v, {}), v, 'no font could be read: the card is drawn as it is');
+assert.match(cardFont('ਅੰਗ 5', true), /^MuktaMahee_600SemiBold,/);
+for (const f of ['./share.ts', '../statuscards/output.ts']) assert.match(readFileSync(new URL(f, import.meta.url), 'utf8'), /new Blob\(\[await withFonts\(svg\)\]/, f);
+assert.match(readFileSync(new URL('./raster.tsx', import.meta.url), 'utf8'), /await withFonts\(card\)/);
 console.log('sharecard ok');
