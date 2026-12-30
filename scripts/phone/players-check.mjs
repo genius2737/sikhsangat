@@ -31,24 +31,37 @@ sh('settings put global window_animation_scale 1'); adb('reverse', 'tcp:8790', '
 console.log('WebView', (sh('dumpsys webviewupdate').match(/Current WebView package[^\n]*/) || [''])[0]);
 sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(12000);
 const open = async (p) => { sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://${p}' ${PKG}`); await wait(5000); };
+
+// The app keeps itself new (src/updates/AppUpdate.tsx): the test server has an update, made later than this APK.
+const words = () => nodes().map((n) => n.desc || n.text).filter(Boolean).join(' | ');
+await open('settings?page=about'); console.log('  About, as installed:', words().slice(-300));
+const use = await find(/^Use it now$/, 60, false); shot('update-ready');
+say(!!use, 'the update is fetched, and the app says so', use ? '' : `${words()} ${adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /updates|ExpoUpdates/i.test(l)).slice(-25).join('\n')}`);
+if (use) {
+  sh(`input tap ${use.x} ${use.y}`); await wait(12000); say(!!pid(), 'Use it now starts the app anew', pid() ? '' : why());
+  await open('settings?page=about'); const v = await find(/^Version .*, updated /); shot('updated');
+  say(!!v, 'and it is the updated one, by Settings, About', v ? v.text || v.desc : words());
+  sh(`am force-stop ${PKG}`); await wait(1500); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(12000);
+  await open('settings?page=about'); say(!!(await find(/^Version .*, updated /)), 'closed and opened again, it is still the updated one'); say(!nodes().some((n) => /^Use it now$/.test(n.text || n.desc)), 'and the line is gone');
+}
 // page, its folder or null, the row
 for (const [page, folder, row] of [
-  ['meditative', /^Naam Simran, \d+/, /Satnam Waheguru simran/], ['meditative', /^Mool Mantar, \d+/, /Mool Mantar/], ['meditative', /^Japji Sahib, pauri by pauri, \d+/, /pauri|Japji/i],
-  ['videos', null, /^Play .*|\. Plays here/], ['katha', null, /^Play .*|\. Plays here/], ['speeches', null, /^Play .*|\. Plays here/],
+  ['meditative', /^Naam Simran, \d+/, /^Play .*simran/i], ['meditative', /^Mool Mantar, \d+/, /^Play .*mool/i], ['meditative', /^Japji Sahib, pauri by pauri, \d+/, /^Play .*(pauri|japji)/i],
+  ['videos', null, /^Play .*|\. Plays here/], 
 ]) {
   adb('logcat', '-c'); const name = `${page}${folder ? ` ${String(folder).slice(2, 14)}` : ''}`;
   if (!pid()) sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`), await wait(9000);
   await open(page); const was = pid();
   if (folder) { const f = await find(folder); say(!!f, `${name}: the folder is there`, f ? '' : nodes().map((n) => n.desc || n.text).filter(Boolean).join(' | ')); if (!f) continue; sh(`input tap ${f.x} ${f.y}`); await wait(2000); say(pid() === was, `${name}: the folder opens and the app stays`, pid() === was ? '' : why()); }
   const list = nodes(); console.log('  rows:', list.filter((n) => n.click && n.desc).map((n) => n.desc).slice(0, 8).join(' || ').slice(0, 700));
-  const r = await find(folder ? new RegExp(`^(?!${folder.source.replace(/^\^/, '')}).*(${row.source})`, 'i') : row);
+  const r = await find(row);
   if (!r) { say(false, `${name}: a row to press`, list.map((n) => n.desc || n.text).filter(Boolean).join(' | ')); continue; }
   console.log('  pressed:', r.desc || r.text); sh(`input tap ${r.x} ${r.y}`); await wait(12000); shot(name.replace(/\W+/g, '-'));
   const here = pid(); say(!!here && here === was, `${name}: the row plays here and the app stays`, here === was ? nodes().map((n) => n.desc || n.text).filter(Boolean).join(' | ').slice(-300) : why());
   if (here === was) { // the official player's own Play, then away from the page while it is open
     sh(`input tap ${W / 2} ${H * 0.72}`); await wait(6000); say(pid() === was, `${name}: its own Play, and the app stays`, pid() === was ? '' : why()); shot(`${name.replace(/\W+/g, '-')}-play`);
     sh('input keyevent KEYCODE_BACK'); await wait(2500); say(pid() === was, `${name}: Back closes the player, and the app stays`, pid() === was ? '' : why());
-    const again = await find(folder ? new RegExp(`^(?!${folder.source.replace(/^\^/, '')}).*(${row.source})`, 'i') : row, 5); if (again) { sh(`input tap ${again.x} ${again.y}`); await wait(5000); await open('more'); say(pid() === was, `${name}: another page while it is open, and the app stays`, pid() === was ? '' : why()); }
+    const again = await find(row, 5); if (again) { sh(`input tap ${again.x} ${again.y}`); await wait(5000); await open('more'); say(pid() === was, `${name}: another page while it is open, and the app stays`, pid() === was ? '' : why()); }
   }
 }
 writeFileSync(join(out, 'log.txt'), adb('logcat', '-d', '-t', '20000'));

@@ -23,6 +23,7 @@ import { SilentProvider } from '@/rakhya/Silent';
 import { LinksBridge } from '@/links/Bridge';
 import MiniPlayer from '@/listen/MiniPlayer';
 import InPageSheet from '@/inpage/Sheet';
+import { AppUpdate } from '@/updates/AppUpdate';
 import { useAutoSave } from '@/accounts/sync';
 import { useSyncSavedSimran } from '@/accounts/useSyncSavedSimran';
 import { useColourScheme } from '@/colourScheme';
@@ -240,6 +241,8 @@ function Shell() {
         <Stack.Screen name="granths/read" options={{ title: '' }} />
         <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
+      {/* The phone app has fetched a newer copy of itself: one quiet line with a button; nothing on the website. */}
+      <AppUpdate />
       {/* One official player on the page (feat_inpage_play): nothing until a row's Play is pressed. */}
       <InPageSheet />
       {/* Over a bani, an Ang or the Hukamnama its words stop growing at 1.3, so Gurbani keeps the height (src/reader/layout.ts). */}

@@ -2,10 +2,13 @@
 // the ways out that never pass through onShouldStartLoadWithRequest:
 //  - the long-press link preview and action sheet (iPhone: Open in Safari, Share): allowsLinkPreview off and the
 //    page's touch callout turned off in every frame;
-//  - phone numbers, addresses and dates turned into system links (iPhone: Call, Message, Maps): dataDetectorTypes none;
+//  - phone numbers, addresses and dates turned into system links (iPhone: Call, Message, Maps): dataDetectorTypes none. ONLY on an
+//    iPhone: on Android react-native-webview hands the word on as it is where a list is expected, and the app closes at once
+//    (ClassCastException; every player in the app until 30 Dec 2026, owner's phone);
 //  - the text-selection menu (Share, Search Web, Web search, other apps' actions): replaced by one item, Copy, which
 //    copies inside the app, in the app's language.
 import { useMemo } from 'react';
+import { Platform } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useAppLang } from '@/onboarding/store';
 
@@ -16,7 +19,7 @@ export const COPY = { en: 'Copy', pa: 'ਕਾਪੀ ਕਰੋ', hi: 'कॉप�
 type MenuEvent = { nativeEvent: { key?: string; selectedText?: string } };
 const makeNoWayOut = (copy: string) => ({
   allowsLinkPreview: false,
-  dataDetectorTypes: 'none' as const,
+  ...(Platform.OS === 'ios' ? { dataDetectorTypes: 'none' as const } : null),
   menuItems: [{ label: copy, key: 'copy' }],
   onCustomMenuSelection: (e: MenuEvent) => {
     const { key, selectedText } = e.nativeEvent || {};

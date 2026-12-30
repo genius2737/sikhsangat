@@ -3,6 +3,9 @@ import { AppState, Platform, Pressable, Text, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
+import Constants from 'expo-constants';
+import { updateNow } from '@/updates/AppUpdate';
+import { UPDATE } from '@/updates/words';
 import { Button, Card, fonts, GURMUKHI_LINE, ListBlock, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker, twelveHour } from '@/TimePicker';
@@ -494,6 +497,7 @@ function LanguagePage() {
 
 function AboutPage() {
   const ct = useChrome();
+  const v = Constants.expoConfig?.version ?? '', d = updateNow();
   const { refresh, online, on } = useContent();
   return (
     <>
@@ -502,6 +506,7 @@ function AboutPage() {
         {on('credits_page') ? <ListItem icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts, text and audio sources')} href="/credits" /> : null}
       </ListGroup>
       <ContentRow refresh={refresh} online={online} />
+      {v ? <P muted>{ct(d ? UPDATE.versionWith : UPDATE.version).replace('{v}', v).replace('{d}', d)}</P> : null}
     </>
   );
 }

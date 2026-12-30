@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:https';
 import { request } from 'node:http';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,6 +31,9 @@ writeFileSync(join(data, 'library.json'), JSON.stringify(L.makeLibrary(TONES.map
 // each page, and Ask, which needs a paid key.
 const ALL = process.env.ALL_ON === '1' ? Object.fromEntries([...readFileSync(new URL('server.js', backend), 'utf8').matchAll(/key: '(feat_\w+)'/g)].map((m) => [m[1], 'on'])) : {};
 writeFileSync(join(data, 'config.json'), JSON.stringify({ ...ALL, feat_affirm_everywhere: 'on', feat_games: 'on', ...(process.env.ALL_ON === '1' ? { feat_onboarding: 'off', feat_ask_ai: 'off', feat_easy_mode: 'off' } : {}) }));
+
+// UPDATES=<folder>: an update of the app is waiting (scripts/phone/players.sh); made with the emulator's APK by the workflow.
+if (process.env.UPDATES) cpSync(process.env.UPDATES, join(data, 'app-updates'), { recursive: true });
 
 function wav({ seconds, hz }) {
   const rate = 16000, n = rate * seconds, b = Buffer.alloc(44 + n * 2);

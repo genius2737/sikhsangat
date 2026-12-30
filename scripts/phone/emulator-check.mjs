@@ -445,8 +445,10 @@ await part('The completely silent affirmation', async () => {
   say(l.some((x) => x.n === 1) && l.every((x) => x.n <= 1), 'the test line is played by one player', told(l));
   const crash = sh(`logcat -d --pid=${alive()} -t 400`).split('\n').filter((x) => /ERR_SILENT|SilentVoice|TextToSpeech/.test(x)).slice(-8).map((x) => x.slice(6)).join(' / ');
   if (crash) note('the phone about the line', crash);
+  // Back to the loudness that is heard, on the page opened anew: the checks after this one are of that voice, which stops for a call.
+  await open('affirmations/voice'); if (!(await seen(/^How loud: /, 6000))) await tap('Voice');
   await tap(/^How loud: /, 20); const back = await seen(/^Heard, as set/, 10000); if (back) press(back);
-  await wait(1000);
+  await wait(1500); say(!!(await seen(/^How loud: Heard, as set/, 10000)), 'and it is heard again');
   await tap(/^Back to sections/);
 });
 

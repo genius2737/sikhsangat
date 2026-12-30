@@ -5,6 +5,7 @@
 //              GET /api/library/track/:id/words (word timings; 200 { id, none: true } when the track has none, 404 for an unknown track),
 //              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 200 { id, none: true } otherwise),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
+//              GET /api/updates, GET /api/updates/<runtime>/<id>/<file> (the phone app keeps itself new, appupdates.js)
 //              GET /api/app, GET /api/app/Sangat-Saathi.apk (the Android app from our own address, phoneapp.js)
 //              GET /api/affirmations/windows, GET /api/affirmations/windows.zip (Positive affirmations: the program for Windows)
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones), GET /api/pothi/shabads?source= (Shabads with kirtan)
@@ -124,6 +125,7 @@ const loudness = require('./loudness').store(DATA_DIR);
 const sehaj = require('./sehaj');
 const affirmWindows = require('./affirmwindows');
 const phoneApp = require('./phoneapp');
+const appUpdates = require('./appupdates');
 const sehajCorrectedDir = process.env.SEHAJ_CORRECTED_DIR || path.join(DATA_DIR, 'sehaj-corrected');
 const avLocal = require('./amritvelalocal');
 const avLocalDir = process.env.AMRITVELA_LOCAL_DIR || path.join(DATA_DIR, 'amritvela-audio');
@@ -1855,6 +1857,7 @@ const libraryHealthApi = libraryHealth.create({
   own: () => { const i = loadConfig().feat_local_library === 'on' ? privateLibrary() : null; return { state: !i ? 'off' : i.items.length ? 'on' : 'none', key: privateLibCache.at, items: i ? i.items.map((x) => ({ id: x.id, title: x.title, artist: x.ragi, disk: kirtanLocal.fileOf(i.root, x.file) })) : [] }; },
 });
 if (process.env.LIBRARY_CHECK !== 'off') libraryHealthApi.start();
+const appUpdatesApi = appUpdates({ dir: path.join(DATA_DIR, 'app-updates'), send });
 const phoneAppApi = phoneApp({ dir: path.join(DATA_DIR, 'phone-app'), send });
 const affirmWindowsApi = affirmWindows.routes({ send, on: () => { const c = loadConfig(); return c.feat_affirmations === 'on' && c.feat_affirm_windows === 'on'; } });
 const PLAY_LISTS = { radio: 'Radio stations', kirtan: 'Kirtan library', library: 'Library (SikhLive)', sehaj: 'Sehaj Paath', hukamnama: 'Daily Hukamnama and Katha', amritvela: 'Amritvela (local files)', vyakhya: 'Vyakhya', links: 'Katha, videos and other links' };
@@ -2527,6 +2530,8 @@ const server = http.createServer(guard.listener(async (req, res) => {
     if (req.method === 'GET' && parts[1] === 'own-recordings' && parts.length === 3 && kirtanLocal.KINDS.includes(parts[2])) {
       return sendCached(req, res, { people: kirtanLocal.moreOf(localIndex().index, parts[2], removedStore.blocked()).map((x) => (x.name ? { ...x, name: rename.nameOf('', x.name) } : x)) });
     }
+    // The phone app keeps itself new (backend/appupdates.js).
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'updates') return appUpdatesApi(req, res, parts.slice(2));
     // The Android app: its page and the file (backend/phoneapp.js).
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'app' && parts.length <= 3) return phoneAppApi(req, res, parts[2]);
     // Positive affirmations: the Windows program as a .zip (backend/affirmwindows.js).

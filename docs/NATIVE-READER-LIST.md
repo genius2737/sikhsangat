@@ -2982,6 +2982,11 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Taru Singh | ਭਾਈ ਤਾਰੂ ਸਿੰਘ | भाई तारू सिंह |
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Subeg Singh Shahbaz Singh | ਭਾਈ ਸੁਬੇਗ ਸਿੰਘ, ਸ਼ਾਹਬਾਜ਼ ਸਿੰਘ | भाई सुबेग सिंह, शाहबाज़ सिंह |
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Khalsa Women | ਖ਼ਾਲਸਾ ਔਰਤਾਂ | ख़ालसा महिलाएँ |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A newer Sangat Saathi is ready on your phone. | ਤੁਹਾਡੇ ਫ਼ੋਨ ਉੱਤੇ ਨਵੀਂ ਸੰਗਤ ਸਾਥੀ ਤਿਆਰ ਹੈ। | आपके फ़ोन पर नई संगत साथी तैयार है। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Later | ਬਾਅਦ ਵਿੱਚ | बाद में |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Use it now | ਹੁਣੇ ਵਰਤੋ | अभी इस्तेमाल करें |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v} | ਵਰਜਨ {v} | संस्करण {v} |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v}, updated {d} | ਵਰਜਨ {v}, ਨਵਾਂ ਕੀਤਾ {d} | संस्करण {v}, अपडेट {d} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | All together | ਸਾਰੇ ਇਕੱਠੇ | सभी एक साथ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Chardikala Jatha | ਚੜ੍ਹਦੀ ਕਲਾ ਜਥਾ | चढ़दी कला जत्था |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Dashmesh Kirtani Jatha (Canada) | ਦਸਮੇਸ਼ ਕੀਰਤਨੀ ਜਥਾ (ਕੈਨੇਡਾ) | दशमेश कीर्तनी जत्था (कनाडा) |
@@ -6017,7 +6022,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/search.tsx:193 | accessibilityLabel | ${tr(S.continue, lang)}: ${openedTitle(cont, lang)} |
 | app/search.tsx:248 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:265 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:337 | text | Promise |
+| app/settings.tsx:340 | text | Promise |
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:40 | label | ${x.term}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |

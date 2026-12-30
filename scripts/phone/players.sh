@@ -1,7 +1,7 @@
 #!/bin/sh
-# Run by .github/workflows/phone-build.yml once the emulator is up: the test server, then the checks.
+# Run by .github/workflows/phone-build.yml once the emulator is up: the test server with an update waiting, then the two checks.
 mkdir -p phone-out
-node scripts/phone/standin.mjs apk/server > phone-out/server.txt 2>&1 &
+UPDATES=apk/update/app-updates node scripts/phone/standin.mjs apk/server > phone-out/server.txt 2>&1 &
 server=$!
 sleep 5
 node scripts/phone/players-check.mjs apk/emulator.apk phone-out 2>&1 | tee phone-out/players.txt
