@@ -26,3 +26,8 @@ assert.match(screen, /inLibrary = libraryOn && !on\('kirtan_library'\);\n\s*cons
 assert.match(screen, /nothingPlaying\(/, 'the karaoke screen takes its way on from nothingPlaying');
 assert.doesNotMatch(screen, /router\.navigate\('\/library'\)/, 'no fixed button to the Library');
 console.log('ok  : karaoke with nothing playing opens a screen that is on');
+
+// The search box is written in the letters of its own words: a Hindi hint in a Latin font stood as empty boxes on a computer without a Hindi font.
+const box = readFileSync(new URL('./components.tsx', import.meta.url), 'utf8');
+assert.match(box, /fontFamily: typo\('body', value \|\| placeholder\)\.fontFamily/);
+console.log('ok  : the search box shows its hint in the letters it is written in');

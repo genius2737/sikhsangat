@@ -170,7 +170,7 @@ export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'C
         accessibilityLabel={label ?? placeholder}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        style={[{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }, NO_OUTLINE]}
+        style={[{ flex: 1, minHeight: MIN_TOUCH, fontFamily: typo('body', value || placeholder).fontFamily, fontSize: 16, color: t.ink, paddingVertical: 10 }, NO_OUTLINE]}
       />
       {value ? (
         <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={ct(clearLabel)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
