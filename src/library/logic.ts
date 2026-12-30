@@ -2,6 +2,7 @@
 // The app keeps text only (title, artist, album, links) and streams each https link. A track is stored on the phone
 // only when the person taps "Save for offline".
 import { isRemovedTrack } from '../../backend/removed.js';
+import { filterRows } from '../../backend/searchkey.js';
 import type { ListenItem } from '../listen/logic';
 
 // Two headings of the Library have a place of their own (owner, 29 Dec 2026), so the Library does not list them again: kirtan is
@@ -107,11 +108,8 @@ export function tracksQuery(p: { heading?: string; artist?: string; album?: stri
   return parts.join('&');
 }
 
-// Artists whose name (or Gurmukhi spelling, or "Unknown artist") contains every typed word (case-insensitive).
-export function filterArtists(artists: LibraryArtist[], query: string) {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return artists.filter((a) => words.every((w) => `${artistName(a.name)} ${a.gurmukhi}`.toLowerCase().includes(w)));
-}
+// Artists whose name (or Gurmukhi spelling, or "Unknown artist") holds every typed word, by its sound, in any of the three scripts (ਜਰਨੈਲ and जरनैल find "Kavishr Jarnail Singh Sabhrawa").
+export const filterArtists = (artists: LibraryArtist[], query: string) => filterRows(artists, query, (a: LibraryArtist) => `${artistName(a.name)} ${a.gurmukhi}`);
 
 // ---------- artist and author ----------
 export const artistName = (name: string) => name || UNKNOWN_ARTIST;

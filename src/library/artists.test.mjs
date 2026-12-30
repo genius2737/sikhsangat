@@ -53,6 +53,9 @@ test('artists list keeps Unknown artist (by its id) and the Gurmukhi spelling', 
   assert.equal(list[0].gurmukhi, 'ਹਰਜਿੰਦਰ ਸਿੰਘ');
   assert.deepEqual(filterArtists(list, 'unknown').map((a) => a.id), [UNKNOWN_ARTIST_ID]);
   assert.deepEqual(filterArtists(list, 'ਹਰਜਿੰਦਰ').map((a) => a.id), ['harjinder-singh']);
+  // A name kept only in English letters is found from Gurmukhi and Hindi too, and by its sound (30 Dec 2026).
+  const plain = parseArtists({ artists: [{ id: 'j', name: 'Kavishr Jarnail Singh Sabhrawa', count: 2 }, { id: 't', name: 'Giani Thakur Singh Ji', count: 1 }] });
+  for (const q of ['jarnail', 'jarnel', 'ਜਰਨੈਲ', 'जरनैल']) assert.deepEqual(filterArtists(plain, q).map((a) => a.id), ['j'], q);
 });
 
 test('player: library line says Unknown artist quietly; Gurmukhi and author ride along', () => {

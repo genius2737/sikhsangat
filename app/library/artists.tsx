@@ -12,9 +12,7 @@ import { trCount } from '@/listen/say';
 import { EmptyListen, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useArtists } from '@/library/hooks';
-import { useContent } from '@/content';
 import { useTitles } from '@/titles/useTitles';
-import { searchAny } from '@/keyboard/logic';
 import { artistName, filterArtists, type LibraryArtist } from '@/library/logic';
 import { LibraryHeader, LibraryOff, ListCell, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
 import { needsSearch } from '@/dropdown/logic';
@@ -28,15 +26,18 @@ export default function Artists() {
   const list = useListStyle();
   const { heading = '' } = useLocalSearchParams<{ heading: string }>();
   const artists = useArtists(String(heading));
-  const three = useContent().on('keypads');
-  // Titles in the chosen language (feat_titles_i18n): the name is searched in all three spellings.
+  // Titles in the chosen language (feat_titles_i18n): the name is searched in all three spellings, and by its sound in any script.
   const { tt, flag, match, enabled: titlesOn } = useTitles();
   const [query, setQuery] = useState('');
   const q = query.trim();
   const all = artists.data;
   const shown = useMemo(
-    () => (!q ? all : titlesOn ? all.filter((a) => match('ragi', a.id, artistName(a.name), q)) : searchAny(three, q, (s) => filterArtists(all, s))),
-    [all, q, titlesOn, match, three],
+    () => {
+      if (!q) return all;
+      const found = new Set(filterArtists(all, q));
+      return all.filter((a) => found.has(a) || (titlesOn && match('ragi', a.id, artistName(a.name), q)));
+    },
+    [all, q, titlesOn, match],
   );
   if (!enabled) return <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   const ready = artists.load === 'ready';
