@@ -182,7 +182,7 @@ function Sggs() {
   const readBy = ct('Read by Ang, 1 to {last}.', { last: LAST_ANG });
   const begin = ready && ss.lastAng ? ct('Continue from Ang {n}', { n: ss.lastAng }) : ct('Begin at Ang 1');
   const last = ready && ss.lastAng && ss.lastAt ? lastRead(ss.lastAt, ct, lang) : '';
-  const withWord = subject ? ct('Lines with the word {word}, in the order of the Angs. Press a line to open it.', { word: subject }) : '';
+  const withWord = subject ? ct('Lines with the word {word}, or with one that begins with it, in the order of the Angs. Press a line to open it.', { word: subject }) : '';
   const noSuchAng = params.ang ? ct('Guru Granth Sahib has Angs 1 to 1430.') : '';
   const bookmarkHint = ct('Tap Save while reading an Ang and you will find it here.');
 
