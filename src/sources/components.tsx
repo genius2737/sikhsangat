@@ -19,6 +19,7 @@ import {
   KABIT, PACES, SEARCH_SOURCES, SOURCES, hitTarget, isKabit, lastHref, lastPlace, lineMs, problemOf, unitOf,
   type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
+import { mixedFace } from '@/sggs/face';
 import { openTarget, useLoad } from './load';
 import { S, unitName } from './strings';
 import { PageLanguage } from '@/listen/PageLanguage';
@@ -191,7 +192,7 @@ export function SourceSearch() {
       </View>
       <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
-        {status.kind === 'idle' ? <Text style={[typo('small', L.searchHelp), { color: t.sub }]}>{L.searchHelp}</Text> : null}
+        {status.kind === 'idle' ? <Text style={[typo('small', L.searchHelp), { color: t.sub }, mixedFace(L.searchHelp)]}>{L.searchHelp}</Text> : null}
         {status.kind === 'short' ? <Text style={[typo('small', L.searchShort), { color: t.sub }]}>{L.searchShort}</Text> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} accessibilityLabel={L.searching} /> : null}
         {status.kind === 'error' ? <Message text={L.problems[problemOf(status.e)]} onRetry={() => setAttempt((n) => n + 1)} retry={L.retry} /> : null}

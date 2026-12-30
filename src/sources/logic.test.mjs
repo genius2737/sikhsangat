@@ -272,4 +272,6 @@ test('one name for the Rehitnamas: on the tile, their page, the search list and 
 
 test('the two recordings of Sidh Gosht are told apart by a screen reader too', () => assert.match(code('app/granths/sidhgosht.tsx'), /a11y=\{`\$\{w\('title'\)\}\. \$\{r\.group\}`\}/));
 
+test('the search hint in Hindi has Gurmukhi letters in it, and is drawn with both faces', () => assert.match(code('src/sources/components.tsx'), /mixedFace\(L\.searchHelp\)/));
+
 console.log(`\nsources: ${n} passed`);
