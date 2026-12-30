@@ -42,6 +42,7 @@ export const ALWAYS_ON = ['feat_inapp_links', 'feat_inpage_play', 'feat_inapp_ex
 // MVP: only these features are on by default (matches backend/server.js).
 const DEFAULT_CONFIG: Config = {
   appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#E3C06E', maintenance: '',
+  how_video_en: '', how_video_hi: '', how_video_pa: '', // the film "See how the app works", a link for each language: Home shows it once all three are here (src/howto/video.ts)
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
   feat_sggs: 'on', feat_sehaj: 'on', feat_sehaj_speed_fix: 'off', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
@@ -159,6 +160,7 @@ const DEFAULT_CONFIG: Config = {
   feat_affirm_small_window: 'on', // Affirmations on a computer: one Start on the website, in a small always-on-top window (Chrome, Edge) or in the page (src/affirmations/ComputerCard.tsx)
   feat_affirm_windows: 'on', // Affirmations program for Windows: its download on Positive affirmations (backend/affirmwindows.js)
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
+  feat_howto: 'on', // "How this works" on every page: slides that move by themselves and show what each button does (src/howto)
   feat_status_cards: 'off', // Status cards: one Gurbani line with its Ang as a picture (today, Gurpurab, Shaheedi, Shukrana, Sukh, Dukh Bhanjan), with the person's name and photo, shared or saved (src/statuscards)
 };
 // The lists /api/content sends. They start empty here: the starter copies are a file of their own (src/data/starter.ts), loaded

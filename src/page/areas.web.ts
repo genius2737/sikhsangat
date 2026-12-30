@@ -10,6 +10,7 @@ export const familytree = part(() => import('./areas/familytree'));
 export const gurdwaras = part(() => import('./areas/gurdwaras'));
 export const kirat = part(() => import('./areas/kirat'));
 export const listening = part(() => import('./areas/listening'));
+export const howto = part(() => import('./areas/howto'));
 export const names = part(() => import('./areas/names'));
 export const news = part(() => import('./areas/news'));
 export const onboarding = part(() => import('./areas/onboarding'));

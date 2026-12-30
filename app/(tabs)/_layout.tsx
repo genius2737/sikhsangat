@@ -8,6 +8,7 @@ import { fonts, GURMUKHI_LINE, usePolish, useTheme, radius, MIN_TOUCH } from '@/
 import { useContent } from '@/content';
 import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
+import { HowFrame } from '@/howto/Button';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { chromeFace } from '@/chrome/face';
 import { barInset, tabBarHeight } from '@/layout';
@@ -38,6 +39,7 @@ export default function TabsLayout() {
   );
   return (
     <Tabs
+      screenLayout={({ route, children }) => <HowFrame route={route.name}>{children}</HowFrame>}
       screenOptions={{
         tabBarActiveTintColor: t.ink,
         tabBarInactiveTintColor: t.sub,

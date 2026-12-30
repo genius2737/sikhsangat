@@ -10,6 +10,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, MIN_TOUCH, column, fonts, hasGurmukhi, radius, type, typo, useTheme } from '@/ui';
 import { API_URL } from '@/content';
+import { HowButton } from '@/howto/Button';
 import { useAppLang } from '@/onboarding/store';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { chromeText } from '@/words/words';
@@ -72,6 +73,7 @@ export default function SavedPageScreen() {
       ),
       headerRight: () => (page ? (
         <View style={{ flexDirection: 'row', alignItems: 'center' }} accessibilityLabel={word('textSize', lang)}>
+          <HowButton />
           <SizeButton label="A-" a11y={word('smaller', lang)} disabled={step <= -2} onPress={() => changeSize(-1)} />
           <SizeButton label="A+" a11y={word('larger', lang)} disabled={step >= 3} onPress={() => changeSize(1)} />
         </View>

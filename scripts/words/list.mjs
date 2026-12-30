@@ -15,6 +15,7 @@ export const FILE = path.join(ROOT, 'backend', 'app-words.json');
 
 // Which part of the app a file belongs to, as the page's filter names it. The first that fits.
 export const AREAS = [
+  ['How this works', /^src\/howto\//],
   ['Privacy policy', /^src\/privacy\/|^app\/privacy/],
   ['Learn Harmonium', /harmonium|harmcourse|harmhome/],
   ['Learn Gurmukhi and Punjabi', /^(src|app|routes)\/(learn|gurmukhi|voice)|learnArea|\/course\./],

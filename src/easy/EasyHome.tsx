@@ -12,6 +12,8 @@ import { baniIn } from '@/nitnem/baniIn';
 import { useAppLang } from '@/onboarding/store';
 import { CapText } from '@/display/Text';
 import { HomeRow } from '@/home/HomeRow';
+import { HowStrip } from '@/howto/Button';
+import { FilmRow } from '@/howto/FilmRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { EASY_CHOICE, easyItems, easyText, greetingFor } from './logic';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -43,11 +45,13 @@ export default function EasyHome() {
   return (
     <Screen top style={column}>
       <Text accessibilityRole="header" style={[typo('heading', ct(content.config.appName)), { color: t.ink }]}>{ct(content.config.appName)}</Text>
+      <HowStrip page="home" inside />
       <Text style={[type.display, { fontFamily: fonts.serifItalic }, greeting === greetingEn ? null : typo('display', greeting), { color: t.ink, marginTop: 16 }]}>{greeting}</Text>
       <Text style={[typo('body', date), { color: t.ink }]}>{date}</Text>
       {on('calendar') ? <Text style={[typo('small', dates), { color: t.sub }]}>{dates}</Text> : null}
       <Text style={[typo('title', hello.title), { color: t.ink, marginTop: 8 }]}>{hello.title}</Text>
       <Text style={[typo('body', hello.detail), { color: t.sub, marginBottom: 20 }]}>{hello.detail}</Text>
+      <FilmRow at="top" />
       {items.map((it) => {
         const w = easyText(it.id === 'continue' ? 'continue' : it.id, lang);
         const detail = it.id === 'continue' && last ? lastName : w.detail;
@@ -69,6 +73,7 @@ export default function EasyHome() {
       {/* The way back, on the page itself: nobody is left in a Home they did not want. One tap, and it
           says how to come back, so a wrong press does not lose the big buttons. */}
       <Button title={EASY_CHOICE[lang].full} tone="ghost" icon="grid" onPress={() => { setSetting('easyMode', false); setTimeout(() => tell(EASY_CHOICE[lang].now, EASY_CHOICE[lang].back), 400); }} style={{ marginTop: 8, marginBottom: 8 }} />
+      <FilmRow at="end" />
       <FeedbackLink screen="home" />
     </Screen>
   );
