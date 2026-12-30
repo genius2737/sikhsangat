@@ -29,7 +29,7 @@ import KirtanSpeed from './KirtanSpeed';
 import KirtanLog from './KirtanLog';
 import KirtanBacking from './KirtanBacking';
 import { MEANING_TEXT, SCRIPT_TEXT, rowsFor, type Meaning, type Script } from './kirtanText';
-import { joinClosingMarks, spaceBefore } from '@/reader/closing';
+import { joinClosingMarks, keepMark, spaceBefore } from '@/reader/closing';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -97,7 +97,7 @@ export default function KirtanLines() {
     </Pressable>
   );
 
-  const litWords = (ws: { w: string }[]) => ws.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? spaceBefore(ws.map((x) => x.w), j) : ''}{w.w}</Text>);
+  const litWords = (ws: { w: string }[]) => ws.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? spaceBefore(ws.map((x) => x.w), j) : ''}{keepMark(w.w)}</Text>);
   const note = (text: string) => <Text style={[typo('small', text), { color: t.onNavySub, marginTop: 6 }]}>{text}</Text>;
 
   return (
@@ -136,13 +136,13 @@ export default function KirtanLines() {
                 <Text key={`${r.kind}:${r.key}`} style={{ fontFamily: fontOf(r.key), fontSize: fs, lineHeight: lineFor(fontOf(r.key), fs), color, marginTop: i === 0 ? 0 : 4 }}>
                   {r.kind === 'script' && r.key === 'gurmukhi' && words && view.lit
                     ? litWords(words)
-                    : joinClosingMarks(r.text)}
+                    : keepMark(joinClosingMarks(r.text))}
                 </Text>
               );
             }) : null}
             {nextLine ? (
               <Text style={{ fontFamily: fontOf(nextLine.key), fontSize: nextSize, lineHeight: lineFor(fontOf(nextLine.key), nextSize), color: t.onNavySub, marginTop: 10 }}>
-                {joinClosingMarks(nextLine.text)}
+                {keepMark(joinClosingMarks(nextLine.text))}
               </Text>
             ) : null}
           </View>

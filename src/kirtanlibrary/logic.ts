@@ -5,6 +5,7 @@
 // Nothing here downloads, stores or proxies audio: an entry either opens its source's own page or streams its own link.
 import { UNKNOWN_RAGI, cleanName, splitPerformer } from '../raginame/logic.ts';
 import { steadyAddress } from '../library/logic.ts';
+import { filterRows } from '../../backend/searchkey.js';
 
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order.
 export const RAGAS = [
@@ -217,7 +218,8 @@ export type SourceCount = { name: string; count: number };
 export type PlayCounts = { bar: number; official: number; none: number };
 export type KirtanPage = {
   ragas: RagaCount[]; unknownRaga: number; karaoke: number; tune: number; backing: number; ragis: RagiCount[]; sources: SourceCount[]; play: PlayCounts;
-  total: number; offset: number; limit: number; items: KirtanEntry[];
+  // sing: how many of these rows (the ragi, raga or words asked for) can be sung along with; karaoke is the whole library's.
+  total: number; sing: number; offset: number; limit: number; items: KirtanEntry[];
   // The Kirtan library list rows (official portals and playlists), sent with the first page only.
   portals: KirtanEntry[];
 };
@@ -265,7 +267,7 @@ export function cleanPage(raw: unknown, server = ''): KirtanPage | null {
   return {
     ragas: RAGAS.map((g) => ({ ...g, count: counts.get(g.id) ?? 0 })), unknownRaga: Number(r.unknownRaga) || 0, karaoke: Number(r.karaoke) || 0, tune: Number(r.tune) || 0, backing: Number(r.backing) || 0, ragis, sources,
     play: { bar: Number(pl.bar) || 0, official: Number(pl.official) || 0, none: Number(pl.none) || 0 },
-    total: Number(r.total) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items: cleanList(r.items, server), portals: cleanList(r.portals, server),
+    total: Number(r.total) || 0, sing: Number(r.sing ?? r.karaoke) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items: cleanList(r.items, server), portals: cleanList(r.portals, server),
   };
 }
 
@@ -319,6 +321,16 @@ export function entryDetail(e: KirtanEntry, lang: Lang, clean = false) {
   const who = ragiName(e, lang, clean);
   return [who === UNKNOWN_RAGI[lang] ? '' : who, sung, raga].filter(Boolean).join(' · ');
 }
+// A ragi can have ten recordings called "Part 02", or the same Shabad on three albums: such a row says its album too.
+const BARE = /^(?:part|track|side|cd)?[ .-]*\d{1,3}$/i;
+const twinKey = (e: KirtanEntry) => `${e.title.toLowerCase()}|${e.ragi}`;
+export function twinTitles(entries: KirtanEntry[]): Set<string> {
+  const seen = new Set<string>(), twins = new Set<string>();
+  for (const e of entries) { const k = twinKey(e); if (seen.has(k)) twins.add(k); seen.add(k); }
+  return twins;
+}
+export const albumToSay = (e: KirtanEntry, twins?: ReadonlySet<string>) =>
+  (e.album && e.album.toLowerCase() !== e.title.toLowerCase() && (BARE.test(e.title) || !!twins?.has(twinKey(e))) ? e.album : '');
 // Every credit of the rows on screen, each once and as the source asks to be named ("SikhNet Play (play.sikhnet.com)"), for the
 // line at the end of the page. A row with no credit of its own is named by its source.
 export const creditNames = (entries: Pick<KirtanEntry, 'credit' | 'source'>[]): string[] =>
@@ -336,14 +348,19 @@ export const hasKaraoke = (e: KirtanEntry) => e.from === 'library' && !!e.trackI
 export const KARAOKE_ROUTE = '/kirtan-karaoke';
 
 // The player's item for an entry that plays. The link is the source's own (streamed, never downloaded or stored).
-export function toPlayerItem(e: KirtanEntry) {
+export function toPlayerItem(e: KirtanEntry, lang: Lang = 'en') {
   const library = e.from === 'library' && !!e.trackId;
   return {
     key: library ? `library:${e.trackId}` : `kirtan:${e.id}`, id: library ? String(e.trackId) : e.id, kind: (library ? 'library' : 'kirtan') as 'library' | 'kirtan',
-    title: e.title, artist: e.ragi, theme: e.raga ? ragaName(e.raga, 'en') : '', note: '', url: String(e.audio || ''), license: '',
+    title: e.title, artist: e.ragi, theme: e.raga ? ragaName(e.raga, lang) : albumToSay(e), note: '', url: String(e.audio || ''), license: '',
     page: e.url, credit: e.credit, ...(e.ragiGurmukhi ? { artistGurmukhi: e.ragiGurmukhi } : {}),
   };
 }
+
+// The search inside the ragi and raga boxes: by the sound of the name, whichever script it is typed in ("harjindr",
+// ਹਰਜਿੰਦਰ and हरजिंदर all find Bhai Harjinder Singh), as in the page's own search. The names in the other scripts are in keywords.
+export const findChoice = <C extends { label: string; keywords?: string }>(choices: C[], q: string): C[] => filterRows(choices, q, (c: C) => `${c.label} ${c.keywords ?? ''}`);
+export const ragaNames = (id: string) => { const r = RAGA_BY_ID.get(id); return r ? `${r.en} ${r.pa} ${r.hi}` : ''; };
 
 // Groups for the "By raga" list: every raga that has recordings, in SGGS order with its count, then "not known yet" when
 // there are any. A raga with none is left out until it has one (critique H15).

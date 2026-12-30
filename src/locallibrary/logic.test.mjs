@@ -57,6 +57,25 @@ assert.equal(tokenOf({ token: T }), T);
 for (const x of [null, {}, { token: 5 }, { token: 'abc' }, { token: `1.${'a'.repeat(64)}` }]) assert.equal(tokenOf(x), '');
 console.log('ok  : the sign-in answer');
 
+{
+  const { findOwn } = await import('./logic.ts');
+  const list = [{ name: 'Bhai Harjinder Singh', count: 2, items: [{ title: 'Mera Baid Guru Govinda', ragi: 'Bhai Harjinder Singh' }, { title: 'Aape Gur Chela', ragi: 'Bhai Harjinder Singh' }] }, { name: 'Bhai Nirmal Singh', count: 1, items: [{ title: 'Tumri Kirpa Te', ragi: 'Bhai Nirmal Singh' }] }];
+  assert.equal(findOwn(list, ' '), list);
+  for (const q of ['baid', 'ਬੈਦ', 'बैद']) assert.deepEqual(findOwn(list, q).map((g) => [g.name, g.count, g.items[0].title]), [['Bhai Harjinder Singh', 1, 'Mera Baid Guru Govinda']], q);
+  assert.deepEqual(findOwn(list, 'ਨਿਰਮਲ').map((g) => g.count), [1]);
+  assert.deepEqual(findOwn(list, 'zzqq'), []);
+  console.log('ok  : his recordings are searched by title or ragi, by sound, in three scripts');
+}
+// 30 Dec 2026: a paused recording still showed Pause, paath was queued as kirtan, and signing out left a private one playing.
+{
+  const page = (await import('node:fs')).readFileSync(new URL('../../app/my-library.tsx', import.meta.url), 'utf8');
+  assert.match(page, /const sounds = .*private:\$\{id\}.* && phase !== 'paused' && phase !== 'error';/);
+  assert.equal(page.split('const playing = sounds(it.id);').length - 1, 2, 'both lists');
+  assert.match(page.slice(page.indexOf('const playPaath')), /^[\s\S]{0,420}collection: 'paath'/);
+  assert.match(page, /const signOut = \(\) => \{ if \(current\?\.key\.startsWith\('private:'\)\) stop\(\);/);
+  console.log('ok  : Pause only while it sounds, paath as paath, and signing out stops a private recording');
+}
+
 for (const k of Object.keys(TEXT)) assert.ok(String(TEXT[k]).trim(), k);
 assert.ok(!/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(JSON.stringify(TEXT)), 'no emoji');
 console.log('ok  : the words');

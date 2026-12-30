@@ -4,6 +4,7 @@
 import React, { useMemo } from 'react';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { groupPeople, personName, type Lang } from './logic';
+import { findChoice } from '@/kirtanlibrary/logic';
 
 export function PeopleList({ ragis, lang, label, placeholder = label, onPick }: {
   ragis: { name: string; gurmukhi: string; count: number }[]; lang: Lang; label: string; placeholder?: string;
@@ -22,6 +23,7 @@ export function PeopleList({ ragis, lang, label, placeholder = label, onPick }: 
       placeholder={placeholder}
       value={null}
       choices={choices}
+      filter={findChoice}
       onChange={(id) => {
         const p = people.find((x) => x.id === id);
         if (p) onPick((p.unknown ? '|' : '') + p.names.join('|'), personName(p, lang));

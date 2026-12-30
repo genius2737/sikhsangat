@@ -12,7 +12,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { useListen } from '@/listen/PlayerProvider';
 import { lineText, type KirtanTimings } from './kirtansync';
 import { firstTurn, movedAway, nextTurn, ragiDone, turnSeconds, turnStart } from './singGuide';
-import { joinClosingMarks } from '@/reader/closing';
+import { joinClosingMarks, keepMark } from '@/reader/closing';
 import { addPractice } from './practiceLogStore';
 
 type Turn = { i: number; who: 'ragi' | 'you'; until: number };
@@ -105,7 +105,7 @@ export default function KirtanTurns({ tm, current, now, recording = false, log =
           <Text style={[typo('small', where), { color: t.onNavySub }]} accessibilityLiveRegion="polite">{where}</Text>
           {phase === 'error' ? small(ct('The recording stopped playing. Press Stop, then play the recording again to start the turns once more.')) : null}
           {turn.who === 'you' ? (
-            <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 24, lineHeight: GURMUKHI_LINE(24), color: t.accent }}>{joinClosingMarks(lineText(tm, turn.i))}</Text>
+            <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 24, lineHeight: GURMUKHI_LINE(24), color: t.accent }}>{keepMark(joinClosingMarks(lineText(tm, turn.i)))}</Text>
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {btn(ct('Again'), ct('Hear the ragi sing this line again'), () => ragiSings(turn.i))}

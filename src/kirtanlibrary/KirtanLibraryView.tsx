@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
-import { Stack, router, useNavigation } from 'expo-router';
+import { Stack, router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { StackBack } from '@/StackBack';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { chromeText } from '@/words/words';
@@ -16,7 +16,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLang, useKirtanLibrary } from './hooks';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
-import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
+import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, albumToSay, angRange, buttonLabel, entryDetail, findChoice, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragaNames, ragiName, t as words, tapAction, toPlayerItem, twinTitles, type KirtanEntry, type Lang } from './logic';
 import { groupPeople, personName } from '@/raginame/logic';
 import { PeopleList } from '@/raginame/PeopleList';
 import { Dropdown } from '@/dropdown/Dropdown';
@@ -48,17 +48,24 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const own = useKirtanLang();
   const [lang, setLang] = langState ?? own;
   const L = words(lang);
-  const [mode, setMode] = useState<Mode>('ragi');
-  const [raga, setRaga] = useState('');
+  // On its own page every ragi, raga, source or whole list is an address of its own (?ragi=, ?raga=, ?source=, ?list=): the browser's
+  // Back and the phone's go one level up, the list left is where it was, and a reload keeps the place. In Listen it is state.
+  const at = useLocalSearchParams<{ ragi?: string; name?: string; raga?: string; source?: string; list?: string }>();
+  const given = (v: unknown) => (!embedded && typeof v === 'string' ? v : '');
+  const open = (params: Record<string, string>) => router.push({ pathname: '/kirtan-library', params });
+  // An address opened on its own (or reloaded) has Home under it, not the library: its arrow still goes to the library.
+  const up = () => { const s = navigation.getState(); if (s && s.index > 0 && s.routes[s.index - 1].name === 'kirtan-library') router.back(); else router.replace('/kirtan-library'); };
+  const [mode, setMode] = useState<Mode>(given(at.list) === 'all' ? 'all' : 'ragi');
+  const [raga, setRaga] = useState(given(at.raga));
   const clean = on('clean_names');
-  const [ragi, setRagi] = useState('');
-  const [ragiShown, setRagiShown] = useState(''); // the person's display name while their page is open (clean names)
-  const [source, setSource] = useState('');
+  const [ragi, setRagi] = useState(given(at.ragi));
+  const [ragiShown, setRagiShown] = useState(given(at.name)); // the person's display name while their page is open (clean names)
+  const [source, setSource] = useState(given(at.source));
   const [typed, setQ] = useState('');
   const scopes = useScopesOn();
   const find = useScopeQuery('kirtan', 0); // useKirtanLibrary waits for the pause
   const q = scopes ? find.query : typed;
-  const [karaoke, setKaraoke] = useState(false);
+  const [karaoke, setKaraoke] = useState(given(at.list) === 'sing');
   const [sort, setSort] = useState<Order>('');
   const [failed, setFailed] = useState('');
   const { page, fresh, items, state, saved, retry, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke, sort: raga || ragi || source || q.trim() || karaoke || mode === 'all' ? sort : '' });
@@ -77,6 +84,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   // The page opens with the first ten recordings (Portals left out: they have their own section) before the browse.
   // On the website, an entry that would open a page it cannot show is left out (owner, 20 Dec 2026; deadOnWeb).
   const shownItems = useMemo(() => items.filter((e) => tapAction(e) === 'play' || !isDeadHere(e.url)), [items]);
+  const twins = useMemo(() => twinTitles(items), [items]);
   const first = useMemo(() => (fresh && page ? page.items.filter((e) => e.from === 'library').slice(0, 10) : []), [fresh, page]);
 
   // The queue for a tap: every playable recording of the list loaded on this screen (the list the row is in), so the
@@ -88,8 +96,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const src = items.some((x) => x.id === e.id) ? items : first;
     const playable = src.filter((x) => tapAction(x) === 'play');
     const at = playable.findIndex((x) => x.id === e.id);
-    if (at < 0) { play(toPlayerItem(e)); return; }
-    playList(playable.map(toPlayerItem), at, { collection });
+    if (at < 0) { play(toPlayerItem(e, lang)); return; }
+    playList(playable.map((x) => toPlayerItem(x, lang)), at, { collection });
   };
   const tap = async (e: KirtanEntry) => {
     setFailed('');
@@ -113,26 +121,36 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const back = () => { setRaga(''); setRagi(''); setRagiShown(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('ragi'); };
   // Inside a raga, a ragi, a source, Karaoke only or All recordings, the arrow in the top bar and Android's Back go one
   // level up, not out of the page. The Kirtan tab of Listen has no arrow in its bar, so there the page has a Back button.
+  const pickRagi = (names: string, shown: string) => { if (!embedded) return open({ ragi: names, name: shown }); setRagi(names); setRagiShown(shown); };
+  const pickRaga = (id: string) => (embedded ? setRaga(id) : open({ raga: id }));
+  const pickSource = (name: string) => (embedded ? setSource(name) : open({ source: name }));
+  // Inside a ragi or a raga the sing-along choice only narrows that list.
+  const pickSing = (v: boolean) => {
+    if (!embedded && v && !(raga || ragi || source || mode === 'all')) open({ list: 'sing' });
+    else if (!embedded && !v && at.list === 'sing') up();
+    else setKaraoke(v);
+  };
   const inside = !!(raga || ragi || source || karaoke || mode === 'all');
   const backRef = React.useRef(back);
   backRef.current = back;
   const navigation = useNavigation();
   React.useEffect(() => {
-    if (!inside) return;
+    if (!inside || !embedded) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (!navigation.isFocused()) return false; backRef.current(); return true; });
     return () => sub.remove();
-  }, [inside, navigation]);
+  }, [inside, embedded, navigation]);
   const pickMode = (m: Mode) => { setMode(m); setRaga(''); setRagi(''); setRagiShown(''); setSource(''); };
 
   // Karaoke only hides the match: say so, and offer every recording.
-  const noKaraoke = <StateNote art={EmptySearch} body={L.noKaraoke} action={L.showAllKirtan} onAction={() => setKaraoke(false)} />;
+  const noKaraoke = <StateNote art={EmptySearch} body={L.noKaraoke} action={L.showAllKirtan} onAction={() => pickSing(false)} />;
 
-  // The chosen ragi, raga or source: its name and the way back, first on the page.
+  // The chosen ragi, raga, source or whole list: its name and the way back, first on the page.
   const pickedTitle = raga ? (raga === UNKNOWN ? L.unknownRaga : ragaName(raga, lang)) : ragi ? (ragiShown || ragi || L.ragi) : source ? source : karaoke ? L.karaokeOnly : mode === 'all' ? L.allRecordings : L.all;
   const pickedRaga = raga && raga !== UNKNOWN ? RAGA_BY_ID.get(raga) : undefined;
-  const one = !!(raga || ragi || source);
+  // How many of what is on the page can be sung along with: of this ragi, this raga or these words, not of the whole library.
+  const sings = fresh && page ? page.sing : 0;
   const pickedHead = (
-    <View style={{ marginTop: one ? 0 : 16, marginBottom: 12 }}>
+    <View style={{ marginTop: 0, marginBottom: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         {inside && embedded ? <Pill label={L.back} icon="arrow-back" onPress={back} /> : null}
         <Text accessibilityRole="header" style={[typo('heading', pickedTitle), { color: th.ink, flex: 1 }]}>{pickedTitle}</Text>
@@ -147,8 +165,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
 
   const header = (
     <>
-      {one ? pickedHead : null}
-      {embedded || one ? null : <Opener>{L.intro}</Opener>}
+      {inside ? pickedHead : null}
+      {embedded || inside ? null : <Opener>{L.intro}</Opener>}
       {scopes ? <ScopedBox scope="kirtan" query={q} setQuery={find.setQuery} count={q.trim() && fresh && page ? page.total : null} searching={!!q.trim() && state === 'loading'}
         none={karaoke ? noKaraoke : undefined} /> : (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: th.line, backgroundColor: th.sunk, paddingHorizontal: 16 }}>
@@ -158,7 +176,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       </View>
       )}
       {elsewhere}
-      {one || q.trim() ? null : <Tabs<Mode> role="button" value={mode} onChange={pickMode} items={[
+      {inside || q.trim() ? null : <Tabs<Mode> role="button" value={mode} onChange={pickMode} items={[
         { key: 'ragi', label: L.byRagi },
         { key: 'raga', label: L.byRaga },
         // By source is a choice only when there are two sources or more.
@@ -171,17 +189,19 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           label={L.byRaga}
           placeholder={chromeText(lang, 'Choose a raga')}
           value={null}
-          choices={groups.map((g) => ({ value: g.id, label: g.n < 99 ? `${g.n}. ${g.title}` : g.title, detail: `${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()}`, keywords: g.detail }))}
-          onChange={setRaga}
+          choices={groups.map((g) => ({ value: g.id, label: g.n < 99 ? `${g.n}. ${g.title}` : g.title, detail: `${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()}`, keywords: `${g.detail} ${ragaNames(g.id)}` }))}
+          filter={findChoice}
+          onChange={pickRaga}
         />
       ) : mode === 'ragi' ? (
-        clean ? <PeopleList ragis={page.ragis} lang={lang} label={L.byRagi} placeholder={chromeText(lang, 'Choose a Kirtaniya or Ragi Jatha')} onPick={(names, shown) => { setRagi(names); setRagiShown(shown); }} /> : (
+        clean ? <PeopleList ragis={page.ragis} lang={lang} label={L.byRagi} placeholder={chromeText(lang, 'Choose a Kirtaniya or Ragi Jatha')} onPick={pickRagi} /> : (
           <Dropdown
             label={L.byRagi}
             placeholder={chromeText(lang, 'Choose a Kirtaniya or Ragi Jatha')}
             value={null}
             choices={page.ragis.filter((r) => r.name).map((r) => ({ value: r.name, label: ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), detail: r.count.toLocaleString(), keywords: `${r.name} ${r.gurmukhi ?? ''}` }))}
-            onChange={setRagi}
+            filter={findChoice}
+            onChange={(name) => pickRagi(name, '')}
           />
         )
       ) : (
@@ -190,12 +210,12 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           placeholder={chromeText(lang, 'Choose a source')}
           value={null}
           choices={page.sources.map((x) => ({ value: x.name, label: x.name, detail: x.count.toLocaleString() }))}
-          onChange={setSource}
+          onChange={pickSource}
         />
       )}</View>}
-      {page && (page.karaoke > 0 || karaoke) ? (
+      {karaoke || sings > 0 ? (
         <View style={{ flexDirection: 'row', marginTop: 12 }}>
-          <Pill label={`${L.karaokeOnly} (${page.karaoke.toLocaleString()})`} active={karaoke} onPress={() => setKaraoke(!karaoke)} icon="mic-outline"
+          <Pill label={`${L.karaokeOnly}${fresh ? ` (${sings.toLocaleString()})` : ''}`} active={karaoke} onPress={() => pickSing(!karaoke)} icon="mic-outline"
             accessibilityLabel={`${L.karaokeOnly}. ${L.karaokeNote}`} />
         </View>
       ) : null}
@@ -219,7 +239,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const label = inApp ? '' : here ? here.words : buttonLabel(e, lang);
     const notNow = plays && !!e.trackId && !!unavailable('library', e.trackId);
     const open = here?.play ? here.name : `${plays ? (playing ? chromeText(lang, 'Pause') : L.play) : chromeText(lang, 'Open')}: ${e.title}${notNow ? `. ${L.notNow}` : ''}${label && !plays ? `. ${label}` : ''}`;
-    const detail = [notNow ? L.notNow : '', entryDetail(e, lang, clean), plays || here?.play ? '' : label].filter(Boolean).join(' · ');
+    const detail = [notNow ? L.notNow : '', entryDetail(e, lang, clean), albumToSay(e, twins), plays || here?.play ? '' : label].filter(Boolean).join(' · ');
     return (
       <View key={e.id}>
         <Pressable onPress={() => tap(e)} accessibilityRole="button" accessibilityLabel={open}
@@ -253,7 +273,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   return (
     <>
       {embedded ? null : (
-        <Stack.Screen options={{ title: L.title, headerLeft: ({ canGoBack }) => (inside ? <StackBack onPress={() => backRef.current()} /> : canGoBack ? <StackBack /> : null) }} />
+        <Stack.Screen options={{ title: L.title, headerLeft: ({ canGoBack }) => (inside ? <StackBack onPress={up} /> : canGoBack ? <StackBack /> : null) }} />
       )}
       {header}
       {/* The first recordings straight away, so Play is on screen at once; the rest under See all recordings. */}
@@ -261,12 +281,11 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         <View>
           <SectionTitle title={L.allRecordings} />
           <ListGroup>{first.map(entry)}</ListGroup>
-          <Button title={`${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()})`} tone="ghost" onPress={() => pickMode('all')} style={{ marginTop: 12 }} />
+          <Button title={`${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()})`} tone="ghost" onPress={() => (embedded ? pickMode('all') : open({ list: 'all' }))} style={{ marginTop: 12 }} />
         </View>
       ) : null}
       {picked ? (
         <View>
-          {one || (q.trim() && !karaoke) ? null : pickedHead}
           {fresh && page && !(scopes && q.trim()) ? <Text style={[typo('label', recordingCount(page.total, lang)), { color: th.sub, marginVertical: 8 }]}>{recordingCount(page.total, lang)}</Text> : null}
           {fresh && page && page.total > 2 ? (
             <View accessibilityRole="radiogroup" accessibilityLabel={L.order} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>

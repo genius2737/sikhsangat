@@ -84,7 +84,9 @@ test('volume steps stay between 0 and 1', () => {
   assert.equal(S.stepVolume(1, 1), 1);
   assert.equal(S.stepVolume(0, -1), 0);
   assert.equal(S.stepVolume(0.5, 1), 0.75);
-  assert.equal(S.stepVolume(0.33, -1), 0.25, 'an odd value starts from the middle');
+  assert.equal(S.stepVolume(0.33, -1), 0.25, 'an odd value goes to the next step in that direction');
+  assert.equal(S.stepVolume(0.8, -1), 0.75, 'the harmonium starts at 80%: Quieter gave 25%');
+  assert.equal(S.stepVolume(0.8, 1), 1, 'and Louder made it softer');
 });
 
 console.log(`\n${n} singing tests passed`);

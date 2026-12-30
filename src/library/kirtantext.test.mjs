@@ -88,4 +88,13 @@ test('wiring: the karaoke lines use the choices, say the timing is per line, and
   assert.doesNotMatch(ui, /seekTo|seekBy|\.play\(|toggle\(/, 'changing the language never moves playback');
 });
 
+test('the mark at the end of a line (॥੧॥) is never torn over two lines, wherever a line is sung', () => {
+  for (const f of ['src/library/KirtanLines.tsx', 'src/library/SyncedText.tsx', 'src/library/ThreeLanguageRows.tsx', 'src/library/KirtanTurns.tsx', 'src/library/KirtanPractice.tsx', 'app/sing/[id].tsx']) {
+    const code = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+    assert.match(code, /import \{[^}]*\bkeepMark\b/, f);
+    assert.doesNotMatch(code, /(?<!keepMark\(|splitWords\()joinClosingMarks\(/, f);
+    assert.doesNotMatch(code, /spaceBefore\([^\n]*\) : ''\}\{w(\.w)?\}/, f);
+  }
+});
+
 console.log(`\n${n} kirtan text tests passed`);

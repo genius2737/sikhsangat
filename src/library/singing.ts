@@ -96,8 +96,6 @@ export function takeFileName(title: string, at: Date, ext: string): string {
 
 // Volume steps for the track and the voice when hearing a take back (no slider package in the app).
 export const VOLUME_STEPS = [0, 0.25, 0.5, 0.75, 1] as const;
-export const stepVolume = (v: number, dir: 1 | -1) => {
-  const i = VOLUME_STEPS.findIndex((s) => Math.abs(s - v) < 0.01);
-  const at = i < 0 ? 2 : i;
-  return VOLUME_STEPS[Math.max(0, Math.min(VOLUME_STEPS.length - 1, at + dir))];
-};
+// The next step in that direction, also from a level between two steps (the harmonium starts at 80%).
+export const stepVolume = (v: number, dir: 1 | -1) =>
+  (dir > 0 ? VOLUME_STEPS.find((s) => s > v + 0.01) ?? 1 : [...VOLUME_STEPS].reverse().find((s) => s < v - 0.01) ?? 0);

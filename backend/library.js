@@ -157,6 +157,26 @@ function titleFromUrl(url) {
   } catch { return ''; }
 }
 
+// Whole albums of SikhLive's files end in the ragi's name ("01 - Holi Kini Sant Sev - Bhai Jasbir Singh - SikhLive.Com.mp3"), and
+// the import took that name as the title: 34 recordings in a row all said "Bhai Jasbir Singh". Where the title is only the name of
+// the person whose folder it lies in, the file's own other part is the title. Another site's mark at the end of a title goes too.
+const OTHER_SITE = /\s+-\s+(?:www\.)?[a-z0-9]+\.com\s*$/i;
+const personKey = (s) => looseKey(String(s).replace(/\([^)]*\)?/g, ' ').replace(/^\s*(?:bhai|giani|sant|baba|bibi|dr|prof)\b\.?(?:\s+sahib\b)?/i, ' ').replace(/\s+(?:jee|ji)\b/gi, ' '));
+function titleShown(t) {
+  const title = String(t.title || '').replace(OTHER_SITE, '');
+  if (!/\b(?:singh|kaur)\b/i.test(title)) return title || t.title;
+  try {
+    const parts = new URL(t.url).pathname.split('/').map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
+    const file = stripSite(parts.pop().replace(/\.[a-z0-9]{2,4}$/i, '')).replace(OTHER_SITE, '').split(/\s+-\s+/).map(trimPunct).filter((p) => /[A-Za-z]{2}/.test(p));
+    const who = personKey(title);
+    const theirs = who.length > 5 && parts.some((p) => /\b(?:singh|kaur)\b/i.test(p) && personKey(p).startsWith(who));
+    if (!theirs || file.length < 2 || looseKey(file[file.length - 1]) !== looseKey(title)) return title;
+    const sung = file.slice(0, -1).filter((p) => personKey(p) !== who).map(cleanTitle).filter((p) => /[A-Za-z]{2}/.test(p));
+    // Never another person's name: "01 - Amarjeet Singh Taan - Gobind Singh Aayo Hai" keeps its title.
+    return sung.length === 1 && !/\b(?:singh|kaur)\b/i.test(sung[0]) ? sung[0] : title;
+  } catch { return title; }
+}
+
 // CSV rows (Heading, Artist, Album, Title, AudioUrl, SourcePage, Credit, LicenceNote, Approved) -> clean, sorted tracks.
 // approved is true for every heading except OFF_BY_DEFAULT. Returns { tracks, skipped: [{ row, reason }], merged: [[from, to]] }.
 function cleanRows(rows, { hosts = ALLOWED_HOSTS, aliases } = {}) {
@@ -344,8 +364,9 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
     const license = st.licences[t.credit] || t.license;
     const id = `library:${t.id}`, artist = rename.nameOf(id, c.artist);
     const on = !!((artist ? st.artists[artist] : undefined) ?? (c.artist ? st.artists[c.artist] : undefined) ?? st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved) && hasLicence(license) && st.tracks[t.id] !== false;
-    return { ...t, listedAs: t.artist, base: c.artist, artist, artistGurmukhi: rename.moved(id, c.artist) ? '' : c.artistGurmukhi, artistSource: c.artistSource, author: c.author, edited: c.edited,
-      artistId: artistId(artist), license, noLicence: !hasLicence(license), on, hay: `${t.title} ${artist} ${c.artist} ${t.artist} ${t.album} ${c.author}`.toLowerCase() };
+    const title = titleShown(t);
+    return { ...t, title, listedAs: t.artist, base: c.artist, artist, artistGurmukhi: rename.moved(id, c.artist) ? '' : c.artistGurmukhi, artistSource: c.artistSource, author: c.author, edited: c.edited,
+      artistId: artistId(artist), license, noLicence: !hasLicence(license), on, hay: `${title} ${artist} ${c.artist} ${t.artist} ${t.album} ${c.author}`.toLowerCase() };
   });
   const shown = all.filter((t) => t.on);
   const byId = new Map(shown.map((t) => [t.id, t]));
@@ -465,5 +486,5 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
 module.exports = {
   FORMAT, HEADINGS, OFF_BY_DEFAULT, ALLOWED_HOSTS, LIBRARY_SCHEMA, MAX_PAGE, EMPTY_SETTINGS,
   parseCsv, cleanTrack, cleanRows, loadAliases, makeLibrary, checkLibrary, cleanSettings, applySetting, buildIndex, trackId, looseKey,
-  checkWords, wordsSummary, baniIdOf, reciterFromUrl,
+  checkWords, wordsSummary, baniIdOf, reciterFromUrl, titleShown,
 };

@@ -7,7 +7,6 @@ import { ScrollView, Text } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
-import { OPEN_KARAOKE } from '@/library/karaokeLabel';
 import NowPlaying from '@/listen/NowPlaying';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -22,8 +21,9 @@ export default function LibraryKaraoke() {
   // With feat_karaoke_library, any timed track opens here, also when only the Kirtan library is on.
   const libraryOn = useLibraryOn();
   const enabled = libraryOn || (on('karaoke_library') && on('kirtan_library'));
-  // With nothing playing: the Library, or the Kirtan library when the Library is off (never its "not available").
-  const way = nothingPlaying(libraryOn);
+  // With nothing playing: where the kirtan is, the Kirtan library (owner, 29 Dec 2026); the Library only while that one is off.
+  const inLibrary = libraryOn && !on('kirtan_library');
+  const way = nothingPlaying(inLibrary);
   const list = useListStyle();
   const { item, phase } = useListen();
   const playing = item?.kind === 'library';
@@ -39,7 +39,7 @@ export default function LibraryKaraoke() {
           </Text>
         </>
       ) : (
-        <Notice title={ct('Nothing playing')} body={libraryOn ? ct(way.body) : ct('Open the Kirtan library and play a recording that says Sing along, then tap {button} under it.', { button: ct(OPEN_KARAOKE) })} action={ct(way.action)} onAction={() => router.navigate(way.to)} />
+        <Notice title={ct('Nothing playing')} body={ct(way.body)} action={ct(way.action)} onAction={() => router.navigate(way.to)} />
       )}
     </ScrollView>
   );

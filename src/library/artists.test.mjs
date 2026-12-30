@@ -1,6 +1,7 @@
 // Tests for the artist and author parts of src/library/logic.ts and the player line in src/listen/logic.ts.
 // Run: npm run test:artists (Node 22.18+). Placeholder paths on the real host; nothing is fetched.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, artistLine, artistName, artistSpoken, authorLine, filterArtists, parseArtists, parseBaniTracks,
   parseSavedTracks, parseTrack, toListenItem,
@@ -53,6 +54,14 @@ test('artists list keeps Unknown artist (by its id) and the Gurmukhi spelling', 
   assert.equal(list[0].gurmukhi, 'ਹਰਜਿੰਦਰ ਸਿੰਘ');
   assert.deepEqual(filterArtists(list, 'unknown').map((a) => a.id), [UNKNOWN_ARTIST_ID]);
   assert.deepEqual(filterArtists(list, 'ਹਰਜਿੰਦਰ').map((a) => a.id), ['harjinder-singh']);
+  // On a Punjabi or Hindi page "Unknown artist" is said in that language, in the list and on a row (30 Dec 2026: English, and "Unknown ragi" on rows).
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  assert.match(read('../../app/library/artists.tsx'), /const name = a\.name \? tt\('ragi', a\.id, a\.name\) : ct\(UNKNOWN_ARTIST\);/);
+  assert.match(read('./components.tsx'), /const nobody = ct\(UNKNOWN_ARTIST\);/);
+  assert.doesNotMatch(read('./components.tsx'), /cleanName\(''\)/);
+  // A name kept only in English letters is found from Gurmukhi and Hindi too, and by its sound (30 Dec 2026).
+  const plain = parseArtists({ artists: [{ id: 'j', name: 'Kavishr Jarnail Singh Sabhrawa', count: 2 }, { id: 't', name: 'Giani Thakur Singh Ji', count: 1 }] });
+  for (const q of ['jarnail', 'jarnel', 'ਜਰਨੈਲ', 'जरनैल']) assert.deepEqual(filterArtists(plain, q).map((a) => a.id), ['j'], q);
 });
 
 test('player: library line says Unknown artist quietly; Gurmukhi and author ride along', () => {
