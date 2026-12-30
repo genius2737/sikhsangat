@@ -294,11 +294,17 @@ export function myNitnemView(list: MyNitnemEntry[], items: PaathItem[]): MyNitne
   }
   return out;
 }
+// The Library's recordings in the person's list (by id, in their order): from the banis' recordings already loaded, else from
+// what was asked for one by one. `ask`: the ids still to ask for; null in the list: not there (yet, or no longer).
+export function mineFrom<T extends { id: string }>(ids: readonly string[], library: Record<number, T[]>, asked: Record<string, T | null>): { tracks: (T | null)[]; ask: string[] } {
+  const byId = new Map(Object.values(library).flat().map((x) => [x.id, x]));
+  return { tracks: ids.map((id) => byId.get(id) ?? asked[id] ?? null), ask: ids.filter((id) => !byId.has(id) && !(id in asked)) };
+}
 export const MY_TEXT = {
   add: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ', en: 'Add to my Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग में जोड़ें' },
   remove: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚੋਂ ਹਟਾਓ', en: 'Remove from my Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग से हटाएं' },
   title: { pa: 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ', en: 'My Nitnem recordings', hi: 'मेरी नितनेम रिकॉर्डिंग' },
-  empty: { pa: 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ। ਕਿਸੇ ਬਾਣੀ ਦੇ ਫੋਲਡਰ ਵਿੱਚ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ "ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ" ਦਬਾਓ।', en: 'Nothing added yet. Press "Add to my Nitnem recordings" on a recording in any bani folder.', hi: 'अभी कुछ नहीं जोड़ा। किसी बाणी के फोल्डर में किसी रिकॉर्डिंग पर "मेरी नितनेम रिकॉर्डिंग में जोड़ें" दबाएं।' },
+  empty: { pa: 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ। ਕਿਸੇ ਬਾਣੀ ਦੇ ਫੋਲਡਰ ਵਿੱਚ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ, ਫਿਰ ਉਸ ਦੇ ਹੇਠਾਂ "ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ" ਦਬਾਓ।', en: 'Nothing added yet. Play a recording in any bani folder, then press "Add to my Nitnem recordings" under it.', hi: 'अभी कुछ नहीं जोड़ा। किसी बाणी के फोल्डर में कोई रिकॉर्डिंग चलाएँ, फिर उसके नीचे "मेरी नितनेम रिकॉर्डिंग में जोड़ें" दबाएँ।' },
 } as const;
 
 // A YouTube video link -> its video id (same rule as youtubeEmbed in backend/adminplay.js), else ''.

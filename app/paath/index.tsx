@@ -55,7 +55,7 @@ export default function PaathAudio() {
       {empty ? (
         <StateNote art={EmptyListen} body={tr('empty', lang)} />
       ) : null}
-      <ByReciter library={library} lang={lang} nameOf={nameOf} />
+      <ByReciter library={library} lang={lang} nameOf={(id) => baniIn(lang, id, nameOf(id))} />
       {[...new Set(perBani.map((f) => f.folder))].map((folder) => (
         <View key={folder}>
           <SectionTitle title={FOLDER_NAMES[folder][lang]} mark="paath-audio" />

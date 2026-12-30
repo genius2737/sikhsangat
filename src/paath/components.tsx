@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { MIN_TOUCH, Pill, SectionTitle, typo, useTheme, radius } from '@/ui';
+import { Cols, MIN_TOUCH, Pill, SectionTitle, typo, useTheme, radius } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
@@ -12,6 +12,9 @@ import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, mis
 import { partRows } from './parts';
 import { useListen } from '@/listen/PlayerProvider';
 import { useContent } from '@/content';
+import { useApp } from '@/store';
+import { NitnemAddButton } from '@/favourites/NitnemFolder';
+import { inNitnem, trackKey } from '@/favourites/nitnem';
 import { useMyNitnem, type FollowAlong } from './hooks';
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
@@ -122,8 +125,17 @@ export function RecordingsState({ rec, lang }: { rec: LibraryRecordings; lang: L
   return null;
 }
 
+// A recording's row, and under the one that plays (or is in the list already) the button of My Nitnem recordings: on every row
+// it would make a list of twenty-six twice as long.
+function Row(p: React.ComponentProps<typeof TrackRow>) {
+  const { item } = useListen();
+  const { state } = useApp();
+  const shown = item?.key === `library:${p.track.id}` || inNitnem(state, trackKey(p.track.id));
+  return <View><TrackRow {...p} />{shown ? <View style={{ alignItems: 'flex-start', paddingVertical: 6 }}><NitnemAddButton track={p.track} /></View> : null}</View>;
+}
+
 export function LibraryRows({ tracks }: { tracks: LibraryTrack[] }) {
-  return <View style={{ marginBottom: 8 }}>{tracks.map((x, i) => <TrackRow key={x.id} track={x} queue={tracks} index={i} first={i === 0} last={i === tracks.length - 1} />)}</View>;
+  return <View style={{ marginBottom: 8 }}><Cols gap={24}>{tracks.map((x, i) => <Row key={x.id} track={x} queue={tracks} index={i} first={i === 0} last={i === tracks.length - 1} />)}</Cols></View>;
 }
 
 // Paath audio, by ragi or reciter: one drop-down (with search when long), then the chosen person's recordings bani by bani,
@@ -181,7 +193,7 @@ function RagiFold({ name, tracks, lang, open, onOpen }: { name: string; tracks: 
       </Pressable>
       {open ? (
         <View style={{ paddingHorizontal: 8, paddingBottom: 8 }}>
-          {rows.map((r, i) => <TrackRow key={r.track.id} track={r.track} queue={queue} index={i} first={i === 0} last={i === rows.length - 1} showArtist={false} name={[r.part ? partText(r.part, lang) : r.track.title, r.album && r.album !== r.track.title ? r.album : ''].filter(Boolean).join(' · ')} />)}
+          {rows.map((r, i) => <Row key={r.track.id} track={r.track} queue={queue} index={i} first={i === 0} last={i === rows.length - 1} showArtist={false} name={[r.part ? partText(r.part, lang) : r.track.title, r.album && r.album !== r.track.title ? r.album : ''].filter(Boolean).join(' · ')} />)}
         </View>
       ) : null}
     </View>

@@ -752,7 +752,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
       ) : null}
       {more ? <View style={panelBox}><MorePanel rows={moreRows} notes={moreNotes} max={lay.panelMax} />{closePanel}</View> : null}
       {finding && verses ? <View style={panelBox}><View style={{ flex: 1 }}><FindPanel id={id} verses={verses} max={lay.panelMax} onPick={goToLine} /></View>{closePanel}</View> : null}
-      {lay.bar.show && !away ? (
+      {/* A text that did not come has nothing to size, scroll or save (a wrong address could be put in Saved). */}
+      {lay.bar.show && !away && !err ? (
         <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(inset, 6), paddingTop: 6 }}>
           <BarRow bar={lay.bar}>
             {lay.player === 'button' ? <BarButton bar={lay.bar} icon={ctl.icon} label={ct('Listen')} name={ctl.label} busy={ctl.busy} active={ctl.on} onPress={ctl.press} onLongPress={() => openPlayer(true)} /> : null}
