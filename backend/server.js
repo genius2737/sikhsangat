@@ -793,6 +793,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_audio_clean', label: 'Feature: Audio clean (this dashboard: listen before and after, Approve or Reject cleaned copies)', type: 'select', options: ['on', 'off'] },
   // Ask Sangat Saathi (backend/ask.js): also hidden in the app while ASK_AI_KEY is not set on the server.
   // The free way needs no key and no server: the app finds the answer in its own approved lists (src/ask/find.ts). With feat_ask_ai on and a key set, that one is used.
+  { key: 'feat_howto', label: 'Feature: How this works (a button on every page; slides that move by themselves show what each button of the page does, in English, Punjabi and Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_ask_pages', label: 'Feature: Ask Sangat Saathi, free (answers with the words of the approved pages of the app, found on the phone; no key, no cost)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_ask_ai', label: 'Feature: Ask Sangat Saathi (answers from Gurbani and app sources, with citations; needs ASK_AI_KEY)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_per_person', label: 'Ask Sangat Saathi: questions per person per day', type: 'text', default: String(ask.DEFAULT_PER_PERSON), check: ask.checkLimit },
@@ -898,6 +899,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details',
   // On since 2026-12-27 (owner: anyone can ask their own question, free): answers from the approved pages, found on the phone.
   'feat_ask_pages',
+  // On since 2026-12-30 (owner: "on each page what that function does ... auto slider", "you can directly add it").
+  'feat_howto',
   // On since 2026-12-22: Follow and Mark visited on Gurdwaras, with My Gurdwaras (phone only, no account).
   'feat_gurdwara_follow',
   // On since 2026-12-26 (owner, 25 Dec 2026: "you have to activate with Google links so that all options should work").

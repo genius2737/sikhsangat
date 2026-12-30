@@ -1,6 +1,8 @@
-// The search button in the top bar of the main screens (feat_search, off by default: it renders nothing while off).
+// The search button in the top bar of the main screens (feat_search, off by default: it renders nothing while off), and before
+// it the question mark of "How this works" on a page that has slides (src/howto).
 import React from 'react';
-import { Pressable, type ColorValue } from 'react-native';
+import { Pressable, View, type ColorValue } from 'react-native';
+import { HowButton } from '@/howto/Button';
 import { Icon } from '@/art/Icon';
 import { router, usePathname } from 'expo-router';
 import { useContent } from '@/content';
@@ -10,6 +12,9 @@ import { useSearchHistory } from './hooks';
 import { SCOPES_FLAG, scopeOfPath } from './scopes';
 
 export function SearchButton({ color, style }: { color?: ColorValue; style?: object }) {
+  return <View style={[{ flexDirection: 'row', alignItems: 'center' }, style]}><HowButton color={color} /><Search color={color} /></View>;
+}
+function Search({ color }: { color?: ColorValue }) {
   const th = useTheme();
   const { on } = useContent();
   const { lang } = useSearchHistory();
@@ -23,7 +28,7 @@ export function SearchButton({ color, style }: { color?: ColorValue; style?: obj
       accessibilityRole="button"
       accessibilityLabel={tr(S.open, lang)}
       hitSlop={4}
-      style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 }, style]}
+      style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
     >
       <Icon name="search" size={22} color={(color ?? th.ink) as string} />
     </Pressable>
