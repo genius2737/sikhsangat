@@ -37,8 +37,16 @@ const has = (q: string, ...parts: unknown[]) => {
 export const isNamed = (q: string, ...names: string[]) => { const w = q.trim().toLowerCase(); return !!w && names.some((n) => n.toLowerCase() === w); };
 export const namedFirst = <T>(list: T[], named: (x: T) => boolean): T[] => { const it = list.filter(named); return it.length ? [...it, ...list.filter((x) => !named(x))] : list; };
 // "To be checked in: …" is a note to the owner (the book to open before approving), not a source anybody has read: the
-// dashboard shows it, the app leaves it out.
-export const sourcesList = (v: unknown) => str(v).split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('To be checked in:'));
+// dashboard shows it, the app leaves it out, also where it stands at the end of a line that names what was read.
+export const sourcesList = (v: unknown) => str(v).split('\n').map((l) => l.replace(/(^|\s)To be checked in:.*$/, '').trim()).filter(Boolean);
+// A source in Punjabi or Hindi: our own sentences about it are said over, the name of the book or the page stays as it is printed.
+const TOLD = ['An old story from the Janamsakhis, the early life stories of Guru Nanak Dev Ji', 'Written for this app from common usage; to be checked by a granthi', 'Told in the Janamsakhis; the Aarti itself is in Guru Granth Sahib Ji, Raag Dhanasari.', 'Told in the Janamsakhis.', 'Told in the later Janamsakhis.', 'Told in later Sikh tradition.', 'Told by tradition.', 'Bhai Gurdas Ji tells of it in his first Vaar.', 'Kept in the memory of Gurdwara Reetha Sahib, Uttarakhand.', 'Discover Sikhism notes that it is not in the Janamsakhis.', 'To be checked by a granthi'];
+export function sourceIn(line: string, tr: (en: string, values?: Record<string, string>) => string): string {
+  const told = TOLD.find((x) => line.startsWith(x));
+  if (told) return [tr(told), sourceIn(line.slice(told.length).trim(), tr)].filter(Boolean).join(' ');
+  const [, where, rest] = /^Read (?:on|in) (.+?)(?:\. (To be checked by a granthi))?$/.exec(line) ?? [];
+  return !where ? line : [tr('Read in: {place}', { place: where }) + (rest ? '.' : ''), rest && tr(rest)].filter(Boolean).join(' ');
+}
 export const paragraphs = (t: string) => t.split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
 
 // ---------- Sakhis in three languages ----------

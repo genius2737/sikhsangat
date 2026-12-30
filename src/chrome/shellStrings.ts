@@ -196,7 +196,7 @@ export const SHELL_GROUPS: DraftGroup[] = [
     text: {
       'Stories about': { pa: 'ਕਿਸ ਬਾਰੇ ਸਾਖੀਆਂ', hi: 'किसके बारे में साखियाँ' },
       'Baby name shortlist': { pa: 'ਬੱਚਿਆਂ ਦੇ ਚੁਣੇ ਨਾਮ', hi: 'बच्चों के चुने हुए नाम' },
-      'Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.': { pa: 'ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਸੁਣੇ ਜਾਂਦੇ ਸ਼ਬਦ, ਸਰਲ ਬੋਲੀ ਵਿੱਚ। English, ਪੰਜਾਬੀ ਜਾਂ हिंदी ਵਿੱਚ ਖੋਜੋ।', hi: 'गुरुद्वारे में सुने जाने वाले शब्द, सरल भाषा में। English, ਪੰਜਾਬੀ या हिंदी में खोजें।' },
+      'Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.': { pa: 'ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਸੁਣੇ ਜਾਂਦੇ ਸ਼ਬਦ, ਸਰਲ ਬੋਲੀ ਵਿੱਚ। ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ ਖੋਜੋ।', hi: 'गुरुद्वारे में सुने जाने वाले शब्द, सरल भाषा में। अंग्रेज़ी, पंजाबी या हिंदी में खोजें।' },
       'Search a word': { pa: 'ਸ਼ਬਦ ਖੋਜੋ', hi: 'शब्द खोजें' },
       'Search Sikh terms': { pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਵਿੱਚ ਖੋਜੋ', hi: 'सिख शब्दावली में खोजें' },
       '1 term': { pa: '1 ਸ਼ਬਦ', hi: '1 शब्द' },

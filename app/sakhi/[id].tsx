@@ -64,7 +64,7 @@ function StoryLink({ story, dir, lang }: { story: Story | null; dir: 'prev' | 'n
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', stepWord), { color: t.sub }]}>{stepWord}</Text>
       </View>
-      <Text numberOfLines={lines(2)} style={[typo('label', title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{title}</Text>
+      <Text numberOfLines={lines(3)} style={[typo('label', title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{title}</Text>
     </Pressable>
   );
 }
