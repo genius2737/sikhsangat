@@ -2,7 +2,7 @@
 // Run: node src/sggs/ang.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { angBack, angMove, angParam, clampAng, cleanQuery, isAng, lineParam, menuUnder, parseAng, touch } from './ang.ts';
+import { angBack, angMove, angParam, bothScripts, clampAng, cleanQuery, isAng, lineParam, menuUnder, parseAng, touch } from './ang.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -31,6 +31,12 @@ test('parseAng, clampAng, isAng and touch keep their rules', () => {
   assert.equal(isAng(1430), true);
   assert.equal(isAng(1431), false);
   assert.deepEqual(touch([1, 2, 3], 2, 2), { order: [2, 1], dropped: [3] });
+});
+
+test('Hindi words with Gurmukhi letters among them are drawn with both faces, not in boxes', () => {
+  assert.equal(bothScripts('पहले अक्षर, जैसे ਸਨਕਪ'), true);
+  for (const one of ['ਪਹਿਲੇ ਅੱਖਰ, ਜਿਵੇਂ ਸਨਕਪ', 'First letters, e.g. ਸਨਕਪ', 'अंग संख्या', 'ਸਬਦੁ ॥੧॥', '']) assert.equal(bothScripts(one), false, one);
+  for (const f of ['Search.tsx', 'ShabadSearch.tsx']) assert.equal(readFileSync(new URL('./' + f, import.meta.url), 'utf8').match(/mixedFace\(/g)?.length, 2, f + ': the box and the line under it');
 });
 
 test('the first-letter box drops vowel signs, spaces and marks, as the shabad search does', () => {

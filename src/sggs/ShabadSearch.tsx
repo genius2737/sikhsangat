@@ -13,6 +13,7 @@ import { AidLines } from '@/reading/AidLines';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { t as tr } from '@/search/logic';
 import { useSearchHistory } from '@/search/hooks';
+import { mixedFace } from './face';
 import { LETTER_ROW, MODES, S, addPage, failureOf, noneText, plan, type Hit, type Mode, type Page } from '@/search/firstletter';
 
 const DEBOUNCE_MS = 450;
@@ -70,7 +71,7 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
   const pickMode = (m: Mode) => { setMode(m); setStatus({ kind: 'idle' }); };
   const typeLetter = (c: string) => setText((x) => x + c);
   const backspace = () => setText((x) => [...x].slice(0, -1).join(''));
-  const hint = <Text style={[typo('small', tr(S.hint[mode], lang)), { color: t.sub, marginTop: mode === 'letters' ? 8 : 0 }]}>{tr(S.hint[mode], lang)}</Text>;
+  const hint = <Text style={[typo('small', tr(S.hint[mode], lang)), { color: t.sub, marginTop: mode === 'letters' ? 8 : 0 }, mixedFace(tr(S.hint[mode], lang))]}>{tr(S.hint[mode], lang)}</Text>;
   const message = text.trim() && p.kind === 'none' ? noneText(p.reason, mode, lang) : '';
 
   return (
@@ -94,7 +95,7 @@ export function ShabadSearch({ onOpen, onAng, word }: { onOpen: (hit: Hit) => vo
           returnKeyType={mode === 'ang' ? 'go' : 'search'}
           keyboardType={mode === 'ang' ? 'number-pad' : 'default'}
           accessibilityLabel={tr(S.inputLabel[mode], lang)}
-          style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }}
+          style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }, mixedFace(tr(S.placeholder[mode], lang))]}
         />
         {text ? (
           <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={tr(S.clear, lang)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

@@ -9,6 +9,7 @@ import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
 import { useChrome } from '@/chrome/useChrome';
 import { Button, GURMUKHI_LINE, fonts, type, typo, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { MIN_QUERY, cleanQuery } from './ang';
+import { mixedFace } from './face';
 import { joinClosingMarks } from '@/reader/closing';
 import { AidLines } from '@/reading/AidLines';
 import { LanguageChooser } from '@/reading/LanguageChooser';
@@ -32,7 +33,9 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
   const [attempt, setAttempt] = useState(0);
   const { on } = useContent();
   const ct = useChrome();
-  const q =cleanQuery(on('keypads') ? toGurmukhi(text) : text);
+  const ph = ct('First letters, e.g. ਸਨਕਪ');
+  const hint = ct('Type the first letter of each word of a line: ਸਨਕਪ, or snkp.');
+  const q = cleanQuery(on('keypads') ? toGurmukhi(text) : text);
   // Answers that arrive after the query changed are dropped.
   const current = useRef('');
 
@@ -69,13 +72,13 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
         <TextBox
           value={text}
           onChangeText={setText}
-          placeholder={ct('First letters, e.g. ਸਨਕਪ')}
+          placeholder={ph}
           placeholderTextColor={t.sub}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
           accessibilityLabel={ct('Search by the first letter of each word')}
-          style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }}
+          style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }, mixedFace(ph)]}
         />
         {text ? (
           <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={ct('Clear search')} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
@@ -87,7 +90,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
       <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {status.kind === 'idle' ? (
-          <Text style={[typo('small', ct('Type the first letter of each word of a line: ਸਨਕਪ, or snkp.')), { color: t.sub }]}>{ct('Type the first letter of each word of a line: ਸਨਕਪ, or snkp.')}</Text>
+          <Text style={[typo('small', hint), { color: t.sub }, mixedFace(hint)]}>{hint}</Text>
         ) : null}
         {status.kind === 'short' ? <Text style={[typo('small', ct('Type at least {n} letters.', { n: MIN_QUERY })), { color: t.sub }]}>{ct('Type at least {n} letters.', { n: MIN_QUERY })}</Text> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} /> : null}
