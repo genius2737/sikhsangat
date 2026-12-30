@@ -48,7 +48,7 @@ export const READING_GROUPS: DraftGroup[] = [
     text: {
       'Index': { pa: 'ਤਤਕਰਾ', hi: 'सूची' },
       'Next: Ang {n}': { pa: 'ਅੱਗੇ: ਅੰਗ {n}', hi: 'आगे: अंग {n}' },
-      'Saved Angs': { pa: 'ਸੰਭਾਲੇ ਹੋਏ ਅੰਗ', hi: 'सहेजे हुए अंग' },
+      'Saved Angs': { pa: 'ਸੰਭਾਲੇ ਹੋਏ ਅੰਗ', hi: 'सहेजे गए अंग' },
       'Tap Save while reading an Ang and you will find it here.': { pa: 'ਅੰਗ ਪੜ੍ਹਦੇ ਸਮੇਂ ‘ਸੰਭਾਲੋ’ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਮਿਲੇਗਾ।', hi: 'अंग पढ़ते समय ‘सहेजें’ दबाएँ, वह यहाँ मिलेगा।' },
     },
   },

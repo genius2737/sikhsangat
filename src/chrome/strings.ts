@@ -495,7 +495,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Cancel search': { pa: 'ਖੋਜ ਰੱਦ ਕਰੋ', hi: 'खोज रद्द करें' },
   // 'Try again': already in src/listen/words.ts (pa 'ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi 'फिर कोशिश करें'), which the main table must not
   // change. This block's own draft, for the native reader to weigh: pa 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi 'फिर से कोशिश करें'.
-  'Your saved results are shown below.': { pa: 'ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਨਤੀਜੇ ਹੇਠਾਂ ਦਿਖਾਏ ਗਏ ਹਨ।', hi: 'आपके सहेजे हुए नतीजे नीचे दिखाए गए हैं।' },
+  'Your saved results are shown below.': { pa: 'ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਨਤੀਜੇ ਹੇਠਾਂ ਦਿਖਾਏ ਗਏ ਹਨ।', hi: 'आपके सहेजे गए नतीजे नीचे दिखाए गए हैं।' },
   'Distances are from where you searched then. Search again for up-to-date results.': { pa: 'ਦੂਰੀਆਂ ਉਸ ਥਾਂ ਤੋਂ ਹਨ ਜਿੱਥੋਂ ਤੁਸੀਂ ਉਦੋਂ ਲੱਭਿਆ ਸੀ। ਤਾਜ਼ਾ ਨਤੀਜਿਆਂ ਲਈ ਦੁਬਾਰਾ ਲੱਭੋ।', hi: 'दूरियाँ उस जगह से हैं जहाँ से आपने तब खोजा था। ताज़ा नतीजों के लिए फिर से खोजें।' },
   'Search within 30 km': { pa: '30 ਕਿ.ਮੀ. ਤੱਕ ਲੱਭੋ', hi: '30 कि.मी. तक खोजें' },
   'Name on the map: {name}': { pa: 'ਨਕਸ਼ੇ ਉੱਤੇ ਨਾਮ: {name}', hi: 'नक्शे पर नाम: {name}' },

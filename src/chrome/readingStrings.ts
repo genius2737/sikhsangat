@@ -69,7 +69,7 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   '{n} saved item': { pa: '{n} ਸੰਭਾਲੀ ਚੀਜ਼', hi: '{n} सहेजी हुई चीज़' },
   '{n} saved items': { pa: '{n} ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ', hi: '{n} सहेजी हुई चीज़ें' },
   'Remove: {title}': { pa: 'ਹਟਾਓ: {title}', hi: 'हटाएँ: {title}' },
-  'Remove from Saved?': { pa: 'ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਹੈ?', hi: 'सहेजे हुए में से हटाना है?' },
+  'Remove from Saved?': { pa: 'ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਹੈ?', hi: 'सहेजे गए में से हटाना है?' },
   'Open Nitnem': { pa: 'ਨਿਤਨੇਮ ਖੋਲ੍ਹੋ', hi: 'नितनेम खोलें' },
   'Nothing saved yet': { pa: 'ਹਾਲੇ ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ', hi: 'अभी तक कुछ भी सहेजा नहीं' },
   'Tap “Save” inside any reader or story, and it waits for you here.': { pa: 'ਕਿਸੇ ਵੀ ਪਾਠ ਜਾਂ ਸਾਖੀ ਵਿੱਚ “ਸੰਭਾਲੋ” ਦਬਾਓ, ਉਹ ਇੱਥੇ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰੇਗੀ।', hi: 'किसी भी पाठ या साखी में “सहेजें” दबाएँ, वह यहाँ आपकी प्रतीक्षा करेगी।' },
@@ -85,7 +85,7 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   'Open Ang {n}': { pa: 'ਅੰਗ {n} ਖੋਲ੍ਹੋ', hi: 'अंग {n} खोलें' },
   'Remove saved quote from {where}': { pa: '{where} ਦੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਹਟਾਓ', hi: '{where} की सहेजी हुई पंक्ति हटाएँ' },
   'Remove this quote?': { pa: 'ਇਹ ਪੰਗਤੀ ਹਟਾਉਣੀ ਹੈ?', hi: 'यह पंक्ति हटानी है?' },
-  'The saved Pangti from {where} leaves Saved.': { pa: '{where} ਦੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗੀ।', hi: '{where} की सहेजी हुई पंक्ति सहेजे हुए में से हट जाएगी।' },
+  'The saved Pangti from {where} leaves Saved.': { pa: '{where} ਦੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗੀ।', hi: '{where} की सहेजी हुई पंक्ति सहेजे गए में से हट जाएगी।' },
   'Gurbani and meanings: BaniDB (api.banidb.com). Kept on this phone.': { pa: 'ਗੁਰਬਾਣੀ ਅਤੇ ਅਰਥ: BaniDB (api.banidb.com)। ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰੱਖੇ ਗਏ।', hi: 'गुरबाणी और अर्थ: BaniDB (api.banidb.com)। इस फ़ोन पर रखे गए।' },
   // Paath audio screens, when switched off or opened without a bani (app/paath/*.tsx). Their other words come from
   // src/paath/logic.ts, which has its own Punjabi, English and Hindi; "Bani folder" is a top bar name (headerTitles.ts).

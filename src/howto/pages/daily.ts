@@ -188,11 +188,11 @@ export default [
     s('Saved names', { k: 'pills', items: ['All names', 'Saved names'], pick: 1 }, w(
       'Press here to see only the names you kept. If you take one out by mistake, Undo brings it back.',
       'ਸਿਰਫ਼ ਆਪਣੇ ਸੇਵ ਕੀਤੇ ਨਾਮ ਵੇਖਣ ਲਈ ਇੱਥੇ ਦਬਾਓ। ਗ਼ਲਤੀ ਨਾਲ ਕੋਈ ਹਟ ਜਾਵੇ ਤਾਂ “ਵਾਪਸ ਲਿਆਓ” ਦਬਾਓ।',
-      'सिर्फ़ अपने सेव किए हुए नाम देखने के लिए यहाँ दबाएँ। ग़लती से कोई हट जाए तो “वापस लाएँ” दबाएँ।'), { at: 'top' }),
+      'सिर्फ़ अपने सहेजे गए नाम देखने के लिए यहाँ दबाएँ। ग़लती से कोई हट जाए तो “वापस लाएँ” दबाएँ।'), { at: 'top' }),
     s('Share these names', { k: 'button', icon: 'share', tone: 'ghost' }, w(
       'Under your saved names. It sends the whole list with the meanings, so the family can choose together.',
       'ਤੁਹਾਡੇ ਸੇਵ ਕੀਤੇ ਨਾਵਾਂ ਹੇਠਾਂ। ਇਹ ਪੂਰੀ ਲਿਸਟ ਅਰਥਾਂ ਸਮੇਤ ਭੇਜਦਾ ਹੈ, ਤਾਂ ਜੋ ਪਰਿਵਾਰ ਮਿਲ ਕੇ ਚੁਣ ਸਕੇ।',
-      'आपके सेव किए हुए नामों के नीचे। यह पूरी लिस्ट अर्थों के साथ भेजता है, ताकि परिवार मिलकर चुन सके।'), { at: 'end' }),
+      'आपके सहेजे गए नामों के नीचे। यह पूरी लिस्ट अर्थों के साथ भेजता है, ताकि परिवार मिलकर चुन सके।'), { at: 'end' }),
   ]),
 
   guide('rakhya', 'Sankat Mochan Shabad', 'shield-checkmark', w(
@@ -213,8 +213,8 @@ export default [
       'कोई ज़रूरत लिखें जैसे सफ़र, लाइन के कुछ शब्द, या अंग नंबर। मिलते शबद नीचे आ जाते हैं।'), { at: 'top', on: ['rakhya'] }),
     s('My paath', { k: 'rows', items: ['My paath', 'Saved'], icon: 'repeat' }, w(
       'The shabads whose paath you began stand here, and under them the ones you saved. Press one to go on.',
-      'ਜਿਨ੍ਹਾਂ ਸ਼ਬਦਾਂ ਦਾ ਪਾਠ ਤੁਸੀਂ ਸ਼ੁਰੂ ਕੀਤਾ ਹੈ ਉਹ ਇੱਥੇ ਹਨ, ਅਤੇ ਹੇਠਾਂ ਤੁਹਾਡੇ ਸੇਵ ਕੀਤੇ ਹੋਏ। ਅੱਗੇ ਕਰਨ ਲਈ ਕਿਸੇ ਨੂੰ ਦਬਾਓ।',
-      'जिन शबदों का पाठ आपने शुरू किया है वे यहाँ हैं, और नीचे आपके सेव किए हुए। आगे करने के लिए किसी को दबाएँ।'), { at: 'top', on: ['rakhya'] }),
+      'ਜਿਨ੍ਹਾਂ ਸ਼ਬਦਾਂ ਦਾ ਪਾਠ ਤੁਸੀਂ ਸ਼ੁਰੂ ਕੀਤਾ ਹੈ ਉਹ ਇੱਥੇ ਹਨ, ਅਤੇ ਹੇਠਾਂ ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਹੋਏ। ਅੱਗੇ ਕਰਨ ਲਈ ਕਿਸੇ ਨੂੰ ਦਬਾਓ।',
+      'जिन शबदों का पाठ आपने शुरू किया है वे यहाँ हैं, और नीचे आपके सहेजे गए। आगे करने के लिए किसी को दबाएँ।'), { at: 'top', on: ['rakhya'] }),
     s('Choose by need', { k: 'tiles', items: [['shield-checkmark', 'Protection and courage'], ['home', 'Children'], ['walk', 'Travel'], ['bag', 'Job, business and respect']], pick: 0 }, w(
       'Each tile is a need, with the number of shabads in it. Press one to see them.',
       'ਹਰ ਖਾਨਾ ਇੱਕ ਲੋੜ ਹੈ, ਅਤੇ ਨੰਬਰ ਦੱਸਦਾ ਹੈ ਕਿ ਉਸ ਵਿੱਚ ਕਿੰਨੇ ਸ਼ਬਦ ਹਨ। ਵੇਖਣ ਲਈ ਕਿਸੇ ਨੂੰ ਦਬਾਓ।',

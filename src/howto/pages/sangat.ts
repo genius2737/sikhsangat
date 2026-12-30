@@ -449,7 +449,7 @@ export default [
       'Press the small folder beside a saved thing, then press the folder it should go to.',
       'ਸੇਵ ਕੀਤੀ ਚੀਜ਼ ਨਾਲ ਵਾਲਾ ਛੋਟਾ ਫੋਲਡਰ ਦਬਾਓ, ਫਿਰ ਉਹ ਫੋਲਡਰ ਦਬਾਓ ਜਿੱਥੇ ਰੱਖਣਾ ਹੈ।',
       'सेव की हुई चीज़ के पास का छोटा फ़ोल्डर दबाएँ, फिर वह फ़ोल्डर दबाएँ जहाँ रखना है।'), { at: 'middle', on: ['fav_folders'] }),
-    s(w('Remove from Saved', 'ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ', 'सेव किए हुए में से हटाएँ'), { k: 'icon', icon: 'trash' }, w(
+    s(w('Remove from Saved', 'ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ', 'सहेजे गए में से हटाएँ'), { k: 'icon', icon: 'trash' }, w(
       'Press the bin beside a thing to take it out. Pressed by mistake? Press Undo at the bottom.',
       'ਕੱਢਣ ਲਈ ਚੀਜ਼ ਨਾਲ ਵਾਲਾ ਕੂੜੇਦਾਨ ਦਬਾਓ। ਗ਼ਲਤੀ ਨਾਲ ਦਬਿਆ? ਹੇਠਾਂ “ਵਾਪਸ ਲਿਆਓ” ਦਬਾਓ।',
       'निकालने के लिए चीज़ के पास का कूड़ेदान दबाएँ। गलती से दब गया? नीचे “वापस लाएँ” दबाएँ।'), { at: 'middle', on: ['fav_folders'] }),
@@ -533,7 +533,7 @@ export default [
       'Press it, then press play on a recording or a radio station.',
       'ਇਹ ਦਬਾਓ, ਫਿਰ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਜਾਂ ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਨੂੰ ਚਲਾਓ।',
       'इसे दबाएँ, फिर किसी रिकॉर्डिंग या रेडियो स्टेशन को चलाएँ।'), { at: 'middle', on: ['listen'] }),
-    s(w('Saved', 'ਸੇਵ ਕੀਤੇ ਹੋਏ', 'सेव किए हुए'), { k: 'rows', items: [w('Saved', 'ਸੇਵ ਕੀਤੇ ਹੋਏ', 'सेव किए हुए')], icon: 'heart' }, w(
+    s(w('Saved', 'ਸੰਭਾਲੇ ਹੋਏ', 'सहेजे गए'), { k: 'rows', items: [w('Saved', 'ਸੰਭਾਲੇ ਹੋਏ', 'सहेजे गए')], icon: 'heart' }, w(
       'Everything you kept with the heart is here.',
       'ਦਿਲ ਦਬਾ ਕੇ ਸੇਵ ਕੀਤਾ ਸਭ ਕੁਝ ਇੱਥੇ ਹੈ।',
       'दिल दबाकर सेव किया हुआ सब कुछ यहाँ है।'), { at: 'middle' }),

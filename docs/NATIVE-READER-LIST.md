@@ -2587,7 +2587,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | {sur}: right. Well done. | {sur}: ਸਹੀ। ਸ਼ਾਬਾਸ਼। | {sur}: सही। शाबाश। |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | Every note right, first time. Wonderful! | ਹਰ ਸੁਰ ਪਹਿਲੀ ਵਾਰ ਵਿੱਚ ਸਹੀ। ਬਹੁਤ ਵਧੀਆ! | हर सुर पहली बार में सही। बहुत बढ़िया! |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | Well done. Only a few slips, and you fixed every one. | ਸ਼ਾਬਾਸ਼। ਸਿਰਫ਼ ਕੁਝ ਭੁੱਲਾਂ, ਅਤੇ ਤੁਸੀਂ ਹਰ ਇੱਕ ਠੀਕ ਕਰ ਲਈ। | शाबाश। केवल कुछ चूकें, और आपने हर एक ठीक कर ली। |
-| src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | You got there, and that is how everyone learns. The notes you missed are saved in Practice what I missed. | ਤੁਸੀਂ ਕਰ ਲਿਆ, ਅਤੇ ਸਾਰੇ ਇੰਝ ਹੀ ਸਿੱਖਦੇ ਹਨ। ਜਿਹੜੇ ਸੁਰ ਖੁੰਝੇ, ਉਹ "ਜੋ ਮੈਥੋਂ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ" ਵਿੱਚ ਸਾਂਭੇ ਹੋਏ ਹਨ। | आपने कर लिया, और सब ऐसे ही सीखते हैं। जो सुर छूटे, वे "जो मुझसे छूटा उसका अभ्यास" में सहेजे हुए हैं। |
+| src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | You got there, and that is how everyone learns. The notes you missed are saved in Practice what I missed. | ਤੁਸੀਂ ਕਰ ਲਿਆ, ਅਤੇ ਸਾਰੇ ਇੰਝ ਹੀ ਸਿੱਖਦੇ ਹਨ। ਜਿਹੜੇ ਸੁਰ ਖੁੰਝੇ, ਉਹ "ਜੋ ਮੈਥੋਂ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ" ਵਿੱਚ ਸਾਂਭੇ ਹੋਏ ਹਨ। | आपने कर लिया, और सब ऐसे ही सीखते हैं। जो सुर छूटे, वे "जो मुझसे छूटा उसका अभ्यास" में सहेजे गए हैं। |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | No notes played yet. | ਹਾਲੇ ਕੋਈ ਸੁਰ ਨਹੀਂ ਵਜਾਇਆ। | अभी कोई सुर नहीं बजाया। |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | Harmonium score: {percent} / 100 ({n} note, {m} slip). Your playing only; singing is scored on its own. | ਹਾਰਮੋਨੀਅਮ ਦੇ ਅੰਕ: {percent} / 100 ({n} ਸੁਰ, {m} ਭੁੱਲ)। ਸਿਰਫ਼ ਤੁਹਾਡਾ ਵਜਾਉਣਾ; ਗਾਉਣ ਦੇ ਅੰਕ ਵੱਖਰੇ ਹਨ। | हारमोनियम के अंक: {percent} / 100 ({n} सुर, {m} चूक)। केवल आपका बजाना; गाने के अंक अलग हैं। |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | Harmonium score: {percent} / 100 ({n} note, {m} slips). Your playing only; singing is scored on its own. | ਹਾਰਮੋਨੀਅਮ ਦੇ ਅੰਕ: {percent} / 100 ({n} ਸੁਰ, {m} ਭੁੱਲਾਂ)। ਸਿਰਫ਼ ਤੁਹਾਡਾ ਵਜਾਉਣਾ; ਗਾਉਣ ਦੇ ਅੰਕ ਵੱਖਰੇ ਹਨ। | हारमोनियम के अंक: {percent} / 100 ({n} सुर, {m} चूकें)। केवल आपका बजाना; गाने के अंक अलग हैं। |
@@ -3540,7 +3540,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/(tabs)/nitnem.tsx, src/nitnem/PolishRows.tsx, src/nitnem/NextBani.tsx (Nitnem, and the end of a bani) (NEW DRAFT) | Sukhmani Sahib, Asa di Vaar, Aarti and others | ਸੁਖਮਨੀ ਸਾਹਿਬ, ਆਸਾ ਦੀ ਵਾਰ, ਆਰਤੀ ਅਤੇ ਹੋਰ | सुखमनी साहिब, आसा दी वार, आरती और अन्य |
 | app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Index | ਤਤਕਰਾ | सूची |
 | app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Next: Ang {n} | ਅੱਗੇ: ਅੰਗ {n} | आगे: अंग {n} |
-| app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Saved Angs | ਸੰਭਾਲੇ ਹੋਏ ਅੰਗ | सहेजे हुए अंग |
+| app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Saved Angs | ਸੰਭਾਲੇ ਹੋਏ ਅੰਗ | सहेजे गए अंग |
 | app/sggs.tsx, app/hukamnama.tsx (Guru Granth Sahib by Ang, and the Hukamnama) (NEW DRAFT) | Tap Save while reading an Ang and you will find it here. | ਅੰਗ ਪੜ੍ਹਦੇ ਸਮੇਂ ‘ਸੰਭਾਲੋ’ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਮਿਲੇਗਾ। | अंग पढ़ते समय ‘सहेजें’ दबाएँ, वह यहाँ मिलेगा। |
 | src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | Saved page | ਸੰਭਾਲਿਆ ਪੰਨਾ | सहेजा हुआ पेज |
 | src/sources/BadLink.tsx, src/structure/components.tsx, src/sggs/Search.tsx, app/saved-page.tsx (Granths, gutkas, search by first letters, saved pages) (NEW DRAFT) | Open the list | ਸੂਚੀ ਖੋਲ੍ਹੋ | सूची खोलें |
@@ -5124,11 +5124,11 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Couldn't play · tap to retry | ਚੱਲ ਨਹੀਂ ਸਕਿਆ · ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ | चल नहीं सका · दोबारा कोशिश के लिए छुएँ | draft, needs a native reader |
 | Pauses the station | ਸਟੇਸ਼ਨ ਨੂੰ ਰੋਕਦਾ ਹੈ | स्टेशन को रोकता है | draft, needs a native reader |
 | Plays the station in this app | ਸਟੇਸ਼ਨ ਇਸ ਐਪ ਵਿੱਚ ਚਲਾਉਂਦਾ ਹੈ | स्टेशन इसी ऐप में चलाता है | draft, needs a native reader |
-| Saved stations | ਸੰਭਾਲੇ ਸਟੇਸ਼ਨ | सहेजे हुए स्टेशन | draft, needs a native reader |
+| Saved stations | ਸੰਭਾਲੇ ਸਟੇਸ਼ਨ | सहेजे गए स्टेशन | draft, needs a native reader |
 | Recently played | ਹਾਲ ਹੀ ਵਿੱਚ ਚਲਾਏ | हाल में चलाए गए | draft, needs a native reader |
 | Kind | ਕਿਸਮ | प्रकार | draft, needs a native reader |
 | No stations of this kind yet. | ਇਸ ਕਿਸਮ ਦਾ ਅਜੇ ਕੋਈ ਸਟੇਸ਼ਨ ਨਹੀਂ। | इस प्रकार का अभी कोई स्टेशन नहीं। | draft, needs a native reader |
-| Remove from Saved | ਸੰਭਾਲੇ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे हुए में से हटाएँ | draft, needs a native reader |
+| Remove from Saved | ਸੰਭਾਲੇ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे गए में से हटाएँ | draft, needs a native reader |
 | India | ਭਾਰਤ | भारत | draft, needs a native reader |
 | Canada | ਕੈਨੇਡਾ | कनाडा | draft, needs a native reader |
 | UK | ਯੂ.ਕੇ. | यू.के. | draft, needs a native reader |
@@ -5601,7 +5601,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/sakhi/[id].tsx | This story isn't available. It may have been removed or renamed. | ਇਹ ਸਾਖੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਹਟਾ ਦਿੱਤੀ ਗਈ ਹੋਵੇ ਜਾਂ ਇਸ ਦਾ ਨਾਮ ਬਦਲ ਗਿਆ ਹੋਵੇ। | यह साखी उपलब्ध नहीं है। हो सकता है इसे हटा दिया गया हो या इसका नाम बदल गया हो। |
 | app/sakhi/[id].tsx | Smaller text | ਛੋਟੇ ਅੱਖਰ | छोटे अक्षर |
 | app/sakhi/[id].tsx | Larger text | ਵੱਡੇ ਅੱਖਰ | बड़े अक्षर |
-| app/sakhi/[id].tsx | Remove from Saved | ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे हुए से हटाएँ |
+| app/sakhi/[id].tsx | Remove from Saved | ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे गए से हटाएँ |
 | app/sakhi/[id].tsx | Save story | ਸਾਖੀ ਸੰਭਾਲੋ | साखी सहेजें |
 | app/sakhi/[id].tsx | Share story | ਸਾਖੀ ਸਾਂਝੀ ਕਰੋ | साखी साझा करें |
 | app/sakhi/[id].tsx | What it teaches | ਇਹ ਕੀ ਸਿਖਾਉਂਦੀ ਹੈ | यह क्या सिखाती है |

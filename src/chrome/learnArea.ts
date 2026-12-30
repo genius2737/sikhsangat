@@ -622,7 +622,7 @@ export const LEARN_AREA: Record<string, Words> = {
     "This story isn't available. It may have been removed or renamed.": { pa: 'ਇਹ ਸਾਖੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਹਟਾ ਦਿੱਤੀ ਗਈ ਹੋਵੇ ਜਾਂ ਇਸ ਦਾ ਨਾਮ ਬਦਲ ਗਿਆ ਹੋਵੇ।', hi: 'यह साखी उपलब्ध नहीं है। हो सकता है इसे हटा दिया गया हो या इसका नाम बदल गया हो।' },
     'Smaller text': { pa: 'ਛੋਟੇ ਅੱਖਰ', hi: 'छोटे अक्षर' },
     'Larger text': { pa: 'ਵੱਡੇ ਅੱਖਰ', hi: 'बड़े अक्षर' },
-    'Remove from Saved': { pa: 'ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ', hi: 'सहेजे हुए से हटाएँ' },
+    'Remove from Saved': { pa: 'ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ', hi: 'सहेजे गए से हटाएँ' },
     'Save story': { pa: 'ਸਾਖੀ ਸੰਭਾਲੋ', hi: 'साखी सहेजें' },
     'Share story': { pa: 'ਸਾਖੀ ਸਾਂਝੀ ਕਰੋ', hi: 'साखी साझा करें' },
     'What it teaches': { pa: 'ਇਹ ਕੀ ਸਿਖਾਉਂਦੀ ਹੈ', hi: 'यह क्या सिखाती है' },
