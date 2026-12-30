@@ -76,7 +76,7 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
   {
     where: 'app/harmonium/instrument.tsx (Play freely and record)',
     text: {
-      'Press any key to play. Everything here is extra: use it when you want it.': { pa: 'ਵਜਾਉਣ ਲਈ ਕੋਈ ਵੀ ਕੁੰਜੀ ਦਬਾਓ। ਇੱਥੇ ਬਾਕੀ ਸਭ ਵਾਧੂ ਹੈ: ਜਦੋਂ ਚਾਹੋ ਵਰਤੋ।', hi: 'बजाने के लिए कोई भी कुंजी दबाएँ। यहाँ बाकी सब अतिरिक्त है: जब चाहें इस्तेमाल करें।' },
+      'Press any key to play. Everything here is extra: use it when you want it.': { pa: 'ਵਜਾਉਣ ਲਈ ਕੋਈ ਵੀ ਕੁੰਜੀ ਦਬਾਓ। ਇੱਥੇ ਬਾਕੀ ਸਭ ਵਾਧੂ ਹੈ: ਜਦੋਂ ਚਾਹੋ ਵਰਤੋ।', hi: 'बजाने के लिए कोई भी कुंजी दबाएँ। यहाँ बाकी सब ज़रूरी नहीं है: जब चाहें इस्तेमाल करें।' },
       'Harmonium': { pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' },
       'Record (on this phone only)': { pa: 'ਰਿਕਾਰਡ ਕਰੋ (ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ)', hi: 'रिकॉर्ड करें (केवल इसी फ़ोन में)' },
       'Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time.': {
@@ -121,14 +121,14 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
       'Play freely and record': { pa: 'ਖੁੱਲ੍ਹ ਕੇ ਵਜਾਓ ਅਤੇ ਰਿਕਾਰਡ ਕਰੋ', hi: 'खुलकर बजाएँ और रिकॉर्ड करें' },
       'Practice pieces ({done} of {total} played through)': { pa: 'ਅਭਿਆਸ ਦੀਆਂ ਰਚਨਾਵਾਂ ({total} ਵਿੱਚੋਂ {done} ਪੂਰੀਆਂ ਵਜਾਈਆਂ)', hi: 'अभ्यास की रचनाएँ ({total} में से {done} पूरी बजाईं)' },
       'To finish this lesson ({done} of {total})': { pa: 'ਇਹ ਸਬਕ ਪੂਰਾ ਕਰਨ ਲਈ ({total} ਵਿੱਚੋਂ {done})', hi: 'यह पाठ पूरा करने के लिए ({total} में से {done})' },
-      'Extra practice': { pa: 'ਵਾਧੂ ਅਭਿਆਸ', hi: 'अतिरिक्त अभ्यास' },
+      'Extra practice': { pa: 'ਵਾਧੂ ਅਭਿਆਸ', hi: 'और अभ्यास' },
       'The steps for {chapter} are in Start here. Practice pieces are extra: play them whenever you like.': {
         pa: '{chapter} ਦੇ ਕਦਮ ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਹਨ। ਅਭਿਆਸ ਦੀਆਂ ਰਚਨਾਵਾਂ ਵਾਧੂ ਹਨ: ਜਦੋਂ ਮਰਜ਼ੀ ਵਜਾਓ।',
-        hi: '{chapter} के कदम यहाँ से शुरू करें में हैं। अभ्यास की रचनाएँ अतिरिक्त हैं: जब चाहें बजाएँ।',
+        hi: '{chapter} के कदम यहाँ से शुरू करें में हैं। अभ्यास की रचनाएँ ज़रूरी नहीं हैं: जब चाहें बजाएँ।',
       },
       'Practice pieces are extra: play them whenever you like, as often as you like.': {
         pa: 'ਅਭਿਆਸ ਦੀਆਂ ਰਚਨਾਵਾਂ ਵਾਧੂ ਹਨ: ਜਦੋਂ ਮਰਜ਼ੀ ਅਤੇ ਜਿੰਨੀ ਵਾਰ ਮਰਜ਼ੀ ਵਜਾਓ।',
-        hi: 'अभ्यास की रचनाएँ अतिरिक्त हैं: जब चाहें और जितनी बार चाहें बजाएँ।',
+        hi: 'अभ्यास की रचनाएँ ज़रूरी नहीं हैं: जब चाहें और जितनी बार चाहें बजाएँ।',
       },
       'Start here: step {n}, {title}': { pa: 'ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ: ਕਦਮ {n}, {title}', hi: 'यहाँ से शुरू करें: कदम {n}, {title}' },
       'Practice melody': { pa: 'ਅਭਿਆਸ ਦੀ ਧੁਨ', hi: 'अभ्यास की धुन' },
@@ -363,7 +363,7 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
       'Keherva': { pa: 'ਕਹਿਰਵਾ', hi: 'कहरवा' },
       'Teentaal': { pa: 'ਤੀਨ ਤਾਲ', hi: 'तीनताल' },
       'Sa = {name}': { pa: 'ਸਾ = {name}', hi: 'सा = {name}' },
-      'Choose the Sa that suits your voice. The keys stay the same.': { pa: 'ਉਹ ਸਾ ਚੁਣੋ ਜੋ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਦੇ ਅਨੁਕੂਲ ਹੋਵੇ। ਕੁੰਜੀਆਂ ਉਹੀ ਰਹਿੰਦੀਆਂ ਹਨ।', hi: 'वह सा चुनें जो आपकी आवाज़ के अनुकूल हो। कुंजियाँ वही रहती हैं।' },
+      'Choose the Sa that suits your voice. The keys stay the same.': { pa: 'ਉਹ ਸਾ ਚੁਣੋ ਜੋ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨੂੰ ਜਚੇ। ਕੁੰਜੀਆਂ ਉਹੀ ਰਹਿੰਦੀਆਂ ਹਨ।', hi: 'वह सा चुनें जो आपकी आवाज़ पर जँचे। कुंजियाँ वही रहती हैं।' },
       'Bellows: pump to add air': { pa: 'ਧੌਂਕਣੀ: ਹਵਾ ਭਰਨ ਲਈ ਚਲਾਓ', hi: 'धौंकनी: हवा भरने के लिए चलाएँ' },
       'Bellows (volume)': { pa: 'ਧੌਂਕਣੀ (ਆਵਾਜ਼)', hi: 'धौंकनी (आवाज़)' },
       'Bellows air': { pa: 'ਧੌਂਕਣੀ ਦੀ ਹਵਾ', hi: 'धौंकनी की हवा' },

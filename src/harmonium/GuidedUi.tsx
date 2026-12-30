@@ -10,6 +10,7 @@ import { Words } from './Words';
 import { useFeel } from './hooks';
 import { fitAll, heardBpm, SPEEDS, speedLabel } from './guided';
 import { GUTTER } from './landscape';
+import { useChromeLang } from '@/chrome/useChrome';
 import { useGuided, useGuidedText } from './guidedStore';
 
 function Heading({ children, scale }: { children: React.ReactNode; scale: number }) {
@@ -55,7 +56,7 @@ export function GuidedKeyOptions() {
 }
 
 export function SpeedControl({ speed, bpm, onChange }: { speed: number; bpm: number; onChange: (v: number) => void }) {
-  const t = useTheme(), g = useGuided(), tr = useGuidedText();
+  const t = useTheme(), g = useGuided(), tr = useGuidedText(), lang = useChromeLang();
   const { x } = useFeel();
   const s = Math.min(x.textScale, 1.35);
   if (!g.on) return null;
@@ -65,7 +66,7 @@ export function SpeedControl({ speed, bpm, onChange }: { speed: number; bpm: num
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
         {SPEEDS.map((v) => <Pill key={v} label={speedLabel(v)} active={speed === v} onPress={() => onChange(v)} accessibilityLabel={tr('Speed {v}', { v: speedLabel(v) })} />)}
       </View>
-      <Note scale={s}>{`${tr('Slow down a hard part. 0.25x is four times slower than the tune.')} ${tr('{bpm} beats a minute at this speed', { bpm: heardBpm(bpm, speed) })}.`}</Note>
+      <Note scale={s}>{`${tr('Slow down a hard part. 0.25x is four times slower than the tune.')} ${tr('{bpm} beats a minute at this speed', { bpm: heardBpm(bpm, speed) })}${lang === 'en' ? '.' : '।'}`}</Note>
     </View>
   );
 }

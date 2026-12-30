@@ -57,7 +57,7 @@ function DayPage() {
     return (
       <Screen>
         {title}
-        <StateNote art={LearnPhatti} body={`${ct('This day is not open yet. It opens when the day before is finished.')} ${ct('Opens when day {n} is finished', { n: day.n - 1 })}.`}><HarmoniumButton /></StateNote>
+        <StateNote art={LearnPhatti} body={`${ct('This day is not open yet. It opens when the day before is finished.')} ${ct('Opens when day {n} is finished', { n: day.n - 1 })}${lang === 'en' ? '.' : '।'}`}><HarmoniumButton /></StateNote>
         <View style={{ marginTop: 16 }}><Button title={ct('Back to all days')} tone="ghost" onPress={() => router.dismissTo('/harmonium/days')} /></View>
       </Screen>
     );

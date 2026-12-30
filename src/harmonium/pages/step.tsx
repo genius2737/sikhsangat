@@ -24,7 +24,7 @@ import { useHarmoniumVoice, VoiceBar } from '@/voice/components';
 import { TutorTip } from '@/harmhome/HomePanel';
 import { useScreenReader } from '@/learn/hooks';
 import { Fold } from '@/learn/home';
-import { backOr, HarmoniumButton } from '@/learn/wayOn';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 // One numbered step of Start here, in the order a person learns to play: hear it and see it (one short line, the keys drawn,
 // Listen), do it (Now you try: the next key glows, gentle hints, never a fail screen), then a one-line recap and the next
