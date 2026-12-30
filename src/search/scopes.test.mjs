@@ -188,4 +188,10 @@ test('one part chosen and nothing found there: it says so, also when the best ma
   assert.match(read('./SectionResults.tsx'), /!sections\.length && !\(jump && scope === 'all'\) && !loading \?/);
 });
 
+test('where a recording comes from is named on the Credits page only, not under each result (owner, 29 Dec 2026)', () => {
+  assert.match(read('./SectionResults.tsx'), /detail: e\.ragi,/);
+  assert.doesNotMatch(read('./SectionResults.tsx'), /e\.ragi, e\.source/);
+  assert.match(read('./logic.ts'), /detail: it\.speaker \|\| it\.source,/);
+});
+
 console.log(`${passed} search scope tests passed`);

@@ -123,7 +123,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
     return {
       total: page.total,
       items: page.items.slice(0, MAX_SHOWN).map((e): Item => ({
-        id: 'kirtan:' + toPlayerItem(e).key, kind: 'track', title: e.title, gurmukhi: e.gurmukhi, detail: [e.ragi, e.source].filter(Boolean).join(' · '),
+        id: 'kirtan:' + toPlayerItem(e).key, kind: 'track', title: e.title, gurmukhi: e.gurmukhi, detail: e.ragi, // where it comes from is on the Credits page (owner, 29 Dec 2026)
         target: { pathname: '/kirtan-library', params: { q: e.title } }, names: [e.title],
       })),
     };

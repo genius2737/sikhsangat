@@ -374,7 +374,7 @@ export function vyakhyaItems(topics: { key: string; title: string; detail: strin
   for (const it of items) {
     const key = it.baniId != null ? `bani:${it.baniId}` : it.angFrom != null ? `ang:${it.angFrom}-${it.angTo ?? it.angFrom}` : '';
     if (!key || !it.title) continue;
-    out.push({ id: 'vyakhya-item:' + it.id, kind: 'vyakhya', title: it.title, detail: [it.speaker, it.source].filter(Boolean).join(' · '), target: { pathname: '/vyakhya/topic', params: { key } }, names: [it.title], extra: [it.speaker, it.source].filter(Boolean) });
+    out.push({ id: 'vyakhya-item:' + it.id, kind: 'vyakhya', title: it.title, detail: it.speaker || it.source, target: { pathname: '/vyakhya/topic', params: { key } }, names: [it.title], extra: [it.speaker, it.source].filter(Boolean) });
   }
   return out;
 }
