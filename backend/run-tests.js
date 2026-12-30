@@ -53,6 +53,7 @@ const COMMANDS = [
   "node shabadsearch.test.js",
   "node ragidisplay.test.js",
   "node adminedit.test.js",
+  "node adminform.test.js",
   "node adminaudit.test.js",
   "node adminplay.test.js",
   "node feedback.test.js",

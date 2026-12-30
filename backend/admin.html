@@ -3270,13 +3270,16 @@ async function move(id, dir) {
 }
 
 // ---------- edit dialog ----------
-function fieldHtml(f, val, id) {
+function fieldHtml(f, val, id, saved = false) {
   const v = esc(val ?? ''), a = `id="${id}" name="${esc(f.key)}" aria-describedby="${id}-err${f.hint ? ` ${id}-hint` : ''}"${f.required ? ' aria-required="true"' : ''}`;
   if (f.type === 'textarea') return `<textarea ${a}>${v}</textarea>`;
   // blankLabel: the field may be left empty (Baby names: first letter, filled in from the Gurmukhi spelling).
+  // saved: a row that is there already. What it holds is what is chosen, empty or not in the list too: the first choice
+  // must never slip in, or an edit of something else would move a Gurdwara's picture to a Guru's page.
   if (f.type === 'select') {
-    const sel = typeof val === 'boolean' ? String(val) : val || (f.blankLabel ? '' : f.options[0]); // bool: Radio's twentyFourSeven
-    return `<select ${a}>${f.blankLabel ? `<option value="" ${sel === '' ? 'selected' : ''}>${esc(f.blankLabel)}</option>` : ''}${f.options.map((o) => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    const is = val == null ? '' : String(val), sel = is || (f.blankLabel || saved ? '' : f.options[0]); // String: Radio's twentyFourSeven is true or false
+    const empty = f.blankLabel || (saved && !is ? 'Not set' : ''), other = is && !f.options.includes(is);
+    return `<select ${a}>${empty ? `<option value="" ${sel === '' ? 'selected' : ''}>${esc(empty)}</option>` : ''}${other ? `<option selected data-ours>${esc(is)}</option>` : ''}${f.options.map((o) => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   }
   return `<input ${a} type="${f.type === 'url' ? 'url' : 'text'}" value="${v}"${f.type === 'url' ? ' placeholder="https://"' : ''}>`;
 }
@@ -3304,7 +3307,7 @@ const snapshot = (form) => JSON.stringify([...new FormData(form)]);
 function openForm(def, row) {
   const form = $('#form'), dlg = $('#dlg');
   form.innerHTML = `<div class="dhead"><h2 id="dlgTitle">${row ? 'Edit' : 'Add'} · ${esc(def.label)}</h2></div>
-    <div class="dbody">${def.notice ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n)}${x.hint ? `<p class="hint" id="f${n}-hint">${esc(x.hint)}</p>` : ''}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
+    <div class="dbody">${def.notice ? `<div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n, !!row)}${x.hint ? `<p class="hint" id="f${n}-hint">${esc(x.hint)}</p>` : ''}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
       <div class="err" id="formErr" role="alert"></div></div>
     <div class="dfoot"><div class="left"><span class="dirty" id="dirty">Unsaved changes</span><span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span></div>
       <button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">${row ? 'Save changes' : 'Add item'}</button></div>`;
