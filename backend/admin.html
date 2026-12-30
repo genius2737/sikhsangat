@@ -3450,7 +3450,7 @@ function renderSearch() {
     const label = GS_OPEN[g.kind] || 'Open';
     const open = `<button type="button" class="sm${g.kind === 'list' ? ' primary' : ''}" data-gopen="${gi}:${ii}" aria-label="${esc(label)}: ${esc(it.title)}">${esc(label)}</button>`;
     const field = it.field === 'id' ? 'matched its id' : it.field ? `matched in ${it.field.replace(/\s*[(:].*$/, '')}` : '';
-    const edits = g.kind === 'tree' ? ['move', 'rename', it.hidden ? 'show' : 'hide'].map((a) => `<button type="button" class="sm" data-gtree="${a}" data-id="${esc(it.id)}" aria-label="${a}: ${esc(it.title)}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('') : '';
+    const edits = g.kind === 'tree' ? ['move', 'rename', it.hidden ? 'show' : 'hide'].filter((a) => !(it.no || []).includes(a === 'show' ? 'hide' : a)).map((a) => `<button type="button" class="sm" data-gtree="${a}" data-id="${esc(it.id)}" aria-label="${a}: ${esc(it.title)}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('') : '';
     return `<div class="gs-hit"><div class="what"><button type="button" class="open" data-gopen="${gi}:${ii}" lang="${/[਀-੿]/.test(it.title) ? 'pa' : 'en'}">${esc(it.title)}</button>
       <div class="hint">${[it.detail, field].filter(Boolean).join(' · ').split(' · ').map((x) => `<span>${esc(x)}</span>`).join(' · ')}</div>${noPlayBadge(info)}</div>
       <div class="act">${play}${pv}${open}${edits}</div></div>`;

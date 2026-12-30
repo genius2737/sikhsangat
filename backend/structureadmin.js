@@ -45,7 +45,7 @@ function entries(tree, recs) {
       names: [['Name', title], ['Punjabi', n.names.pa], ['Hindi', n.names.hi || n.hindi], ['Gurmukhi', n.gurmukhi], ['BaniDB transliteration', n.translit],
         ...(BANI_NAMES[n.baniId] || []).map((x) => ['Name', x]), ...words.map((w) => ['First letters', initials(w)]).filter((x) => x[1].length > 1), ['English name', n.names.en]],
       extra: list.flatMap((r) => [['Recording', r.title], ['Reciter', r.artist]]),
-      data: { nodeKind: n.kind, gurmukhi: n.gurmukhi || '', paths, section: paths[0]?.[0] || 'Not in any section', hidden: !!n.hidden, added: !!n.added, recordingCount: list.length },
+      data: { nodeKind: n.kind, gurmukhi: n.gurmukhi || '', paths, section: paths[0]?.[0] || 'Not in any section', hidden: !!n.hidden, added: !!n.added, recordingCount: list.length, no: [...(n.more ? ['move'] : []), ...(n.lock || [])] },
     };
   });
 }
