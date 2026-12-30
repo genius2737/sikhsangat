@@ -204,6 +204,9 @@ export const CREDIT = { pa: 'ਗੁਰਬਾਣੀ: BaniDB (api.banidb.com)', en
 const text = (s: string, x: number, y: number, size: number, fill: string, anchor: string, strong = false, font = cardFont(s, strong)) =>
   `<text x="${x}" y="${y}" font-size="${size}" font-family="${font}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`;
 
+// A line at the top or the foot stands in one row: a long day's name or a long name is written smaller, never past the edge.
+const oneRow = (s: string, size: number, room: number, wide: number) => Math.min(size, Math.floor(room / (Math.max(1, [...s].length) * wide)));
+
 export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who: Who): string {
   const th = themeOf(themeId);
   const photo = cleanPhoto(who.photo);
@@ -220,6 +223,8 @@ export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who:
   // Centre the block in the room between the top of the area and the meaning rows.
   const room = a.bottom - a.top - (meaning?.h ?? 0);
   const y0 = a.top + Math.max(0, Math.round((room - blockH) / 2)) + Math.round(fit.size * 1.15);
+  const across = a.right - a.left;
+  const foot = layout === 'frame' ? 1290 : 1318; // inside the frame's line, which stands at 1306
   const parts: string[] = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">`);
   parts.push(`<rect width="${CARD_W}" height="${CARD_H}" fill="${th.bg}"/>`);
@@ -227,7 +232,7 @@ export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who:
   if (layout === 'side') parts.push(`<rect x="96" y="${a.top}" width="8" height="${a.bottom - a.top}" fill="${th.accent}"/>`);
   // Top: the occasion, and the person's photo in a space of its own above the Gurbani.
   const labelX = layout === 'side' ? a.left : CARD_W / 2;
-  parts.push(text(c.label, labelX, 150, 48, th.sub, anchor, true));
+  parts.push(text(c.label, labelX, 150, oneRow(c.label, 48, across, 0.5), th.sub, anchor, true));
   if (photo) {
     const cx = layout === 'side' ? a.left + 130 : CARD_W / 2, cy = 360, r = 130;
     parts.push(`<defs><clipPath id="ph"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>`);
@@ -246,9 +251,9 @@ export function cardSvg(c: CardContent, themeId: ThemeId, layout: LayoutId, who:
   const ref = [c.ang ? `${c.angWord} ${c.ang}` : '', c.source].filter(Boolean).join('  ·  ');
   parts.push(`<rect x="${layout === 'side' ? a.left : CARD_W / 2 - 60}" y="1086" width="120" height="4" fill="${th.accent}"/>`);
   parts.push(text(ref, labelX, 1150, 40, th.ink, anchor, true));
-  if (name) parts.push(text(name, labelX, 1214, 38, th.sub, anchor));
-  parts.push(text(c.credit, labelX, 1280, 28, th.sub, anchor));
-  parts.push(text(APP_NAME, layout === 'side' ? CARD_W - MARGIN : CARD_W - MARGIN, 1318, 24, th.sub, 'end'));
+  if (name) parts.push(text(name, labelX, layout === 'frame' ? 1206 : 1214, oneRow(name, 38, across, 0.62), th.sub, anchor));
+  parts.push(text(c.credit, labelX, foot - 38, 28, th.sub, anchor));
+  parts.push(text(APP_NAME, CARD_W - MARGIN, foot, 24, th.sub, 'end'));
   parts.push('</svg>');
   return parts.join('');
 }

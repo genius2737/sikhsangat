@@ -146,4 +146,12 @@ for (const c of [content({}), content({ label: 'आज', source: 'आज का 
     assert.match(font, /[\u0904-\u0939]/.test(text) ? /^Mukta_400Regular$/ : /^(TiroGurmukhi|MuktaMahee)_/, text);
   }
 }
+// The frame's line runs through no word (it went through the app's name), and a long day's or person's name stays on the card.
+for (const l of LAYOUTS) for (const label of ['Sukh', 'Shaheedi: Chhote Sahibzade and Mata Gujri Ji']) for (const name of ['Gur', 'W'.repeat(40)]) {
+  const svg = cardSvg(content({ label }), 'paper', l.id, { name, photo: null }), box = /<rect x="44" y="(\d+)" width="\d+" height="(\d+)"/.exec(svg), all = rows(svg);
+  const end = box ? +box[1] + +box[2] : CARD_H; assert(all.every((r) => r.y + r.size * 0.3 < end), `${l.id}: every word above the frame's line`);
+  const foot = all.slice(-4); for (let i = 1; i < foot.length; i++) assert(foot[i].y - foot[i - 1].y >= foot[i].size + 6, 'lines at the foot stand apart');
+  const top = all.find((r) => r.text === label), who = all.find((r) => r.text === name), room = l.id === 'side' ? 834 : 888;
+  assert(label.length * top.size * 0.46 <= room, 'the label'); assert(name.length * who.size * 0.62 <= room, 'the name');
+}
 console.log('statuscards ok');
