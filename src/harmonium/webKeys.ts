@@ -1,7 +1,8 @@
 // The harmonium's keys for a screen reader or a computer keyboard on the web. A phone tells the app when a screen reader
 // is on, and each key is then a button of its own; a browser never says, so on the web every key always has its name and
 // is a button to the browser, while fingers and the mouse still go to the one view that plays several keys at once.
-// One key is in the Tab order; the arrow keys move along the keyboard, Home and End go to its ends, Enter or Space plays.
+// One key is in the Tab order; the arrow keys move along the keyboard, Home and End go to its ends, and Enter or Space
+// sounds the key for as long as it is held down, as a finger does. A screen reader only clicks, so its press has a fixed length.
 // Used by Keyboard.tsx, GameBoard.tsx and tutor/DrawnHarmonium.tsx. Pure, tested in logic.test.mjs.
 
 // The key to go to from `at`, or null when the pressed button is not one that moves.
@@ -14,7 +15,9 @@ export function keyStep(button: string, at: number, first: number, last: number)
 type Press = { key?: string; repeat?: boolean; nativeEvent?: { key?: string; repeat?: boolean }; preventDefault?: () => void; currentTarget?: any };
 export function webKeyProps(o: {
   k: number; name: string; hint?: string; tabStop: boolean; first: number; last: number;
-  play: (k: number) => void; reach?: (k: number) => void; // reach: bring this key into view
+  play: (k: number) => void; // a click: the key sounds for a moment
+  hold: (k: number, down: boolean) => void; // Enter or Space pressed (true) and let go (false)
+  reach?: (k: number) => void; // bring this key into view
 }): object {
   return {
     role: 'button',
@@ -32,10 +35,15 @@ export function webKeyProps(o: {
         return;
       }
       if (button !== 'Enter' && button !== ' ') return;
-      // A real button element makes its own click from Enter and Space; anything else is played here.
-      if (e.currentTarget?.tagName === 'BUTTON') return;
-      e.preventDefault?.();
-      if (!(e.repeat ?? e.nativeEvent?.repeat)) o.play(o.k);
+      e.preventDefault?.(); // a button element would also click by itself
+      if (!(e.repeat ?? e.nativeEvent?.repeat)) o.hold(o.k, true);
     },
+    onKeyUp: (e: Press) => {
+      const button = e.key ?? e.nativeEvent?.key ?? '';
+      if (button !== 'Enter' && button !== ' ') return;
+      e.preventDefault?.();
+      o.hold(o.k, false);
+    },
+    onBlur: () => o.hold(o.k, false), // moved on, or left the page, with the button still down
   };
 }

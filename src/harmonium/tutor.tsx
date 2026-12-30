@@ -1,7 +1,7 @@
 // Start here: the pieces of a tutor step. A drawn keyboard (not for playing) that lights the keys a step is about,
 // a drawn harmonium whose parts can be tapped, the bellows pad, the tick list, Listen, and the words boxes.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, useTheme, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -250,8 +250,10 @@ export function CheckList({ checks, at, onTap, x }: { checks: string[]; at: numb
 // The beats of the cycle are drawn in a row, the current one glowing, with what the hands do on it. Three big
 // buttons do the clap (tali), the wave (khali) and the finger tap. The step checks the order and that the beats are even.
 type Beat = 'clap' | 'wave' | 'tap';
+// A browser counts the clicks of a finger or a mouse; the click of a screen reader or of the computer's keys counts none.
+const pressedByHand = (e: GestureResponderEvent) => Platform.OS !== 'web' || ((e.nativeEvent as unknown as { detail?: number }).detail ?? 0) > 0;
 const BEAT_LABEL: Record<Beat, string> = { clap: 'Clap', wave: 'Wave', tap: 'Tap' };
-export function TaalPad({ beats, at, perCycle, onBeat, x }: { beats: Beat[]; at: number; perCycle: number; onBeat: (b: Beat) => void; x: Experience }) {
+export function TaalPad({ beats, at, perCycle, onBeat, x }: { beats: Beat[]; at: number; perCycle: number; onBeat: (b: Beat, byHand: boolean) => void; x: Experience }) {
   const ct = useChrome();
   const t = useTheme();
   const per = Math.max(1, Math.round(perCycle) || beats.length);
@@ -259,7 +261,7 @@ export function TaalPad({ beats, at, perCycle, onBeat, x }: { beats: Beat[]; at:
   const round = ct('Round {n} of {total}', { n: cycle + 1, total: Math.max(1, Math.ceil(beats.length / per)) });
   const row = beats.slice(cycle * per, cycle * per + per);
   const btn = (b: Beat, icon: 'hand-left' | 'hand-right-outline' | 'ellipse-outline', words: string) => (
-    <Pressable key={b} onPress={() => onBeat(b)} accessibilityRole="button" accessibilityLabel={ct(words)}
+    <Pressable key={b} onPress={(e) => onBeat(b, pressedByHand(e))} accessibilityRole="button" accessibilityLabel={ct(words)}
       style={({ pressed }) => ({ flex: 1, minHeight: 72, borderRadius: radius.card, borderWidth: x.highContrast ? 2 : 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 8 })}>
       <Icon name={icon} size={28} color={t.ink} />
       <Text style={[typo('bodyStrong', ct(BEAT_LABEL[b]), big(x, 16)), { color: t.ink }]}>{ct(BEAT_LABEL[b])}</Text>

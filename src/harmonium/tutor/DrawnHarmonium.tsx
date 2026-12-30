@@ -96,7 +96,7 @@ export function DrawnHarmonium({ height, minWhite, fit, orientation, labels, shi
               {layout.keys.map((r) => (
                 <KeyFace
                   key={r.key} r={r} labels={labels} shift={shift} lit={lit.includes(r.key)} both={!!both && labels !== 'none'}
-                  finger={fingers?.[r.key] ?? null} textScale={textScale} sr={sr} onTap={touch.tap} onReach={reach}
+                  finger={fingers?.[r.key] ?? null} textScale={textScale} sr={sr} onTap={touch.tap} onHold={touch.hold} onReach={reach}
                 />
               ))}
             </View>
@@ -114,7 +114,7 @@ export function DrawnHarmonium({ height, minWhite, fit, orientation, labels, shi
 }
 
 // Every touch event lists all fingers still down, so the set of sounding keys is simply worked out again each time.
-function useMultiTouch(layout: KeyboardLayout, xRef: React.MutableRefObject<number>, onDown: (k: number) => void, onUp: (k: number) => void) {
+function useMultiTouch(layout: KeyboardLayout, xRef: React.MutableRefObject<number>, onDown: (k: number, tap?: boolean) => void, onUp: (k: number) => void) {
   const [down, setDown] = useState<number[]>([]);
   const held = useRef(new Set<number>());
   const origin = useRef({ x: 0, y: 0 });
@@ -152,10 +152,16 @@ function useMultiTouch(layout: KeyboardLayout, xRef: React.MutableRefObject<numb
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const tap = useCallback((k: number) => {
     if (timer.current) { clearTimeout(timer.current); for (const h of held.current) fns.current.onUp(h); }
-    fns.current.onDown(k);
+    fns.current.onDown(k, true);
     held.current = new Set([k]);
     setDown([k]);
     timer.current = setTimeout(() => { timer.current = null; fns.current.onUp(k); held.current = new Set(); setDown([]); }, 700);
+  }, []);
+  // Web, Enter or Space on a key: it sounds until it is let go.
+  const hold = useCallback((k: number, on: boolean) => {
+    if (on === held.current.has(k)) return;
+    if (on) { held.current.add(k); fns.current.onDown(k); } else { held.current.delete(k); fns.current.onUp(k); }
+    setDown([...held.current]);
   }, []);
   const handlers = useMemo(() => ({
     onStartShouldSetResponder: () => true,
@@ -168,7 +174,7 @@ function useMultiTouch(layout: KeyboardLayout, xRef: React.MutableRefObject<numb
     onResponderRelease: end,
     onResponderTerminate: cancel,
   }), [grant, sync, end, cancel]);
-  return { down, handlers, tap };
+  return { down, handlers, tap, hold };
 }
 
 // Web: the browser must not scroll, zoom or select text while fingers are on the keys.
@@ -264,8 +270,8 @@ const Keys = memo(function Keys({ layout, black, down, lit, highContrast }: { la
 
 // The name on a key (sargam or Western, marks for komal, tivra and octave), its finger number when lit, and the
 // screen reader's button. Laid over the drawing in the same place as the key.
-const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, textScale, sr, onTap, onReach }: {
-  r: KeyRect; labels: Labels; shift: number; lit: boolean; both: boolean; finger: number | null; textScale: number; sr: boolean; onTap: (k: number) => void; onReach: (k: number) => void;
+const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, textScale, sr, onTap, onHold, onReach }: {
+  r: KeyRect; labels: Labels; shift: number; lit: boolean; both: boolean; finger: number | null; textScale: number; sr: boolean; onTap: (k: number) => void; onHold: (k: number, down: boolean) => void; onReach: (k: number) => void;
 }) {
   const ct = useChrome();
   const keyName = useKeyName();
@@ -308,7 +314,7 @@ const KeyFace = memo(function KeyFace({ r, labels, shift, lit, both, finger, tex
       </Pressable>
     );
   }
-  const web = WEB ? webKeyProps({ k: r.key, name: keyName(r.key, shift), hint: lit ? (finger != null ? ct('This is the next note. Finger {n}', { n: finger }) : ct('This is the next note')) : undefined, tabStop: r.key === MIDDLE_SA, first: 0, last: KEY_COUNT - 1, play: onTap, reach: onReach }) : null;
+  const web = WEB ? webKeyProps({ k: r.key, name: keyName(r.key, shift), hint: lit ? (finger != null ? ct('This is the next note. Finger {n}', { n: finger }) : ct('This is the next note')) : undefined, tabStop: r.key === MIDDLE_SA, first: 0, last: KEY_COUNT - 1, play: onTap, hold: onHold, reach: onReach }) : null;
   return <View pointerEvents="none" style={style} {...web}>{body}</View>;
 });
 

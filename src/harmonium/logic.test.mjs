@@ -346,11 +346,11 @@ test('the end of a recording: held keys are let go, and one with nothing played 
   assert.match(page, /useEffect\(\(\) => \(\) => stopRef\.current\(\), \[\]\)/, 'leaving the page saves');
 });
 test('web: every key has its name and can be played by a screen reader or the computer keyboard (M32)', () => {
-  const played = [], reached = [], focused = [];
+  const played = [], heldKeys = [], reached = [], focused = [];
   const el = (tagName) => ({ tagName, parentElement: { querySelector: (q) => ({ focus: () => focused.push(q) }) } });
   const names = new Set();
   for (let k = 0; k < KEY_COUNT; k++) {
-    const p = webKeyProps({ k, name: keyName(k, 0), hint: k === 14 ? 'This is the next note' : undefined, tabStop: k === MIDDLE_SA, first: 0, last: KEY_COUNT - 1, play: (y) => played.push(y), reach: (y) => reached.push(y) });
+    const p = webKeyProps({ k, name: keyName(k, 0), hint: k === 14 ? 'This is the next note' : undefined, tabStop: k === MIDDLE_SA, first: 0, last: KEY_COUNT - 1, play: (y) => played.push(y), hold: (y, on) => heldKeys.push([y, on]), reach: (y) => reached.push(y) });
     assert.equal(p.role, 'button');
     names.add(p['aria-label']);
     assert.equal(p.tabIndex, k === MIDDLE_SA ? 0 : -1, 'one Tab stop for the whole keyboard');
@@ -360,14 +360,19 @@ test('web: every key has its name and can be played by a screen reader or the co
     let stopped = 0;
     const press = (key, tag = 'DIV', repeat = false) => p.onKeyDown({ key, repeat, currentTarget: el(tag), preventDefault: () => stopped++ });
     played.length = 0;
-    press('Enter'); press(' ');
-    assert.deepEqual(played, [5, 5]);
-    press('Enter', 'BUTTON'); press(' ', 'DIV', true); press('Tab');
-    assert.deepEqual(played, [5, 5], 'a button element clicks by itself, a held key does not repeat, Tab is left alone');
+    const letGo = (key) => p.onKeyUp({ key, preventDefault: () => stopped++ });
+    heldKeys.length = 0;
+    press('Enter', 'BUTTON'); press('Enter', 'BUTTON', true); press('Tab');
+    assert.deepEqual(heldKeys, [[5, true]], 'the note starts once and is held; a held key does not repeat, Tab is left alone');
+    letGo('Tab'); letGo('Enter'); press(' '); letGo(' ');
+    assert.deepEqual(heldKeys, [[5, true], [5, false], [5, true], [5, false]], 'let go, the note ends');
+    p.onBlur();
+    assert.deepEqual(heldKeys.at(-1), [5, false], 'and it ends when the focus moves on');
+    assert.deepEqual(played, [], 'the button does not click as well');
     press('ArrowRight'); press('ArrowLeft'); press('Home'); press('End');
     assert.deepEqual(reached, [6, 4, 0, KEY_COUNT - 1]);
     assert.deepEqual(focused, ['[data-harmkey="6"]', '[data-harmkey="4"]', '[data-harmkey="0"]', `[data-harmkey="${KEY_COUNT - 1}"]`]);
-    assert.equal(stopped, 7);
+    assert.equal(stopped, 9);
   }
   assert.equal(names.size, KEY_COUNT, 'no two keys share a name');
   assert.equal(keyStep('ArrowLeft', 0, 0, 36), 0);
@@ -376,6 +381,7 @@ test('web: every key has its name and can be played by a screen reader or the co
     const src = readFileSync(new URL('./' + f, import.meta.url), 'utf8');
     assert.match(src, /const web = WEB \? webKeyProps\(\{ k: r\.key, name: keyName\(r\.key, shift\)/, f);
     assert.match(src, /style=\{style\} \{\.\.\.web\}>/, f);
+    assert.match(src, /play: onTap, hold: onHold/, f);
     assert.match(src, /WEB \? \{ role: 'group' \} : \{ accessible: !sr \}/, `${f}: the keyboard is a group on the web, not one closed element`);
   }
 });
