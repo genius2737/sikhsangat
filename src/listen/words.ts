@@ -49,6 +49,7 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Stations on their own sites': { pa: 'ਆਪਣੀਆਂ ਸਾਈਟਾਂ ਉੱਤੇ ਸਟੇਸ਼ਨ', hi: 'अपनी साइटों पर स्टेशन' },
   'Kirtan on official sites': { pa: 'ਅਧਿਕਾਰਤ ਸਾਈਟਾਂ ਉੱਤੇ ਕੀਰਤਨ', hi: 'आधिकारिक साइटों पर कीर्तन' },
   'This link could not be opened in the app. You can visit {host} yourself.': { pa: 'ਇਹ ਲਿੰਕ ਐਪ ਵਿੱਚ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਤੁਸੀਂ ਆਪ {host} ਉੱਤੇ ਜਾ ਸਕਦੇ ਹੋ।', hi: 'यह लिंक ऐप में नहीं खुल सका। आप स्वयं {host} पर जा सकते हैं।' },
+  'Opens the Amritvela screen, where it plays from YouTube.': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਸਕਰੀਨ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਜਿੱਥੇ ਇਹ ਯੂਟਿਊਬ ਤੋਂ ਚੱਲਦਾ ਹੈ।', hi: 'अमृत वेला स्क्रीन खुलती है, जहाँ यह यूट्यूब से चलता है।' },
   'Opens the Amritvela screen': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਸਕਰੀਨ ਖੁੱਲ੍ਹਦੀ ਹੈ', hi: 'अमृत वेला स्क्रीन खुलती है' },
   'Opens {host}': { pa: '{host} ਖੁੱਲ੍ਹਦਾ ਹੈ', hi: '{host} खुलता है' },
   'Plays here': { pa: 'ਇੱਥੇ ਚੱਲਦਾ ਹੈ', hi: 'यहीं चलता है' },

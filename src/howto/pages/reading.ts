@@ -38,8 +38,8 @@ const scroll = (): Slide => s(w('Auto-scroll', 'ਸਕ੍ਰੋਲ', 'स्क�
   'आप पढ़ते रहें, पाठ अपने आप ऊपर चलता है। बटनों के ऊपर धीमा या तेज़ चुनें, और रोकने के लिए फिर दबाएँ।'), { at: 'foot' });
 const save = (): Slide => s(w('Save', 'ਸੇਵ ਕਰੋ', 'सहेजें'), { k: 'icon', icon: 'heart-outline', after: 'heart' }, w(
   'Press the heart to keep this text. You find it again under More, Saved.',
-  'ਇਹ ਪਾਠ ਸੇਵ ਕਰਨ ਲਈ ਦਿਲ ਦਬਾਓ। ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲਿਆ” ਵਿੱਚ ਮਿਲੇਗਾ।',
-  'यह पाठ सेव करने के लिए दिल दबाएँ। यह “और” पेज पर “सहेजा हुआ” में मिलेगा।'), { at: 'foot' });
+  'ਇਹ ਪਾਠ ਸੇਵ ਕਰਨ ਲਈ ਦਿਲ ਦਬਾਓ। ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲੇ ਹੋਏ” ਵਿੱਚ ਮਿਲੇਗਾ।',
+  'यह पाठ सेव करने के लिए दिल दबाएँ। यह “और” पेज पर “सहेजे गए” में मिलेगा।'), { at: 'foot' });
 const find = (): Slide => s('Find in this text', { k: 'search', typed: 'ਨਾਮ', found: [LINE, LINE2] }, w(
   'Under More, at the bottom. Type a word, or the first letters of the words, and press a line to go to it.',
   'ਹੇਠਾਂ “ਹੋਰ” ਵਿੱਚ। ਕੋਈ ਸ਼ਬਦ, ਜਾਂ ਸ਼ਬਦਾਂ ਦੇ ਪਹਿਲੇ ਅੱਖਰ ਲਿਖੋ, ਅਤੇ ਪੰਗਤੀ ਦਬਾ ਕੇ ਉੱਥੇ ਜਾਓ।',
@@ -165,7 +165,7 @@ export default [
       'When there is a recording for this month, this button stands above the text. Press it to hear the reading.',
       'ਜਦੋਂ ਇਸ ਮਹੀਨੇ ਦੀ ਰਿਕਾਰਡਿੰਗ ਹੋਵੇ, ਇਹ ਬਟਨ ਪਾਠ ਦੇ ਉੱਪਰ ਹੁੰਦਾ ਹੈ। ਪਾਠ ਸੁਣਨ ਲਈ ਇਸਨੂੰ ਦਬਾਓ।',
       'जब इस महीने की रिकॉर्डिंग हो, यह बटन पाठ के ऊपर रहता है। पाठ सुनने के लिए इसे दबाएँ।'), { at: 'top' }),
-    letters(), size(), scroll(), save(), find(), follow(), copy(),
+    letters(), size(), scroll(), save(), find(), copy(),
   ]),
 
   guide('daily-quote', 'Pangti of the day', 'image', w(
@@ -194,8 +194,8 @@ export default [
       'यहाँ दबाएँ, फिर चुनें कि तस्वीर कहाँ भेजनी है: किसी दोस्त को, या अपनी फ़ोटो में।'), { at: 'middle', only: 'phone' }),
     s(w('Save Pangti', 'ਪੰਗਤੀ ਸੰਭਾਲੋ', 'पंक्ति सहेजें'), { k: 'button', icon: 'heart-outline', tone: 'ghost', then: w('Saved', 'ਸੇਵ ਕੀਤੀ ਹੋਈ', 'सेव हो गई'), icon2: 'heart' }, w(
       'It keeps this line in the app. You find it again under More, Saved. Press again to take it out.',
-      'ਇਹ ਪੰਗਤੀ ਐਪ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲਿਆ” ਵਿੱਚ ਮਿਲੇਗੀ। ਹਟਾਉਣ ਲਈ ਫਿਰ ਦਬਾਓ।',
-      'यह लाइन ऐप में रखी जाती है। यह “और” पेज पर “सहेजा हुआ” में मिलेगी। हटाने के लिए फिर दबाएँ।'), { at: 'middle', on: ['saved_quotes'] }),
+      'ਇਹ ਪੰਗਤੀ ਐਪ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲੇ ਹੋਏ” ਵਿੱਚ ਮਿਲੇਗੀ। ਹਟਾਉਣ ਲਈ ਫਿਰ ਦਬਾਓ।',
+      'यह लाइन ऐप में रखी जाती है। यह “और” पेज पर “सहेजे गए” में मिलेगी। हटाने के लिए फिर दबाएँ।'), { at: 'middle', on: ['saved_quotes'] }),
     s(w('Daily reminder', 'ਰੋਜ਼ ਯਾਦ ਦਿਵਾਓ', 'रोज़ याद दिलाएँ'), { k: 'stepper', label: w('Daily reminder', 'ਰੋਜ਼ ਯਾਦ ਦਿਵਾਓ', 'रोज़ याद दिलाएँ'), from: '7:00', to: '7:15' }, w(
       'Press it to be reminded of the line every day. The buttons beside it move the time by 15 minutes.',
       'ਹਰ ਰੋਜ਼ ਪੰਗਤੀ ਦੀ ਯਾਦ ਲਈ ਇਸਨੂੰ ਦਬਾਓ। ਨਾਲ ਵਾਲੇ ਬਟਨ ਸਮਾਂ 15 ਮਿੰਟ ਅੱਗੇ ਜਾਂ ਪਿੱਛੇ ਕਰਦੇ ਹਨ।',
@@ -527,9 +527,9 @@ export default [
       'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਅਤੇ ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਲਈ: ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਵਾਰ ਦਬਾਓ।',
       'भाई गुरदास जी और भाई गुरदास सिंह जी के लिए: पढ़ने के लिए कोई वार दबाएँ।'), { at: 'middle' }),
     s(w('Sections', 'ਭਾਗ', 'भाग'), { k: 'pills', items: [w('Section 1', 'ਭਾਗ 1', 'भाग 1'), w('Section 2', 'ਭਾਗ 2', 'भाग 2'), w('Section 3', 'ਭਾਗ 3', 'भाग 3')], pick: 1 }, w(
-      'For Bhai Nand Lal Ji and the Rehitnamas: each section has a number. Press one to read it.',
-      'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਅਤੇ ਰਹਿਤਨਾਮਿਆਂ ਲਈ: ਹਰ ਭਾਗ ਦਾ ਨੰਬਰ ਹੈ। ਪੜ੍ਹਨ ਲਈ ਕਿਸੇ ਨੂੰ ਦਬਾਓ।',
-      'भाई नंद लाल जी और रहितनामों के लिए: हर भाग का नंबर है। पढ़ने के लिए किसी को दबाएँ।'), { at: 'middle' }),
+      'For Bhai Nand Lal Ji and the Rehitnamas: open a group, such as Sections 1 to 50, then press the number to read it.',
+      'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਅਤੇ ਰਹਿਤਨਾਮਿਆਂ ਲਈ: ਪਹਿਲਾਂ ਇੱਕ ਹਿੱਸਾ ਖੋਲ੍ਹੋ, ਜਿਵੇਂ ਭਾਗ 1 ਤੋਂ 50, ਫਿਰ ਪੜ੍ਹਨ ਲਈ ਨੰਬਰ ਦਬਾਓ।',
+      'भाई नंद लाल जी और रहितनामों के लिए: पहले एक हिस्सा खोलें, जैसे भाग 1 से 50, फिर पढ़ने के लिए नंबर दबाएँ।'), { at: 'middle' }),
     s(w('Rehat Maryada texts', 'ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ', 'रहित मर्यादा पाठ'), { k: 'rows', items: [w('Rehat Maryada texts', 'ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ', 'रहित मर्यादा पाठ')] }, w(
       'At the end of the Rehitnamas page. Press a text to see its chapters.',
       'ਰਹਿਤਨਾਮਿਆਂ ਵਾਲੇ ਪੇਜ ਦੇ ਅਖੀਰ ਵਿੱਚ। ਕਿਸੇ ਪਾਠ ਨੂੰ ਦਬਾ ਕੇ ਉਸਦੇ ਚੈਪਟਰ ਵੇਖੋ।',

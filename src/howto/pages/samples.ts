@@ -18,7 +18,7 @@ export default [
       'These tiles open the pages used most. One press is enough.',
       'ਇਹ ਖਾਨੇ ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ ਪੇਜ ਖੋਲ੍ਹਦੇ ਹਨ। ਇੱਕ ਵਾਰ ਦਬਾਉਣਾ ਕਾਫ਼ੀ ਹੈ।',
       'ये खाने सबसे ज़्यादा काम आने वाले पेज खोलते हैं। एक बार दबाना काफ़ी है।'), { at: 'top' }),
-    s('Coming up', { k: 'rows', items: ['Coming up'], icon: 'calendar', detail: w('The next Gurpurab', 'ਅਗਲਾ ਗੁਰਪੁਰਬ', 'अगला गुरपुरब') }, w(
+    s(w('Next up', 'ਅੱਗੇ', 'आगे'), { k: 'rows', items: [w('Next up', 'ਅੱਗੇ', 'आगे')], icon: 'calendar', detail: w('The next Gurpurab', 'ਅਗਲਾ ਗੁਰਪੁਰਬ', 'अगला गुरपुरब') }, w(
       'The next Gurpurab or special day, with its date. Press it to open the calendar.',
       'ਅਗਲਾ ਗੁਰਪੁਰਬ ਜਾਂ ਖ਼ਾਸ ਦਿਨ, ਤਾਰੀਖ਼ ਨਾਲ। ਕੈਲੰਡਰ ਖੋਲ੍ਹਣ ਲਈ ਇਸਨੂੰ ਦਬਾਓ।',
       'अगला गुरपुरब या ख़ास दिन, तारीख़ के साथ। कैलेंडर खोलने के लिए इसे दबाएँ।'), { at: 'middle', on: ['home_today', 'calendar'] }),
@@ -74,8 +74,8 @@ export default [
       'पेज अपने आप ऊपर चलता है, हाथ ख़ाली रहते हैं। बटनों के ऊपर धीमा या तेज़ चुनें, और रोकने के लिए फिर दबाएँ।'), { at: 'foot' }),
     s(w('Save', 'ਸੇਵ ਕਰੋ', 'सहेजें'), { k: 'icon', icon: 'heart-outline', after: 'heart', then: w('The bani is saved', 'ਬਾਣੀ ਸੇਵ ਕੀਤੀ ਗਈ', 'बाणी सेव की गई') }, w(
       'Press the heart to keep this bani. You find it again under More, Saved.',
-      'ਇਹ ਬਾਣੀ ਸੇਵ ਕਰਨ ਲਈ ਦਿਲ ਦਬਾਓ। ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲਿਆ” ਵਿੱਚ ਮਿਲੇਗੀ।',
-      'यह बाणी सेव करने के लिए दिल दबाएँ। यह “और” पेज पर “सहेजा हुआ” में मिलेगी।'), { at: 'foot' }),
+      'ਇਹ ਬਾਣੀ ਸੇਵ ਕਰਨ ਲਈ ਦਿਲ ਦਬਾਓ। ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲੇ ਹੋਏ” ਵਿੱਚ ਮਿਲੇਗੀ।',
+      'यह बाणी सेव करने के लिए दिल दबाएँ। यह “और” पेज पर “सहेजे गए” में मिलेगी।'), { at: 'foot' }),
     s('Find in this text', { k: 'search', typed: 'ਸਤਿ', found: [w('A line with this word', 'ਇਸ ਸ਼ਬਦ ਵਾਲੀ ਪੰਗਤੀ', 'इस शब्द वाली लाइन'), w('Another line', 'ਇੱਕ ਹੋਰ ਪੰਗਤੀ', 'एक और पंक्ति')] }, w(
       'Under More. Type a word, or the first letters of the words, and press a line to go to it.',
       '“ਹੋਰ” ਹੇਠਾਂ। ਕੋਈ ਸ਼ਬਦ, ਜਾਂ ਸ਼ਬਦਾਂ ਦੇ ਪਹਿਲੇ ਅੱਖਰ ਲਿਖੋ, ਅਤੇ ਪੰਗਤੀ ਦਬਾ ਕੇ ਉੱਥੇ ਜਾਓ।',

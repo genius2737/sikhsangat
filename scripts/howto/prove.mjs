@@ -4,7 +4,7 @@
 // Needs the kit of scripts/deep-check (a build of the website, the server with made-up data, a stand-in for outside sites).
 // A line of a proof file: { page, slide, at, do?, see, then?, note? }
 //   page   the guide's name ("radio"); slide: its English title; at: the address to open ("/radio")
-//   do     steps before looking, each "press:NAME", "type:BOX=words", "open:/address", "wait:MS", "key:Enter", "scroll" (NAME, BOX: a part of the English name)
+//   do     steps before looking, each "press:NAME", "type:BOX=words", "open:/address", "wait:MS", "key:Enter", "focus:NAME", "scroll" (NAME, BOX: a part of the English name)
 //   see    what must be on the page (its text, or the name of a button or a box); a list: every one
 //   act    steps that do what the slide says; then: what must be on the page after them; gone: what must not be there any more
 //   note   why something is not pressed here (it needs a phone, a sign-in, the internet); then `see` alone is the proof, or code: "file:line"
@@ -20,6 +20,7 @@ async function step(p, s) {
   const i = s.indexOf(':'), [how, what] = i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)];
   if (how === 'press') { const exact = what.startsWith('='), n = exact ? what.slice(1) : what, name = exact ? new RegExp('^' + esc(n).source + '$', 'i') : esc(n); let l; for (const r of ['button', 'link', 'tab', 'switch', 'radio', 'checkbox', 'menuitem', 'option', 'combobox', 'slider']) { const x = p.getByRole(r, { name }); if (await x.count()) { l = x.filter({ visible: true }).first(); if (await l.count()) break; l = undefined; } } l ??= p.getByText(name).filter({ visible: true }).first(); await l.click({ timeout: 5000 }); await p.waitForTimeout(600); }
   else if (how === 'type') { const [box, text] = what.split('='); const l = p.getByRole('textbox', { name: esc(box) }).or(p.getByPlaceholder(esc(box))).or(p.getByRole('searchbox', { name: esc(box) })).filter({ visible: true }).first(); await l.fill(text, { timeout: 5000 }); await p.waitForTimeout(900); }
+  else if (how === 'focus') await p.locator(`[aria-label^="${what}"]`).first().focus();
   else if (how === 'open') await p.go(what, 600); else if (how === 'wait') await p.waitForTimeout(+what); else if (how === 'key') { await p.keyboard.press(what); await p.waitForTimeout(500); }
   else if (how === 'scroll') { await p.mouse.move(195, 500); await p.mouse.wheel(0, 3000); await p.waitForTimeout(500); } else throw new Error('unknown step ' + s);
 }

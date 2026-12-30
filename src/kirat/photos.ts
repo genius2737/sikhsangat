@@ -6,11 +6,12 @@ import { LIMITS, TEXT, photoFailText, photoMime, photoProblem, photoUrl } from '
 
 export type Picked = { uri: string; mime: string; size: number | null };
 
-// Opens the phone's photo chooser (no camera, no account). Returns the pictures chosen, at most `room`, or [] when cancelled.
+// Opens the phone's photo chooser (no camera, no account). Returns the pictures chosen, or [] when cancelled:
+// a browser can give more than `room`, and the page keeps the first ones and says so.
 export async function choosePhotos(room: number): Promise<Picked[]> {
   const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: room > 1, selectionLimit: Math.max(1, Math.min(room, LIMITS.photos)), quality: 0.6, exif: false });
   if (r.canceled || !r.assets?.length) return [];
-  return r.assets.slice(0, room).map((a) => ({ uri: a.uri, mime: photoMime(a.mimeType, a.uri), size: typeof a.fileSize === 'number' ? a.fileSize : null }));
+  return r.assets.map((a) => ({ uri: a.uri, mime: photoMime(a.mimeType, a.uri), size: typeof a.fileSize === 'number' ? a.fileSize : null }));
 }
 
 // Sends one picture; returns its id on the server, or throws an Error whose message can be shown as it is.

@@ -382,6 +382,7 @@ test('the reciter drop-downs find a name typed in Gurmukhi, Hindi or English let
 
 test('Follow along: the speed stands together, whole, on a line that wraps', () => {
   const c = read('./components.tsx'), bar = c.slice(c.indexOf('export function FollowBar'));
+  assert.match(bar, /label=\{narrow \? '' : tr\('restart', L\)\} accessibilityLabel=\{tr\('restart', L\)\}/, 'on a phone the speed stands on the first row, not half under the player');
   assert.match(bar, /flexWrap: 'wrap'[^\n]*\n\s*\{fa\.started/);
   assert.doesNotMatch(bar.slice(0, bar.indexOf('fa.timedItems')), /<ScrollRow/);
 });

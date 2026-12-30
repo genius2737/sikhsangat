@@ -147,6 +147,8 @@ t('the walk marks a bani read today in the Nitnem tab\'s store, in the same read
   const walk = read('../../app/amritvela-routine/read.tsx');
   assert.match(walk, /markFinished\(baniKey\(step\.id\), 'Morning'\)/, 'Ardas read here is the morning\'s, also before 4');
   assert.match(walk, /<BaniView /);
+  assert.equal((walk.match(/<BaniView key=[^\n]* part="Morning"/g) || []).length, 2, 'the reader inside marks the morning too, not the part of the day the clock says');
+  assert.match(read('../Reader.tsx'), /markFinished\(key, part \?\? partOfDay\(/);
   assert.match(read('../../app/bani/[id].tsx'), /export function BaniView/);
   assert.match(walk, /if \(next === null\) stop\(\); else openStep\(next, true\)/, 'Next opens the following step, Finish goes back');
   // Stop and Finish go back to the routine screen below (opened from it), else take this step's place: never a second copy.

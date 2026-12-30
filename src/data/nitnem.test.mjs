@@ -51,7 +51,7 @@ test('Ardas is marked for the part of the day it was opened from, not for the ho
   for (const w of ['Morning', 'Evening', 'Night']) assert.equal(partOfDay(NITNEM, ids(w)), w);
   assert.equal(partOfDay(NITNEM, [22, 24, 11]), null, 'from the prayers of Gutkas: by the hour');
   assert.equal(partOfDay(NITNEM, [2, 21, 24]), null); assert.equal(partOfDay(NITNEM, undefined), null);
-  assert.match(readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8'), /markFinished\(key, partOfDay\(NITNEM, gutka\?\.ids\)\)/);
+  assert.match(readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8'), /markFinished\(key, part \?\? partOfDay\(NITNEM, gutka\?\.ids\)\)/);
 });
 test('M6: Start opens the bani of this hour', () => {
   const g = nitnemGroups(NITNEM, ARDAS);

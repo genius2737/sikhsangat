@@ -121,7 +121,7 @@ export default function SikhnetPlay() {
             ) : !found.length ? <StateNote art={EmptySearch} body={L.noResults} />
               : by === 'category' ? (
                 <ArchGrid flat>
-                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name} detail={recordingCount(n, lang)} mark={n.toLocaleString()} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
+                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name.replace(/(\S)\/(\S)/g, '$1 / $2') /* a line can break there, not inside a word */} detail={recordingCount(n, lang)} mark={n.toLocaleString()} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
                 </ArchGrid>
               ) : (
                 <>

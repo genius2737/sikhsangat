@@ -126,12 +126,17 @@ test('an empty list names the buttons that fill it, as they stand on the Shabad 
 test('night reading colours the Back arrow and the question mark too, and the bar names the recording that plays', () => {
   const page = read('app/pothi/shabad.tsx');
   assert.match(page, /headerLeft: [^\n]*<StackBack color=\{t\.ink\} \/>/); assert.match(page, /headerRight: [^\n]*<HowButton color=\{t\.ink\} \/>/);
+  assert.match(read('src/pothi/PlayAlong.tsx'), /label=\{`\$\{x\.title\} · \$\{singer\(x\.artist\)\}`\}/, 'two recordings of one singer with a long name are told apart: the name of the recording comes first');
   assert.match(read('src/pothi/PlayAlong.tsx'), /\{mine \? ` · \$\{track\.title\}` : ''\}/);
 });
 test('in a list the arrows and Remove name their shabad, for someone who hears the page', () => {
   const page = read('app/pothi/list.tsx');
   for (const k of ['moveUp', 'moveDown', 'remove']) assert.ok(page.includes('label={`${S.' + k + '}: ${r.first}`}'), k);
 });
+test('at night the recordings on a shabad take the night colours too', () => {
+  assert.match(read('app/pothi/shabad.tsx'), /<DarkContext\.Provider value=\{p\.night \|\| appDark\}><Recordings /);
+});
+
 test('every line is marked as a draft and given to the native reader', () => {
   assert.match(read('src/pothi/translations.ts'), /EVERY line is a NEW DRAFT/);
   assert.match(read('scripts/audit/native-list.mjs'), /POTHI_EN, POTHI_PA, POTHI_HI/);

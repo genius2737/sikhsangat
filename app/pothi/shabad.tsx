@@ -38,6 +38,7 @@ import { useReading } from '@/reading/useReading';
 import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/listen/placement';
 import { ReaderAudioBar, useReaderAudio, useReaderPlay } from '@/library/ReaderAudio';
 import { Recordings } from '@/readaudio/Recordings';
+import { DarkContext, useDark } from '@/store';
 import { StackBack } from '@/StackBack';
 import { HowButton } from '@/howto/Button';
 
@@ -68,7 +69,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const aids = useMemo(() => shabad?.lines.map((l) => ({ ...aidsOfLine(l), id: l.id, gurmukhi: l.gurmukhi, ang: l.ang ?? undefined, line: l.line ?? undefined, english: l.english, translit: l.roman })) ?? null, [shabad]);
   const reading = useReading(aids);
   const p = { ...st.prefs, gurmukhi: reading.letters.gurmukhi, roman: reading.letters.roman, letters: reading.letters.devanagari, english: reading.meanings.en, punjabi: reading.meanings.pa, hindi: reading.meanings.hi };
-  const t = useReadingTheme(p.night);
+  const t = useReadingTheme(p.night), appDark = useDark();
   const iconText = iconTextColor(useA11yPass(), t.icon); // the pothi's theme: night reading has its own
   const [fromPhone, setFromPhone] = useState(false);
   const [err, setErr] = useState<'' | 'load' | 'missing'>('');
@@ -220,7 +221,8 @@ function Reading({ id, listId }: { id: number; listId: string }) {
               <Text style={[typo('small', S.respect), { color: t.sub }]}>{S.respect}</Text>
             </View>
           ) : null}
-          <Recordings place={place} plays={pa.tracks.length + paath.tracks.length} known={pa.known && paath.known} />
+          {/* It takes the app's colours: at night they were the day's grey on the dark page. */}
+          <DarkContext.Provider value={p.night || appDark}><Recordings place={place} plays={pa.tracks.length + paath.tracks.length} known={pa.known && paath.known} /></DarkContext.Provider>
           <LanguageChooser have={reading.have} navy={p.night} />
           {!following && pa.track ? <Text style={[typo('small', S.tapLine), { color: t.sub, marginBottom: 8 }]}>{S.tapLine}</Text> : null}
           <View onLayout={(e) => { textTop.current = e.nativeEvent.layout.y; }}>

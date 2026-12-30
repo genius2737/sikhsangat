@@ -242,7 +242,7 @@ export default [
     s('Next page', { k: 'button', icon: 'arrow-forward' }, w(
       '“Next page” at the bottom takes you forward and “Back” takes you back. The app remembers the page where you stopped.',
       'ਹੇਠਾਂ “ਅਗਲਾ ਪੰਨਾ” ਅੱਗੇ ਲੈ ਜਾਂਦਾ ਹੈ ਅਤੇ “ਪਿੱਛੇ” ਵਾਪਸ। ਐਪ ਯਾਦ ਰੱਖਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਕਿਸ ਪੇਜ ’ਤੇ ਰੁਕੇ ਸੀ।',
-      'नीचे “अगला पृष्ठ” आगे ले जाता है और “पीछे” वापस। ऐप याद रखता है कि आप किस पेज पर रुके थे।'), { at: 'foot' }),
+      'नीचे “अगला पृष्ठ” अगले पेज पर ले जाता है और “वापस” पिछले पर। ऐप याद रखता है कि आप किस पेज पर रुके थे।'), { at: 'foot' }),
     s('Hear it', { k: 'pills', items: ['Hear it', 'Hear it slowly'], pick: 0 }, w(
       'Under a letter or word, where a sound is ready. Press to hear it, or hear it slowly.',
       'ਅੱਖਰ ਜਾਂ ਸ਼ਬਦ ਦੇ ਹੇਠਾਂ, ਜਿੱਥੇ ਆਵਾਜ਼ ਤਿਆਰ ਹੈ। ਸੁਣਨ ਲਈ ਦਬਾਓ, ਜਾਂ ਹੌਲੀ ਸੁਣੋ।',
@@ -480,7 +480,7 @@ export default [
     s('Next line', { k: 'button', icon: 'arrow-forward' }, w(
       '“Next line” goes on and “Back” goes one card back. After the last card you see the lines that will come back first.',
       '“ਅਗਲੀ ਸਤਰ” ਅੱਗੇ ਅਤੇ “ਪਿੱਛੇ” ਇੱਕ ਕਾਰਡ ਵਾਪਸ। ਆਖ਼ਰੀ ਕਾਰਡ ਤੋਂ ਬਾਅਦ ਉਹ ਵਾਕ ਦਿਸਦੇ ਹਨ ਜੋ ਪਹਿਲਾਂ ਮੁੜ ਆਉਣਗੇ।',
-      '“अगली पंक्ति” आगे और “पीछे” एक कार्ड वापस। आख़िरी कार्ड के बाद वे वाक्य दिखते हैं जो पहले फिर आएँगे।'), { at: 'foot' }),
+      '“अगली पंक्ति” अगले और “वापस” पिछले कार्ड पर ले जाता है। आख़िरी कार्ड के बाद वे वाक्य दिखते हैं जो पहले फिर आएँगे।'), { at: 'foot' }),
   ]),
 
   guide('learn/record', 'Record the letters', 'mic', w(
@@ -575,7 +575,7 @@ export default [
       'See the days and the time you have practised, and how many days in a row.',
       'ਵੇਖੋ ਕਿੰਨੇ ਦਿਨ ਅਤੇ ਕਿੰਨਾ ਸਮਾਂ ਅਭਿਆਸ ਕੀਤਾ, ਅਤੇ ਕਿੰਨੇ ਦਿਨ ਲਗਾਤਾਰ।',
       'देखें कितने दिन और कितना समय अभ्यास किया, और कितने दिन लगातार।'), { at: 'end', on: ['harm_home'] }),
-    s(w('More ways to practise', 'ਅਭਿਆਸ ਦੇ ਹੋਰ ਤਰੀਕੇ', 'अभ्यास के और तरीके'), { k: 'rows', items: [w('30-day course', '30 ਦਿਨਾਂ ਦਾ ਕੋਰਸ', '30 दिन का कोर्स'), w('Guided play', 'ਸੇਧ ਨਾਲ ਵਜਾਉਣਾ', 'मार्गदर्शन के साथ बजाना'), w('Drone and patterns', 'ਡਰੋਨ ਅਤੇ ਪੈਟਰਨ', 'ड्रोन और पैटर्न'), w('Timing game', 'ਤਾਲ ਦੀ ਖੇਡ', 'ताल का खेल')] }, w(
+    s(w('More ways to practise', 'ਅਭਿਆਸ ਦੇ ਹੋਰ ਤਰੀਕੇ', 'अभ्यास के और तरीके'), { k: 'rows', items: [w('30-day course', '30 ਦਿਨਾਂ ਦਾ ਕੋਰਸ', '30 दिन का कोर्स'), w('Guided play', 'ਸੇਧ ਨਾਲ ਵਜਾਉਣਾ', 'मार्गदर्शन के साथ बजाना'), w('Drone and practice', 'ਡਰੋਨ ਅਤੇ ਅਭਿਆਸ', 'ड्रोन और अभ्यास'), w('Falling notes', 'ਡਿੱਗਦੇ ਸੁਰ', 'गिरते सुर')] }, w(
       'One short lesson a day, keys that light up for you, patterns over a steady Sa, or a game with falling notes.',
       'ਰੋਜ਼ ਇੱਕ ਛੋਟਾ ਪਾਠ, ਚਮਕਦੀਆਂ ਕੁੰਜੀਆਂ ਨਾਲ ਵਜਾਉਣਾ, ਟਿਕੇ ਹੋਏ ਸਾ ਨਾਲ ਪੈਟਰਨ, ਜਾਂ ਡਿੱਗਦੇ ਸੁਰਾਂ ਦੀ ਖੇਡ।',
       'रोज़ एक छोटा पाठ, चमकती कुंजियों के साथ बजाना, टिके हुए सा के साथ पैटर्न, या गिरते सुरों का खेल।'), { at: 'end', on: ['harm_home'] }),
@@ -947,11 +947,11 @@ export default [
     'Notes that needed a hint are saved here. Play each one right and it leaves the list.',
     'ਜਿਨ੍ਹਾਂ ਸੁਰਾਂ ਵਿੱਚ ਮਦਦ ਚਾਹੀਦੀ ਸੀ, ਉਹ ਇੱਥੇ ਹਨ। ਹਰ ਇੱਕ ਸਹੀ ਵਜਾਓ, ਉਹ ਲਿਸਟ ਵਿੱਚੋਂ ਨਿਕਲ ਜਾਵੇਗਾ।',
     'जिन सुरों में मदद चाहिए थी, वे यहाँ हैं। हर एक सही बजाएँ, वह लिस्ट से निकल जाएगा।'), [
-    sideways,
     s('Practise these notes', { k: 'button', icon: 'barbell', then: w('The first key glows', 'ਪਹਿਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ', 'पहली कुंजी चमकती है') }, w(
       'Above the keys. The notes come one by one; press the key that glows.',
       'ਕੁੰਜੀਆਂ ਦੇ ਉੱਪਰ। ਸੁਰ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਆਉਂਦੇ ਹਨ; ਚਮਕਦੀ ਕੁੰਜੀ ਦਬਾਓ।',
       'कुंजियों के ऊपर। सुर एक-एक करके आते हैं; चमकती कुंजी दबाएँ।'), { at: 'foot' }),
+    sideways,
     s('Hear it', { k: 'button', icon: 'volume-high', tone: 'ghost' }, w(
       'Plays the note slowly before you press it. If you miss it, “Show me” comes to help. Stop takes you back to the list.',
       'ਦਬਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਸੁਰ ਹੌਲੀ ਵਜਾ ਕੇ ਸੁਣਾਉਂਦਾ ਹੈ। ਗਲਤੀ ਹੋਵੇ ਤਾਂ “ਮੈਨੂੰ ਵਿਖਾਓ” ਮਦਦ ਕਰਦਾ ਹੈ। “ਰੋਕੋ” ਲਿਸਟ ’ਤੇ ਵਾਪਸ ਲੈ ਜਾਂਦਾ ਹੈ।',

@@ -94,7 +94,7 @@
 {"page":"library/saved","slide":"Try again","at":"/library/saved","see":[],"note":"Phone app only: app/library/saved.tsx, src/library/offline.ts:14"},
 {"page":"library/saved","slide":"Delete all downloads","at":"/library/saved","see":[],"note":"Phone app only: app/library/saved.tsx, src/library/offline.ts:14"},
 {"page":"library/saved","slide":"Open the Library","at":"/library/saved","see":"Saving for offline works in the Android and iPhone apps","act":"press:Open the Library","to":"/library"},
-{"page":"library/karaoke","slide":"Open the Library","at":"/library/karaoke","see":"Nothing playing","act":"press:Open the Library","to":"/library"},
+{"page":"library/karaoke","slide":"Open the Kirtan library","at":"/library/karaoke","see":"Nothing playing","act":"press:Open the Kirtan library","to":"/kirtan-library"},
 {"page":"library/karaoke","slide":"Play and pause","at":"/library/album?artist=bhai-testa-singh&name=Bhai%20TestA%20Singh&album=Test%20album&heading=","do":["press:Sing along: Test track 7","wait:1500"],"see":["Back 10 sec","Volume","Sleep timer","Going back does not stop the recording"]},
 {"page":"library/karaoke","slide":"Show lines","at":"/library/album?artist=bhai-testa-singh&name=Bhai%20TestA%20Singh&album=Test%20album&heading=","do":["press:Sing along: Test track 7","wait:1500"],"see":["Show lines","The Gurbani line being sung"],"act":"press:=Show lines","gone":"Practise a part"},
 {"page":"library/karaoke","slide":"Text size","at":"/library/album?artist=bhai-testa-singh&name=Bhai%20TestA%20Singh&album=Test%20album&heading=","do":["press:Sing along: Test track 7","wait:1500"],"see":["Text size","Letters and meanings"],"act":"press:Larger Gurbani text"},

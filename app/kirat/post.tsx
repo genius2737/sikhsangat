@@ -127,6 +127,7 @@ export default function KiratPost() {
     let picked: Awaited<ReturnType<typeof choosePhotos>> = [];
     try { picked = await choosePhotos(room); } catch { setPhotoError(EN.photoDenied); return; }
     if (!picked.length) return;
+    if (picked.length > room) { setPhotoError(EN.photoLimit); picked = picked.slice(0, room); }
     setAdding((n) => n + picked.length);
     for (const p of picked) {
       try {

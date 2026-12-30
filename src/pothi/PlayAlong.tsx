@@ -102,7 +102,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
           <Dropdown
             label={S.recording}
             value={track.id}
-            choices={tracks.map((x) => ({ value: x.id, label: `${singer(x.artist)} · ${x.title}${x.attached ? '' : ` · ${S.suggested}`}` }))}
+            choices={tracks.map((x) => ({ value: x.id, label: `${x.title} · ${singer(x.artist)}${x.attached ? '' : ` · ${S.suggested}`}` }))}
             onChange={(id) => pa.pick(id)}
           />
         </View>
@@ -113,7 +113,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
             return (
               <Pill
                 key={x.id}
-                label={`${singer(x.artist)} · ${x.title}`}
+                label={`${x.title} · ${singer(x.artist)}`} // the name of the recording first: two by one singer read alike
                 tail={x.attached ? '' : ` · ${S.suggested}`}
                 active={sel}
                 onPress={() => pa.pick(x.id)}
@@ -136,7 +136,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
           {mine && duration > 0 ? (
             <SeekBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
           ) : (
-            <Text style={[typo('label', S.listen), { color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion="polite">
+            <Text style={[typo('label', S.listen), { color: t.onNavy }]} numberOfLines={2} accessibilityLiveRegion="polite">
               {failed ? S.playFail : busy ? S.opening : mine ? `${S.paused} ${clock(currentTime)}` : `${S.listen}${lang === 'en' ? ` (${PA.listen})` : ''} · ${track.title}`}
             </Text>
           )}

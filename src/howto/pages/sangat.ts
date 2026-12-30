@@ -607,8 +607,8 @@ export default [
     'एक ख़बर अपने पेज पर, अख़बार के नाम और तारीख़ के साथ।'), [
     s('Save', { k: 'icon', icon: 'heart-outline', after: 'heart', bar: 'News' }, w(
       'Press the heart at the top to keep this news. You find it again under More, Saved.',
-      'ਇਹ ਖ਼ਬਰ ਸੇਵ ਕਰਨ ਲਈ ਉੱਪਰ ਦਿਲ ਦਬਾਓ। ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲਿਆ” ਵਿੱਚ ਮਿਲੇਗੀ।',
-      'यह ख़बर सेव करने के लिए ऊपर दिल दबाएँ। यह “और” पेज पर “सहेजा हुआ” में मिलेगी।'), { at: 'bar' }),
+      'ਇਹ ਖ਼ਬਰ ਸੇਵ ਕਰਨ ਲਈ ਉੱਪਰ ਦਿਲ ਦਬਾਓ। ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲੇ ਹੋਏ” ਵਿੱਚ ਮਿਲੇਗੀ।',
+      'यह ख़बर सेव करने के लिए ऊपर दिल दबाएँ। यह “और” पेज पर “सहेजे गए” में मिलेगी।'), { at: 'bar' }),
     s('Read full story', { k: 'button', icon: 'newspaper' }, w(
       'For a paper’s story, this button opens the paper’s own page with the whole story.',
       'ਅਖ਼ਬਾਰ ਦੀ ਖ਼ਬਰ ਹੋਵੇ, ਤਾਂ ਇਹ ਬਟਨ ਪੂਰੀ ਖ਼ਬਰ ਵਾਲਾ ਅਖ਼ਬਾਰ ਦਾ ਆਪਣਾ ਪੇਜ ਖੋਲ੍ਹਦਾ ਹੈ।',

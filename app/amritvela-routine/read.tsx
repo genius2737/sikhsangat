@@ -84,10 +84,10 @@ export default function RoutineStep() {
         <Stack.Screen options={{ title: name(step) }} />
         {/* A new step is a new reader: its place, its end and its Read today mark are its own. */}
         {inNitnemReader(step.id) ? (
-          <BaniView key={`${i}-${step.id}`} id={String(step.id)} top={bar} after={after(next !== null ? 'Next' : 'Finish')} />
+          <BaniView key={`${i}-${step.id}`} id={String(step.id)} part="Morning" top={bar} after={after(next !== null ? 'Next' : 'Finish')} />
         ) : (
           // Ardas: the text and the reader key of the Gutkas reader, which the Nitnem tab opens it in (the short form, as there).
-          <BaniView key={`${i}-${step.id}`} id={String(step.id)} top={bar} after={after(next !== null ? 'Next' : 'Finish')}
+          <BaniView key={`${i}-${step.id}`} id={String(step.id)} part="Morning" top={bar} after={after(next !== null ? 'Next' : 'Finish')}
             readerId={baniKey(step.id)} load={async () => { const b = await getListedBani(step.id); return baniText(b.items, b.choices.includes('s') ? 's' : b.choices[0] ?? 's'); }} />
         )}
       </>

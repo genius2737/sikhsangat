@@ -25,8 +25,8 @@ const pageLanguage = () => s('Language of this page', { k: 'dropdown', items: [w
 /** The heart beside a recording. */
 const heart = () => s('Save', { k: 'icon', icon: 'heart-outline', after: 'heart' }, w(
   'Press the heart beside a recording to keep it among your saved things, under More, Saved.',
-  'ਰਿਕਾਰਡਿੰਗ ਨਾਲ ਵਾਲਾ ਦਿਲ ਦਬਾਓ। ਉਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲਿਆ” ਵਿੱਚ ਰਹੇਗੀ।',
-  'रिकॉर्डिंग के पास का दिल दबाएँ। वह “और” पेज पर “सहेजा हुआ” में रहेगी।'), { at: 'middle' });
+  'ਰਿਕਾਰਡਿੰਗ ਨਾਲ ਵਾਲਾ ਦਿਲ ਦਬਾਓ। ਉਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲੇ ਹੋਏ” ਵਿੱਚ ਰਹੇਗੀ।',
+  'रिकॉर्डिंग के पास का दिल दबाएँ। वह “और” पेज पर “सहेजे गए” में रहेगी।'), { at: 'middle' });
 
 /** The arrow that saves a recording on the phone. */
 const keepOffline = () => s(w('Keep it on the phone', 'ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੋ', 'फ़ोन में रखें'), { k: 'icon', icon: 'arrow-down-circle', after: 'trash', then: w('It plays without internet', 'ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ', 'बिना इंटरनेट चलती है') }, w(
@@ -166,12 +166,12 @@ export default [
       'यह तब रहता है जब रिकॉर्डिंग के बोल हों। यह गाने का पेज खोलता है, बोल आपके सामने रहते हैं।'), { at: 'end', on: ['karaoke_library'] }),
     s(w('Add to my Nitnem recordings', 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ', 'मेरी नितनेम रिकॉर्डिंग में जोड़ें'), { k: 'icon', icon: 'folder', after: 'checkmark-circle' }, w(
       'Puts this recording in your own Nitnem folder, under More, Saved. The button under it opens the page it came from.',
-      'ਇਹ ਰਿਕਾਰਡਿੰਗ ਤੁਹਾਡੇ ਨਿਤਨੇਮ ਫੋਲਡਰ ਵਿੱਚ ਜਾਂਦੀ ਹੈ, “ਹੋਰ” ਵਿੱਚ “ਸੰਭਾਲਿਆ” ਹੇਠਾਂ। ਉਸਦੇ ਹੇਠਲਾ ਬਟਨ ਉਹ ਪੇਜ ਖੋਲ੍ਹਦਾ ਹੈ ਜਿੱਥੋਂ ਇਹ ਚਲਾਈ ਸੀ।',
-      'यह रिकॉर्डिंग आपके नितनेम फ़ोल्डर में जाती है, “और” में “सहेजा हुआ” के नीचे। उसके नीचे का बटन वह पेज खोलता है जहाँ से यह चलाई थी।'), { at: 'end' }),
+      'ਇਹ ਰਿਕਾਰਡਿੰਗ ਤੁਹਾਡੇ ਨਿਤਨੇਮ ਫੋਲਡਰ ਵਿੱਚ ਜਾਂਦੀ ਹੈ, “ਹੋਰ” ਵਿੱਚ “ਸੰਭਾਲੇ ਹੋਏ” ਹੇਠਾਂ। ਉਸਦੇ ਹੇਠਲਾ ਬਟਨ ਉਹ ਪੇਜ ਖੋਲ੍ਹਦਾ ਹੈ ਜਿੱਥੋਂ ਇਹ ਚਲਾਈ ਸੀ।',
+      'यह रिकॉर्डिंग आपके नितनेम फ़ोल्डर में जाती है, “और” में “सहेजे गए” के नीचे। उसके नीचे का बटन वह पेज खोलता है जहाँ से यह चलाई थी।'), { at: 'end' }),
     s('Close', { k: 'player', title: REC1, press: 'close' }, w(
       'Close stops the sound and puts the player away. To keep listening while you read, press Back instead.',
       '“ਬੰਦ ਕਰੋ” ਆਵਾਜ਼ ਰੋਕ ਕੇ ਪਲੇਅਰ ਹਟਾ ਦਿੰਦਾ ਹੈ। ਸੁਣਦੇ ਹੋਏ ਕੁਝ ਹੋਰ ਵੇਖਣਾ ਹੋਵੇ ਤਾਂ “ਪਿੱਛੇ” ਦਬਾਓ।',
-      '“बंद करें” आवाज़ रोककर प्लेयर हटा देता है। सुनते हुए कुछ और देखना हो तो “पीछे” दबाएँ।'), { at: 'top' }),
+      '“बंद करें” आवाज़ रोककर प्लेयर हटा देता है। सुनते हुए कुछ और देखना हो तो “वापस” दबाएँ।'), { at: 'top' }),
   ]),
 
   guide('amritvela', 'Amritvela Trust', 'sunrise', w(
@@ -497,10 +497,10 @@ export default [
     'The words of the recording that is playing, lit as they are sung, with tools to practise.',
     'ਜੋ ਰਿਕਾਰਡਿੰਗ ਚੱਲ ਰਹੀ ਹੈ ਉਸਦੇ ਬੋਲ, ਗਾਉਣ ਦੇ ਨਾਲ ਚਮਕਦੇ ਹੋਏ, ਅਤੇ ਅਭਿਆਸ ਦੇ ਬਟਨ।',
     'जो रिकॉर्डिंग चल रही है उसके बोल, गाने के साथ चमकते हुए, और अभ्यास के बटन।'), [
-    s('Open the Library', { k: 'button', tone: 'ghost' }, w(
+    s(w('Open the Kirtan library', 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਖੋਲ੍ਹੋ', 'कीर्तन लाइब्रेरी खोलें'), { k: 'button', tone: 'ghost' }, w(
       'If nothing is playing, press this, find a recording and press Sing along under it. Then its words open here.',
       'ਜੇ ਕੁਝ ਨਹੀਂ ਚੱਲ ਰਿਹਾ, ਇਹ ਦਬਾਓ, ਰਿਕਾਰਡਿੰਗ ਲੱਭੋ ਅਤੇ ਉਸ ਹੇਠਾਂ “ਨਾਲ ਗਾਓ” ਦਬਾਓ। ਫਿਰ ਬੋਲ ਇੱਥੇ ਖੁੱਲ੍ਹਦੇ ਹਨ।',
-      'अगर कुछ नहीं चल रहा, यह दबाएँ, रिकॉर्डिंग खोजें और उसके नीचे “साथ गाएँ” दबाएँ। फिर बोल यहाँ खुलते हैं।'), { at: 'middle', on: ['library'] }),
+      'अगर कुछ नहीं चल रहा, यह दबाएँ, रिकॉर्डिंग खोजें और उसके नीचे “साथ गाएँ” दबाएँ। फिर बोल यहाँ खुलते हैं।'), { at: 'middle', on: ['kirtan_library'] }),
     s(w('Play and pause', 'ਚਲਾਓ ਅਤੇ ਰੋਕੋ', 'चलाएँ और रोकें'), { k: 'player', title: 'Sing along' }, w(
       'The player at the top has play, ten seconds back or forward, volume and the sleep timer. Going back does not stop the recording.',
       'ਉੱਪਰਲੇ ਪਲੇਅਰ ਵਿੱਚ ਚਲਾਉਣਾ, ਦਸ ਸਕਿੰਟ ਪਿੱਛੇ ਜਾਂ ਅੱਗੇ, ਆਵਾਜ਼ ਅਤੇ ਨੀਂਦ ਟਾਈਮਰ ਹੈ। ਪਿੱਛੇ ਜਾਣ ਨਾਲ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਰੁਕਦੀ।',
@@ -621,7 +621,7 @@ export default [
     s(w('Whose page it is', 'ਪੇਜ ਕਿਸਦਾ ਹੈ', 'पेज किसका है'), { k: 'page', icon: 'globe' }, w(
       'The line at the top names the website the page comes from. Press Back to return to where you were.',
       'ਉੱਪਰਲੀ ਲਾਈਨ ਦੱਸਦੀ ਹੈ ਕਿ ਪੇਜ ਕਿਸ ਵੈੱਬਸਾਈਟ ਦਾ ਹੈ। ਜਿੱਥੇ ਸੀ ਉੱਥੇ ਮੁੜਨ ਲਈ “ਪਿੱਛੇ” ਦਬਾਓ।',
-      'ऊपर की लाइन बताती है कि पेज किस वेबसाइट का है। जहाँ थे वहाँ लौटने के लिए “पीछे” दबाएँ।'), { at: 'top' }),
+      'ऊपर की लाइन बताती है कि पेज किस वेबसाइट का है। जहाँ थे वहाँ लौटने के लिए “वापस” दबाएँ।'), { at: 'top' }),
     s(w('Play all', 'ਸਾਰੇ ਚਲਾਓ', 'सभी चलाएँ'), { k: 'button', icon: 'play' }, w(
       'When the page holds recordings, this button plays them one after another in the app’s player.',
       'ਜਦੋਂ ਪੇਜ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗਾਂ ਹੋਣ, ਇਹ ਬਟਨ ਉਨ੍ਹਾਂ ਨੂੰ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ ਚਲਾਉਂਦਾ ਹੈ।',

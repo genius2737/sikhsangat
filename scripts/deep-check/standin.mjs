@@ -12,7 +12,10 @@ function answer(u, method, body) {
   if (h === 'api.banidb.com') {
     if (p === '/v2/banis') { const b = sample('banis-all.json'); return Array.isArray(b) ? b : b.items || Object.values(b).find(Array.isArray); }
     const bm = /^\/v2\/banis\/(\d+)$/.exec(p);
-    if (bm) { const j = sample('banis-2.json'), all = sample('banis-all.json').items, e = all.find((x) => x.ID === +bm[1]); if (e && j.baniInfo) Object.assign(j.baniInfo, { baniID: +bm[1], unicode: e.gurmukhiUni || j.baniInfo.unicode, english: e.transliterations?.english || e.transliteration || j.baniInfo.english }); if (Array.isArray(j.verses)) j.verses = many(j.verses, 60, bump); return j; }
+    if (bm) { const j = sample('banis-2.json'), all = sample('banis-all.json').items, e = all.find((x) => x.ID === +bm[1]); if (e && j.baniInfo) Object.assign(j.baniInfo, { baniID: +bm[1], unicode: e.gurmukhiUni || j.baniInfo.unicode, english: e.transliterations?.english || e.transliteration || j.baniInfo.english }); if (Array.isArray(j.verses)) j.verses = many(j.verses, 60, bump);
+      // Barah Maha (the Sangrand page): plain test lines that carry the number at the end of each verse, so the month's part is found.
+      if (+bm[1] === 27) j.verses.forEach((v, i) => { v.verse.verse.unicode = `ਟੈਸਟ ਲਾਈਨ ${i + 1} ${i % 4 === 3 ? `॥${[...String((i + 1) / 4)].map((c) => '੦੧੨੩੪੫੬੭੮੯'[+c]).join('')}॥` : '॥'}`; });
+      return j; }
     if (p.startsWith('/v2/hukamnamas')) { const j = sample('banidb-hukamnama-2026-11-25.json'), m = /(\d{4})\/(\d+)\/(\d+)$/.exec(p), d = new Date(); j.date.gregorian = m ? { year: +m[1], month: +m[2], date: +m[3] } : { year: d.getFullYear(), month: d.getMonth() + 1, date: d.getDate() }; return j; }
     // Names and lines below that BaniDB would give are plain test words, never made to look like Gurbani.
     if (p === '/v2/amritkeertan') return { headers: Array.from({ length: 20 }, (_, i) => ({ HeaderID: i + 1, GurmukhiUni: `ਟੈਸਟ ਸਿਰਲੇਖ ${i + 1}`, Transliterations: { en: `Test heading ${i + 1}` } })) };

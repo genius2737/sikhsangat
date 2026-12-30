@@ -110,7 +110,7 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
     currentPermission().then(setPerm);
   }, [start]);
   // Only days still ahead, the next one first (H12).
-  const matches = useMemo(() => reminderChoices(events, new Date(), q, (e) => `${eventTitle(e, lang)} ${ct(e.category)}`), [events, q, start, lang, ct]);
+  const matches = useMemo(() => reminderChoices(events, new Date(), q, (e) => `${(['en', 'pa', 'hi'] as const).map((l) => eventTitle(e, l)).join(' ')} ${ct(e.category)}`), [events, q, start, lang, ct]);
   const title = titleIn(d, events, lang);
   const put = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   const submit = async () => {

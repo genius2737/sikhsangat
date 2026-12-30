@@ -141,6 +141,8 @@ test('the screens use the one-line searchable list, the picker and the in-app li
   assert.ok(/openLink\(post\.videoUrl/.test(detail) && /copy\('video', post\.videoUrl/.test(detail) && !/Linking\./.test(detail), 'the video opens in the app\'s own viewer, or is copied');
   assert.ok(/photoUrl\(API_URL/.test(detail) && /photoUrl\(API_URL/.test(index), 'photos show on the post and on its card');
   assert.ok(/X-Kirat-Key/.test(post), 'the author sees their own photos while the post waits');
+  assert.match(post, /if \(picked\.length > room\) \{ setPhotoError\(EN\.photoLimit\); picked = picked\.slice\(0, room\); \}/, 'a fifth photo is not dropped without a word');
+  assert.doesNotMatch(photos, /slice\(0, room\)/);
   assert.ok(read('package.json').includes('"expo-image-picker"'), 'expo-image-picker is a dependency');
 });
 

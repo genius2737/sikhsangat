@@ -28,7 +28,7 @@ import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
-import { partOfDay } from './nitnem/now';
+import { type NitnemTime, partOfDay } from './nitnem/now';
 import { NITNEM } from './data/nitnem';
 import { usePaathPoints } from './points/store';
 import { readerLayout, tuckAfterScroll, type ReaderLayout, type Tuck } from './reader/layout';
@@ -97,10 +97,11 @@ function AwakeWhileFocused() {
 // is timed, a wash when it is an estimate; while there is one, auto-scroll and Follow along rest. `heading`: which lines are
 // titles, shown smaller and centred. `fromTop`: always opened at its top. `loading`: what stands there while it loads.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, version, onShare, meanings: ownMeanings, lead, heading, fromTop, loading }: {
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, version, onShare, meanings: ownMeanings, lead, heading, fromTop, loading, part }: {
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
   // What is being read, for its recordings (src/readaudio): a bani is known by its number; an Ang or a page says its Granth.
   place?: Place; gutka?: Gutka;
+  part?: NitnemTime; // the part of the day this reading is for, whatever the clock says (Ardas of the Amritvela routine)
   follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
   version?: string; // which version of the text this is, said with the credit
   onShare?: (words: string) => void; // Share, for a text that is passed on whole (the Hukamnama): its lines as they are shown
@@ -367,7 +368,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     if (earlierRef.current) { if (!startsAgain(seen.current.size, y.current, view.current.h, isRead())) return; earlierRef.current = null; }
     if (finished.current) return; // read through in this visit: looking back over it does not make it unread
     if (isRead()) {
-      markFinished(key, partOfDay(NITNEM, gutka?.ids));
+      markFinished(key, part ?? partOfDay(NITNEM, gutka?.ids));
       finished.current = true;
     } else {
       savePosition(key, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: vs.length, seen: packSeen(seen.current) });

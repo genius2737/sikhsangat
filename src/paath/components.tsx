@@ -2,7 +2,7 @@
 // src/readaudio/Recordings.tsx) and the Follow along bar under the text. Nothing shows while the switch is off. Listen only opens the official page or player (the in-app viewer):
 // the app never downloads, stores or proxies the audio.
 import React, { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { Cols, MIN_TOUCH, Pill, SectionTitle, typo, useTheme, radius } from '@/ui';
 import { useLines } from '@/display/lines';
@@ -240,6 +240,9 @@ export function BaniLibrary({ tracks, lang }: { tracks: LibraryTrack[]; lang: La
 // Hidden while word sync is in use (the reader's audio bar lights the words then).
 export function FollowBar({ fa }: { fa: FollowAlong }) {
   const t = useTheme();
+  // On a phone the strip has room for one row and its note (src/reader/layout.ts): the first button is its icon alone,
+  // or the speed went to a second row, half under the player.
+  const narrow = useWindowDimensions().width < 480;
   if (!fa.enabled) return null;
   const L = fa.lang;
   if (fa.mode === 'wordsync') {
@@ -250,7 +253,7 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
     <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingTop: 8 }} accessibilityLabel={tr('follow', L)}>
       {/* It wraps: in one scrolling line the + stood half under the arrow of the row on a phone. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
-        {fa.started ? <Pill label={tr('restart', L)} icon="refresh" onPress={fa.restart} /> : null}
+        {fa.started ? <Pill label={narrow ? '' : tr('restart', L)} accessibilityLabel={tr('restart', L)} icon="refresh" onPress={fa.restart} /> : null}
         {!timed ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Pill label="−" accessibilityLabel={`${tr('slower', L)}, ${fa.wpm} ${tr('wpm', L)}`} disabled={fa.wpm <= MIN_WPM} onPress={() => fa.setWpm(fa.wpm - WPM_STEP)} />
