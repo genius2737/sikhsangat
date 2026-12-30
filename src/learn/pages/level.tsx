@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, fonts, GText, GURMUKHI_LINE, P, Pill, ProgressBar, Row, Screen, type, typo, useTheme } from '@/ui';
+import { Button, fonts, GText, GURMUKHI_LINE, P, ProgressBar, Screen, type, typo, useTheme } from '@/ui';
 import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
+import { Dropdown } from '@/dropdown/Dropdown';
 import { LHeading, LearnRow } from '@/learn/components';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
-import { useExperience, useCoursePath, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
+import { useExperience, useCoursePath, useLearn, useLearnData, useLook } from '@/learn/hooks';
+import type { LessonSpeech } from '@/gurmukhi/joinSpeech';
+import { useLessonSpeech } from '@/gurmukhi/useLessonSpeech';
 import { HearIt } from '@/learn/components';
 import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, TRACING_LEVEL, UNLOCK_AT, unitLevel } from '@/learn/logic';
 import { useContent } from '@/content';
@@ -20,13 +23,13 @@ function LevelPage() {
   const t = useTheme();
   const ct = useChrome();
   const { n: raw } = useLocalSearchParams<{ n?: string }>();
-  const n = Math.min(LAST_LEVEL, Math.max(1, Number(raw) || 1));
+  const n = Math.min(LAST_LEVEL, Math.max(1, Math.floor(Number(raw)) || 1));
   const level = LEVELS[n - 1];
   const { state, ready, skipTrace } = useLearn();
   const path = useCoursePath(); // feat_learn_gurmukhi_v2: levels the course has opened are open here too
   const x = useExperience();
   const look = useLook(x);
-  const speech = useSpeech(x.speechRate);
+  const speech = useLessonSpeech(x.speechRate);
   const s = x.textScale;
   if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: ct('Level {n}', { n }) }} /></Screen>;
   const open = n <= state.reached;
@@ -69,7 +72,7 @@ function LevelPage() {
 }
 
 // What there is to look at before practising. Every Gurmukhi item can be heard when the phone has a Punjabi voice.
-function LearnPart({ n, speech }: { n: number; speech: { available: boolean; speak: (s: string) => void } }) {
+function LearnPart({ n, speech }: { n: number; speech: LessonSpeech }) {
   const t = useTheme();
   const ct = useChrome();
   const say = useSaid('learn');
@@ -128,9 +131,8 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
     return (
       <>
         <LHeading x={x}>{n === 5 ? ct('Words by theme') : ct('Sentences by theme')}</LHeading>
-        <Row gap={8} style={{ marginBottom: 12 }}>
-          {themes.map((th) => <Pill key={th} label={ct(th === 'home' ? 'The home' : th[0].toUpperCase() + th.slice(1))} active={th === shown} onPress={() => setTheme(th)} />)}
-        </Row>
+        <Dropdown style={{ marginBottom: 12, maxWidth: 420 }} label={ct('Word topic')} value={shown} onChange={setTheme}
+          choices={themes.map((th) => ({ value: th, label: ct(th === 'home' ? 'The home' : th[0].toUpperCase() + th.slice(1)) }))} />
         {n === 5
           ? d.words.filter((w) => w.theme === shown).map((w) => row(w.id, w.gurmukhi, [meaning(w.english), w.roman], w.gurmukhi))
           : d.sentences.filter((w) => w.theme === shown).map((w) => (

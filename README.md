@@ -16,7 +16,7 @@ The main sections that are on by default:
 - **Gurdwaras**: find Gurdwaras near you or in a city (OpenStreetMap data), with directions.
 - **Baby names**: Sikh names with meanings, Gurmukhi, pronunciation, a shortlist, and a button for the first letter of today's Hukamnama.
 - **Listen**: Radio (official streams and players) and Kirtan, the **Library** (SikhLive.com recordings, streamed, with permission), the **Kirtan library** by raga and ragi, Katha, Videos and Paath audio. The Library needs an import first: `node scripts/import-library.js <path to csv>` (see `docs/DEPLOY.md`). The app keeps text and links only and streams each track. A track is stored on the phone only when someone taps Save for offline.
-- **Learn Gurmukhi** (letters, Barakhadi chart, letter sounds) and **Sing Kirtan** tools in kirtan karaoke (tune guide, sing after the ragi, slower practice, music only, practice log).
+- **Learn Gurmukhi** (letters, Painti Akhri chart, letter sounds) and **Sing Kirtan** tools in kirtan karaoke (tune guide, sing after the ragi, slower practice, music only, practice log).
 - **Pangti of the day**, the **Today** block on Home, calendar **reminders**, the **Gurbani alarm**, the **Credits** page, and a side menu on wide screens.
 
 Built but off by default (switch on from the dashboard when ready). Each one waits for a check:

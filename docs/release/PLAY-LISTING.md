@@ -49,7 +49,7 @@ Kirtan and listening
 - Continue where you left off, from Home or Listen.
 
 Learn and grow
-- Learn Gurmukhi step by step, with the full Barakhadi chart.
+- Learn Gurmukhi step by step, with the full Painti Akhri chart.
 - Sing Kirtan: sing along with the kirtan lines lit in time, and practise at a slower speed. Your practice stays on your phone.
 - A Pangti of the day from today's Hukamnama.
 
@@ -134,7 +134,7 @@ Sangat Saathi - ਸੰਗਤ ਸਾਥੀ
 - ਜਿੱਥੇ ਛੱਡਿਆ ਸੀ, ਉੱਥੋਂ ਅੱਗੇ ਸੁਣੋ।
 
 ਸਿੱਖੋ
-- ਗੁਰਮੁਖੀ ਕਦਮ ਕਦਮ ਸਿੱਖੋ, ਪੂਰੀ ਬਾਰਾਖੜੀ ਨਾਲ।
+- ਗੁਰਮੁਖੀ ਕਦਮ ਕਦਮ ਸਿੱਖੋ, ਪੂਰੀ ਪੈਂਤੀ ਅੱਖਰੀ ਨਾਲ।
 - ਕੀਰਤਨ ਗਾਓ: ਪੰਗਤੀਆਂ ਗਾਉਣ ਦੇ ਨਾਲ ਨਾਲ ਜਗਦੀਆਂ ਹਨ, ਅਤੇ ਹੌਲੀ ਰਫ਼ਤਾਰ ਤੇ ਅਭਿਆਸ ਕਰ ਸਕਦੇ ਹੋ। ਤੁਹਾਡਾ ਅਭਿਆਸ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੇ ਹੀ ਰਹਿੰਦਾ ਹੈ।
 - ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚੋਂ ਅੱਜ ਦੀ ਪੰਗਤੀ।
 
@@ -202,7 +202,7 @@ Sangat Saathi - संगत साथी
 - जहाँ छोड़ा था, वहीं से आगे सुनें।
 
 सीखें
-- गुरमुखी कदम-दर-कदम सीखें, पूरी बारहखड़ी के साथ।
+- गुरमुखी कदम-दर-कदम सीखें, पूरी पैंती अखरी के साथ।
 - कीर्तन गाएँ: पंक्तियाँ गायन के साथ-साथ जगमगाती हैं, और धीमी गति पर अभ्यास कर सकते हैं। आपका अभ्यास आपके फ़ोन पर ही रहता है।
 - आज के हुकमनामे से आज की पंक्ति।
 
@@ -241,13 +241,13 @@ the limit in its heading, and checks this table. `node backend/storelisting.test
 |---|---|---|
 | App name | 30 | 13 |
 | Short description | 80 | 79 |
-| Full description | 4000 | 2234 |
+| Full description | 4000 | 2237 |
 | Release notes | 500 | 228 |
 | App name, pa | 30 | 25 |
 | Short description, pa | 80 | 57 |
-| Full description, pa | 4000 | 2005 |
+| Full description, pa | 4000 | 2009 |
 | Release notes, pa | 500 | 221 |
 | App name, hi | 30 | 25 |
 | Short description, hi | 80 | 58 |
-| Full description, hi | 4000 | 1997 |
+| Full description, hi | 4000 | 1999 |
 | Release notes, hi | 500 | 229 |

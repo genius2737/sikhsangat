@@ -9,10 +9,11 @@ import { LIFE_GROUPS } from './life.ts';
 import { DISCOVER_GROUPS } from './discover.ts';
 import { CHECK2_GROUPS } from './check2.ts';
 import { CHECK4_GROUPS } from './check4.ts';
+import { CHECK6_GROUPS } from './check6.ts';
 import { CHECK7_GROUPS } from './check7.ts';
 import { CHECK11_GROUPS } from './check11.ts';
 import { CHECK14_GROUPS } from './check14.ts';
 import { CHECK15_GROUPS } from './check15.ts';
 
-export const PLAIN_GROUPS: DraftGroup[] = [...NAV_GROUPS, ...PLACES_GROUPS, ...READING_GROUPS, ...LISTENING_GROUPS, ...LIFE_GROUPS, ...DISCOVER_GROUPS, ...CHECK2_GROUPS, ...CHECK4_GROUPS, ...CHECK7_GROUPS, ...CHECK11_GROUPS, ...CHECK14_GROUPS, ...CHECK15_GROUPS];
+export const PLAIN_GROUPS: DraftGroup[] = [...NAV_GROUPS, ...PLACES_GROUPS, ...READING_GROUPS, ...LISTENING_GROUPS, ...LIFE_GROUPS, ...DISCOVER_GROUPS, ...CHECK2_GROUPS, ...CHECK4_GROUPS, ...CHECK6_GROUPS, ...CHECK7_GROUPS, ...CHECK11_GROUPS, ...CHECK14_GROUPS, ...CHECK15_GROUPS];
 export const PLAIN_TEXT: DraftGroup['text'] = Object.assign({}, ...PLAIN_GROUPS.map((g) => g.text));

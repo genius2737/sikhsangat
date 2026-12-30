@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Speech from 'expo-speech';
@@ -8,7 +8,9 @@ import { useDisplay } from '@/display/context';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '@/data/course';
 import { useTheme } from '@/ui';
+import { keepSame } from './kept';
 import { sayAloud } from './say';
+import { drop, take } from '@/voice/floor';
 import {
   Answer, applyPlacement, CourseData, CourseState, dayKey, EMPTY_COURSE, EMPTY_STATE, experience, Experience, finishCheck, finishReading, LearnData, LearnState,
   parseCourse, parseState, record, recordCourse, setPage, toPassages, toSentences, toWords,
@@ -134,12 +136,13 @@ export function useToday() {
 }
 
 // ---------- content: admin lists (or the bundled seed) plus the letter data ----------
+const learnData = keepSame((words, sentences, passages): LearnData => ({
+  letters: LETTERS, vowels: VOWELS, signs: SIGNS, nukta: NUKTA_LETTERS, base: BASE_SOUND,
+  words: toWords(words), sentences: toSentences(sentences), passages: toPassages(passages),
+}));
 export function useLearnData(): LearnData {
   const { content } = useContent();
-  return useMemo(() => ({
-    letters: LETTERS, vowels: VOWELS, signs: SIGNS, nukta: NUKTA_LETTERS, base: BASE_SOUND,
-    words: toWords(content.learn_words), sentences: toSentences(content.learn_sentences), passages: toPassages(content.learn_passages),
-  }), [content.learn_words, content.learn_sentences, content.learn_passages]);
+  return useMemo(() => learnData(content.learn_words, content.learn_sentences, content.learn_passages), [content.learn_words, content.learn_sentences, content.learn_passages]);
 }
 
 // ---------- how the games feel for this learner ----------
@@ -196,18 +199,21 @@ export function hasHindiVoice(): Promise<boolean> {
   hindiVoice ??= check().then((ok) => ok || new Promise<boolean>((res) => setTimeout(() => check().then(res, () => res(false)), 1500))).catch(() => false);
   return hindiVoice;
 }
+let nextSpeech = 0;
 export function useSpeech(rate = 1) {
+  const id = useRef(`speech${nextSpeech++}`).current; // its name on the one-sound floor (src/voice/floor.ts)
   const [available, setAvailable] = useState(false);
   const [checked, setChecked] = useState(false); // true once the phone has answered whether it has a Punjabi voice
   useEffect(() => {
     let live = true;
     hasPunjabiVoice().then((ok) => { if (live) { setAvailable(ok); setChecked(true); } });
-    return () => { live = false; Speech.stop(); };
-  }, []);
+    return () => { live = false; drop(id); Speech.stop(); };
+  }, [id]);
   const speak = useCallback((text: string) => {
     if (!available || !text) return;
+    take(id, () => { Speech.stop(); });
     Speech.stop();
     sayAloud(text, { language: 'pa-IN', rate }); // Gurbani is refused there
-  }, [available, rate]);
+  }, [available, rate, id]);
   return { available, checked, speak };
 }

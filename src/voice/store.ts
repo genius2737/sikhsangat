@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useChromeLang } from '@/chrome/useChrome';
+import { ownerNow, subscribeOwner } from './floor';
 import { DEFAULT_PREFS, parsePrefs, savePrefs, voiceLangFor, type Lang, type VoicePrefs } from './logic';
 
 export const VOICE_KEY = 'sangat-saathi:voice:v1';
@@ -41,8 +42,5 @@ export const setMicOn = (on: boolean) => mic.set(on);
 export const useMicOn = () => useSyncExternalStore(mic.subscribe, mic.get);
 
 // ---------- one voice at a time ----------
-// Whoever starts speaking claims the voice; the others pause. A human recording claims it too.
-const owner = store<string | null>(null);
-export const claim = (id: string) => owner.set(id);
-export const ownerNow = () => owner.get();
-export const useOwner = () => useSyncExternalStore(owner.subscribe, owner.get);
+// Whoever starts to sound takes the floor (./floor.ts); the others stop. A human recording takes it too.
+export const useOwner = () => useSyncExternalStore(subscribeOwner, ownerNow);

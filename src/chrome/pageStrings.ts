@@ -17,6 +17,7 @@ export const SAID_ALSO: string[] = [
   '{n} headlines about politics or crime are left out.',
   'Level {n}: {title}',
   'Line {n}',
+  'Painti Akhri: {letter}',
   'Page {n} of {total}',
   'Question {n} of {total}',
   'Recording: {name}',

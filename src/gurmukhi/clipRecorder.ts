@@ -8,6 +8,7 @@ import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder,
 } from 'expo-audio';
 import { explainFirst } from '@/onboarding/explain';
+import { drop as leaveFloor, take } from '@/voice/floor';
 
 // silent: the last take held no sound (a wrong microphone, or it was stopped at once), so the screen can say so.
 export type ClipState = 'idle' | 'recording' | 'ready' | 'silent' | 'denied' | 'unavailable';
@@ -22,6 +23,7 @@ export const MAX_CLIP_MS = 5000;
 // controls (which need doNotMix).
 const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', interruptionModeAndroid: 'doNotMix', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
 
+let nextId = 0;
 export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const player = useAudioPlayer(null);
@@ -33,6 +35,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   const began = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const live = useRef(true);
+  const id = useRef(`take${nextId++}`).current; // its name on the one-sound floor (src/voice/floor.ts)
   const busy = useRef(false);
 
   const drop = () => { if (uri.current) { try { new File(uri.current).delete(); } catch { /* already gone */ } uri.current = null; } };
@@ -52,7 +55,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   // Bumped by Discard and by leaving: a start still waiting (the permission question, the recorder being prepared)
   // then records nothing, so the microphone never opens after the card has gone.
   const gen = useRef(0);
-  useEffect(() => { live.current = true; return () => { live.current = false; gen.current++; haltRef.current().finally(drop); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { live.current = true; return () => { live.current = false; gen.current++; leaveFloor(id); haltRef.current().finally(drop); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (playing && status.didJustFinish) setPlaying(false); }, [status.didJustFinish, playing]);
 
   const stop = useCallback(async () => {
@@ -79,6 +82,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
       if (!ok) { if (live.current) setState('denied'); return; }
       try { player.pause(); } catch { /* nothing playing */ }
       setPlaying(false);
+      take(id, () => { stopRef.current(); }); // nothing else sounds into the microphone
       drop();
       await setAudioModeAsync({ ...PLAYBACK, allowsRecording: true });
       await recorder.prepareToRecordAsync();
@@ -93,7 +97,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
       await setAudioModeAsync(PLAYBACK).catch(() => {});
       if (live.current) setState('unavailable');
     } finally { busy.current = false; }
-  }, [recorder, player, maxMs]);
+  }, [recorder, player, maxMs, id]);
 
   const discard = useCallback(() => {
     gen.current++;
@@ -103,8 +107,9 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   }, [player, halt]);
   const play = useCallback(() => {
     if (!uri.current) return;
+    take(id, () => { try { player.pause(); } catch { /* nothing playing */ } setPlaying(false); });
     try { player.replace({ uri: uri.current }); player.play(); setPlaying(true); } catch { setPlaying(false); }
-  }, [player]);
+  }, [player, id]);
   const stopPlaying = useCallback(() => { try { player.pause(); } catch { /* nothing playing */ } setPlaying(false); }, [player]);
   const base64 = useCallback(async () => (uri.current ? new File(uri.current).base64().catch(() => null) : null), []);
 

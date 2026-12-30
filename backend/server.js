@@ -633,7 +633,7 @@ const CONFIG_FIELDS = [
   { key: 'gurdwara_map_first', label: 'Gurdwara map: which one opens first (google needs the Google map switch on)', type: 'select', options: ['google', 'openstreetmap'], default: 'google' },
   { key: 'feat_gurdwara_follow', label: 'Feature: Follow and Mark visited on Gurdwaras, and My Gurdwaras (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_barakhadi', label: 'Feature: Barakhadi chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; text only, no audio)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_barakhadi', label: 'Feature: Painti Akhri chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; text only, no audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj_speed_fix', label: 'Feature: Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },
@@ -654,7 +654,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_learn_roomy', label: 'Feature: Roomy Learn layout (more space between sections, taller rows and buttons, a little more line height, today\'s step on one card and the settings folded behind one row on the Learn home; most room for little learners and seniors; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_learn_gurmukhi_v2', label: 'Feature: Learn Gurmukhi / Punjabi as one path (the step-by-step course leads on the Learn home; passing letters, vowel signs, special signs and words opens game levels 2 to 5; help to add the phone\'s Punjabi voice; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_gurmukhi_record', label: 'Feature: Record the letters in the app (a person you give a recorder code records each Gurmukhi letter, vowel sign, barakhadi box and word in Learn Gurmukhi, hears it back, redoes it and sends it; approved recordings play in the course before the phone\'s voice; needs Gurmukhi sound)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurmukhi_record', label: 'Feature: Record the letters in the app (a person you give a recorder code records each Gurmukhi letter, vowel sign, Painti Akhri box and word in Learn Gurmukhi, hears it back, redoes it and sends it; approved recordings play in the course before the phone\'s voice; needs Gurmukhi sound)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_shabads', label: 'Feature: Shabads in Learn Harmonium (harmonium notes for about five well-known shabads, worked out from Library recordings and marked "to be checked by a teacher" until checked in the dashboard; hear the ragi sing each line, then play it; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harm_guided', label: 'Feature: Guided harmonium keyboard (Demo plays the piece first, then it is your turn; Learn lights the next key and waits; Play along at 0.25x to 1x; sargam with the Western name beside it; fit all keys or scroll; finger numbers on the alankar drills only; works offline; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
@@ -898,7 +898,7 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_desktop_menu',
   // On since 2026-12-20 (owner: new features on by default): the 14 Dec screen jobs. Sections pane in every bani reader
   // (job 112); every BaniDB bani in Granths and in Gutkas and Pothi Sahib, grouped in folders (job 114); design polish and
-  // the Credits page (jobs 121 and 122); Pangti of the day (135); Learn Gurmukhi with its Barakhadi chart (136); Gurdwara
+  // the Credits page (jobs 121 and 122); Pangti of the day (135); Learn Gurmukhi with its Painti Akhri chart (136); Gurdwara
   // details (137).
   'feat_path_side_pane', 'feat_sources', 'feat_gutkas_pothi', 'feat_granths_regroup', 'feat_design_polish', 'feat_credits_page',
   'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details',

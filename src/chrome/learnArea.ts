@@ -158,16 +158,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Practice': { pa: 'ਅਭਿਆਸ', hi: 'अभ्यास' },
     'Sound quiz': { pa: 'ਆਵਾਜ਼ ਵਾਲੀ ਪ੍ਰਸ਼ਨੋਤਰੀ', hi: 'आवाज़ वाली प्रश्नोत्तरी' },
     'Back to letters': { pa: 'ਅੱਖਰਾਂ ਤੇ ਵਾਪਸ', hi: 'अक्षरों पर वापस' },
-    'Tap a letter to see it large, hear how it sounds in English letters, and try some words.': {
-      pa: 'ਕਿਸੇ ਅੱਖਰ ਨੂੰ ਵੱਡਾ ਵੇਖਣ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਉਸ ਦੀ ਧੁਨੀ ਜਾਣਨ ਅਤੇ ਕੁਝ ਸ਼ਬਦ ਅਜ਼ਮਾਉਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ।',
-      hi: 'किसी अक्षर को बड़ा देखने, अंग्रेज़ी अक्षरों में उसकी ध्वनि जानने और कुछ शब्द आज़माने के लिए उसे दबाएँ।',
-    },
-    'Tap a letter to see it large, hear how it sounds in English letters, and try some words. Audio may come in a later update.': {
-      pa: 'ਕਿਸੇ ਅੱਖਰ ਨੂੰ ਵੱਡਾ ਵੇਖਣ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਉਸ ਦੀ ਧੁਨੀ ਜਾਣਨ ਅਤੇ ਕੁਝ ਸ਼ਬਦ ਅਜ਼ਮਾਉਣ ਲਈ ਉਸ ਨੂੰ ਦਬਾਓ। ਆਵਾਜ਼ ਕਿਸੇ ਅਗਲੇ ਅੱਪਡੇਟ ਵਿੱਚ ਆ ਸਕਦੀ ਹੈ।',
-      hi: 'किसी अक्षर को बड़ा देखने, अंग्रेज़ी अक्षरों में उसकी ध्वनि जानने और कुछ शब्द आज़माने के लिए उसे दबाएँ। आवाज़ किसी अगले अपडेट में आ सकती है।',
-    },
     'Practice: {n} questions': { pa: 'ਅਭਿਆਸ: {n} ਸਵਾਲ', hi: 'अभ्यास: {n} सवाल' },
-    'Barakhadi: every letter with every vowel sign': { pa: 'ਬਾਰਾਖੜੀ: ਹਰ ਅੱਖਰ ਹਰ ਲਗ ਨਾਲ', hi: 'बारहखड़ी: हर अक्षर हर मात्रा के साथ' },
     'Each sign is shown on ਕ. With no sign (mukta), ਕ reads "ka".': {
       pa: 'ਹਰ ਲਗ ਕ ਉੱਤੇ ਦਿਖਾਈ ਗਈ ਹੈ। ਬਿਨਾਂ ਲਗ (ਮੁਕਤਾ) ਤੋਂ ਕ ਨੂੰ "ka" ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ।',
       hi: 'हर मात्रा ਕ पर दिखाई गई है। बिना मात्रा (मुक्ता) के ਕ को "ka" पढ़ा जाता है।',
@@ -214,7 +205,6 @@ export const LEARN_AREA: Record<string, Words> = {
       pa: 'ਆਫ਼ਲਾਈਨ: ਰਿਕਾਰਡਿੰਗਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ, ਇਸ ਲਈ ਜੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੋਵੇ ਤਾਂ ਉਹ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।',
       hi: 'ऑफ़लाइन: रिकॉर्डिंग तक नहीं पहुँच सकते, इसलिए फ़ोन की अपनी आवाज़ हो तो वही इस्तेमाल होती है।',
     },
-    'Barakhadi: a letter with each vowel sign': { pa: 'ਬਾਰਾਖੜੀ: ਹਰ ਲਗ ਨਾਲ ਇੱਕ ਅੱਖਰ', hi: 'बारहखड़ी: हर मात्रा के साथ एक अक्षर' },
     'Pick a letter, then tap each box to hear it.': { pa: 'ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਸੁਣਨ ਲਈ ਹਰ ਖ਼ਾਨਾ ਦਬਾਓ।', hi: 'एक अक्षर चुनें, फिर सुनने के लिए हर खाना दबाएँ।' },
     '{letter} with {sign}': { pa: '{sign} ਨਾਲ {letter}', hi: '{sign} के साथ {letter}' },
     'Pronunciation tutor': { pa: 'ਉਚਾਰਨ ਅਭਿਆਸ', hi: 'उच्चारण अभ्यास' },
@@ -365,14 +355,12 @@ export const LEARN_AREA: Record<string, Words> = {
     'Your list was cleared.': { pa: 'ਤੁਹਾਡੀ ਸੂਚੀ ਮਿਟਾਈ ਗਈ।', hi: 'आपकी सूची मिटा दी गई।' },
     'Undo': { pa: 'ਵਾਪਸ ਲਿਆਓ', hi: 'वापस लाएँ' },
   },
-  // Barakhadi (app/learn/barakhadi.tsx). A letter's name, a vowel sign's name and the roman sound are data and are not changed.
+  // Painti Akhri (app/learn/barakhadi.tsx). A letter's name, a vowel sign's name and the roman sound are data and are not changed.
   'app/learn/barakhadi.tsx': {
     'Pick a letter, then tap a box to hear it with that vowel sign.': { pa: 'ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਖ਼ਾਨਾ ਦਬਾ ਕੇ ਉਸ ਨੂੰ ਉਸ ਲਗ ਨਾਲ ਸੁਣੋ।', hi: 'एक अक्षर चुनें, फिर खाना दबाकर उसे उस मात्रा के साथ सुनें।' },
     'Pick a letter, then tap a box to see it large with its sound in English letters. There is no recording for these sounds yet.': { pa: 'ਇੱਕ ਅੱਖਰ ਚੁਣੋ, ਫਿਰ ਖ਼ਾਨਾ ਦਬਾ ਕੇ ਉਸ ਨੂੰ ਵੱਡਾ ਵੇਖੋ, ਨਾਲ ਉਸ ਦੀ ਧੁਨੀ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ। ਇਨ੍ਹਾਂ ਧੁਨੀਆਂ ਦੀ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਹੈ।', hi: 'एक अक्षर चुनें, फिर खाना दबाकर उसे बड़ा देखें, साथ में उसकी ध्वनि अंग्रेज़ी अक्षरों में। इन ध्वनियों की अभी कोई रिकॉर्डिंग नहीं है।' },
     'The whole chart': { pa: 'ਪੂਰਾ ਚਾਰਟ', hi: 'पूरा चार्ट' },
     'Every letter with every vowel sign.': { pa: 'ਹਰ ਅੱਖਰ, ਹਰ ਲਗ ਨਾਲ।', hi: 'हर अक्षर, हर मात्रा के साथ।' },
-    'Barakhadi': { pa: 'ਬਾਰਾਖੜੀ', hi: 'बारहखड़ी' },
-    'The Barakhadi chart is not switched on yet.': { pa: 'ਬਾਰਾਖੜੀ ਦਾ ਚਾਰਟ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'बारहखड़ी का चार्ट अभी चालू नहीं है।' },
     'Loading your progress…': { pa: 'ਤੁਹਾਡੀ ਤਰੱਕੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…', hi: 'आपकी प्रगति लोड हो रही है…' },
     'Practise {name}': { pa: '{name} ਦਾ ਅਭਿਆਸ ਕਰੋ', hi: '{name} का अभ्यास करें' },
     'Could not make a round for this row. Please go back and try again.': { pa: 'ਇਸ ਕਤਾਰ ਲਈ ਗੇੜ ਨਹੀਂ ਬਣ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਵਾਪਸ ਜਾਓ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'इस पंक्ति के लिए दौर नहीं बन सका। कृपया वापस जाएँ और दोबारा कोशिश करें।' },

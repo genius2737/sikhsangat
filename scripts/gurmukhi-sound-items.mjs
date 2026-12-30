@@ -7,12 +7,13 @@
 //   node scripts/gurmukhi-sound-items.mjs --csv <file>   also write the "still to record" CSV (every item without an approved recording)
 //
 // Keys are plain ASCII so they are safe in a web address: l01..l35 letters, n1..n6 dotted letters, v1..v9 vowel signs,
-// c<letter>-<vowel> barakhadi cells (e.g. c04-2 is the 4th letter with the 2nd sign), w_<10 hex> words and
+// c<letter>-<vowel> Painti Akhri cells (e.g. c04-2 is the 4th letter with the 2nd sign), w_<10 hex> words and
 // g_<10 hex> Gurbani words and the Mool Mantar (hash of the NFC text).
 // The Gurmukhi text is copied from the app's own data and never changed here.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { LETTERS, NUKTA_LETTERS, VOWELS } from '../src/data/gurmukhi.ts';
+import { columnsOf, parseKey, syllableKey } from '../src/learn/barakhadi.ts';
 import { GURBANI_WORDS, MOOL_MANTAR, MOOL_MANTAR_TEXT } from '../src/data/course.ts';
 
 const here = (p) => new URL(p, import.meta.url);
@@ -25,10 +26,9 @@ export function buildItems() {
   LETTERS.forEach((l, i) => add({ key: `l${pad(i + 1)}`, kind: 'letter', text: l.glyph, name: l.name, roman: l.roman, english: l.sound }));
   NUKTA_LETTERS.forEach((l, i) => add({ key: `n${i + 1}`, kind: 'letter', text: l.glyph, name: l.name, roman: l.roman, english: l.sound }));
   VOWELS.forEach((v, i) => add({ key: `v${i + 1}`, kind: 'vowel', text: `ਕ${v.sign}`, name: v.name, roman: v.roman, english: v.sound }));
-  // Barakhadi: every consonant (the 3 vowel carriers are left out) with every vowel sign.
+  // Painti Akhri: every consonant with every vowel sign, and the 3 vowel carriers with the signs they take (ੳ + ੁ is ਉ).
   LETTERS.forEach((l, i) => {
-    if (i < 3) return;
-    VOWELS.forEach((v, j) => add({ key: `c${pad(i + 1)}-${j + 1}`, kind: 'cell', text: l.glyph + v.sign, name: `${l.name} + ${v.name}`, roman: '', english: '' }));
+    VOWELS.forEach((v, j) => columnsOf(l.glyph).some((c) => c.name === v.name) && add({ key: `c${pad(i + 1)}-${j + 1}`, kind: 'cell', text: parseKey(syllableKey(l.glyph, v.name)).text, name: `${l.name} + ${v.name}`, roman: '', english: '' }));
   });
   // Words: the examples under every letter and vowel sign, then the Learn word list.
   const seen = new Set();

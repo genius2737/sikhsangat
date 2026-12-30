@@ -82,7 +82,7 @@ Read: `src/gurmukhi/sound.ts`, `useSound.ts`, `SoundParts.tsx`, `Practice.tsx`, 
 `app/learn/letters.tsx`, `app/learn/record.tsx`, `app/learn/step.tsx`, `src/learn/components.tsx`, `backend/gurmukhisound.js`.
 
 - **On screen.** No dead button was found. The Hear it and Hear it slowly row shows "Sound not added yet" as plain words
-  when there is no sound. A Barakhadi box with no sound is shown but is not a button. The listening quiz starts only with
+  when there is no sound. A Painti Akhri box with no sound is shown but is not a button. The listening quiz starts only with
   at least four letters that can be heard. The Learn course's Hear it is hidden without a Punjabi voice. Record the
   letters shows Hear it now only with a sound.
 - **Problem found and fixed (server).** The public list `GET /api/gurmukhi-sound` sent every approved recording, even
@@ -92,7 +92,7 @@ Read: `src/gurmukhi/sound.ts`, `useSound.ts`, `SoundParts.tsx`, `Practice.tsx`, 
 - **Smaller fix.** Record the letters called a Hindi voice just "computer voice". It now says "Hindi computer voice",
   as the other screens do.
 - **Missing recordings.** The app ships no Gurmukhi recordings. All 590 items (41 letters, 9 vowel signs,
-  288 Barakhadi boxes, 230 words, 22 Gurbani words and lines) depend on recordings uploaded in the dashboard or on a phone voice. The live server's
+  288 Painti Akhri boxes, 230 words, 22 Gurbani words and lines) depend on recordings uploaded in the dashboard or on a phone voice. The live server's
   data is not in this repository, so which items have an approved recording there cannot be read here. The dashboard's
   **missing.csv** export gives that list. On a phone with no Punjabi or Hindi voice, every item without a recording
   shows "Sound not added yet". On a phone with only a Hindi voice, these 101 items still have no sound until a recording
@@ -101,7 +101,7 @@ Read: `src/gurmukhi/sound.ts`, `useSound.ts`, `SoundParts.tsx`, `Practice.tsx`, 
 <!-- missing-sounds:start -->
 Letters (5): `l09` ਘ (ghagga), `l14` ਝ (jhajja), `l19` ਢ (ḍhaḍḍa), `l24` ਧ (dhadda), `l29` ਭ (bhabba).
 
-Barakhadi boxes (45):
+Painti Akhri boxes (45):
 
 - ਘ: `c09-1` ਘਾ, `c09-2` ਘਿ, `c09-3` ਘੀ, `c09-4` ਘੁ, `c09-5` ਘੂ, `c09-6` ਘੇ, `c09-7` ਘੈ, `c09-8` ਘੋ, `c09-9` ਘੌ
 - ਝ: `c14-1` ਝਾ, `c14-2` ਝਿ, `c14-3` ਝੀ, `c14-4` ਝੁ, `c14-5` ਝੂ, `c14-6` ਝੇ, `c14-7` ਝੈ, `c14-8` ਝੋ, `c14-9` ਝੌ

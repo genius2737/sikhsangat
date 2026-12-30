@@ -1,4 +1,4 @@
-// Gurmukhi sound (feat_gurmukhi_sound): which voice speaks a letter, sign, barakhadi cell or word. Pure logic, no screens.
+// Gurmukhi sound (feat_gurmukhi_sound): which voice speaks a letter, sign, Painti Akhri cell or word. Pure logic, no screens.
 // Source order, never faked:
 //   1. a recording the owner uploaded in the dashboard (approved, with a licence note),
 //   2. the phone's own Punjabi (pa-IN) voice, always labelled "computer voice",
@@ -118,7 +118,7 @@ export function mouthHint(letter: Letter): string {
   return [ROW_HINT[Math.floor(k / 5)], STEP_HINT[k % 5]].filter(Boolean).join(' ');
 }
 
-// ---------- Barakhadi: every consonant with every vowel sign ----------
+// ---------- Painti Akhri: every consonant with every vowel sign ----------
 export type Cell = { text: string; letter: Letter; signName: string };
 export const CONSONANTS: Letter[] = LETTERS.slice(3); // the three vowel carriers are left out
 export function barakhadiRow(letter: Letter): Cell[] {

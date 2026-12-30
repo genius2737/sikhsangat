@@ -2,6 +2,7 @@
 // plays in every browser and on every phone, unlike the WebM a browser's own recorder makes. Silence before and after
 // the voice is trimmed. Same API as clipRecorder.ts. Nothing is sent anywhere by this file.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { drop as leaveFloor, take } from '@/voice/floor';
 import { encodeWav, trimSilence } from './wav';
 
 // silent: the last take held no voice (a wrong microphone, or it was stopped at once), so the screen can say so.
@@ -16,6 +17,7 @@ const RATE = 22050;
 type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 const canAsk = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window !== 'undefined' && !!(window.AudioContext || (window as WebkitWindow).webkitAudioContext);
 
+let nextId = 0;
 export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   const [state, setState] = useState<ClipState>(canAsk() ? 'idle' : 'unavailable');
   const [ms, setMs] = useState(0);
@@ -26,6 +28,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   const audio = useRef<HTMLAudioElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const live = useRef(true);
+  const id = useRef(`take${nextId++}`).current; // its name on the one-sound floor (src/voice/floor.ts)
   const starting = useRef(false);
   const stale = useRef(false); // discarded while the microphone was being asked for
 
@@ -43,7 +46,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
     if (url.current) { URL.revokeObjectURL(url.current); url.current = null; }
     wav.current = null;
   };
-  useEffect(() => { live.current = true; return () => { live.current = false; if (timer.current) clearTimeout(timer.current); close(); forget(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { live.current = true; return () => { live.current = false; leaveFloor(id); if (timer.current) clearTimeout(timer.current); close(); forget(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const stop = useCallback(async () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
@@ -74,6 +77,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
     } catch (e) { starting.current = false; stale.current = false; if (live.current) setState(e && (e as Error).name === 'NotAllowedError' ? 'denied' : 'unavailable'); return; }
     starting.current = false;
     if (!live.current || stale.current) { stale.current = false; media.getTracks().forEach((t) => t.stop()); return; }
+    take(id, () => { stopRef.current(); }); // nothing else sounds into the microphone
     const Ctx = (window.AudioContext || (window as WebkitWindow).webkitAudioContext) as typeof AudioContext;
     const ctx = new Ctx();
     const node = ctx.createScriptProcessor(4096, 1, 1);
@@ -86,7 +90,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
     setMs(0);
     setState('recording');
     timer.current = setTimeout(() => { stopRef.current(); }, maxMs);
-  }, [maxMs]);
+  }, [maxMs, id]);
 
   // Also ends a recording in progress (or one still waiting for the microphone) without keeping it.
   const discard = useCallback(() => {
@@ -96,12 +100,13 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   }, []);
   const play = useCallback(() => {
     if (!url.current) return;
+    take(id, () => { if (audio.current) audio.current.pause(); if (live.current) setPlaying(false); });
     if (audio.current) audio.current.pause();
     const a = new Audio(url.current);
     a.onended = () => { if (live.current) setPlaying(false); };
     audio.current = a;
     a.play().then(() => setPlaying(true), () => setPlaying(false));
-  }, []);
+  }, [id]);
   const stopPlaying = useCallback(() => { if (audio.current) audio.current.pause(); setPlaying(false); }, []);
   const base64 = useCallback(async () => {
     if (!wav.current) return null;

@@ -117,6 +117,9 @@ export function parseSpeak(raw: string | null): SpeakState {
   } catch { return EMPTY_SPEAK; }
 }
 
+/** A person who understands Punjabi gets shorter lessons, so a place kept in the middle of one would be another card. */
+export const setUnderstands = (s: SpeakState, understands: boolean): SpeakState => (s.understands === understands ? s : { ...s, understands, at: {} });
+
 /** How it went, in the learner's own judgement. Easy: later. Nearly: tomorrow. Hard: again today. */
 export function markLine(s: SpeakState, id: string, mark: Mark, today: string): SpeakState {
   const box = mark === 'hard' ? 0 : mark === 'nearly' ? 1 : Math.min(GAP_DAYS.length - 1, (s.lines[id]?.box ?? 0) + 1);

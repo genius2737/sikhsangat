@@ -18,6 +18,7 @@ import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 import { saveRound } from '@/learn/hooks';
 import { progressCardSvg, cardFileName } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
+import { FloorLink } from '@/voice/FloorLink';
 import { LearnButton } from '@/learn/wayOn';
 
 export default function Letters() {
@@ -31,10 +32,12 @@ export default function Letters() {
   const sound = useSound(); // Gurmukhi sound: sound.enabled is false while feat_gurmukhi_sound is off
   const [mode, setMode] = useState<'letters' | 'practice' | 'sound'>('letters');
   const [open, setOpen] = useState<number | null>(null);
-  const canHear = sound.enabled && LETTERS.some((l) => sound.source(l.glyph).kind !== 'none'); // no promise of a sound that is not there
+  const has = (text: string) => sound.source(text).kind !== 'none';
+  const canHear = sound.enabled && LETTERS.every((l) => sound.source(l.glyph).kind !== 'none'); // no promise of a sound that is not there
+  const heard = sound.enabled ? LETTERS.filter((l) => has(l.glyph)).length : 0;
   const openLetter = (i: number) => {
     const g = LETTERS[i].glyph;
-    if (sound.enabled && sound.source(g).kind !== 'none') sound.play(g, 'normal');
+    if (sound.enabled && sound.source(g).kind !== 'none') sound.play(g, 'normal'); else sound.stop();
     setOpen(i);
   };
   const learnedCount = LETTERS.filter((l) => progress.learned.includes(l.glyph)).length;
@@ -42,12 +45,13 @@ export default function Letters() {
 
   return (
     <Screen>
+      <FloorLink />
       <Stack.Screen options={{ title: ct('Alphabet and sounds') }} />
 
       <Tabs role="button" fill items={[{ key: 'letters', label: ct('Letters') }, { key: 'practice', label: ct('Practice') }, ...(sound.enabled ? [{ key: 'sound', label: ct('Sound quiz') }] : [])]} value={mode} onChange={(k) => setMode(k as typeof mode)} style={{ marginBottom: 14 }} />
 
       {mode === 'sound' ? (
-        soundPool(sound).length >= 4 ? <Practice best={progress.best} onFinish={() => {}} onExit={() => setMode('letters')} sound={sound} /> : (
+        soundPool(sound).length >= 4 ? <Practice onFinish={(n) => saveRound(ct('Sound quiz'), n, ROUND_LENGTH)} onExit={() => setMode('letters')} sound={sound} /> : (
           <View><P muted>{ct(sound.state === 'loading' ? SOUND.loading : SOUND.quizNone)}</P><Button title={ct('Back to letters')} tone="ghost" onPress={() => setMode('letters')} style={{ marginTop: 10 }} /></View>
         )
       ) : mode === 'practice' ? (
@@ -55,7 +59,7 @@ export default function Letters() {
       ) : (
         <>
           {/* The letters first: one short line, then the grid. A tap plays the letter where there is a sound and opens it large. */}
-          <P style={{ marginBottom: 10 }}>{canHear ? ct('Tap a letter to hear it and see it large.') : ct('Tap a letter to see it large, hear how it sounds in English letters, and try some words. Audio may come in a later update.')}</P>
+          <P style={{ marginBottom: 10 }}>{canHear ? ct('Tap a letter to hear it and see it large.') : heard ? ct('Tap a letter to see it large. {n} of the {total} letters can be heard too.', { n: heard, total: LETTERS.length }) : ct('Tap a letter to see it large, with its sound in English letters and some words to try.')}</P>
           <LetterGrid learned={progress.learned} onOpen={openLetter} />
           <Text style={[typo('small', learnedLine), { color: t.sub, marginBottom: 6 }]}>{learnedLine}</Text>
           <View style={{ marginBottom: 14 }}><ProgressBar value={learnedCount / LETTERS.length} /></View>
@@ -69,12 +73,12 @@ export default function Letters() {
                 <P muted style={typo('body', meaning(v.example.meaning))}>
                   <Text style={{ fontFamily: GURMUKHI_FONT }}>{v.example.word}</Text> · {v.example.roman} · {meaning(v.example.meaning)}
                 </P>
-                {sound.enabled ? <SpeakRow sound={sound} text={ 'ਕ' + v.sign} name={say(v.name)} /> : null}
+                {sound.enabled && has('ਕ' + v.sign) ? <SpeakRow sound={sound} text={'ਕ' + v.sign} name={say(v.name)} /> : null}
               </LearnRow>
             ))}
           </View>
           <Barakhadi sound={sound} />
-          {on('barakhadi') ? <Button title={ct('Barakhadi: every letter with every vowel sign')} tone="ghost" onPress={() => router.push('/learn/barakhadi')} style={{ marginTop: 14 }} /> : null}
+          {on('barakhadi') ? <Button title={ct('Open Painti Akhri: the whole chart')} tone="ghost" onPress={() => router.push('/learn/barakhadi')} style={{ marginTop: 14 }} /> : null}
 
           <LHeading>{ct('Your practice')}</LHeading>
           <P muted>{progress.rounds ? ct('Best practice score: {best} / {total}', { best: progress.best, total: ROUND_LENGTH }) : ct('No practice rounds yet.')}</P>
@@ -87,8 +91,8 @@ export default function Letters() {
         index={open}
         learned={progress.learned}
         onToggleLearned={toggleLearned}
-        onChange={setOpen}
-        onClose={() => setOpen(null)}
+        onChange={openLetter} // Next and Previous sound the letter too, as a tap on it does
+        onClose={() => { sound.stop(); setOpen(null); }}
         sound={sound.enabled ? sound : undefined}
       />
       <LearnButton />

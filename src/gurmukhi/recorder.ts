@@ -6,7 +6,7 @@ export type RecordStatus = 'none' | 'pending' | 'approved';
 export type RecordItem = { key: string; kind: RecordKind; text: string; name: string; roman: string; english: string; status: RecordStatus; mine: boolean; speaker: string };
 export type RecorderInfo = { name: string; canPublish: boolean; items: RecordItem[] };
 export const KINDS: { id: RecordKind; label: string }[] = [
-  { id: 'letter', label: 'Letters' }, { id: 'vowel', label: 'Vowel signs' }, { id: 'cell', label: 'Barakhadi' }, { id: 'word', label: 'Words' }, { id: 'gurbani', label: 'Gurbani' },
+  { id: 'letter', label: 'Letters' }, { id: 'vowel', label: 'Vowel signs' }, { id: 'cell', label: 'Painti Akhri (with vowel signs)' }, { id: 'word', label: 'Words' }, { id: 'gurbani', label: 'Gurbani' },
 ];
 
 // How long one take may run. A letter or a word is over in a moment; the whole Mool Mantar needs longer. Thirteen seconds

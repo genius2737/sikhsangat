@@ -5,7 +5,8 @@ import { Button, column, fonts, latinText, P, typo } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech } from '@/learn/hooks';
+import { useExperience, useLearn, useLearnData, useLook, useScreenReader } from '@/learn/hooks';
+import { useLessonSpeech } from '@/gurmukhi/useLessonSpeech';
 import { Round, RoundResult } from '@/learn/games';
 import { LEVELS, placementLevel, placementStop, placementQuestions } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
@@ -23,7 +24,7 @@ function Placement() {
   const x = useExperience();
   const look = useLook(x);
   const data = useLearnData();
-  const speech = useSpeech(x.speechRate);
+  const speech = useLessonSpeech(x.speechRate);
   const screenReader = useScreenReader();
   const extra = useMiniPlayerSpace();
   const [step, setStep] = useState<'intro' | 'quiz' | 'result'>('intro');

@@ -10,13 +10,15 @@ import { useAdapt } from '@/learn/adaptStore';
 import { useExperience, useLearn } from '@/learn/hooks';
 import { Fold } from '@/learn/home';
 import { Icon } from '@/art/Icon';
-import { COLUMNS, CONSONANTS, barakhadiRound, barakhadiTrack, BarakhadiQuestion, isRight, parseKey, rowKeys, rowMastered, syllableKey } from '@/learn/barakhadi';
+import { LETTERS } from '@/data/gurmukhi';
+import { CARRIERS, COLUMNS, barakhadiRound, columnsOf, barakhadiTrack, BarakhadiQuestion, isRight, parseKey, rowKeys, rowMastered, syllableKey } from '@/learn/barakhadi';
 import { SpeakRow } from '@/gurmukhi/SoundParts';
 import { useSound } from '@/gurmukhi/useSound';
 import { HomeButton } from '@/page/WayOn';
+import { FloorLink } from '@/voice/FloorLink';
 import { LearnButton } from '@/learn/wayOn';
 
-// Barakhadi (feat_barakhadi): each consonant with every vowel sign, in English letters and with the same sound as
+// Painti Akhri (feat_barakhadi): each consonant with every vowel sign, in English letters and with the same sound as
 // Alphabet and sounds (src/gurmukhi/useSound.ts: a recording, else a named computer voice, else it says there is none).
 // Works offline: everything but the recordings is on the phone.
 export default function Barakhadi() {
@@ -29,7 +31,7 @@ export default function Barakhadi() {
   const age = useLearn().state.age ?? 'adults';
   const shownAt = useRef(Date.now());
   const [picked, setPicked] = useState<string | null>(null); // a syllable key shown large
-  const [letterAt, setLetterAt] = useState(0); // the letter whose ten sounds are shown
+  const [letterAt, setLetterAt] = useState(0); // the letter whose sounds are shown
   const [chart, setChart] = useState(false);
   const x = useExperience();
   const tapSound = (k: string) => { setPicked(k); const text = parseKey(k)!.text; if (sound.enabled && sound.source(text).kind !== 'none') sound.play(text); };
@@ -55,22 +57,23 @@ export default function Barakhadi() {
   const next = () => { sound.stop(); shownAt.current = Date.now(); setChosen(null); setAt((a) => a + 1); };
   const detail = useMemo(() => (picked ? parseKey(picked) : null), [picked]);
 
-  if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: ct('Barakhadi') }} /><Card><P>{ct('The Barakhadi chart is not switched on yet.')}</P><HomeButton /></Card></Screen>;
-  if (!ready) return <Screen><Stack.Screen options={{ title: ct('Barakhadi') }} /><P muted>{ct('Loading your progress…')}</P></Screen>;
+  if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: ct('Painti Akhri') }} /><Card><P>{ct('Painti Akhri is not switched on yet.')}</P><HomeButton /></Card></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: ct('Painti Akhri') }} /><P muted>{ct('Loading your progress…')}</P></Screen>;
 
   if (row) {
-    const letter = CONSONANTS.find((l) => l.glyph === row)!;
+    const letter = LETTERS.find((l) => l.glyph === row)!;
     const done = at >= round.length;
     const scoreLine = ct('{right} of {total} right', { right: score, total: round.length });
     return (
       <Screen>
+        <FloorLink />
         <Stack.Screen options={{ title: ct('Practise {name}', { name: say(letter.name) }) }} />
         {round.length === 0 ? (
           <Card><P>{ct('Could not make a round for this row. Please go back and try again.')}</P></Card>
         ) : done ? (
           <Card>
             <Text style={[typo('heading', scoreLine), { color: t.ink }]}>{scoreLine}</Text>
-            <P muted style={{ marginVertical: 8 }}>{ct('{n} of {total} sounds in this row are mastered.', { n: rowMastered(state, row), total: COLUMNS.length })}</P>
+            <P muted style={{ marginVertical: 8 }}>{ct('{n} of {total} sounds in this row are mastered.', { n: rowMastered(state, row), total: columnsOf(row).length })}</P>
             <Button title={ct('Practise this row again')} onPress={() => start(row)} />
             <View style={{ height: 8 }} />
             <Button title={ct('Back to the chart')} tone="ghost" onPress={() => setRow(null)} />
@@ -110,7 +113,7 @@ export default function Barakhadi() {
           <Button title={ct('Close')} tone="ghost" onPress={() => setPicked(null)} />
         </Card>
       ) : null;
-  // One letter at a time: choose it, see its ten sounds as large boxes, tap one, practise the row. The whole chart is under it.
+  // One letter at a time: choose it, see its sounds as large boxes, tap one, practise the row. The whole chart is under it.
   const syllable = (k: string, name: string, letterName: string, large?: boolean) => {
     const s = parseKey(k)!;
     return (
@@ -121,17 +124,19 @@ export default function Barakhadi() {
       </Pressable>
     );
   };
-  const one = CONSONANTS[letterAt];
-  // Always there, large, above the ten boxes: a tap changes it and never moves the boxes under the finger.
-  const shown = detail?.glyph === one.glyph ? detail : parseKey(syllableKey(one.glyph, COLUMNS[0].name))!;
-  const canHear = sound.enabled && COLUMNS.some((c) => sound.source(parseKey(syllableKey(one.glyph, c.name))!.text).kind !== 'none');
-  const oneLine = ct('{n} of {total} mastered', { n: rowMastered(state, one.glyph), total: COLUMNS.length });
+  const one = LETTERS[letterAt];
+  // Always there, large, above the boxes: a tap changes it and never moves the boxes under the finger.
+  const shown = detail?.glyph === one.glyph ? detail : parseKey(rowKeys(one.glyph)[0])!;
+  const canHear = sound.enabled && rowKeys(one.glyph).some((k) => sound.source(parseKey(k)!.text).kind !== 'none');
+  const oneLine = ct('{n} of {total} mastered', { n: rowMastered(state, one.glyph), total: columnsOf(one.glyph).length });
   return (
     <Screen>
-      <Stack.Screen options={{ title: ct('Barakhadi') }} />
+      <FloorLink />
+      <Stack.Screen options={{ title: ct('Painti Akhri') }} />
+      <H style={{ ...typo('title', ct('Letters with vowel signs')), marginBottom: 6 }}>{ct('Letters with vowel signs')}</H>
       <P style={{ marginBottom: 12 }}>{ct(canHear ? 'Pick a letter, then tap a box to hear it with that vowel sign.' : 'Pick a letter, then tap a box to see it large with its sound in English letters. There is no recording for these sounds yet.')}</P>
       <ScrollRow contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-        {CONSONANTS.map((l, i) => (
+        {LETTERS.map((l, i) => (
           <Pressable key={l.glyph} onPress={() => { setLetterAt(i); setPicked(null); }} accessibilityRole="radio" accessibilityState={{ checked: i === letterAt }} aria-checked={i === letterAt} accessibilityLabel={ct('Letter {name}', { name: say(l.name) })}
             style={{ minWidth: MIN_TOUCH + 8, minHeight: MIN_TOUCH + 12, borderRadius: radius.chip, borderWidth: i === letterAt ? 2 : 1, borderColor: i === letterAt ? t.accent : t.line, backgroundColor: i === letterAt ? t.sand : t.card, alignItems: 'center', justifyContent: 'center' }}>
             <GText size={30}>{l.glyph}</GText>
@@ -150,25 +155,26 @@ export default function Barakhadi() {
           {sound.enabled ? <SpeakRow sound={sound} text={shown.text} name={shown.roman} /> : null}
         </View>
       </Card>
+      {CARRIERS.includes(one.glyph) ? <P muted style={{ marginBottom: 10 }}>{ct('This letter carries a vowel. It takes only these signs.')}</P> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-        {COLUMNS.map((c) => syllable(syllableKey(one.glyph, c.name), c.name, one.name, true))}
+        {columnsOf(one.glyph).map((c) => syllable(syllableKey(one.glyph, c.name), c.name, one.name, true))}
       </View>
       <Button title={ct('Practise {name}', { name: say(one.name) })} icon="play" onPress={() => start(one.glyph)} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 10, marginBottom: 10 }}>
-        <View style={{ flex: 1 }}><Button title={ct('Previous letter')} tone="ghost" onPress={() => { setPicked(null); setLetterAt((letterAt + CONSONANTS.length - 1) % CONSONANTS.length); }} /></View>
-        <View style={{ flex: 1 }}><Button title={ct('Next letter')} tone="ghost" onPress={() => { setPicked(null); setLetterAt((letterAt + 1) % CONSONANTS.length); }} /></View>
+        <View style={{ flex: 1 }}><Button title={ct('Previous letter')} tone="ghost" onPress={() => { setPicked(null); setLetterAt((letterAt + LETTERS.length - 1) % LETTERS.length); }} /></View>
+        <View style={{ flex: 1 }}><Button title={ct('Next letter')} tone="ghost" onPress={() => { setPicked(null); setLetterAt((letterAt + 1) % LETTERS.length); }} /></View>
       </View>
 
       <Fold x={x} icon="grid-outline" title={ct('The whole chart')} detail={ct('Every letter with every vowel sign.')} open={chart} onToggle={() => setChart(!chart)}>
       <View style={{ paddingTop: 12 }}>
-      {CONSONANTS.map((l) => (
+      {LETTERS.map((l) => (
         <Card key={l.glyph}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <H style={typo('title', say(l.name))}>{say(l.name)} <GText size={28}>{l.glyph}</GText></H>
-            <P muted>{ct('{n} of {total} mastered', { n: rowMastered(state, l.glyph), total: COLUMNS.length })}</P>
+            <P muted>{ct('{n} of {total} mastered', { n: rowMastered(state, l.glyph), total: columnsOf(l.glyph).length })}</P>
           </View>
           <ScrollRow bg={t.card} contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
-            {COLUMNS.map((c) => syllable(syllableKey(l.glyph, c.name), c.name, l.name))}
+            {columnsOf(l.glyph).map((c) => syllable(syllableKey(l.glyph, c.name), c.name, l.name))}
           </ScrollRow>
           {detail?.glyph === l.glyph ? detailCard : null}
           <Button title={ct('Practise {name}', { name: say(l.name) })} tone="ghost" onPress={() => start(l.glyph)} />

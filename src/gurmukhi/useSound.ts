@@ -8,6 +8,7 @@ import { useAudioPlayer, type AudioStatus } from 'expo-audio';
 import { API_URL, useContent } from '@/content';
 import { hasHindiVoice, hasPunjabiVoice } from '@/learn/hooks';
 import { sayAloud } from '@/learn/say';
+import { drop, take } from '@/voice/floor';
 import { buildLookup, pickSource, RATE, type Clip, type Source, type Speed } from './sound';
 
 // One fetch of the approved recordings, shared by every screen, asked again after five minutes.
@@ -40,6 +41,7 @@ function speakIt(s: Source, text: string, rate: number) {
   } catch {}
 }
 
+let nextId = 0;
 export type SoundState = 'loading' | 'ready' | 'offline';
 
 // `active` lets a screen use sound only when its own switch is on too, so nothing is fetched for it otherwise.
@@ -52,12 +54,13 @@ export function useSound(active = true) {
   const [hindi, setHindi] = useState(false);
   const player = useAudioPlayer(null);
   const live = useRef(true);
+  const id = useRef(`sound${nextId++}`).current; // its name on the one-sound floor (src/voice/floor.ts)
   const [ask, setAsk] = useState(0);
   // The last recording that would not open (no internet, a file that is gone), and whether a phone voice said it instead.
   const [failed, setFailed] = useState<{ text: string; voice: boolean } | null>(null);
   const asked = useRef<{ text: string; rate: number } | null>(null);
 
-  useEffect(() => { live.current = true; return () => { live.current = false; Speech.stop(); }; }, []);
+  useEffect(() => { live.current = true; return () => { live.current = false; drop(id); Speech.stop(); }; }, [id]);
   useEffect(() => {
     if (!enabled) return;
     setState('loading');
@@ -77,6 +80,7 @@ export function useSound(active = true) {
     const s = pickSource(text, lookup, API_URL, voice, hindi);
     stop();
     setFailed(null);
+    if (s.kind !== 'none') take(id, stop); // a lesson's voice, a recording of oneself and kirtan stop
     try {
       if (s.kind === 'recording') {
         asked.current = { text, rate };
@@ -86,7 +90,7 @@ export function useSound(active = true) {
       } else speakIt(s, text, rate);
     } catch {}
     return s;
-  }, [lookup, voice, hindi, player, stop]);
+  }, [lookup, voice, hindi, player, stop, id]);
   useEffect(() => {
     const sub = player.addListener('playbackStatusUpdate', (st: AudioStatus) => {
       const a = asked.current;

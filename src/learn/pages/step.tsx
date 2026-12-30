@@ -17,6 +17,7 @@ import { Fold, LessonBar, ReadMore } from '@/learn/home';
 import { TryIt } from '@/learn/TryIt';
 import { CapText } from '@/display/Text';
 import { SpeakRow } from '@/gurmukhi/SoundParts';
+import { joinSpeech } from '@/gurmukhi/joinSpeech';
 import { useSound } from '@/gurmukhi/useSound';
 import { LearnPageVoice } from '@/voice/components';
 import { backOr } from '@/learn/wayOn';
@@ -74,8 +75,9 @@ function Step() {
   const tryIt = useMemo(() => (phase === 'pages' && page != null ? tryQuestion(d, index, page, x) : null), [phase, d, index, page, x]);
   const missed = useMissedCount(index);
   const s = x.textScale;
+  // The name a favourite is kept under. The top bar shows the step's name alone: with the number it was cut off, and the page says it.
   const title = ct('Step {n}: {title}', { n: index + 1, title: say(step.title) });
-  if (!ready || page == null) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }}><Stack.Screen options={{ title }} /></ScrollView>;
+  if (!ready || page == null) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }}><Stack.Screen options={{ title: say(step.title) }} /></ScrollView>;
 
   const passed = course.passed.includes(step.id);
   const go = (p: number) => { sound.stop(); setResumed(false); const next = Math.max(0, Math.min(pages.length - 1, p)); setPage(next); savePage(step.id, next); };
@@ -171,7 +173,7 @@ function Step() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
     <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: bar ? 28 : 48 + extra }]} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title, headerRight: () => <View style={{ flexDirection: 'row' }}><HowButton /><FavButton item={{ key: `lesson:${index}`, title }} /></View> }} />
+      <Stack.Screen options={{ title: say(step.title), headerRight: () => <View style={{ flexDirection: 'row' }}><HowButton /><FavButton item={{ key: `lesson:${index}`, title }} /></View> }} />
       {phase === 'check' ? (
         <ScrollTop.Provider value={toTop}>
         <Round
@@ -179,7 +181,7 @@ function Step() {
           name={ct('Step {n} quick check', { n: index + 1 })}
           questions={questions}
           x={x}
-          speech={speech}
+          speech={recorded ? joinSpeech(speech, sound, x.speechRate) : speech}
           passages={[]}
           words={[]}
           onAnswer={answer}

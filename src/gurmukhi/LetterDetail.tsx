@@ -67,7 +67,7 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
                   <View style={{ flex: 1 }}>
                     <P>{e.roman}</P>
                     <P muted>{meaning(e.meaning)}</P>
-                    {sound?.enabled ? <SpeakRow sound={sound} text={e.word} name={e.roman} /> : null}
+                    {sound?.enabled && sound.source(e.word).kind !== 'none' ? <SpeakRow sound={sound} text={e.word} name={e.roman} /> : null}
                   </View>
                 </View>
               ))}

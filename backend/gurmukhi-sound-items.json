@@ -451,6 +451,87 @@
  },
  {
   "review": "needs review",
+  "key": "c01-4",
+  "kind": "cell",
+  "text": "ਉ",
+  "name": "oorha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c01-5",
+  "kind": "cell",
+  "text": "ਊ",
+  "name": "oorha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c01-8",
+  "kind": "cell",
+  "text": "ਓ",
+  "name": "oorha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c02-1",
+  "kind": "cell",
+  "text": "ਆ",
+  "name": "airha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c02-7",
+  "kind": "cell",
+  "text": "ਐ",
+  "name": "airha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c02-9",
+  "kind": "cell",
+  "text": "ਔ",
+  "name": "airha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c03-2",
+  "kind": "cell",
+  "text": "ਇ",
+  "name": "eerhi + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c03-3",
+  "kind": "cell",
+  "text": "ਈ",
+  "name": "eerhi + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c03-6",
+  "kind": "cell",
+  "text": "ਏ",
+  "name": "eerhi + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
   "key": "c04-1",
   "kind": "cell",
   "text": "ਸਾ",

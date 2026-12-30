@@ -1,4 +1,4 @@
-// Gurmukhi sound (feat_gurmukhi_sound, off by default): spoken recordings of letters, vowel signs, barakhadi cells and words
+// Gurmukhi sound (feat_gurmukhi_sound, off by default): spoken recordings of letters, vowel signs, Painti Akhri cells and words
 // that the owner uploads in the dashboard, each with a licence note. Only "approved" recordings reach the app.
 // Nothing is fetched from other sites. Zero dependencies; used by server.js and backend/gurmukhisound.test.js.
 //

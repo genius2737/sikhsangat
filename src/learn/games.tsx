@@ -13,9 +13,11 @@ import { useLesson, useSaid } from '@/chrome/useChrome';
 import { useScrollTop } from '@/scrollTop';
 import { coachBuild, coachMatch, CoachNote, coachPick, unitOfKey } from './coach';
 import { useCoach } from './coachStore';
+import type { LessonSpeech } from '@/gurmukhi/joinSpeech';
+import { hush } from '@/voice/floor';
 import { CoachCard } from './CoachCard';
 
-type Speech = { available: boolean; speak: (s: string) => void };
+type Speech = LessonSpeech;
 // What a game reports once its question is solved. `scored` false: Speak and Read steps, which are never marked.
 export type Solved = { answers: Answer[]; correct: boolean; scored: boolean; explain?: string };
 type GameProps<K extends Question['kind']> = { q: Extract<Question, { kind: K }>; x: Experience; speech: Speech; onSolved: (s: Solved) => void; solved: boolean };
@@ -285,7 +287,7 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
       >
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
           {/* gurmukhi-line-ok: one grey letter or word centred in the fixed tracing box, its line the box's own height; never a line of reading text */}
-          <Text selectable={false} style={{ userSelect: 'none', fontFamily: fonts.gurmukhi, fontSize: h * (word ? 0.42 : 0.55), lineHeight: h * 0.95, color: t.line, opacity: (x.highContrast ? 1 : 0.9) * x.guide }}>{q.text}</Text>
+          <Text selectable={false} style={{ userSelect: 'none', fontFamily: fonts.gurmukhi, fontSize: h * (word ? 0.42 : 0.55), lineHeight: h * 0.95, color: x.highContrast ? t.onNavySub : t.line, opacity: (x.highContrast ? 1 : 0.9) * x.guide }}>{q.text}</Text>
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>
           {dots.map((p, i) => <View key={i} style={{ position: 'absolute', left: p.x - 6, top: p.y - 6, width: 12, height: 12, borderRadius: radius.round, backgroundColor: t.icon }} />)}
@@ -309,7 +311,8 @@ export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>
   const look = useLook(x);
   const say = useSaid('learn');
   const lesson = useLesson();
-  const heading = say(speech.available ? q.prompt.text : 'Read it, then say it out loud');
+  const heard = speech.can?.(q.text) ?? speech.available;
+  const heading = say(heard ? q.prompt.text : 'Read it, then say it out loud');
   const tutor = useContent().on('gurmukhi_sound'); // Gurmukhi sound (job 118): the tutor is on Alphabet and sounds
   return (
     <View style={{ paddingVertical: 12, alignItems: 'center', gap: 10 }}>
@@ -317,7 +320,7 @@ export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>
       <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 56 * x.textScale, lineHeight: GURMUKHI_LINE(56 * x.textScale), textAlign: 'center' }}>{q.text}</Text>
       <LText x={x} bold center>{q.roman}</LText>
       {q.prompt.english ? <LText x={x} muted center>{lesson.clue(q.prompt.english)}</LText> : null}
-      {speech.available
+      {heard
         ? <HearIt text={q.text} speech={speech} x={x} />
         : <LText x={x} muted center>{say('Your phone has no Punjabi voice, so read the spelling above out loud.')}</LText>}
       <LText x={x} muted center>{say('The app does not listen, so this card is not marked.')}</LText>
@@ -446,6 +449,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
     onResult?.(q, s, Date.now() - shownAt.current, i);
   };
   const next = () => {
+    hush(); // the word of the question before does not run into this one
     setSolved(null);
     if (i + 1 < questions.length) setI(i + 1);
     else { setFinished(true); onFinish?.(results); if (name) saveRound(name, results.filter((r) => r.correct).length, results.length); }

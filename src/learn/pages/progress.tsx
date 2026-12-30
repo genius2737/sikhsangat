@@ -10,7 +10,8 @@ import { gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/log
 import { gameProgress, gameProgressText, itemScore, masteredIn, otherTracks, START_OPEN, TIERS, TOP } from '@/learn/adapt';
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
-import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
+import { dateLocale, useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
+import { dateIn } from '@/chrome/dates';
 import { LearnButton } from '@/learn/wayOn';
 
 // My progress in the games: how hard each game has become, and the score for every letter, sign and word in it.
@@ -31,7 +32,7 @@ function Progress() {
   const [confirm, setConfirm] = useState(false);
   const rounds = useRounds();
   const today = useToday();
-  const when = (day: string) => (day === today ? ct('today') : day);
+  const when = (day: string) => (day === today ? ct('today') : dateIn({ y: +day.slice(0, 4), m: +day.slice(5, 7), d: +day.slice(8) }, dateLocale(lang), { year: true }));
   const s = x.textScale;
   const games = useMemo(() => GAMES.map((g) => {
     const pool = gamePool(g.id, learn.reached, d, x);
