@@ -128,6 +128,15 @@ await atest('away from a ragi page: every id of the ragi, and with Shuffle any p
   assert.equal((await ragiRecordings({ id: 'p2', name: 'P', count: 120 }, load, { shuffle: true, rand: () => 0.99 })).tracks[0].id, 100);
 });
 
+await atest('what is not loaded yet is told, so that the list goes on past the first page', async () => {
+  const P2 = { id: 'p2', name: 'P', count: 120 };
+  assert.deepEqual((await ragiRecordings(P2, load, { list: { album: null } })).rest, { artist: 'p2', album: null, next: 50, start: 0 });
+  assert.deepEqual((await ragiRecordings(P2, load)).rest, { artist: 'p2', album: null, next: 50, start: 0 });
+  assert.deepEqual((await ragiRecordings(P2, load, { shuffle: true, rand: () => 0.5 })).rest, { artist: 'p2', album: null, next: 100, start: 50 });
+  assert.deepEqual((await ragiRecordings(P2, load, { shuffle: true, rand: () => 0.99 })).rest, { artist: 'p2', album: null, next: 0, start: 100 });
+  assert.equal((await ragiRecordings(B, load)).rest, undefined);
+});
+
 test('the address of the new ragi page: their album, all their tracks, or their albums', () => {
   const g = { artistId: 'b', name: 'Bhai B', heading: 'Kirtan and Shabads', album: 'Vol 1' };
   assert.deepEqual(ragiAddress('album', g), { pathname: '/library/album', params: { artist: 'b', name: 'Bhai B', heading: g.heading, album: 'Vol 1' } });

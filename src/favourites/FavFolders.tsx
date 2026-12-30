@@ -14,7 +14,7 @@ import { shareWords } from '@/share';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
 import {
-  SEED_FOLDERS, createFolder, deleteFolder, exportFavourites, folderName, foldersOf, importFavourites, itemsIn, moveItem, removeFromFavourites,
+  SEED_FOLDERS, createFolder, deleteFolder, exportFavourites, folderName, foldersOf, foldersShown, importFavourites, itemsIn, moveItem, removeFromFavourites,
   renameFolder, restoreFolder, restoreItem, searchItems, sortItems, SORTS, type FavItem, type FavSlice, type Folder, type Sort,
 } from './logic';
 import { useFavWords, useNitnemWords, type FavWords } from './useFavWords';
@@ -60,6 +60,9 @@ export default function FavFolders({ items, more }: { items: Shown[]; more?: boo
 
   // Nothing saved, and only the folders the app itself made.
   const bare = !items.length && state.favFolders.every((f) => SEED_FOLDERS.some((x) => x.id === f.id && x.name === f.name));
+  const shownFolders = foldersShown(slice, current);
+  // With nothing in any folder, "Not in a folder" would only say the number of All once more.
+  const loose = current === 'none' || shownFolders.some((f) => f.keys.length > 0);
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items]);
   const base: FavItem[] = items;
   const inFolder = current === 'all' ? base : itemsIn(slice, base, current === 'none' ? null : current);
@@ -126,15 +129,15 @@ export default function FavFolders({ items, more }: { items: Shown[]; more?: boo
     <View style={{ gap: space.md }}>
       {!online ? <Text accessibilityLiveRegion="polite" style={[typo('small', S.offlineNote), { color: t.sub }]}>{S.offlineNote}</Text> : null}
       {/* Nothing saved and no folder made: the note says what to do, without a row of empty folders. */}
-      {bare ? null : needsDropdown(state.favFolders.length + 2) ? (
+      {bare ? null : needsDropdown(shownFolders.length + (loose ? 2 : 1)) ? (
         <View style={{ gap: space.sm }}>
           <Dropdown
             label={S.all}
             value={current}
             choices={[
               { value: 'all', label: S.all, detail: String(items.length) },
-              ...state.favFolders.map((f) => ({ value: f.id, label: folderName(f, ct), detail: String(f.keys.length) })),
-              { value: 'none', label: S.notInFolder, detail: String(itemsIn(slice, base, null).length) },
+              ...shownFolders.map((f) => ({ value: f.id, label: folderName(f, ct), detail: String(f.keys.length) })),
+              ...(loose ? [{ value: 'none', label: S.notInFolder, detail: String(itemsIn(slice, base, null).length) }] : []),
             ]}
             onChange={setFolder}
           />
@@ -143,8 +146,8 @@ export default function FavFolders({ items, more }: { items: Shown[]; more?: boo
       ) : (
         <ScrollRow contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
           {pill(S.all, 'all', items.length)}
-          {state.favFolders.map((f) => pill(folderName(f, ct), f.id, f.keys.length))}
-          {pill(S.notInFolder, 'none', itemsIn(slice, base, null).length)}
+          {shownFolders.map((f) => pill(folderName(f, ct), f.id, f.keys.length))}
+          {loose ? pill(S.notInFolder, 'none', itemsIn(slice, base, null).length) : null}
           <Pill label={S.newFolder} icon="add" onPress={askNew} />
         </ScrollRow>
       )}

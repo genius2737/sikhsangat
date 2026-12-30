@@ -346,5 +346,14 @@ test('the sound quality of a station in plain words, best first; the line under 
   assert.equal(aboutStation('Plays here'), '');
 });
 
+test('a YouTube station opens where it can be seen: first on the page, and the page goes there', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  assert.match(read('../listen/EmbedCard.tsx'), /useScrollTop\(\);\s*useEffect\(\(\) => \{ toTop\(\); \}, \[\]\)/);
+  for (const f of ['../../app/radio.tsx', '../../app/(tabs)/listen.tsx']) { const s = read(f); assert.ok(s.indexOf('<EmbedCard') > 0 && s.indexOf('<EmbedCard') < s.indexOf('<NowPlaying '), f); }
+});
+test('a search that finds no station says so once', () => {
+  assert.match(readFileSync(new URL('../../app/radio.tsx', import.meta.url), 'utf8'), /shown\.length === 0 && groups\.length > 0 \?/);
+});
+
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} radio tests passed`);

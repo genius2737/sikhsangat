@@ -93,7 +93,13 @@ export function useKirtanLibrary(f: Filters) {
     } catch { /* the button stays: try again */ } finally { setMore(false); }
   }, [page, fresh, more, items, f, content.version]);
 
-  return { page, fresh, items: fresh ? items : NONE, state, saved: fresh && saved, retry, loadMore, loadingMore: more, hasMore: fresh && !!page && items.length < page.total };
+  // The rows after `offset`, for the player: its list goes on past what is loaded on the screen (src/listen/queue.ts).
+  const rowsAt = useCallback(async (offset: number) => {
+    const p = await getPage(pageUrl(API_URL || '', { ...f, offset }, content.version, Platform.OS === 'web'));
+    return { items: p.items, count: p.items.length, total: p.total };
+  }, [key, content.version]); // f is described entirely by key
+
+  return { page, rowsAt, fresh, items: fresh ? items : NONE, state, saved: fresh && saved, retry, loadMore, loadingMore: more, hasMore: fresh && !!page && items.length < page.total };
 }
 
 // The language of the screen: the app language until a chip is tapped, then the tapped one, remembered on the phone.

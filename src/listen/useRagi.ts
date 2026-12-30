@@ -11,7 +11,7 @@ import { useContent } from '@/content';
 import { getJson } from '@/library/api';
 import { PAGE_SIZE, parseTrack, parseTracks, toListenItem, tracksQuery } from '@/library/logic';
 import { hushCount, useListen } from './PlayerProvider';
-import { collectionOf } from './queue';
+import { collectionOf, pagesAfter } from './queue';
 import { backToRagi, isRagi, prevFromHistory, pushRagi, ragiList, ragiRecordings, ragiState, ragiStep, ragiWord, startIndex, type Ragi, type RagiShown } from './ragi';
 
 type Where = { artistId: string; heading: string };
@@ -63,6 +63,8 @@ export function useRagi(page?: RagiPage): RagiNav {
   // What is playing now: a ragi answer that arrives after the listener moved on (another track, Stop) is dropped.
   const keyRef = useRef<string | null>(item?.key ?? null);
   keyRef.current = item?.key ?? null;
+  const homeRef = useRef<string | undefined>(undefined);
+  homeRef.current = item?.home;
 
   useEffect(() => {
     let live = true;
@@ -118,7 +120,9 @@ export function useRagi(page?: RagiPage): RagiNav {
       const got = await ragiRecordings(r, async (artist, album, offset) => parseTracks(await getJson(`tracks?${tracksQuery({ artist, album, heading, offset, limit: PAGE_SIZE })}`)),
         { list: where?.list, shuffle });
       if (stale()) return;
-      const items = got.tracks.map((t) => toListenItem(t));
+      // Started in the Kirtan library: the player's way back stays there.
+      const home = homeRef.current?.startsWith('/kirtan-library') ? { home: '/kirtan-library' } : {};
+      const items = got.tracks.map((t) => ({ ...toListenItem(t), ...home }));
       const i = startIndex(items.length, shuffle);
       if (i < 0) {
         listCache.delete(heading); // the list may be out of date (a name changed in the dashboard)
@@ -126,7 +130,11 @@ export function useRagi(page?: RagiPage): RagiNav {
         return;
       }
       heard = history === 'back' ? backToRagi(heard, r.id) : history === 'list' ? [r.id] : pushRagi(heard, r.id);
-      playList(items, i, { collection, auto: true });
+      const rest = got.rest;
+      playList(items, i, { collection, auto: true, more: rest && pagesAfter(async (offset) => {
+        const p = parseTracks(await getJson(`tracks?${tracksQuery({ artist: rest.artist, album: rest.album, heading, offset, limit: PAGE_SIZE })}`));
+        return { items: p.tracks.map((t) => ({ ...toListenItem(t), ...home })), count: p.tracks.length, total: p.total };
+      }, rest.next, rest.start) });
       where?.follow({ artistId: got.artistId, name: r.name, heading, album: got.album });
     } catch {
       if (!stale()) setMessage(`The recordings of ${r.name} could not be loaded. Check the connection and try again.`);
