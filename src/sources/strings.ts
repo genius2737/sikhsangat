@@ -11,7 +11,7 @@ type Strings = {
   more: string; retry: string; all: string; keertanSearch: string; filterList: string; filterNone: string;
   sggs: string; sggsDetail: string; dasam: string; dasamDetail: string; chandi: string; chandiDetail: string; banis: string; banisDetail: (n: number) => string;
   bhaiGurdas: string; bhaiGurdasSingh: string; bhaiGurdasDetail: string; bhaiGurdasSinghDetail: string; nandLal: string; keertan: string; rehit: string; rehitDetail: string; maryadas: string;
-  vaarN: (n: number) => string; pauriN: (n: number) => string; opening: string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; toPage: string; sectionPlaceholder: (a: number, b: number) => string; sectionRange: (a: number, b: number) => string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
+  vaarN: (n: number) => string; pauriN: (n: number) => string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; toPage: string; sectionPlaceholder: (a: number, b: number) => string; sectionRange: (a: number, b: number) => string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
   starts: string; continueAt: (s: string) => string; begin: string; prev: string; next: string; sections: string; version: string; textOptions: string; textOptionsLabel: string; groupGranths: string; groupOther: string;
   lengths: Record<'s' | 'm' | 't' | 'xt', string>;
   folders: Record<FolderId, string>; needsReview: string;
@@ -46,7 +46,7 @@ export const S: Record<Lang, Strings> = {
     bhaiGurdasDetail: 'The 40 Vaaran of Bhai Gurdas Ji', bhaiGurdasSinghDetail: 'A different work: one Vaar of 28 pauris',
     nandLal: 'Bhai Nand Lal Ji', keertan: 'Amrit Keertan',
     rehit: 'Rehitnamas and other Panthic writings', rehitDetail: 'With the Rehat Maryada texts', maryadas: 'Rehat Maryada texts',
-    vaarN: (n) => `Vaar ${n}`, pauriN: (n) => `Pauri ${n}`, opening: 'Opening lines', pageN: (n) => `Page ${n}`, sectionN: (n) => `Section ${n}`,
+    vaarN: (n) => `Vaar ${n}`, pauriN: (n) => `Pauri ${n}`, pageN: (n) => `Page ${n}`, sectionN: (n) => `Section ${n}`,
     goPage: 'Go', toPage: 'Go to a page', sectionPlaceholder: (a, b) => `Section, ${a} to ${b}`, sectionRange: (a, b) => `Sections ${a} to ${b}`, pagePlaceholder: (a, b) => `Page, ${a} to ${b}`, badPage: (a, b) => `Type a number from ${a} to ${b}.`,
     starts: 'Where some texts begin', continueAt: (s) => `Continue: ${s}`, begin: 'Begin', prev: 'Previous', next: 'Next', sections: 'Go to a section', version: 'Version', textOptions: 'Text', textOptionsLabel: 'Reading options', groupGranths: 'Granths', groupOther: 'Vaaran and other writings',
     lengths: { s: 'SGPC', m: 'Medium', t: 'Taksal', xt: 'Buddha Dal (longest)' },
@@ -62,7 +62,7 @@ export const S: Record<Lang, Strings> = {
       slow: 'This is taking too long. Check your connection, then tap Retry.',
     },
     offlineCopy: 'Saved copy on this phone', noText: 'No text returned.',
-    readAlongPothi: 'Read along with kirtan in Kirtan Pothi', keertanNote: 'Amrit Keertan headings in BaniDB order. Each shabad shows its own source.',
+    readAlongPothi: 'Read along with kirtan in Kirtan Pothi', keertanNote: 'The headings of Amrit Keertan, in their own order.',
   },
   pa: {
     title: 'ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ',
@@ -88,7 +88,7 @@ export const S: Record<Lang, Strings> = {
     bhaiGurdasDetail: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ 40 ਵਾਰਾਂ', bhaiGurdasSinghDetail: 'ਵੱਖਰੀ ਰਚਨਾ: 28 ਪਉੜੀਆਂ ਦੀ ਇੱਕ ਵਾਰ',
     nandLal: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', keertan: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ',
     rehit: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', rehitDetail: 'ਰਹਿਤ ਮਰਯਾਦਾ ਦੇ ਪਾਠਾਂ ਸਮੇਤ', maryadas: 'ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ',
-    vaarN: (n) => `ਵਾਰ ${n}`, pauriN: (n) => `ਪਉੜੀ ${n}`, opening: 'ਆਰੰਭਕ ਪੰਕਤੀਆਂ', pageN: (n) => `ਪੰਨਾ ${n}`, sectionN: (n) => `ਭਾਗ ${n}`,
+    vaarN: (n) => `ਵਾਰ ${n}`, pauriN: (n) => `ਪਉੜੀ ${n}`, pageN: (n) => `ਪੰਨਾ ${n}`, sectionN: (n) => `ਭਾਗ ${n}`,
     goPage: 'ਜਾਓ', toPage: 'ਪੰਨੇ ਤੇ ਜਾਓ', sectionPlaceholder: (a, b) => `ਭਾਗ, ${a} ਤੋਂ ${b}`, sectionRange: (a, b) => `ਭਾਗ ${a} ਤੋਂ ${b}`, pagePlaceholder: (a, b) => `ਪੰਨਾ, ${a} ਤੋਂ ${b}`, badPage: (a, b) => `${a} ਤੋਂ ${b} ਤੱਕ ਨੰਬਰ ਲਿਖੋ।`,
     starts: 'ਕੁਝ ਲਿਖਤਾਂ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ', continueAt: (s) => `ਜਾਰੀ ਰੱਖੋ: ${s}`, begin: 'ਸ਼ੁਰੂ ਕਰੋ', prev: 'ਪਿਛਲਾ', next: 'ਅਗਲਾ', sections: 'ਭਾਗ ਤੇ ਜਾਓ', version: 'ਰੂਪ', textOptions: 'ਅੱਖਰ', textOptionsLabel: 'ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ', groupGranths: 'ਗ੍ਰੰਥ', groupOther: 'ਵਾਰਾਂ ਅਤੇ ਹੋਰ ਲਿਖਤਾਂ',
     lengths: { s: 'SGPC', m: 'ਦਰਮਿਆਨਾ', t: 'ਟਕਸਾਲ', xt: 'ਬੁੱਢਾ ਦਲ (ਸਭ ਤੋਂ ਲੰਮਾ)' },
@@ -104,7 +104,7 @@ export const S: Record<Lang, Strings> = {
       slow: 'ਇਸ ਵਿੱਚ ਬਹੁਤ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ।', // needs-review (Punjabi)
     },
     offlineCopy: 'ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੀ ਕਾਪੀ', noText: 'ਕੋਈ ਲਿਖਤ ਨਹੀਂ ਆਈ।',
-    readAlongPothi: 'ਕੀਰਤਨ ਪੋਥੀ ਵਿੱਚ ਕੀਰਤਨ ਨਾਲ ਪੜ੍ਹੋ', keertanNote: 'BaniDB ਦੇ ਕ੍ਰਮ ਵਿੱਚ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਦੇ ਸਿਰਲੇਖ। ਹਰ ਸ਼ਬਦ ਆਪਣਾ ਸਰੋਤ ਦੱਸਦਾ ਹੈ।',
+    readAlongPothi: 'ਕੀਰਤਨ ਪੋਥੀ ਵਿੱਚ ਕੀਰਤਨ ਨਾਲ ਪੜ੍ਹੋ', keertanNote: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਦੇ ਸਿਰਲੇਖ, ਆਪਣੀ ਤਰਤੀਬ ਵਿੱਚ।',
   },
   hi: {
     title: 'ग्रंथ और बाणियाँ',
@@ -130,7 +130,7 @@ export const S: Record<Lang, Strings> = {
     bhaiGurdasDetail: 'भाई गुरदास जी की 40 वारां', bhaiGurdasSinghDetail: 'अलग रचना: 28 पउड़ियों की एक वार',
     nandLal: 'भाई नंद लाल जी', keertan: 'अमृत कीर्तन',
     rehit: 'रहितनामे और अन्य पंथक लिखतें', rehitDetail: 'रहित मर्यादा के पाठों सहित', maryadas: 'रहित मर्यादा पाठ',
-    vaarN: (n) => `वार ${n}`, pauriN: (n) => `पउड़ी ${n}`, opening: 'आरंभिक पंक्तियाँ', pageN: (n) => `पृष्ठ ${n}`, sectionN: (n) => `भाग ${n}`,
+    vaarN: (n) => `वार ${n}`, pauriN: (n) => `पउड़ी ${n}`, pageN: (n) => `पृष्ठ ${n}`, sectionN: (n) => `भाग ${n}`,
     goPage: 'जाएँ', toPage: 'पृष्ठ पर जाएँ', sectionPlaceholder: (a, b) => `भाग, ${a} से ${b}`, sectionRange: (a, b) => `भाग ${a} से ${b}`, pagePlaceholder: (a, b) => `पृष्ठ, ${a} से ${b}`, badPage: (a, b) => `${a} से ${b} तक संख्या लिखें।`,
     starts: 'कुछ पाठ कहाँ से शुरू होते हैं', continueAt: (s) => `जारी रखें: ${s}`, begin: 'शुरू करें', prev: 'पिछला', next: 'अगला', sections: 'भाग पर जाएँ', version: 'रूप', textOptions: 'अक्षर', textOptionsLabel: 'पढ़ने के विकल्प', groupGranths: 'ग्रंथ', groupOther: 'वारां और अन्य लिखतें',
     lengths: { s: 'SGPC', m: 'मध्यम', t: 'टकसाल', xt: 'बुड्ढा दल (सबसे लंबा)' },
@@ -146,11 +146,10 @@ export const S: Record<Lang, Strings> = {
       slow: 'इसमें बहुत समय लग रहा है। इंटरनेट देखें, फिर दोबारा कोशिश दबाएँ।', // needs-review (Hindi)
     },
     offlineCopy: 'इस फ़ोन पर रखी प्रति', noText: 'कोई पाठ नहीं आया।',
-    readAlongPothi: 'कीर्तन पोथी में कीर्तन के साथ पढ़ें', keertanNote: 'BaniDB के क्रम में अमृत कीर्तन के शीर्षक। हर शबद अपना स्रोत बताता है।',
+    readAlongPothi: 'कीर्तन पोथी में कीर्तन के साथ पढ़ें', keertanNote: 'अमृत कीर्तन के शीर्षक, अपने क्रम में।',
   },
 };
 
 // What a page of a source is called: a page, a Vaar (B; its page 0 is not one), a pauri (S).
-// `opening` is only the dashboard's name for that page 0 (backend/structuremore.js OPENING; its test compares the two).
 export const unitName = (unit: Unit | null, n: number, L: Pick<Strings, 'vaarN' | 'pauriN' | 'pageN'>) =>
   (unit === 'vaar' ? L.vaarN(n) : unit === 'pauri' ? L.pauriN(n) : L.pageN(n));

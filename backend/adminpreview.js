@@ -81,7 +81,7 @@
   // confirmed by a granthi. backend/adminpreview.test.js checks this copy against the app's own on the same list.
   const SOURCES_NITNEM = [2, 4, 6, 9, 10, 21, 23];
   const SOURCES_DASAM = [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53];
-  const SOURCES_DASAM_REVIEW = [3, 5];
+  const SOURCES_DASAM_REVIEW = [5];
   const SOURCES_REVIEW = [
     ['vaaran', (id) => id === 50 || id === 51 || (id >= 86 && id <= 107)],
     ['baarahmaha', (id) => id === 27 || id === 28],
@@ -368,6 +368,7 @@
   const badge = (t, tone) => `<span class="pv-badge${tone ? ' ' + tone : ''}">${esc(t)}</span>`;
   const review = (r) => (s(r.review) === 'checked' ? '' : badge('Needs review by a Punjabi speaker', 'warn'));
   const hidden = (why) => `<div class="pv-off">${esc(why)}</div>`;
+  const note = (t) => `<p class="pv-mute pv-say">${esc(t)}</p>`; // the dashboard's own words about the row, not the app's: said in the dashboard's language
   const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('');
   const lines = (t) => s(t).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   // The lists drawn below as their own screen in the app; every other list shows its boxes, one under the other, by their names.
@@ -457,13 +458,13 @@
           ${s(r.status) && s(r.status) !== 'checked' ? badge(`Status: ${r.status}`, 'warn') : ''}${s(r.hidden) === 'yes' ? hidden('Hidden: the app does not show it.') : ''}</div>`;
       case 'sources':
         return `<div class="pv-body"><h2 class="pv-title">${esc(r.name)}</h2><p class="pv-meta">${esc(r.kind)}</p>${r.url ? `<p class="pv-mute">${esc(r.url)}</p>` : ''}
-          <p class="pv-mute">The app names this source on every katha link from it. Permission notes stay in the dashboard.</p>${s(r.hidden) === 'yes' ? hidden('Hidden: its links are left out of the app.') : ''}</div>`;
+          ${note('The app names this source on every katha link from it. Permission notes stay in the dashboard.')}${s(r.hidden) === 'yes' ? hidden('Hidden: its links are left out of the app.') : ''}</div>`;
       case 'bani_audio': {
         const n = s(r.lineTimes).split(/[\s,;]+/).filter(Boolean).length;
         return `<div class="pv-body"><div class="pv-over ink">PAATH AUDIO · BANI ${esc(r.baniId)}${r.language ? ` · ${esc(s(r.language).toUpperCase())}` : ''}</div>
           <h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${esc(r.artist)}</p>${r.credit ? `<p class="pv-mute">${esc(r.credit)}</p>` : ''}
-          <p class="pv-mute">Listen opens the official page: ${esc(r.url)}</p>
-          <p class="pv-mute">${n ? `${n} line times: Follow along can use this recording's timing.` : 'No line times: Follow along uses a reading speed.'}</p>
+          ${note(`Listen opens the official page: ${r.url}`)}
+          ${n ? note(`${n} line times: Follow along can use this recording's timing.`) : note('No line times: Follow along uses a reading speed.')}
           ${s(r.permission) === 'approved' ? '' : hidden('Pending: not shown in the app until it is approved.')}</div>`;
       }
       case 'granth_audio': {
@@ -472,8 +473,8 @@
         return `<div class="pv-body"><div class="pv-over ink">RECORDING OF ${esc(r.place)}${r.language ? ` · ${esc(s(r.language).toUpperCase())}` : ''}</div>
           <h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${esc([r.artist, r.length].map(s).filter(Boolean).join(' · '))}</p>${r.credit ? `<p class="pv-mute">${esc(r.credit)}</p>` : ''}
           ${how || much ? `<p class="pv-mute">${esc([how, much].filter(Boolean).join('. '))}.</p>` : ''}
-          ${r.matchNote ? `<p class="pv-mute">Dashboard only: ${esc(r.matchNote)}</p>` : ''}
-          <p class="pv-mute">The app plays it from ${esc(r.url)}</p>
+          ${r.matchNote ? note(`Dashboard only: ${r.matchNote}`) : ''}
+          ${note(`The app plays it from ${r.url}`)}
           ${s(r.permission) === 'approved' ? '' : hidden('Pending: not shown in the app until it is approved.')}</div>`;
       }
       case 'radio':
@@ -483,20 +484,20 @@
         const over = s(r.kind).toUpperCase() || (radio ? 'LIVE RADIO' : 'KIRTAN');
         return `<div class="pv-body"><div class="pv-over ink">${esc(over)}</div><h2 class="pv-title">${esc(radio ? r.name : r.title)}</h2>
           ${gm ? `<p class="pv-meta" lang="pa">${esc(gm)}</p>` : ''}<p class="pv-meta">${esc(meta)}</p>
-          ${s(r.opens) === 'official page' ? `<p class="pv-mute">Opens the source's own page: ${esc(r.url)}</p>` : ''}${r.credit ? `<p class="pv-mute">Credit: ${esc(r.credit)}</p>` : ''}
-          ${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}${r.checked ? `<p class="pv-mute">Link check: ${esc(r.checked)}${r.checkedOn ? ` on ${esc(r.checkedOn)}` : ''}</p>` : ''}
+          ${s(r.opens) === 'official page' ? note(`Opens the source's own page: ${r.url}`) : ''}${r.credit ? `<p class="pv-mute">Credit: ${esc(r.credit)}</p>` : ''}
+          ${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}${r.checked ? note(`Link check: ${r.checked}${r.checkedOn ? ` on ${r.checkedOn}` : ''}`) : ''}
           ${s(r.status) === 'hidden' ? hidden('Hidden: the app does not show it.') : s(r.status) === 'needs review' ? hidden('Needs review: the app leaves it out until it is set to shown.') : ''}</div>`;
       }
       case 'library':
         return `<div class="pv-body"><div class="pv-over ink">${esc(s(r.heading).toUpperCase())}</div><h2 class="pv-title">${esc(r.title)}</h2>
           <p class="pv-meta">${esc([s(r.artist) || 'Unknown artist', r.album].filter(Boolean).join(' · '))}</p><p class="pv-mute">${esc(s(r.credit) || 'SikhLive.com')}</p>
-          ${r.lines === 'A' || r.lines === 'B' ? `<p>${badge('Karaoke')} <span class="pv-mute">The app lights each line as it is sung (line timings grade ${esc(r.lines)}).</span></p>` : ''}
+          ${r.lines === 'A' || r.lines === 'B' ? `<p>${badge('Karaoke')} <span class="pv-mute pv-say">The app lights each line as it is sung (line timings grade ${esc(r.lines)}).</span></p>` : ''}
           ${r.shown === false ? hidden('Not shown in the app (its heading or artist is switched off).') : ''}</div>`;
       case 'amritvela':
         // The app's Amritvela screen (app/amritvela.tsx): the trust's channel in YouTube's official player, loaded only
         // when Watch is pressed; nothing autoplays.
         return `<div class="pv-body"><div class="pv-over ink">AMRITVELA TRUST LIVE</div><h2 class="pv-title">${esc(r.title)}</h2>
-          ${r.detail ? `<p class="pv-meta">${esc(r.detail)}</p>` : ''}<p class="pv-mute">Plays in YouTube's official player after Watch is pressed. Nothing autoplays, and nothing is downloaded or stored.</p>
+          ${r.detail ? `<p class="pv-meta">${esc(r.detail)}</p>` : ''}<p class="pv-mute pv-say">Plays in YouTube's official player after Watch is pressed. Nothing autoplays, and nothing is downloaded or stored.</p>
           <p class="pv-mute">Amritvela Trust · plays from YouTube</p></div>`;
       case 'tv_lists': {
         const l = tvLines(r);
@@ -520,7 +521,7 @@
   const FEATURES = [
     { flag: 'feat_learn_roomy', open: 'learn', note: 'No API: spacing on the phone only. Needs Learn Gurmukhi / Punjabi on.', works: ['More space between sections, taller rows and game buttons on every Learn screen', 'Learn home: today\'s step or level on one card', 'Learn home: settings behind one row, Learner and game settings, that opens and closes', 'Most room for little learners and seniors', 'Off: the Learn screens are as they were'] },
     { flag: 'feat_learn_gurmukhi_v2', open: 'learn', note: 'No API: the Learn home leads with the step-by-step course, and the game levels are its practice. Needs Learn Gurmukhi / Punjabi on.', works: ['Continue goes to the next course step until the course is finished', 'Passing letters, vowel signs, special signs and words opens game levels 2 to 5', 'A phone with no Punjabi voice gets a note on how to add one', 'Off: the Learn home leads with the game levels, as before'] },
-    { flag: 'feat_barakhadi', open: 'learn/barakhadi', note: 'No API: a Painti Akhri chart and practice round in Learn Gurmukhi. Text only; no audio is recorded for these syllables (not verified by ear).', works: ['Chart of every consonant with every vowel sign', 'Tap a syllable to see it large with its sound in English letters', 'Practice round on one row, scored by the mastery system', 'Off: the Learn screens are as they were'] },
+    { flag: 'feat_barakhadi', open: 'learn/barakhadi', note: 'No API: a Painti Akhri chart and practice round in Learn Gurmukhi. Press a box to hear it: a recording from Gurmukhi sounds, or else the phone\'s own voice, named as a computer voice.', works: ['Chart of every consonant with every vowel sign', 'Tap a syllable to see it large with its sound in English letters', 'Practice round on one row, scored by the mastery system', 'Off: the Learn screens are as they were'] },
     { flag: 'feat_hukamnama', open: 'hukamnama', api: { url: `${BANIDB}/hukamnamas/today`, external: 'BaniDB', count: (j) => hukamVerses(j).length },
       works: ["Today's Hukamnama loads from BaniDB, with translation", 'Pull to refresh; the last copy is kept for offline'] },
     { flag: 'feat_nitnem', open: '(tabs)', api: { url: `${BANIDB}/banis/2`, external: 'BaniDB', count: (j) => baniVerses(j).length }, extra: { label: 'Banis listed', n: nitnemList().length },
@@ -628,7 +629,7 @@
       works: [
         'One Granths and Banis place: Sri Guru Granth Sahib Ji (G), Dasam Bani (D), Chandi di Vaar (bani 13), Banis in folders, Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A), Rehitnamas and other Panthic writings (R)',
         'Source D covers Dasam Bani pages 1 to 1428 (checked against BaniDB): Jaap Sahib from page 1, Bachittar Natak from page 39, Zafarnama from page 1389. Bachittar Natak and Zafarnama are read as pages of D; they are not in the /banis list. Sarbloh Granth is not served by BaniDB and is not offered.',
-        'B: Vaaran 1 to 40 (and the two opening lines on page 0); S: Vaaran 1 to 28; N and R: shabad by shabad in BaniDB order; A: 113 headings with their shabads; R also lists the Rehat Maryada texts from /rehats',
+        'B: Vaaran 1 to 40; S: pauris 1 to 28 of one Vaar; N and R: shabad by shabad in BaniDB order; A: 113 headings with their shabads; R also lists the Rehat Maryada texts from /rehats',
         'Reading aids, only where BaniDB has them: Punjabi meaning (G, D, most of B and N, some of S; none for R), English meaning (all), Hindi meaning (G only), Hindi transliteration and English transliteration (all)',
         'One first-letter search with a source filter (All, G, A, B, S, D, N, R) and the source named on every result; A has no lines of its own in BaniDB search',
         'Follow along (reading pace, not audio sync) on every text; word-by-word karaoke only where a Library track has word timings for that bani',

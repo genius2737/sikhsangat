@@ -11,7 +11,7 @@ import { SearchBox } from '@/library/components';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { filterRows } from './logic';
-import { SCOPES_FLAG, SS, resultCount, scopeById, searchIn, type ScopeId } from './scopes';
+import { SCOPES_FLAG, SS, noneHint, resultCount, scopeById, searchIn, type ScopeId } from './scopes';
 import type { L } from './logic';
 
 export const useScopesOn = () => useContent().on(SCOPES_FLAG);
@@ -84,7 +84,7 @@ export function ScopedBox({ scope, name, query, setQuery, count, searching, fail
         ) : searching ? (
           <Text style={[typo('small', SS.searching[lang]), { color: t.sub }]}>{SS.searching[lang]}</Text>
         ) : count === 0 ? (
-          none ?? <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />
+          none ?? <StateNote art={EmptySearch} title={SS.none[lang]} body={noneHint(query, lang)} />
         ) : count !== null ? (
           <Text style={[typo('label', resultCount(count, lang)), { color: t.sub }]}>{resultCount(count, lang)}</Text>
         ) : null}

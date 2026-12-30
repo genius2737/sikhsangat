@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Button, Pill, space, type, typo, useTheme } from '@/ui';
-import { ScrollRow } from '@/ScrollRow';
+import { Button, Pill, RowContext, space, type, typo, useTheme } from '@/ui';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -31,7 +30,7 @@ export function NitnemAddButton({ track, navy }: { track: { id: string; title: s
   const pill = <Pill label={has ? N.in : N.add} icon={has ? 'checkmark-circle' : 'folder'} active={has} onPress={go} accessibilityLabel={has ? N.inLabel(track.title, ragi) : N.addLabel(track.title, ragi)} />;
   return (
     <View>
-      {navy ? <ScrollRow compact navy contentContainerStyle={{ paddingTop: 6 }}>{pill}</ScrollRow> : pill}
+      {navy ? <View style={{ paddingTop: 6 }}><RowContext.Provider value={{ navy: true }}>{pill}</RowContext.Provider></View> : pill}
       <Text accessibilityLiveRegion="polite" style={{ height: 0, width: 0, opacity: 0 }}>{said}</Text>
     </View>
   );

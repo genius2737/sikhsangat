@@ -6,7 +6,7 @@ import { SectionTitle } from '@/ui';
 import { BigButton, Block, Notice, T } from './components';
 import { useSavedCopies, useWords } from './hooks';
 import { saveDamaged } from './files';
-import { localDate } from './logic';
+import { dateText, localDate } from './logic';
 
 export function SavedTrouble() {
   const S = useWords();
@@ -58,7 +58,7 @@ export function KeptCopies() {
       <Notice text={msg.text} bad={msg.bad} />
       {kept.map((c) => (
         <Block key={c.key}>
-          <T>{(c.good ? C.goodOn : C.damagedOn)(localDate(new Date(c.at)))}</T>
+          <T>{(c.good ? C.goodOn : C.damagedOn)(dateText(localDate(new Date(c.at))))}</T>
           {ask === c.key ? <T style={{ marginTop: 6 }}>{C.deleteAsk}</T> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginTop: 8 }}>
             {ask === c.key ? (

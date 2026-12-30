@@ -104,4 +104,9 @@ test('My Gurdwaras has a button to the finder, empty or not, while the finder is
   assert.match(src, /const find = on\('gurdwaras'\) \? <Button title=\{ct\('Find a Gurdwara'\)\}[^\n]*router\.push\('\/gurdwaras'\)/);
   assert.equal(src.match(/\{find\}/g).length, 2, 'with nothing kept yet, and under the list');
 });
+test('a Historical Gurdwara kept here has its place in the app language, as on its card', () => {
+  const src = readFileSync(new URL('../../app/my-gurdwaras.tsx', import.meta.url), 'utf8');
+  assert.match(src, /const address = m\.id\.startsWith\(HISTORIC_ID\) \? placeIn\(ct, m\.address\) : m\.address/);
+  assert.doesNotMatch(src, />\{m\.address\}</);
+});
 console.log(`${n} tests passed`);

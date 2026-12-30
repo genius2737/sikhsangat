@@ -80,6 +80,8 @@ export const TEXT_OF = {
 
 // ---------- words ----------
 
+// "Check the spelling" says nothing to somebody who typed 9999, in any of the three scripts' figures.
+export const noneHint = (query: string, lang: 'en' | 'pa' | 'hi') => SS[/^[\d੦-੯०-९\s]+$/.test(query) ? 'numberHint' : 'noneHint'][lang];
 export const SS = {
   inSection: { en: 'Search in', pa: 'ਇਸ ਵਿੱਚ ਖੋਜੋ:', hi: 'इसमें खोजें:' },
   only: { en: 'Only here', pa: 'ਸਿਰਫ਼ ਇੱਥੇ', hi: 'सिर्फ़ यहाँ' },
@@ -95,6 +97,7 @@ export const SS = {
     pa: 'ਸ਼ਬਦ-ਜੋੜ ਦੇਖੋ ਜਾਂ ਘੱਟ ਸ਼ਬਦ ਲਿਖੋ। ਗੁਰਮੁਖੀ, ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਅਤੇ ਹਿੰਦੀ ਸਭ ਚੱਲਦੇ ਹਨ।',
     hi: 'वर्तनी देखें या कम शब्द लिखें। गुरमुखी, अंग्रेज़ी अक्षर और हिंदी सब चलते हैं।',
   },
+  numberHint: { en: 'Check the number and try again.', pa: 'ਨੰਬਰ ਵੇਖੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'नंबर देखें और फिर कोशिश करें।' }, // only a number was typed
   offline: { en: 'No internet. This search needs a connection.', pa: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ। ਇਸ ਖੋਜ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।', hi: 'इंटरनेट नहीं। इस खोज के लिए इंटरनेट चाहिए।' },
   error: { en: 'The search could not be done just now.', pa: 'ਇਸ ਵੇਲੇ ਖੋਜ ਨਹੀਂ ਹੋ ਸਕੀ।', hi: 'अभी खोज नहीं हो सकी।' },
   retry: { en: 'Try again', pa: 'ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर कोशिश करें' },

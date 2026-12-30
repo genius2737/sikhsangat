@@ -18,9 +18,9 @@ const row = (id, more) => ({ id, title: `T ${id}`, place: 'B:5', artist: 'A', la
 
 test('a place: the words that are taken, and a plain reason for the others', () => {
   assert.deepEqual(G.parsePlace(' B:2-3 , bani:13 '), { places: [{ src: 'B', from: 2, to: 3 }, { src: 'bani', from: 13, to: 13 }] });
-  for (const ok of ['B:0', 'B:40', 'S:1-28', 'D:1-1428', 'N:30000', 'R:31080-31090', 'bani:13']) assert.ok(!G.parsePlace(ok).error, ok);
+  for (const ok of ['B:1', 'B:40', 'S:1-28', 'D:1-1428', 'N:30000', 'R:31080-31090', 'bani:13']) assert.ok(!G.parsePlace(ok).error, ok);
   for (const bad of ['', null, undefined, ' , ', 'Vaar 5', 'B 5', 'B:5-', 'B:x', 'b:5', 'constructor:1', '__proto__:1']) assert.ok(G.parsePlace(bad).error, String(bad));
-  for (const out of ['B:41', 'B:3-2', 'S:0', 'S:29', 'D:0', 'D:1429', 'N:29999', 'R:1', 'bani:0']) assert.match(G.parsePlace(out).error, /goes from/, out);
+  for (const out of ['B:0', 'B:41', 'B:3-2', 'S:0', 'S:29', 'D:0', 'D:1429', 'N:29999', 'R:1', 'bani:0']) assert.match(G.parsePlace(out).error, /goes from/, out);
   assert.ok(G.parsePlace('B:5, D:9999').error, 'one bad place spoils the row');
   assert.ok(G.parsePlace('G:5').error, 'an Ang of Sri Guru Granth Sahib never asks this list, so no row can be filed there');
   assert.ok(field('place').check('Vaar 5') && !field('place').check('B:5'), 'the form checks it');
