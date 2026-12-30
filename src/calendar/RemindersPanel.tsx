@@ -190,21 +190,14 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
   );
 }
 
-// The whole panel. `events` are the calendar's events (for the picker).
-export function RemindersPanel({ events }: { events: CalEvent[] }) {
+// A reminder that came due while the page is open or was closed (website): first on the calendar, not in the list far below,
+// because a browser with notifications off shows it nowhere else.
+export function DueReminders() {
   const w = useWords();
-  const lang = useChromeLang();
   const t = useTheme();
-  const { list, alerts, ready, setOn, remove, dismissAlert } = useReminderList();
-  const [editing, setEditing] = useState<{ draft: Draft; id?: string } | null>(null);
-  const [message, setMessage] = useState('');
-  const test = async () => {
-    const p = await sendTestIn1Minute();
-    setMessage(p === 'granted' || (isWeb && p === 'unsupported') ? w.testSent(isWeb && currentWebPush() !== 'on') : p === 'blocked' ? w.blocked : p === 'unsupported' ? w.unsupported : w.denied);
-  };
+  const { alerts, dismissAlert } = useReminderList();
   return (
-    <View accessibilityLabel={w.heading}>
-      <SectionTitle title={w.heading} />
+    <>
       {alerts.map((a) => (
         <Card key={a.key} tone="sand" style={{ marginBottom: 8 }}>
           <Text accessibilityLiveRegion="polite" style={[typo('label', `${w.missed}${a.title}`), { color: t.ink }]}>{a.missed ? `${w.missed}: ` : ''}{a.title}</Text>
@@ -214,6 +207,25 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
           </Pressable>
         </Card>
       ))}
+    </>
+  );
+}
+
+// The whole panel. `events` are the calendar's events (for the picker).
+export function RemindersPanel({ events }: { events: CalEvent[] }) {
+  const w = useWords();
+  const lang = useChromeLang();
+  const t = useTheme();
+  const { list, ready, setOn, remove } = useReminderList();
+  const [editing, setEditing] = useState<{ draft: Draft; id?: string } | null>(null);
+  const [message, setMessage] = useState('');
+  const test = async () => {
+    const p = await sendTestIn1Minute();
+    setMessage(p === 'granted' || (isWeb && p === 'unsupported') ? w.testSent(isWeb && currentWebPush() !== 'on') : p === 'blocked' ? w.blocked : p === 'unsupported' ? w.unsupported : w.denied);
+  };
+  return (
+    <View accessibilityLabel={w.heading}>
+      <SectionTitle title={w.heading} />
       {!ready ? <P muted>{w.loading}</P> : list.length === 0 ? <P muted>{w.empty}</P> : (
         <ListGroup>
           {list.map((r) => (

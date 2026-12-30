@@ -57,4 +57,12 @@ test('the layout keeps the design rules: no gradient, no shadow, no emoji, theme
   assert.match(layout, /<Card tone="navy" onPress=\{onOpen\}/);
 });
 
+test('a reminder that came due stands first on the calendar, above today, and not again in the list below', () => {
+  const page = read('../../app/calendar.tsx'), panel = read('./RemindersPanel.tsx');
+  const due = page.indexOf('<DueReminders />');
+  assert.ok(due > 0 && due < page.indexOf("typo('heading', today)") && due < page.indexOf('<RemindersPanel events'));
+  assert.equal(panel.split('alerts.map(').length, 2);
+  assert.ok(panel.indexOf('alerts.map(') < panel.indexOf('export function RemindersPanel'));
+});
+
 console.log(`${n} calendar layout tests passed`);
