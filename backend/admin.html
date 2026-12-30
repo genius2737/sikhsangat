@@ -3938,6 +3938,7 @@ async function showGSound() {
   $('#gsKind').onchange = (e) => { gsView.kind = e.target.value; gsView.shown = 60; showGSound(); };
   $('#gsStatus').onchange = (e) => { gsView.status = e.target.value; gsView.shown = 60; showGSound(); };
   $('#gsQ').onchange = (e) => { gsView.q = e.target.value; gsView.shown = 60; showGSound(); };
+  searchWhileTyping('#gsQ', () => gsView.q.trim(), (q) => { gsView.q = q; gsView.shown = 60; return showGSound(); });
   const more = $('#gsMore'); if (more) more.onclick = () => { gsView.shown += 60; showGSound(); };
   $('#gsCsv').onclick = async () => {
     try {
@@ -4163,6 +4164,16 @@ async function showFeedback() {
     };
   });
 }
+// A search box of a page that is drawn again by the server's answer: it searches while you type, and the letters typed
+// meanwhile and the cursor stay. Words typed elsewhere on the page and not saved are never drawn over.
+function searchWhileTyping(sel, was, run) {
+  const box = $(sel), page = current; let t = 0;
+  box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(async () => {
+    if (!box.isConnected || current !== page || box.value.trim() === was() || unsaved()) return;
+    const here = document.activeElement === box; await run(box.value.trim()); const now = $(sel); if (!now || now === box) return;
+    if (here && document.activeElement === document.body) { now.value = box.value; now.focus(); now.setSelectionRange(now.value.length, now.value.length); if (box.value.trim() !== was()) now.dispatchEvent(new Event('input')); }
+  }, 450); });
+}
 // Kirat (backend/kirat.js, feat_kirat): posts from the app wait here until approved. Approve, reject, edit and delete; reports
 // from the app show under each post. Everything shown is plain text from the server and escaped again here.
 const kiView = { status: 'pending', type: '', q: '' };
@@ -4223,6 +4234,7 @@ async function showKirat() {
   $('#kiType').onchange = (e) => { kiView.type = e.target.value; showKirat(); };
   $('#kiQ').onkeydown = (e) => { if (e.key === 'Enter') { kiView.q = e.target.value.trim(); showKirat(); } };
   $('#kiQ').onsearch = (e) => { if (!e.target.value && kiView.q) { kiView.q = ''; showKirat(); } };
+  searchWhileTyping('#kiQ', () => kiView.q, (q) => { kiView.q = q; return showKirat(); });
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $$('.fb-item').forEach((el) => {
     const id = el.dataset.id, x = d.items.find((i) => i.id === id), path = '/admin/kirat/' + encodeURIComponent(id);
@@ -4288,6 +4300,7 @@ async function showProfessionals() {
   $('#prStatus').onchange = (e) => { prView.status = e.target.value; showProfessionals(); };
   $('#prQ').onkeydown = (e) => { if (e.key === 'Enter') { prView.q = e.target.value.trim(); showProfessionals(); } };
   $('#prQ').onsearch = (e) => { if (!e.target.value && prView.q) { prView.q = ''; showProfessionals(); } };
+  searchWhileTyping('#prQ', () => prView.q, (q) => { prView.q = q; return showProfessionals(); });
   $('#prSaveList').onclick = async () => {
     const professions = prProfessions($('#prList').value, d.professions);
     const renamed = professions.flatMap((p) => { const was = p.id && d.professions.find((x) => x.id === p.id); return was && was.en !== p.en ? [`<li><b>${esc(was.en)}</b> becomes <b>${esc(p.en)}</b></li>`] : []; });

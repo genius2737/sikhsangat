@@ -136,6 +136,7 @@ async function showChanges() {
     <p class="hint">Undo works for the lists, the settings, hiding, app words, titles, artists, library switches, points, Kirat, news, feedback, welcome texts and imports. A person's own words (a deleted message, a Kirat post, a nickname) are kept for Undo for 24 hours only, and never once the person deletes or changes them. Of large imports the last 10 can be undone. An alert that went to phones cannot be taken back. Recordings are written down but have no Undo here. The Structure editor and Ragi names have their own History.</p>`;
   const again = (f) => { f(); openPage(showChanges); };
   $('#chQ').onkeydown = (e) => { if (e.key === 'Enter') again(() => { chView.q = e.target.value.trim(); chView.offset = 0; }); };
+  searchWhileTyping('#chQ', () => chView.q, (q) => { chView.q = q; chView.offset = 0; return showChanges(); });
   $('#chQ').onsearch = (e) => { if (!e.target.value && chView.q) again(() => { chView.q = ''; chView.offset = 0; }); };
   $('#chArea').onchange = (e) => again(() => { chView.area = e.target.value; chView.item = ''; chView.offset = 0; });
   $('#chWho').onchange = (e) => again(() => { chView.who = e.target.value; chView.offset = 0; });
