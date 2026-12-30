@@ -155,7 +155,7 @@ try {
   await page.waitForTimeout(1500);
   await snap('song-page');
   const body = await page.innerText('body');
-  check('the song page opens on music only', /Music only/.test(body) && (await page.getByRole('switch', { name: /without the ragi/ }).first().getAttribute('aria-checked')) === 'true');
+  check('the song page opens on music only', /Music only/.test(body) && (await page.getByRole('radio', { name: /without the ragi/ }).first().getAttribute('aria-checked')) === 'true');
   check('the song page lists the words, to start from any line', /tap a line to start there/.test(body));
   await page.evaluate(() => { window.__testTone = true; });
   await visible('Test my microphone').click();
@@ -208,10 +208,10 @@ try {
     }
     if (toggled && !paused && fills.length > 60) {
       paused = true;
-      await page.getByRole('switch', { name: 'Pause the music' }).first().click();
+      await page.getByRole('button', { name: 'Pause the music' }).first().click();
       await page.waitForTimeout(2000);
       check('Pause stops the music', !(await music()));
-      await page.getByRole('switch', { name: 'Play the music' }).first().click();
+      await page.getByRole('button', { name: 'Play the music' }).first().click();
       await page.waitForTimeout(2000);
       check('Play goes on', !!(await music()));
     }
@@ -242,7 +242,7 @@ try {
     check('hearing back plays the voice', both.take && both.take.playing, JSON.stringify(both.take));
     check('with the music under it', both.music && /\/backing/.test(both.music.src), JSON.stringify(both.music));
     await snap('hearing-back');
-    await page.getByRole('switch', { name: /Move my voice earlier/ }).first().click();
+    await page.getByRole('button', { name: /Move my voice earlier/ }).first().click();
     await page.waitForTimeout(1500);
     check('the voice timing can be moved', /earlier by 0\.05 s/.test(await page.innerText('body')));
     await visible('Stop').click().catch(() => {});

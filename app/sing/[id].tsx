@@ -337,8 +337,8 @@ export default function Sing() {
   const title = entry.title;
   const mySession = session.current;
 
-  const chip = (label: string, a11y: string, active: boolean, onPress: () => void, disabled = false) => (
-    <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityLabel={a11y} accessibilityState={{ checked: active, disabled }} aria-checked={active}
+  const chip = (label: string, a11y: string, active: boolean, onPress: () => void, disabled = false, kind: 'button' | 'radio' | 'switch' = 'button') => (
+    <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole={kind} accessibilityLabel={a11y} accessibilityState={kind === 'button' ? { disabled } : { checked: active, disabled }} aria-checked={kind === 'button' ? undefined : active}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: disabled ? 0.45 : 1 }, pressed && { opacity: 0.85 }]}>
       <Text style={[typo('label', label), { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
@@ -368,37 +368,37 @@ export default function Sing() {
         <Card tone="navy" style={[cardStyle, { gap: 12, marginTop: 0 }]}>
           <View style={{ gap: 6 }}>
             <Tx v="label" style={{ color: t.onNavy }} text={ct("Ragi's voice")} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {chip(ct('Music only'), ct("Sing over the music only, without the ragi's voice"), !guide && !!backing, () => setGuide(false), !backing)}
-              {chip(ct('With the ragi'), ct("Sing along with the ragi's voice as a guide"), guide || !backing, () => setGuide(true))}
+            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {chip(ct('Music only'), ct("Sing over the music only, without the ragi's voice"), !guide && !!backing, () => setGuide(false), !backing, 'radio')}
+              {chip(ct('With the ragi'), ct("Sing along with the ragi's voice as a guide"), guide || !backing, () => setGuide(true), false, 'radio')}
             </View>
             {!backing ? <Tx v="small" style={{ color: t.onNavySub }} text={ct('Music only is not made for this recording yet, so the ragi is heard.')} /> : null}
           </View>
           <View style={{ gap: 6 }}>
             <Tx v="label" style={{ color: t.onNavy }} text={ct('Long breaks between lines')} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {chip(ct('Skip them'), ct('Skip long breaks of music between the lines'), skipBreaks, () => setSkipBreaks(true))}
-              {chip(ct('Play them'), ct('Play the whole recording, breaks included'), !skipBreaks, () => setSkipBreaks(false))}
+            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {chip(ct('Skip them'), ct('Skip long breaks of music between the lines'), skipBreaks, () => setSkipBreaks(true), false, 'radio')}
+              {chip(ct('Play them'), ct('Play the whole recording, breaks included'), !skipBreaks, () => setSkipBreaks(false), false, 'radio')}
             </View>
           </View>
           <View style={{ gap: 6 }}>
             <Tx v="label" style={{ color: t.onNavy }} text={ct('Record my voice')} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {chip(ct('Record'), ct('Record my singing, to hear it back with the music'), record, () => setRecord(true))}
-              {chip(ct("Don't record"), ct('Do not record my singing'), !record, () => setRecord(false))}
+            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {chip(ct('Record'), ct('Record my singing, to hear it back with the music'), record, () => setRecord(true), false, 'radio')}
+              {chip(ct("Don't record"), ct('Do not record my singing'), !record, () => setRecord(false), false, 'radio')}
             </View>
           </View>
           <View style={{ gap: 6 }}>
             <Tx v="label" style={{ color: t.onNavy }} text={ct('Music level under your voice')} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {LEVELS.map((l) => chip(ct(l.label), ct(`Music ${l.label.toLowerCase()}`), Math.abs(level - l.v) < 0.001, () => setLevel(l.v)))}
+            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {LEVELS.map((l) => chip(ct(l.label), ct(`Music ${l.label.toLowerCase()}`), Math.abs(level - l.v) < 0.001, () => setLevel(l.v), false, 'radio'))}
             </View>
           </View>
           {on('sing_slow') ? (
             <View style={{ gap: 6 }}>
               <Tx v="label" style={{ color: t.onNavy }} text={ct('Speed')} />
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {SPEEDS.map((v) => chip(v === 1 ? ct('Normal') : `${Math.round(v * 100)}%`, v === 1 ? ct('Normal speed') : ct('{n}% speed, pitch kept', { n: Math.round(v * 100) }), Math.abs(rate - v) < 0.001, () => setRate(v)))}
+              <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {SPEEDS.map((v) => chip(v === 1 ? ct('Normal') : `${Math.round(v * 100)}%`, v === 1 ? ct('Normal speed') : ct('{n}% speed, pitch kept', { n: Math.round(v * 100) }), Math.abs(rate - v) < 0.001, () => setRate(v), false, 'radio'))}
               </View>
             </View>
           ) : null}
@@ -464,14 +464,14 @@ export default function Sing() {
             <Card tone="navy" style={[cardStyle, { gap: 12, marginTop: 0 }]}>
               <View style={{ gap: 6 }}>
                 <Tx v="label" style={{ color: t.onNavy }} text={ct('Your voice')} />
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {LEVELS.map((l) => chip(ct(l.label), ct(`Your voice ${l.label.toLowerCase()}`), Math.abs(voiceLevel - l.v) < 0.001, () => setVoiceLevel(l.v)))}
+                <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {LEVELS.map((l) => chip(ct(l.label), ct(`Your voice ${l.label.toLowerCase()}`), Math.abs(voiceLevel - l.v) < 0.001, () => setVoiceLevel(l.v), false, 'radio'))}
                 </View>
               </View>
               <View style={{ gap: 6 }}>
                 <Tx v="label" style={{ color: t.onNavy }} text={ct('The music')} />
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {LEVELS.map((l) => chip(ct(l.label), ct(`Music ${l.label.toLowerCase()}`), Math.abs(level - l.v) < 0.001, () => setLevel(l.v)))}
+                <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {LEVELS.map((l) => chip(ct(l.label), ct(`Music ${l.label.toLowerCase()}`), Math.abs(level - l.v) < 0.001, () => setLevel(l.v), false, 'radio'))}
                 </View>
               </View>
               <View style={{ gap: 6 }}>
@@ -555,7 +555,7 @@ export default function Sing() {
         {/* Controls. */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16, justifyContent: 'center' }}>
           {chip(playing ? ct('Pause') : ct('Play'), playing ? ct('Pause the music') : ct('Play the music'), false, () => listen.toggle(), !mine)}
-          {backing ? chip(musicOnly ? ct("Ragi's voice: off") : ct("Ragi's voice: on"), musicOnly ? ct("Turn the ragi's voice on as a guide") : ct("Turn the ragi's voice off, music only"), !musicOnly, () => listen.swapSource(musicOnly ? original : music), !mine || !original) : null}
+          {backing ? chip(musicOnly ? ct("Ragi's voice: off") : ct("Ragi's voice: on"), musicOnly ? ct("Turn the ragi's voice on as a guide") : ct("Turn the ragi's voice off, music only"), !musicOnly, () => listen.swapSource(musicOnly ? original : music), !mine || !original, 'switch') : null}
           {chip(ct('Start again'), ct('Start the singing again from the beginning'), false, () => { setMicLive(false); begin(sessionStart(tm)); })}
           {chip(ct('Finish'), ct('Finish and see your score'), false, finish)}
         </View>

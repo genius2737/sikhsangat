@@ -53,7 +53,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const at = useLocalSearchParams<{ ragi?: string; name?: string; raga?: string; source?: string; list?: string }>();
   const given = (v: unknown) => (!embedded && typeof v === 'string' ? v : '');
   const open = (params: Record<string, string>) => router.push({ pathname: '/kirtan-library', params });
-  const up = () => { if (router.canGoBack()) router.back(); else router.replace('/kirtan-library'); };
+  // An address opened on its own (or reloaded) has Home under it, not the library: its arrow still goes to the library.
+  const up = () => { const s = navigation.getState(); if (s && s.index > 0 && s.routes[s.index - 1].name === 'kirtan-library') router.back(); else router.replace('/kirtan-library'); };
   const [mode, setMode] = useState<Mode>(given(at.list) === 'all' ? 'all' : 'ragi');
   const [raga, setRaga] = useState(given(at.raga));
   const clean = on('clean_names');
@@ -272,7 +273,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   return (
     <>
       {embedded ? null : (
-        <Stack.Screen options={{ title: L.title, headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack /> : inside ? <StackBack onPress={up} /> : null) }} />
+        <Stack.Screen options={{ title: L.title, headerLeft: ({ canGoBack }) => (inside ? <StackBack onPress={up} /> : canGoBack ? <StackBack /> : null) }} />
       )}
       {header}
       {/* The first recordings straight away, so Play is on screen at once; the rest under See all recordings. */}

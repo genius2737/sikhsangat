@@ -198,8 +198,8 @@ test('a row called Part 02, or one of two with the same title, says its album to
 test('Back goes up one level everywhere, Karaoke only with no match says so, and one source is no choice', () => {
   const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   // On its own page each level is an address (30 Dec 2026: the browser's Back left the whole library from inside a ragi).
-  assert.match(view, /headerLeft: .*canGoBack \? <StackBack \/> : inside \? <StackBack onPress=\{up\} \/>/, 'the arrow in the top bar');
-  assert.match(view, /router\.canGoBack\(\)\) router\.back\(\); else router\.replace\('\/kirtan-library'\)/, 'an address opened on its own goes up to the library');
+  assert.match(view, /headerLeft: .*inside \? <StackBack onPress=\{up\} \/> : canGoBack \? <StackBack \/>/, 'the arrow in the top bar');
+  assert.match(view, /routes\[s\.index - 1\]\.name === 'kirtan-library'\) router\.back\(\); else router\.replace\('\/kirtan-library'\)/, 'an address opened on its own goes up to the library');
   for (const x of ['open({ ragi: names, name: shown })', 'open({ raga: id })', 'open({ source: name })', "open({ list: 'all' })", "open({ list: 'sing' })"]) assert.ok(view.includes(x), x);
   for (const x of ["useState(given(at.raga))", "useState(given(at.ragi))", "useState(given(at.source))"]) assert.ok(view.includes(x), x);
   assert.match(view, /if \(!inside \|\| !embedded\) return;/, 'in Listen, Android Back goes one level up inside the tab');
