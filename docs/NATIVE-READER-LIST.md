@@ -5900,7 +5900,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (182)
+## B. English written straight into a screen, with no Punjabi or Hindi (184)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5913,7 +5913,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/familytree/tree.tsx:105 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
-### Gurbani reading (20)
+### Gurbani reading (22)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5928,6 +5928,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:241 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/pothi/index.tsx:246 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/index.tsx:247 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
+| app/pothi/list.tsx:71 | label | ${S.moveUp}: ${r.first} |
+| app/pothi/list.tsx:72 | label | ${S.moveDown}: ${r.first} |
 | app/sggs.tsx:52 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:101 | text | Promise |
@@ -6105,10 +6107,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirat/Picker.tsx:114 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/nitnem/PolishRows.tsx:44 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
-| src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |
+| src/officiallinks/KathaFound.tsx:58 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
 | src/onboarding/store.tsx:35 | text | Promise |
-| src/ownrecordings/OwnRecordings.tsx:58 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
+| src/ownrecordings/OwnRecordings.tsx:65 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
 | src/page/LazyPage.tsx:16 | text | React.ComponentType |
 | src/pageaudio/Recordings.tsx:97 | title | ${words('playAll', lang)} (${items.length}) |
 | src/pageaudio/Recordings.tsx:104 | title | ${words('recordings', lang)} · ${audio.length} |
