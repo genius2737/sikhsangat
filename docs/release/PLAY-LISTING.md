@@ -249,5 +249,5 @@ the limit in its heading, and checks this table. `node backend/storelisting.test
 | Release notes, pa | 500 | 221 |
 | App name, hi | 30 | 25 |
 | Short description, hi | 80 | 58 |
-| Full description, hi | 4000 | 1999 |
+| Full description, hi | 4000 | 2001 |
 | Release notes, hi | 500 | 229 |

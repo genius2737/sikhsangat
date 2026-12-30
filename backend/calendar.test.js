@@ -136,6 +136,7 @@ test('the end of the dates: warned six months before, still there after, and not
   const admin = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
   assert.match(admin, /id="calEnds" role="status" hidden/);
   assert.match(admin, /const e = stats\.calendarEnds/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8'), /calendarDates\.syncCalendar\(DATA_DIR, SEED_DIR\)/, 'the corrected days reach a server that already has a calendar');
   assert.match(fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8'), /calendarEnds: calendarDates\.datesEnd\(load\('events'\)\)/);
 });
 console.log(`${n} calendar seed tests passed`);

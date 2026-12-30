@@ -192,6 +192,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 { const r = require('./deadlinks').takeOutDead(DATA_DIR, SEED_DIR); if (Object.keys(r).length) console.log('Dead video pages replaced:', JSON.stringify(r)); }
 // New starter rows of the Review queue's lists and of the recordings reach a server that already has data, waiting for the owner (backend/startersync.js).
 { const r = require('./startersync').syncStarters(DATA_DIR, SEED_DIR); if (Object.keys(r).length) console.log('New starter rows, waiting for the owner:', JSON.stringify(r)); }
+{ const r = calendarDates.syncCalendar(DATA_DIR, SEED_DIR); if (r) console.log('Calendar brought up to date:', JSON.stringify(r)); }
 
 // Learn Gurmukhi / Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];

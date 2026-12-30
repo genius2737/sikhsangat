@@ -185,6 +185,17 @@ test('recordings: a server that has never read a list takes the starter file, an
   }
 }));
 
+test('names: a stored text that differs only in how a name is spelt takes the starter text, once; any other change of the owner stays', () => {
+  const s = [{ id: 'a', body: 'Guru Nanak Dev Ji met the Panj Pyare.', bodyPa: 'ਗੁਰੂ ਅਮਰ ਦਾਸ ਜੀ' }], run = (rows, done) => mergeStarters(rows, s, done, {}, [], false, {}, undefined, true);
+  const r = run([{ id: 'a', body: 'Guru Nanak met the Panj Piare.', bodyPa: 'ਗੁਰੂ ਅਮਰਦਾਸ' }], { a: true });
+  assert.deepEqual([r.rows[0], r.fixed], [s[0], 2]);
+  const own = { id: 'a', body: 'Guru Nanak met the Panj Piare at home.', bodyPa: '' };
+  assert.deepEqual(run([own], { a: true }).rows, [own], 'words of the owner, and a field left empty, are not touched');
+  const again = { id: 'a', body: 'Guru Nanak met the Panj Piare.', bodyPa: s[0].bodyPa };
+  assert.deepEqual(run([again], r.applied).rows, [again], 'a spelling chosen after that stays');
+  assert.deepEqual(mergeStarters([again], s, { a: true }).rows, [again], 'only in the lists that are asked for');
+});
+
 test('the server does it before it reads any list', () => {
   const src = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
   assert.ok(src.indexOf("require('./startersync').syncStarters(DATA_DIR, SEED_DIR)") > 0 && src.indexOf("require('./startersync')") < src.indexOf('function load(c)'));

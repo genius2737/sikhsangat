@@ -242,6 +242,11 @@ test('auto-scroll always has its speeds: over the bar, and under Text size where
   assert.equal(r.match(/\{speeds\}|\{auto \? speeds : null\}/g).length, 2);
   assert.match(r.slice(r.indexOf('{options ? (')), /\{auto \? speeds : null\}/);
 });
+test('the website keeps the place once a scroll rests: a closed tab tells nobody', () => {
+  const r = readFileSync(new URL('../src/Reader.tsx', import.meta.url), 'utf8');
+  assert.match(r, /if \(Platform\.OS === 'web'\) \{ if \(rest\.current\) clearTimeout\(rest\.current\); rest\.current = setTimeout\(\(\) => persistRef\.current\(\), 600\); \}/);
+  assert.match(r, /sub\.remove\(\); persistRef\.current\(\);[^\n]*clearTimeout\(rest\.current\)/);
+});
 test('no pattern in the app looks behind: Safari before 16.4 cannot read one, and then the whole website stays blank', () => {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(e.name + '/', dir)) : /\.(ts|tsx)$/.test(e.name) ? [new URL(e.name, dir)] : []));
   const bad = ['../src/', '../app/'].flatMap((d) => walk(new URL(d, import.meta.url))).filter((f) => /\(\?<[=!]/.test(readFileSync(f, 'utf8')));

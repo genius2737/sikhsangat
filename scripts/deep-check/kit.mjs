@@ -20,6 +20,8 @@ export async function kit({ repo = '/home/user/sikhsangat', web = '/home/user/ki
   // Private replies of the API keep the visitor apart, so the server's own per-visitor limits do not stop a long run.
   let visitor = 1;
   async function context({ lang = 'en', w = 390, h = 844, dark = false, tour = true, location = null, storage = {}, offline = false } = {}) {
+    // The app follows its own setting, not the phone's: dark is that setting.
+    if (dark) { const K = 'sangat-saathi:v1', old = typeof storage[K] === 'string' ? JSON.parse(storage[K]) : storage[K]; storage = { ...storage, [K]: { version: 2, ...old, settings: { ...old?.settings, dark: true } } }; }
     const ip = `10.1.${Math.floor(visitor / 250)}.${(visitor++ % 250) + 1}`;
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 700 ? 1.5 : 1, hasTouch: w < 900, serviceWorkers: 'block', colorScheme: dark ? 'dark' : 'light', timezoneId: 'Asia/Kolkata', locale: lang === 'pa' ? 'pa-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN', ...(location ? { geolocation: location, permissions: ['geolocation'] } : {}) });
     await ctx.addInitScript(({ tour, lang, storage }) => {
