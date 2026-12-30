@@ -15,8 +15,9 @@ export const DEFAULT_HOUR = 7;
 export const DEFAULT_MINUTE = 0;
 
 export type Reminder = { enabled: boolean; hour: number; minute: number };
-export type Prefs = { lang: Lang; reminder: Reminder };
-export const DEFAULT_PREFS: Prefs = { lang: 'en', reminder: { enabled: false, hour: DEFAULT_HOUR, minute: DEFAULT_MINUTE } };
+// own: the language was chosen on the page; without it the page follows the app language, whatever else is saved.
+export type Prefs = { lang: Lang; own: boolean; reminder: Reminder };
+export const DEFAULT_PREFS: Prefs = { lang: 'en', own: false, reminder: { enabled: false, hour: DEFAULT_HOUR, minute: DEFAULT_MINUTE } };
 
 const clamp = (v: unknown, min: number, max: number, d: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : d;
@@ -26,7 +27,7 @@ export function cleanPrefs(raw: unknown): Prefs {
   let r: any = raw;
   if (typeof raw === 'string') { try { r = JSON.parse(raw); } catch { r = null; } }
   return {
-    lang: isLang(r?.lang) ? r.lang : DEFAULT_PREFS.lang,
+    lang: isLang(r?.lang) ? r.lang : DEFAULT_PREFS.lang, own: r?.own === true && isLang(r?.lang),
     reminder: { enabled: r?.reminder?.enabled === true, hour: clamp(r?.reminder?.hour, 0, 23, DEFAULT_HOUR), minute: clamp(r?.reminder?.minute, 0, 59, DEFAULT_MINUTE) },
   };
 }

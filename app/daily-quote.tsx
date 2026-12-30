@@ -6,11 +6,12 @@ import { Button, Card, P, Pill, Screen, SectionTitle, type, typo, useTheme } fro
 import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_NAMES, dayLabel, isStale, type HukamDay, type Lang } from '@/dailyhukamnama/logic';
 import { loadCurrent } from '@/dailyhukamnama/current';
+import { useStale } from '@/dailyhukamnama/useStale';
 import { CARD_H, CARD_W, WALL_H, WALL_W, cardFileName, verseCardSvg, wallpaperSvg } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
 import { tell } from '@/ask';
 import { pageLocale } from '@/chrome/dates';
-import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
+import { ensurePermission, formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import { DEFAULT_PREFS, PREFS_KEY, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
 import { effectiveQuotePref, quoteMeaning } from '@/dailyquote/meaning';
 import { AidLines } from '@/reading/AidLines';
@@ -44,10 +45,10 @@ export default function DailyQuote() {
   const pref = effectiveQuotePref(state.settings.quoteMeaning, on('meaning_by_section'));
   const saved = useSavedQuotes();
   const rule = usePangtiRule();
-  // The app language until a language chip is tapped here or a reminder is set (docs/DESIGN-RULES.md, Language).
+  // The app language until a language is chosen here (docs/DESIGN-RULES.md, Language); a reminder saved does not fix it.
   const app = useChromeLang();
   const [kept, setPrefsState] = useState<Prefs | null>(null);
-  const prefs = useMemo<Prefs>(() => kept ?? { ...DEFAULT_PREFS, lang: app }, [kept, app]);
+  const prefs = useMemo<Prefs>(() => (kept?.own ? kept : { ...(kept ?? DEFAULT_PREFS), lang: app }), [kept, app]);
   const [kind, setKind] = useState<'card' | 'wallpaper'>('card');
   const [day, setDay] = useState<HukamDay | null>(null);
   const [fromCache, setFromCache] = useState(false);
@@ -56,7 +57,13 @@ export default function DailyQuote() {
   const [perm, setPerm] = useState<Permission>('granted');
   const lang = prefs.lang;
 
-  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setPrefsState(cleanPrefs(s)); }).catch(() => {}); }, []);
+  useEffect(() => {
+    AsyncStorage.getItem(PREFS_KEY).then((s) => {
+      const p = s ? cleanPrefs(s) : null;
+      if (p) setPrefsState(p);
+      if (p?.reminder.enabled && Platform.OS !== 'web') ensurePermission(false).then(setPerm); // on here, but the phone may no longer allow it
+    }).catch(() => {});
+  }, []);
   const setPrefs = useCallback((p: Prefs) => { setPrefsState(p); AsyncStorage.setItem(PREFS_KEY, JSON.stringify(p)).catch(() => {}); }, []);
 
   const load = useCallback(() => {
@@ -65,10 +72,11 @@ export default function DailyQuote() {
     const show = (r: { day: HukamDay; fromCache: boolean }) => { setDay(r.day); setFromCache(r.fromCache); };
     loadCurrent(serverDay, show)
       .then(show)
-      .catch(() => { setDay(null); setProblem('failed'); })
+      .catch(() => { setProblem('failed'); }) // an earlier day already on the page stays there
       .finally(() => setLoading(false));
   }, [enabled, serverDay]);
   useEffect(load, [load]);
+  useStale(day?.date ?? null, !!problem && !day, load);
 
   const picked = useMemo(() => pickPangti(day, lang, pref, rule), [day, lang, pref, rule]);
   const reading = useReading(useMemo(() => (picked ? [picked.aids] : null), [picked]));
@@ -86,7 +94,7 @@ export default function DailyQuote() {
     if (!pangti) return;
     // The picture has room for one meaning: the first of those on the page.
     const first = reading.order.find((k) => reading.meanings[k] && pangti.meanings[k]);
-    const v = toCardVerse(shared ? { ...pangti, meaning: first ? pangti.meanings[first] : '' } : pangti);
+    const v = toCardVerse(shared ? { ...pangti, meaning: first ? pangti.meanings[first] : '' } : pangti, lang);
     try {
       if (kind === 'wallpaper') await shareCard(wallpaperSvg(v), cardFileName('wallpaper'), WALL_W, WALL_H);
       else await shareCard(verseCardSvg(v), cardFileName('verse'), CARD_W, CARD_H);
@@ -110,7 +118,7 @@ export default function DailyQuote() {
       {/* While the letters and meanings are chosen on the page, this is only the language of its words, so it is at the end. */}
       {pills ? null : <SectionTitle title={tr('language', lang)} />}
       {pills ? null : (<View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {LANGS.map((l: Lang) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l })} accessibilityLabel={LANG_NAMES[l]} />)}
+          {LANGS.map((l: Lang) => <Pill key={l} label={LANG_NAMES[l]} active={l === lang} onPress={() => setPrefs({ ...prefs, lang: l, own: true })} accessibilityLabel={LANG_NAMES[l]} />)}
         </View>)}
 
       {loading && !day ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} accessibilityLabel={tr('loading', lang)} /> : null}
@@ -175,7 +183,7 @@ export default function DailyQuote() {
         {perm !== 'granted' ? <Text style={[typo('small', tr('blocked', lang)), { color: t.ink, marginTop: 10 }]}>{tr('blocked', lang)}</Text> : null}
       </Card>
       )}
-      {pills ? <PageLanguage lang={lang} setLang={(l) => setPrefs({ ...prefs, lang: l })} /> : null}
+      {pills ? <PageLanguage lang={lang} setLang={(l) => setPrefs({ ...prefs, lang: l, own: true })} /> : null}
     </Screen>
   );
 }

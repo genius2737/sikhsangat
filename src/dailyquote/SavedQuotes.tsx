@@ -26,7 +26,7 @@ export function SavedQuotes() {
   const app = useChromeLang();
   const [picked, setScreenLang] = useState<typeof app | null>(null); // the Pangti screen's own language, else the app's
   const screenLang = picked ?? app;
-  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setScreenLang(cleanPrefs(s).lang); }).catch(() => {}); }, []);
+  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { const p = s ? cleanPrefs(s) : null; if (p?.own) setScreenLang(p.lang); }).catch(() => {}); }, []);
   if (!on('saved_quotes') || !list.length) return null;
   const pref = effectiveQuotePref(state.settings.quoteMeaning, on('meaning_by_section'));
   const shared = on('quote_meaning_toggle') && pref === 'same'; // the meanings chosen for all Gurbani (src/reading)

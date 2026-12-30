@@ -84,7 +84,7 @@ assert.equal(fullShabad({ ang: null }, on(), true), null);
 // line of its own and opens the Pangti screen; the server sends a "yes" only with a granthi's name, and never the name.
 const q = src('app/daily-quote.tsx'), c = src('app/status-cards.tsx'), server = src('backend/server.js');
 assert.match(q, /pickPangti\(day, lang, pref, rule\)/); assert.equal(q.match(/\{readWhole \?/g).length, 2);
-assert.match(c, /loadCard\(current, lang, variant, serverDay, rule\)/); assert.equal(c.match(/\{readWhole \?/g).length, 2);
+assert.match(c, /loadCard\(current, lang, variant, serverDay, rule, /); assert.equal(c.match(/\{readWhole \?/g).length, 2);
 assert.match(q, /setFeatureDaily\(REMINDER_ID, r, tr\('reminderTitle', lang\), tr\('reminderBody', lang\), '\/daily-quote', true\)/);
 for (const k of ['reminderTitle', 'reminderBody']) for (const l of ['pa', 'en', 'hi']) assert.ok(!/[॥।੧-੯]{2}|॥/.test(TEXT[k][l]));
 assert.match(server, /r\.alone === 'yes' && r\.by\)\)\.map\(\(\{ id, line, alone \}\)/);

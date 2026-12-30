@@ -11,6 +11,7 @@ import { dayLabel, indiaDate, isStale, previousDate, reminderTime, titleDate, tr
 import { DayAudioRow, EarlierDays } from '@/dailyhukamnama/parts';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useDayAudio } from '@/dailyhukamnama/useDayAudio';
+import { useStale } from '@/dailyhukamnama/useStale';
 import { useAppLang } from '@/onboarding/store';
 import { useApp } from '@/store';
 import { column, ListGroup, ListItem, Pill, Screen, typo, usePolish, useTheme } from '@/ui';
@@ -99,6 +100,13 @@ function Hukamnama() {
   const onDate = want ?? day?.date ?? indiaDate();
   useEffect(() => { setNow(null); setProblem(''); return () => { asked.current++; }; }, [want, serverOn]);
   const retry = () => { setProblem(''); setAgain((n) => n + 1); };
+  // Yesterday's still on the page the next morning: today's is asked for behind it and opens when it is there.
+  useStale(want ? null : day?.date ?? null, !!problem && !shown, () => {
+    if (problem && !shown) { retry(); return; }
+    const mine = asked.current, had = day?.date ?? '';
+    const take = (f: Opened) => { if (mine === asked.current && f.day.date > had) { fresh.current = f; setNow(f); setAgain((n) => n + 1); } };
+    openToday(serverOn, take).then(take, () => {});
+  });
 
   const [archive, setArchive] = useState<{ items: ArchiveItem[]; asOf: string }>({ items: [], asOf: '' });
   useEffect(() => { if (withServer) loadArchive().then(setArchive).catch(() => {}); else setArchive({ items: [], asOf: '' }); }, [withServer, want]);
