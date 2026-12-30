@@ -113,8 +113,8 @@ teacher as well as a native reader.
 | 37 | Done. | ਪੂਰਾ ਹੋਇਆ। | पूरा हुआ। |
 | 38 | Open. | ਖੁੱਲ੍ਹਾ ਹੈ। | खुला है। |
 | 39 | Locked: opens after the step before it. | ਬੰਦ: ਪਹਿਲੇ ਕਦਮ ਤੋਂ ਬਾਅਦ ਖੁੱਲ੍ਹੇਗਾ। | बंद: पिछले कदम के बाद खुलेगा। |
-| 40 | Extra practice for {code}: {n} pieces | {code} ਲਈ ਵਾਧੂ ਅਭਿਆਸ: {n} ਰਚਨਾਵਾਂ | {code} के लिए अतिरिक्त अभ्यास: {n} रचनाएँ |
-| 41 | Extra practice ({n}) | ਵਾਧੂ ਅਭਿਆਸ ({n}) | अतिरिक्त अभ्यास ({n}) |
+| 40 | Extra practice for {code}: {n} pieces | {code} ਲਈ ਵਾਧੂ ਅਭਿਆਸ: {n} ਰਚਨਾਵਾਂ | {code} के लिए और अभ्यास: {n} रचनाएँ |
+| 41 | Extra practice ({n}) | ਵਾਧੂ ਅਭਿਆਸ ({n}) | और अभ्यास ({n}) |
 | 42 | Shabads | ਸ਼ਬਦ | शबद |
 | 43 | Open the shabads | ਸ਼ਬਦ ਖੋਲ੍ਹੋ | शबद खोलें |
 | 44 | What comes next: shabads | ਅੱਗੇ ਕੀ ਹੈ: ਸ਼ਬਦ | आगे क्या है: शबद |
@@ -218,8 +218,8 @@ Punjabi or Hindi. With either switch off, or in English, the tutor reads exactly
 
 | # | English (the key in the code) | Punjabi draft | Hindi draft |
 |---|---|---|---|
-| 1 | Harmonium tutor | ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ | हारमोनियम शिक्षक |
-| 2 | The harmonium tutor is not switched on. | ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ ਚਾਲੂ ਨਹੀਂ ਹੈ। | हारमोनियम शिक्षक चालू नहीं है। |
+| 1 | Harmonium tutor | ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ | हारमोनियम ट्यूटर |
+| 2 | The harmonium tutor is not switched on. | ਹਾਰਮੋਨੀਅਮ ਟਿਊਟਰ ਚਾਲੂ ਨਹੀਂ ਹੈ। | हारमोनियम ट्यूटर चालू नहीं है। |
 | 3 | Learn the keys the way a typing tutor teaches letters: the next key glows, with the finger to use. Right notes and a steady pace matter more than speed. It works without the internet. | ਕੁੰਜੀਆਂ ਉਵੇਂ ਸਿੱਖੋ ਜਿਵੇਂ ਟਾਈਪਿੰਗ ਸਿਖਾਉਣ ਵਾਲਾ ਅੱਖਰ ਸਿਖਾਉਂਦਾ ਹੈ: ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ, ਨਾਲ ਹੀ ਵਰਤਣ ਵਾਲੀ ਉਂਗਲ ਵੀ। ਸਹੀ ਸੁਰ ਅਤੇ ਸਥਿਰ ਚਾਲ ਰਫ਼ਤਾਰ ਨਾਲੋਂ ਵੱਧ ਮਾਇਨੇ ਰੱਖਦੇ ਹਨ। ਇਹ ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। | कुंजियाँ वैसे सीखें जैसे टाइपिंग सिखाने वाला अक्षर सिखाता है: अगली कुंजी चमकती है, साथ में इस्तेमाल करने वाली उँगली भी। सही सुर और स्थिर चाल गति से ज़्यादा मायने रखते हैं। यह इंटरनेट के बिना चलता है। |
 | 4 | Your progress | ਤੁਹਾਡੀ ਤਰੱਕੀ | आपकी प्रगति |
 | 5 | {passed} of {total} levels passed | {total} ਵਿੱਚੋਂ {passed} ਪੱਧਰ ਪਾਸ | {total} में से {passed} स्तर पास |
@@ -238,10 +238,10 @@ Punjabi or Hindi. With either switch off, or in English, the tutor reads exactly
 | 18 | Not passed yet. Best {accuracy}% right, {tries}. | ਅਜੇ ਪਾਸ ਨਹੀਂ। ਸਭ ਤੋਂ ਵਧੀਆ: {accuracy}% ਸਹੀ, {tries}। | अभी पास नहीं। सबसे अच्छा: {accuracy}% सही, {tries}। |
 | 19 | Open. | ਖੁੱਲ੍ਹਾ। | खुला। |
 | 20 | Level {n}, {title}. {state} | ਪੱਧਰ {n}, {title}। {state} | स्तर {n}, {title}। {state} |
-| 21 | Clear the tutor's levels, best marks and weak notes on this phone? Level 1 is the only one open after that. | ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਟਿਊਟਰ ਦੇ ਪੱਧਰ, ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਅਤੇ ਕਮਜ਼ੋਰ ਸੁਰ ਮਿਟਾਉਣੇ ਹਨ? ਉਸ ਤੋਂ ਬਾਅਦ ਸਿਰਫ਼ ਪੱਧਰ 1 ਖੁੱਲ੍ਹਾ ਰਹੇਗਾ। | क्या इस फ़ोन से शिक्षक के स्तर, सबसे अच्छे अंक और कमज़ोर सुर मिटाने हैं? उसके बाद केवल स्तर 1 खुला रहेगा। |
-| 22 | Clear tutor progress | ਟਿਊਟਰ ਦੀ ਤਰੱਕੀ ਮਿਟਾਓ | शिक्षक की प्रगति मिटाएँ |
+| 21 | Clear the tutor's levels, best marks and weak notes on this phone? Level 1 is the only one open after that. | ਕੀ ਇਸ ਫ਼ੋਨ ਤੋਂ ਟਿਊਟਰ ਦੇ ਪੱਧਰ, ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ ਅਤੇ ਕਮਜ਼ੋਰ ਸੁਰ ਮਿਟਾਉਣੇ ਹਨ? ਉਸ ਤੋਂ ਬਾਅਦ ਸਿਰਫ਼ ਪੱਧਰ 1 ਖੁੱਲ੍ਹਾ ਰਹੇਗਾ। | क्या इस फ़ोन से ट्यूटर के स्तर, सबसे अच्छे अंक और कमज़ोर सुर मिटाने हैं? उसके बाद केवल स्तर 1 खुला रहेगा। |
+| 22 | Clear tutor progress | ਟਿਊਟਰ ਦੀ ਤਰੱਕੀ ਮਿਟਾਓ | ट्यूटर की प्रगति मिटाएँ |
 | 23 | Keep it | ਰੱਖੋ | रखें |
-| 24 | Clear my tutor progress | ਮੇਰੀ ਟਿਊਟਰ ਤਰੱਕੀ ਮਿਟਾਓ | मेरी शिक्षक प्रगति मिटाएँ |
+| 24 | Clear my tutor progress | ਮੇਰੀ ਟਿਊਟਰ ਤਰੱਕੀ ਮਿਟਾਓ | मेरी ट्यूटर प्रगति मिटाएँ |
 | 25 | Your levels and marks are kept on this phone only. The finger numbers are a plan for the right hand and have not been checked by a teacher yet. The two practice melodies were written for Sangat Saathi; they are exercises, not shabads. | ਤੁਹਾਡੇ ਪੱਧਰ ਅਤੇ ਅੰਕ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੇ ਜਾਂਦੇ ਹਨ। ਉਂਗਲਾਂ ਦੇ ਨੰਬਰ ਸੱਜੇ ਹੱਥ ਲਈ ਇੱਕ ਯੋਜਨਾ ਹਨ ਅਤੇ ਅਜੇ ਕਿਸੇ ਉਸਤਾਦ ਨੇ ਨਹੀਂ ਜਾਂਚੇ। ਅਭਿਆਸ ਦੀਆਂ ਦੋ ਧੁਨਾਂ ਸੰਗਤ ਸਾਥੀ ਲਈ ਲਿਖੀਆਂ ਗਈਆਂ ਹਨ; ਇਹ ਅਭਿਆਸ ਹਨ, ਸ਼ਬਦ ਨਹੀਂ। | आपके स्तर और अंक केवल इसी फ़ोन में रखे जाते हैं। उँगलियों के नंबर दाएँ हाथ के लिए एक योजना हैं और अभी किसी उस्ताद ने नहीं जाँचे। अभ्यास की दो धुनें संगत साथी के लिए लिखी गई हैं; ये अभ्यास हैं, शबद नहीं। |
 | 26 | This level is not available. | ਇਹ ਪੱਧਰ ਮੌਜੂਦ ਨਹੀਂ ਹੈ। | यह स्तर उपलब्ध नहीं है। |
 | 27 | Back to the levels | ਪੱਧਰਾਂ ਵੱਲ ਵਾਪਸ | स्तरों पर वापस |
@@ -253,7 +253,7 @@ Punjabi or Hindi. With either switch off, or in English, the tutor reads exactly
 | 33 | Level {n}: {title} | ਪੱਧਰ {n}: {title} | स्तर {n}: {title} |
 | 34 | The notes you missed, each between steady neighbours. Press the key that glows. | ਜਿਹੜੇ ਸੁਰ ਤੁਹਾਥੋਂ ਖੁੰਝੇ, ਹਰ ਇੱਕ ਪੱਕੇ ਗੁਆਂਢੀ ਸੁਰਾਂ ਦੇ ਵਿਚਕਾਰ। ਜਿਹੜੀ ਕੁੰਜੀ ਚਮਕੇ, ਉਹ ਦਬਾਓ। | जो सुर आपसे छूटे, हर एक जाने-पहचाने पड़ोसी सुरों के बीच। जो कुंजी चमके, उसे दबाएँ। |
 | 35 | Four clicks first, then begin: one note on each click, at {bpm} beats a minute. | ਪਹਿਲਾਂ ਚਾਰ ਕਲਿੱਕ, ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ: ਹਰ ਕਲਿੱਕ ਉੱਤੇ ਇੱਕ ਸੁਰ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ {bpm} ਤਾਲਾਂ ਦੀ ਚਾਲ ਨਾਲ। | पहले चार क्लिक, फिर शुरू करें: हर क्लिक पर एक सुर, एक मिनट में {bpm} ताल की चाल से। |
-| 36 | The tutor waits for every key. There is no hurry. | ਟਿਊਟਰ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। | शिक्षक हर कुंजी का इंतज़ार करता है। कोई जल्दी नहीं। |
+| 36 | The tutor waits for every key. There is no hurry. | ਟਿਊਟਰ ਹਰ ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ। ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ। | ट्यूटर हर कुंजी का इंतज़ार करता है। कोई जल्दी नहीं। |
 | 37 | To pass: {accuracy}% of presses right. | ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ। | पास होने के लिए: {accuracy}% दबाव सही। |
 | 38 | To pass: {accuracy}% of presses right, about {speed} notes a minute. | ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ, ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਲਗਭਗ {speed} ਸੁਰ। | पास होने के लिए: {accuracy}% दबाव सही, एक मिनट में लगभग {speed} सुर। |
 | 39 | To pass: {accuracy}% of presses right, most notes on the beat. | ਪਾਸ ਹੋਣ ਲਈ: {accuracy}% ਦਬਾਅ ਸਹੀ, ਜ਼ਿਆਦਾਤਰ ਸੁਰ ਤਾਲ ਉੱਤੇ। | पास होने के लिए: {accuracy}% दबाव सही, ज़्यादातर सुर ताल पर। |
@@ -291,7 +291,7 @@ Punjabi or Hindi. With either switch off, or in English, the tutor reads exactly
 | 71 | Play this level again | ਇਹ ਪੱਧਰ ਫਿਰ ਵਜਾਓ | यह स्तर फिर बजाएँ |
 | 72 | Try again | ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ | फिर प्रयास करें |
 | 73 | Your first note: Sa | ਤੁਹਾਡਾ ਪਹਿਲਾ ਸੁਰ: ਸਾ | आपका पहला सुर: सा |
-| 74 | Find middle Sa and press it eight times, calmly. | ਵਿਚਕਾਰਲਾ ਸਾ ਲੱਭੋ ਅਤੇ ਇਸ ਨੂੰ ਅੱਠ ਵਾਰ ਸ਼ਾਂਤੀ ਨਾਲ ਦਬਾਓ। | मध्य सा ढूँढ़ें और उसे आठ बार शांति से दबाएँ। |
+| 74 | Find middle Sa and press it eight times, calmly. | ਵਿਚਕਾਰਲਾ ਸਾ ਲੱਭੋ ਅਤੇ ਇਸ ਨੂੰ ਅੱਠ ਵਾਰ ਸ਼ਾਂਤੀ ਨਾਲ ਦਬਾਓ। | बीच का सा ढूँढ़ें और उसे आठ बार शांति से दबाएँ। |
 | 75 | Rest your right thumb on Sa. Keep the bellows moving gently with your left hand. | ਆਪਣਾ ਸੱਜਾ ਅੰਗੂਠਾ ਸਾ ਉੱਤੇ ਟਿਕਾਓ। ਖੱਬੇ ਹੱਥ ਨਾਲ ਧੌਂਕਣੀ ਹੌਲੀ-ਹੌਲੀ ਚਲਦੀ ਰੱਖੋ। | अपना दायाँ अँगूठा सा पर टिकाएँ। बाएँ हाथ से धौंकनी धीरे-धीरे चलती रखें। |
 | 76 | Sa and Re | ਸਾ ਅਤੇ ਰੇ | सा और रे |
 | 77 | Re is the next white key to the right of Sa. Move between the two. | ਰੇ ਸਾ ਦੇ ਸੱਜੇ ਪਾਸੇ ਅਗਲੀ ਚਿੱਟੀ ਕੁੰਜੀ ਹੈ। ਦੋਵਾਂ ਵਿਚਕਾਰ ਆਓ-ਜਾਓ। | रे सा के दाईं ओर की अगली सफ़ेद कुंजी है। दोनों के बीच आते-जाते रहें। |
@@ -427,7 +427,7 @@ harmonium teacher**. They show while `feat_chrome_i18n` is `on` and the app lang
 | 12 | Bellows: the folding part at the back. Your left hand opens and closes it to push air in. | ਧੌਂਕਣੀ: ਪਿਛਲੇ ਪਾਸੇ ਤਹਿਆਂ ਵਾਲਾ ਹਿੱਸਾ। ਹਵਾ ਭਰਨ ਲਈ ਤੁਹਾਡਾ ਖੱਬਾ ਹੱਥ ਇਸ ਨੂੰ ਖੋਲ੍ਹਦਾ ਅਤੇ ਬੰਦ ਕਰਦਾ ਹੈ। | धौंकनी: पीछे की ओर तहों वाला हिस्सा। हवा भरने के लिए आपका बायाँ हाथ इसे खोलता और बंद करता है। |
 | 13 | Keys: the black and white keys at the front. Your right hand plays them. | ਕੁੰਜੀਆਂ: ਸਾਹਮਣੇ ਵਾਲੀਆਂ ਕਾਲੀਆਂ ਅਤੇ ਚਿੱਟੀਆਂ ਕੁੰਜੀਆਂ। ਇਹ ਤੁਹਾਡਾ ਸੱਜਾ ਹੱਥ ਵਜਾਉਂਦਾ ਹੈ। | कुंजियाँ: सामने की काली और सफ़ेद कुंजियाँ। इन्हें आपका दायाँ हाथ बजाता है। |
 | 14 | Stops: the knobs along the front. Pull a stop out to let air reach a set of reeds. With every stop pushed in, no sound comes out. | ਸਟਾਪ: ਸਾਹਮਣੇ ਲੱਗੀਆਂ ਖਿੱਚਣ ਵਾਲੀਆਂ ਕਿੱਲੀਆਂ। ਸਟਾਪ ਬਾਹਰ ਖਿੱਚੋ ਤਾਂ ਹਵਾ ਰੀਡਾਂ ਦੇ ਇੱਕ ਸੈੱਟ ਤੱਕ ਪਹੁੰਚਦੀ ਹੈ। ਜੇ ਸਾਰੇ ਸਟਾਪ ਅੰਦਰ ਹੋਣ ਤਾਂ ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਆਉਂਦੀ। | स्टॉप: सामने लगी खींचने वाली घुंडियाँ। स्टॉप बाहर खींचें तो हवा रीडों के एक सेट तक पहुँचती है। अगर सारे स्टॉप अंदर हों तो कोई आवाज़ नहीं आती। |
-| 15 | Drone stops: some harmoniums have extra knobs that keep one note sounding by itself, with no key pressed. That steady note is called a drone. | ਡਰੋਨ ਸਟਾਪ: ਕੁਝ ਹਾਰਮੋਨੀਅਮਾਂ ਵਿੱਚ ਵਾਧੂ ਸਟਾਪ ਹੁੰਦੇ ਹਨ, ਜੋ ਬਿਨਾਂ ਕੋਈ ਕੁੰਜੀ ਦਬਾਏ ਇੱਕ ਸੁਰ ਆਪਣੇ ਆਪ ਵਜਾਉਂਦੇ ਰਹਿੰਦੇ ਹਨ। ਇਸ ਟਿਕਵੇਂ ਸੁਰ ਨੂੰ ਡਰੋਨ ਕਹਿੰਦੇ ਹਨ। | ड्रोन स्टॉप: कुछ हारमोनियमों में अतिरिक्त स्टॉप होते हैं, जो बिना कोई कुंजी दबाए एक सुर अपने आप बजाते रहते हैं। इस टिके हुए सुर को ड्रोन कहते हैं। |
+| 15 | Drone stops: some harmoniums have extra knobs that keep one note sounding by itself, with no key pressed. That steady note is called a drone. | ਡਰੋਨ ਸਟਾਪ: ਕੁਝ ਹਾਰਮੋਨੀਅਮਾਂ ਵਿੱਚ ਵਾਧੂ ਸਟਾਪ ਹੁੰਦੇ ਹਨ, ਜੋ ਬਿਨਾਂ ਕੋਈ ਕੁੰਜੀ ਦਬਾਏ ਇੱਕ ਸੁਰ ਆਪਣੇ ਆਪ ਵਜਾਉਂਦੇ ਰਹਿੰਦੇ ਹਨ। ਇਸ ਟਿਕਵੇਂ ਸੁਰ ਨੂੰ ਡਰੋਨ ਕਹਿੰਦੇ ਹਨ। | ड्रोन स्टॉप: कुछ हारमोनियमों में अलग से स्टॉप होते हैं, जो बिना कोई कुंजी दबाए एक सुर अपने आप बजाते रहते हैं। इस टिके हुए सुर को ड्रोन कहते हैं। |
 | 16 | Tap each part of the drawing when it glows. | ਤਸਵੀਰ ਦਾ ਜਿਹੜਾ ਹਿੱਸਾ ਚਮਕੇ, ਉਸ ਨੂੰ ਦਬਾਓ। | चित्र का जो हिस्सा चमके, उसे दबाएँ। |
 | 17 | Tap the part with the glowing yellow edge. | ਜਿਸ ਹਿੱਸੇ ਦਾ ਕਿਨਾਰਾ ਪੀਲਾ ਚਮਕ ਰਿਹਾ ਹੈ, ਉਸ ਨੂੰ ਦਬਾਓ। | जिस हिस्से का किनारा पीला चमक रहा है, उसे दबाएँ। |
 | 18 | The parts glow in this order: bellows, keys, stops, drone stops. | ਹਿੱਸੇ ਇਸ ਤਰਤੀਬ ਵਿੱਚ ਚਮਕਦੇ ਹਨ: ਧੌਂਕਣੀ, ਕੁੰਜੀਆਂ, ਸਟਾਪ, ਡਰੋਨ ਸਟਾਪ। | हिस्से इस क्रम में चमकते हैं: धौंकनी, कुंजियाँ, स्टॉप, ड्रोन स्टॉप। |
@@ -739,7 +739,7 @@ harmonium teacher**. They show while `feat_chrome_i18n` is `on` and the app lang
 
 | # | English (the key in the code) | Punjabi draft | Hindi draft |
 |---|---|---|---|
-| 1 | A Sa that suits your voice | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨੂੰ ਜਚਦਾ ਸਾ | आपकी आवाज़ के अनुकूल सा |
+| 1 | A Sa that suits your voice | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨੂੰ ਜਚਦਾ ਸਾ | आपकी आवाज़ पर जँचता सा |
 | 2 | Kirtan is sung, and every voice is different. So singers choose where Sa sounds. Many harmoniums have a scale changer that moves every key together. | ਕੀਰਤਨ ਗਾਇਆ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਹਰ ਆਵਾਜ਼ ਵੱਖਰੀ ਹੁੰਦੀ ਹੈ। ਇਸ ਲਈ ਗਾਉਣ ਵਾਲੇ ਆਪ ਚੁਣਦੇ ਹਨ ਕਿ ਸਾ ਕਿੱਥੇ ਰੱਖਣਾ ਹੈ। ਬਹੁਤ ਸਾਰੇ ਹਾਰਮੋਨੀਅਮਾਂ ਵਿੱਚ ਸਕੇਲ ਚੇਂਜਰ ਹੁੰਦਾ ਹੈ, ਜੋ ਸਾਰੀਆਂ ਕੁੰਜੀਆਂ ਨੂੰ ਇਕੱਠਾ ਸਰਕਾ ਦਿੰਦਾ ਹੈ। | कीर्तन गाया जाता है, और हर आवाज़ अलग होती है। इसलिए गाने वाले खुद चुनते हैं कि सा कहाँ रखना है। बहुत-से हारमोनियमों में स्केल चेंजर होता है, जो सारी कुंजियों को एक साथ सरका देता है। |
 | 3 | In this app the Sa buttons below do the same: the keys and their names stay put, only the sound moves. Many kirtan players name the Sa by its key: Safed 1 (white 1) is C and Kaali 1 (black 1) is C sharp. | ਇਸ ਐਪ ਵਿੱਚ ਹੇਠਲੇ ਸਾ ਬਟਨ ਇਹੀ ਕੰਮ ਕਰਦੇ ਹਨ: ਕੁੰਜੀਆਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਨਾਮ ਆਪਣੀ ਥਾਂ ਰਹਿੰਦੇ ਹਨ, ਸਿਰਫ਼ ਆਵਾਜ਼ ਬਦਲਦੀ ਹੈ। ਕੀਰਤਨ ਕਰਨ ਵਾਲੇ ਅਕਸਰ ਸਾ ਨੂੰ ਉਸ ਦੀ ਕੁੰਜੀ ਦੇ ਨਾਮ ਨਾਲ ਦੱਸਦੇ ਹਨ: ਸਫ਼ੈਦ 1 (ਚਿੱਟੀ 1) C ਹੈ ਅਤੇ ਕਾਲੀ 1, C ਸ਼ਾਰਪ। | इस ऐप में नीचे के सा बटन यही काम करते हैं: कुंजियाँ और उनके नाम अपनी जगह रहते हैं, सिर्फ़ आवाज़ बदलती है। कीर्तन करने वाले अक्सर सा को उसकी कुंजी के नाम से बताते हैं: सफ़ेद 1, C है और काली 1, C शार्प। |
 | 4 | Switch on the Sa drone and hum along. Then press Listen, which ends on high Sa, and hum that too. If high Sa strains your voice, choose a lower Sa; if Sa is too low to hum, choose a higher one. | ਸਾ ਦਾ ਡਰੋਨ ਚਾਲੂ ਕਰੋ ਅਤੇ ਨਾਲ-ਨਾਲ ਗੁਣਗੁਣਾਓ। ਫਿਰ "ਸੁਣੋ" ਦਬਾਓ, ਜੋ ਉੱਚੇ ਸਾ ਉੱਤੇ ਮੁੱਕਦਾ ਹੈ, ਅਤੇ ਉਹ ਵੀ ਗੁਣਗੁਣਾਓ। ਜੇ ਉੱਚੇ ਸਾ ਤੇ ਗਲੇ ਉੱਤੇ ਜ਼ੋਰ ਪਵੇ ਤਾਂ ਨੀਵਾਂ ਸਾ ਚੁਣੋ; ਜੇ ਸਾ ਗੁਣਗੁਣਾਉਣ ਲਈ ਬਹੁਤ ਨੀਵਾਂ ਹੋਵੇ ਤਾਂ ਉੱਚਾ ਚੁਣੋ। | सा का ड्रोन चालू करें और साथ-साथ गुनगुनाएँ। फिर "सुनें" दबाएँ, जो ऊँचे सा पर खत्म होता है, और वह भी गुनगुनाएँ। अगर ऊँचे सा पर गले पर ज़ोर पड़े तो नीचा सा चुनें; अगर सा गुनगुनाने के लिए बहुत नीचा हो तो ऊँचा चुनें। |
@@ -858,7 +858,7 @@ harmonium teacher**. They show while `feat_chrome_i18n` is `on` and the app lang
 | 29 | The empty beat of the taal, shown with a wave of the hand instead of a clap. | ਤਾਲ ਦੀ ਖਾਲੀ ਮਾਤਰਾ, ਜਿੱਥੇ ਤਾਲੀ ਦੀ ਥਾਂ ਹੱਥ ਹਿਲਾਇਆ ਜਾਂਦਾ ਹੈ। | ताल की खाली मात्रा, जहाँ ताली की जगह हाथ हिलाया जाता है। |
 | 30 | A taal of 8 beats in two groups of 4: clap on beat 1, wave on beat 5. | 8 ਮਾਤਰਾਂ ਦੀ ਤਾਲ, 4-4 ਦੇ ਦੋ ਹਿੱਸਿਆਂ ਵਿੱਚ: ਮਾਤਰਾ 1 ਉੱਤੇ ਤਾਲੀ, ਮਾਤਰਾ 5 ਉੱਤੇ ਖਾਲੀ। | 8 मात्राओं की ताल, 4-4 के दो हिस्सों में: मात्रा 1 पर ताली, मात्रा 5 पर खाली। |
 | 31 | A taal of 6 beats in two groups of 3: clap on beat 1, wave on beat 4. | 6 ਮਾਤਰਾਂ ਦੀ ਤਾਲ, 3-3 ਦੇ ਦੋ ਹਿੱਸਿਆਂ ਵਿੱਚ: ਮਾਤਰਾ 1 ਉੱਤੇ ਤਾਲੀ, ਮਾਤਰਾ 4 ਉੱਤੇ ਖਾਲੀ। | 6 मात्राओं की ताल, 3-3 के दो हिस्सों में: मात्रा 1 पर ताली, मात्रा 4 पर खाली। |
-| 32 | A part of many harmoniums that moves every key up or down together, so the same fingering fits any voice. | ਬਹੁਤ ਸਾਰੇ ਹਾਰਮੋਨੀਅਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਜੋ ਸਾਰੀਆਂ ਕੁੰਜੀਆਂ ਨੂੰ ਇਕੱਠਾ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਸਰਕਾਉਂਦਾ ਹੈ, ਤਾਂ ਜੋ ਉਂਗਲਾਂ ਉੱਥੇ ਹੀ ਰਹਿਣ ਅਤੇ ਸੁਰ ਹਰ ਆਵਾਜ਼ ਨੂੰ ਜਚ ਜਾਵੇ। | बहुत-से हारमोनियमों का वह हिस्सा जो सारी कुंजियों को एक साथ ऊपर या नीचे सरकाता है, ताकि उँगलियाँ वहीं रहें और सुर हर आवाज़ के अनुकूल हो जाए। |
+| 32 | A part of many harmoniums that moves every key up or down together, so the same fingering fits any voice. | ਬਹੁਤ ਸਾਰੇ ਹਾਰਮੋਨੀਅਮਾਂ ਦਾ ਉਹ ਹਿੱਸਾ ਜੋ ਸਾਰੀਆਂ ਕੁੰਜੀਆਂ ਨੂੰ ਇਕੱਠਾ ਉੱਪਰ ਜਾਂ ਹੇਠਾਂ ਸਰਕਾਉਂਦਾ ਹੈ, ਤਾਂ ਜੋ ਉਂਗਲਾਂ ਉੱਥੇ ਹੀ ਰਹਿਣ ਅਤੇ ਸੁਰ ਹਰ ਆਵਾਜ਼ ਨੂੰ ਜਚ ਜਾਵੇ। | बहुत-से हारमोनियमों का वह हिस्सा जो सारी कुंजियों को एक साथ ऊपर या नीचे सरकाता है, ताकि उँगलियाँ वहीं रहें और सुर हर आवाज़ पर जँच जाए। |
 | 33 | Daily practice: a few minutes every day, the same warm-ups, slowly. | ਰੋਜ਼ ਦਾ ਅਭਿਆਸ: ਹਰ ਰੋਜ਼ ਕੁਝ ਮਿੰਟ, ਉਹੀ ਅਭਿਆਸ, ਹੌਲੀ-ਹੌਲੀ। | रोज़ का अभ्यास: हर दिन कुछ मिनट, वही अभ्यास, धीरे-धीरे। |
 
 ### src/data/seed/harmonium_lessons.json (Harmonium: lessons) (27)
@@ -882,7 +882,7 @@ harmonium teacher**. They show while `feat_chrome_i18n` is `on` and the app lang
 | 15 | Play the pieces below slowly. Even is better than fast. | ਹੇਠਲੀਆਂ ਰਚਨਾਵਾਂ ਹੌਲੀ ਵਜਾਓ। ਤੇਜ਼ ਨਾਲੋਂ ਇੱਕਸਾਰ ਚੰਗਾ ਹੈ। | नीचे की रचनाएँ धीरे बजाएँ। तेज़ से एक-सा अच्छा है। |
 | 16 | Finger numbers, then 3-note and 5-note patterns (alankars). | ਉਂਗਲਾਂ ਦੇ ਨੰਬਰ, ਫਿਰ 3 ਅਤੇ 5 ਸੁਰਾਂ ਦੇ ਪੈਟਰਨ (ਅਲੰਕਾਰ)। | उँगलियों के नंबर, फिर 3 और 5 सुरों के पैटर्न (अलंकार)। |
 | 17 | Thumb 1 on Sa, then fingers 2, 3, 4 and 5 on Re, Ga, Ma and Pa. A pattern, or alankar, repeats a little group of notes one step higher each time. | ਅੰਗੂਠਾ 1 ਸਾ ਉੱਤੇ, ਫਿਰ ਉਂਗਲਾਂ 2, 3, 4 ਅਤੇ 5 ਰੇ, ਗਾ, ਮਾ ਅਤੇ ਪਾ ਉੱਤੇ। ਅਲੰਕਾਰ ਵਿੱਚ ਸੁਰਾਂ ਦੀ ਛੋਟੀ ਟੋਲੀ ਹਰ ਵਾਰ ਇੱਕ ਸੁਰ ਉੱਪਰੋਂ ਦੁਹਰਾਈ ਜਾਂਦੀ ਹੈ। | अँगूठा 1 सा पर, फिर उँगलियाँ 2, 3, 4 और 5 रे, ग, म और प पर। अलंकार में सुरों का छोटा समूह हर बार एक सुर ऊपर से दोहराया जाता है। |
-| 18 | The pieces below start simple. Many more alankars are here as extra practice whenever you want them. | ਹੇਠਲੀਆਂ ਰਚਨਾਵਾਂ ਸੌਖੀਆਂ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ। ਹੋਰ ਬਹੁਤ ਸਾਰੇ ਅਲੰਕਾਰ ਵਾਧੂ ਅਭਿਆਸ ਲਈ ਇੱਥੇ ਹਨ, ਜਦੋਂ ਮਰਜ਼ੀ ਵਜਾਓ। | नीचे की रचनाएँ आसान से शुरू होती हैं। और भी बहुत-से अलंकार अतिरिक्त अभ्यास के लिए यहाँ हैं, जब चाहें बजाएँ। |
+| 18 | The pieces below start simple. Many more alankars are here as extra practice whenever you want them. | ਹੇਠਲੀਆਂ ਰਚਨਾਵਾਂ ਸੌਖੀਆਂ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ। ਹੋਰ ਬਹੁਤ ਸਾਰੇ ਅਲੰਕਾਰ ਵਾਧੂ ਅਭਿਆਸ ਲਈ ਇੱਥੇ ਹਨ, ਜਦੋਂ ਮਰਜ਼ੀ ਵਜਾਓ। | नीचे की रचनाएँ आसान से शुरू होती हैं। और भी बहुत-से अलंकार अभ्यास के लिए यहाँ हैं, जब चाहें बजाएँ। |
 | 19 | Play and sing over a note that keeps sounding. | ਇੱਕ ਲਗਾਤਾਰ ਵੱਜਦੇ ਸੁਰ ਦੇ ਨਾਲ ਵਜਾਓ ਅਤੇ ਗਾਓ। | एक लगातार बजते सुर के साथ बजाएँ और गाएँ। |
 | 20 | A drone is a note that keeps sounding, most often Sa, sometimes Sa and Pa together. Switch it on below and play over it. | ਡਰੋਨ ਉਹ ਸੁਰ ਹੈ ਜੋ ਲਗਾਤਾਰ ਵੱਜਦਾ ਰਹਿੰਦਾ ਹੈ, ਅਕਸਰ ਸਾ, ਕਦੇ ਸਾ ਅਤੇ ਪਾ ਇਕੱਠੇ। ਇਸ ਨੂੰ ਹੇਠਾਂ ਚਾਲੂ ਕਰੋ ਅਤੇ ਇਸ ਦੇ ਨਾਲ ਵਜਾਓ। | ड्रोन वह सुर है जो लगातार बजता रहता है, अक्सर सा, कभी सा और प एक साथ। इसे नीचे चालू करें और इसके साथ बजाएँ। |
 | 21 | The app listens only if you switch on Listen to me, and even then nothing is recorded. Your own ear, and a teacher, are the best guides. The last pieces hold two and three keys together. | ਐਪ ਸਿਰਫ਼ ਉਦੋਂ ਸੁਣਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ "ਮੈਨੂੰ ਸੁਣੋ" ਚਾਲੂ ਕਰੋ, ਅਤੇ ਉਦੋਂ ਵੀ ਕੁਝ ਰਿਕਾਰਡ ਨਹੀਂ ਹੁੰਦਾ। ਤੁਹਾਡਾ ਆਪਣਾ ਕੰਨ ਅਤੇ ਇੱਕ ਉਸਤਾਦ ਸਭ ਤੋਂ ਚੰਗੇ ਰਾਹ-ਦਿਖਾਵੇ ਹਨ। ਆਖ਼ਰੀ ਰਚਨਾਵਾਂ ਵਿੱਚ ਦੋ ਅਤੇ ਤਿੰਨ ਕੁੰਜੀਆਂ ਇਕੱਠੀਆਂ ਦੱਬੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। | ऐप सिर्फ़ तब सुनता है जब आप "मुझे सुनें" चालू करें, और तब भी कुछ रिकॉर्ड नहीं होता। आपका अपना कान और एक उस्ताद सबसे अच्छे मार्गदर्शक हैं। आख़िरी रचनाओं में दो और तीन कुंजियाँ एक साथ दबाई जाती हैं। |

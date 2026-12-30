@@ -46,7 +46,7 @@
     // Column heads, field labels and choices
     Title: 'ਸਿਰਲੇਖ', Name: 'ਨਾਮ', Names: 'ਨਾਮ', Kind: 'ਕਿਸਮ', Type: 'ਕਿਸਮ', Section: 'ਭਾਗ', 'Sub-section': 'ਉਪ-ਭਾਗ', Status: 'ਹਾਲਤ', Source: 'ਸਰੋਤ', Sources: 'ਸਰੋਤ', Actions: 'ਕੰਮ', Item: 'ਚੀਜ਼', Items: 'ਚੀਜ਼ਾਂ', Order: 'ਤਰਤੀਬ', When: 'ਕਦੋਂ', Who: 'ਕਿਸ ਨੇ', What: 'ਕੀ', Why: 'ਕਿਉਂ', Date: 'ਤਾਰੀਖ਼', Years: 'ਸਾਲ', Country: 'ਦੇਸ਼',
     Permission: 'ਇਜਾਜ਼ਤ', Review: 'ਜਾਂਚ', Gender: 'ਲਿੰਗ', Category: 'ਸ਼੍ਰੇਣੀ', Address: 'ਪਤਾ', Meaning: 'ਅਰਥ', Message: 'ਸੁਨੇਹਾ', Photo: 'ਤਸਵੀਰ', Topic: 'ਵਿਸ਼ਾ', Reason: 'ਕਾਰਨ', Question: 'ਸਵਾਲ', Recording: 'ਰਿਕਾਰਡਿੰਗ', Recordings: 'ਰਿਕਾਰਡਿੰਗਾਂ', Reciter: 'ਪਾਠੀ', 'Reciter or jatha': 'ਪਾਠੀ ਜਾਂ ਜਥਾ', 'Ragi or jatha': 'ਰਾਗੀ ਜਾਂ ਜਥਾ',
-    Raga: 'ਰਾਗ', Ragas: 'ਰਾਗ', Bani: 'ਬਾਣੀ', Banis: 'ਬਾਣੀਆਂ', Nitnem: 'ਨਿਤਨੇਮ', Granths: 'ਗ੍ਰੰਥ', History: 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ', Numbers: 'ਗਿਣਤੀਆਂ', Counts: 'ਗਿਣਤੀ', Feature: 'ਸਹੂਲਤ', Switch: 'ਸਵਿੱਚ', Switches: 'ਸਵਿੱਚ', Password: 'ਪਾਸਵਰਡ', Volume: 'ਆਵਾਜ਼', Speed: 'ਰਫ਼ਤਾਰ', Notation: 'ਸਵਰ ਲਿਪੀ', Duration: 'ਮਿਆਦ', Icon: 'ਨਿਸ਼ਾਨ',
+    Raga: 'ਰਾਗ', Ragas: 'ਰਾਗ', Bani: 'ਬਾਣੀ', Banis: 'ਬਾਣੀਆਂ', Nitnem: 'ਨਿਤਨੇਮ', Granths: 'ਗ੍ਰੰਥ', History: 'ਇਤਿਹਾਸ', 'button History': 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ', Term: 'ਸ਼ਬਦ', 'The text': 'ਪਾਠ', Numbers: 'ਗਿਣਤੀਆਂ', Counts: 'ਗਿਣਤੀ', Feature: 'ਸਹੂਲਤ', Switch: 'ਸਵਿੱਚ', Switches: 'ਸਵਿੱਚ', Password: 'ਪਾਸਵਰਡ', Volume: 'ਆਵਾਜ਼', Speed: 'ਰਫ਼ਤਾਰ', Notation: 'ਸਵਰ ਲਿਪੀ', Duration: 'ਮਿਆਦ', Icon: 'ਨਿਸ਼ਾਨ',
     Headline: 'ਸੁਰਖ਼ੀ', Headlines: 'ਸੁਰਖ਼ੀਆਂ', 'Latest headlines': 'ਤਾਜ਼ਾ ਸੁਰਖ਼ੀਆਂ', Formula: 'ਫ਼ਾਰਮੂਲਾ', Weight: 'ਵਜ਼ਨ', Privacy: 'ਨਿੱਜਤਾ', Leaderboard: 'ਅੰਕ-ਸੂਚੀ', Owner: 'ਮਾਲਕ', List: 'ਸੂਚੀ', From: 'ਇੱਥੋਂ', To: 'ਇੱਥੇ ਤੱਕ', Site: 'ਸਾਈਟ', Files: 'ਫ਼ਾਈਲਾਂ', Text: 'ਪਾਠ', Sort: 'ਤਰਤੀਬ', Tagline: 'ਛੋਟੀ ਪੰਕਤੀ', 'App name': 'ਐਪ ਦਾ ਨਾਮ', Branding: 'ਦਿੱਖ',
     Punjabi: 'ਪੰਜਾਬੀ', Hindi: 'ਹਿੰਦੀ', English: 'ਅੰਗਰੇਜ਼ੀ', 'Punjabi (Gurmukhi)': 'ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ)', 'Hindi (Devanagari)': 'ਹਿੰਦੀ (ਦੇਵਨਾਗਰੀ)', 'Title in Hindi': 'ਹਿੰਦੀ ਸਿਰਲੇਖ', 'Title in English': 'ਅੰਗਰੇਜ਼ੀ ਸਿਰਲੇਖ', 'Title in Gurmukhi': 'ਗੁਰਮੁਖੀ ਸਿਰਲੇਖ', 'Title in Punjabi (Gurmukhi)': 'ਪੰਜਾਬੀ ਸਿਰਲੇਖ (ਗੁਰਮੁਖੀ)', 'Title in Gurmukhi (optional)': 'ਗੁਰਮੁਖੀ ਸਿਰਲੇਖ (ਜ਼ਰੂਰੀ ਨਹੀਂ)',
     'Name in Gurmukhi': 'ਗੁਰਮੁਖੀ ਵਿੱਚ ਨਾਮ', 'Name in Gurmukhi (optional)': 'ਗੁਰਮੁਖੀ ਵਿੱਚ ਨਾਮ (ਜ਼ਰੂਰੀ ਨਹੀਂ)', 'Term in Gurmukhi': 'ਗੁਰਮੁਖੀ ਵਿੱਚ ਸ਼ਬਦ', 'Word in Gurmukhi': 'ਗੁਰਮੁਖੀ ਵਿੱਚ ਸ਼ਬਦ', 'Term (English letters)': 'ਸ਼ਬਦ (ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ)', 'Term in Hindi (Devanagari)': 'ਹਿੰਦੀ ਵਿੱਚ ਸ਼ਬਦ (ਦੇਵਨਾਗਰੀ)', 'Spelling in English letters': 'ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ', 'Gurmukhi spelling (optional)': 'ਗੁਰਮੁਖੀ ਸ਼ਬਦ-ਜੋੜ (ਜ਼ਰੂਰੀ ਨਹੀਂ)',
@@ -180,6 +180,8 @@
   // Whole, or sentence by sentence (joined as long as they can be), when every one of them is known.
   function said1(t) {
     const key = inside ? '\u0001' + t : t; if (said.has(key)) return said.get(key);
+    const count = /^([^<]+: [^<]+?)( ?<(\d)>[\d,]+<\/\3>)$/.exec(t), of = count && said1(count[1]); if (of) return of + count[2]; // the name of a list and how many
+    const sent = / · Published to app$/.exec(t); if (sent) { const what = t.slice(0, sent.index); return `${said1(what) ?? what} · ${said1('Published to app') ?? 'Published to app'}`; }
     const one = /^<(\d)>([^<]*)<\/\1>$/.exec(t); let out = one ? said1(one[2]) : whole(t); if (one && out !== null) out = `<${one[1]}>${out}</${one[1]}>`;
     if (out === null) {
       const s = sentences(t), got = []; let i = 0;
@@ -191,6 +193,8 @@
         if (i === s.length) out = got.join(' ');
       }
     }
+    // A button for one thing ("Preview Sultanpur Lodhi, Punjab") names it whole: a comma in the name does not part it.
+    if (out === null && /^(?:Preview|Edit|Play|Delete|Remove|Open|Rename|Hide|Show)(?::| )[^·>;]+, [^·>;]+$/.test(t)) out = long(t, true) ?? rule(t, NAMED);
     if (out === null) for (const by of [' · ', ' > ', '; ', ', ']) { const s = t.split(by); if (s.length < 2 || s.length > 200) continue; const got = s.map((x) => (/[A-Za-z]/.test(x) && !/^HTTP \d{3}$/.test(x) ? said1(x) : x)); if (got.every((x) => x !== null)) { out = got.join(by); break; } }
     out ??= long(t, true) ?? rule(t, NAMED);
     if (said.size > 5000) said = new Map(); said.set(key, out); return out;
@@ -236,7 +240,7 @@
     const put = (key, now, set) => {
       const old = was.get(key);
       if (old && now === old[1]) return; // ours already
-      const pa = say(now); if (!pa) { if (old) was.delete(key); if (api.missed) api.missed(squash(now), key); return; }
+      const pa = (key.nodeType === 3 && key.parentElement?.tagName === 'BUTTON' && PA['button ' + squash(now)]) || say(now); if (!pa) { if (old) was.delete(key); if (api.missed) api.missed(squash(now), key); return; }
       const line = now.replace(/\S[\s\S]*\S|\S/, () => pa); if (line === now) return;
       was.set(key, [now, line]); set(line); if (api.missed && LATIN.test(line)) api.missed(squash(now), key, pa);
     };

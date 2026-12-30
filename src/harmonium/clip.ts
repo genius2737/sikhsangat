@@ -45,11 +45,12 @@ export function useClip() {
 
   // The clock decides (clipTick): the line is being heard, is over, or never started. One that cannot start, or stops
   // part way, goes back to "Hear the ragi" and says so, instead of showing Stop for ever (M60).
-  const look = useCallback((clock: number) => {
+  const look = useCallback((clock: number, broken = false) => {
     const w = want.current;
     if (!w) return;
-    const { watch, act } = clipTick(w.watch, w.seeking ? clock : w.watch.t, w, Date.now());
-    w.watch = watch;
+    const tick = clipTick(w.watch, w.seeking ? clock : w.watch.t, w, Date.now());
+    w.watch = tick.watch;
+    const act = broken ? 'failed' : tick.act;
     if (act === 'over') stop();
     else if (act === 'failed') {
       want.current = null;
@@ -61,6 +62,8 @@ export function useClip() {
   const clock = useRef(0);
   clock.current = status.currentTime;
   useEffect(() => { look(status.currentTime); }, [status.currentTime, look]);
+  // A recording the player says it cannot open is told at once, not after the clock's fifteen seconds.
+  useEffect(() => { if (status.error) look(clock.current, true); }, [status.error, look]);
   const busy = !!(st.loading || st.playing);
   useOwnPlayer(busy, stop);
   useEffect(() => {

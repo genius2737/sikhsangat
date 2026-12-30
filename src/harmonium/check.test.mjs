@@ -5,7 +5,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { chromeText } from '../chrome/strings.ts';
 import { DAYS } from '../harmcourse/days.ts';
 import { TIP_TEXTS } from '../harmhome/logic.ts';
-import { freeName } from './logic.ts';
+import { freeName, keyLabel } from './logic.ts';
 import { GAME_TEXT } from './gameStrings.ts';
 import { raagName } from './shabads.ts';
 import { surIn } from '../chrome/said.ts';
@@ -74,6 +74,56 @@ await test('the glossary shows the seven notes in the language of the app', () =
   assert.match(page, /\{sur\(en\)\}<\/Text>/);
   assert.equal(surIn('hi', 'Dha'), 'ध');
   assert.equal(chromeText('pa', 'Up and down'), 'ਉੱਪਰ ਅਤੇ ਹੇਠਾਂ');
+});
+
+await test('the drawn keys never cover the end of the panel: the screen measures the room it really has', () => {
+  assert.match(read('./screens.tsx'), /export function useRoomHeight/);
+  assert.match(read('./screens.tsx'), /height: room - /);
+  assert.match(read('./pages/game-play.tsx'), /useRoomHeight\(/);
+});
+
+await test('a shabad that cannot be reached says so and offers Try again, on all three pages', () => {
+  for (const f of ['shabad', 'play', 'game-play']) assert.match(read(`./pages/${f}.tsx`), /<ShabadWait /, f);
+  assert.match(read('./ShabadWait.tsx'), /Try again/);
+});
+
+await test('going back to a list closes the page instead of opening the list twice', () => {
+  for (const [f, to] of [['./pages/shabad.tsx', '/harmonium/shabads'], ['./pages/step.tsx', '/harmonium'], ['./pages/game-play.tsx', null], ['./pages/day.tsx', '/harmonium/days'], ['./tutor/screens.tsx', null]]) {
+    assert.match(read(f), /router\.dismissTo\(/, f);
+    if (to) assert.doesNotMatch(read(f), new RegExp(`router\\.replace\\('${to}'`), f);
+  }
+});
+
+await test('a full list of recordings turns the Record button off', () => {
+  assert.match(read('./pages/instrument.tsx'), /title=\{[^\n]*Full: \{n\} saved[^\n]*disabled|disabled=\{[^\n]*full/i);
+});
+
+await test('a slider tells its value to a screen reader on the web too', () => {
+  for (const f of ['./components.tsx', './droneUi.tsx', './Keyboard.tsx']) { assert.match(read(f), /aria-value(text|now)=/, f); assert.doesNotMatch(read(f), /accessibilityValue=/, f); }
+});
+
+await test('a recording that cannot be opened is told at once', () => {
+  assert.match(read('./clip.ts'), /if \(status\.error\) look\(clock\.current, true\)/);
+});
+
+await test('one word for one thing: Back, the seven notes and the music teacher', () => {
+  assert.equal(GAME_TEXT.Back.hi, 'वापस');
+  assert.doesNotMatch(read('../harmcourse/strings.ts'), /ਅਧਿਆਪਕ|शिक्षक/);
+  assert.doesNotMatch(read('./tutor/strings.ts'), /मध्य सा|शिक्षक/, 'the tutor page has the name its row has');
+});
+
+await test('a joined sentence ends with the full stop of its own language', () => {
+  for (const f of ['./pages/day.tsx', './GuidedUi.tsx']) assert.match(read(f), /lang === 'en' \? '\.' : '।'/, f);
+});
+
+await test('Hindi on these pages keeps to everyday words', () => {
+  for (const f of ['./screenStrings.ts', './lessonStrings.ts', '../harmhome/strings.ts']) assert.doesNotMatch(read(f), /अतिरिक्त|अनुकूल/, f);
+  assert.equal(chromeText('hi', 'Drone sound: {name}'), 'ड्रोन की आवाज़: {name}');
+});
+
+await test('the game names the next note as its keys are named: D4 with Western names', () => {
+  assert.match(read('./pages/game-play.tsx'), /labels === 'western' \? keyLabel\(n\.key, labels, shift\)\.text/);
+  assert.equal(keyLabel(12, 'western', 2).text, 'D4');
 });
 
 console.log(`${n} harmonium check tests passed`);

@@ -130,7 +130,7 @@ function Instrument() {
           </View>
         ) : (
           <View style={{ marginTop: 8 }}>
-            <Button title={rec.list.length >= MAX_RECORDINGS ? ct('Full: {n} saved, delete one first', { n: MAX_RECORDINGS }) : ct('Start recording')} icon="radio-button-on" onPress={() => { if (rec.list.length < MAX_RECORDINGS) startRecording(state.settings.shift); }} />
+            <Button title={rec.list.length >= MAX_RECORDINGS ? ct('Full: {n} saved, delete one first', { n: MAX_RECORDINGS }) : ct('Start recording')} icon="radio-button-on" disabled={rec.list.length >= MAX_RECORDINGS} onPress={() => startRecording(state.settings.shift)} />
           </View>
         )}
         {note && !recording ? <Text accessibilityLiveRegion="polite" style={[typo('body', note, 15 * s), { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}

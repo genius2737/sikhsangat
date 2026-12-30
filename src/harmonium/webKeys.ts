@@ -50,8 +50,9 @@ export function webKeyProps(o: {
 
 // A pad to slide on (the bellows, the pump pad), on the web: the drag never picks up words or the page, which would end
 // it half way, and the page still scrolls up and down from it. The arrow keys move it, as they do any slider; Space or Enter too, when `press` is given.
-export function webSlideProps(move: (up: boolean) => void, press?: () => void): { style: object; onKeyDown: (e: Press) => void } {
+export function webSlideProps(move: (up: boolean) => void, press?: () => void): { tabIndex: 0; style: object; onKeyDown: (e: Press) => void } {
   return {
+    tabIndex: 0, // without it the Tab key passes the pad by, and the arrow keys never reach it
     style: { touchAction: 'pan-y', userSelect: 'none' },
     onKeyDown: (e: Press) => {
       const button = e.key ?? e.nativeEvent?.key ?? '';

@@ -15,6 +15,7 @@ import { LHeading } from '@/learn/components';
 import { HarmoniumGate, NotationView } from '@/harmonium/components';
 import { useFeel, useHarmonium } from '@/harmonium/hooks';
 import { useShabads } from '@/harmonium/useShabads';
+import { ShabadWait } from '@/harmonium/ShabadWait';
 import { useClip } from '@/harmonium/clip';
 import { useHarmSay, usePitch, useSur } from '@/harmonium/useSay';
 import { checkNote, linePieceId, raagName, shabadPiece, wholePieceId, type ShabadLesson } from '@/harmonium/shabads';
@@ -28,13 +29,13 @@ export default function ShabadScreen() {
 function Shabad() {
   const ct = useChrome();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state, lessons } = useShabads();
+  const shabads = useShabads(), { state, lessons } = shabads;
   const lesson = lessons.find((l) => l.id === id);
   if (!lesson) {
     return (
       <Screen>
         <Stack.Screen options={{ title: ct('Shabad') }} />
-        {state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This shabad is not available any more.')} action={ct('All shabads')} onAction={() => router.replace('/harmonium/shabads')} />}
+        {state === 'loading' || state === 'offline' ? <ShabadWait shabads={shabads} /> : <StateNote art={LearnPhatti} body={ct('This shabad is not available any more.')} action={ct('All shabads')} onAction={() => router.dismissTo('/harmonium/shabads')} />}
       </Screen>
     );
   }

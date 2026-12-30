@@ -21,7 +21,7 @@ import { chapterProgress, courseDone, keysOf, nextStep, stepOpen } from '@/harmo
 import { leadLine, openChapter, tapChapter } from '@/harmonium/path';
 import { KeyDrawing } from '@/harmonium/tutor';
 import { useContent } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useLesson } from '@/harmonium/useLesson';
 import { useShabads } from '@/harmonium/useShabads';
 import { useCourseText } from '@/harmcourse/useCourseText';
@@ -38,6 +38,7 @@ export default function HarmoniumHome() {
 function Home() {
   const L = useLesson(); // the course's own words in the app language; chapter codes (H11) read as words on release
   const t = useTheme();
+  const lang = useChromeLang();
   const h = useHarmText(); // the words in the app language while feat_chrome_i18n is on; English otherwise
   const learn = useLearn();
   const { state, ready, reset } = useHarmonium();
@@ -185,7 +186,7 @@ function Home() {
         <LHeading x={x} style={{ marginTop: 14 }}>{h('Practice')}</LHeading>
         <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
           {content.on('harm_tutor') ? <LearnRow x={x} icon="school-outline" title={chromeT('Harmonium tutor')} detail={h('For quick fingers: 15 levels, and the next key always glows')} onPress={() => router.push('/harmonium/tutor')} /> : null}
-          {courseOn && !homeOn ? <LearnRow x={x} icon="calendar" title={ct('30-day course')} detail={`${hc.today ? ct('Day {n} today', { n: hc.today }) : ct('Course finished')}. ${h('A few minutes every day, chosen for you')}`} onPress={() => router.push('/harmonium/days')} /> : null}
+          {courseOn && !homeOn ? <LearnRow x={x} icon="calendar" title={ct('30-day course')} detail={`${hc.today ? ct('Day {n} today', { n: hc.today }) : ct('Course finished')}${lang === 'en' ? '.' : '।'} ${h('A few minutes every day, chosen for you')}`} onPress={() => router.push('/harmonium/days')} /> : null}
           <LearnRow x={x} icon="list" title={more ? h('Exercises and practice melodies') : h('Exercises and tunes')} detail={h('Short pieces for the fingers and the ear: {n} to choose from', { n: data.exercises.length + data.melodies.length })} onPress={() => router.push('/harmonium/practice')} />
           {gameOn && !homeOn ? <LearnRow x={x} icon="play" title={chromeT('Falling notes')} detail={h('A game, once you know the keys: press each key as its note lands')} onPress={() => router.push('/harmonium/game')} /> : null}
           {droneOn && !homeOn ? <LearnRow x={x} icon="radio-button-on" title={chromeT('Drone and practice')} detail={h('For singing: a steady Sa under your voice, and a check of your note')} onPress={() => router.push('/harmonium/drone')} /> : null}

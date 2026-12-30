@@ -55,7 +55,7 @@ const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...proces
 (async () => {
   for (let i = 0; i < 100; i++) { try { await fetch(base + '/api/version'); break; } catch { await wait(100); } }
   const api = async (m, p, b, t) => (await fetch(base + '/api/admin/' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined })).json();
-  const t = (await api('POST', 'login', { password: PW })).token; await api('PUT', 'config', { ...(await api('GET', 'config', null, t)), feat_keyboard: 'on' }, t);
+  const t = (await api('POST', 'login', { password: PW })).token; await api('PUT', 'config', { ...(await api('GET', 'config', null, t)), feat_keyboard: 'on', feat_admin_search: 'on', feat_granths_regroup: 'on', feat_admin_tree_more: 'on' }, t);
   const { chromium } = await loadPlaywright();
   const browser = await chromium.launch({ headless: true });
   const open = async (locale, size) => {
@@ -88,7 +88,43 @@ const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...proces
     const pa = await open('pa-IN', '100');
     const d = await pa.evaluate(() => { const x = new Date(2026, 11, 30, 9, 5); return [x.toLocaleString(), x.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }), x.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), x.toLocaleDateString('en-GB')]; });
     ok(d[0].startsWith('30/12/2026') && d[1] === '30 Dec 2026' && !/M\d/.test(d.join()) && d[3] === '30/12/2026', `dates are readable in a browser set to Punjabi: ${d.join(' | ')}`);
+    // "History" on a button is what was changed; in a Gurdwara's own form it is its history.
+    await pa.evaluate(() => localStorage.setItem('ss_admin_lang', 'pa')); await pa.reload(); await pa.waitForSelector('#libHealth', { timeout: 15000 }); await wait(1500);
+    await go(pa, '#navKirat'); const btn = await pa.$eval('#main [data-history]', (e) => e.textContent.trim());
+    await go(pa, 'nav [data-k="historic_gurdwaras"]');
+    await pa.click('#main tbody tr button[data-edit], #main tbody tr .act button.primary, #main tbody tr button:has-text("ਬਦਲੋ")'); await pa.waitForSelector('#dlg[open]'); await wait(300);
+    const words = await pa.$$eval('#dlg label', (l) => l.map((e) => e.textContent.trim()));
+    ok(btn === 'ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ' && words.some((x) => x.startsWith('ਇਤਿਹਾਸ')) && !words.some((x) => x.startsWith('ਪਿਛਲੀਆਂ ਤਬਦੀਲੀਆਂ')), `History has its right word on a button and in a form (${btn}; ${words.slice(0, 12).join(' | ')})`);
     await pa.context().close();
+
+    // The menu foot: the theme goes round again and again, and another person can sign in on the same page.
+    const two = await open('en-IN', '100');
+    const themes = []; for (let i = 0; i < 7; i++) { await two.evaluate(() => document.querySelector('#navTheme').click()); themes.push(await two.$eval('#themeLbl', (e) => e.textContent.replace('Theme: ', ''))); }
+    ok(themes.join() === 'light,dark,auto,light,dark,auto,light', `the theme goes round: ${themes}`);
+    await api('POST', 'helpers', { name: 'Test Helper', password: 'a helper word' }, t);
+    const signIn = async (name, pw) => { await two.fill('#who', name); await two.fill('#pw', pw); await two.click('#loginBtn'); await two.waitForFunction(() => document.querySelector('#app').style.display === 'grid' || document.querySelector('#loginErr').textContent); await wait(1200); return two.evaluate(() => ({ err: document.querySelector('#loginErr').textContent, who: document.querySelector('#whoami').textContent, helpers: !!document.querySelector('#navHelpers').offsetParent || !document.querySelector('#navHelpers').hidden, lists: document.querySelectorAll('nav [data-k="sakhis"]').length, page: document.querySelector('#main h1')?.textContent })); };
+    await go(two, 'nav [data-k="sakhis"]'); await two.evaluate(() => document.querySelector('#navOut').click());
+    const as = await signIn('Test Helper', 'a helper word');
+    ok(!as.err && /Test Helper/.test(as.who) && !as.helpers && as.lists === 1 && as.page === 'Overview', `a helper signs in after the owner signed out: ${JSON.stringify(as)}`);
+    await two.evaluate(() => document.querySelector('#navOut').click());
+    const own = await signIn('', PW);
+    ok(!own.err && /owner/.test(own.who) && own.helpers && own.lists === 1 && own.page === 'Overview', `and the owner again: ${JSON.stringify(own)}`);
+    await go(two, '#navSettings');
+    const low = await two.evaluate(() => { const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map((x) => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      return [...document.querySelectorAll('#phone .ptile small')].map((e) => { const a = lum(getComputedStyle(e).color), b = lum(getComputedStyle(e.parentElement).backgroundColor); return [e.textContent, +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2)]; }).filter((x) => x[1] < 4.5); });
+    const reach = await two.evaluate(() => { document.querySelector('#saveCfg').focus(); return document.activeElement.id; });
+    ok(reach !== 'saveCfg', 'Save is not reached with the keyboard while nothing is changed and it is not shown');
+    const found = []; for (const q of ['radio', 'ਰੇਡੀਓ', 'ਹੁਕਮਨਾਮਾ', 'zzzz']) { await two.evaluate((v) => { const e = document.querySelector('#mq'); e.value = v; e.dispatchEvent(new Event('input')); }, q); found.push(await two.evaluate(() => [...document.querySelectorAll('nav .gitems .item')].filter((a) => !a.classList.contains('mhide')).length)); }
+    await two.evaluate(() => { const e = document.querySelector('#mq'); e.value = ''; e.dispatchEvent(new Event('input')); });
+    ok(found[0] > 0 && found[1] > 0 && found[2] > 0 && found[3] === 0, `a page of the menu is found by its English or its Punjabi name (${found})`);
+    // A whole screen (Gurus) can be neither moved, renamed nor hidden in the Structure editor: a found one offers none of them.
+    await go(two, '#navTree'); await two.fill('#stq', 'gurus'); await two.waitForSelector('#stFound .st-hit'); await wait(500);
+    const acts = (sel, what) => two.$$eval(sel, (l, w) => { const e = l.find((x) => x.querySelector(w).textContent.trim() === 'Gurus'); return e ? [...e.querySelectorAll('button')].map((b) => b.textContent.trim()) : null; }, what);
+    const inTree = await acts('#stFound .st-hit', 'b'), hidden = await two.evaluate(() => /whole screen/.test([...document.querySelectorAll('#stFound .st-hit')].map((e) => e.textContent).join()));
+    await two.fill('#gq', 'gurus'); await two.waitForSelector('#gs-tree .gs-hit'); await wait(300); const inAll = await acts('#gs-tree .gs-hit', '.open');
+    ok(inTree && !inTree.some((x) => /Move|Rename|Hide/.test(x)) && hidden && inAll && !inAll.some((x) => /Move|Rename|Hide/.test(x)), `a whole screen that is found offers nothing it would refuse (${JSON.stringify([inTree, inAll, hidden])})`);
+    ok(!low.length, `the small names in the picture of the app can be read (too pale: ${JSON.stringify(low)})`);
+    await two.context().close();
   } catch (e) { ok(false, e.message); } finally {
     await browser.close(); srv.kill(); await wait(200); rmSync(dir, { recursive: true, force: true });
   }

@@ -24,7 +24,7 @@ import { useHarmoniumVoice, VoiceBar } from '@/voice/components';
 import { TutorTip } from '@/harmhome/HomePanel';
 import { useScreenReader } from '@/learn/hooks';
 import { Fold } from '@/learn/home';
-import { backOr, HarmoniumButton } from '@/learn/wayOn';
+import { HarmoniumButton } from '@/learn/wayOn';
 
 // One numbered step of Start here, in the order a person learns to play: hear it and see it (one short line, the keys drawn,
 // Listen), do it (Now you try: the next key glows, gentle hints, never a fail screen), then a one-line recap and the next
@@ -206,7 +206,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const bar = phase === 'learn'
     ? <StepBar x={x} left={listenBtn} right={{ title: ct('Now you try'), icon: 'hand-left', onPress: startTry }} />
     : phase === 'recap'
-      ? <StepBar x={x} left={{ title: ct('Repeat'), icon: 'refresh', onPress: restart }} right={next ? { title: ct('Next step'), icon: 'arrow-forward', onPress: () => go(next) } : { title: ct('Finish'), icon: 'checkmark', onPress: () => backOr('/harmonium') }} />
+      ? <StepBar x={x} left={{ title: ct('Repeat'), icon: 'refresh', onPress: restart }} right={next ? { title: ct('Next step'), icon: 'arrow-forward', onPress: () => go(next) } : { title: ct('Finish'), icon: 'checkmark', onPress: () => router.dismissTo('/harmonium') }} />
       : null;
   // The controls a step asks for ("switch on the drone below"). The Sa buttons come before the lines to tick, as they are what the lines are about.
   const tools = (

@@ -566,7 +566,7 @@ export default [
     s('Start here', { k: 'rows', items: [w('Meet the harmonium', 'ਹਾਰਮੋਨੀਅਮ ਨਾਲ ਜਾਣ-ਪਛਾਣ', 'हारमोनियम से परिचय'), 'The seven notes', 'Komal and tivra'], numbers: true, right: 'chevron-down' }, w(
       'Press a chapter to see its steps. Each step opens when the one before it is done. “Extra practice” has more pieces for that chapter.',
       'ਚੈਪਟਰ ਦਬਾ ਕੇ ਉਸਦੇ ਕਦਮ ਵੇਖੋ। ਹਰ ਕਦਮ ਪਿਛਲਾ ਪੂਰਾ ਹੋਣ ’ਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ। “ਵਾਧੂ ਅਭਿਆਸ” ਵਿੱਚ ਉਸੇ ਦੇ ਹੋਰ ਅਭਿਆਸ ਹਨ।',
-      'चैप्टर दबाकर उसके कदम देखें। हर कदम पिछला पूरा होने पर खुलता है। “अतिरिक्त अभ्यास” में उसी के और अभ्यास हैं।'), { at: 'middle' }),
+      'चैप्टर दबाकर उसके कदम देखें। हर कदम पिछला पूरा होने पर खुलता है। “और अभ्यास” में उसी के और अभ्यास हैं।'), { at: 'middle' }),
     s(w('Open the shabads', 'ਸ਼ਬਦ ਖੋਲ੍ਹੋ', 'शबद खोलें'), { k: 'button', icon: 'arrow-forward', tone: 'ghost' }, w(
       'Shabads to play, line by line, along with the ragi. They come after the steps, but you may look at any time.',
       'ਰਾਗੀ ਦੇ ਨਾਲ ਪੰਗਤੀ-ਪੰਗਤੀ ਵਜਾਉਣ ਲਈ ਸ਼ਬਦ। ਇਹ ਕਦਮਾਂ ਤੋਂ ਬਾਅਦ ਹਨ, ਪਰ ਤੁਸੀਂ ਕਦੇ ਵੀ ਵੇਖ ਸਕਦੇ ਹੋ।',

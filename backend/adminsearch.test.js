@@ -141,6 +141,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     ok(lg.count >= 300 && lg.items.length === 3 && JSON.stringify(g.j).length < 40000, 'a big Library gives its full count but only a few rows to the page');
     g = await get('ਜਪੁਜੀ ਸਾਹਿਬ');
     ok(g.j.groups.find((x) => x.id === 'banis').items[0].baniId === 2, 'Gurmukhi typing over the network finds Japji Sahib');
+    // Every hit is named by its own name, never by a choice many rows share ("Beliefs", "East").
+    const lists = schemaRes.collections;
+    const byChoice = Object.entries(lists).filter(([c, d]) => { const k = (S.NAMES[c] || [d.fields[0].key])[0], f = d.fields.find((x) => x.key === k); return !f || f.type === 'select' || ['city', 'guru', 'kind', 'topic', 'part'].includes(k); }).map(([c]) => c);
+    ok(Object.keys(lists).length > 30 && !byChoice.length, `each list is found by the name of its rows (not: ${byChoice.join(', ')})`);
     ok(!fs.readdirSync(dir).some((n) => /search/i.test(n)), 'no search history is written to the data folder');
   } finally { srv.kill(); }
   if (fail) { console.error(logs.slice(-2000)); process.exit(1); }

@@ -250,6 +250,9 @@ export function press(steps: Step[], m: Match, key: number, atMs: number, o: Mat
   const i = m.i + 1;
   return { i, got: [], slips: m.slips, onTime, timed, done: i >= steps.length };
 }
+// The keys of a step to light: the ones still to press lead, as the keyboard moves to the first. On a phone held upright
+// Sa and Pa are never in view together, and the second key of a chord would glow out of sight.
+export const toPressFirst = (keys: number[], got: number[]) => [...keys.filter((k) => !got.includes(k)), ...keys.filter((k) => got.includes(k))];
 // Waiting mode passes once every note is played in order. Slow mode also asks for 6 in 10 notes near the beat.
 export const ON_TIME_PASS = 0.6;
 export function matchPassed(m: Match, steps: Step[]): boolean {
