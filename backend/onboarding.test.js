@@ -59,6 +59,14 @@ const j = async (m, p, b, t) => {
   ok(r.s === 200 && r.j.on === true && r.j.edits.en.next === 'Onward' && r.j.edits.pa.welcome_guest === 'ਮਹਿਮਾਨ iਵਜੋਂ/i', 'switched on: the app gets the edits');
   r = await j('PUT', '/api/admin/onboarding', { lang: 'en', texts: { next: '' } }, t);
   ok(!('next' in r.j.edits.en), 'an empty text puts the built-in words back');
+  // Two people have the page open: each sends only the boxes they changed, and one box changed by both is not written over.
+  r = await j('PUT', '/api/admin/onboarding', { lang: 'en', texts: { next: 'Further' }, was: { next: '' } }, t);
+  r = await j('PUT', '/api/admin/onboarding', { lang: 'en', texts: { skip: 'Leave it' }, was: { skip: '' } }, t);
+  ok(r.s === 200 && r.j.edits.en.next === 'Further' && r.j.edits.en.skip === 'Leave it', 'a second person\'s save keeps what the first one changed meanwhile');
+  r = await j('PUT', '/api/admin/onboarding', { lang: 'en', texts: { next: 'Forward' }, was: { next: '' } }, t);
+  ok(r.s === 409 && r.j.field === 'next' && (await j('GET', '/api/admin/onboarding', null, t)).j.edits.en.next === 'Further', 'the same text changed by both: the second is told, nothing is saved');
+  r = await j('PUT', '/api/admin/onboarding', { lang: 'en', texts: { next: '' }, was: { next: 'Further' } }, t);
+  ok(r.s === 200 && !('next' in r.j.edits.en) && r.j.edits.en.skip === 'Leave it', 'emptying one box puts back only that text');
   const page = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
   ok(page.includes('id="navOnboarding"') && page.includes('function showOnboarding') && page.includes('feat_onboarding:'), 'the dashboard has the Welcome texts page and the switch description');
   ok(fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8').includes("flag: 'feat_onboarding'"), 'Feature check has a row for the switch');

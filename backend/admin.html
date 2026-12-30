@@ -1084,7 +1084,7 @@ function ptFormula(cfg) {
     try {
       const next = ptRead();
       if (!(await ask('Save the points formula?', '<p>Everybody\'s points are worked out with these numbers from now on, in the app too. You can take it back with Undo, and later under History.</p>', 'Save formula'))) return;
-      const r = await api('PUT', '/admin/points/config', next);
+      const r = await api('PUT', '/admin/points/config', { ...next, _was: d.config });
       d.config = r.config; settingsDirty = false; ptFormula(r.config); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Formula saved. The app uses it from now.');
     } catch (x) { errAt('#ptErr', x); }
   };
@@ -1258,7 +1258,7 @@ async function go(fn) {
 // A slow page shows as busy; one that cannot load says why and offers Try again.
 let lastPage = () => showOverview(); // the page on screen, to draw it again after Undo or a change of language
 async function openPage(fn) {
-  lastPage = fn;
+  lastPage = fn; gsStop(); if (hsClip) { hsClip.pause(); hsClip = null; }
   const main = $('#main'); main.setAttribute('aria-busy', 'true');
   $$('[data-typed]', main).forEach((el) => el.removeAttribute('data-typed')); // left on purpose: these words are not kept
   let drawn; onScreen = ''; opening = true; try { drawn = fn(); } catch (e) { drawn = Promise.reject(e); } finally { opening = false; }
@@ -3877,8 +3877,8 @@ async function showOnboarding() {
   keep();
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#obSave').onclick = async () => {
-    const texts = {}; $$('#main input[data-key]').forEach((i) => { texts[i.dataset.key] = i.value; });
-    try { await api('PUT', '/admin/onboarding', { lang: obLang, texts }); $$('#main [data-typed]').forEach(sentBoxes); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
+    const texts = {}, was = {}; $$('#main input[data-key]').filter(notSent).forEach((i) => { texts[i.dataset.key] = i.value; was[i.dataset.key] = i.defaultValue; });
+    try { await api('PUT', '/admin/onboarding', { lang: obLang, texts, was }); $$('#main [data-typed]').forEach(sentBoxes); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
   };
 }
 // Gurmukhi sounds (backend/gurmukhisound.js): the owner's own recordings of letters, vowel signs, barakhadi boxes and words.
@@ -3886,10 +3886,13 @@ async function showOnboarding() {
 const gsView = { kind: '', status: '', q: '', shown: 60, open: '' };
 const gsKinds = [['letter', 'Letters'], ['vowel', 'Vowel signs'], ['cell', 'Barakhadi boxes'], ['word', 'Words'], ['gurbani', 'Gurbani (a respected reader only)']];
 const gsStatus = { none: 'No recording', pending: 'Waiting for Approve', approved: 'Approved' };
+// One recording at a time: another one, the same button, or another page stops it.
+let gsClip = null;
+function gsStop() { const x = gsClip; gsClip = null; if (x) x.stop(); }
 async function showGSound() {
   const keep = redraw('_gsound'); if (!keep) return;
   const openForms = opening ? [] : $$('#main .gs-form').filter((f) => !f.hidden).map((f) => f.closest('.fb-item').dataset.key); // upload forms open now, with their words
-  current = '_gsound'; mark('_gsound');
+  current = '_gsound'; mark('_gsound'); gsStop();
   let d; try { d = await api('GET', '/admin/gurmukhi-sound'); } catch (e) { return pageError(e, showGSound); }
   const c = d.counts, q = gsView.q.trim().toLowerCase();
   const rows = d.items.filter((x) => (!gsView.kind || x.kind === gsView.kind) && (!gsView.status || x.status === gsView.status)
@@ -3948,10 +3951,13 @@ async function showGSound() {
       };
     });
     act('[data-play]', async () => {
+      if (gsClip && gsClip.key === key) return gsStop();
       try {
         const r = await fetch('/api/admin/gurmukhi-sound/file/' + key, { headers: { Authorization: 'Bearer ' + token } });
         if (!r.ok) throw new Error('Could not load the recording');
-        const a = new Audio(URL.createObjectURL(await r.blob())); a.play().catch(() => toast('The browser could not play this file.', true));
+        const src = URL.createObjectURL(await r.blob()); if (current !== '_gsound') return URL.revokeObjectURL(src);
+        gsStop(); const a = new Audio(src), b = $('[data-play]', el); gsClip = { key, stop: () => { a.pause(); URL.revokeObjectURL(src); if (b) b.textContent = 'Play'; } };
+        if (b) b.textContent = 'Stop'; a.onended = gsStop; a.play().catch((e) => { if (e.name === 'AbortError') return; gsStop(); toast('The browser could not play this file.', true); });
       } catch (e) { toastErr(e); }
     });
     act('[data-ok]', async () => { try { await api('POST', '/admin/gurmukhi-sound/' + key + '/approve', { approved: item.status !== 'approved' }); toast(item.status === 'approved' ? 'Back to pending. It no longer shows in the app.' : 'Approved. It shows in the app after a refresh.'); showGSound(); } catch (e) { toastErr(e); } });
@@ -4639,7 +4645,7 @@ async function showTitles() {
   const q = { kind: '', q: '' };
   const load = async () => api('GET', '/admin/titles?kind=' + encodeURIComponent(q.kind) + '&q=' + encodeURIComponent(q.q));
   let d; try { d = await load(); } catch (e) { return pageError(e, showTitles); }
-  $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub">${d.total} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here.</div></div></div>
+  $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub" id="tiSub"></div></div></div>
     <div class="card section" data-typed><h2>Add or change a title</h2>
       <label for="tiKind">Kind</label><select id="tiKind">${d.kinds.map((k) => `<option>${esc(k)}</option>`).join('')}</select>
       <label for="tiId">Id: for a track its id; for an album its exact name as the app shows it; for a ragi the name in small letters with dashes (bhai-harjinder-singh-sri-nagar-wale), as in the address of the ragi's page</label><input id="tiId" maxlength="160">
@@ -4650,7 +4656,7 @@ async function showTitles() {
       <button id="tiSuggest" type="button">Show machine suggestion</button> <button id="tiSave" type="button" class="primary">Save</button></div>
     <div class="card section"><label for="tiFind">Search typed titles</label><input id="tiFind" type="search" aria-label="Search typed titles" value="${esc(q.q)}"></div>
     <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Kind and id</th><th scope="col">English</th><th scope="col">Punjabi</th><th scope="col">Hindi</th><th scope="col"></th></tr></thead><tbody id="tiBody"></tbody></table></div></div>`;
-  const draw = () => { $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td lang="pa">${esc(r.pa || '')}</td><td lang="hi">${esc(r.hi || '')}</td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint" data-ours>No titles typed yet.</td></tr>'; };
+  const draw = () => { if (!$('#tiBody')) return; $('#tiSub').textContent = `${d.total} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here.`; $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td lang="pa">${esc(r.pa || '')}</td><td lang="hi">${esc(r.hi || '')}</td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint" data-ours>No titles typed yet.</td></tr>'; };
   draw();
   $('#tiBody').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = d.rows[+b.dataset.i]; const k = r.key.split(':'); $('#tiKind').value = k[0]; $('#tiId').value = k.slice(1).join(':'); $('#tiEn').value = r.en || ''; $('#tiPa').value = r.pa || ''; $('#tiHi').value = r.hi || ''; sentBoxes($('#tiId').parentNode); $('#tiId').focus(); };
   let finding = 0;
@@ -4661,7 +4667,7 @@ async function showTitles() {
   };
   $('#tiSave').onclick = async () => {
     const body = { kind: $('#tiKind').value, id: $('#tiId').value, en: $('#tiEn').value, pa: $('#tiPa').value, hi: $('#tiHi').value };
-    try { d = await api('PUT', '/admin/titles', body); sentBoxes($('#tiId').parentNode); draw(); toast('Saved. The app sees it within a minute.'); } catch (x) { toastErr(x); }
+    try { await api('PUT', '/admin/titles', body); sentBoxes($('#tiId').parentNode); d = await load(); draw(); toast('Saved. The app sees it within a minute.'); } catch (x) { toastErr(x); }
   };
 }
 async function showCannotPlay() {

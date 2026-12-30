@@ -71,6 +71,10 @@ const japji = (minsAgo, extra = {}) => ({ id: 'evt' + String(++n).padStart(8, '0
   r = await j('GET', '/api/points/me', null, a); ok(r.j.hiddenByAdmin === true && r.j.rank === null && r.j.total > 0, 'admin: the person still keeps their points');
   await j('POST', '/api/admin/points/hide', { id, hidden: false }, t);
   r = await j('PUT', '/api/admin/points/config', { z: 3, weights: { 2: 6 } }, t); ok(r.s === 200 && r.j.config.z === 3, 'admin: edit the config');
+  { const was = r.j.config, k = Object.keys(was).find((x) => typeof was[x] === 'number' && x !== 'z'); // two people with the page open
+    r = await j('PUT', '/api/admin/points/config', { ...was, z: 2, _was: was }, t); ok(r.s === 200 && r.j.config.z === 2, 'admin: a save from an up-to-date page goes through');
+    r = await j('PUT', '/api/admin/points/config', { ...was, [k]: was[k] + 1, _was: was }, t); ok(r.s === 409 && (await j('GET', '/api/admin/points/config', null, t)).j.config.z === 2, 'admin: a page opened before does not write over the newer formula');
+    r = await j('PUT', '/api/admin/points/config', { ...was, _was: (await j('GET', '/api/admin/points/config', null, t)).j.config }, t); ok(r.s === 200 && r.j.config.z === was.z, 'admin: the numbers are put back'); }
   r = await j('PUT', '/api/admin/points/config', { x: -5 }, t); ok(r.s === 400 && r.j.field === 'x', 'admin: a bad number is refused');
   r = await j('GET', '/api/points/me', null, a); ok(r.j.total > total1, 'admin: new weights change the points everywhere (Japji now 6)');
   r = await j('GET', '/api/admin/points/export.csv?period=all', null, t); ok(r.s === 200 && r.text.startsWith('rank,nickname') && r.text.includes('Chardi Kala') && !r.text.includes('asha'), 'admin: CSV export');

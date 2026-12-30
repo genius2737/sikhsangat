@@ -79,11 +79,16 @@ function routes({ dataDir, send, body, config, changes = NO_LOG }) {
     const b = await body(req, MAX_BODY);
     if (!LANGS.includes(b && b.lang)) throw fieldError('lang', 'Choose Punjabi, Hindi or English.');
     if (!b.texts || typeof b.texts !== 'object' || Array.isArray(b.texts)) throw fieldError('texts', 'The texts are missing.');
-    const next = {};
+    // was: only the boxes that were changed are sent, with what stood in them. The others stay as they are now, and a text that
+    // somebody else changed since the page was opened is not written over.
+    const was = b.was && typeof b.was === 'object' && !Array.isArray(b.was) ? b.was : null, next = was ? { ...edits[b.lang] } : {};
     for (const k of KEYS) {
       if (!(k in b.texts)) continue;
       if (typeof b.texts[k] !== 'string') throw fieldError(k, 'Each text must be words.');
       if (plain(b.texts[k]).length > MAX_TEXT) throw fieldError(k, `Keep each text under ${MAX_TEXT} characters.`);
+      const now = edits[b.lang][k] || '';
+      if (was && plain(was[k]) !== now && plain(b.texts[k]) !== now) throw Object.assign(fieldError(k, `Somebody else changed "${DATA.keys.find((x) => x.key === k).label}" after you opened this page. Nothing was saved. Open the page again to see it as it is now.`), { status: 409 });
+      if (was) delete next[k];
       // Same as the built-in words: kept out of the file, so a later improvement to the built-in words still shows.
       if (plain(b.texts[k]) && plain(b.texts[k]) !== DATA.texts[b.lang][k]) next[k] = plain(b.texts[k]);
     }

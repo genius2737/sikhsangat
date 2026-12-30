@@ -3822,6 +3822,8 @@ module.exports = {
   'Approved (no review needed)': 'ਮਨਜ਼ੂਰ (ਜਾਂਚ ਦੀ ਲੋੜ ਨਹੀਂ)',
   'No, they agree': 'ਨਹੀਂ, ਸਭ ਇੱਕੋ ਦਿਨ ਦੱਸਦੇ ਹਨ',
   'Worldwide': 'ਸਾਰੀ ਦੁਨੀਆ',
+  'Somebody else changed the points formula after you opened this page. Nothing was saved. Open the page again to see it as it is now.': 'ਤੁਹਾਡੇ ਇਹ ਪੰਨਾ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਅੰਕਾਂ ਦਾ ਹਿਸਾਬ ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਹੁਣ ਵਾਲਾ ਹਿਸਾਬ ਵੇਖਣ ਲਈ ਪੰਨਾ ਮੁੜ ਖੋਲ੍ਹੋ।',
+  'Somebody else changed "{x1}" after you opened this page. Nothing was saved. Open the page again to see it as it is now.': 'ਤੁਹਾਡੇ ਇਹ ਪੰਨਾ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ "{x1}" ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਹੁਣ ਵਾਲੇ ਸ਼ਬਦ ਵੇਖਣ ਲਈ ਪੰਨਾ ਮੁੜ ਖੋਲ੍ਹੋ।',
   'None (a place)': 'ਕੋਈ ਨਹੀਂ (ਇਹ ਅਸਥਾਨ ਹੈ)',
   'No raga': 'ਕੋਈ ਰਾਗ ਨਹੀਂ',
   'From the Gurmukhi spelling': 'ਗੁਰਮੁਖੀ ਸ਼ਬਦ-ਜੋੜ ਤੋਂ',
