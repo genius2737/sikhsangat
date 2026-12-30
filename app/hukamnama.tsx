@@ -7,7 +7,7 @@ import type { Verse } from '@/api/banidb';
 import { dateOfKey, dropSaved, hukamKey, justUnsaved, keepSaved } from '@/favourites/savedHukam';
 import { NotYet, loadArchive } from '@/dailyhukamnama/api';
 import { openDate, openToday, type Opened } from '@/dailyhukamnama/current';
-import { dayLabel, indiaDate, isStale, previousDate, reminderTime, titleDate, tr, type ArchiveItem } from '@/dailyhukamnama/logic';
+import { dayLabel, indiaDate, isStale, nextDate, previousDate, reminderTime, titleDate, tr, type ArchiveItem } from '@/dailyhukamnama/logic';
 import { DayAudioRow, EarlierDays } from '@/dailyhukamnama/parts';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useDayAudio } from '@/dailyhukamnama/useDayAudio';
@@ -186,6 +186,7 @@ function Hukamnama() {
   }
 
   // The date, the place, the Ang and the time of issue crown the page, as a heading would at the top of a manuscript leaf.
+  const after = want ? nextDate(want) : null;
   const header = day ? (
     <View style={{ marginBottom: 24, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320 }} />
@@ -198,6 +199,7 @@ function Hukamnama() {
       {/* The day before, and the day after an earlier one: the whole list is under the shabad. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 }}>
         <Pill label={dayLabel(previousDate(day.date), locale, {})} icon="chevron-back" accessibilityLabel={ct('Hukamnama of {date}', { date: dayLabel(previousDate(day.date), locale) })} onPress={() => openDay(previousDate(day.date))} />
+        {after ? <Pill label={dayLabel(after, locale, {})} icon="chevron-forward" accessibilityLabel={ct('Hukamnama of {date}', { date: dayLabel(after, locale) })} onPress={() => openDay(after)} /> : null}
         {want ? <Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => openDay('')} /> : null}
       </View>
       {month?.isToday ? sangrand : null}

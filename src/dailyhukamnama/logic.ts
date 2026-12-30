@@ -201,6 +201,13 @@ export function previousDate(date: string): string {
   return `${p.getUTCFullYear()}-${String(p.getUTCMonth() + 1).padStart(2, '0')}-${String(p.getUTCDate()).padStart(2, '0')}`;
 }
 
+// The day after an earlier day, when that is an earlier day too (null from yesterday on: "Back to today's" leads there).
+export function nextDate(date: string, today = indiaDate()): string | null {
+  const [y, m, d] = date.split('-').map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+  return next < today ? next : null;
+}
+
 // The saved reminder time as HH:MM for the remind / remindOn words; an unusable value falls back to the default 06:00.
 export function reminderTime(hour: unknown, minute: unknown): string {
   const whole = (v: unknown, max: number, d: number) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : d);
