@@ -48,7 +48,7 @@ export const TEXT = {
   recent: 'Watching a recent video',
   recentDetail: 'The channel is not live right now, so these are its latest videos.',
   failed: 'The video could not be shown here',
-  failedDetail: 'Check the connection and try again, or try "Latest videos" under More from the trust.',
+  failedDetail: 'Check the connection and try again, or try the YouTube rows under More from the trust.',
   retry: 'Try again',
   credit: 'Amritvela is provided by Amritvela Trust. Videos play from YouTube. We are not affiliated with them.',
   off: 'Amritvela Trust is not switched on in this version of the app.',

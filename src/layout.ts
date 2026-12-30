@@ -95,12 +95,14 @@ export const normalOrientation = (width: number, height: number): 'portrait' | '
 
 // Which side-menu entry is the screen being looked at: the entry whose address is the path, or the start of it
 // ("/learn/letters" is under "/learn"). Home is only "/" itself.
+// The banis, their recordings and the Gutkas are Nitnem's own pages at addresses of their own.
+const UNDER: Record<string, string[]> = { '/nitnem': ['/bani', '/paath', '/gutkas'] };
 export function activeEntry(path: string, hrefs: string[]): string | null {
   const p = path.replace(/\/+$/, '') || '/';
   let best: string | null = null;
   for (const h of hrefs) {
     const x = h.replace(/\/+$/, '') || '/';
-    const hit = x === '/' ? p === '/' : p === x || p.startsWith(x + '/');
+    const hit = x === '/' ? p === '/' : [x, ...(UNDER[x] ?? [])].some((a) => p === a || p.startsWith(a + '/'));
     if (hit && (!best || x.length > best.length)) best = x;
   }
   return best;

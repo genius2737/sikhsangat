@@ -22,7 +22,16 @@ const BARS = box(7, 5.5, 2.6, 13, 1) + box(14.4, 5.5, 2.6, 13, 1);
 // name -> drawing. `line` is stroked only; `fill` is filled; `knockout` is the colour of lines cut into a fill.
 type Glyph = { line?: string; fill?: string; knockout?: string };
 const line = (d: string): Glyph => ({ line: d });
-const solid = (d: string, cut?: string): Glyph => ({ fill: d, line: cut, knockout: cut ? '#FFFDF8' : undefined });
+// The mark inside a filled shape: paper on a dark shape, night on a light one. In dark mode the icon itself is cream, and a
+// paper tick on it was a plain white dot.
+export function cutOn(color: string | undefined): string {
+  const m = /^#([0-9a-f]{6}|[0-9a-f]{3})/i.exec(color ?? ''); if (!m) return PAPER_CUT;
+  const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+  const [r, g, b] = [0, 2, 4].map((i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 ? '#0B1E28' : PAPER_CUT;
+}
+const PAPER_CUT = '#FFFDF8';
+const solid = (d: string, cut?: string): Glyph => ({ fill: d, line: cut, knockout: cut ? PAPER_CUT : undefined });
 
 export const GLYPHS = {
   // places and navigation

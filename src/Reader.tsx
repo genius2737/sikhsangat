@@ -78,7 +78,7 @@ export type ReaderFollow = {
   pace: number; paces: readonly number[]; paceName: (p: number) => string; setPace: (p: number) => void; lineMs: (gurmukhi: string, wpm: number) => number;
 };
 export type ReaderText = { autoScroll: string; stopScroll: string; save: string; saved: string; retry: string; back: string; noText: string; credit: string; sections: string; larivaar: string; options: string; optionsLabel: string };
-const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll', save: 'Save', saved: 'Saved', retry: 'Retry', back: 'Go back', noText: 'No text returned.', credit: 'Text courtesy of BaniDB (banidb.com).', sections: 'Go to a section', larivaar: 'Larivaar', options: 'Text', optionsLabel: 'Reading options' };
+const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll', save: 'Save', saved: 'Saved', retry: 'Try again', back: 'Go back', noText: 'No text returned.', credit: 'Text courtesy of BaniDB (banidb.com).', sections: 'Go to a section', larivaar: 'Larivaar', options: 'Text', optionsLabel: 'Reading options' };
 
 // The reading column: on a wide screen the lines stay short enough to follow.
 const COLUMN = column;

@@ -5,6 +5,24 @@ export const ROW_HEIGHT = 44; // one row of the open list
 // The row's height at `k` times the usual text size: from 1.3 it has room for two lines, so a long name is not cut (M61).
 // Every row is the same height, so the list can still open at the chosen one.
 export const rowHeight = (k: number) => (k < 1.3 ? ROW_HEIGHT : Math.ceil(50 * k) + 8);
+// How wide a row's words come out, about: vowel signs over and under a letter take no room of their own.
+const chars = (s: string) => s.normalize('NFC').replace(/[\p{Mn}\u200c\u200d]/gu, '').length;
+const wide = (s: string, k: number) => chars(s) * 8.5 * k;
+const ROW_REST = 14 * 2 + 8 + 20; // the row's sides, the gap and the mark of the current choice
+type Row = { label: string; detail?: string };
+const need = (c: Row, k: number) => ROW_REST + wide(c.label, k) + (c.detail ? 8 + wide(c.detail, k) : 0);
+// The open list is as wide as its box, or wider when its words need it (a small box in half a row of the page), up to the window.
+const WIDEST = 420;
+export const listWidth = (box: number, window: number, k: number, list: readonly Row[], least = 240) =>
+  Math.min(window - 24, Math.max(box, least, Math.min(WIDEST, Math.ceil(list.reduce((m, c) => Math.max(m, need(c, k)), 0)))));
+// A list with a name that still does not fit (a Shaheedi day, a ragi with his whole Jatha) gets two lines a row at any text size.
+// A detail beside the name takes at most 40% of the row (Dropdown.tsx).
+export const twoLines = (k: number, list: readonly Row[], width: number) => k >= 1.3 || list.some((c) => {
+  const room = width - ROW_REST;
+  if (!c.detail) return wide(c.label, k) > room;
+  const beside = Math.min(wide(c.detail, k), width * 0.4);
+  return wide(c.detail, k) > width * 0.4 || wide(c.label, k) > room - 8 - beside;
+});
 export const SEARCH_ABOVE = 8; // more choices than this get a search box
 export const DROPDOWN_ABOVE = 6; // a screen showing more choices than this uses the drop-down
 

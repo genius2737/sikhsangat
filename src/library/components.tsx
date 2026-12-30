@@ -23,7 +23,7 @@ import { useTitles } from '@/titles/useTitles';
 import { router } from 'expo-router';
 import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
 import { timingLabel } from './karaokeLabel';
-import { cleanName, splitPerformer } from '@/raginame/logic';
+import { cleanName, parseName, splitPerformer } from '@/raginame/logic';
 import { useUnavailable } from '@/listen/useUnavailable';
 import { UNAVAILABLE_TEXT } from '@/listen/unavailable';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
@@ -95,7 +95,8 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
   // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
   // feat_clean_names: one display name with the title kept, a bani in the artist field shown as its own line, never blank.
   const clean = on('clean_names');
-  const who = clean ? cleanName(splitPerformer(track.artist).performer) : track.artist;
+  const performer = clean ? splitPerformer(track.artist).performer : track.artist;
+  const who = !clean ? track.artist : parseName(performer).unknown ? ct(UNKNOWN_ARTIST) : cleanName(performer); // "Various", a bani in the artist field
   const sung = clean ? splitPerformer(track.artist).sung : '';
   const nobody = ct(UNKNOWN_ARTIST); // one name for it, in the app language, as on the artists' page
   const { tt, flag } = useTitles();

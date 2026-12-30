@@ -634,7 +634,7 @@ const CONFIG_FIELDS = [
   { key: 'gurdwara_map_first', label: 'Gurdwara map: which one opens first (google needs the Google map switch on)', type: 'select', options: ['google', 'openstreetmap'], default: 'google' },
   { key: 'feat_gurdwara_follow', label: 'Feature: Follow and Mark visited on Gurdwaras, and My Gurdwaras (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_barakhadi', label: 'Feature: Painti Akhri chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; text only, no audio)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_barakhadi', label: 'Feature: Painti Akhri chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; heard from a recording or the voice of the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj_speed_fix', label: 'Feature: Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },

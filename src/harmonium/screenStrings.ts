@@ -413,7 +413,7 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
       'I hear {name}, in tune.': { pa: 'ਮੈਨੂੰ {name} ਸੁਣਦਾ ਹੈ, ਸੁਰ ਵਿੱਚ।', hi: 'मुझे {name} सुनाई देता है, सुर में।' },
       'I hear {name}, a little low.': { pa: 'ਮੈਨੂੰ {name} ਸੁਣਦਾ ਹੈ, ਥੋੜ੍ਹਾ ਨੀਵਾਂ।', hi: 'मुझे {name} सुनाई देता है, थोड़ा नीचा।' },
       'I hear {name}, a little high.': { pa: 'ਮੈਨੂੰ {name} ਸੁਣਦਾ ਹੈ, ਥੋੜ੍ਹਾ ਉੱਚਾ।', hi: 'मुझे {name} सुनाई देता है, थोड़ा ऊँचा।' },
-      'Listen to me (optional)': { pa: 'ਮੈਨੂੰ ਸੁਣੋ (ਆਪਣੀ ਮਰਜ਼ੀ)', hi: 'मुझे सुनें (वैकल्पिक)' },
+      'Listen to me (optional)': { pa: 'ਮੈਨੂੰ ਸੁਣੋ (ਆਪਣੀ ਮਰਜ਼ੀ)', hi: 'मुझे सुनें (ज़रूरी नहीं)' },
       'Sing or play a real harmonium near the phone, and it tells you which note it hears. Press a key first to check that note.': {
         pa: 'ਫ਼ੋਨ ਦੇ ਨੇੜੇ ਗਾਓ ਜਾਂ ਅਸਲ ਹਾਰਮੋਨੀਅਮ ਵਜਾਓ, ਅਤੇ ਇਹ ਦੱਸੇਗਾ ਕਿ ਕਿਹੜਾ ਸੁਰ ਸੁਣਦਾ ਹੈ। ਕਿਸੇ ਸੁਰ ਦੀ ਜਾਂਚ ਲਈ ਪਹਿਲਾਂ ਉਸ ਦੀ ਕੁੰਜੀ ਦਬਾਓ।',
         hi: 'फ़ोन के पास गाएँ या असली हारमोनियम बजाएँ, और यह बताएगा कि कौन सा सुर सुनाई देता है। किसी सुर की जाँच के लिए पहले उसकी कुंजी दबाएँ।',

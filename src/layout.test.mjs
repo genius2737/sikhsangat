@@ -141,6 +141,7 @@ test('the lit menu entry follows the screen; Home only on the home screen', () =
   assert.equal(activeEntry('/nitnem', hrefs), '/nitnem');
   assert.equal(activeEntry('/nitnem/', hrefs), '/nitnem');
   assert.equal(activeEntry('/more', hrefs), '/more');
+  for (const p of ['/bani/2', '/paath', '/paath/4', '/gutkas']) assert.equal(activeEntry(p, hrefs), '/nitnem', 'the pages of Nitnem light Nitnem');
   assert.equal(activeEntry('/hukamnama', hrefs), null, 'a screen opened from elsewhere lights nothing');
   assert.equal(activeEntry('/learn/letters', ['/learn', '/']), '/learn');
   assert.equal(activeEntry('/listening', ['/listen']), null, 'a longer word is not under the entry');

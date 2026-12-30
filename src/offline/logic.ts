@@ -16,8 +16,8 @@ export const isNotFound = (e: unknown): boolean => (e as { status?: number } | n
 // (English here; the reader shows it in the app language, drafts in src/chrome/pageStrings.ts).
 export function loadMessage(e: unknown, offline: boolean): string {
   if (isNotFound(e)) return 'This text was not found. Go back and choose it from the list.';
-  if ((e as { code?: string } | null)?.code === 'slow') return 'This is taking too long. Check your connection, then tap Retry.';
-  if (offline) return 'You are offline. Connect to the internet, then tap Retry.';
+  if ((e as { code?: string } | null)?.code === 'slow') return 'This is taking too long. Check your connection, then tap Try again.';
+  if (offline) return 'You are offline. Connect to the internet, then tap Try again.';
   return 'Could not load. Check your connection and try again.';
 }
 

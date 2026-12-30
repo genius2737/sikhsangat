@@ -177,7 +177,7 @@ function Hukamnama() {
             onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then(setReminded).catch(() => setReminded(false)); }}
           />
         ) : missing ? <StateNote kind="error" body={tr('gapDay', lang, { from: dayLabel(want, locale, { year: true }) })} />
-          : problem === 'slow' ? <StateNote kind="error" art={EmptyOffline} body={ct(loadMessage({ code: 'slow' }, false))} action={ct('Retry')} onAction={retry} /> // no answer in time, said apart from no connection, as the reader does
+          : problem === 'slow' ? <StateNote kind="error" art={EmptyOffline} body={ct(loadMessage({ code: 'slow' }, false))} action={ct('Try again')} onAction={retry} /> // no answer in time, said apart from no connection, as the reader does
           : <StateNote kind="error" art={EmptyOffline} body={tr(problem === 'notyet' ? 'notYet' : 'loadFailed', lang)} action={tr('retry', lang)} onAction={retry} />}
         {alert}
         {earlier}
