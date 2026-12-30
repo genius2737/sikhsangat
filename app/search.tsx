@@ -185,7 +185,7 @@ export default function SearchScreen() {
             <SectionTitle title={tr(SOURCE_LABEL[source], lang)} />
             {sourceBanis.length ? (
               <ListGroup>{sourceBanis.map((it) => <ResultRow key={it.id} it={it} lang={lang} onOpen={go} />)}</ListGroup>
-            ) : <NoResults lang={lang} onClear={clearFilter} />}
+            ) : <StateNote art={EmptySearch} body={keertan ? undefined : tr(S.sourceHint, lang)} action={tr(S.clearFilter, lang)} onAction={clearFilter} />}
           </>
         ) : null}
 

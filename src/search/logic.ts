@@ -79,6 +79,8 @@ export const S = {
   language: { en: 'Language', pa: 'ਭਾਸ਼ਾ', hi: 'भाषा' },
   // Drafts for a native reader to check (docs/NATIVE-READER-LIST.md, 24 Dec 2026).
   clearFilter: { en: 'Clear filter', pa: 'ਫਿਲਟਰ ਹਟਾਓ', hi: 'फ़िल्टर हटाएँ' },
+  // A source with no list of banis here, before anything is typed. Draft, 30 Dec 2026.
+  sourceHint: { en: 'Type a few words of a line to look in these writings.', pa: 'ਇਨ੍ਹਾਂ ਲਿਖਤਾਂ ਵਿੱਚ ਖੋਜਣ ਲਈ ਕਿਸੇ ਪੰਗਤੀ ਦੇ ਕੁਝ ਸ਼ਬਦ ਲਿਖੋ।', hi: 'इन लिखतों में खोजने के लिए किसी पंक्ति के कुछ शब्द लिखें।' },
   sourceFilter: { en: 'Gurbani from', pa: 'ਗੁਰਬਾਣੀ ਸਰੋਤ', hi: 'गुरबाणी स्रोत' },
   credit: { en: 'Gurbani text from BaniDB.', pa: 'ਗੁਰਬਾਣੀ ਪਾਠ BaniDB ਤੋਂ।', hi: 'गुरबाणी पाठ BaniDB से।' },
   off: { en: 'Search is not switched on in this version of the app.', pa: 'ਇਸ ਐਪ ਵਿੱਚ ਖੋਜ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'इस ऐप में खोज अभी चालू नहीं है।' },

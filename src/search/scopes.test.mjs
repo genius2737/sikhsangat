@@ -177,4 +177,10 @@ test('no internet: Search says so once, and its Try again asks every section aga
   assert.match(read('../../app/search.tsx'), /<SectionResults [^\n]*offline=\{online\.status === 'offline'\} retried=\{online\.attempt\}/);
 });
 
+test('a source picked before anything is typed asks for words, it does not say "No results" (30 Dec 2026)', () => {
+  const page = read('../../app/search.tsx');
+  assert.match(page, /sourceBanis\.length \? \([\s\S]{0,160}\) : <StateNote art=\{EmptySearch\} body=\{keertan \? undefined : tr\(S\.sourceHint, lang\)\}/);
+  assert.match(read('../../app/view.tsx'), /ct\(url \? LINK_TEXT\.notWeb : /, 'an empty address is not "another app"');
+});
+
 console.log(`${passed} search scope tests passed`);

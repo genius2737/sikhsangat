@@ -80,7 +80,7 @@ export default function View_() {
   if (plan) return <View style={{ flex: 1, backgroundColor: t.bg }}>{header}<ExternalPlayer plan={plan} title={title} url={url} /></View>;
   const embed = linkKind(url) === 'web' && !!embedFor(url);
   if (linkKind(url) !== 'web') {
-    return <Screen>{header}<Card><P>{ct(LINK_TEXT.notWeb)}</P></Card></Screen>;
+    return <Screen>{header}<Card><P>{ct(url ? LINK_TEXT.notWeb : "This page isn't available. It may have been removed or renamed.")}</P></Card></Screen>;
   }
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
