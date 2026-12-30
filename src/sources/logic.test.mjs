@@ -264,6 +264,7 @@ test('a line of a Kabit of Bhai Gurdas Ji is called that and opens; it has no pa
   assert.deepEqual([kabit, zero, vaar].map(isKabit), [true, true, false]);
   assert.deepEqual([kabit, zero, vaar].map(hitTarget), [{ kind: 'shabad', src: 'B', n: 41150 }, { kind: 'shabad', src: 'B', n: 41065 }, { kind: 'page', src: 'B', n: 5 }]);
   assert.match(savedTitle(hitTarget(kabit)), /Kabit Savaiye/);
+  assert.deepEqual([41027, 41028, 41711, 41712].map((n) => !!parseTarget({ kind: 'shabad', src: 'B', n })), [false, true, true, false], 'the shabads beside them are another work, or none');
   assert.match(code('src/sources/components.tsx'), /own=\{kabit\}/);
 });
 test('one name for the Rehitnamas: on the tile, their page, the search list and a result', () => {

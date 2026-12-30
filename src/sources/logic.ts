@@ -49,7 +49,9 @@ export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit
 };
 // BaniDB keeps Bhai Gurdas Ji's Kabit Savaiye in source B too, one shabad each and with no page: a search finds their lines.
 export const KABIT = { en: 'Bhai Gurdas Ji, Kabit Savaiye', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ, ਕਬਿੱਤ ਸਵੱਯੇ', hi: 'भाई गुरदास जी, कबित्त सवैये' };
-export const FIRST_KABIT = 41028; // the shabad before it is the last pauri of Bhai Gurdas Singh Ji's Vaar (asked 30 Dec 2026)
+// Their shabads (asked 30 Dec 2026): before the first stands the last pauri of Bhai Gurdas Singh Ji's Vaar, after the last (numbered 675) nothing.
+export const KABITS = { first: 41028, last: 41711 };
+const aKabit = (n: number) => n >= KABITS.first && n <= KABITS.last;
 export const isKabit = (v: { source?: SourceId | null; ang?: number | null }) => v.source === 'B' && !(Number(v.ang) >= 1);
 export const unitOf = (src: SourceId) => PAGES[src]?.unit ?? null;
 // Shabad-numbered sources (N and R have no page numbers in BaniDB): read one shabad at a time, in BaniDB's own order,
@@ -340,7 +342,7 @@ export function parseTarget(p: { kind?: unknown; src?: unknown; n?: unknown; len
   const n = int(p.n);
   if (n == null) return null;
   if (p.kind === 'page' && isSourceId(p.src) && inPages(p.src, n)) return { kind: 'page', src: p.src, n };
-  if (p.kind === 'shabad' && (p.src === 'N' || p.src === 'R' || p.src === 'B') && n > 0) return { kind: 'shabad', src: p.src, n };
+  if (p.kind === 'shabad' && (p.src === 'N' || p.src === 'R' || (p.src === 'B' && aKabit(n))) && n > 0) return { kind: 'shabad', src: p.src, n };
   if (p.kind === 'bani' && n > 0) return { kind: 'bani', n, len: (LENGTHS as unknown[]).includes(p.len) ? (p.len as BaniLength) : 's' };
   if (p.kind === 'keertan' && n > 0) return { kind: 'keertan', n };
   return null;
