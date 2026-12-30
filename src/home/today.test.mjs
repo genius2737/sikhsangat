@@ -86,3 +86,12 @@ test('Home page sections: a hidden part is hidden, also its card near the top (3
   assert.match(home, /<TodayBlock key="today" coming=\{!display\.homeHidden\.includes\('listening'\)\}/);
   assert.match(s, /\{coming \? <NextUp always \/> : null\}/);
 });
+test('an English page on a phone in Hindi or Punjabi writes its dates in English (Home said "बुधवार, 30 दिसंबर", and "M12 30, Wed" where the browser has no Punjabi dates)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const code = `import(${JSON.stringify(new URL('../chrome/dates.ts', import.meta.url).href)}).then((m) => console.log(JSON.stringify([m.localDate(new Date(2026, 11, 30), undefined, { weekday: 'long', day: 'numeric', month: 'long' }), m.dateIn({ y: 2026, m: 12, d: 30 }, undefined, { weekday: true })])))`;
+  for (const own of ['hi_IN', 'pa_IN', 'en_IN']) {
+    const r = spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', '-e', code], { encoding: 'utf8', env: { ...process.env, LC_ALL: own + '.UTF-8' } });
+    for (const s of JSON.parse(r.stdout)) assert.match(s, /^Wednesday,? 30 December$/, own);
+  }
+  assert.match(readFileSync(new URL('../chrome/useChrome.ts', import.meta.url), 'utf8'), /dateLocale = \(lang: string\) => pageLocale\(lang\)/, 'and the places that ask for the locale themselves');
+});
