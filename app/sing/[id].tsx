@@ -40,7 +40,7 @@ import { useKirtanLibrary } from '@/kirtanlibrary/hooks';
 import { toPlayerItem } from '@/kirtanlibrary/logic';
 import { isClosingMark, joinClosingMarks } from '@/reader/closing';
 import SingMic, { primeMic } from '@/sing/SingMic';
-import { saveTake, takeFileName } from '@/sing/saveTake';
+import { saveTake } from '@/sing/saveTake';
 import { HomeButton } from '@/page/WayOn';
 import {
   AFTER_LINE_S, LEAD_S, OFFSET_STEP, barsOf, grade, nudge, takeTimeFor, countdown, foldInto, laneRange, lineAt, lineProgress, litWords, nextLine, rating, scoreLine, sessionScore,
@@ -483,7 +483,7 @@ export default function Sing() {
                 <Tx v="small" style={{ color: t.onNavySub }} text={ct('If your voice sounds behind the music, move it earlier while it plays.')} />
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <Button title={ct('Save my recording')} tone="ghost" icon="download" onPress={async () => setSaved(await saveTake(take.uri, takeFileName(title)))} />
+                <Button title={ct('Save my recording')} tone="ghost" icon="download" onPress={async () => setSaved(await saveTake(take.uri, title, take.seconds))} />
               </View>
               {saved === 'done' ? <Tx v="small" style={{ color: t.onNavySub }} text={ct("Your voice is saved on its own: the kirtan's music is the artist's, so it is not put in the file.")} /> : null}
               {saved === 'unavailable' ? <Tx v="small" style={{ color: t.onNavySub }} text={ct('The recording could not be saved on this device.')} /> : null}

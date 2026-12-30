@@ -155,6 +155,22 @@ test('the phone microphone is stopped again when the screen goes while it is sti
   assert.match(src, /await stream\.start\(\);[\s\S]{0,300}if \(on\) live\.current\.onStart\?\.\(\); else \{ try \{ stream\.stop\(\); \} catch \{\} \}/);
 });
 
+// Owner, 30 Nov 2026: a saved recording carries the app's name. The Sing screen's own Save had none until 30 Dec 2026.
+test('a saved take carries the app name, in its name and inside the file, on the web and on a phone', async () => {
+  const F = await import('./takeFile.ts'), T = await import('../library/exportTag.ts'), { wavOf } = await import('./wav.ts');
+  const at = new Date(2026, 11, 30);
+  assert.equal(F.takeFileName('Tu Thakur / Tum Peh: "Ardas"', at), 'Sangat Saathi - Tu Thakur Tum Peh Ardas - my singing - 2026-12-30');
+  assert.equal(F.takeFileName('ਗੁਰੂ ਕਾ ਕੀਰਤਨ', at), 'Sangat Saathi - ਗੁਰੂ ਕਾ ਕੀਰਤਨ - my singing - 2026-12-30');
+  assert.equal(F.takeFileName('', at), 'Sangat Saathi - Kirtan - my singing - 2026-12-30');
+  const plain = wavOf([Int16Array.from([1, -2, 3])], 24000), out = T.tagWav(plain, F.singTags('A Shabad', at));
+  const v = new DataView(out.buffer), text = Buffer.from(out).toString('latin1');
+  assert.equal(v.getUint32(4, true), out.length - 8, 'the file says its own length');
+  assert.deepEqual([...out.subarray(8, 50)], [...plain.subarray(8, 50)], 'the sound is untouched');
+  assert.match(text, /LIST[\s\S]{4}INFOINAM/); assert.match(text, /Sangat Saathi/);
+  assert.throws(() => T.tagWav(new Uint8Array(50), F.singTags('x', at)));
+  for (const f of ['./saveTake.ts', './saveTake.web.ts']) assert.match(readFileSync(new URL(f, import.meta.url), 'utf8'), /takeFileName\(title, at\)[\s\S]*singTags\(title, at\)|singTags\(title, at\)[\s\S]*takeFileName\(title, at\)/, f);
+});
+
 test('the phone does not go to sleep while someone sings along', () => {
   const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.match(read('../../app/sing/[id].tsx'), /export default function Sing\(\) \{\n  useAwakeWhileFocused\('sing'\);/);

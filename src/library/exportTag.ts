@@ -111,14 +111,24 @@ export function tagM4a(file: Uint8Array, t: Tags, cover?: Uint8Array): Uint8Arra
 }
 
 // ---------- WAV ----------
-export function wavWithInfo(samples: Float32Array, sampleRate: number, t: Tags): Uint8Array {
+function infoList(t: Tags): Uint8Array {
   const field = (id: string, v: string) => {
     const bytes = enc.encode(v + '\0');
     const pad = bytes.length % 2 ? [0] : [];
     return concat([ascii(id), le32(bytes.length), bytes, pad]);
   };
   const info = concat([ascii('INFO'), field('INAM', t.title), field('IART', t.artist), field('IPRD', t.album), field('ISFT', t.tool), field('ICRD', t.date), field('ICMT', t.comment)]);
-  const list = concat([ascii('LIST'), le32(info.length), info]);
+  return concat([ascii('LIST'), le32(info.length), info]);
+}
+// The same tags put at the end of a WAV that is already made (the phone's take on the Sing screen): the sound is not touched.
+export function tagWav(file: Uint8Array, t: Tags): Uint8Array {
+  if (file.length < 44 || type4(file, 0) !== 'RIFF' || type4(file, 8) !== 'WAVE') throw new Error('not a WAV file');
+  const out = concat([file, file.length % 2 ? [0] : [], infoList(t)]);
+  out.set(le32(out.length - 8), 4);
+  return out;
+}
+export function wavWithInfo(samples: Float32Array, sampleRate: number, t: Tags): Uint8Array {
+  const list = infoList(t);
   const fmt = concat([ascii('fmt '), le32(16), le16(1), le16(1), le32(sampleRate), le32(sampleRate * 2), le16(2), le16(16)]);
   // The header and tags first, then the samples written straight into the same buffer.
   const pcmLen = samples.length * 2;
