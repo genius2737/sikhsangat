@@ -98,7 +98,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
     if (r.error) return r.error === 'big' ? S.importBig : S.importBad;
     updateFav((s) => importFavourites(s, v).slice); say(S.imported(r.added, r.folders)); return '';
   } });
-  const doExport = () => shareWords({ title: S.exportTitle, message: exportFavourites(slice, (k) => byKey.get(k)?.title ?? null) });
+  const doExport = () => { say(S.exportHelp); return shareWords({ title: S.exportTitle, message: exportFavourites(slice, (k) => byKey.get(k)?.title ?? null) }); };
 
   const row = (i: Shown) => (
     <View key={i.key} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line, minHeight: MIN_TOUCH + 8 }}>
@@ -226,7 +226,7 @@ function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }
     <Sheet title={ask.title} onClose={onClose}>
       {ask.help ? <Text style={[typo('small', ask.help), { color: t.sub }]}>{ask.help}</Text> : null}
       <TextBox value={v} onChangeText={(x: string) => { setV(x); setErr(''); }} onSubmitEditing={ask.multiline ? undefined : go} multiline={ask.multiline} maxLength={ask.multiline ? 600000 : 40}
-        placeholder={S.newFolderHint} placeholderTextColor={t.sub} accessibilityLabel={ask.title}
+        placeholder={ask.multiline ? S.importBox : S.newFolderHint} placeholderTextColor={t.sub} accessibilityLabel={ask.title}
         style={{ minHeight: ask.multiline ? 140 : MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16, textAlignVertical: ask.multiline ? 'top' : 'center' }} />
       {err ? <Text accessibilityLiveRegion="polite" style={[typo('small', err), { color: t.danger }]}>{err}</Text> : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>

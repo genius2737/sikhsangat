@@ -184,3 +184,11 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   for (const f of ['FavSheet.tsx', 'FavFolders.tsx', 'NitnemFolder.tsx']) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), 'utf8'), /from '\.\/(strings|nitnemStrings)'/, `${f} takes its words by language`);
   console.log('ok  : the Save panel and Saved follow the app language');
 }
+
+{ // The box for a kept copy asked for a "Folder name", and nothing said what the copy is.
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('./FavFolders.tsx', import.meta.url), 'utf8');
+  assert.match(src, /placeholder=\{ask\.multiline \? S\.importBox : S\.newFolderHint\}/);
+  assert.match(src, /const doExport = \(\) => \{ say\(S\.exportHelp\);/);
+  console.log('ok  : Keep a copy and Put back a copy say what they are for');
+}
