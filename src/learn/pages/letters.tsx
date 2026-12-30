@@ -32,7 +32,9 @@ export default function Letters() {
   const sound = useSound(); // Gurmukhi sound: sound.enabled is false while feat_gurmukhi_sound is off
   const [mode, setMode] = useState<'letters' | 'practice' | 'sound'>('letters');
   const [open, setOpen] = useState<number | null>(null);
-  const canHear = sound.enabled && LETTERS.some((l) => sound.source(l.glyph).kind !== 'none'); // no promise of a sound that is not there
+  const has = (text: string) => sound.source(text).kind !== 'none';
+  const canHear = sound.enabled && LETTERS.every((l) => sound.source(l.glyph).kind !== 'none'); // no promise of a sound that is not there
+  const heard = sound.enabled ? LETTERS.filter((l) => has(l.glyph)).length : 0;
   const openLetter = (i: number) => {
     const g = LETTERS[i].glyph;
     if (sound.enabled && sound.source(g).kind !== 'none') sound.play(g, 'normal'); else sound.stop();
@@ -57,7 +59,7 @@ export default function Letters() {
       ) : (
         <>
           {/* The letters first: one short line, then the grid. A tap plays the letter where there is a sound and opens it large. */}
-          <P style={{ marginBottom: 10 }}>{canHear ? ct('Tap a letter to hear it and see it large.') : ct('Tap a letter to see it large, with its sound in English letters and some words to try.')}</P>
+          <P style={{ marginBottom: 10 }}>{canHear ? ct('Tap a letter to hear it and see it large.') : heard ? ct('Tap a letter to see it large. {n} of the {total} letters can be heard too.', { n: heard, total: LETTERS.length }) : ct('Tap a letter to see it large, with its sound in English letters and some words to try.')}</P>
           <LetterGrid learned={progress.learned} onOpen={openLetter} />
           <Text style={[typo('small', learnedLine), { color: t.sub, marginBottom: 6 }]}>{learnedLine}</Text>
           <View style={{ marginBottom: 14 }}><ProgressBar value={learnedCount / LETTERS.length} /></View>
@@ -71,7 +73,7 @@ export default function Letters() {
                 <P muted style={typo('body', meaning(v.example.meaning))}>
                   <Text style={{ fontFamily: GURMUKHI_FONT }}>{v.example.word}</Text> · {v.example.roman} · {meaning(v.example.meaning)}
                 </P>
-                {sound.enabled ? <SpeakRow sound={sound} text={ 'ਕ' + v.sign} name={say(v.name)} /> : null}
+                {sound.enabled && has('ਕ' + v.sign) ? <SpeakRow sound={sound} text={'ਕ' + v.sign} name={say(v.name)} /> : null}
               </LearnRow>
             ))}
           </View>

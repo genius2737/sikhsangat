@@ -20,6 +20,7 @@ export const CHECK6_GROUPS: DraftGroup[] = [
   {
     where: 'src/learn/pages/letters.tsx (Alphabet and sounds) and level.tsx (a practice level)', text: {
       'Tap a letter to see it large, with its sound in English letters and some words to try.': { pa: 'ਅੱਖਰ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਲਈ ਦਬਾਓ, ਨਾਲ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਉਸ ਦੀ ਧੁਨੀ ਅਤੇ ਕੁਝ ਸ਼ਬਦ।', hi: 'अक्षर को बड़ा देखने के लिए दबाएँ, साथ में अंग्रेज़ी अक्षरों में उसकी ध्वनि और कुछ शब्द।' },
+      'Tap a letter to see it large. {n} of the {total} letters can be heard too.': { pa: 'ਅੱਖਰ ਨੂੰ ਵੱਡਾ ਵੇਖਣ ਲਈ ਦਬਾਓ। {total} ਵਿੱਚੋਂ {n} ਅੱਖਰ ਸੁਣੇ ਵੀ ਜਾ ਸਕਦੇ ਹਨ।', hi: 'अक्षर को बड़ा देखने के लिए दबाएँ। {total} में से {n} अक्षर सुने भी जा सकते हैं।' },
       'Word topic': { pa: 'ਵਿਸ਼ਾ', hi: 'विषय' },
     },
   },
