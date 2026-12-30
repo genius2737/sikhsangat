@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { Button, ListGroup, ListItem, typo, useTheme, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -16,6 +17,7 @@ const num = (v?: string) => (/^\d+$/.test(v ?? '') ? Number(v) : null);
 
 export default function Rehat() {
   const t = useTheme();
+  const extra = useMiniPlayerSpace();
   const { on } = useContent();
   const { L } = useStrings();
   const p = useLocalSearchParams<{ id?: string; ch?: string }>();
@@ -33,7 +35,7 @@ export default function Rehat() {
   if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>{on('sources') ? <BadLink /> : <StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote>}</ScrollView>;
   const name = names.data?.value.find((m) => m.id === id)?.name ?? L.maryadas;
   return (
-    <ScrollView ref={scroll} style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={[column, { padding: 24, paddingBottom: 56 }]}>
+    <ScrollView ref={scroll} style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={[column, { padding: 24, paddingBottom: 56 + extra }]}>
       <Stack.Screen options={{ title: chName ?? name }} />
       <Text accessibilityRole="header" style={[typo('heading', name), { color: t.ink, marginBottom: 12 }]}>{name}</Text>
       {ch ? (

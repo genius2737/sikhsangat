@@ -3,6 +3,7 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack } from 'expo-router';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { ArchGrid, ArchTile, SectionTitle, typo, useTheme, gridColumn } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -20,6 +21,7 @@ const sidhName = (lang: string) => (lang === 'pa' ? 'ਸਿਧ ਗੋਸਟਿ' 
 
 export default function Granths() {
   const t = useTheme();
+  const extra = useMiniPlayerSpace();
   const { on } = useContent();
   const { L, lang, state } = useStrings();
   const ct = useChrome();
@@ -48,7 +50,7 @@ export default function Granths() {
       'x:vaar-s': last('S') ?? L.bhaiGurdasSinghDetail, 'x:nandlal': last('N'), 'x:rehit': last('R') ?? L.rehitDetail,
     };
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]} keyboardShouldPersistTaps="handled">
         <Stack.Screen options={{ title: nameOf(tree.nodes.granths, lang) }} />
         <ArchGrid flat>
           {entries.map((n) => <TreeTile key={n.id} tree={tree} node={n} lang={lang} detail={detail[n.id]} />)}
@@ -63,7 +65,7 @@ export default function Granths() {
     );
   }
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: L.title }} />
       <Text style={[typo('body', L.intro), { color: t.sub, marginBottom: 8 }]}>{L.intro}</Text>
 

@@ -246,4 +246,12 @@ test('591 sections of Bhai Nand Lal Ji are a number to type and folded fifties, 
   assert.doesNotMatch(s, /k \+= 1|\+\+k/, 'a hidden group must not shift the numbers');
 });
 
+test('the small player never lies over the end of a page: each page leaves room for it', () => {
+  for (const f of ['app/sggs.tsx', ...['banis', 'folder', 'index', 'keertan', 'rehat', 'sidhgosht', 'source'].map((x) => `app/granths/${x}.tsx`)]) {
+    const s = code(f);
+    assert.match(s, /const extra = useMiniPlayerSpace\(\);/, f);
+    assert.doesNotMatch(s, /paddingBottom: (48|56) }/, f);
+  }
+});
+
 console.log(`\nsources: ${n} passed`);

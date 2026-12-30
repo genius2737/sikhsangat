@@ -3,6 +3,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { GText, ListGroup, ListItem, Pill, SectionTitle, type, typo, useTheme, gridColumn } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -25,6 +26,7 @@ const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a +
 
 export default function Source() {
   const t = useTheme();
+  const extra = useMiniPlayerSpace();
   const { on } = useContent();
   const hideDev = useHideDevNotes();
   const { L, lang } = useStrings();
@@ -43,7 +45,7 @@ export default function Source() {
   // BaniDB's own name for it, where that is not the one already in the top bar.
   const line = lang === 'pa' && (hideDev || !DEBUG) ? name : sourceLine(src, SOURCES[src][lang], hideDev || !DEBUG);
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: name }} />
       {lang === 'pa' ? null : <GText size={26} bold>{SOURCES[src].pa}</GText>}
       {line === name ? null : <Text style={[typo('small', line), { color: t.sub, marginBottom: 8 }]}>{line}</Text>}

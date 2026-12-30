@@ -5,6 +5,7 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack } from 'expo-router';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { ArchGrid, ArchTile, ListGroup, ListItem, SectionTitle, gridColumn, typo, useTheme } from '@/ui';
 import { useAppLang } from '@/onboarding/store';
 import { useOfficialLinks } from '@/officiallinks/hooks';
@@ -27,13 +28,14 @@ export const sidhGoshtAngs = () => Array.from({ length: SIDH_GOSHT_LAST - SIDH_G
 
 export default function SidhGosht() {
   const t = useTheme();
+  const extra = useMiniPlayerSpace();
   const lang = (useAppLang() as 'en' | 'pa' | 'hi') || 'en';
   const w = (k: keyof typeof W) => W[k][lang] ?? W[k].en;
   const ct = useChrome();
   const { rows, state } = useOfficialLinks('paath_links');
   const recs = SIDH_GOSHT_RECORDINGS.map((id) => rows.find((r) => r.id === id)).filter(Boolean) as typeof rows;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]}>
       <Stack.Screen options={{ title: w('title') }} />
       <Text style={[typo('body', w('intro')), { color: t.sub, marginBottom: 8 }]}>{w('intro')}</Text>
       <GoOn title={ct('Read the whole of it')} onPress={() => openBani(SIDH_GOSHT_BANI)} />

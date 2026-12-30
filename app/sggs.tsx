@@ -22,6 +22,7 @@ import { Dropdown } from '@/dropdown/Dropdown';
 import { ShabadSearch } from '@/sggs/ShabadSearch';
 import { GoOn } from '@/sggs/GoOn';
 import { RespectNote } from '@/sggs/RespectNote';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { Button, GText, ListGroup, ListItem, Pill, Row, SectionTitle, typo, useTheme, column } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { RAGAS } from '@/kirtanlibrary/logic';
@@ -53,6 +54,7 @@ export default function SggsGated() {
 
 function Sggs() {
   const t = useTheme();
+  const extra = useMiniPlayerSpace();
   const ct = useChrome();
   const lang = useChromeLang();
   const header = useHeaderTitle();
@@ -185,7 +187,7 @@ function Sggs() {
   const bookmarkHint = ct('Tap Save while reading an Ang and you will find it here.');
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingTop: 8, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingTop: 8, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: header('Guru Granth Sahib') }} />
       {note}
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />

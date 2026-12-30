@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, router, Stack, useLocalSearchParams, type Href } from 'expo-router';
+import { useMiniPlayerSpace } from '@/listen/placement';
 import { GText, ListGroup, ListItem, type, typo, useTheme, gridColumn } from '@/ui';
 import { plainRoman } from '@/paath/logic';
 import { StateNote } from '@/page/parts';
@@ -20,6 +21,7 @@ import { HomeButton } from '@/page/WayOn';
 
 export default function Keertan() {
   const t = useTheme();
+  const extra = useMiniPlayerSpace();
   const { on } = useContent();
   const { L } = useStrings();
   const regroup = useRegroup();
@@ -44,7 +46,7 @@ export default function Keertan() {
   if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn}><HomeButton /></StateNote></ScrollView>;
   const title = header ? heads.data?.value.find((h) => h.id === header)?.gurmukhi : null;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[gridColumn, { padding: 20, paddingBottom: 48 + extra }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: L.keertan }} />
       <GText size={26} bold>{title || 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ'}</GText>
       <Text style={[typo('small', L.keertanNote), { color: t.sub, marginBottom: 14 }]}>{L.keertanNote}</Text>
