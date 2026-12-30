@@ -26,7 +26,9 @@ import {
 } from './logic';
 import { useVoice, type Voice as Engine } from './engine';
 import { hasRecording, RECORDINGS } from './recordings';
-import { claim, usePrefs } from './store';
+import { usePrefs } from './store';
+import { drop, take } from './floor';
+import { FloorLink } from './FloorLink';
 
 export const CLIPS: Clip[] = clipList({ letters: LETTERS, vowels: VOWELS, signs: SIGNS, nukta: NUKTA_LETTERS, swara: SWARA_PA });
 const NO_ITEMS: Item[] = [];
@@ -55,6 +57,7 @@ export function VoiceBar({ voice, clips = [], scale = 1, onSettings }: { voice: 
   if (!active) {
     return (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
+        <FloorLink />
         <Pill label={name} icon="volume-medium" onPress={() => setPrefs({ on: true })} accessibilityLabel={`${name}. ${about}`} />
         <Text style={[typo('small', about), { color: t.sub, flexGrow: 1, flexShrink: 1, flexBasis: 160 }]}>{about}</Text>
         {heard.map((c) => <HearClip key={c.file} clip={c} />)}
@@ -66,6 +69,7 @@ export function VoiceBar({ voice, clips = [], scale = 1, onSettings }: { voice: 
   const heading = onSettings ? ct('Try the voice') : name;
   return (
     <Card tone="sand" style={{ marginTop: 12 }}>
+      <FloorLink />
       <Text style={[typo('overline', heading), { color: t.ink }]}>{`${heading.toUpperCase()} · ${lang.native.toUpperCase()}`}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
         <Pill label={ct(playing ? 'Pause' : 'Play')} icon={playing ? 'pause' : 'play'} active={playing} onPress={playPause} disabled={!voice.allowed || !q.items.length}
@@ -130,11 +134,12 @@ export function HearClip({ clip }: { clip: Clip }) {
   const player = useRef<AudioPlayer | null>(null);
   // The app's Volume and Mute (src/listen/volume.ts) apply to these recordings too.
   const { appVolume, muted, volumeSupport } = useListen();
-  useEffect(() => () => { if (player.current) freePlayer(player.current); player.current = null; }, []);
+  const id = `clip:${clip.file}`;
+  useEffect(() => () => { drop(id); if (player.current) freePlayer(player.current); player.current = null; }, [id]);
   if (!hasRecording(clip.file)) return null;
   const play = () => {
     try {
-      claim('recording'); // the tutor's voice pauses while the recording plays
+      take(id, () => { if (player.current) freePlayer(player.current); player.current = null; }); // the tutor's voice and kirtan pause while the recording plays
       if (player.current) freePlayer(player.current);
       player.current = createAudioPlayer(RECORDINGS[clip.file]);
       player.current.volume = effectiveGain({ level: volumeSupport === 'full' ? appVolume : 1, muted });

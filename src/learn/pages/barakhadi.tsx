@@ -14,6 +14,7 @@ import { COLUMNS, CONSONANTS, barakhadiRound, barakhadiTrack, BarakhadiQuestion,
 import { SpeakRow } from '@/gurmukhi/SoundParts';
 import { useSound } from '@/gurmukhi/useSound';
 import { HomeButton } from '@/page/WayOn';
+import { FloorLink } from '@/voice/FloorLink';
 import { LearnButton } from '@/learn/wayOn';
 
 // Painti Akhri (feat_barakhadi): each consonant with every vowel sign, in English letters and with the same sound as
@@ -64,6 +65,7 @@ export default function Barakhadi() {
     const scoreLine = ct('{right} of {total} right', { right: score, total: round.length });
     return (
       <Screen>
+        <FloorLink />
         <Stack.Screen options={{ title: ct('Practise {name}', { name: say(letter.name) }) }} />
         {round.length === 0 ? (
           <Card><P>{ct('Could not make a round for this row. Please go back and try again.')}</P></Card>
@@ -128,6 +130,7 @@ export default function Barakhadi() {
   const oneLine = ct('{n} of {total} mastered', { n: rowMastered(state, one.glyph), total: COLUMNS.length });
   return (
     <Screen>
+      <FloorLink />
       <Stack.Screen options={{ title: ct('Painti Akhri') }} />
       <H style={{ ...typo('title', ct('Letters with vowel signs')), marginBottom: 6 }}>{ct('Letters with vowel signs')}</H>
       <P style={{ marginBottom: 12 }}>{ct(canHear ? 'Pick a letter, then tap a box to hear it with that vowel sign.' : 'Pick a letter, then tap a box to see it large with its sound in English letters. There is no recording for these sounds yet.')}</P>

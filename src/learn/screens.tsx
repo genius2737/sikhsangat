@@ -9,6 +9,7 @@ import { AGE_GROUPS, AgeGroup, Experience, lessonsHere } from './logic';
 import { useLook } from './hooks';
 import { HomeButton } from '@/page/WayOn';
 import { useChrome } from '@/chrome/useChrome';
+import { FloorLink } from '@/voice/FloorLink';
 
 // Shown instead of a Learn Gurmukhi / Punjabi screen while the feature is switched off (e.g. an old link). On the website
 // the words and sentences can still be on their way when a page is opened by its own address (H1): a round made from
@@ -17,7 +18,7 @@ export function GamesGate({ children }: { children: React.ReactNode }) {
   const { on, content } = useContent();
   const ct = useChrome();
   if (on('games')) {
-    if (lessonsHere(content.learn_words, content.learn_sentences)) return <>{children}</>;
+    if (lessonsHere(content.learn_words, content.learn_sentences)) return <><FloorLink />{children}</>;
     return <Screen><StateNote kind="loading" body={ct('Loading')} /></Screen>;
   }
   return (

@@ -18,6 +18,7 @@ import { useSound, forgetClips } from '@/gurmukhi/useSound';
 import { forgetCode, loadRecorder, removeTake, RecordError, saveCode, savedCode, sendTake } from '@/gurmukhi/recordApi';
 import { afterRemove, afterSend, cleanCode, counts, KINDS, nextToRecord, ofKind, statusLabel, takeMs, type RecorderInfo, type RecordItem, type RecordKind, type RecordStatus } from '@/gurmukhi/recorder';
 import { HomeButton } from '@/page/WayOn';
+import { FloorLink } from '@/voice/FloorLink';
 
 const CONSENT_KEY = 'sangat-saathi:gurmukhi:recorder-consent:v1';
 
@@ -27,7 +28,7 @@ export default function RecordScreen() {
   // Only the screen's own words are drafted. Messages from the server, the kind names and the status words (src/gurmukhi/recorder.ts) are not.
   const title = <Stack.Screen options={{ title: ct('Record the letters') }} />;
   if (!on('gurmukhi_record') || !on('gurmukhi_sound')) return <Screen>{title}<StateNote art={LearnPhatti} body={ct('Recording the letters in the app is not switched on.')}><HomeButton /></StateNote></Screen>;
-  return <Screen>{title}<Recorder /></Screen>;
+  return <Screen><FloorLink />{title}<Recorder /></Screen>;
 }
 
 function Recorder() {

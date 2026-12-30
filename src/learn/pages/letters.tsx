@@ -18,6 +18,7 @@ import { useChrome, useLesson, useSaid } from '@/chrome/useChrome';
 import { saveRound } from '@/learn/hooks';
 import { progressCardSvg, cardFileName } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
+import { FloorLink } from '@/voice/FloorLink';
 import { LearnButton } from '@/learn/wayOn';
 
 export default function Letters() {
@@ -42,6 +43,7 @@ export default function Letters() {
 
   return (
     <Screen>
+      <FloorLink />
       <Stack.Screen options={{ title: ct('Alphabet and sounds') }} />
 
       <Tabs role="button" fill items={[{ key: 'letters', label: ct('Letters') }, { key: 'practice', label: ct('Practice') }, ...(sound.enabled ? [{ key: 'sound', label: ct('Sound quiz') }] : [])]} value={mode} onChange={(k) => setMode(k as typeof mode)} style={{ marginBottom: 14 }} />

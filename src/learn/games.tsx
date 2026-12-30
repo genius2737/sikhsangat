@@ -13,6 +13,7 @@ import { useLesson, useSaid } from '@/chrome/useChrome';
 import { useScrollTop } from '@/scrollTop';
 import { coachBuild, coachMatch, CoachNote, coachPick, unitOfKey } from './coach';
 import { useCoach } from './coachStore';
+import { hush } from '@/voice/floor';
 import { CoachCard } from './CoachCard';
 
 type Speech = { available: boolean; speak: (s: string) => void };
@@ -446,6 +447,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
     onResult?.(q, s, Date.now() - shownAt.current, i);
   };
   const next = () => {
+    hush(); // the word of the question before does not run into this one
     setSolved(null);
     if (i + 1 < questions.length) setI(i + 1);
     else { setFinished(true); onFinish?.(results); if (name) saveRound(name, results.filter((r) => r.correct).length, results.length); }

@@ -10,7 +10,8 @@ import {
   acted as actedQ, canSpeak, current, EMPTY_QUEUE, isSacred, load, mayPlay, pause as pauseQ, pickVoice, play as playQ, prompt as promptQ,
   type Item, type Lang, type PhoneVoice, type Queue, type Quiet, rateOf, repeat as repeatQ, spoken, voiceStatus,
 } from './logic';
-import { claim, ownerNow, useMicOn, useOwner, usePrefs } from './store';
+import { useMicOn, useOwner, usePrefs } from './store';
+import { drop, ownerNow, take } from './floor';
 
 // The phone's voices, read once. Some phones list them a moment after start, so an empty list is read once more.
 let voices: Promise<PhoneVoice[]> | null = null;
@@ -51,6 +52,8 @@ export function useVoice(key: string, build: (lang: Lang) => Item[], quiet: { no
   // Another part of the screen (or a recording) took the voice: this one pauses.
   useEffect(() => { if (owner && owner !== id) setQ(pauseQ); }, [owner, id]);
 
+  useEffect(() => () => drop(id), [id]);
+
   const b: Quiet = { mic, note: !!quiet.note, listen: !!quiet.listen, screen };
   const speakNow = active && allowed && canSpeak(q, b);
   const item = speakNow ? current(q) : null;
@@ -60,7 +63,7 @@ export function useVoice(key: string, build: (lang: Lang) => Item[], quiet: { no
     // Belt and braces: a sacred line is never given to the voice, even if one slipped into a script.
     if (isSacred(item.text)) { setQ(spoken); return; }
     const mine = ++token.current;
-    claim(id);
+    take(id, () => { setQ(pauseQ); Speech.stop().catch(() => {}); });
     const said = sayAloud(item.text, {
       language: prefs.lang,
       voice: voice?.identifier,

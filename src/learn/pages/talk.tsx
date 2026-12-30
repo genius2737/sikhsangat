@@ -5,6 +5,7 @@ import { column, fonts, GURMUKHI_LINE, ProgressBar, radius, raised, Screen, typo
 import { StateNote } from '@/page/parts';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useClipRecorder } from '@/gurmukhi/clipRecorder';
+import { hush } from '@/voice/floor';
 import { GameButton, HearIt, LText } from '@/learn/components';
 import { GamesGate } from '@/learn/screens';
 import { LessonBar, ReadMore } from '@/learn/home';
@@ -46,7 +47,7 @@ function Lesson({ id }: { id: string | null }) {
     setAt(left < made.length ? left : 0);
   }, [ready, rows, cards, id, state, today]);
   const title = id ? ct(SPEAK_LESSONS[lessonIndex(id)].title) : ct('Say it again');
-  const top = useCallback(() => { discard(); scroller.current?.scrollTo({ y: 0, animated: false }); }, [discard]);
+  const top = useCallback(() => { hush(); discard(); scroller.current?.scrollTo({ y: 0, animated: false }); }, [discard]);
   if (!cards) return <Screen><Stack.Screen options={{ title }} /><StateNote kind="loading" body={ct('Loading')} /></Screen>;
 
   const move = (to: number) => {
