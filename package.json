@@ -73,6 +73,7 @@
     "words:list": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/words/list.mjs",
     "test:app-words": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/words/own.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/words/list.test.mjs && node backend/appwords.test.js",
     "test:app-words-web": "node scripts/app-words-web.test.mjs",
+    "test:howto": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/howto/howto.test.mjs",
     "test:words": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/words/words.test.mjs",
     "test:easy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/easy/logic.test.mjs",
     "test:learn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/logic.test.mjs",

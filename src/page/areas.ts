@@ -10,6 +10,7 @@ export const familytree = part(() => require('./areas/familytree') as typeof imp
 export const gurdwaras = part(() => require('./areas/gurdwaras') as typeof import('./areas/gurdwaras'));
 export const kirat = part(() => require('./areas/kirat') as typeof import('./areas/kirat'));
 export const listening = part(() => require('./areas/listening') as typeof import('./areas/listening'));
+export const howto = part(() => require('./areas/howto') as typeof import('./areas/howto'));
 export const names = part(() => require('./areas/names') as typeof import('./areas/names'));
 export const news = part(() => require('./areas/news') as typeof import('./areas/news'));
 export const onboarding = part(() => require('./areas/onboarding') as typeof import('./areas/onboarding'));

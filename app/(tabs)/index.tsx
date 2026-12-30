@@ -24,6 +24,7 @@ import { isMorning } from '@/amritvela/routine';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
+import { HowStrip } from '@/howto/Button';
 import { SettingsButton } from '@/chrome/SettingsButton';
 import { SevaLink } from '@/points/SevaLink';
 import { useNewsReady } from '@/news/feed';
@@ -284,6 +285,7 @@ function FullHome() {
         <SearchButton />
         <SettingsButton />
       </View>
+      <HowStrip page="home" inside />
       {blocks}
       <FeedbackLink screen="home" />
     </Screen>

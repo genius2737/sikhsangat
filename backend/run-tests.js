@@ -41,6 +41,7 @@ const COMMANDS = [
   "node readerpack.test.js",
   "node dailycopy.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/words/own.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/howto/howto.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/words/list.test.mjs",
   "node kirtan-sync.test.js",
   "node singpitch.test.js",

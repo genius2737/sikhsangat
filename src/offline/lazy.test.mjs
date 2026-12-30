@@ -105,7 +105,7 @@ await test('every page behind a switch the starter settings have off has a rule 
   assert.ok(gated > 50, String(gated));
 });
 await test('the rules are wired: around every screen, the word told apart from a failed ask, and the tabs need no rule', () => {
-  assert.match(read('app/_layout.tsx'), /screenLayout=\{\(\{ route, children \}\) => <FirstWait route=\{route\.name\} id=\{\(route\.params as \{ id\?: string \} \| undefined\)\?\.id\}>\{children\}<\/FirstWait>\}/);
+  assert.match(read('app/_layout.tsx'), /screenLayout=\{\(\{ route, children \}\) => <FirstWait route=\{route\.name\} id=\{\(route\.params as \{ id\?: string \} \| undefined\)\?\.id\}><HowFrame route=\{route\.name\} params=\{route\.params\}>\{children\}<\/HowFrame><\/FirstWait>\}/);
   const src = read('src/content.tsx');
   assert.match(src, /useState<Word>\(API_URL \? 'asking' : 'in'\)/, 'without a server the starter settings are the only ones');
   assert.match(src, /setContent\(next\);\s*setWord\('in'\);\s*setLists\('in'\);/); assert.match(src, /setWord\(\(w\) => \(w === 'in' \? w : 'none'\)\);/);

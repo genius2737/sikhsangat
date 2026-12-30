@@ -159,6 +159,7 @@ const DEFAULT_CONFIG: Config = {
   feat_affirm_small_window: 'on', // Affirmations on a computer: one Start on the website, in a small always-on-top window (Chrome, Edge) or in the page (src/affirmations/ComputerCard.tsx)
   feat_affirm_windows: 'on', // Affirmations program for Windows: its download on Positive affirmations (backend/affirmwindows.js)
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
+  feat_howto: 'on', // "How this works" on every page: slides that move by themselves and show what each button does (src/howto)
   feat_status_cards: 'off', // Status cards: one Gurbani line with its Ang as a picture (today, Gurpurab, Shaheedi, Shukrana, Sukh, Dukh Bhanjan), with the person's name and photo, shared or saved (src/statuscards)
 };
 // The lists /api/content sends. They start empty here: the starter copies are a file of their own (src/data/starter.ts), loaded

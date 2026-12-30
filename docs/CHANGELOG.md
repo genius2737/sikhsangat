@@ -1,5 +1,10 @@
 # Changelog
 
+## How this works, on every page (30 December 2026, `duet/easier-learning`)
+
+- **One press on "How this works"** at the top of a page opens slides that move by themselves: each shows one button of the page, a finger that presses it, and what happens, in English, Punjabi
+  and Hindi. Stop, back, next and "See it again" are there. Afterwards the question mark in the top bar opens the same. Drawn by the app, so there are no picture files. Switch: `feat_howto` (on).
+
 ## Android 1.0.17, build 20 (29 December 2026, `duet/apk`)
 
 - **Drop-down lists on Android showed only the last choice** once that one had been picked (all lists of the app). Every choice is there again.

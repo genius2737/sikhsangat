@@ -34,6 +34,8 @@ import { useNitnemOn } from '@/favourites/NitnemFolder';
 import { useOpenTracker } from '@/search/hooks';
 import { loadSavedPages } from '@/savedpages/store';
 import { SearchButton } from '@/search/SearchButton';
+import { HowButton, HowFrame } from '@/howto/Button';
+import { HowHost } from '@/howto/Host';
 import { LEARN_TITLE } from '@/learn/section';
 import { FirstWait } from '@/page/FirstWait';
 import { KeyboardArea } from '@/keyboard/Keyboard';
@@ -132,7 +134,7 @@ function Shell() {
       <SaveNitnem />
       <Stack
         // A page whose switch is not known yet waits inside the app, not behind the splash (src/page/waitRules.ts).
-        screenLayout={({ route, children }) => <FirstWait route={route.name} id={(route.params as { id?: string } | undefined)?.id}>{children}</FirstWait>}
+        screenLayout={({ route, children }) => <FirstWait route={route.name} id={(route.params as { id?: string } | undefined)?.id}><HowFrame route={route.name} params={route.params}>{children}</HowFrame></FirstWait>}
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
           title: tr('Sangat Saathi'),
@@ -147,7 +149,8 @@ function Shell() {
           contentStyle: { backgroundColor: t.bg },
           // The search button on the main screens; it renders nothing while feat_search is off. A screen that sets
           // its own headerRight keeps it.
-          ...(SEARCH_ON_SCREENS.has(route.name) ? { headerRight: () => <SearchButton /> } : {}),
+          // The question mark beside it ("How this works", feat_howto) is on every page that has slides.
+          headerRight: () => (SEARCH_ON_SCREENS.has(route.name) ? <SearchButton /> : <HowButton />),
         })}
       >
         <Stack.Screen name="(tabs)" options={{ title: tr('Home'), headerShown: false }} />
@@ -258,6 +261,8 @@ function Shell() {
       <RasterHost />
       {/* Favourites folder picker (feat_fav_folders): one sheet for the whole app; nothing until a heart is tapped. */}
       <FavSheetHost />
+      {/* "How this works" (feat_howto): the slides of the page that is open; nothing until its button is pressed. */}
+      <HowHost />
       </View>
       </View>
     </KeyboardArea>
