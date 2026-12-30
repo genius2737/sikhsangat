@@ -1,10 +1,11 @@
 // The card that holds a station's official embed player (feat_radio), on the Listen tab and the Radio screen: the
 // station name, its Source credit, the player frame and Close (no Open on site: nothing leaves the app, 30 Nov 2026).
 // If the frame fails to load, a plain message replaces it and the failure is counted for the dashboard (report.ts).
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { Button, Card, MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { useScrollTop } from '@/scrollTop';
 import OfficialEmbed from './OfficialEmbed';
 import { PLAY_TEXT } from './logic';
 import { useChrome } from '@/chrome/useChrome';
@@ -29,6 +30,9 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
   const ct = useChrome();
   const { appVolume, muted, volumeSupport } = useListen();
   const [showVolume, setShowVolume] = useState(false);
+  // It opens at the top of the page: a station pressed further down seemed to do nothing.
+  const toTop = useScrollTop();
+  useEffect(() => { toTop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const mode = radioVolumeMode(!!volumeOn, { embed: station.embed }, Platform.OS);
   const support = embedSupportOf('YouTube', Platform.OS, volumeSupport);
   const ytLevel = mode === 'youtube' ? (muted ? 0 : support === 'full' ? Math.round(appVolume * 100) : 100) : undefined;

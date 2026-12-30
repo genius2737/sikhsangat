@@ -183,7 +183,9 @@ test('the player names the raga in the language of the page it was started from'
   const e = { id: 'library:1', from: 'library', trackId: '1', title: 'A', ragi: 'B', raga: 'asa', url: 'https://x', audio: 'https://x', credit: '' };
   assert.deepEqual(['en', 'pa', 'hi'].map((l) => toPlayerItem(e, l).theme), ['Asa', 'ਰਾਗੁ ਆਸਾ', 'राग आसा']);
   assert.equal(toPlayerItem(e, 'pa').key, toPlayerItem(e).key);
-  assert.match(readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8'), /playable\.map\(\(x\) => toPlayerItem\(x, lang\)\)/);
+  const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
+  assert.match(view, /const item = \(x: KirtanEntry\) => \(\{ \.\.\.toPlayerItem\(x, lang\), home \}\);/);
+  assert.match(view, /playList\(playable\.map\(item\), at/);
 });
 
 test('a row called Part 02, or one of two with the same title, says its album too', () => {
