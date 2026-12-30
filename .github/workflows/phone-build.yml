@@ -53,6 +53,8 @@ jobs:
           npm ci --no-audit --no-fund
           npx expo prebuild --platform android --no-install
           mkdir -p apk/update
+          # Expo's own setting leaves Gradle too little room for this app's many packages: it ran out of Metaspace after ten minutes and hung.
+          mkdir -p ~/.gradle; echo 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
       # An update of the same code for the emulator's copy (scripts/phone/players-check.mjs); its date is set after that copy is built.
       - name: An update of the app, for the emulator
         if: steps.apk.outputs.cache-hit != 'true'
@@ -61,7 +63,7 @@ jobs:
       # The kept APK is for phones, new (arm64) and older (armeabi-v7a); the emulator's copy is for the emulator (x86_64).
       - name: The APK for phones
         if: steps.apk.outputs.cache-hit != 'true'
-        timeout-minutes: 50
+        timeout-minutes: 30
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"; cd android
           EXPO_PUBLIC_API_URL="$PUBLIC_API" ./gradlew :app:assembleRelease --build-cache --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
@@ -69,7 +71,7 @@ jobs:
       # The emulator's copy: the same app, its server on the emulator's own machine, and that server's certificate trusted.
       - name: The APK for the emulator
         if: steps.apk.outputs.cache-hit != 'true'
-        timeout-minutes: 40
+        timeout-minutes: 25
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"; cd android
           sh ../scripts/phone/certs.sh ../apk/server
