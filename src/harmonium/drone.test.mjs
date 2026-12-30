@@ -49,6 +49,8 @@ test('plucks come one after the other from a fixed start and do not drift', () =
   assert.equal(late.n, 2);
   assert.equal(late.at, 3400, 'the next pluck is on the grid, not 1200 ms after the late one');
   assert.equal(nextPluck(1000, 1200, 'pa', 500).n, 0, 'before the start, the first pluck');
+  assert.equal(nextPluck(1000, 1200, 'pa', 2199, 1).n, 2, 'a timer that fires early does not pluck the same string again');
+  assert.equal(trainerTick(0, 70, 857, 9, false, 1).index, 2, 'nor sound the same note again');
   assert.equal(nextPluck(1000, 1200, 'pa', 2200).n, 1, 'exactly on a pluck is that pluck');
 });
 test('a pluck rises fast, then fades to nothing and never goes above 1 or below 0', () => {

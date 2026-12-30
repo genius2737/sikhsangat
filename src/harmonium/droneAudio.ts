@@ -80,12 +80,12 @@ function pluck(midi: number) {
   setVol(s, 0);
 }
 
-function schedule() {
+function schedule(after = -1) {
   if (!running || style !== 'tanpura') return;
-  const nx = nextPluck(startAt, interval, tuning, Date.now());
+  const nx = nextPluck(startAt, interval, tuning, Date.now(), after);
   timer = setTimeout(() => {
     pluck(midiOf(nx.key, shift));
-    schedule();
+    schedule(nx.n);
   }, Math.max(0, nx.at - Date.now()));
 }
 

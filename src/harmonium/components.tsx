@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, View } from 'react-native';
 import { MIN_TOUCH, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon } from '@/art/Icon';
@@ -179,10 +179,11 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
   useEffect(() => {
     if (!on) { setBeat(-1); return; }
     const start = Date.now() + 150;
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout>, last = -1;
     const tick = () => {
-      const nb = nextBeat(start, bpm, Date.now());
+      const nb = nextBeat(start, bpm, Date.now(), last);
       timer = setTimeout(() => {
+        last = nb.index;
         const n = tl ? nb.index % tl.beats : nb.index % 4;
         audio.click(n === 0);
         setBeat(n);
@@ -190,7 +191,8 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
       }, Math.max(0, nb.at - Date.now()));
     };
     tick();
-    return () => clearTimeout(timer);
+    const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') setOn(false); });
+    return () => { clearTimeout(timer); sub.remove(); };
   }, [on, bpm, tl]);
   const setBpm = (n: number) => settings({ bpm: clampBpm(n) });
   const rangeLine = ct('{a} to {b}. Slow is good: start around 60.', { a: BPM_MIN, b: BPM_MAX });

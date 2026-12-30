@@ -36,14 +36,6 @@ export async function addPracticeSeconds(secs: number, day = dayKey()) {
   value = next; emit(); save();
 }
 
-// For the timing game (feat_harm_game): call this with the score at the end of a round. Only a new best is kept.
-export async function recordGameScore(score: number, day = dayKey()) {
-  await load();
-  const next = recordScore(value, score, day);
-  if (next === value) return;
-  value = next; emit(); save();
-}
-
 export async function clearHomeProgress() {
   await load();
   value = EMPTY_PROGRESS; emit();

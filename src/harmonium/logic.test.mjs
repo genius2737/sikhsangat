@@ -7,7 +7,7 @@ import { keyStep, webKeyProps } from './webKeys.ts';
 import {
   BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MAX_RECORD_MS, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
   airAfter, beatMs, blackKeyNames, cleanEvents, drawnName, finishTake, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
-  lessonProgress, markLesson, matchPassed, midiOf, nextBeat, offsetText, parseHarmonium, parseRecordings, parseSargam, pieceMessage, press,
+  lessonProgress, markLesson, matchPassed, midiOf, nextBeat, freeName, offsetText, parseHarmonium, parseRecordings, parseSargam, pieceMessage, press,
   pumpAir, recordPiece, schedule, stepsOf, taalBeats, taalOf, timingWindow, toExercises, toLessons, toMelodies, westernName,
 } from './logic.ts';
 
@@ -139,6 +139,9 @@ test('metronome beats come from a fixed start, so a late timer never drifts', ()
   assert.deepEqual(nextBeat(1000, 60, 1001), { index: 1, at: 2000 });
   assert.deepEqual(nextBeat(1000, 60, 5999), { index: 5, at: 6000 });
   assert.deepEqual(nextBeat(1000, 60, 500), { index: 0, at: 1000 }, 'before the start: the first beat');
+  // 70 a minute is 857.14 ms: the browser's timer fires at 857, a hair before the beat it was set for.
+  assert.equal(nextBeat(0, 70, 857, 0).index, 1);
+  assert.equal(nextBeat(0, 70, 857, 1).index, 2, 'the beat just struck is not struck again');
 });
 test('taal clap guide: claps, waves and taps', () => {
   const pick = (id) => taalBeats(taalOf(id)).map((b) => b.action[0]).join('');
@@ -203,6 +206,7 @@ test('slow mode: forgiving timing, half a beat (at least 400 ms) either side; 60
   assert.equal(matchPassed(m, steps), false);
   assert.match(pieceMessage('adults', m, steps), /Every note in order/);
   assert.match(pieceMessage('seniors', m, steps), /waiting mode/);
+  assert.match(pieceMessage('adults', m, steps, true), /choose Learn,/, 'with Demo, Learn and Play along on the screen, no other name is used');
 });
 
 // ---------- feel by age ----------

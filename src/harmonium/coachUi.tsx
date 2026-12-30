@@ -20,12 +20,12 @@ import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 // ---------- Practice what I missed: saved on this phone only ----------
 export const MISSES_KEY = 'sangat-saathi:harmonium:misses:v1';
 const misses = makeStore<MissLog>(MISSES_KEY, EMPTY_MISSES, parseMisses);
+export const clearMisses = () => misses.set(EMPTY_MISSES);
 export function useMisses() {
   const log = useSyncExternalStore(misses.subscribe, misses.get);
   const ready = useSyncExternalStore(misses.subscribe, misses.ready);
   const fixed = useCallback((key: number) => misses.set(logFixed(misses.get(), key)), []);
-  const clear = useCallback(() => misses.set(EMPTY_MISSES), []);
-  return { log, ready, fixed, clear };
+  return { log, ready, fixed, clear: clearMisses };
 }
 
 // ---------- the coach for one round of Now you try ----------
@@ -39,7 +39,7 @@ export function useCoach(stepId: string | null) {
   const miss = useCallback((want: number, got: number) => {
     here.current++;
     setSlips((n) => n + 1);
-    misses.set(logMiss(misses.get(), want, stepId));
+    misses.update((log) => logMiss(log, want, stepId));
     const h = coachMiss(want, got, here.current);
     setHelp(h); setSay(h.hint);
     return h;
@@ -52,7 +52,7 @@ export function useCoach(stepId: string | null) {
   const reset = useCallback(() => { here.current = 0; setSlips(0); setHelp(null); setSay(null); }, []);
   // After Show me, the same note starts fresh: hints from the beginning.
   const retry = useCallback(() => { here.current = 0; setHelp(null); setSay(ct('Your turn. Press the bright key.')); }, [ct]);
-  const finish = useCallback((clean: boolean) => { if (clean && stepId) misses.set(logStepClean(misses.get(), stepId)); }, [stepId]);
+  const finish = useCallback((clean: boolean) => { if (clean && stepId) misses.update((log) => logStepClean(log, stepId)); }, [stepId]);
   return useMemo(() => ({ slips, help, say, miss, hit, reset, retry, finish }), [slips, help, say, miss, hit, reset, retry, finish]);
 }
 

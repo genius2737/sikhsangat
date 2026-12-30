@@ -188,9 +188,10 @@ export function schedule(events: NoteEvent[], bpm: number): Timed[] {
 }
 export const durationMs = (p: Parsed, bpm: number) => p.beats * beatMs(bpm);
 // Metronome: the delay to the next beat from a fixed start, so ticks never drift however late a timer fires.
-export function nextBeat(startMs: number, bpm: number, nowMs: number): { index: number; at: number } {
+// `after` is the beat struck last: a timer may fire a hair early, and that beat must not be struck again.
+export function nextBeat(startMs: number, bpm: number, nowMs: number, after = -1): { index: number; at: number } {
   const b = beatMs(bpm);
-  const index = Math.max(0, Math.ceil((nowMs - startMs) / b - 1e-9));
+  const index = Math.max(0, after + 1, Math.ceil((nowMs - startMs) / b - 1e-9));
   return { index, at: startMs + index * b };
 }
 
@@ -414,9 +415,10 @@ export function markLesson(s: HarmoniumState, lesson: Lesson, today: string): Ha
 }
 
 // Kind words, never "wrong". The app does not listen to singing, so nothing here is about the voice.
-export function pieceMessage(age: AgeGroup, m: Match, steps: Step[]): string {
+// `guided` (feat_harm_guided): the ways to practise are then called Demo, Learn and Play along.
+export function pieceMessage(age: AgeGroup, m: Match, steps: Step[], guided = false): string {
   const ok = matchPassed(m, steps);
-  if (!ok && m.timed > 0 && m.done) return age === 'seniors' ? 'All the notes, in order. Try it in waiting mode, with no clock at all.' : 'Every note in order. Next time stay a little closer to the beat, or use waiting mode.';
+  if (!ok && m.timed > 0 && m.done) return age === 'seniors' ? 'All the notes, in order. Try it in waiting mode, with no clock at all.' : guided ? 'Every note in order. Next time stay a little closer to the beat, or choose Learn, where the light waits for you.' : 'Every note in order. Next time stay a little closer to the beat, or use waiting mode.';
   if (!ok) return 'Keep going, one key at a time.';
   if (age === 'seniors') return 'Beautifully played. Well done.';
   if (age === 'little') return 'You played it all! Super!';
@@ -441,6 +443,12 @@ export function parseRecordings(raw: string | null | undefined): Recording[] {
     })
     .filter((r) => r.events.length > 0)
     .slice(0, MAX_RECORDINGS);
+}
+// The name of a new recording: the first number whose name is not taken, so deleting an old one never leaves two of one name.
+export function freeName(name: (n: number) => string, list: Pick<Recording, 'name'>[]): string {
+  let n = list.length + 1;
+  while (list.some((r) => r.name === name(n))) n++;
+  return name(n);
 }
 // The end of a recording, `at` ms after it began: keys still down are let go at that moment. Null when no key was
 // pressed, so the screen can say that nothing was played instead of keeping, or silently dropping, an empty one.

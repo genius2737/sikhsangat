@@ -137,13 +137,14 @@ export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on
     if (!on) { setAt(-1); return; }
     const start = Date.now() + 200;
     let timer: ReturnType<typeof setTimeout>, release: ReturnType<typeof setTimeout>;
-    let last: number | null = null;
+    let last: number | null = null, played = -1;
     const letGo = () => { if (last != null) { audio.noteOff(last); last = null; } };
     const next = () => {
-      const tick = trainerTick(start, bpm, Date.now(), notes.length, repeat);
+      const tick = trainerTick(start, bpm, Date.now(), notes.length, repeat, played);
       if (tick.done) { release = setTimeout(() => { letGo(); setOn(false); }, holdMs(bpm)); return; }
       timer = setTimeout(() => {
         letGo();
+        played = tick.n;
         const midi = midiOf(MIDDLE_SA + notes[tick.index], live.current.shift);
         last = midi;
         audio.noteOn(midi, live.current.volume);

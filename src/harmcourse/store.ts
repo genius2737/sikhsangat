@@ -6,6 +6,8 @@ import { EMPTY_COURSE, finishDay, HARM_COURSE_KEY, parseCourse, todayDay, type C
 
 const store = makeStore<CourseProgress>(HARM_COURSE_KEY, EMPTY_COURSE, parseCourse);
 
+export const clearHarmCourse = () => store.set(EMPTY_COURSE);
+
 /** For the Learn Harmonium home: today's day number (null when all thirty are done, or the course is not switched on). */
 export function useHarmCourseToday() {
   const progress = useSyncExternalStore(store.subscribe, store.get);
@@ -17,6 +19,5 @@ export function useHarmCourse() {
   const ready = useSyncExternalStore(store.subscribe, store.ready);
   // `can` is whether the day's pieces are passed (the screen works that out); finishDay refuses a locked or finished day.
   const finish = useCallback((n: number, can: boolean) => store.set(finishDay(store.get(), n, dayKey(), can)), []);
-  const reset = useCallback(() => store.set(EMPTY_COURSE), []);
-  return { progress, ready, finish, reset };
+  return { progress, ready, finish, reset: clearHarmCourse };
 }

@@ -1,7 +1,7 @@
 // Start here: the pieces of a tutor step. A drawn keyboard (not for playing) that lights the keys a step is about,
 // a drawn harmonium whose parts can be tapped, the bellows pad, the tick list, Listen, and the words boxes.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, Text, View, type GestureResponderEvent } from 'react-native';
+import { AppState, Platform, Pressable, Text, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, useTheme, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -37,7 +37,10 @@ export function useDemo() {
     sounding.current.clear();
     setNow(null);
   }, []);
-  useEffect(() => stop, [stop]);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') stop(); });
+    return () => { sub.remove(); stop(); };
+  }, [stop]);
   const play = useCallback((notation: string, bpm: number) => {
     stop();
     const p = parseSargam(notation);
@@ -303,8 +306,8 @@ export function Gurmukhi({ text, x }: { text: string; x: Experience }) {
     </View>
   );
 }
-// A glossary word's Gurmukhi beside it: left out when the word itself is already shown in Punjabi.
-export const termPa = (g: Term, shown: string) => (g.pa && !/[\u0A00-\u0A7F]/.test(shown) ? g.pa : null);
+// A glossary word's Gurmukhi beside it: for the English page only (the word itself is in Punjabi or Hindi on the others).
+export const termPa = (g: Term, shown: string) => (g.pa && !/[\u0900-\u097F\u0A00-\u0A7F]/.test(shown) ? g.pa : null);
 export function WordsBox({ title, terms, x, link }: { title: string; terms: Term[]; x: Experience; link?: boolean }) {
   const ct = useChrome();
   const L = useLesson();

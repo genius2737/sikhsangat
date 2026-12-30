@@ -47,6 +47,7 @@ const COMMANDS = [
   "node singwords.test.js",
   "node shabadnotes.test.js",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/shabads.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/harmonium/check.test.mjs",
   "node tvsync.test.js",
   "node tvgate.test.js",
   "node names.test.js",

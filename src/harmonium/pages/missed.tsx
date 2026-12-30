@@ -74,7 +74,7 @@ function Missed() {
   const scoreLine = say(harmoniumScore(round?.length ?? 0, coach.slips).words);
   const size = (n: number, text?: string) => ({ fontSize: big(x, n), lineHeight: big(x, Math.round(n * (hasGurmukhi(text) ? 1.9 : text && /[\u0900-\u097F]/.test(text) ? 1.7 : 1.4))) });
   return (
-    <PlayingScreen title={ct('Practice what I missed')} lit={lit} onDown={onDown} onUp={sound.up} dock={bar} page={!round ? 'list' : done ? 'done' : 'round'}>
+    <PlayingScreen title={ct('Practice what I missed')} lit={lit} onDown={onDown} onUp={sound.up} follow={!round} dock={bar} page={!round ? 'list' : done ? 'done' : 'round'}>
       {round ? null : <>
       <Text accessibilityRole="header" style={[typo('display', ct('Practice what I missed'), big(x, 28)), { color: t.ink }]}>{ct('Practice what I missed')}</Text>
       <P style={{ ...size(16, ct('Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list.')), marginTop: 6 }}>{ct('Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list.')}</P>

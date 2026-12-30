@@ -13,7 +13,10 @@ import { Fold, NextLesson, UnitMark } from '@/learn/home';
 import { Opener } from '@/listen/page';
 import { HarmoniumGate, LabelPicker } from '@/harmonium/components';
 import { practiceStreak, useCourse, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
-import { useMisses } from '@/harmonium/coachUi';
+import { clearMisses, useMisses } from '@/harmonium/coachUi';
+import { clearGame } from '@/harmonium/gameStore';
+import { clearTutor } from '@/harmonium/tutor/store';
+import { clearTeacher } from '@/harmonium/tutor/teacherStore';
 import { chapterProgress, courseDone, keysOf, nextStep, stepOpen } from '@/harmonium/logic';
 import { leadLine, openChapter, tapChapter } from '@/harmonium/path';
 import { KeyDrawing } from '@/harmonium/tutor';
@@ -22,7 +25,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { useLesson } from '@/harmonium/useLesson';
 import { useShabads } from '@/harmonium/useShabads';
 import { useCourseText } from '@/harmcourse/useCourseText';
-import { useHarmCourseToday } from '@/harmcourse/store';
+import { clearHarmCourse, useHarmCourseToday } from '@/harmcourse/store';
 import { HarmHomePanel } from '@/harmhome/HomePanel';
 import { flagOn } from '@/harmhome/logic';
 import { clearHomeProgress } from '@/harmhome/store';
@@ -204,9 +207,9 @@ function Home() {
           <LabelPicker x={x} />
           {confirmReset ? (
             <View style={{ gap: 8, paddingVertical: 8, marginTop: 8 }}>
-              <P style={{ fontSize: 15 * s }}>{h('Clear all Learn Harmonium progress on this phone? Start here goes back to step 1. Your recordings and settings are kept.')}</P>
+              <P style={{ fontSize: 15 * s }}>{h('Clear all Learn Harmonium progress on this phone? The steps, the 30 days, the tutor levels, the missed notes and the best scores all go back to the start. Your recordings and settings are kept.')}</P>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Button title={h('Clear progress')} onPress={() => { reset(); if (homeOn) clearHomeProgress(); setConfirmReset(false); }} style={{ flex: 1 }} />
+                <Button title={h('Clear progress')} onPress={() => { reset(); clearMisses(); clearHarmCourse(); clearTutor(); clearTeacher(); clearGame(); clearHomeProgress(); setConfirmReset(false); }} style={{ flex: 1 }} />
                 <Button title={h('Keep it')} tone="ghost" onPress={() => setConfirmReset(false)} style={{ flex: 1 }} />
               </View>
             </View>

@@ -10,7 +10,7 @@ import * as audio from '@/harmonium/audio';
 import { Bellows, DroneControls, HarmoniumGate, LabelPicker, Metronome, SaPicker } from '@/harmonium/components';
 import { ListenToMe } from '@/harmonium/coachUi';
 import { useFeel, useHarmonium, useRecordings } from '@/harmonium/hooks';
-import { finishTake, KeyEvent, MAX_EVENTS, MAX_RECORD_MS, MAX_RECORDINGS, midiOf, Recording } from '@/harmonium/logic';
+import { finishTake, freeName, KeyEvent, MAX_EVENTS, MAX_RECORD_MS, MAX_RECORDINGS, midiOf, Recording } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { GuidedKeyOptions } from '@/harmonium/GuidedUi';
 
@@ -81,7 +81,7 @@ function Instrument() {
     if (!r) return;
     const take = finishTake(r.events, Date.now() - r.start);
     if (!take) { setNote(ct('Nothing was played, so nothing was saved.')); return; }
-    const name = ct('Practice {n} ({date})', { n: rec.list.length + 1, date: dayKey() });
+    const name = freeName((n) => ct('Practice {n} ({date})', { n, date: dayKey() }), rec.list);
     rec.add({ id: Date.now().toString(36), name, at: new Date().toISOString(), shift: r.shift, ...take });
     setNote(ct('Saved: {name}', { name }));
   }
@@ -90,9 +90,9 @@ function Instrument() {
   stopRef.current = stopRecording;
   useEffect(() => () => stopRef.current(), []);
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (st) => { if (st === 'background') stopRef.current(); });
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'background') stopRef.current(); if (st !== 'active') stopPlayback(); });
     return () => sub.remove();
-  }, []);
+  }, [stopPlayback]);
 
   const play = (r: Recording) => {
     stopPlayback();

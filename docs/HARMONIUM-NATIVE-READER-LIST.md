@@ -25,7 +25,7 @@ The same word is used throughout, so one decision fixes many lines.
 | drone | ਡਰੋਨ | ड्रोन | English loan word. A teacher may prefer ਸੁਰ-ਪੇਟੀ / ਤਾਨਪੁਰਾ-style wording; "drone" can also mean the flying machine. |
 | pattern | ਪੈਟਰਨ | पैटर्न | English loan word. Or ਅਲੰਕਾਰ / अलंकार where it means an alankar? |
 | Ma (the note) | ਮਾ | म | In Gurmukhi sargam is it written ਮ or ਮਾ? The same applies to Sa ਸਾ, Re ਰੇ, Ga ਗਾ, Pa ਪਾ, Dha ਧਾ, Ni ਨੀ. |
-| komal, tivra | ਕੋਮਲ, ਤੀਵ੍ਰ | कोमल, तीव्र | Spelling of ਤੀਵ੍ਰ in Gurmukhi (ਤੀਵਰ?). |
+| komal, tivra | ਕੋਮਲ, ਤੀਵਰ | कोमल, तीव्र | Spelling: ਤੀਵਰ everywhere (or ਤੀਵ੍ਰ?). |
 | beating (two notes slightly out of tune) | ਥਰਥਰਾਹਟ | थरथराहट | Is this how a teacher would say it? |
 
 ## The lessons and the other screens
@@ -133,7 +133,7 @@ teacher as well as a native reader.
 | 57 | Learner | ਸਿੱਖਣ ਵਾਲਾ | सीखने वाला |
 | 58 | {age} (shared with Learn Gurmukhi / Punjabi) | {age} (ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਨਾਲ ਸਾਂਝਾ) | {age} (गुरमुखी / पंजाबी सीखें के साथ साझा) |
 | 59 | Close | ਬੰਦ ਕਰੋ | बंद करें |
-| 60 | Clear all Learn Harmonium progress on this phone? Start here goes back to step 1. Your recordings and settings are kept. | ਇਸ ਫ਼ੋਨ ਤੋਂ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖਣ ਦੀ ਸਾਰੀ ਤਰੱਕੀ ਮਿਟਾਉਣੀ ਹੈ? "ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ" ਮੁੜ ਕਦਮ 1 ਤੋਂ ਸ਼ੁਰੂ ਹੋਵੇਗਾ। ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਸੈਟਿੰਗਾਂ ਰਹਿਣਗੀਆਂ। | इस फ़ोन से हारमोनियम सीखने की सारी प्रगति मिटानी है? "यहाँ से शुरू करें" फिर कदम 1 से शुरू होगा। आपकी रिकॉर्डिंग और सेटिंग्स बनी रहेंगी। |
+| 60 | Clear all Learn Harmonium progress on this phone? The steps, the 30 days, the tutor levels, the missed notes and the best scores all go back to the start. Your recordings and settings are kept. | ਇਸ ਫ਼ੋਨ ਤੋਂ ਹਾਰਮੋਨੀਅਮ ਸਿੱਖਣ ਦੀ ਸਾਰੀ ਤਰੱਕੀ ਮਿਟਾਉਣੀ ਹੈ? ਕਦਮ, 30 ਦਿਨ, ਟਿਊਟਰ ਦੇ ਪੱਧਰ, ਖੁੰਝੇ ਸੁਰ ਅਤੇ ਸਭ ਤੋਂ ਵਧੀਆ ਅੰਕ, ਸਭ ਮੁੜ ਸ਼ੁਰੂ ਤੋਂ ਹੋਣਗੇ। ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਸੈਟਿੰਗਾਂ ਰਹਿਣਗੀਆਂ। | इस फ़ोन से हारमोनियम सीखने की सारी प्रगति मिटानी है? कदम, 30 दिन, ट्यूटर के स्तर, छूटे सुर और सबसे अच्छे अंक, सब फिर शुरू से होंगे। आपकी रिकॉर्डिंग और सेटिंग्स बनी रहेंगी। |
 | 61 | Clear progress | ਤਰੱਕੀ ਮਿਟਾਓ | प्रगति मिटाएँ |
 | 62 | Keep it | ਰਹਿਣ ਦਿਓ | रहने दें |
 | 63 | Clear my progress | ਮੇਰੀ ਤਰੱਕੀ ਮਿਟਾਓ | मेरी प्रगति मिटाएँ |
@@ -151,9 +151,9 @@ teacher as well as a native reader.
 | 2 | One short lesson a day, one after the other | ਰੋਜ਼ ਇੱਕ ਛੋਟਾ ਸਬਕ, ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ | रोज़ एक छोटा पाठ, एक के बाद एक |
 | 3 | Guided play | ਸੇਧ ਨਾਲ ਵਜਾਉਣਾ | मार्गदर्शन के साथ बजाना |
 | 4 | The keys light up and you follow, at a speed you choose | ਕੁੰਜੀਆਂ ਜਗਦੀਆਂ ਹਨ ਅਤੇ ਤੁਸੀਂ ਆਪਣੀ ਚੁਣੀ ਰਫ਼ਤਾਰ ਨਾਲ ਪਿੱਛੇ-ਪਿੱਛੇ ਵਜਾਉਂਦੇ ਹੋ | कुंजियाँ जगमगाती हैं और आप अपनी चुनी गति से पीछे-पीछे बजाते हैं |
-| 5 | Drone and patterns | ਡਰੋਨ ਅਤੇ ਪੈਟਰਨ | ड्रोन और पैटर्न |
+| 5 | Drone and practice | ਡਰੋਨ ਅਤੇ ਅਭਿਆਸ | ड्रोन और अभ्यास |
 | 6 | Practise patterns over a steady Sa drone | ਸਾ ਦੇ ਇੱਕ ਸਥਿਰ ਡਰੋਨ ਉੱਤੇ ਪੈਟਰਨ ਦਾ ਅਭਿਆਸ ਕਰੋ | सा के एक स्थिर ड्रोन पर पैटर्न का अभ्यास करें |
-| 7 | Timing game | ਤਾਲ ਦੀ ਖੇਡ | ताल का खेल |
+| 7 | Falling notes | ਡਿੱਗਦੇ ਸੁਰ | गिरते सुर |
 | 8 | Press each note on the beat and beat your best score | ਹਰ ਸੁਰ ਤਾਲ ਉੱਤੇ ਦਬਾਓ ਅਤੇ ਆਪਣਾ ਸਭ ਤੋਂ ਵਧੀਆ ਸਕੋਰ ਪਾਰ ਕਰੋ | हर सुर ताल पर दबाएँ और अपना सबसे अच्छा स्कोर पार करें |
 
 ### Tutor tip (home, step and play screens) (25)
@@ -164,7 +164,7 @@ teacher as well as a native reader.
 | 2 | Keep each stroke of the bellows long and even. Short jerky strokes make the sound uneven. | ਧੌਂਕਣੀ ਦਾ ਹਰ ਝੋਂਕਾ ਲੰਮਾ ਅਤੇ ਇੱਕੋ ਜਿਹਾ ਰੱਖੋ। ਛੋਟੇ ਝਟਕਿਆਂ ਨਾਲ ਆਵਾਜ਼ ਅਸਾਵੀਂ ਹੋ ਜਾਂਦੀ ਹੈ। | धौंकनी का हर झोंका लंबा और एक-सा रखें। छोटे झटकों से आवाज़ असमान हो जाती है। |
 | 3 | Sa is the white key just left of the group of two black keys. Press it again and again until your finger finds it without looking. | ਸਾ ਦੋ ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ ਦੇ ਜੋੜੇ ਦੇ ਬਿਲਕੁਲ ਖੱਬੇ ਪਾਸੇ ਵਾਲੀ ਚਿੱਟੀ ਕੁੰਜੀ ਹੈ। ਇਸ ਨੂੰ ਵਾਰ-ਵਾਰ ਦਬਾਓ, ਜਦੋਂ ਤੱਕ ਤੁਹਾਡੀ ਉਂਗਲ ਬਿਨਾਂ ਵੇਖੇ ਇਸ ਨੂੰ ਲੱਭ ਨਾ ਲਵੇ। | सा दो काली कुंजियों के जोड़े के ठीक बाईं ओर वाली सफ़ेद कुंजी है। इसे बार-बार दबाएँ, जब तक आपकी उँगली बिना देखे इसे ढूँढ़ न ले। |
 | 4 | Say each note out loud as you press it: Sa, Re, Ga. Saying and pressing together helps you remember. | ਹਰ ਸੁਰ ਨੂੰ ਦਬਾਉਂਦੇ ਸਮੇਂ ਉੱਚੀ ਬੋਲੋ: ਸਾ, ਰੇ, ਗਾ। ਬੋਲਣ ਅਤੇ ਦਬਾਉਣ ਨਾਲ ਇਕੱਠੇ ਯਾਦ ਰੱਖਣਾ ਸੌਖਾ ਹੁੰਦਾ ਹੈ। | हर सुर को दबाते समय ज़ोर से बोलें: सा, रे, ग। बोलने और दबाने से एक साथ याद रखना आसान होता है। |
-| 5 | A komal note is the black key just before its white key. Tivra Ma is the black key just after Ma. | ਕੋਮਲ ਸੁਰ ਆਪਣੀ ਚਿੱਟੀ ਕੁੰਜੀ ਤੋਂ ਠੀਕ ਪਹਿਲਾਂ ਵਾਲੀ ਕਾਲੀ ਕੁੰਜੀ ਹੈ। ਤੀਵ੍ਰ ਮਾ, ਮਾ ਤੋਂ ਠੀਕ ਬਾਅਦ ਵਾਲੀ ਕਾਲੀ ਕੁੰਜੀ ਹੈ। | कोमल सुर अपनी सफ़ेद कुंजी से ठीक पहले की काली कुंजी है। तीव्र म, म के ठीक बाद की काली कुंजी है। |
+| 5 | A komal note is the black key just before its white key. Tivra Ma is the black key just after Ma. | ਕੋਮਲ ਸੁਰ ਆਪਣੀ ਚਿੱਟੀ ਕੁੰਜੀ ਤੋਂ ਠੀਕ ਪਹਿਲਾਂ ਵਾਲੀ ਕਾਲੀ ਕੁੰਜੀ ਹੈ। ਤੀਵਰ ਮਾ, ਮਾ ਤੋਂ ਠੀਕ ਬਾਅਦ ਵਾਲੀ ਕਾਲੀ ਕੁੰਜੀ ਹੈ। | कोमल सुर अपनी सफ़ेद कुंजी से ठीक पहले की काली कुंजी है। तीव्र म, म के ठीक बाद की काली कुंजी है। |
 | 6 | Going up (aroh) and coming down (avroh) should sound equally even. Count a steady beat in your head. | ਚੜ੍ਹਦੇ (ਆਰੋਹ) ਅਤੇ ਉਤਰਦੇ (ਅਵਰੋਹ) ਸਮੇਂ ਆਵਾਜ਼ ਇੱਕੋ ਜਿੰਨੀ ਸਾਵੀਂ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ। ਮਨ ਵਿੱਚ ਇੱਕ ਸਥਿਰ ਤਾਲ ਗਿਣੋ। | ऊपर जाते (आरोह) और नीचे आते (अवरोह) समय आवाज़ एक-जैसी सधी होनी चाहिए। मन में एक स्थिर ताल गिनें। |
 | 7 | One finger for each key: thumb is 1, little finger is 5. Move your whole hand only at the end of a pattern. | ਹਰ ਕੁੰਜੀ ਲਈ ਇੱਕ ਉਂਗਲ: ਅੰਗੂਠਾ 1 ਹੈ, ਛੋਟੀ ਉਂਗਲ 5 ਹੈ। ਪੂਰਾ ਹੱਥ ਸਿਰਫ਼ ਪੈਟਰਨ ਦੇ ਅੰਤ ਵਿੱਚ ਹਿਲਾਓ। | हर कुंजी के लिए एक उँगली: अँगूठा 1 है, सबसे छोटी उँगली 5 है। पूरा हाथ केवल पैटर्न के अंत में हिलाएँ। |
 | 8 | Listen to the drone first. When your note matches Sa it sounds calm and still. | ਪਹਿਲਾਂ ਡਰੋਨ ਨੂੰ ਸੁਣੋ। ਜਦੋਂ ਤੁਹਾਡਾ ਸੁਰ ਸਾ ਨਾਲ ਮਿਲਦਾ ਹੈ ਤਾਂ ਆਵਾਜ਼ ਸ਼ਾਂਤ ਅਤੇ ਠਹਿਰੀ ਹੋਈ ਲੱਗਦੀ ਹੈ। | पहले ड्रोन को सुनें। जब आपका सुर सा से मिलता है तो आवाज़ शांत और ठहरी हुई लगती है। |
@@ -180,7 +180,7 @@ teacher as well as a native reader.
 | 18 | Read the whole line before you press. Each letter is a note, and a dash holds the note before it. | ਦਬਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਪੂਰੀ ਸਤਰ ਪੜ੍ਹੋ। ਹਰ ਅੱਖਰ ਇੱਕ ਸੁਰ ਹੈ, ਅਤੇ ਡੈਸ਼ ਪਿਛਲੇ ਸੁਰ ਨੂੰ ਰੋਕੀ ਰੱਖਦਾ ਹੈ। | दबाने से पहले पूरी पंक्ति पढ़ें। हर अक्षर एक सुर है, और डैश पिछले सुर को रोके रखता है। |
 | 19 | Tap the beat with your foot or hand before you start, and keep it the same all the way through. | ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੈਰ ਜਾਂ ਹੱਥ ਨਾਲ ਤਾਲ ਦਿਓ, ਅਤੇ ਇਸ ਨੂੰ ਅੰਤ ਤੱਕ ਇੱਕੋ ਜਿਹਾ ਰੱਖੋ। | शुरू करने से पहले पैर या हाथ से ताल दें, और उसे अंत तक एक-सा रखें। |
 | 20 | Sing the note quietly first, then press the key and listen to check that they match. | ਪਹਿਲਾਂ ਸੁਰ ਨੂੰ ਹੌਲੀ ਗਾਓ, ਫਿਰ ਕੁੰਜੀ ਦਬਾਓ ਅਤੇ ਸੁਣ ਕੇ ਵੇਖੋ ਕਿ ਦੋਵੇਂ ਮਿਲਦੇ ਹਨ ਜਾਂ ਨਹੀਂ। | पहले सुर को धीमे गाएँ, फिर कुंजी दबाएँ और सुनकर देखें कि दोनों मिलते हैं या नहीं। |
-| 21 | Many slips are fine. Choose Waiting mode: the light waits for you and there is no clock. | ਕਈ ਗ਼ਲਤੀਆਂ ਹੋਣਾ ਠੀਕ ਹੈ। ਉਡੀਕ ਮੋਡ ਚੁਣੋ: ਰੌਸ਼ਨੀ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦੀ ਹੈ ਅਤੇ ਕੋਈ ਘੜੀ ਨਹੀਂ ਚੱਲਦੀ। | कई गलतियाँ होना ठीक है। प्रतीक्षा मोड चुनें: रोशनी आपकी प्रतीक्षा करती है और कोई घड़ी नहीं चलती। |
+| 21 | Many slips are fine. Choose Learn: the light waits for you and there is no clock. | ਕਈ ਗ਼ਲਤੀਆਂ ਹੋਣਾ ਠੀਕ ਹੈ। "ਸਿੱਖੋ" ਚੁਣੋ: ਰੌਸ਼ਨੀ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰਦੀ ਹੈ ਅਤੇ ਕੋਈ ਘੜੀ ਨਹੀਂ ਚੱਲਦੀ। | कई गलतियाँ होना ठीक है। "सीखें" चुनें: रोशनी आपकी प्रतीक्षा करती है और कोई घड़ी नहीं चलती। |
 | 22 | Hold one note against the drone and listen for the beating to slow down and disappear. That is when you are in tune with Sa. | ਡਰੋਨ ਦੇ ਨਾਲ ਇੱਕ ਸੁਰ ਟਿਕਾ ਕੇ ਰੱਖੋ ਅਤੇ ਸੁਣੋ ਕਿ ਥਰਥਰਾਹਟ ਹੌਲੀ ਹੋ ਕੇ ਮੁੱਕ ਜਾਵੇ। ਉਦੋਂ ਤੁਸੀਂ ਸਾ ਨਾਲ ਸੁਰ ਵਿੱਚ ਹੁੰਦੇ ਹੋ। | ड्रोन के साथ एक सुर टिकाकर रखें और सुनें कि थरथराहट धीमी होकर ख़त्म हो जाए। तब आप सा के साथ सुर में होते हैं। |
 | 23 | Aim to be steady, not fast. Press each note on the beat, and let the next beat come to you. | ਤੇਜ਼ ਨਹੀਂ, ਸਥਿਰ ਰਹਿਣ ਦਾ ਯਤਨ ਕਰੋ। ਹਰ ਸੁਰ ਤਾਲ ਉੱਤੇ ਦਬਾਓ, ਅਤੇ ਅਗਲੀ ਤਾਲ ਨੂੰ ਆਪਣੇ ਆਪ ਆਉਣ ਦਿਓ। | तेज़ नहीं, स्थिर रहने का प्रयास करें। हर सुर ताल पर दबाएँ, और अगली ताल को अपने आप आने दें। |
 | 24 | {name} ({octave}) is the note you have missed most, {count} times. Open Practice what I missed for a short round on it. | {name} ({octave}) ਉਹ ਸੁਰ ਹੈ ਜੋ ਤੁਹਾਡੇ ਤੋਂ ਸਭ ਤੋਂ ਵੱਧ, {count} ਵਾਰ, ਖੁੰਝਿਆ ਹੈ। ਇਸ ਉੱਤੇ ਛੋਟੇ ਦੌਰ ਲਈ "ਜੋ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ" ਖੋਲ੍ਹੋ। | {name} ({octave}) वह सुर है जो आपसे सबसे ज़्यादा, {count} बार, छूटा है। उस पर छोटे दौर के लिए "जो छूटा उसका अभ्यास" खोलें। |
@@ -374,7 +374,7 @@ harmonium teacher**. They show while `feat_chrome_i18n` is `on` and the app lang
   - *stop (the knob)*: ਸਟਾਪ, ਖਿੱਚਣ ਵਾਲੀ ਕਿੱਲੀ / स्टॉप, खींचने वाली घुंडी.  *stroke of the bellows*: ਧੱਕਾ / धक्का.
   - *wave (khali)*: ਖਾਲੀ is used both for the beat and for the hand movement.  *finger tap*: ਥਪਕੀ / थपकी.
   - *Teentaal*: ਤੀਨ ਤਾਲ / तीनताल; *Keherva*: ਕਹਿਰਵਾ / कहरवा (or ਕਹਰਵਾ?).  *sixteen*: ਸੋਲ਼ਾਂ (or ਸੋਲਾਂ?).
-  - *tivra*: ਤੀਵਰ here and on the keys, ਤੀਵ੍ਰ in the tutor. One spelling should win everywhere.
+  - *tivra*: ਤੀਵਰ everywhere since 30 Dec 2026 (the tutor and the keys had ਤੀਵ੍ਰ).
   - *stepping stones* and *echo* (step titles), and the names of the twelve practice melodies, are free renderings.
 
 ### src/harmonium/course.ts, the chapters of Start here (27)

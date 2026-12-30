@@ -8,6 +8,7 @@ import { makeStore } from './hooks';
 export const GAME_KEY = 'sangat-saathi:harmonium:game:v1';
 const store = makeStore<GameState>(GAME_KEY, EMPTY_GAME, parseGame);
 
+export const clearGame = () => store.set(EMPTY_GAME);
 export function useGameBest() {
   const state = useSyncExternalStore(store.subscribe, store.get);
   const ready = useSyncExternalStore(store.subscribe, store.ready);
@@ -17,6 +18,5 @@ export function useGameBest() {
     store.set(out.state);
     return { newBest: out.newBest, previous: out.previous };
   }, []);
-  const clear = useCallback(() => store.set(EMPTY_GAME), []);
-  return { state, ready, save, clear };
+  return { state, ready, save };
 }

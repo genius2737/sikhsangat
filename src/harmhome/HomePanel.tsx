@@ -14,6 +14,7 @@ import { dayKey, streak, type Experience } from '@/learn/logic';
 import { LearnRow, LHeading } from '@/learn/components';
 import { useHarmonium } from '@/harmonium/hooks';
 import { useMisses } from '@/harmonium/coachUi';
+import { useGameBest } from '@/harmonium/gameStore';
 import { useSur } from '@/harmonium/useSay';
 import { missedList, noteName } from '@/harmonium/coach';
 import { duration, type Duration, flagOn, octavePhrase, practiceDays, tutorTip, visibleEntries, type TipContext, weekSeconds, totalSeconds } from './logic';
@@ -78,6 +79,7 @@ function ProgressCard({ x }: { x: Experience }) {
   const all = practiceDays(state.days, progress);
   const st = streak(all, today);
   const gameOn = flagOn(content.config, 'harm_game');
+  const scores = Object.values(useGameBest().state.best).map((b) => b.score);
   const s = Math.min(x.textScale, 1.3);
   return (
     <View style={{ backgroundColor: t.card, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginTop: 16, gap: 12 }}>
@@ -88,7 +90,7 @@ function ProgressCard({ x }: { x: Experience }) {
         <Stat x={x} label={h('Practice streak')} value={days(h, st.days)} extra={st.savedByGrace ? h('One missed day was forgiven. Two in a row end the streak.') : undefined}>
           <Diya lit={st.days > 0} style={{ width: 34, height: 34 }} />
         </Stat>
-        {gameOn ? <Stat x={x} label={h('Best game score')} value={progress.best === null ? h('No game played yet') : String(progress.best)} /> : null}
+        {gameOn ? <Stat x={x} label={h('Best game score')} value={scores.length ? String(Math.max(...scores)) : h('No game played yet')} /> : null}
       </View>
       <Words v="small" size={13 * s} line={19 * s} style={{ color: t.sub }}>{h('Your time and best score are kept on this phone only. Your days of practice are too, unless you save online. The time counts while a harmonium screen is open.')}</Words>
     </View>

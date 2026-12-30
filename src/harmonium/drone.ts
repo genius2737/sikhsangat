@@ -46,8 +46,9 @@ export function pluckAt(startMs: number, intervalMs: number, t: unknown, n: numb
   return { key: k[i % k.length], at: startMs + i * intervalMs, string: i % k.length };
 }
 // The next pluck to wait for, given the time now.
-export function nextPluck(startMs: number, intervalMs: number, t: unknown, nowMs: number) {
-  const n = Math.max(0, Math.ceil((nowMs - startMs) / intervalMs - 1e-9));
+// `after` is the pluck made last, so a timer that fires a hair early does not pluck the same string again.
+export function nextPluck(startMs: number, intervalMs: number, t: unknown, nowMs: number, after = -1) {
+  const n = Math.max(0, after + 1, Math.ceil((nowMs - startMs) / intervalMs - 1e-9));
   return { ...pluckAt(startMs, intervalMs, t, n), n };
 }
 
@@ -79,7 +80,7 @@ export type Direction = 'up' | 'down' | 'both';
 export const DIRECTIONS: { id: Direction; name: string }[] = [
   { id: 'up', name: 'Going up' },
   { id: 'down', name: 'Coming down' },
-  { id: 'both', name: 'Up, then down' },
+  { id: 'both', name: 'Up and down' },
 ];
 export const isDirection = (v: unknown): v is Direction => DIRECTIONS.some((d) => d.id === v);
 
@@ -131,8 +132,8 @@ export function groupText(g: { semis: number[] }): string {
 
 // The note to sound now: `n` notes from a fixed start, at `bpm` notes a minute. The loop wraps if repeat is on.
 export type Tick = { n: number; at: number; index: number; round: number; done: boolean };
-export function trainerTick(startMs: number, bpm: number, nowMs: number, count: number, repeat: boolean): Tick {
-  const b = nextBeat(startMs, clampBpm(bpm), nowMs);
+export function trainerTick(startMs: number, bpm: number, nowMs: number, count: number, repeat: boolean, after = -1): Tick {
+  const b = nextBeat(startMs, clampBpm(bpm), nowMs, after);
   if (count <= 0) return { n: b.index, at: b.at, index: 0, round: 0, done: true };
   if (!repeat && b.index >= count) return { n: b.index, at: b.at, index: 0, round: 0, done: true };
   return { n: b.index, at: b.at, index: b.index % count, round: Math.floor(b.index / count), done: false };

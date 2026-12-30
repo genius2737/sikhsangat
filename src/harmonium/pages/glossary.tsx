@@ -56,8 +56,9 @@ function Glossary() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
           {Object.entries(SWARA_PA).map(([en, pa]) => (
             <View key={en} accessible accessibilityLabel={sur(en)} style={{ alignItems: 'center', minWidth: 52 }}>
-              <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 20) }]}>{en}</Text>
-              <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 22), lineHeight: GURMUKHI_LINE(big(x, 22)) }}>{pa}</Text>
+              {/* The name in the app's language; in English its Gurmukhi stands under it. */}
+              <Text style={[typo('bodyStrong', sur(en), big(x, sur(en) === en ? 20 : 22)), { color: t.ink }]}>{sur(en)}</Text>
+              {sur(en) === en ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 22), lineHeight: GURMUKHI_LINE(big(x, 22)) }}>{pa}</Text> : null}
               <Text style={[type.small, { color: look.sub, fontSize: big(x, 13) }]}>{en[0]}</Text>
             </View>
           ))}

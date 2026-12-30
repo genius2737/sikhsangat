@@ -7,10 +7,10 @@ import { EMPTY_MEMORY, parseTeacherMemory, type TeacherMemory } from './teacher'
 export const TEACHER_KEY = 'sangat-saathi:harmonium:teacher:v1';
 const store = makeStore<TeacherMemory>(TEACHER_KEY, EMPTY_MEMORY, parseTeacherMemory);
 
+export const clearTeacher = () => store.set(EMPTY_MEMORY);
 export function useTeacherMemory() {
   const memory = useSyncExternalStore(store.subscribe, store.get);
   const ready = useSyncExternalStore(store.subscribe, store.ready);
   const update = useCallback((fn: (m: TeacherMemory) => TeacherMemory) => store.set(fn(store.get())), []);
-  const clear = useCallback(() => store.set(EMPTY_MEMORY), []);
-  return { memory, ready, update, clear };
+  return { memory, ready, update, clear: clearTeacher };
 }
