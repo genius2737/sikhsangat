@@ -20,7 +20,7 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
   const line = it.kind === 'line' && it.gurmukhi ? it.aids : undefined; // a Gurbani line: the Gurmukhi, then the letters and meanings chosen
   // The names and lines the app itself wrote in English (a Guru, a person, "Plays here") by the word tables; a baby name, a
   // recording and a line of Gurbani stay as they are.
-  const words = (s: string, own = OWN_WORDS.has(it.kind)) => (lang === 'en' || !own ? s : s.split(' · ').map((x) => { const a = /^Ang (\d+) to (\d+)$/.exec(x); return a ? chromeText(lang, 'Ang {from} to {to}', { from: a[1], to: a[2] }) : chromeText(lang, x); }).join(' · '));
+  const words = (s: string) => (lang === 'en' || !OWN_WORDS.has(it.kind) ? s : s.split(' · ').map((x) => { const a = /^Ang (\d+) to (\d+)$/.exec(x); return a ? chromeText(lang, 'Ang {from} to {to}', { from: a[1], to: a[2] }) : chromeText(lang, x); }).join(' · '));
   const lesson = it.id.startsWith('step:'); // a lesson of Learn, named as Learn names it ("Letters, row 3")
   const vyakhya = /^vyakhya:(bani|ang):(\d+)(?:-(\d+))?$/.exec(it.id); // the katha of a bani or a raag goes by its own name (src/vyakhya/titleIn.ts)
   const title = line ? it.gurmukhi! : it.kind === 'event' ? eventTitle({ title: it.title, gurmukhi: it.gurmukhi ?? '' }, lang) // a day as the Calendar names it
@@ -31,7 +31,7 @@ export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; ju
   const day = it.kind === 'event' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.detail ?? '') : null; // a calendar day reads as a date
   const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang) : line ? ''
     : day ? [formatDate(new Date(+day[1], +day[2] - 1, +day[3]), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }, lang), it.unsure ? tr(S.unsure, lang) : ''].filter(Boolean).join(' · ')
-      : lesson ? saidIn(lang, it.detail ?? '', 'learn') : words(it.detail ?? '', OWN_WORDS.has(it.kind) || it.id.startsWith('kirtan:')); // "Many ragis", as the Kirtan library says it
+      : lesson ? saidIn(lang, it.detail ?? '', 'learn') : words(it.detail ?? '');
   const spoken = [title, src, detail, jump ? tr(S.jump, lang) : ''].filter(Boolean).join('. ');
   const body = (
     <>
