@@ -21,6 +21,13 @@ export function findKey(keys: Iterable<string>, page: string, params: Record<str
   return plain;
 }
 
+// Pages that say "Nothing has been published here yet" until the owner has approved something in their list (src/review): until
+// then they have no slides, and no slide of another page sends anyone there. Each list has the name of its switch.
+export const LIST_OF: Record<string, string> = { personalities: 'personalities', 'historic-gurdwaras': 'historic_gurdwaras', terms: 'sikh_terms', 'about-sikhism': 'about_sikhism', topics: 'topics', questions: 'questions', journeys: 'journeys', pictures: 'pictures' };
+const LISTS = new Set(Object.values(LIST_OF));
+/** A switch that is on, and whose list, when it has one, holds something. */
+export const showsRows = (flag: string, on: (flag: string) => boolean, content: object): boolean => on(flag) && (!LISTS.has(flag) || !!(content as Record<string, unknown[] | undefined>)[flag]?.length);
+
 export const slidesFor = (g: Guide, now: { on: (flag: string) => boolean; phone: boolean }): Slide[] => [
   { title: g.name, pic: { k: 'page', icon: g.icon, ...(g.holds ? { lines: g.holds } : {}) }, text: g.about },
   ...g.slides.filter((x) => (x.on ?? []).every(now.on) && !(x.off ?? []).some(now.on) && (!x.only || (x.only === 'phone') === now.phone)),

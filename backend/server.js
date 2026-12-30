@@ -616,6 +616,7 @@ function version() {
 }
 
 // ---------- app config (feature toggles, branding) ----------
+const filmLink = (v) => { if (!v) return ''; const e = media.officialEmbed(v); return e && e.url && e.kind === 'video' ? '' : 'paste the link of one YouTube video'; };
 const CONFIG_FIELDS = [
   { key: 'appName', label: 'App name', type: 'text' },
   { key: 'tagline', label: 'Tagline', type: 'text' },
@@ -794,6 +795,10 @@ const CONFIG_FIELDS = [
   // Ask Sangat Saathi (backend/ask.js): also hidden in the app while ASK_AI_KEY is not set on the server.
   // The free way needs no key and no server: the app finds the answer in its own approved lists (src/ask/find.ts). With feat_ask_ai on and a key set, that one is used.
   { key: 'feat_howto', label: 'Feature: How this works (a button on every page; slides that move by themselves show what each button of the page does, in English, Punjabi and Hindi)', type: 'select', options: ['on', 'off'] },
+  // The film of the whole app, one link for each language (src/howto/video.ts): Home shows its row only once all three are here.
+  { key: 'how_video_en', label: 'Video "See how the app works" in English (YouTube link; Home shows the video once all three languages have a link)', type: 'text', default: '', check: filmLink },
+  { key: 'how_video_hi', label: 'Video "See how the app works" in Hindi (YouTube link; Home shows the video once all three languages have a link)', type: 'text', default: '', check: filmLink },
+  { key: 'how_video_pa', label: 'Video "See how the app works" in Punjabi (YouTube link; Home shows the video once all three languages have a link)', type: 'text', default: '', check: filmLink },
   { key: 'feat_ask_pages', label: 'Feature: Ask Sangat Saathi, free (answers with the words of the approved pages of the app, found on the phone; no key, no cost)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_ask_ai', label: 'Feature: Ask Sangat Saathi (answers from Gurbani and app sources, with citations; needs ASK_AI_KEY)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_per_person', label: 'Ask Sangat Saathi: questions per person per day', type: 'text', default: String(ask.DEFAULT_PER_PERSON), check: ask.checkLimit },

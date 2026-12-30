@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { GUIDES } from './pages/index.ts';
+import { BY_PART, GUIDES } from './pages/index.ts';
 import { HOWTO_PAGES } from './routes.ts';
-import { cleanKept, findKey, pageKey, showStrip, slideMs, slidesFor } from './logic.ts';
+import { cleanKept, findKey, LIST_OF, pageKey, showsRows, showStrip, slideMs, slidesFor } from './logic.ts';
+import { filmsOf } from './video.ts';
 import { hasGlyph } from '../art/glyphs.ts';
 import * as words from '../words/all.ts';
 
@@ -77,7 +78,18 @@ test('the line at the top of a page goes once its slides were opened, or on ever
   assert.deepEqual(cleanKept({ seen: ['a', 3], strip: 'x' }), { seen: ['a'], strip: true }); assert.deepEqual(cleanKept(null), { seen: [], strip: true });
 });
 test('the slides are not in the first script; the switch is the same in the app and the server', () => {
-  for (const f of ['src/howto/Button.tsx', 'src/howto/Host.tsx', 'src/howto/store.ts', 'app/_layout.tsx']) assert.ok(!/howto\/(pages|Show|Picture)|from '\.\/(pages|Show|Picture)/.test(read(f)), f);
+  for (const f of ['src/howto/Button.tsx', 'src/howto/Host.tsx', 'src/howto/store.ts', 'app/_layout.tsx']) assert.ok(!/howto\/(pages|Show|Picture)|from '\.\/(pages(?!\/load')|Show|Picture)/.test(read(f)), f);
+  for (const f of ['load.ts', 'load.web.ts']) assert.deepEqual([...read('src/howto/pages/' + f).matchAll(/^  (\w+): /gm)].map((m) => m[1]), Object.keys(BY_PART), `${f}: every file of slides has its line`);
   assert.match(read('src/content.tsx'), /feat_howto: 'on'/); assert.match(read('backend/server.js'), /key: 'feat_howto'[\s\S]*'feat_howto',/);
+});
+test('the film of the app: its row shows only when the links of all three languages play in the app’s own player', () => {
+  const y = (id) => `https://youtu.be/${id}`, all3 = { how_video_en: y('aaaaaaaaaaa'), how_video_hi: ` ${y('bbbbbbbbbbb')} `, how_video_pa: 'https://www.youtube.com/watch?v=ccccccccccc' };
+  assert.equal(filmsOf({}), null); assert.equal(filmsOf({ ...all3, how_video_hi: '' }), null); assert.equal(filmsOf({ ...all3, how_video_pa: 'https://example.com/film' }), null); assert.equal(filmsOf({ ...all3, how_video_en: 'javascript:alert(1)' }), null);
+  assert.deepEqual(filmsOf(all3), { en: all3.how_video_en, hi: y('bbbbbbbbbbb'), pa: all3.how_video_pa });
+  for (const l of ['en', 'hi', 'pa']) { assert.match(read('src/content.tsx'), new RegExp(`how_video_${l}: ''`)); assert.match(read('backend/server.js'), new RegExp(`key: 'how_video_${l}'`)); }
+});
+test('a page whose list is still empty has no slides, and no slide sends anyone to it', () => {
+  const on = () => true; assert.equal(showsRows('topics', on, { topics: [] }), false); assert.equal(showsRows('topics', on, { topics: [1] }), true); assert.equal(showsRows('topics', () => false, { topics: [1] }), false); assert.equal(showsRows('radio', on, {}), true);
+  for (const [page, list] of Object.entries(LIST_OF)) { assert.ok(HOWTO_PAGES.includes(page), page); assert.match(read('src/content.tsx'), new RegExp(`feat_${list}: |feat_${list}'`)); assert.match(read('src/content.tsx'), new RegExp(`${list}: \\[\\]`)); }
 });
 console.log(`\n${n} checks passed, ${GUIDES.length} pages, ${all.length} slides`);

@@ -9,7 +9,7 @@ import { useContent } from '@/content';
 import { useChromeLang } from '@/chrome/useChrome';
 import { useApp } from '@/store';
 import { column, MIN_TOUCH, radius, typo, useTheme } from '@/ui';
-import { findKey, HOWTO_FLAG, pageKey, showStrip } from './logic';
+import { findKey, HOWTO_FLAG, LIST_OF, pageKey, showsRows, showStrip } from './logic';
 import { HOWTO_PAGES } from './routes';
 import { hideStrips, openHow, useHowto } from './store';
 
@@ -18,9 +18,9 @@ const HIDE = { en: 'Hide this line. The question mark at the top opens the same'
 
 // Easy mode has a Home of its own, with its own slides.
 export function useHowKey(page: string, params: Record<string, unknown> = {}): string | null {
-  const { on } = useContent();
+  const { content, on } = useContent();
   const { state } = useApp();
-  if (!on(HOWTO_FLAG)) return null;
+  if (!on(HOWTO_FLAG) || (LIST_OF[page] && !showsRows(LIST_OF[page], on, content))) return null;
   return findKey(HOWTO_PAGES, page === 'home' && state.settings.easyMode ? 'home-easy' : page, params);
 }
 const useHere = () => useHowKey(pageKey(useSegments().join('/')), useGlobalSearchParams());

@@ -25,6 +25,7 @@ import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
 import { HowStrip } from '@/howto/Button';
+import { FilmRow } from '@/howto/FilmRow';
 import { SettingsButton } from '@/chrome/SettingsButton';
 import { SevaLink } from '@/points/SevaLink';
 import { useNewsReady } from '@/news/feed';
@@ -286,7 +287,9 @@ function FullHome() {
         <SettingsButton />
       </View>
       <HowStrip page="home" inside />
+      <FilmRow at="top" />
       {blocks}
+      <FilmRow at="end" />
       <FeedbackLink screen="home" />
     </Screen>
   );

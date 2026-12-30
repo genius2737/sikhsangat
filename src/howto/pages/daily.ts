@@ -17,8 +17,8 @@ export default [
     'यहाँ एक उँगली से अपना सिमरन गिनें। हर दिन की गिनती सेव हो जाती है।'), [
     s('Tap the lamp to count', { k: 'count', from: 0, to: 5, of: 108 }, w(
       'Each time you say the Naam, press the lamp or the big number. The count goes up by one, and the line below fills towards your goal.',
-      'ਹਰ ਵਾਰ ਨਾਮ ਜਪਣ ’ਤੇ ਦੀਵਾ ਜਾਂ ਵੱਡਾ ਅੰਕ ਦਬਾਓ। ਗਿਣਤੀ ਇੱਕ ਵਧਦੀ ਹੈ, ਅਤੇ ਹੇਠਲੀ ਲਾਈਨ ਤੁਹਾਡੇ ਟਾਰਗੇਟ ਵੱਲ ਭਰਦੀ ਜਾਂਦੀ ਹੈ।',
-      'हर बार नाम जपने पर दीया या बड़ा अंक दबाएँ। गिनती एक बढ़ती है, और नीचे की लाइन आपके टारगेट की ओर भरती जाती है।'), { at: 'top' }),
+      'ਹਰ ਵਾਰ ਨਾਮ ਜਪਣ ’ਤੇ ਦੀਵਾ ਜਾਂ ਵੱਡਾ ਅੰਕ ਦਬਾਓ। ਗਿਣਤੀ ਇੱਕ ਵਧਦੀ ਹੈ, ਅਤੇ ਹੇਠਲੀ ਲਾਈਨ ਤੁਹਾਡੇ ਟੀਚੇ ਵੱਲ ਭਰਦੀ ਜਾਂਦੀ ਹੈ।',
+      'हर बार नाम जपने पर दीया या बड़ा अंक दबाएँ। गिनती एक बढ़ती है, और नीचे की लाइन आपके लक्ष्य की ओर भरती जाती है।'), { at: 'top' }),
     s('Add 10', { k: 'pills', items: ['Undo last tap', 'Add 10'], pick: 1 }, w(
       'Add 10 counts ten at once. Pressed by mistake? “Undo last tap” takes the last count away.',
       '“10 ਜੋੜੋ” ਇੱਕੋ ਵਾਰ ਦਸ ਗਿਣਦਾ ਹੈ। ਗ਼ਲਤੀ ਨਾਲ ਦਬ ਗਿਆ? “ਪਿਛਲੀ ਛੋਹ ਵਾਪਸ ਕਰੋ” ਪਿਛਲੀ ਗਿਣਤੀ ਹਟਾ ਦਿੰਦਾ ਹੈ।',
@@ -43,10 +43,10 @@ export default [
       'The time runs while this page is open. Press again to pause, then “Go on”. “Start again from 0:00” begins a new sitting.',
       'ਇਹ ਪੇਜ ਖੁੱਲ੍ਹਾ ਰਹਿਣ ਤੱਕ ਸਮਾਂ ਚੱਲਦਾ ਹੈ। ਰੋਕਣ ਲਈ ਫਿਰ ਦਬਾਓ, ਮੁੜ ਚਲਾਉਣ ਲਈ “ਅੱਗੇ ਚਲਾਓ”। “ਮੁੜ 0:00 ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ” ਨਾਲ ਨਵੀਂ ਬੈਠਕ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ।',
       'यह पेज खुला रहने तक समय चलता है। रोकने के लिए फिर दबाएँ, दोबारा चलाने के लिए “आगे चलाएँ”। “फिर 0:00 से शुरू करें” से नई बैठक शुरू होती है।'), { at: 'middle', on: ['simran_timer'] }),
-    s('Last 7 days', { k: 'page', icon: 'stats-chart' }, w(
+    s('Last 7 days', { k: 'page', icon: 'stats-chart', lines: [w('7 days', '7 ਦਿਨ', '7 दिन'), w('Month', 'ਮਹੀਨਾ', 'महीना'), w('In all', 'ਕੁੱਲ', 'कुल')] }, w(
       'Seven small bars show how much you did each day. A full bar means the goal was reached. The month and the whole total stand below.',
-      'ਸੱਤ ਛੋਟੀਆਂ ਪੱਟੀਆਂ ਹਰ ਦਿਨ ਦਾ ਸਿਮਰਨ ਦੱਸਦੀਆਂ ਹਨ। ਭਰੀ ਪੱਟੀ ਦਾ ਮਤਲਬ ਟਾਰਗੇਟ ਪੂਰਾ ਹੋਇਆ। ਹੇਠਾਂ ਮਹੀਨੇ ਦੀ ਅਤੇ ਕੁੱਲ ਗਿਣਤੀ ਹੈ।',
-      'सात छोटी पट्टियाँ हर दिन का सिमरन बताती हैं। भरी पट्टी का मतलब टारगेट पूरा हुआ। नीचे महीने की और कुल गिनती है।'), { at: 'end' }),
+      'ਸੱਤ ਛੋਟੀਆਂ ਪੱਟੀਆਂ ਹਰ ਦਿਨ ਦਾ ਸਿਮਰਨ ਦੱਸਦੀਆਂ ਹਨ। ਭਰੀ ਪੱਟੀ ਦਾ ਮਤਲਬ ਟੀਚਾ ਪੂਰਾ ਹੋਇਆ। ਹੇਠਾਂ ਮਹੀਨੇ ਦੀ ਅਤੇ ਕੁੱਲ ਗਿਣਤੀ ਹੈ।',
+      'सात छोटी पट्टियाँ हर दिन का सिमरन बताती हैं। भरी पट्टी का मतलब लक्ष्य पूरा हुआ। नीचे महीने की और कुल गिनती है।'), { at: 'end' }),
     s('Seva and streak', { k: 'rows', items: ['Seva and streak'], icon: 'diya' }, w(
       'Every full mala counts here too. Press it to see your diya and the days in a row.',
       'ਹਰ ਪੂਰੀ ਮਾਲਾ ਇੱਥੇ ਵੀ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਆਪਣਾ ਦੀਵਾ ਅਤੇ ਲਗਾਤਾਰ ਦਿਨ ਵੇਖਣ ਲਈ ਇਸਨੂੰ ਦਬਾਓ।',
@@ -251,7 +251,7 @@ export default [
       'Press Save to keep this shabad. You find it again on the first page of Sankat Mochan Shabad.',
       'ਇਹ ਸ਼ਬਦ ਰੱਖਣ ਲਈ “ਸੰਭਾਲੋ” ਦਬਾਓ। ਇਹ ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ ਦੇ ਪਹਿਲੇ ਪੇਜ ’ਤੇ ਮਿਲੇਗਾ।',
       'यह शबद रखने के लिए “सहेजें” दबाएँ। यह संकट मोचन शबद के पहले पेज पर मिलेगा।'), { at: 'top', on: ['rakhya'] }),
-    s('How people do it today', { k: 'page', icon: 'information-circle' }, w(
+    s('How people do it today', { k: 'page', icon: 'information-circle', lines: [w('How many times', 'ਕਿੰਨੀ ਵਾਰ', 'कितनी बार'), w('How many days', 'ਕਿੰਨੇ ਦਿਨ', 'कितने दिन')] }, w(
       'This card says how many times and for how many days people read it, or gives the vidhi of an old gutka. It is a tradition, not a rule.',
       'ਇਹ ਕਾਰਡ ਦੱਸਦਾ ਹੈ ਕਿ ਲੋਕ ਇਸਨੂੰ ਕਿੰਨੀ ਵਾਰ ਤੇ ਕਿੰਨੇ ਦਿਨ ਪੜ੍ਹਦੇ ਹਨ, ਜਾਂ ਪੁਰਾਣੇ ਗੁਟਕੇ ਦਾ ਤਰੀਕਾ। ਇਹ ਰਵਾਇਤ ਹੈ, ਨਿਯਮ ਨਹੀਂ।',
       'यह कार्ड बताता है कि लोग इसे कितनी बार और कितने दिन पढ़ते हैं, या पुराने गुटके का तरीका। यह परंपरा है, नियम नहीं।'), { at: 'top', on: ['rakhya'] }),
