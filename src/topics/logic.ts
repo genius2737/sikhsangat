@@ -32,6 +32,12 @@ export type Lists = { topics?: unknown; gurus?: { id: string; name: string; year
 const SHORT = /^(Gurdwara Sri|Gurdwara|Takht Sri|Sri|ਗੁਰਦੁਆਰਾ ਸ੍ਰੀ|ਗੁਰਦੁਆਰਾ|ਤਖ਼ਤ ਸ੍ਰੀ|ਸ੍ਰੀ|गुरुद्वारा श्री|गुरुद्वारा|तख़्त श्री|श्री) /;
 // "Sri Harmandir Sahib" is also called "Harmandir Sahib". What is left must still be a name by itself (two words or more).
 const withShort = (n: string) => { const s = n.replace(SHORT, ''); return s !== n && s.includes(' ') ? [n, s] : [n]; };
+// Other spellings our own texts, and the texts already on a server, have for a name: each opens the same page. The page's own name stays as it is.
+const OTHER: Record<string, string[]> = {
+  'guru:g3': ['ਗੁਰੂ ਅਮਰਦਾਸ ਜੀ', 'गुरु अमरदास जी'], 'guru:g4': ['ਗੁਰੂ ਰਾਮਦਾਸ ਜੀ', 'गुरु रामदास जी'], 'guru:g6': ['ਗੁਰੂ ਹਰਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ', 'गुरु हरिगोबिंद साहिब जी'],
+  'guru:g7': ['ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ', 'गुरु हरि राय साहिब जी'], 'guru:g8': ['ਗੁਰੂ ਹਰਿ ਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ', 'गुरु हरि कृष्ण साहिब जी', 'गुरु हरकृष्ण साहिब जी'],
+  'guru:g9': ['ਗੁਰੂ ਤੇਗ਼ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ', 'गुरु तेग़ बहादुर साहिब जी'], 'person:p-bhai-kanhaiya': ['ਭਾਈ ਕਨ੍ਹਈਆ ਜੀ', 'ਭਾਈ ਕਨ੍ਹੱਈਆ ਜੀ'],
+};
 /** `word`: a name of the app in Punjabi or Hindi (the app's own tables), for the lists that are written in English only. */
 export function glossary(lists: Lists, word: (lang: Lang, en: string) => string = (_l, en) => en): Entry[] {
   const inThree = (en: string, pa = '', hi = ''): Three => ({ en, pa: pa || word('pa', en), hi: hi || word('hi', en) });
@@ -41,7 +47,7 @@ export function glossary(lists: Lists, word: (lang: Lang, en: string) => string 
     (['en', 'pa', 'hi'] as const).forEach((l, i) => {
       // A name in the wrong letters (no Punjabi written yet), a very short word (Ang, ਅੰਗ) and a name something else already has: no link.
       const right = (n: string) => (l === 'en' ? /^[A-Za-z]/.test(n) : l === 'pa' ? /^[\u0A00-\u0A7F]/.test(n) : /^[\u0900-\u097F]/.test(n)) && n.length > 3 && !taken[l].has(n.toLowerCase());
-      own[l] = [...new Set(names[i])].filter(right);
+      own[l] = [...new Set([...names[i], ...(OTHER[key] ?? [])])].filter(right);
       own[l].forEach((n) => taken[l].add(n.toLowerCase()));
     });
     out.push({ key, name, line, names: own, picture, href: { pathname, params } });
@@ -62,6 +68,9 @@ export function glossary(lists: Lists, word: (lang: Lang, en: string) => string 
 export type Piece = { text: string; entry?: Entry };
 const LETTER = /[A-Za-z0-9\u00C0-\u024F\u0900-\u0963\u0966-\u097F\u0A00-\u0A7F]/;
 const whole = (s: string, at: number, n: number) => !LETTER.test(s[at - 1] ?? ' ') && !LETTER.test(s[at + n] ?? ' ');
+// The same word where it means something else: ਅੰਮ੍ਰਿਤ ਵੇਲਾ is the hour before dawn, not the Amrit of the Khalsa; the order a governor gave is not the Hukam.
+const OTHERWISE: Record<string, RegExp> = { 'term:Amrit': /_\s*(ਵੇਲ|वेल|vela)/i, 'term:Hukam': /(ਖ਼ਾਨ|ਬਾਦਸ਼ਾਹ|ख़ान|बादशाह) (ਦੇ|ਦਾ|के|का) _/ };
+const otherwise = (key: string, s: string, at: number, n: number) => !!OTHERWISE[key]?.test(`${s.slice(Math.max(0, at - 24), at)}_${s.slice(at + n, at + n + 12)}`);
 /** Cuts a text at the names of the glossary: the longest name at the earliest place, each thing once (`used`), at most `most` in one text, and
  *  never the page's own name (`self`). The pieces put together are the text, letter for letter. */
 export function linked(text: string, lang: Lang, list: Entry[], used: Set<string> = new Set(), self = '', most = 3): Piece[] {
@@ -75,7 +84,7 @@ export function linked(text: string, lang: Lang, list: Entry[], used: Set<string
     if (entry.key === self || used.has(entry.key)) continue;
     for (const name of entry.names[lang]) {
       const word = name.toLowerCase();
-      for (let at = low.indexOf(word); at >= 0; at = low.indexOf(word, at + 1)) if (whole(low, at, word.length) && !inMine(at)) { found.push({ at, n: name.length, entry }); break; }
+      for (let at = low.indexOf(word); at >= 0; at = low.indexOf(word, at + 1)) if (whole(low, at, word.length) && !inMine(at) && !otherwise(entry.key, text, at, word.length)) { found.push({ at, n: name.length, entry }); break; }
     }
   }
   found.sort((a, b) => a.at - b.at || b.n - a.n);

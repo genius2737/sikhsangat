@@ -8,7 +8,6 @@ export const DISCOVER_GROUPS: DraftGroup[] = [
   {
     where: 'app/topics.tsx, app/topic/[id].tsx and src/topics/Linked.tsx (Know Sikhi, 27 December 2026)', text: {
       'Know Sikhi': { pa: 'ਸਿੱਖੀ ਨੂੰ ਜਾਣੋ', hi: 'सिखी को जानें' },
-      'People, places and ideas, each with a picture': { pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ, ਅਸਥਾਨ ਅਤੇ ਵਿਚਾਰ, ਹਰ ਇੱਕ ਤਸਵੀਰ ਨਾਲ', hi: 'लोग, स्थान और विचार, हर एक तस्वीर के साथ' },
       'Short pages about people, places and ideas. Press an underlined word to learn what it is.': { pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ, ਅਸਥਾਨਾਂ ਅਤੇ ਵਿਚਾਰਾਂ ਬਾਰੇ ਛੋਟੇ ਪੰਨੇ। ਜਿਸ ਸ਼ਬਦ ਹੇਠ ਲਕੀਰ ਹੈ, ਉਸ ਨੂੰ ਦਬਾਓ ਅਤੇ ਜਾਣੋ ਕਿ ਉਹ ਕੀ ਹੈ।', hi: 'लोगों, स्थानों और विचारों पर छोटे पन्ने। जिस शब्द के नीचे रेखा है, उसे दबाएँ और जानें कि वह क्या है।' },
       'Bhagats': { pa: 'ਭਗਤ ਸਾਹਿਬਾਨ', hi: 'भगत साहिबान' },
       'Takhts': { pa: 'ਤਖ਼ਤ ਸਾਹਿਬਾਨ', hi: 'तख़्त साहिबान' },

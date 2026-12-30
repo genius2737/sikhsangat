@@ -65,7 +65,7 @@ export const sheetBehind = (c: Crop, width: number, height: number) => ({ width:
 /** One frame for all ten Gurus: its shape, and its width in the list (phone, wide window) and on his own page. */
 export const GURU_FRAME = { ratio: 5 / 6, list: 76, listWide: 104, page: 240 };
 /** Who made it, when and under which licence, as one line. */
-export const pictureCredit = (p: Picture): string => [p.maker, p.date, p.licence].filter(Boolean).join(' · ');
+export const pictureCredit = (p: Picture, tr: (en: string) => string = (en) => en): string => [p.maker, p.date, p.licence].filter(Boolean).map((x) => tr(x)).join(' · ');
 
 // ---------- common questions ----------
 export type Question = { id: string; topic: string; question: Three; answer: Three; sources: string[] };

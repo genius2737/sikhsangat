@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NAME_GROUPS } from '../chrome/ownPageNames.ts';
+import { sourceIn, sourcesList } from './logic.ts';
 import { chromeText } from '../chrome/strings.ts';
 import { chromeText as ownText, loadWords } from '../words/words.ts';
 import { peopleIn, placeIn, yearsIn } from './names.ts';
@@ -42,6 +43,29 @@ for (const lang of ['pa', 'hi']) {
     assert.deepEqual(y.match(/\d{4}/g), p.years.match(/\d{4}/g), 'no year is changed');
   }
 }
+
+// Whom a sakhi is about, a personality's kind and who made a picture: no English word left on a Punjabi or Hindi page.
+for (const lang of ['pa', 'hi']) {
+  for (const s of seed('sakhis')) assert.ok(!s.guru || !LATIN.test(ct(lang)(s.guru)), `${lang}: ${s.id} ${s.guru}`);
+  for (const p of people) assert.ok(!LATIN.test(ct(lang)(p.kind)), `${lang}: ${p.kind}`);
+  for (const p of seed('pictures')) for (const x of [p.maker, p.date]) if (/not known|^about|century/.test(x)) assert.ok(SCRIPT[lang].test(ct(lang)(x)), `${lang}: ${p.id} ${x}`);
+}
+// One name is written one way: as the page of that person writes it (30 December 2026: Guru Hargobind Sahib Ji was ਹਰਿਗੋਬਿੰਦ in the title and
+// ਹਰਗੋਬਿੰਦ in the text under it, and the name in the text was no link).
+const OTHER_WAY = /ਹਰਗੋਬਿੰਦ|ਅਮਰਦਾਸ|ਗੁਰੂ ਰਾਮਦਾਸ|ਤੇਗ਼ ਬਹਾਦਰ|ਹਰਿ ਕ੍ਰਿਸ਼ਨ|ਕਨ੍ਹੱ?ਈਆ|अमरदास|गुरु रामदास|तेग़ बहादुर|हरि कृष्ण|हरकृष्ण|हरि राय|(?<!ख)खालस|वाहिगुरु|ਆਨੰਦ ਕਾਰਜ|गुरुगद्दी|शीश गंज|पाँच प्यार|प्रशाद|ਪ੍ਰਸ਼ਾਦਿ|Panj Piare|Ik Oankar|Sawaiye|\bLavan\b|Guru (Nanak|Angad|Arjan)\b(?! Dev Ji)|Guru (Amar|Ram) Das\b(?! Ji)|Guru (Hargobind|Har Rai|Har Krishan|Tegh Bahadur)\b(?! Sahib Ji)/;
+for (const l of ['gurus', 'sakhis', 'topics', 'personalities', 'sikh_terms', 'questions', 'about_sikhism', 'guru_facts', 'pictures']) for (const r of seed(l)) for (const [k, v] of Object.entries(r)) {
+  if (['sources', 'page', 'image', 'also'].includes(k)) continue;
+  assert.doesNotMatch(String(v), OTHER_WAY, `${l} ${r.id} ${k}: ${String(v).match(OTHER_WAY)?.[0]}`);
+}
+
+// Where a story was read: the note to the owner about the book still to open never shows, and on a Punjabi or Hindi page the sentences
+// about it are in that language; the name of the book or page stays as printed.
+for (const l of ['sakhis', 'topics', 'personalities', 'sikh_terms', 'questions', 'guru_facts', 'historic_gurdwaras', 'journeys']) for (const r of rows(seed(l))) for (const x of sourcesList(r.sources)) {
+  assert.doesNotMatch(x, /To be checked in/, `${l} ${r.id}`);
+  for (const lang of ['pa', 'hi']) assert.doesNotMatch(sourceIn(x, ct(lang)), /\b(Told|Read (on|in)|tells|story|Kept|Written|checked|notes)\b/, `${lang} ${l} ${r.id}: ${sourceIn(x, ct(lang))}`);
+}
+assert.deepEqual(sourcesList('Told in the Janamsakhis. Read on SikhiWiki, page First Udasi (28 Dec 2026). To be checked in: a Puratan Janamsakhi'), ['Told in the Janamsakhis. Read on SikhiWiki, page First Udasi (28 Dec 2026).']);
+assert.equal(sourceIn('Told in the Janamsakhis. Read on SikhiWiki, page First Udasi (28 Dec 2026).', ct('pa')), 'ਜਨਮਸਾਖੀਆਂ ਵਿੱਚ ਦੱਸੀ ਗਈ। ਇੱਥੇ ਪੜ੍ਹਿਆ: SikhiWiki, page First Udasi (28 Dec 2026).');
 
 // English is as typed, and a name with no line stays whole.
 const en = ct('en');

@@ -8,7 +8,7 @@ import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
-import { isLang, LANGS, REVIEW_TEXT, type Lang } from './logic';
+import { isLang, LANGS, REVIEW_TEXT, sourceIn, type Lang } from './logic';
 import { ScrollRow } from '@/ScrollRow';
 import { DEBUG } from '@/debug';
 import { HomeButton } from '@/page/WayOn';
@@ -77,11 +77,12 @@ export function LangPills({ lang, onChange, langs }: { lang: Lang; onChange: (l:
 export function Sources({ list }: { list: string[] }) {
   const t = useTheme();
   const ct = useChrome();
+  const lang = useChromeLang();
   if (!list.length) return null;
   return (
     <View style={{ marginTop: 12 }}>
       <Text style={[typo('overline', ct('Sources')), { color: t.sub }]}>{ct('Sources').toUpperCase()}</Text>
-      {list.map((s, i) => <Text key={i} selectable style={[typo('small', s), { color: t.sub, marginTop: 4 }]}>{s}</Text>)}
+      {list.map((x) => (lang === 'en' ? x : sourceIn(x, ct))).map((s, i) => <Text key={i} selectable style={[typo('small', s), { color: t.sub, marginTop: 4 }]}>{s}</Text>)}
     </View>
   );
 }

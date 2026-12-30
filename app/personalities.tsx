@@ -11,7 +11,7 @@ import { useContent } from '@/content';
 import { NothingYet, ReviewGate, Sources } from '@/review/components';
 import { WordLangChooser } from '@/reading/LanguageChooser';
 import { InLangs } from '@/reading/Written';
-import { FLAG, filterPersonalities, toPersonalities } from '@/review/logic';
+import { FLAG, filterPersonalities, namedFirst, personNamed, toPersonalities } from '@/review/logic';
 import { yearsIn } from '@/review/names';
 import { useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -35,10 +35,11 @@ export default function Personalities() {
   useEffect(() => { if (asked) setQ(asked); }, [asked]);
   const [kind, setKind] = useState('All');
   const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => { const him = asked && all.find((p) => personNamed(p, asked)); if (him) setOpen(him.id); }, [asked, all]); // his page stands open, not only his line
   const scopes = useScopesOn();
   const list = useMemo(() => {
     const k = kinds.includes(kind) ? kind : 'All';
-    return scopes && q.trim() ? filterRows(filterPersonalities(all, '', k), q, TEXT_OF.person) : searchAny(three, q, (s) => filterPersonalities(all, s, k));
+    return scopes && q.trim() ? namedFirst(filterRows(filterPersonalities(all, '', k), q, TEXT_OF.person), (p) => personNamed(p, q)) : searchAny(three, q, (s) => filterPersonalities(all, s, k));
   }, [scopes, three, all, q, kind, kinds]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">

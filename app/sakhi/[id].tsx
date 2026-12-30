@@ -10,6 +10,7 @@ import { Divider } from '@/art';
 import { useApp } from '@/store';
 import { Sakhi as Story, TEXT_SIZES, favKey, neighbours, shareText, stepTextSize } from '@/sakhis/logic';
 import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
+import { useSakhiList } from '@/sakhis/list';
 import { Recording } from '@/sakhis/Recording';
 import { ReviewNote, Sources, useSection } from '@/review/components';
 import { LANG_OWN, WordLangChooser } from '@/reading/LanguageChooser';
@@ -63,7 +64,7 @@ function StoryLink({ story, dir, lang }: { story: Story | null; dir: 'prev' | 'n
         <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
         <Text style={[typo('small', stepWord), { color: t.sub }]}>{stepWord}</Text>
       </View>
-      <Text numberOfLines={lines(2)} style={[typo('label', title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{title}</Text>
+      <Text numberOfLines={lines(3)} style={[typo('label', title), { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -77,7 +78,7 @@ function Sakhi() {
   const t = useTheme();
   const ct = useChrome();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const sakhis = useSakhis();
+  const sakhis = useSakhis(), list = useSakhiList();
   const s = sakhis.find((x) => x.id === id);
   const { isFav } = useApp();
   const save = useSaveItem();
@@ -100,7 +101,7 @@ function Sakhi() {
   const stories = (shownIn.length ? shownIn : ['en' as const]).map((l) => ({ lang: l, ...sakhiIn({ ...s, ...s.extra }, l) }));
   const text = stories[0];
   const notYet = more.shown ? chosen.filter((l) => !langs.includes(l)) : [];
-  const { prev, next } = neighbours(sakhis, s.id);
+  const { prev, next } = neighbours(list, s.id);
   const saved = isFav(favKey(s.id));
   const share = () => { shareWords({ title: text.title, message: shareText({ ...s, ...text }, ct) }); };
   return (
@@ -113,7 +114,7 @@ function Sakhi() {
         <SizeAction sign="A−" label={ct('Smaller text')} disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
         <SizeAction sign="A+" label={ct('Larger text')} disabled={size === TEXT_SIZES[TEXT_SIZES.length - 1]} onPress={() => setSize(stepTextSize(size, 1))} />
         <View style={{ flex: 1 }} />
-        <HeaderAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? ct('Remove from Saved') : ct('Save story')} selected={saved} onPress={() => save({ key: favKey(s.id), title: s.title })} />
+        <HeaderAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? ct('Remove from Saved') : ct('Save story')} selected={saved} onPress={() => save({ key: favKey(s.id), title: text.title })} />
         <HeaderAction icon="share-outline" label={ct('Share story')} onPress={share} />
       </View>
       <Divider />

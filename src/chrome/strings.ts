@@ -160,7 +160,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Audio and video speeches': { pa: 'ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਭਾਸ਼ਣ', hi: 'ऑडियो और वीडियो भाषण' },
   'Dhadi Vaar and SikhSong': { pa: 'ਢਾਡੀ ਵਾਰ ਅਤੇ ਸਿੱਖ ਗੀਤ', hi: 'ढाडी वार और सिख गीत' },
   'Every dhadi jatha, Sikh songs': { pa: 'ਹਰ ਢਾਡੀ ਜੱਥਾ, ਸਿੱਖ ਗੀਤ', hi: 'हर ढाडी जत्था, सिख गीत' },
-  'Stories to learn from': { pa: 'ਸਿੱਖਿਆ ਦੇਣ ਵਾਲੀਆਂ ਕਹਾਣੀਆਂ', hi: 'सीख देने वाली कहानियाँ' },
+  'Stories to learn from': { pa: 'ਸਿੱਖਿਆ ਦੇਣ ਵਾਲੀਆਂ ਸਾਖੀਆਂ', hi: 'सीख देने वाली साखियाँ' },
   'Gurus': { pa: 'ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'गुरु साहिबान' },
   'The ten Gurus': { pa: 'ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'दस गुरु साहिबान' },
   'Gurus, family, Gursikhs, Bhagats, Sikh life': { pa: 'ਗੁਰੂ, ਪਰਿਵਾਰ, ਗੁਰਸਿੱਖ, ਭਗਤ, ਸਿੱਖ ਜੀਵਨ', hi: 'गुरु, परिवार, गुरसिख, भगत, सिख जीवन' },

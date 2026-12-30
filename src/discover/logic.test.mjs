@@ -34,6 +34,12 @@ test('the prominent shrines are all there, each with its picture and its Guru', 
   assert.equal(new Set(pics.map((p) => p.gurdwara).filter(Boolean)).size, pics.filter((p) => p.gurdwara).length, 'one picture each');
 });
 
+test('one question can be asked for by its id, from Ask or Search', () => {
+  const src = read('../../app/questions.tsx');
+  assert.match(src, /useLocalSearchParams<\{ open\?: string \}>/);
+  for (const q of D.toQuestions(seed('questions'))) for (const l of ['en', 'pa', 'hi']) assert.ok(D.filterQuestions(D.toQuestions(seed('questions')), D.said(q.question, l)).some((x) => x.id === q.id), `${q.id} ${l}`);
+});
+
 test('the note to the owner is not shown as a source', () => {
   for (const q of D.toQuestions(seed('questions'))) assert.deepEqual(q.sources, []);
   assert.deepEqual(D.toQuestions([{ id: 'a', question: 'Q', answer: 'A', sources: 'To be checked in: X\nA book: page 3' }])[0].sources, ['A book: page 3']);
