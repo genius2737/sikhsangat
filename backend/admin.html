@@ -3268,9 +3268,11 @@ async function reshowStation(id) {
   try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, { ...row, status: 'shown', _was: row }); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); if (current === 'radio') await loadStationCheck(); renderTable(id); afterSave('Shown in the app again'); }
   catch (e) { toastErr(e); }
 }
+// What Delete calls a row: its own title or name (in Gurdwaras by city the first box is only the city), else its first box.
+const rowCalled = (def, row) => row.title || row.name || row[def.fields[0].key];
 async function removeRow(id) {
   const def = schema.collections[current], row = view.rows.find((r) => r.id === id);
-  const name = row[def.fields[0].key];
+  const name = rowCalled(def, row);
   if (!(await ask('Delete this item?', `<p><b>${esc(name)}</b> will be removed from the app. You can take it back with Undo for one minute, and later under Changes.</p>`, 'Delete', true))) return;
   try { await api('DELETE', `/admin/${current}/${encodeURIComponent(id)}`); view.rows = view.rows.filter((r) => r.id !== id); renderTable(); afterSave('Deleted'); }
   catch (e) { toastErr(e); }
