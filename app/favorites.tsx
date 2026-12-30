@@ -126,7 +126,7 @@ export default function Favorites() {
         return { key, kind, title: (story && sakhiIn(story).title) || ct('Story (no longer available)'), icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
       }
       case 'name':
-        return { key, kind, title: names.get(v)?.name || ct('Baby name (removed)'), icon: 'heart-outline', open: () => router.push('/names') };
+        return { key, kind, title: names.get(v)?.name || ct('Baby name (removed)'), icon: 'heart-outline', open: () => router.push(names.get(v) ? { pathname: '/names', params: { open: v } } : '/names') };
       case 'src': {
         const to = parseReaderKey(key);
         if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };

@@ -224,7 +224,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
           </View>
         );
       })}
-      {!sections.length && !jump && !loading ? (onClear ? <NoResults lang={lang} onClear={onClear} /> : <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />) : null}
+      {!sections.length && !(jump && scope === 'all') && !loading ? (onClear ? <NoResults lang={lang} onClear={onClear} /> : <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />) : null}
       {scope !== 'all' && sections[0]?.total ? <Text style={[typo('small', resultCount(sections[0].total, lang)), { color: th.sub, marginTop: 8 }]}>{resultCount(sections[0].total, lang)}</Text> : null}
     </View>
   );

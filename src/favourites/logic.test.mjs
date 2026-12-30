@@ -192,3 +192,10 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   assert.match(src, /const doExport = \(\) => \{ say\(S\.exportHelp\);/);
   console.log('ok  : Keep a copy and Put back a copy say what they are for');
 }
+
+{ // A saved baby name opened the whole list of names.
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../../app/favorites.tsx', import.meta.url), 'utf8'), /pathname: '\/names', params: \{ open: v \}/);
+  assert.match(readFileSync(new URL('../../app/names.tsx', import.meta.url), 'utf8'), /setOpenId\] = useState<string \| null>\(linkId \|\| null\)/);
+  console.log('ok  : a saved baby name opens itself');
+}

@@ -183,4 +183,9 @@ test('a source picked before anything is typed asks for words, it does not say "
   assert.match(read('../../app/view.tsx'), /ct\(url \? LINK_TEXT\.notWeb : /, 'an empty address is not "another app"');
 });
 
+test('one part chosen and nothing found there: it says so, also when the best match (shown only under All) is elsewhere (30 Dec 2026)', () => {
+  // "guru" in Gurdwaras showed an empty page: The Gurus was the best match, drawn only under All.
+  assert.match(read('./SectionResults.tsx'), /!sections\.length && !\(jump && scope === 'all'\) && !loading \?/);
+});
+
 console.log(`${passed} search scope tests passed`);
