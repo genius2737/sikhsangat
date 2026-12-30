@@ -5901,7 +5901,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (184)
+## B. English written straight into a screen, with no Punjabi or Hindi (185)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5972,7 +5972,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/pages/practice.tsx:23 | title | Singing and chords |
 | src/harmonium/pages/practice.tsx:40 | title | Practice melodies |
 
-### Listen, Library and Sing (31)
+### Listen, Library and Sing (32)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5992,13 +5992,14 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sing/[id].tsx:61 | label | Soft |
 | app/sing/[id].tsx:61 | label | Middle |
 | app/sing/[id].tsx:61 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:192 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:218 | label | ${L.karaokeOnly}${fresh ? |
-| src/kirtanlibrary/KirtanLibraryView.tsx:219 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:255 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:284 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:292 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
-| src/library/components.tsx:113 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:199 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:225 | label | ${L.karaokeOnly}${fresh ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:226 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:262 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:291 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:299 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/library/components.tsx:61 | text | Promise |
+| src/library/components.tsx:118 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/listen/MiniPlayer.tsx:92 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
 | src/listen/NowPlaying.tsx:148 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
 | src/listen/NowPlaying.tsx:277 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |

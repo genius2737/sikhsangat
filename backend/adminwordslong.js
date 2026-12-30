@@ -1211,7 +1211,7 @@ module.exports = {
   'Library artist and author edits will be replaced too ({n1} tracks).': 'ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਲਾਕਾਰ ਅਤੇ ਰਚਣਹਾਰ ਦੀਆਂ ਸੋਧਾਂ ਵੀ ਬਦਲ ਜਾਣਗੀਆਂ ({n1} ਰਿਕਾਰਡਿੰਗਾਂ)।',
   'Library artist and author edits stay as they are.': 'ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਲਾਕਾਰ ਅਤੇ ਰਚਣਹਾਰ ਦੀਆਂ ਸੋਧਾਂ ਜਿਵੇਂ ਹਨ ਉਵੇਂ ਰਹਿਣਗੀਆਂ।',
   'Replace content': 'ਸਮੱਗਰੀ ਬਦਲ ਦਿਓ',
-  'Imported {n1} items': '{n1} ਚੀਜ਼ਾਂ ਅੰਦਰ ਆ ਗਈਆਂ',
+  'Imported {x1} items': '{x1} ਚੀਜ਼ਾਂ ਅੰਦਰ ਆ ਗਈਆਂ',
   'Import failed, nothing was changed: {x1}': 'ਅੰਦਰ ਨਹੀਂ ਆ ਸਕਿਆ, ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ: {x1}',
   '{n1} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here.': '{n1} ਸਿਰਲੇਖ ਲਿਖੇ ਗਏ। ਕੋਈ ਭਾਸ਼ਾ ਖ਼ਾਲੀ ਛੱਡੋ ਤਾਂ ਐਪ ਸਿਰਲੇਖ ਜਿਵੇਂ ਆਇਆ ਉਵੇਂ ਦਿਖਾਉਂਦੀ ਹੈ; ਸਿਰਫ਼ ਅਜ਼ਮਾਇਸ਼ ਵਾਲੀ ਐਪ ਮਸ਼ੀਨ ਦਾ ਸੁਝਾਅ ਦਿਖਾਉਂਦੀ ਹੈ, ਜਾਣਕਾਰ ਦੀ ਜਾਂਚ ਬਾਕੀ ਲਿਖ ਕੇ। ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ ਇੱਥੇ ਕਦੇ ਨਹੀਂ ਬਦਲਦਾ।',
   'Id: for a track its id; for an album its exact name as the app shows it; for a ragi the name in small letters with dashes (bhai-harjinder-singh-sri-nagar-wale), as in the address of the ragi\'s page': 'Id: ਰਿਕਾਰਡਿੰਗ ਲਈ ਉਸ ਦਾ id; ਐਲਬਮ ਲਈ ਉਸ ਦਾ ਪੂਰਾ ਨਾਮ ਜਿਵੇਂ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ; ਰਾਗੀ ਲਈ ਨਾਮ ਛੋਟੇ ਅੱਖਰਾਂ ਵਿੱਚ ਡੈਸ਼ਾਂ ਨਾਲ (bhai-harjinder-singh-sri-nagar-wale), ਜਿਵੇਂ ਰਾਗੀ ਦੇ ਪੰਨੇ ਦੇ ਪਤੇ ਵਿੱਚ ਹੈ',

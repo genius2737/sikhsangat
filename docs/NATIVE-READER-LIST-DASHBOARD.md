@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4490), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4497), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -225,6 +225,13 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Open the Calendar list | ਕੈਲੰਡਰ ਦੀ ਸੂਚੀ ਖੋਲ੍ਹੋ |
 | before then | ਉਸ ਤੋਂ ਪਹਿਲਾਂ |
 | No changes saved yet | ਅਜੇ ਕੋਈ ਤਬਦੀਲੀ ਨਹੀਂ ਸੰਭਾਲੀ |
+| BaniDB did not answer ({x1}). The app would show its saved copy, if it has one. | BaniDB ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ ({x1})। ਜੇ ਐਪ ਕੋਲ ਸੰਭਾਲੀ ਹੋਈ ਕਾਪੀ ਹੈ, ਤਾਂ ਉਹ ਦਿਖਾਵੇਗੀ। |
+| Slow | ਹੌਲੀ |
+| Quick | ਤੇਜ਼ |
+| has a word like Shabad, Raag, Kirtan, Live, Album or Part | ਇਸ ਵਿੱਚ ਸ਼ਬਦ, ਰਾਗ, ਕੀਰਤਨ, ਲਾਈਵ, ਐਲਬਮ ਜਾਂ ਭਾਗ ਵਰਗਾ ਸ਼ਬਦ ਹੈ |
+| is a track title or part of one | ਇਹ ਰਿਕਾਰਡਿੰਗ ਦਾ ਸਿਰਲੇਖ ਜਾਂ ਉਸ ਦਾ ਹਿੱਸਾ ਹੈ |
+| is written like a title, all capitals | ਸਿਰਲੇਖ ਵਾਂਗ ਵੱਡੇ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖਿਆ ਹੈ |
+| is used by very few tracks | ਬਹੁਤ ਘੱਟ ਰਿਕਾਰਡਿੰਗਾਂ ਉੱਤੇ ਹੈ |
 | App folders and banis | ਐਪ ਦੇ ਫੋਲਡਰ ਅਤੇ ਬਾਣੀਆਂ |
 | Banis (BaniDB) | ਬਾਣੀਆਂ (BaniDB) |
 | Granths and sources (BaniDB) | ਗ੍ਰੰਥ ਅਤੇ ਸਰੋਤ (BaniDB) |
@@ -1208,7 +1215,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Library artist and author edits will be replaced too ({n1} tracks). | ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਲਾਕਾਰ ਅਤੇ ਰਚਣਹਾਰ ਦੀਆਂ ਸੋਧਾਂ ਵੀ ਬਦਲ ਜਾਣਗੀਆਂ ({n1} ਰਿਕਾਰਡਿੰਗਾਂ)। |
 | Library artist and author edits stay as they are. | ਲਾਇਬ੍ਰੇਰੀ ਦੇ ਕਲਾਕਾਰ ਅਤੇ ਰਚਣਹਾਰ ਦੀਆਂ ਸੋਧਾਂ ਜਿਵੇਂ ਹਨ ਉਵੇਂ ਰਹਿਣਗੀਆਂ। |
 | Replace content | ਸਮੱਗਰੀ ਬਦਲ ਦਿਓ |
-| Imported {n1} items | {n1} ਚੀਜ਼ਾਂ ਅੰਦਰ ਆ ਗਈਆਂ |
+| Imported {x1} items | {x1} ਚੀਜ਼ਾਂ ਅੰਦਰ ਆ ਗਈਆਂ |
 | Import failed, nothing was changed: {x1} | ਅੰਦਰ ਨਹੀਂ ਆ ਸਕਿਆ, ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ: {x1} |
 | {n1} titles typed. Leave a language empty and the app shows the title as it came; only the preview build shows the machine suggestion, marked for a native reader. Gurbani text is never changed here. | {n1} ਸਿਰਲੇਖ ਲਿਖੇ ਗਏ। ਕੋਈ ਭਾਸ਼ਾ ਖ਼ਾਲੀ ਛੱਡੋ ਤਾਂ ਐਪ ਸਿਰਲੇਖ ਜਿਵੇਂ ਆਇਆ ਉਵੇਂ ਦਿਖਾਉਂਦੀ ਹੈ; ਸਿਰਫ਼ ਅਜ਼ਮਾਇਸ਼ ਵਾਲੀ ਐਪ ਮਸ਼ੀਨ ਦਾ ਸੁਝਾਅ ਦਿਖਾਉਂਦੀ ਹੈ, ਜਾਣਕਾਰ ਦੀ ਜਾਂਚ ਬਾਕੀ ਲਿਖ ਕੇ। ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ ਇੱਥੇ ਕਦੇ ਨਹੀਂ ਬਦਲਦਾ। |
 | Id: for a track its id; for an album its exact name as the app shows it; for a ragi the name in small letters with dashes (bhai-harjinder-singh-sri-nagar-wale), as in the address of the ragi's page | Id: ਰਿਕਾਰਡਿੰਗ ਲਈ ਉਸ ਦਾ id; ਐਲਬਮ ਲਈ ਉਸ ਦਾ ਪੂਰਾ ਨਾਮ ਜਿਵੇਂ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ; ਰਾਗੀ ਲਈ ਨਾਮ ਛੋਟੇ ਅੱਖਰਾਂ ਵਿੱਚ ਡੈਸ਼ਾਂ ਨਾਲ (bhai-harjinder-singh-sri-nagar-wale), ਜਿਵੇਂ ਰਾਗੀ ਦੇ ਪੰਨੇ ਦੇ ਪਤੇ ਵਿੱਚ ਹੈ |
