@@ -13,6 +13,12 @@
 import { MORE_BANI_NAMES } from './baniNames.ts';
 import { ownBani } from '../words/own.ts';
 import { parseName } from '../raginame/logic.ts';
+import { filterRows } from '../../backend/searchkey.js';
+import type { Choice } from '../dropdown/logic.ts';
+
+// The search box of the reciter drop-downs: a name is found by its sound, typed in Gurmukhi, Hindi or English letters, as in every
+// other search of the app (the names themselves come in English letters).
+export const findReciters = (all: Choice<string>[], query: string): Choice<string>[] => filterRows(all, query, (c) => `${c.label} ${c.keywords ?? ''}`);
 
 // ---------- banis and folders ----------
 // Folders follow the bani sources work (feature/bani-sources, src/sources/logic.ts buildFolders): Nitnem first in the

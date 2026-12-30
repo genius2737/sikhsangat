@@ -8,7 +8,7 @@ import { Cols, MIN_TOUCH, Pill, SectionTitle, typo, useTheme, radius } from '@/u
 import { useLines } from '@/display/lines';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
-import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, missingNitnem, nitnemCount, partText, partsText, reciterSets, tr, versionsText, type Lang, type PaathItem } from './logic';
+import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, findReciters, missingNitnem, nitnemCount, partText, partsText, reciterSets, tr, versionsText, type Lang, type PaathItem } from './logic';
 import { partRows } from './parts';
 import { useListen } from '@/listen/PlayerProvider';
 import { useContent } from '@/content';
@@ -157,6 +157,7 @@ export function ByReciter({ library, lang, nameOf }: { library: Record<number, L
         placeholder={tr('chooseReciter', lang)}
         value={set ? set.key : null}
         choices={sets.map((s) => ({ value: s.key, label: cleanName(s.name), keywords: s.name, detail: s.nitnem ? nitnemCount(s.nitnem, lang) : undefined }))}
+        filter={findReciters}
         onChange={setKey}
       />
       {set ? set.banis.map((b) => (
@@ -226,6 +227,7 @@ export function BaniLibrary({ tracks, lang }: { tracks: LibraryTrack[]; lang: La
           label={tr('byReciter', lang)}
           value={key}
           choices={[{ value: '', label: tr('allReciters', lang) }, ...[...sets].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.key, label: cleanName(s.name), keywords: s.name }))]}
+          filter={findReciters}
           onChange={(k) => { setKey(k); setChosen(k || null); }}
         />
       ) : null}

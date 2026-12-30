@@ -32,6 +32,7 @@ import { partOfDay } from './nitnem/now';
 import { NITNEM } from './data/nitnem';
 import { usePaathPoints } from './points/store';
 import { readerLayout, tuckAfterScroll, type ReaderLayout, type Tuck } from './reader/layout';
+import { hindiLine } from '@/reader/hindi';
 import { asksAgain, autoScrollStep, lastLineSeen, offsetFor, onScreen, openAt, packSeen, positionAt, readThrough, seenBefore, startsAgain, type Position, type VerseBox } from './reader/position';
 import { ReaderAudioBar, useReaderAudio, useReaderPlay } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
@@ -814,7 +815,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, hea
   const centre = heading ? { textAlign: 'center' as const } : null;
   // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
   const script = (on: boolean | undefined, words: string | undefined, line: number, font: string = fonts.medium) => (on && words
-    ? <Text style={{ color: letterInk, fontFamily: font, fontSize: sub, lineHeight: spaced(line), marginTop: 8, ...centre }}>{words}</Text> : null);
+    ? <Text style={{ color: letterInk, fontFamily: font, fontSize: sub, lineHeight: spaced(line), marginTop: 8, ...centre }}>{hindiLine(words)}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
   const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub), fonts.devanagari) /* the other fonts have no Hindi letters */;
   // With two or three meanings on, each stands under a quiet label naming its language; one alone needs none under every

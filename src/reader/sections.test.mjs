@@ -135,4 +135,8 @@ assert.match(read('../api/banidb.ts'), /header/);
 // The letters have one name in the app: the chooser on the page (src/reading/text.ts) and this pane say the same.
 const { READING_TEXT } = await import('../reading/text.ts');
 for (const l of ['en', 'pa', 'hi']) { assert.equal(SECTION_TEXT[l].scripts.devanagari, READING_TEXT.devanagari[l]); assert.equal(SECTION_TEXT[l].scripts.roman, READING_TEXT.roman[l]); }
+// A line in Hindi letters is drawn in the Hindi font even when it begins with ੴ, and that sign alone in the Gurmukhi font (boxes before).
+assert.match(read('./SectionsPane.tsx'), /script === 'devanagari' \? \{ fontFamily: fonts\.devanagari \}[^\n]*\{hindiLine\(s\)\}/);
+assert.match(read('../Reader.tsx'), /const script = [^\n]*\n[^\n]*\{hindiLine\(words\)\}/);
+assert.match(read('./hindi.tsx'), /s\.split\('ੴ'\)[^\n]*fontFamily: fonts\.gurmukhi \}\}>ੴ</);
 console.log('path side pane: ok');

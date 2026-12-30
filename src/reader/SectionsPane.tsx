@@ -12,6 +12,7 @@ import { GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, radius, typo, useA11yPass, useTh
 import { decorative, gurmukhiLang } from '@/a11y';
 import type { Lang } from '@/paath/logic';
 import { SCRIPTS, SEARCH_MAX, lineIn, searchLines, sectionByNumber, type PathSection, type ScriptKey, type SectionList, type SectionVerse } from './sections';
+import { hindiLine } from './hindi';
 import { SECTION_TEXT, sectionName } from './sectionStrings';
 import { loadScript, saveScript } from './placeStore';
 
@@ -71,7 +72,8 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     const common = { color: soft ? t.sub : t.ink };
     return gur
       ? <Text {...(gurmukhiLang(a11y) as object)} style={{ ...common, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{s}</Text>
-      : <Text style={[typo('body', s, size - 2), common, { lineHeight: Math.ceil((size - 2) * (script === 'devanagari' ? 1.9 : 1.65)) }]}>{s}</Text>;
+      // By the letters asked for, not by the first sign: a Hindi line with ੴ in it was given the Gurmukhi font, which has no Hindi letters.
+      : <Text style={[typo('body', s, size - 2), common, script === 'devanagari' ? { fontFamily: fonts.devanagari } : null, { lineHeight: Math.ceil((size - 2) * (script === 'devanagari' ? 1.9 : 1.65)) }]}>{hindiLine(s)}</Text>;
   };
   const nameOf = (s: PathSection | undefined) => sectionName(L, model, s);
   const most = model.unit ? model.last ?? 0 : model.list.length;

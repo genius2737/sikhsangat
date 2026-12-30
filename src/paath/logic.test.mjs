@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
-  BANI_NAMES, baniFolders, baniTitle, readerTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, mineFrom, MY_TEXT, removeFromMyNitnem, reciterSets, missingNitnem, nitnemCount,
+  BANI_NAMES, baniFolders, baniTitle, readerTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, mineFrom, MY_TEXT, findReciters, removeFromMyNitnem, reciterSets, missingNitnem, nitnemCount,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId, shownFolders,
 } from './logic.ts';
@@ -366,6 +366,17 @@ test('wiring: load state, Try again, and the Library as a source with Bani audio
   assert.match(folder, /rec\.load === 'ready' && \(!folder \|\| !folder\.count\)/);
   // the server serves the bani list with Bani audio fix alone (backend/test.js checks it live)
   assert.match(read('../../backend/server.js'), /parts\.length === 3 && parts\[2\] === 'banis'/);
+});
+
+test('the reciter drop-downs find a name typed in Gurmukhi, Hindi or English letters', () => {
+  const all = ['All', 'Giani Ram Singh', 'Baba Baljeet Singh (Dadu Sahib Wale)', 'Bhai Tarlochan Singh', 'Harbans Singh (Jagadhari Wale)'].map((label) => ({ value: label, label, keywords: label }));
+  const names = (q) => findReciters(all, q).map((c) => c.label);
+  for (const q of ['baljeet', 'Baljit', 'ਬਲਜੀਤ', 'बलजीत']) assert.deepEqual(names(q), ['Baba Baljeet Singh (Dadu Sahib Wale)'], q);
+  assert.deepEqual(names('ਤਰਲੋਚਨ'), ['Bhai Tarlochan Singh']);
+  assert.deepEqual(names('qqqq'), []);
+  assert.equal(names('').length, 5);
+  const src = read('./components.tsx');
+  assert.equal(src.match(/filter=\{findReciters\}/g).length, 2, 'both drop-downs');
 });
 
 let failed = 0;
