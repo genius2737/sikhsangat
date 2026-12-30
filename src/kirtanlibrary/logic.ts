@@ -218,7 +218,8 @@ export type SourceCount = { name: string; count: number };
 export type PlayCounts = { bar: number; official: number; none: number };
 export type KirtanPage = {
   ragas: RagaCount[]; unknownRaga: number; karaoke: number; tune: number; backing: number; ragis: RagiCount[]; sources: SourceCount[]; play: PlayCounts;
-  total: number; offset: number; limit: number; items: KirtanEntry[];
+  // sing: how many of these rows (the ragi, raga or words asked for) can be sung along with; karaoke is the whole library's.
+  total: number; sing: number; offset: number; limit: number; items: KirtanEntry[];
   // The Kirtan library list rows (official portals and playlists), sent with the first page only.
   portals: KirtanEntry[];
 };
@@ -266,7 +267,7 @@ export function cleanPage(raw: unknown, server = ''): KirtanPage | null {
   return {
     ragas: RAGAS.map((g) => ({ ...g, count: counts.get(g.id) ?? 0 })), unknownRaga: Number(r.unknownRaga) || 0, karaoke: Number(r.karaoke) || 0, tune: Number(r.tune) || 0, backing: Number(r.backing) || 0, ragis, sources,
     play: { bar: Number(pl.bar) || 0, official: Number(pl.official) || 0, none: Number(pl.none) || 0 },
-    total: Number(r.total) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items: cleanList(r.items, server), portals: cleanList(r.portals, server),
+    total: Number(r.total) || 0, sing: Number(r.sing ?? r.karaoke) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items: cleanList(r.items, server), portals: cleanList(r.portals, server),
   };
 }
 

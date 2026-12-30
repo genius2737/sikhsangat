@@ -334,7 +334,7 @@ function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', 
   }
   const lim = Math.max(1, Math.min(maxLimit, Number(limit) | 0 || 50));
   const off = Math.max(0, Number(offset) | 0);
-  return { total: hits.length, offset: off, limit: lim, items: hits.slice(off, off + lim) };
+  return { total: hits.length, sing: hits.filter((e) => e.karaoke).length, offset: off, limit: lim, items: hits.slice(off, off + lim) };
 }
 
 // What the app gets for one entry (no dashboard fields).
@@ -398,11 +398,12 @@ const publicEntries = (entries, web = false) => (entries || []).filter((e) => e.
 const MAX_PORTALS = 50;
 const portals = (entries) => (entries || []).filter((e) => e.from === 'list').slice(0, MAX_PORTALS);
 
+// sing: how many of the rows asked for can be sung along with (karaoke is the count of the whole library).
 // The public answer: counts for the filters, the Portals (first page only), then one page of entries.
 function view(entries, opts) {
   const shown = publicEntries(entries, !!(opts && opts.web));
   const page = query(shown, opts);
-  return { ...counts(shown), total: page.total, offset: page.offset, limit: page.limit, ...(page.offset ? {} : { portals: portals(shown).map(publicEntry) }), items: page.items.map(publicEntry) };
+  return { ...counts(shown), total: page.total, sing: page.sing, offset: page.offset, limit: page.limit, ...(page.offset ? {} : { portals: portals(shown).map(publicEntry) }), items: page.items.map(publicEntry) };
 }
 
 module.exports = { webShows, RAGAS, FORMS, LABELS, LIVE_KINDS, LIVE_NOTE, KIRTAN_HEADING, MAX_PAGE, UNKNOWN, ragaOfAng, ragaByName, ragaFromTitle, isLiveFeed,

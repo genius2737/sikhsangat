@@ -210,6 +210,8 @@ test('Back goes up one level everywhere, Karaoke only with no match says so, and
   assert.match(view, /none=\{karaoke \? noKaraoke : undefined\}/);
   assert.match(view, /action=\{L\.showAllKirtan\} onAction=\{\(\) => pickSing\(false\)\}/);
   assert.match(view, /page\.sources\.length > 1/);
+  assert.match(view, /const sings = fresh && page \? page\.sing : 0;/, 'the count of this list, not of the whole library');
+  assert.match(view, /\{inside \|\| q\.trim\(\) \? null : <Tabs<Mode>/, 'no tabs that do nothing on a list of its own');
 });
 
 console.log(`\n${n} kirtan library screen tests passed`);

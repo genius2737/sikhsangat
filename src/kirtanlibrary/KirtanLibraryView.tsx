@@ -143,12 +143,13 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   // Karaoke only hides the match: say so, and offer every recording.
   const noKaraoke = <StateNote art={EmptySearch} body={L.noKaraoke} action={L.showAllKirtan} onAction={() => pickSing(false)} />;
 
-  // The chosen ragi, raga or source: its name and the way back, first on the page.
+  // The chosen ragi, raga, source or whole list: its name and the way back, first on the page.
   const pickedTitle = raga ? (raga === UNKNOWN ? L.unknownRaga : ragaName(raga, lang)) : ragi ? (ragiShown || ragi || L.ragi) : source ? source : karaoke ? L.karaokeOnly : mode === 'all' ? L.allRecordings : L.all;
   const pickedRaga = raga && raga !== UNKNOWN ? RAGA_BY_ID.get(raga) : undefined;
-  const one = !!(raga || ragi || source);
+  // How many of what is on the page can be sung along with: of this ragi, this raga or these words, not of the whole library.
+  const sings = fresh && page ? page.sing : 0;
   const pickedHead = (
-    <View style={{ marginTop: one ? 0 : 16, marginBottom: 12 }}>
+    <View style={{ marginTop: 0, marginBottom: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         {inside && embedded ? <Pill label={L.back} icon="arrow-back" onPress={back} /> : null}
         <Text accessibilityRole="header" style={[typo('heading', pickedTitle), { color: th.ink, flex: 1 }]}>{pickedTitle}</Text>
@@ -163,8 +164,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
 
   const header = (
     <>
-      {one ? pickedHead : null}
-      {embedded || one ? null : <Opener>{L.intro}</Opener>}
+      {inside ? pickedHead : null}
+      {embedded || inside ? null : <Opener>{L.intro}</Opener>}
       {scopes ? <ScopedBox scope="kirtan" query={q} setQuery={find.setQuery} count={q.trim() && fresh && page ? page.total : null} searching={!!q.trim() && state === 'loading'}
         none={karaoke ? noKaraoke : undefined} /> : (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: th.line, backgroundColor: th.sunk, paddingHorizontal: 16 }}>
@@ -174,7 +175,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       </View>
       )}
       {elsewhere}
-      {one || q.trim() ? null : <Tabs<Mode> role="button" value={mode} onChange={pickMode} items={[
+      {inside || q.trim() ? null : <Tabs<Mode> role="button" value={mode} onChange={pickMode} items={[
         { key: 'ragi', label: L.byRagi },
         { key: 'raga', label: L.byRaga },
         // By source is a choice only when there are two sources or more.
@@ -211,9 +212,9 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           onChange={pickSource}
         />
       )}</View>}
-      {page && (page.karaoke > 0 || karaoke) ? (
+      {karaoke || sings > 0 ? (
         <View style={{ flexDirection: 'row', marginTop: 12 }}>
-          <Pill label={`${L.karaokeOnly} (${page.karaoke.toLocaleString()})`} active={karaoke} onPress={() => pickSing(!karaoke)} icon="mic-outline"
+          <Pill label={`${L.karaokeOnly}${fresh ? ` (${sings.toLocaleString()})` : ''}`} active={karaoke} onPress={() => pickSing(!karaoke)} icon="mic-outline"
             accessibilityLabel={`${L.karaokeOnly}. ${L.karaokeNote}`} />
         </View>
       ) : null}
@@ -284,7 +285,6 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       ) : null}
       {picked ? (
         <View>
-          {one || (q.trim() && !karaoke) ? null : pickedHead}
           {fresh && page && !(scopes && q.trim()) ? <Text style={[typo('label', recordingCount(page.total, lang)), { color: th.sub, marginVertical: 8 }]}>{recordingCount(page.total, lang)}</Text> : null}
           {fresh && page && page.total > 2 ? (
             <View accessibilityRole="radiogroup" accessibilityLabel={L.order} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>

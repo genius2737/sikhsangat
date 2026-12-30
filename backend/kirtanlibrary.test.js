@@ -139,10 +139,17 @@ test('counts per raga (every raga, SGGS order) and per ragi; filters by raga, ra
   const p = K.query(e, { offset: 5, limit: 1 }); assert.deepEqual([p.total, p.offset, p.limit, p.items.length], [7, 5, 1, 1]);
   assert.equal(K.query(e, { limit: 5000 }).limit, K.MAX_PAGE);
 });
+test('how many of the rows asked for can be sung along with, not of the whole library (30 Dec 2026: every ragi said 159)', () => {
+  const e = K.buildEntries({ rows, tracks, pothiLinks }), lib = e.filter((x) => x.trackId), marked = K.markKaraoke(e, new Map([[lib[0].trackId, 'A']]));
+  const mine = marked.find((x) => x.karaoke), other = K.publicEntries(marked).find((x) => x.ragi && x.ragi !== mine.ragi);
+  assert.equal(K.view(marked, {}).sing, 1);
+  assert.equal(K.view(marked, { ragi: mine.ragi }).sing, 1);
+  assert.deepEqual([K.view(marked, { ragi: other.ragi }).sing, K.view(marked, { ragi: other.ragi }).karaoke], [0, 1]);
+});
 test('the public entry and the query string', () => {
   const e = K.buildEntries({ rows, tracks, pothiLinks });
   const v = K.view(e, { raga: 'asa' });
-  assert.deepEqual(Object.keys(v).sort(), ['backing', 'items', 'karaoke', 'limit', 'offset', 'play', 'portals', 'ragas', 'ragis', 'sources', 'total', 'tune', 'unknownRaga']);
+  assert.deepEqual(Object.keys(v).sort(), ['backing', 'items', 'karaoke', 'limit', 'offset', 'play', 'portals', 'ragas', 'ragis', 'sing', 'sources', 'total', 'tune', 'unknownRaga']);
   assert.ok(v.items.every((x) => !('row' in x) && !('hay' in x)), 'no dashboard fields');
   assert.deepEqual(K.parseQuery(new URLSearchParams('raga=asa&ragi=Ragi%20A&q=x&from=library&offset=10&limit=20')).opts, { raga: 'asa', ragi: 'Ragi A', q: 'x', from: 'library', source: '', play: '', karaoke: false, offset: 10, limit: 20 });
   assert.equal(K.parseQuery(new URLSearchParams('raga=Asa')).field, 'raga', 'ids only');
