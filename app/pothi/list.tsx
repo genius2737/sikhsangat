@@ -44,7 +44,7 @@ export default function ListScreen() {
     update((s) => removeFromList(s, list.id, r.id));
     undo.offer(text, () => update((s) => putBack(s, list.id, r, at)));
   };
-  const remove = () => { setAsking(false); update((s) => deleteList(s, list.id)); router.back(); };
+  const remove = () => { setAsking(false); update((s) => deleteList(s, list.id)); router.dismissTo('/pothi/gutka' as never); };
 
   return (
     <>

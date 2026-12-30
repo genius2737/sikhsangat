@@ -9,7 +9,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { PlayMark } from '@/listen/page';
 import { useListen } from '@/listen/PlayerProvider';
-import { STEP, cleanOwn, keyOf, toItems, type OwnKind, type OwnPerson } from './logic';
+import { COLLECTION, STEP, cleanOwn, keyOf, toItems, type OwnKind, type OwnPerson } from './logic';
 
 const asked = new Map<string, Promise<OwnPerson[]>>(); // one request a kind and content version, shared by every page
 function ask(kind: OwnKind, version: number) {
@@ -54,7 +54,7 @@ export function OwnRecordings({ kind, title }: { kind: OwnKind; title: string })
         {series.items.slice(0, shown).map((x, i) => {
           const mine = item?.key === keyOf(x.id), playing = mine && phase !== 'paused' && phase !== 'error';
           return (
-            <Pressable key={x.id} onPress={() => { if (mine && phase !== 'error') toggle(); else playList(items, i, { collection: 'paath' }); }} accessibilityRole="button"
+            <Pressable key={x.id} onPress={() => { if (mine && phase !== 'error') toggle(); else playList(items, i, { collection: COLLECTION[kind] }); }} accessibilityRole="button"
               accessibilityLabel={`${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: pressed ? t.sand : 'transparent' })}>
               <Text style={[typo('body', x.title), { color: t.ink, flex: 1 }]}>{x.title}</Text>

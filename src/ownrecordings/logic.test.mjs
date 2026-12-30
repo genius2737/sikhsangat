@@ -1,6 +1,7 @@
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ownrecordings/logic.test.mjs
 import assert from 'node:assert/strict';
-import { cleanOwn, keyOf, toItems } from './logic.ts';
+import { readFileSync } from 'node:fs';
+import { COLLECTION, cleanOwn, keyOf, toItems } from './logic.ts';
 import { playerHome } from '../listen/home.ts';
 import { groupPeople } from '../raginame/logic.ts';
 
@@ -16,4 +17,7 @@ assert.equal(playerHome(items[0], { listen: true, library: true }), '/katha', 't
 // "Ragi not known" (our own recordings) and an empty name are one entry, last in the list.
 const g = groupPeople([{ name: 'Ragi not known', count: 26 }, { name: '', count: 3 }, { name: 'Bhai Test Singh', count: 1 }]);
 assert.deepEqual(g.map((p) => [p.unknown, p.count]), [[false, 1], [true, 29]]);
+// The player was headed "Paath" while katha played.
+assert.deepEqual(COLLECTION, { katha: 'other', sehaj: 'paath', paath: 'paath', simran: 'other' });
+assert.match(readFileSync(new URL('./OwnRecordings.tsx', import.meta.url), 'utf8'), /collection: COLLECTION\[kind\]/);
 console.log('ownrecordings: all passed');

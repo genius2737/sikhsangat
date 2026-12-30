@@ -6,7 +6,7 @@ import { EmptySearch } from '@/art';
 import { Icon } from '@/art/Icon';
 import { StateNote, SearchField } from '@/page/parts';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, MINE, Origin, Place, RADII, SEARCH_LIMIT_MS, errorText, mapName, noLocationNote, savedLabel, shownName, waitText } from '@/gurdwaras/logic';
-import { checkedNear, historicNear, sameTown, toChecked, townOf, withoutChecked } from '@/gurdwaras/checked';
+import { checkedNear, historicNear, sameTown, toChecked, townOf, withinKm, withoutChecked } from '@/gurdwaras/checked';
 import { SAY, findNear, findTown } from '@/gurdwaras/find';
 import { cityOf, didYouMean, suggest } from '../backend/gurdwaracities.js';
 import { locate, locationPermission, openAreaMap, useSavedResults } from '@/gurdwaras/hooks';
@@ -123,6 +123,7 @@ function Gurdwaras() {
 
   const askAndLocate = async () => {
     setExplain(false); setBusy('Finding your location…'); setError(''); looking.current = '';
+    again.current = askAndLocate; // Try again after a cancel looks here again, not in the town searched before
     const ctl = newJob();
     // The clock starts at the tap and again once location is allowed: the system prompt's time does not count.
     let deadline = startClock();
@@ -183,7 +184,8 @@ function Gurdwaras() {
   }, [city, own]);
   const find = useScoped('gurdwaras-near', list ?? NO_PLACES, placeText);
   const shown = all || find.active ? find.shown : find.shown.slice(0, FIRST_SHOWN);
-  const total = already + (mapList?.length ?? 0);
+  // A well-known one of the town may stand farther out than the distance chosen: it is shown, and not counted as inside it.
+  const inside = shownFor ? withinKm([...checked, ...historic, ...(mapList ?? [])], shownFor.km) : 0;
   const history = useMemo(() => on(FLAG.historic) && toHistoric(content.historic_gurdwaras).length > 0, [on, content.historic_gurdwaras]);
   const place = (label: string) => (label === MINE ? ct('your location') : label);
 
@@ -262,9 +264,9 @@ function Gurdwaras() {
       {/* What was found, how far to look (also after a search that failed: a smaller distance may answer), and the searched area on Google's or OpenStreetMap's own map (app/gurdwara-map.tsx). */}
       {!busy && search.current ? (
         <View style={{ gap: 10, marginBottom: 8 }}>
-          {shownFor && total ? (
+          {shownFor && inside ? (
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[typo('bodyStrong', ct('Gurdwaras')), { color: t.ink }]}>
-              {total === 1 ? ct('1 Gurdwara') : ct('{n} Gurdwaras', { n: total })} {ct('within {km} km of {label}', { km: shownFor.km, label: place(shownFor.label) })}
+              {inside === 1 ? ct('1 Gurdwara') : ct('{n} Gurdwaras', { n: inside })} {ct('within {km} km of {label}', { km: shownFor.km, label: place(shownFor.label) })}
             </Text>
           ) : null}
           <Row gap={8}>
@@ -279,7 +281,7 @@ function Gurdwaras() {
       {checked.length ? (
         <View style={{ marginTop: 8 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('Checked by us')), { color: t.sub }]}>{ct('Checked by us')}</Text>
-          <Cols gap={12}>
+          <Cols gap={28}>
           {checked.map((p) => <PlaceCard key={p.id} p={p} about={search.current?.label === MINE} />)}
           </Cols>
         </View>
@@ -288,7 +290,7 @@ function Gurdwaras() {
       {historic.length ? (
         <View style={{ marginTop: 8 }}>
           <Text accessibilityRole="header" style={[typo('label', ct('Historical Gurdwaras')), { color: t.sub }]}>{ct('Historical Gurdwaras')}</Text>
-          <Cols gap={12}>
+          <Cols gap={28}>
           {historic.map((p) => <PlaceCard key={p.id} p={p} about={search.current?.label === MINE} />)}
           </Cols>
         </View>
@@ -303,7 +305,7 @@ function Gurdwaras() {
             </Card>
           ) : already ? <Text accessibilityRole="header" style={[typo('label', ct('More Gurdwaras')), { color: t.sub, marginBottom: 2 }]}>{ct('More Gurdwaras')}</Text> : null}
           {find.on && (list.length > SEARCH_FROM || find.query) ? <ScopedBox scope="gurdwaras" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
-          <Cols gap={12}>
+          <Cols gap={28}>
           {shown.map((p) => <PlaceCard key={p.id} p={p} about={(showingSaved ? saved?.label : shownFor?.label) === MINE} />)}
           </Cols>
           {shown.length < find.shown.length ? <Button title={ct('Show {n} more', { n: find.shown.length - shown.length })} tone="ghost" icon="chevron-down" onPress={() => setAll(true)} style={{ marginTop: 12 }} /> : null}

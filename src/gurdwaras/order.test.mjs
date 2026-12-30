@@ -22,6 +22,10 @@ test('nearest first, and the distance shown is the real distance from the search
   }
 });
 
+test('Try again after a cancelled search near me looks near me again, not in the town searched before', () => {
+  assert.match(screen.split('const askAndLocate')[1].split('const openCity')[0], /again\.current = askAndLocate;/);
+});
+
 test('a different search point gives a different order (the list is not in a fixed order)', () => {
   // A Gurdwara drawn twice keeps the nearer drawing, so its id and name can change with the search point: compare counts.
   const a = parseOverpass(amritsar, { lat: 31.62, lon: 74.8765 });

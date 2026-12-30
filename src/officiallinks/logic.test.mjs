@@ -178,6 +178,17 @@ test('Meditative Gurbani: folders of recordings that play here; our own come onl
   assert.equal(cleanRows([{ id: 'x', title: 'X', url: 'https://example.org/a.mp3', stream: 'https://example.org/a.mp3' }], 'https://s')[0].stream, 'https://example.org/a.mp3');
 });
 
+test('our own row shows Pause only while it plays, and says so to a screen reader', () => {
+  const page = read('./OfficialLinks.tsx');
+  assert.match(page, /const playing = mine && phase !== 'paused' && phase !== 'error'/, 'a paused or failed one shows Play again');
+  assert.match(page, /<PlayMark playing=\{playing\} current=\{mine\} \/>/);
+  assert.match(page, /ct\(playing \? 'Pause \{title\}' : 'Play \{title\}'/);
+});
+
+test('without the internet the page says that playing needs it, as SikhNet Play does', () => {
+  assert.match(read('./OfficialLinks.tsx'), /API_URL && !online && !reading \?[^\n]*LABELS\[chromeLang\]\.offline/);
+});
+
 let n = 0;
 for (const [name, fn] of tests) { fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} official links app tests passed`);

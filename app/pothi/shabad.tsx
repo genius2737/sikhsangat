@@ -20,7 +20,7 @@ import { useContent } from '@/content';
 import { useFavFolders, useSaveItem } from '@/favourites/FavSheet';
 import { useFavWords } from '@/favourites/useFavWords';
 import {
-  FAV_ID, SIZE_STEP, SPEEDS, addToList, aidsOfLine, clampSize, createList, inList, lineAt, listById, newListId, pushRecent,
+  FAV_ID, MAX_LISTS, SIZE_STEP, SPEEDS, addToList, aidsOfLine, clampSize, createList, inList, lineAt, listById, listFull, listsFull, newListId, pushRecent,
   refOf, removeFromList, shareText, stepInList, type PothiLine, type PothiShabad, type Prefs,
 } from '@/pothi/logic';
 import { loadShabad, update } from '@/pothi/storage';
@@ -187,7 +187,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.reader }}>
-      <Stack.Screen options={{ title: ref0 ? (shabad?.ang ? S.ang(shabad.ang) : S.title) : '', headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink }} />
+      <Stack.Screen options={{ title: ref0 ? (shabad?.ang ? S.ang(shabad.ang) : S.title) : err ? S.title : '', headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink }} />
       {p.night ? <StatusBar style="light" /> : null}
       {p.awake ? <Awake /> : null}
       {err ? (
@@ -281,7 +281,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
           </View>
         </View>
       ) : null}
-      {shabad ? <ListPicker visible={picker} onClose={() => setPicker(false)} shabad={shabad} t={t} say={say} /> : null}
+      {shabad ? <ListPicker visible={picker} onClose={() => setPicker(false)} shabad={shabad} t={t} /> : null}
     </View>
   );
 }
@@ -305,7 +305,7 @@ const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, gurmukhi, 
       {roman && l.roman ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 4 }}>{l.roman}</Text> : null}
       {(letters || (hindi && !l.hindi)) && l.hindiLetters ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.devanagari, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{l.hindiLetters}</Text> : null}
       {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{tidyMeaning(l.punjabi)}</Text> : null}
-      {hindi && l.hindi ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{tidyMeaning(l.hindi)}</Text> : null}
+      {hindi && l.hindi ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.devanagari, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{tidyMeaning(l.hindi)}</Text> : null}
       {english && l.english ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 4 }}>{l.english}</Text> : null}
     </Pressable>
   );
@@ -335,7 +335,7 @@ function BarButton({ t, icon, label, a11y, active, expanded, disabled, onPress }
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
       accessibilityState={{ selected: !!active, disabled: !!disabled, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
-      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.sand : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1, gap: 2, backgroundColor: active ? t.sand : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}
     >
       <Icon name={icon} size={20} color={active ? t.ink : t.icon} />
       <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={lines(1)}>{label}</Text>
@@ -344,14 +344,17 @@ function BarButton({ t, icon, label, a11y, active, expanded, disabled, onPress }
 }
 
 // Add to (or take out of) any list, or make a new one on the spot.
-function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; onClose: () => void; shabad: PothiShabad; t: Palette; say: (m: string) => void }) {
+function ListPicker({ visible, onClose, shabad, t }: { visible: boolean; onClose: () => void; shabad: PothiShabad; t: Palette }) {
   const { S } = usePothiWords();
   const st = usePothiLists();
   const saved = useSavedShabads();
   const [name, setName] = useState('');
+  const [said, say] = useState(''); // in this sheet: the page's own note would stand behind it
+  useEffect(() => { if (!visible) say(''); }, [visible]);
   const r = refOf(shabad);
   const toggle = (listId: string, listName: string) => {
     const has = inList(st, listId, r.id);
+    if (!has && listFull(st, listId)) return say(S.listFull);
     if (listId === FAV_ID) saved.toggle(r);
     else update((s) => (has ? removeFromList(s, listId, r.id) : addToList(s, listId, r)));
     say(has ? S.removed(listName) : S.added(listName));
@@ -359,6 +362,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
   const make = () => {
     const n = name.trim();
     if (!n) return;
+    if (listsFull(st)) return say(S.listsFull(MAX_LISTS));
     update((s) => { const id = newListId(s, Date.now()); const c = createList(s, n, id); return c ? addToList(c, id, r) : null; });
     setName('');
     say(S.added(n));
@@ -389,6 +393,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
               <Button title={S.newList} icon="add" onPress={make} disabled={!name.trim()} />
             </View>
           </ScrollView>
+          <View accessibilityLiveRegion="polite">{said ? <Text style={[typo('small', said), { color: t.ink, marginTop: 12 }]}>{said}</Text> : null}</View>
           <Button title={S.done} onPress={onClose} style={{ marginTop: 16 }} />
         </View>
       </View>

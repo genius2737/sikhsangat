@@ -150,6 +150,7 @@ export const S = {
   moveDown: 'Move down',
   remove: 'Remove',
   listFull: 'This list is full.',
+  listsFull: (n: number) => `You have ${n} lists, the most there can be. Delete one to make a new one.`,
   savedOffline: 'Shabads in your lists open without internet.',
   inLists: (n: number) => `In ${n} list${n === 1 ? '' : 's'}`,
   pickList: 'Add to which list?',

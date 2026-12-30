@@ -11,7 +11,7 @@ import { router, Stack } from 'expo-router';
 import { Button, GText, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, radius, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, restoreRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
+import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, restoreRecent, scriptRuns, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
 import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
 import { update } from '@/pothi/storage';
 import { usePothiLists } from '@/pothi/saved';
@@ -91,7 +91,7 @@ export default function Pothi() {
         {mode === 'letters' ? (
           <View style={{ marginTop: 12, gap: 10 }}>
             {three ? <LangSwitcher value={pad} onChange={(lang) => setKb({ ...kb, lang })} /> : null}
-            <Text style={[typo('small', S.lettersBox), { color: t.sub }]}>{pad === 'en' ? S.lettersHelpEn : pad === 'hi' ? S.lettersHelpHi : S.lettersHelp}</Text>
+            <Text style={[typo('small', S.lettersBox), { color: t.sub }]}>{scriptRuns(pad === 'en' ? S.lettersHelpEn : pad === 'hi' ? S.lettersHelpHi : S.lettersHelp).map((x, i) => <Text key={i} style={x.hi ? { fontFamily: fonts.devanagari } : x.pa ? { fontFamily: fonts.gurmukhi } : null}>{x.text}</Text>)}</Text>
             {three ? (
               // A real box, so the phone's or computer's own keyboard types the letters too.
               <TextBox
@@ -137,7 +137,7 @@ export default function Pothi() {
               autoCapitalize="none"
               returnKeyType="search"
               accessibilityLabel={S.byWords}
-              style={{ minHeight: 52, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18 }}
+              style={{ minHeight: 52, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: typo('body', words || S.wordsPlaceholder).fontFamily, fontSize: 18 }}
             />
             <LangHint />
             {wordsMode(wq, false) !== 'gurmukhi' ? <View style={{ flexDirection: 'row' }}><Pill label={S.wordsEnglish} active={english} onPress={() => setEnglish(!english)} /></View> : null}
@@ -165,11 +165,13 @@ export default function Pothi() {
             </View>
             {!angOf(angText) && (angText || askedAng) ? <Message text={S.angBad} /> : null}
             {ang ? (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Button title={S.prevAng} tone="ghost" icon="chevron-back" onPress={() => goAng(Math.max(1, ang - 1))} />
-                <Text style={[typo('heading', S.byAng), { color: t.ink }]}>{S.ang(ang)}</Text>
-                <Button title={S.nextAng} tone="ghost" icon="chevron-forward" onPress={() => goAng(Math.min(1430, ang + 1))} />
-              </View>
+              <>
+                <Text accessibilityRole="header" style={[typo('heading', S.byAng), { color: t.ink, textAlign: 'center' }]}>{S.ang(ang)}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 }}>
+                  <Button title={S.prevAng} tone="ghost" icon="chevron-back" disabled={ang <= 1} onPress={() => goAng(ang - 1)} />
+                  <Button title={S.nextAng} tone="ghost" icon="chevron-forward" disabled={ang >= 1430} onPress={() => goAng(ang + 1)} />
+                </View>
+              </>
             ) : null}
             {angLoad.state.kind === 'loading' ? <ActivityIndicator color={t.icon} style={{ marginTop: 12 }} /> : null}
             {angLoad.state.kind === 'error' ? <Message art="offline" text={S.needsNet} retry={angLoad.retry} /> : null}

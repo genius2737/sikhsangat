@@ -42,6 +42,8 @@ export function checkedNear(rows: CheckedRow[], origin: Origin, radiusKm: number
     .sort((a, b) => a.km - b.km)
     .map(({ r, km }) => ({ id: `own/${r.id}`, name: r.name, altName: r.gurmukhi, address: r.address, lat: r.lat, lon: r.lon, km }));
 }
+/** How many are inside the distance: the line above the results says "within 15 km". */
+export const withinKm = (places: Place[], km: number): number => places.filter((p) => p.km <= km).length;
 // The map's results without the ones the checked list already shows (the same name close by, or a map entry with no name
 // of its own, only "Gurdwara", at the same spot). Two different Gurdwaras beside each other both stay.
 export const withoutChecked = (map: Place[], checked: Place[]): Place[] => map.filter((p) => !checked.some((c) => twins(c, p) || (!core(p.name) && distanceKm(c, p) < 0.15)));

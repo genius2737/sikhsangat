@@ -9,7 +9,7 @@ import { EntryRow, StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
 import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
@@ -27,6 +27,7 @@ import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { KathaFound, useKathaFound } from './KathaFound';
+import { LABELS } from '@/sikhnetplay/logic';
 
 const FOLD_FROM = 4; // more groups than this stand as rows that open
 
@@ -43,7 +44,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
   // A row with a saved copy (src/savedpages, such as a sikh-history.com page) is listed: the app's own reader shows it.
-  const { content } = useContent();
+  const { content, online } = useContent();
   // hasSaved: the list of saved pages, so the rows are worked out again when it arrives.
   const { has: hasSaved } = useSavedPages();
   const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), hasSaved(r.url)) || !isDeadHere(r.url)), [all, hasSaved]);
@@ -58,7 +59,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const rows = useMemo(() => listed.filter(keep).filter((r) => !(list === 'history_links' && Platform.OS === 'web' && !hasSavedCopy(r.url))), [listed, keep, list, hasSaved]); // eslint-disable-line react-hooks/exhaustive-deps
   // Every row the website leaves out is counted (also those of sites that refuse to be shown), so the number is true.
   const onPhone = onPhoneNote(all.length - rows.length, lang);
-  const { item: current, play, toggle } = useListen();
+  const { item: current, phase, play, toggle } = useListen();
   const rowPlayOf = useRowPlay(); // feat_inpage_play; History rows are reading pages, not audio
   const inPage = useInPage();
   const sections = useMemo(() => sectionsOf(list, rows, Object.keys(sectionTop || {})), [list, rows, sectionTop]);
@@ -104,7 +105,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const linkRow = (r: LinkRow) => {
     const name = nameOf(r);
     const plays = tapAction(r) === 'play';
-    const playing = plays && !!current && current.key === toPlayerItem(r).key;
+    const mine = plays && !!current && current.key === toPlayerItem(r).key;
+    const playing = mine && phase !== 'paused' && phase !== 'error'; // as the player has it, so a paused one shows Play again
     const detail = detailOf({ ...r, group: '', site: reading ? r.site : '', event: eventIn(r.event, ct, chromeLang) }); // the group is the heading above the row, and every site is named at the end of the list
     const here = rowPlayOf && !plays && list !== 'history_links' ? rowPlayOf(r.url, r.title) : null;
     const words = here ? here.words : ct(buttonText(r, reading));
@@ -112,14 +114,14 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     const under = [detail, reading || (!plays && !here?.play && !listens) ? words : ''].filter(Boolean).join(' · '); // the mark says the rest
     return (
       <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays || here?.play ? 'button' : 'link'}
-        accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${name}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
+        accessibilityLabel={plays ? [ct(playing ? 'Pause {title}' : 'Play {title}', { title: name }), detail].filter(Boolean).join('. ') : here ? [here.name, detail].filter(Boolean).join('. ') : `${name}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('label', name, 16), { color: th.ink }]}>{name}</Text>
           {under ? <Text style={[typo('small', under), { color: th.sub }]}>{under}</Text> : null}
         </View>
         {here?.play ? <InPageMark current={inPage?.url === r.url} />
-          : plays ? <PlayMark playing={playing} current={playing} />
+          : plays ? <PlayMark playing={playing} current={mine} />
           : <Icon name={listens ? 'chevron-forward' : tapAction(r) === 'embed' ? 'play-circle-outline' : 'document-text-outline'} size={20} color={th.icon} />}
       </Pressable>
     );
@@ -129,6 +131,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     <View style={{ marginTop: 16 }}>
       {heading ? <SectionTitle title={ct(heading)} /> : null}
       {intro ? <P muted>{ct(intro)}</P> : null}
+      {API_URL && !online && !reading ? <Text accessibilityLiveRegion="polite" style={[typo('small', LABELS[chromeLang].offline), { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginTop: 12 }]}>{LABELS[chromeLang].offline}</Text> : null}
       {sections.length > 1 && !q.trim() ? (
         <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(ct(x), counts[x] || 0), a11y: ct('{name} section, {n}', { name: ct(x), n: counts[x] || 0 }) }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}

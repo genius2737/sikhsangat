@@ -6,7 +6,7 @@ import { router, Stack } from 'expo-router';
 import { Button, GText, MIN_TOUCH, radius, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { FAV_ID, createList, moveList, newListId } from '@/pothi/logic';
+import { FAV_ID, MAX_LISTS, createList, listsFull, moveList, newListId } from '@/pothi/logic';
 import { update } from '@/pothi/storage';
 import { usePothiLists } from '@/pothi/saved';
 import { COLUMN, IconButton, PothiOff } from '@/pothi/components';
@@ -21,9 +21,10 @@ export default function Gutka() {
   const st = usePothiLists();
   const [name, setName] = useState('');
   if (!on('pothi')) return <PothiOff />;
+  const full = listsFull(st);
   const make = () => {
     const n = name.trim();
-    if (!n) return;
+    if (!n || full) return;
     update((s) => createList(s, n, newListId(s, Date.now())));
     setName('');
   };
@@ -58,7 +59,8 @@ export default function Gutka() {
             style={{ flexGrow: 1, flexBasis: 180, minWidth: 0, minHeight: MIN_TOUCH + 4, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: typo('body', name || S.newListHint).fontFamily, fontSize: 16 }} />
           <Button title={S.create} icon="add" onPress={make} disabled={!name.trim()} />
         </View>
-        {!name.trim() ? <Text style={[typo('small', S.needName), { color: t.sub, marginTop: 6 }]}>{S.needName}</Text> : null}
+        {full ? <Text accessibilityLiveRegion="polite" style={[typo('small', S.listsFull(MAX_LISTS)), { color: t.ink, marginTop: 6 }]}>{S.listsFull(MAX_LISTS)}</Text>
+          : !name.trim() ? <Text style={[typo('small', S.needName), { color: t.sub, marginTop: 6 }]}>{S.needName}</Text> : null}
       </ScrollView>
     </>
   );

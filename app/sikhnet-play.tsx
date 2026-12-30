@@ -3,7 +3,7 @@
 // player. Nothing is downloaded or stored here, and nothing starts by itself. The category or artist chosen is in the address, so Back works.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { ArchGrid, ArchTile, Button, ListGroup, Pill, Screen, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
@@ -35,6 +35,8 @@ export default function SikhnetPlay() {
   const [query, setQuery] = useState(one(p.q) ?? ''); // q: what was typed in the Kirtan library
   const place = `${one(p.cat)}/${one(p.artist)}/${by}`, was = useRef(place);
   const [shown, setShown] = useState(PAGE);
+  const under = useNavigation().getState();
+  const fromList = !!under && under.routes[under.index - 1]?.name === 'sikhnet-play';
   const enabled = on('sikhnet_links');
   const rowPlayOf = useRowPlay(lang); // feat_inpage_play: each row says it plays in the app's player (src/pageaudio)
 
@@ -96,9 +98,9 @@ export default function SikhnetPlay() {
           <>
             {picked ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-                {/* Opened from a shared address there is no arrow in the top bar: this is the way to the whole list. */}
-                {router.canGoBack() ? null : <Pill label={L.back} icon="arrow-back" onPress={() => router.replace('/sikhnet-play' as never)} />}
                 <Text accessibilityRole="header" style={[typo('heading', heading), { color: t.ink, flex: 1 }]}>{heading}</Text>
+                {/* Opened by its address or from another page, Back does not lead to the whole list: this does. */}
+                {fromList ? null : <Pill label={artist != null ? L.artists : L.categories} icon="list" onPress={() => router.replace((artist != null ? '/sikhnet-play?by=artist' : '/sikhnet-play') as never)} />}
               </View>
             ) : (
               <Tabs<'category' | 'artist'> role="button" value={by} onChange={setBy} items={[{ key: 'category', label: L.categories }, { key: 'artist', label: L.artists }]} />

@@ -21,6 +21,9 @@ export function cleanOwn(raw: unknown): OwnPerson[] {
 // Where each kind stands in the app, so the player leads back to it.
 export const HOME: Record<OwnKind, string> = { katha: '/katha', sehaj: '/sehaj-paath', paath: '/paath', simran: '/simran' };
 
+// What the player calls it, and whose "when it ends" choice it follows: katha and simran are not Paath.
+export const COLLECTION: Record<OwnKind, 'paath' | 'other'> = { katha: 'other', sehaj: 'paath', paath: 'paath', simran: 'other' };
+
 export const keyOf = (id: string) => `kirtan:own:${id}`;
 // One series as the player's list: it plays on in this order. The name of the series is in the title when the title alone says too little ("Part 3").
 export function toItems(kind: OwnKind, person: string, series: OwnSeries, server: string, notNamed: string) {

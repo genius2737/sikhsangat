@@ -546,4 +546,17 @@ test('a date that is wrong opens the folded details it stands in, so Save never 
   assert.match(read('./components.tsx'), /useEffect\(\(\) => \{ if \(wrong\) setOpen\(true\); \}, \[wrong\]\);/);
 });
 
+test('Start the tree from this person leads to the tree, and Remove and Save lead on even on a page opened by its address', () => {
+  const page = readFileSync(new URL('../../app/familytree/person.tsx', import.meta.url), 'utf8');
+  assert.match(page, /const toTree = \(\) => router\.dismissTo\(\{ pathname: '\/familytree\/tree', params: \{ id: tree\.id \} \}\);/);
+  assert.match(page, /rootId: p\.id, collapsed: \[\] \}\); toTree\(\);/);
+  assert.doesNotMatch(page + readFileSync(new URL('../../app/familytree/edit.tsx', import.meta.url), 'utf8'), /router\.back\(\)/, 'on a page opened by its address Back is Home');
+});
+
+test('labels keep to one script, and a box shows Punjabi and Hindi in their own letters', () => {
+  assert.deepEqual([HI.addGurmukhi, HI.nameGurmukhi].filter((x) => /[\u0A00-\u0A7F]/.test(x)), [], 'the label font has no Gurmukhi beside Hindi');
+  assert.doesNotMatch(PA.nameGurmukhi, /\(/, 'the word was there twice');
+  assert.match(readFileSync(new URL('./components.tsx', import.meta.url), 'utf8'), /typo\('body', value \|\| placeholder\)\.fontFamily/);
+});
+
 console.log(`\n${n} family tree tests passed`);
