@@ -18,12 +18,14 @@ import { recordingCount } from '@/kirtanlibrary/logic';
 import { PageLanguage } from '@/listen/PageLanguage';
 import { LABELS, PAGE, TITLE, filterTracks, groups, readableTitle, trackUrl, type Catalogue, type TrackRow } from '@/sikhnetplay/logic';
 import { HomeButton } from '@/page/WayOn';
+import { useChrome } from '@/chrome/useChrome';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const index = (v: string | undefined, size: number) => (v != null && /^\d+$/.test(v) && Number(v) < size ? Number(v) : undefined);
 
 export default function SikhnetPlay() {
   const t = useTheme();
+  const ct = useChrome(); // the name in the top bar follows the app language, as on More and Listen
   const { on, online } = useContent();
   const [lang, setLang] = useKirtanLang();
   const L = LABELS[lang];
@@ -60,7 +62,7 @@ export default function SikhnetPlay() {
     () => (data && !picked ? (by === 'artist' ? searchAny(three, query, (q) => groups(data, 'artist', q)) : groups(data, 'category')) : []),
     [data, picked, by, query, three]);
 
-  const title = <Stack.Screen options={{ title: TITLE }} />;
+  const title = <Stack.Screen options={{ title: ct(TITLE) }} />;
   if (!enabled) return <Screen grid>{title}<StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
 
   const typed = (v: string) => { setQuery(v); setShown(PAGE); };
@@ -119,7 +121,7 @@ export default function SikhnetPlay() {
             ) : !found.length ? <StateNote art={EmptySearch} body={L.noResults} />
               : by === 'category' ? (
                 <ArchGrid flat>
-                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name} detail={recordingCount(n, lang)} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
+                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name} detail={recordingCount(n, lang)} mark={n.toLocaleString()} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
                 </ArchGrid>
               ) : (
                 <>

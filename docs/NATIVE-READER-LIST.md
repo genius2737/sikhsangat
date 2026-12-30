@@ -283,8 +283,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Paused | ਰੁਕਿਆ ਹੋਇਆ | रुका हुआ |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Couldn't play. Tap to try again. | ਚੱਲ ਨਹੀਂ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਦਬਾਓ। | चल नहीं सका। फिर कोशिश करने के लिए दबाएँ। |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | The line being sung is highlighted. | ਜਿਹੜੀ ਤੁਕ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਉਹ ਵੱਖਰੀ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ। | जो पंक्ति गाई जा रही है, वह अलग दिखाई जाती है। |
-| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Auto-scroll | ਆਪੇ ਸਕਰੋਲ | अपने आप स्क्रोल |
-| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Stop scroll | ਸਕਰੋਲ ਰੋਕੋ | स्क्रोल रोकें |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Auto-scroll | ਸਕ੍ਰੋਲ | स्क्रोल |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Stop scroll | ਸਕ੍ਰੋਲ ਰੋਕੋ | स्क्रोल रोकें |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Speed: 3 | ਰਫ਼ਤਾਰ: 3 | गति: 3 |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Speed: 3. Tap to change. | ਰਫ਼ਤਾਰ: 3। ਬਦਲਣ ਲਈ ਦਬਾਓ। | गति: 3। बदलने के लिए दबाएँ। |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Very slow | ਬਹੁਤ ਹੌਲੀ | बहुत धीमी |
@@ -310,7 +310,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Yes, delete | ਹਾਂ, ਮਿਟਾਓ | हाँ, मिटाएँ |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Cancel | ਰੱਦ ਕਰੋ | रद्द करें |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Done | ਹੋ ਗਿਆ | हो गया |
-| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | No Shabads in this list yet. Open a Shabad and tap Add to a list. | ਇਸ ਸੂਚੀ ਵਿੱਚ ਅਜੇ ਕੋਈ ਸ਼ਬਦ ਨਹੀਂ ਹੈ। ਕੋਈ ਸ਼ਬਦ ਖੋਲ੍ਹੋ ਅਤੇ "ਸੂਚੀ ਵਿੱਚ ਜੋੜੋ" ਦਬਾਓ। | इस सूची में अभी कोई शबद नहीं है। कोई शबद खोलें और "सूची में जोड़ें" दबाएँ। |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | No Shabads in this list yet. Open a Shabad, press More, then Add to a list. | ਇਸ ਸੂਚੀ ਵਿੱਚ ਅਜੇ ਕੋਈ ਸ਼ਬਦ ਨਹੀਂ ਹੈ। ਕੋਈ ਸ਼ਬਦ ਖੋਲ੍ਹੋ, "ਹੋਰ" ਦਬਾਓ, ਫਿਰ "ਸੂਚੀ ਵਿੱਚ ਜੋੜੋ"। | इस सूची में अभी कोई शबद नहीं है। कोई शबद खोलें, "और" दबाएँ, फिर "सूची में जोड़ें"। |
+| src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | No saved Shabads yet. Open a Shabad and press Save. | ਅਜੇ ਕੋਈ ਸ਼ਬਦ ਸੰਭਾਲਿਆ ਨਹੀਂ। ਕੋਈ ਸ਼ਬਦ ਖੋਲ੍ਹੋ ਅਤੇ "ਸੰਭਾਲੋ" ਦਬਾਓ। | अभी कोई शबद सहेजा नहीं है। कोई शबद खोलें और "सहेजें" दबाएँ। |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | This list is not on this phone any more. | ਇਹ ਸੂਚੀ ਹੁਣ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਨਹੀਂ ਹੈ। | यह सूची अब इस फ़ोन में नहीं है। |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | 3 Shabads | 3 ਸ਼ਬਦ | 3 शबद |
 | src/pothi/translations.ts (Kirtan Pothi: finding, reading, playing along, lists; 3 and 4 stand for any name or number) (NEW DRAFT) | Move up | ਉੱਪਰ ਕਰੋ | ऊपर करें |
@@ -712,9 +713,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Sing | ਗਾਓ | गाएँ |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | This recording could not be found. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਲੱਭ ਸਕੀ। | यह रिकॉर्डिंग नहीं मिल सकी। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The Kirtan library is not switched on in this version of the app. | ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਐਪ ਦੇ ਇਸ ਵਰਜ਼ਨ ਵਿੱਚ ਚਾਲੂ ਨਹੀਂ ਹੈ। | कीर्तन लाइब्रेरी ऐप के इस संस्करण में चालू नहीं है। |
-| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The words could not be loaded. Check the connection, then tap Try again. | ਬੋਲ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ" ਦਬਾਓ। | बोल लोड नहीं हो सके। कनेक्शन जाँचें, फिर "फिर से कोशिश करें" दबाएँ। |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The words could not be loaded. Check the connection, then tap Try again. | ਬੋਲ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ" ਦਬਾਓ। | बोल लोड नहीं हो सके। कनेक्शन जाँचें, फिर "फिर कोशिश करें" दबाएँ। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | This recording has no karaoke lines to sing with yet. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਨਾਲ ਗਾਉਣ ਲਈ ਹਾਲੇ ਕੋਈ ਕਰਾਓਕੇ ਪੰਕਤੀ ਨਹੀਂ ਹੈ। | इस रिकॉर्डिंग में साथ गाने के लिए अभी कोई कराओके पंक्ति नहीं है। |
-| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The recording could not be loaded. Check the connection, then tap Try again. | ਰਿਕਾਰਡਿੰਗ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ" ਦਬਾਓ। | रिकॉर्डिंग लोड नहीं हो सकी। कनेक्शन जाँचें, फिर "फिर से कोशिश करें" दबाएँ। |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The recording could not be loaded. Check the connection, then tap Try again. | ਰਿਕਾਰਡਿੰਗ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ" ਦਬਾਓ। | रिकॉर्डिंग लोड नहीं हो सकी। कनेक्शन जाँचें, फिर "फिर कोशिश करें" दबाएँ। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | This recording has no karaoke lines to sing with. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਨਾਲ ਗਾਉਣ ਲਈ ਕੋਈ ਕਰਾਓਕੇ ਪੰਕਤੀ ਨਹੀਂ ਹੈ। | इस रिकॉर्डिंग में साथ गाने के लिए कोई कराओके पंक्ति नहीं है। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | {n} lines to sing. | ਗਾਉਣ ਲਈ {n} ਪੰਕਤੀਆਂ। | गाने के लिए {n} पंक्तियाँ। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | {n} lines to sing, with the ragi's tune. | ਗਾਉਣ ਲਈ {n} ਪੰਕਤੀਆਂ, ਰਾਗੀ ਦੀ ਧੁਨ ਨਾਲ। | गाने के लिए {n} पंक्तियाँ, रागी की धुन के साथ। |
@@ -3215,8 +3216,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | English letters | ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ | अंग्रेज़ी अक्षर |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Timeline {from} to {to}, showing when {name} was Guru | {from} ਤੋਂ {to} ਤੱਕ ਦੀ ਸਮਾਂ-ਰੇਖਾ, {name} ਦਾ ਗੁਰਿਆਈ ਸਮਾਂ | {from} से {to} तक की समय-रेखा, {name} का गुरिआई समय |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Timeline of the ten Gurus from {from} to {to} | {from} ਤੋਂ {to} ਤੱਕ ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੀ ਸਮਾਂ-ਰੇਖਾ | {from} से {to} तक दस गुरु साहिबान की समय-रेखा |
-| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Auto-scroll | ਆਪੇ ਸਕਰੋਲ | अपने आप स्क्रोल |
-| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Stop scroll | ਸਕਰੋਲ ਰੋਕੋ | स्क्रोल रोकें |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Auto-scroll | ਸਕ੍ਰੋਲ | स्क्रोल |
+| src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Stop scroll | ਸਕ੍ਰੋਲ ਰੋਕੋ | स्क्रोल रोकें |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Text | ਲਿਖਤ | पाठ |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Reading options | ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ | पढ़ने के विकल्प |
 | src/listen, app/kirtan-karaoke.tsx, src/keyboard, src/gurus (names read to a screen reader, and small notes) (NEW DRAFT) | Playing now | ਹੁਣ ਚੱਲ ਰਿਹਾ | अभी चल रहा |
@@ -3897,6 +3898,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/library/karaoke.tsx, src/library/components.tsx (Sing along with nothing playing; a Library page with no internet, on the website) (NEW DRAFT) | Connect to load {what}. | {what} ਖੋਲ੍ਹਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। | {what} खोलने के लिए इंटरनेट से जुड़ें। |
 | app/sing/[id].tsx (the result, when one line was sung) (NEW DRAFT) | On the ragi's tune {score}% of the time your voice was heard, over one line. | ਇੱਕ ਪੰਕਤੀ ਵਿੱਚ, {score}% ਸਮਾਂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਾਗੀ ਦੀ ਧੁਨ ਉੱਤੇ ਸੁਣੀ ਗਈ। | एक पंक्ति में, {score}% समय आपकी आवाज़ रागी की धुन पर सुनी गई। |
 | src/library/SyncedText.tsx (the player: the words of a paath, lit in time) (NEW DRAFT) | Gurbani, lit as it is read. | ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। | गुरबाणी, जैसे-जैसे पढ़ी जाती है रोशन होती है। |
+| src/ask/Pages.tsx (Ask: which page an answer comes from; the same words as that page's own name) (NEW DRAFT) | Sikh terms | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ | सिख शब्दावली |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -5899,7 +5901,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (182)
+## B. English written straight into a screen, with no Punjabi or Hindi (184)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5912,7 +5914,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/familytree/tree.tsx:105 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
-### Gurbani reading (20)
+### Gurbani reading (22)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5927,6 +5929,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/index.tsx:241 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
 | app/pothi/index.tsx:246 | label | ${S.allSources} (${state.list.shabads.length}) |
 | app/pothi/index.tsx:247 | label | ${sourceIn(lang, x.code, x.label)} (${x.count}) |
+| app/pothi/list.tsx:71 | label | ${S.moveUp}: ${r.first} |
+| app/pothi/list.tsx:72 | label | ${S.moveDown}: ${r.first} |
 | app/sggs.tsx:52 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:101 | text | Promise |
@@ -5983,8 +5987,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/paath/index.tsx:91 | title | Banis by Ang |
 | app/radio.tsx:137 | accessibilityLabel | ${ct(faved ? REGION_TEXT.unstar : REGION_TEXT.star)}: ${stName} |
 | app/sehaj-paath.tsx:78 | title | Another Sehaj Paath |
-| app/sikhnet-play.tsx:74 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
-| app/sikhnet-play.tsx:129 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
+| app/sikhnet-play.tsx:76 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
+| app/sikhnet-play.tsx:131 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:61 | label | Soft |
 | app/sing/[id].tsx:61 | label | Middle |
 | app/sing/[id].tsx:61 | label | Full |
@@ -6093,9 +6097,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/content.tsx:185 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
-| src/favourites/FavFolders.tsx:106 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:158 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
-| src/favourites/FavFolders.tsx:163 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/favourites/FavFolders.tsx:109 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:161 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
+| src/favourites/FavFolders.tsx:166 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:77 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/home/NextUp.tsx:46 | accessibilityLabel | ${head}: ${title}, ${category}, ${day}${spokenCaution} |
 | src/home/TodayBlock.tsx:94 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
@@ -6104,10 +6108,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirat/Picker.tsx:114 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/nitnem/PolishRows.tsx:44 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
-| src/officiallinks/KathaFound.tsx:49 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)} |
+| src/officiallinks/KathaFound.tsx:58 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
 | src/onboarding/store.tsx:35 | text | Promise |
-| src/ownrecordings/OwnRecordings.tsx:58 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
+| src/ownrecordings/OwnRecordings.tsx:65 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
 | src/page/LazyPage.tsx:16 | text | React.ComponentType |
 | src/pageaudio/Recordings.tsx:97 | title | ${words('playAll', lang)} (${items.length}) |
 | src/pageaudio/Recordings.tsx:104 | title | ${words('recordings', lang)} · ${audio.length} |

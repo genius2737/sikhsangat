@@ -9,6 +9,8 @@ import { S } from '../sources/strings.ts';
 import { SOURCE_LABEL } from '../search/logic.ts';
 import { findReciters } from '../paath/logic.ts';
 import { PLAIN_TEXT } from '../chrome/plain/index.ts';
+import { addToFavourites, cleanFav, createFolder, foldersShown } from '../favourites/logic.ts';
+import { chromeText } from '../chrome/strings.ts';
 import { ALWAYS_NAMED } from '../credits/records.ts';
 
 const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
@@ -42,6 +44,17 @@ for (const l of ['en', 'pa', 'hi']) assert.doesNotMatch(S[l].keertanNote, /BaniD
 // "Add to my Nitnem recordings" is written whole in the player, not cut as in a row of small chips.
 assert.doesNotMatch(read('src/favourites/NitnemFolder.tsx'), /<ScrollRow compact/);
 
+// Saved: the app's own folders show when something is in them; "Nitnem 0" beside saved Nitnem banis read as a fault.
+const saved = cleanFav({ favorites: ['bani:2', 'bani:4'] });
+assert.deepEqual(foldersShown(saved), []);
+assert.deepEqual(foldersShown(saved, 'f-nitnem').map((f) => f.id), ['f-nitnem']); // the open one stays when it is emptied
+assert.deepEqual(foldersShown(addToFavourites(saved, { key: 'track:a', title: 'A' }, ['f-nitnem'])).map((f) => f.id), ['f-nitnem']);
+assert.deepEqual(foldersShown(createFolder(saved, 'Morning').slice).map((f) => f.name), ['Morning']); // a person's own folder always
+assert.doesNotMatch(read('src/favourites/FavFolders.tsx'), /\{state\.favFolders\.map/);
+
+// A ragi's name is written whole in the list of artists.
+assert.doesNotMatch(read('app/library/artists.tsx'), /numberOfLines=\{lines\(2\)\}/);
+
 // Saved: with only a Pangti of the day saved, the page does not say that nothing is saved.
 assert.match(read('app/favorites.tsx'), /<FavFolders .*more=\{hasQuotes\}/);
 assert.match(read('src/favourites/FavFolders.tsx'), /items\.length === 0 \? more \? null :/);
@@ -50,4 +63,12 @@ assert.match(read('src/favourites/FavFolders.tsx'), /items\.length === 0 \? more
 const album = read('app/library/album.tsx');
 assert.match(album, /getJson\(`track\/\$\{encodeURIComponent\(id\)\}`\)/);
 assert.match(album, /album: x\.album, heading: x\.heading, q: x\.title/);
+// Vyakhya: the name of the one who speaks is written whole, not "Giani Thakur Singh (Pat…".
+for (const f of ['src/vyakhya/Panel.tsx', 'app/vyakhya/index.tsx']) assert.doesNotMatch(read(f), /<ScrollRow compact/, f);
+// Ask: the name of the page an answer comes from is in the app language, for every kind of page.
+const from = /const FROM: [^=]+= \{([^}]+)\}/.exec(read('src/ask/Pages.tsx'))[1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
+assert.equal(from.length, 10);
+for (const name of from) for (const l of ['pa', 'hi']) assert.notEqual(chromeText(l, name), name, `${name} in ${l}`);
+// Sing: the sentence names the button as the button is written.
+for (const what of ['words', 'recording']) for (const l of ['pa', 'hi']) assert.ok(chromeText(l, `The ${what} could not be loaded. Check the connection, then tap Try again.`).includes(`"${chromeText(l, 'Try again')}"`), `${what} in ${l}`);
 console.log('ok  : second look');

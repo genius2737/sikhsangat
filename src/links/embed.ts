@@ -56,3 +56,12 @@ export function embedHeight(e: Embed, width: number): number {
   if (e.provider === 'Spotify') return 352;
   return e.provider === 'Apple Music' ? 450 : 400;
 }
+
+// The player's size where it has `room` height left (0: not measured yet). A video keeps its shape and gets smaller, so its
+// own play and time bar, at its bottom edge, are never cut off; it never gets lower than 200, where the page scrolls instead.
+export function embedFit(e: Embed, width: number, room: number): { width: number; height: number } {
+  const height = embedHeight(e, width);
+  if (e.kind !== 'video' || !room || height <= room) return { width, height };
+  const h = Math.min(height, Math.max(200, Math.floor(room)));
+  return { width: Math.min(width, Math.round(h * 16 / 9)), height: h };
+}

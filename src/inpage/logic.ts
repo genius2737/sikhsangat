@@ -61,3 +61,7 @@ const ON_PHONE_ONE = {
   hi: 'एक और पेज संगत साथी फ़ोन ऐप के अंदर खुलता है। वेबसाइट उसे नहीं दिखा सकती।',
 } as L3;
 export const onPhoneNote = (n: number, lang: string) => (n === 1 ? pick(ON_PHONE_ONE, lang) : n > 1 ? pick(ON_PHONE, lang).replace('{n}', n.toLocaleString('en-US')) : '');
+
+// How tall the docked player is: 60% of the screen, at most 520. A phone on its side has little height, so there it takes
+// what is left under the page's title: with less, a whole video could not be seen at all.
+export const sheetHeight = (screen: number) => Math.min(520, Math.max(Math.round(screen * 0.6), Math.min(400, screen - 56)));
