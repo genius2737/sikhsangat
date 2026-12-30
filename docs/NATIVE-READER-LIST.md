@@ -2983,7 +2983,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Subeg Singh Shahbaz Singh | ਭਾਈ ਸੁਬੇਗ ਸਿੰਘ, ਸ਼ਾਹਬਾਜ਼ ਸਿੰਘ | भाई सुबेग सिंह, शाहबाज़ सिंह |
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Khalsa Women | ਖ਼ਾਲਸਾ ਔਰਤਾਂ | ख़ालसा महिलाएँ |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A newer Sangat Saathi is ready on your phone. | ਤੁਹਾਡੇ ਫ਼ੋਨ ਉੱਤੇ ਨਵੀਂ ਸੰਗਤ ਸਾਥੀ ਤਿਆਰ ਹੈ। | आपके फ़ोन पर नई संगत साथी तैयार है। |
-| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Later | ਬਾਅਦ ਵਿੱਚ | बाद में |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Use it now | ਹੁਣੇ ਵਰਤੋ | अभी इस्तेमाल करें |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v} | ਵਰਜਨ {v} | संस्करण {v} |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v}, updated {d} | ਵਰਜਨ {v}, ਨਵਾਂ ਕੀਤਾ {d} | संस्करण {v}, अपडेट {d} |
