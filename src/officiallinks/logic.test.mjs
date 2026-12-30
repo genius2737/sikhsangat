@@ -185,6 +185,10 @@ test('our own row shows Pause only while it plays, and says so to a screen reade
   assert.match(page, /ct\(playing \? 'Pause \{title\}' : 'Play \{title\}'/);
 });
 
+test('without the internet the page says that playing needs it, as SikhNet Play does', () => {
+  assert.match(read('./OfficialLinks.tsx'), /API_URL && !online && !reading \?[^\n]*LABELS\[chromeLang\]\.offline/);
+});
+
 let n = 0;
 for (const [name, fn] of tests) { fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} official links app tests passed`);

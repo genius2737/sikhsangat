@@ -9,7 +9,7 @@ import { EntryRow, StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
 import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
@@ -27,6 +27,7 @@ import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
 import { KathaFound, useKathaFound } from './KathaFound';
+import { LABELS } from '@/sikhnetplay/logic';
 
 const FOLD_FROM = 4; // more groups than this stand as rows that open
 
@@ -43,7 +44,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
   // A row with a saved copy (src/savedpages, such as a sikh-history.com page) is listed: the app's own reader shows it.
-  const { content } = useContent();
+  const { content, online } = useContent();
   // hasSaved: the list of saved pages, so the rows are worked out again when it arrives.
   const { has: hasSaved } = useSavedPages();
   const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), hasSaved(r.url)) || !isDeadHere(r.url)), [all, hasSaved]);
@@ -130,6 +131,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     <View style={{ marginTop: 16 }}>
       {heading ? <SectionTitle title={ct(heading)} /> : null}
       {intro ? <P muted>{ct(intro)}</P> : null}
+      {API_URL && !online && !reading ? <Text accessibilityLiveRegion="polite" style={[typo('small', LABELS[chromeLang].offline), { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginTop: 12 }]}>{LABELS[chromeLang].offline}</Text> : null}
       {sections.length > 1 && !q.trim() ? (
         <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(ct(x), counts[x] || 0), a11y: ct('{name} section, {n}', { name: ct(x), n: counts[x] || 0 }) }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}
