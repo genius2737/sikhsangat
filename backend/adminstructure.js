@@ -179,9 +179,9 @@ async function stSearch() {
   box.innerHTML = `<p>${d.total} folder${d.total === 1 ? '' : 's and items'} · ${d.looseTotal || 0} recordings not tied to a bani</p>`
     + (d.total || d.looseTotal ? '' : emptyState('EmptySearch', 'Nothing matches', 'Try fewer letters, or another spelling.'))
     + d.results.map((r) => `<div class="st-hit"><div class="st-what"><b>${esc(r.title)}</b>${r.hidden ? ' <span class="hint">(hidden)</span>' : ''}
-        <div class="hint">${r.gurmukhi ? `<span lang="pa">${esc(r.gurmukhi)}</span> · ` : ''}${esc(r.section)} · ${esc(r.paths.map((p) => p.join(' > ')).join(' | ') || 'no folder')} · ${r.recordingCount} recording${r.recordingCount === 1 ? '' : 's'}</div>${recs(r.recordings, `Show its ${r.recordings.length} recordings`)}</div>
+        <div class="hint">${r.gurmukhi ? `<span lang="pa">${esc(r.gurmukhi)}</span> · ` : ''}${esc(r.section)} · ${esc(r.paths.map((p) => p.join(' > ')).join(' | ') || 'no folder')} · ${r.recordingCount} recording${r.recordingCount === 1 ? '' : 's'}</div>${recs(r.recordings, `Show its ${r.recordings.length} recordings`)}${stNode(r.id) ? stLockNote(stNode(r.id)) : ''}</div>
       <div class="row-acts">${stHref(r.id) ? `<a class="btnlink" href="${esc(stHref(r.id))}" target="_blank" rel="noopener" aria-label="Open in the app: ${esc(r.title)}">Open</a>` : ''}
-        ${[['find-move', 'Move'], ['find-rename', 'Rename'], [r.hidden ? 'find-show' : 'find-hide', r.hidden ? 'Show' : 'Hide']].map(([a, t]) => `<button type="button" class="sm" data-stf="${a}" data-id="${esc(r.id)}" aria-label="${t}: ${esc(r.title)}">${t}</button>`).join('')}</div></div>`).join('')
+        ${[['find-move', 'Move'], ['find-rename', 'Rename'], [r.hidden ? 'find-show' : 'find-hide', r.hidden ? 'Show' : 'Hide']].filter(([, t]) => !(r.no || []).includes(t === 'Show' ? 'hide' : t.toLowerCase())).map(([a, t]) => `<button type="button" class="sm" data-stf="${a}" data-id="${esc(r.id)}" aria-label="${t}: ${esc(r.title)}">${t}</button>`).join('')}</div></div>`).join('')
     + (d.total > d.results.length ? `<p class="hint">Showing ${d.results.length} of ${d.total}: type more letters.</p>` : '')
     + recs(d.loose, `Recordings not tied to a bani (${d.looseTotal})`);
   $$('#stFound [data-stf]').forEach((b) => b.onclick = () => stFoundAct(b.dataset.stf.slice(5), b.dataset.id).catch(toastErr));

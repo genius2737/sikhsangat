@@ -55,7 +55,7 @@ const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...proces
 (async () => {
   for (let i = 0; i < 100; i++) { try { await fetch(base + '/api/version'); break; } catch { await wait(100); } }
   const api = async (m, p, b, t) => (await fetch(base + '/api/admin/' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined })).json();
-  const t = (await api('POST', 'login', { password: PW })).token; await api('PUT', 'config', { ...(await api('GET', 'config', null, t)), feat_keyboard: 'on' }, t);
+  const t = (await api('POST', 'login', { password: PW })).token; await api('PUT', 'config', { ...(await api('GET', 'config', null, t)), feat_keyboard: 'on', feat_admin_search: 'on', feat_granths_regroup: 'on', feat_admin_tree_more: 'on' }, t);
   const { chromium } = await loadPlaywright();
   const browser = await chromium.launch({ headless: true });
   const open = async (locale, size) => {
@@ -117,6 +117,12 @@ const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...proces
     const found = []; for (const q of ['radio', 'ਰੇਡੀਓ', 'ਹੁਕਮਨਾਮਾ', 'zzzz']) { await two.evaluate((v) => { const e = document.querySelector('#mq'); e.value = v; e.dispatchEvent(new Event('input')); }, q); found.push(await two.evaluate(() => [...document.querySelectorAll('nav .gitems .item')].filter((a) => !a.classList.contains('mhide')).length)); }
     await two.evaluate(() => { const e = document.querySelector('#mq'); e.value = ''; e.dispatchEvent(new Event('input')); });
     ok(found[0] > 0 && found[1] > 0 && found[2] > 0 && found[3] === 0, `a page of the menu is found by its English or its Punjabi name (${found})`);
+    // A whole screen (Gurus) can be neither moved, renamed nor hidden in the Structure editor: a found one offers none of them.
+    await go(two, '#navTree'); await two.fill('#stq', 'gurus'); await two.waitForSelector('#stFound .st-hit'); await wait(500);
+    const acts = (sel, what) => two.$$eval(sel, (l, w) => { const e = l.find((x) => x.querySelector(w).textContent.trim() === 'Gurus'); return e ? [...e.querySelectorAll('button')].map((b) => b.textContent.trim()) : null; }, what);
+    const inTree = await acts('#stFound .st-hit', 'b'), hidden = await two.evaluate(() => /whole screen/.test([...document.querySelectorAll('#stFound .st-hit')].map((e) => e.textContent).join()));
+    await two.fill('#gq', 'gurus'); await two.waitForSelector('#gs-tree .gs-hit'); await wait(300); const inAll = await acts('#gs-tree .gs-hit', '.open');
+    ok(inTree && !inTree.some((x) => /Move|Rename|Hide/.test(x)) && hidden && inAll && !inAll.some((x) => /Move|Rename|Hide/.test(x)), `a whole screen that is found offers nothing it would refuse (${JSON.stringify([inTree, inAll, hidden])})`);
     ok(!low.length, `the small names in the picture of the app can be read (too pale: ${JSON.stringify(low)})`);
     await two.context().close();
   } catch (e) { ok(false, e.message); } finally {
