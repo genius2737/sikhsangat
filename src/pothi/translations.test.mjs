@@ -111,6 +111,23 @@ test('the line under a three-keypad box, in each language, names the three', () 
     if (lang !== 'en') assert.doesNotMatch(bits.join(''), /[A-Za-z]/);
   }
 });
+test('auto-scroll has one name: the button of the Pothi, of the reader, and the line that points to it', () => {
+  const paath = read('src/paath/logic.ts'), none = read('src/readaudio/text.ts');
+  for (const [lang, w] of [['pa', 'ਸਕ੍ਰੋਲ'], ['hi', 'स्क्रोल']]) {
+    assert.equal(TABLES[lang].autoScroll, w);
+    assert.ok(paath.includes(`barAuto: { pa: 'ਸਕ੍ਰੋਲ', en: 'Auto-scroll', hi: 'स्क्रोल' }`)); assert.ok(none.includes(`"${w}"`));
+  }
+  for (const f of ['src/pothi/translations.ts', 'src/chrome/pageStrings.ts', 'src/chrome/readingStrings.ts']) assert.doesNotMatch(read(f), /ਸਕਰੋਲ|अपने आप स्क्रोल/, f);
+});
+test('an empty list names the buttons that fill it, as they stand on the Shabad page', () => {
+  for (const [lang, t] of Object.entries(TABLES)) { assert.ok(t.emptyList.includes(t.moreButton) && t.emptyList.includes(t.addToList), lang); assert.notEqual(t.emptySaved, t.emptyList); }
+  assert.match(read('app/pothi/list.tsx'), /isFav \? S\.emptySaved : S\.emptyList/);
+});
+test('night reading colours the Back arrow and the question mark too, and the bar names the recording that plays', () => {
+  const page = read('app/pothi/shabad.tsx');
+  assert.match(page, /headerLeft: [^\n]*<StackBack color=\{t\.ink\} \/>/); assert.match(page, /headerRight: [^\n]*<HowButton color=\{t\.ink\} \/>/);
+  assert.match(read('src/pothi/PlayAlong.tsx'), /\{mine \? ` · \$\{track\.title\}` : ''\}/);
+});
 test('every line is marked as a draft and given to the native reader', () => {
   assert.match(read('src/pothi/translations.ts'), /EVERY line is a NEW DRAFT/);
   assert.match(read('scripts/audit/native-list.mjs'), /POTHI_EN, POTHI_PA, POTHI_HI/);

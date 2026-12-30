@@ -189,6 +189,11 @@ test('without the internet the page says that playing needs it, as SikhNet Play 
   assert.match(read('./OfficialLinks.tsx'), /API_URL && !online && !reading \?[^\n]*LABELS\[chromeLang\]\.offline/);
 });
 
+test('the number after a name never stands alone on the next line', () => {
+  const page = read('./OfficialLinks.tsx');
+  assert.equal(page.split('\\u00a0·\\u00a0${g.rows.length}').length, 3); assert.doesNotMatch(page, /· \$\{g\.rows\.length\}/);
+});
+
 let n = 0;
 for (const [name, fn] of tests) { fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} official links app tests passed`);
