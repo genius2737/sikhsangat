@@ -22,7 +22,7 @@ import { useShabads } from '@/harmonium/useShabads';
 import { ShabadWait } from '@/harmonium/ShabadWait';
 import { useGameBest } from '@/harmonium/gameStore';
 import { FallingBoard, GameKeys } from '@/harmonium/GameBoard';
-import { drawnName } from '@/harmonium/logic';
+import { drawnName, keyLabel } from '@/harmonium/logic';
 import {
   advance, alankarSources, angRange, bestKey, buildSong, finished, isScored, judged, leaningWords, MISSED_WORD, percent, planBoard, resolved, resultWords, shabadSources, speedLabel, speedOf,
   SPEEDS, START_RUN, summarize, suggestSpeed, tap, tapWords, TAIL_MS, LOOKAHEAD_MS, type GameSource, type Run, type Song, type Speed, type Summary,
@@ -176,11 +176,12 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
     const n = song.notes.find((q) => run.results[q.i] === null);
     return n && n.at - now < LOOKAHEAD_MS * 0.35 ? [n.key] : [];
   }, [phase, song, run, now]);
-  const nextName = useMemo(() => {
+  const { labels, shift } = state.settings;
+  const nextName = useMemo(() => { // named as the keys are
     if (phase !== 'play' || !song) return '';
     const n = song.notes.find((q) => run.results[q.i] === null);
-    return n ? sur(drawnName(n.key)) : '';
-  }, [phase, song, run, sur]);
+    return !n ? '' : labels === 'western' ? keyLabel(n.key, labels, shift).text : sur(drawnName(n.key));
+  }, [phase, song, run, sur, labels, shift]);
 
   const bar = (
     <View style={{ height: top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>

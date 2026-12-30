@@ -5,7 +5,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { chromeText } from '../chrome/strings.ts';
 import { DAYS } from '../harmcourse/days.ts';
 import { TIP_TEXTS } from '../harmhome/logic.ts';
-import { freeName } from './logic.ts';
+import { freeName, keyLabel } from './logic.ts';
 import { GAME_TEXT } from './gameStrings.ts';
 import { raagName } from './shabads.ts';
 import { surIn } from '../chrome/said.ts';
@@ -119,6 +119,11 @@ await test('a joined sentence ends with the full stop of its own language', () =
 await test('Hindi on these pages keeps to everyday words', () => {
   for (const f of ['./screenStrings.ts', './lessonStrings.ts', '../harmhome/strings.ts']) assert.doesNotMatch(read(f), /अतिरिक्त|अनुकूल/, f);
   assert.equal(chromeText('hi', 'Drone sound: {name}'), 'ड्रोन की आवाज़: {name}');
+});
+
+await test('the game names the next note as its keys are named: D4 with Western names', () => {
+  assert.match(read('./pages/game-play.tsx'), /labels === 'western' \? keyLabel\(n\.key, labels, shift\)\.text/);
+  assert.equal(keyLabel(12, 'western', 2).text, 'D4');
 });
 
 console.log(`${n} harmonium check tests passed`);
