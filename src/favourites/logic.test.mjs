@@ -208,6 +208,9 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   assert.equal(granthTitle({ kind: 'page', src: 'B', n: 5 }, 'en'), 'Bhai Gurdas Ji Vaaran, Vaar 5');
   assert.equal(granthTitle({ kind: 'page', src: 'B', n: 5 }, 'pa'), 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ, ਵਾਰ 5');
   assert.equal(granthTitle({ kind: 'shabad', src: 'N', n: 7 }, 'hi'), 'भाई नंद लाल जी, शबद 7');
+  assert.equal(granthTitle({ kind: 'shabad', src: 'N', n: 30000 }, 'hi'), 'भाई नंद लाल जी, भाग 1', 'its section, not BaniDB\'s number');
+  assert.equal(granthTitle({ kind: 'shabad', src: 'N', n: 30000 }, 'pa'), 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ, ਭਾਗ 1');
+  assert.doesNotMatch(granthTitle({ kind: 'shabad', src: 'B', n: 41028 }, 'pa'), /ਵਾਰਾਂ/, 'a Kabit is not a Vaar');
   assert.equal(granthTitle({ kind: 'bani', n: 24, len: 's' }, 'pa', 'ਅਰਦਾਸ'), 'ਅਰਦਾਸ');
   const { S: words } = await import('../sources/strings.ts');
   for (const l of ['pa', 'hi']) assert.deepEqual([['B', 5], ['D', 9], ['S', 5]].map(([src, n]) => granthTitle({ kind: 'page', src, n }, l).split(', ')[1]), [words[l].vaarN(5), words[l].pageN(9), words[l].pauriN(5)], 'the words of the Granth reader');

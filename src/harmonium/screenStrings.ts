@@ -272,7 +272,7 @@ export const HARM_SCREEN_GROUPS: { where: string; text: Drafts }[] = [
       'Looking for shabads with notes': { pa: 'ਸੁਰਾਂ ਵਾਲੇ ਸ਼ਬਦ ਲੱਭ ਰਹੇ ਹਾਂ', hi: 'सुरों वाले शबद खोज रहे हैं' },
       'The shabads cannot be reached right now. Connect to the internet, then tap Try again.': {
         pa: 'ਸ਼ਬਦ ਇਸ ਵੇਲੇ ਨਹੀਂ ਮਿਲ ਰਹੇ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਦਬਾਓ।',
-        hi: 'शबद अभी नहीं मिल रहे। इंटरनेट से जुड़ें, फिर फिर से कोशिश करें दबाएँ।',
+        hi: 'शबद अभी नहीं मिल रहे। इंटरनेट से जुड़ें और “फिर से कोशिश करें” दबाएँ।',
       },
       'No shabad has notes yet. They are worked out from Library recordings that have a tune guide, and appear here by themselves.': {
         pa: 'ਹਾਲੇ ਕਿਸੇ ਸ਼ਬਦ ਦੇ ਸੁਰ ਨਹੀਂ ਹਨ। ਇਹ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਉਨ੍ਹਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਤੋਂ ਕੱਢੇ ਜਾਂਦੇ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਧੁਨ ਦੀ ਸੇਧ ਹੈ, ਅਤੇ ਆਪਣੇ-ਆਪ ਇੱਥੇ ਆ ਜਾਂਦੇ ਹਨ।',

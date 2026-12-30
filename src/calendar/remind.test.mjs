@@ -153,6 +153,7 @@ const dec24 = new Date(2026, 11, 24, 10);
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 test('the days offered are all ahead, soonest first, and each can be scheduled for a future moment', () => {
   const panel = readFileSync(new URL('./RemindersPanel.tsx', import.meta.url), 'utf8'); assert.match(panel, /\(\['en', 'pa', 'hi'\] as const\)\.map\(\(l\) => eventTitle\(e, l\)\)/, 'a day is found by its name in all three languages, as on the Calendar itself');
+  assert.match(panel, /loadWords\('hi'\)\.then\(\(\) => setNamed\(true\)/); assert.match(panel, /lang, ct, named\]\);/, 'an English page looks again once the Hindi names are read');
   const c = R.reminderChoices(seedEvents, dec24);
   assert.equal(c.length, R.MAX_CHOICES);
   assert.equal(c[0].event.id, 'c26-chhote-sahibzade');

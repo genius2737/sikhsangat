@@ -1,5 +1,6 @@
 // "My reminders" on the Calendar screen (feat_reminders_fix): list, add, edit, delete, a test reminder, and the honest note
 // about what this device can and cannot do. Drawn only while the switch is on.
+import { hasWords, loadWords } from '@/words/words';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Modal } from '@/page/Modal';
@@ -109,8 +110,11 @@ export function ReminderEditor({ start, editId, events, only, onClose, onDone }:
     setD(start); setParts(partsOf(start.date)); setMode(start.eventId ? 'event' : 'custom'); setQ(''); setError('');
     currentPermission().then(setPerm);
   }, [start]);
+  // The Hindi names are in the word file, which an English page has not read yet: read it once, then look again.
+  const [named, setNamed] = useState(() => hasWords('hi'));
+  useEffect(() => { if (start && !named) loadWords('hi').then(() => setNamed(true), () => {}); }, [start, named]);
   // Only days still ahead, the next one first (H12).
-  const matches = useMemo(() => reminderChoices(events, new Date(), q, (e) => `${(['en', 'pa', 'hi'] as const).map((l) => eventTitle(e, l)).join(' ')} ${ct(e.category)}`), [events, q, start, lang, ct]);
+  const matches = useMemo(() => reminderChoices(events, new Date(), q, (e) => `${(['en', 'pa', 'hi'] as const).map((l) => eventTitle(e, l)).join(' ')} ${ct(e.category)}`), [events, q, start, lang, ct, named]);
   const title = titleIn(d, events, lang);
   const put = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   const submit = async () => {

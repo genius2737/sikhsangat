@@ -567,7 +567,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | How the notes are written | ਸੁਰ ਕਿਵੇਂ ਲਿਖੇ ਜਾਂਦੇ ਹਨ | सुर कैसे लिखे जाते हैं |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Shabads in Learn Harmonium are not switched on. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸ਼ਬਦ ਚਾਲੂ ਨਹੀਂ ਹਨ। | हारमोनियम सीखें में शबद चालू नहीं हैं। |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Looking for shabads with notes | ਸੁਰਾਂ ਵਾਲੇ ਸ਼ਬਦ ਲੱਭ ਰਹੇ ਹਾਂ | सुरों वाले शबद खोज रहे हैं |
-| app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | The shabads cannot be reached right now. Connect to the internet, then tap Try again. | ਸ਼ਬਦ ਇਸ ਵੇਲੇ ਨਹੀਂ ਮਿਲ ਰਹੇ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਦਬਾਓ। | शबद अभी नहीं मिल रहे। इंटरनेट से जुड़ें, फिर फिर से कोशिश करें दबाएँ। |
+| app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | The shabads cannot be reached right now. Connect to the internet, then tap Try again. | ਸ਼ਬਦ ਇਸ ਵੇਲੇ ਨਹੀਂ ਮਿਲ ਰਹੇ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਦਬਾਓ। | शबद अभी नहीं मिल रहे। इंटरनेट से जुड़ें और “फिर से कोशिश करें” दबाएँ। |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | No shabad has notes yet. They are worked out from Library recordings that have a tune guide, and appear here by themselves. | ਹਾਲੇ ਕਿਸੇ ਸ਼ਬਦ ਦੇ ਸੁਰ ਨਹੀਂ ਹਨ। ਇਹ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਉਨ੍ਹਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਤੋਂ ਕੱਢੇ ਜਾਂਦੇ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਧੁਨ ਦੀ ਸੇਧ ਹੈ, ਅਤੇ ਆਪਣੇ-ਆਪ ਇੱਥੇ ਆ ਜਾਂਦੇ ਹਨ। | अभी किसी शबद के सुर नहीं हैं। ये लाइब्रेरी की उन रिकॉर्डिंग से निकाले जाते हैं जिनमें धुन की गाइड है, और अपने-आप यहाँ आ जाते हैं। |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys. | ਹਰ ਸ਼ਬਦ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਇੱਕ ਅਸਲ ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਸਿਖਾਇਆ ਜਾਂਦਾ ਹੈ। ਰਾਗੀ ਨੂੰ ਇੱਕ ਤੁਕ ਗਾਉਂਦਿਆਂ ਸੁਣੋ, ਫਿਰ ਕੁੰਜੀਆਂ ਉੱਤੇ ਉਹੀ ਸੁਰ ਵਜਾਓ। | हर शबद लाइब्रेरी की एक असली रिकॉर्डिंग से सिखाया जाता है। रागी को एक पंक्ति गाते सुनें, फिर कुंजियों पर वही सुर बजाएँ। |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | The app worked these notes out from the ragi's singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it. | ਐਪ ਨੇ ਇਹ ਸੁਰ ਰਾਗੀ ਦੇ ਗਾਇਨ ਤੋਂ ਕੱਢੇ ਹਨ। ਜਦੋਂ ਤੱਕ ਕੋਈ ਉਸਤਾਦ ਜਾਂਚ ਨਾ ਲਵੇ, ਸ਼ਬਦ ਉੱਤੇ "ਉਸਤਾਦ ਵੱਲੋਂ ਜਾਂਚ ਬਾਕੀ" ਲਿਖਿਆ ਰਹਿੰਦਾ ਹੈ। | ऐप ने ये सुर रागी के गायन से निकाले हैं। जब तक कोई उस्ताद जाँच न ले, शबद पर "उस्ताद द्वारा जाँच बाकी" लिखा रहता है। |
@@ -6096,7 +6096,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/affirmations/components.tsx:100 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
-| src/calendar/RemindersPanel.tsx:54 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
+| src/calendar/RemindersPanel.tsx:55 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
 | src/content.tsx:185 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
