@@ -9,7 +9,8 @@ import { HomeButton } from '@/page/WayOn';
 import { useContent } from '@/content';
 import { useChrome, useChromeLang, dateLocale } from '@/chrome/useChrome';
 import { Mine, asPlace, followedList, visitText, visitedList } from '@/gurdwaras/mine';
-import { cardNames } from '@/gurdwaras/checked';
+import { HISTORIC_ID, cardNames } from '@/gurdwaras/checked';
+import { placeIn } from '@/review/names';
 import { directionsUrl, mapName } from '@/gurdwaras/logic';
 import { useMyGurdwaras } from '@/gurdwaras/mineHooks';
 import { openMap, sharePlace } from '@/gurdwaras/hooks';
@@ -29,16 +30,17 @@ function Item({ m, kind }: { m: Mine; kind: 'followed' | 'visited' }) {
   const route = on('gurdwara_details') && (on('gurdwara_google_map') || !isDeadHere(directionsUrl(m)));
   const p = asPlace(m);
   const [name, alt] = cardNames(m, lang, ct), onMap = mapName(m.name);
+  const address = m.id.startsWith(HISTORIC_ID) ? placeIn(ct, m.address) : m.address; // as on the card it was followed from
   const visit = m.visitedOn ? ct('Visited on {date}', { date: visitText(m.visitedOn, dateLocale(lang)) }) : '';
   return (
     <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <Text style={[typo('heading', name), { color: t.ink }]}>{name}</Text>
       {alt ? <Text style={[typo('small', alt), { color: t.sub }]}>{alt}</Text> : null}
       {onMap ? <Text style={[typo('small', ct('Name on the map: {name}', { name: onMap })), { color: t.sub }]}>{ct('Name on the map: {name}', { name: onMap })}</Text> : null}
-      {m.address ? (
+      {address ? (
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 6 }}>
           <Icon name="location-outline" size={18} color={t.icon} />
-          <Text selectable style={[typo('body', m.address), { color: t.sub, flex: 1 }]}>{m.address}</Text>
+          <Text selectable style={[typo('body', address), { color: t.sub, flex: 1 }]}>{address}</Text>
         </View>
       ) : null}
       {visit ? <Text style={[typo('body', visit), { color: t.ink, marginTop: 6 }]}>{visit}</Text> : null}

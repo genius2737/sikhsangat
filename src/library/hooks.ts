@@ -10,6 +10,7 @@ import { parseWords, type WordTimings } from './wordsync';
 import { parseKirtanLines, type KirtanTimings } from './kirtansync';
 import { aidsFromShabad, aidsOfAng, lineKey, shabadsOf, type LineAids } from './kirtanText';
 import { angUrl, angsAhead, keepRecent } from './rowsLogic';
+import { keepCopy } from './copies';
 import { fetchJson } from '@/api/banidb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HttpError, getJson, linesPath, pitchPath, singWordsPath, wordsPath } from './api';
@@ -304,7 +305,7 @@ export function useKirtanAids(tm: KirtanTimings | null, wanted: boolean): AidsSt
     Promise.all(shabadsOf(tm.lines.values()).map(async (sid) => {
       const k = `banidb:kshabad:${sid}`;
       let raw: unknown = null;
-      try { raw = await fetchJson(`https://api.banidb.com/v2/shabads/${sid}`); AsyncStorage.setItem(k, JSON.stringify(raw)).catch(() => {}); }
+      try { raw = await fetchJson(`https://api.banidb.com/v2/shabads/${sid}`); keepCopy(AsyncStorage, k, raw).catch(() => {}); }
       catch { try { const c = await AsyncStorage.getItem(k); raw = c ? JSON.parse(c) : null; } catch { raw = null; } }
       if (raw) aidsFromShabad(raw, want, used).forEach((v, id) => aids.set(id, v));
       return !!raw;
@@ -344,7 +345,7 @@ export function useAngAids(tm: WordTimings | null, focus: number, wanted: boolea
       const k = `banidb:kang:${ang}`;
       (async () => {
         let raw: unknown = null;
-        try { raw = await fetchJson(angUrl(ang)); AsyncStorage.setItem(k, JSON.stringify(raw)).catch(() => {}); }
+        try { raw = await fetchJson(angUrl(ang)); keepCopy(AsyncStorage, k, raw).catch(() => {}); }
         catch { try { const c = await AsyncStorage.getItem(k); raw = c ? JSON.parse(c) : null; } catch { raw = null; } }
         if (raw) {
           const used = new Set<string>();

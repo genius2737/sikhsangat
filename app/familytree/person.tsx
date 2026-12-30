@@ -100,7 +100,7 @@ function Person() {
             <Pressable onPress={() => go(x)} accessibilityRole="button" style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: pressed ? 0.8 : 1 })}>
               <Avatar p={tree.people[x]} size={look.fs(36)} />
               <View style={{ flex: 1 }}>
-                <T>{nameOf(x)}{half?.has(x) ? ` (${S.half})` : ''}</T>
+                <T>{nameOf(x)}{half?.has(x) ? ` (${S.half(tree.people[x].gender === 'f')})` : ''}</T>
                 <T muted size={13}>{[r.pa, r.roman, r.english, lifeYears(tree.people[x], S)].filter(Boolean).join(' · ')}</T>
               </View>
               <Icon name="chevron-forward" size={18} color={look.sub} />
