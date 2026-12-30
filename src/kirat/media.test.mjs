@@ -138,7 +138,7 @@ test('the screens use the one-line searchable list, the picker and the in-app li
   assert.ok(/choosePhotos\(/.test(post) && /uploadPhoto\(/.test(post) && /removePhoto/.test(post) && /parseSaved/.test(post) && /loadOwnNames/.test(post), 'the form adds and removes photos and loads the saved names');
   assert.ok(/adding > 0/.test(post), 'a post is not sent while a photo is still going up');
   assert.ok(/launchImageLibraryAsync/.test(photos) && /\/api\/kirat\/photos/.test(photos) && /allowsMultipleSelection/.test(photos) && !/launchCameraAsync/.test(photos), 'photos come from the phone\'s library and go to the Kirat server');
-  assert.ok(/openLink\(post\.videoUrl/.test(detail) && /copy\(post\.videoUrl/.test(detail) && !/Linking\./.test(detail), 'the video opens in the app\'s own viewer, or is copied');
+  assert.ok(/openLink\(post\.videoUrl/.test(detail) && /copy\('video', post\.videoUrl/.test(detail) && !/Linking\./.test(detail), 'the video opens in the app\'s own viewer, or is copied');
   assert.ok(/photoUrl\(API_URL/.test(detail) && /photoUrl\(API_URL/.test(index), 'photos show on the post and on its card');
   assert.ok(/X-Kirat-Key/.test(post), 'the author sees their own photos while the post waits');
   assert.ok(read('package.json').includes('"expo-image-picker"'), 'expo-image-picker is a dependency');
