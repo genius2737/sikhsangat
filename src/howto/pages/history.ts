@@ -34,11 +34,11 @@ export default [
       'सिख इतिहास की छोटी साखियाँ, बच्चों के साथ पढ़ने के लिए भी अच्छी। हर साखी के अंत में उसकी सीख है।'), { at: 'top', on: ['sakhis'] }),
     s('About Sikhism', { k: 'page', icon: 'information-circle', lines: [w('Who are the Sikhs?', 'ਸਿੱਖ ਕੌਣ ਹਨ?', 'सिख कौन हैं?'), w('One God', 'ਇੱਕ ਪਰਮਾਤਮਾ', 'एक परमात्मा')] }, w(
       'New to Sikhi? Start here. It is a short introduction that anyone can follow.',
-      'ਸਿੱਖੀ ਬਾਰੇ ਪਹਿਲੀ ਵਾਰ ਪੜ੍ਹ ਰਹੇ ਹੋ? ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਇਹ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ ਹਰ ਕਿਸੇ ਦੀ ਸਮਝ ਆਉਂਦੀ ਹੈ।',
+      'ਸਿੱਖੀ ਬਾਰੇ ਪਹਿਲੀ ਵਾਰ ਪੜ੍ਹ ਰਹੇ ਹੋ? ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਇਹ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ ਹਰ ਕਿਸੇ ਨੂੰ ਸਮਝ ਆਉਂਦੀ ਹੈ।',
       'सिखी के बारे में पहली बार पढ़ रहे हैं? यहाँ से शुरू करें। यह छोटा परिचय हर किसी की समझ में आता है।'), { at: 'top', on: ['about_sikhism'] }),
     s('Know Sikhi', { k: 'rows', items: ['Bhagat Kabir Ji', AKAL, 'Seva'], icon: 'library' }, w(
       'Short pages about people, places and ideas of Sikhi, one subject on each page.',
-      'ਸਿੱਖੀ ਦੀਆਂ ਸ਼ਖ਼ਸੀਅਤਾਂ, ਅਸਥਾਨਾਂ ਅਤੇ ਵਿਚਾਰਾਂ ਬਾਰੇ ਛੋਟੇ ਪੇਜ। ਹਰ ਪੇਜ ’ਤੇ ਇੱਕ ਹੀ ਟੌਪਿਕ।',
+      'ਸਿੱਖੀ ਦੇ ਲੋਕਾਂ, ਥਾਵਾਂ ਅਤੇ ਵਿਚਾਰਾਂ ਬਾਰੇ ਛੋਟੇ ਪੇਜ। ਹਰ ਪੇਜ ’ਤੇ ਇੱਕ ਹੀ ਟੌਪਿਕ।',
       'सिखी के लोगों, जगहों और विचारों के बारे में छोटे पेज। हर पेज पर एक ही टॉपिक।'), { at: 'middle', on: ['topics'] }),
     s('Common questions', { k: 'talk', ask: w('What is langar?', 'ਲੰਗਰ ਕੀ ਹੈ?', 'लंगर क्या है?'), answer: KITCHEN }, w(
       'Questions people often ask about Sikhi, each with a short answer.',
@@ -89,8 +89,8 @@ export default [
       'कोई नाम, या लंगर जैसा शब्द लिखें। लिस्ट में सिर्फ़ वही रहेंगे जिनमें वह शब्द है।'), { at: 'top', on: ['search_scopes'] }),
     s(w('The years at a look', 'ਸਾਲ ਇੱਕ ਨਜ਼ਰ ਵਿੱਚ', 'वर्ष एक नज़र में'), { k: 'page', icon: 'time', lines: ['Timeline', 'Lifetime', 'Years as Guru'] }, w(
       'The small bars show when each Guru Sahib lived and in which years they were Guru.',
-      'ਛੋਟੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਹਰ ਗੁਰੂ ਸਾਹਿਬ ਦਾ ਜੀਵਨ ਕਾਲ ਅਤੇ ਗੁਰਗੱਦੀ ਦੇ ਸਾਲ ਕਿਹੜੇ ਸਨ।',
-      'छोटी पट्टियाँ बताती हैं कि हर गुरु साहिब का जीवन काल और गुरगद्दी के साल कौन-से थे।')),
+      'ਛੋਟੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਹਰ ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਜੀਵਨ ਅਤੇ ਗੁਰਗੱਦੀ ਦੇ ਸਾਲ ਕਿਹੜੇ ਸਨ।',
+      'छोटी पट्टियाँ बताती हैं कि हर गुरु साहिब के जीवन और गुरगद्दी के साल कौन-से थे।')),
     s('Sikh History', { k: 'rows', items: ['Sikh History'], icon: 'library' }, w(
       'At the end of the list, this row takes you to the rest of Sikh history.',
       'ਲਿਸਟ ਦੇ ਅੰਤ ਵਿੱਚ ਇਹ ਕਤਾਰ ਤੁਹਾਨੂੰ ਬਾਕੀ ਸਿੱਖ ਇਤਿਹਾਸ ਵੱਲ ਲੈ ਜਾਂਦੀ ਹੈ।',
@@ -117,8 +117,8 @@ export default [
       'पाठ में लाइन वाला शब्द दबाएँ। छोटा कार्ड बताता है कि वह क्या है, और “पूरा पन्ना खोलें” आगे ले जाता है।'), { at: 'middle' }),
     s('Family and places', { k: 'page', icon: 'people', lines: ['Father', 'Mother'] }, w(
       'The names of the parents and family of the Guru Sahib, and the towns linked with their life.',
-      'ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਮਾਤਾ ਪਿਤਾ ਅਤੇ ਪਰਿਵਾਰ ਦੇ ਨਾਂ, ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਜੀਵਨ ਨਾਲ ਜੁੜੇ ਨਗਰ।',
-      'गुरु साहिब के माता पिता और परिवार के नाम, और उनके जीवन से जुड़े नगर।'), { at: 'middle', on: ['guru_facts'] }),
+      'ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਮਾਤਾ ਪਿਤਾ ਅਤੇ ਪਰਿਵਾਰ ਦੇ ਨਾਂ, ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਜੀਵਨ ਨਾਲ ਜੁੜੇ ਸ਼ਹਿਰ।',
+      'गुरु साहिब के माता पिता और परिवार के नाम, और उनके जीवन से जुड़े शहर।'), { at: 'middle', on: ['guru_facts'] }),
     s('Banis', { k: 'rows', items: [w('Japji Sahib', 'ਜਪੁਜੀ ਸਾਹਿਬ', 'जपुजी साहिब')], icon: 'book' }, w(
       'Banis of this Guru Sahib. Press one and it opens, ready to read.',
       'ਇਨ੍ਹਾਂ ਗੁਰੂ ਸਾਹਿਬ ਦੀਆਂ ਬਾਣੀਆਂ। ਕਿਸੇ ਨੂੰ ਦਬਾਓ, ਉਹ ਪੜ੍ਹਨ ਲਈ ਖੁੱਲ੍ਹ ਜਾਂਦੀ ਹੈ।',
@@ -171,7 +171,7 @@ export default [
       'जब आप दिल दबाकर कोई साखी सेव कर लेते हैं, यह बटन ऊपर आ जाता है और सिर्फ़ सेव की हुई दिखाता है।'), { at: 'top' }),
     s(w('Look for new stories', 'ਨਵੀਆਂ ਸਾਖੀਆਂ ਵੇਖੋ', 'नई साखियाँ देखें'), { k: 'reading', does: 'scroll', by: 'refresh' }, w(
       'At the top of the list, pull the page down with your finger and let go. New stories come in.',
-      'ਲਿਸਟ ਦੇ ਸਿਖਰ ’ਤੇ ਪੇਜ ਨੂੰ ਉਂਗਲ ਨਾਲ ਹੇਠਾਂ ਖਿੱਚ ਕੇ ਛੱਡੋ। ਨਵੀਆਂ ਸਾਖੀਆਂ ਆ ਜਾਂਦੀਆਂ ਹਨ।',
+      'ਲਿਸਟ ਦੇ ਸਭ ਤੋਂ ਉੱਪਰ ਪੇਜ ਨੂੰ ਉਂਗਲ ਨਾਲ ਹੇਠਾਂ ਖਿੱਚ ਕੇ ਛੱਡੋ। ਨਵੀਆਂ ਸਾਖੀਆਂ ਆ ਜਾਂਦੀਆਂ ਹਨ।',
       'लिस्ट के ऊपर पेज को उँगली से नीचे खींचकर छोड़ें। नई साखियाँ आ जाती हैं।'), { at: 'top', only: 'phone' }),
     s('Send feedback', { k: 'form', fields: ['Send feedback'], send: 'Send feedback' }, w(
       'At the very end you can write to us about these stories.',
@@ -212,8 +212,8 @@ export default [
 
   guide('personalities', 'Sikh personalities and martyrs', 'person', w(
     'Short pages about Sikhs who served, taught, fought and gave their lives.',
-    'ਉਨ੍ਹਾਂ ਸਿੱਖਾਂ ਬਾਰੇ ਛੋਟੇ ਪੇਜ ਜਿਨ੍ਹਾਂ ਨੇ ਸੇਵਾ ਕੀਤੀ, ਸਿਖਾਇਆ, ਜੂਝੇ ਅਤੇ ਜਾਨਾਂ ਵਾਰੀਆਂ।',
-    'उन सिखों के बारे में छोटे पेज जिन्होंने सेवा की, सिखाया, जूझे और जान दी।'), [
+    'ਉਨ੍ਹਾਂ ਸਿੱਖਾਂ ਬਾਰੇ ਛੋਟੇ ਪੇਜ ਜਿਨ੍ਹਾਂ ਨੇ ਸੇਵਾ ਕੀਤੀ, ਸਿਖਾਇਆ, ਜੰਗ ਲੜੀ ਅਤੇ ਜਾਨਾਂ ਵਾਰੀਆਂ।',
+    'उन सिखों के बारे में छोटे पेज जिन्होंने सेवा की, सिखाया, जंग लड़ी और अपनी जान दी।'), [
     s('Read the page', { k: 'rows', items: ['Bhai Mardana Ji', 'Baba Buddha Ji', 'Mai Bhago Ji'], right: 'chevron-down', pick: 0 }, w(
       'Press a name and the full story opens under it, with the books it was checked in. Press again to close.',
       'ਕਿਸੇ ਨਾਂ ਨੂੰ ਦਬਾਓ, ਪੂਰੀ ਕਹਾਣੀ ਉਸਦੇ ਹੇਠਾਂ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਅਤੇ ਉਹ ਕਿਤਾਬਾਂ ਵੀ ਜਿੱਥੋਂ ਜਾਂਚੀ ਗਈ। ਬੰਦ ਕਰਨ ਲਈ ਫਿਰ ਦਬਾਓ।',
@@ -378,8 +378,8 @@ export default [
 
   guide('journeys', 'Journeys of Guru Nanak Dev Ji', 'map', w(
     'The udasis of Guru Nanak Dev Ji, stop after stop, from Sultanpur Lodhi to Kartarpur Sahib.',
-    'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ, ਪੜਾਅ ਦਰ ਪੜਾਅ, ਸੁਲਤਾਨਪੁਰ ਲੋਧੀ ਤੋਂ ਕਰਤਾਰਪੁਰ ਸਾਹਿਬ ਤੱਕ।',
-    'गुरु नानक देव जी की उदासियाँ, पड़ाव दर पड़ाव, सुल्तानपुर लोधी से करतारपुर साहिब तक।'), [
+    'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ, ਇੱਕ-ਇੱਕ ਪੜਾਅ ਕਰਕੇ, ਸੁਲਤਾਨਪੁਰ ਲੋਧੀ ਤੋਂ ਕਰਤਾਰਪੁਰ ਸਾਹਿਬ ਤੱਕ।',
+    'गुरु नानक देव जी की उदासियाँ, एक-एक पड़ाव करके, सुल्तानपुर लोधी से करतारपुर साहिब तक।'), [
     s(w('The stops in order', 'ਪੜਾਅ ਤਰਤੀਬ ਨਾਲ', 'पड़ाव क्रम से'), { k: 'page', icon: 'footsteps', lines: [w('Sultanpur Lodhi', 'ਸੁਲਤਾਨਪੁਰ ਲੋਧੀ', 'सुल्तानपुर लोधी'), w('Eminabad', 'ਏਮਨਾਬਾਦ', 'एमनाबाद'), w('Tulamba', 'ਤੁਲੰਬਾ', 'तुलंबा')] }, w(
       'Move the page up and travel along. Each numbered place tells what happened there.',
       'ਪੇਜ ਉੱਪਰ ਕਰਦੇ ਜਾਓ ਅਤੇ ਸਫ਼ਰ ਨਾਲ-ਨਾਲ ਪੜ੍ਹੋ। ਹਰ ਨੰਬਰ ਵਾਲੀ ਥਾਂ ਦੱਸਦੀ ਹੈ ਕਿ ਉੱਥੇ ਕੀ ਹੋਇਆ।',
@@ -467,7 +467,7 @@ export default [
   guide('gurdwara-map', 'Gurdwara map', 'map', w(
     'The map of a Gurdwara and the way there, without leaving the app.',
     'ਗੁਰਦੁਆਰੇ ਦਾ ਨਕਸ਼ਾ ਅਤੇ ਜਾਣ ਦਾ ਰਸਤਾ, ਐਪ ਛੱਡੇ ਬਿਨਾਂ।',
-    'गुरुद्वारे का नक़्शा और जाने का रास्ता, ऐप छोड़े बिना।'), [
+    'गुरुद्वारे का नक्शा और जाने का रास्ता, ऐप छोड़े बिना।'), [
     s('Show the Google map', { k: 'button', icon: 'map' }, w(
       'The first time, the page tells you what Google receives. Press this to go on, or “Use OpenStreetMap” for a map without Google.',
       'ਪਹਿਲੀ ਵਾਰ ਪੇਜ ਦੱਸਦਾ ਹੈ ਕਿ Google ਨੂੰ ਕੀ ਜਾਂਦਾ ਹੈ। ਅੱਗੇ ਜਾਣ ਲਈ ਇਹ ਦਬਾਓ, ਜਾਂ Google ਤੋਂ ਬਿਨਾਂ “OpenStreetMap ਵਰਤੋ”।',
@@ -550,7 +550,7 @@ export default [
       'लिखना नहीं चाहते? “बोलना” दबाएँ और सवाल बोलें। फ़ोन अपने आप लिख लेता है।'), { at: 'top', on: ['ask_pages'] }),
     s('Try one of these', { k: 'pills', items: ['Who was Guru Nanak Dev Ji?', 'What are the five Ks?', 'When is Vaisakhi?'], pick: 1 }, w(
       'Not sure what to ask? Press one of these questions and see its answer at once.',
-      'ਸਮਝ ਨਹੀਂ ਆ ਰਿਹਾ ਕੀ ਪੁੱਛੀਏ? ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਸਵਾਲ ਦਬਾਓ ਅਤੇ ਜਵਾਬ ਤੁਰੰਤ ਵੇਖੋ।',
+      'ਸਮਝ ਨਹੀਂ ਆ ਰਹੀ ਕਿ ਕੀ ਪੁੱਛੀਏ? ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਸਵਾਲ ਦਬਾਓ ਅਤੇ ਜਵਾਬ ਤੁਰੰਤ ਵੇਖੋ।',
       'समझ नहीं आ रहा क्या पूछें? इनमें से कोई सवाल दबाएँ और जवाब तुरंत देखें।'), { at: 'middle', on: ['ask_pages'] }),
     s('Open the full page', { k: 'talk', ask: w('What is langar?', 'ਲੰਗਰ ਕੀ ਹੈ?', 'लंगर क्या है?'), answer: KITCHEN }, w(
       'The answer names the page it comes from. Press this button to read all of that page.',
