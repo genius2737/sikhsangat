@@ -282,3 +282,12 @@ test('a Punjabi or Hindi headline keeps room for its vowel signs (docs/DESIGN-RU
   assert.ok(/const HINDI_LINE_18 = Math\.round\(18 \* 1\.7\)/.test(screen));
 });
 console.log(`\nnews (app): ${n} passed`);
+
+// The hour follows the app's language, not the phone's: English pages on a phone set to Hindi, and the other way round.
+{
+  const asked = [], real = Date.prototype.toLocaleTimeString;
+  Date.prototype.toLocaleTimeString = function (l, o) { asked.push(l); return real.call(this, l, o); };
+  try { L.storyTime('2026-12-01T08:30:00Z', 'hi-IN'); L.storyTime('2026-12-01T08:30:00Z'); } finally { Date.prototype.toLocaleTimeString = real; }
+  assert.equal(asked[0], 'hi-IN');
+  assert.match(readFileSync(new URL('./logic.ts', import.meta.url), 'utf8'), /toLocaleTimeString\(locale \?\? pageLocale\('en'\)/);
+}

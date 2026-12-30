@@ -16,6 +16,7 @@ export const CHECK10_GROUPS: DraftGroup[] = [
       'That picture is too small to be a photo.': { pa: 'ਇਹ ਤਸਵੀਰ ਬਹੁਤ ਛੋਟੀ ਹੈ। ਕੋਈ ਹੋਰ ਫ਼ੋਟੋ ਚੁਣੋ।', hi: 'यह तस्वीर बहुत छोटी है। कोई और फ़ोटो चुनें।' },
       'That picture is too large. Choose a smaller one.': { pa: 'ਇਹ ਤਸਵੀਰ ਬਹੁਤ ਵੱਡੀ ਹੈ। ਕੋਈ ਛੋਟੀ ਤਸਵੀਰ ਚੁਣੋ।', hi: 'यह तस्वीर बहुत बड़ी है। कोई छोटी तस्वीर चुनें।' },
       'One of the photos is not there any more. Add it again.': { pa: 'ਇੱਕ ਫ਼ੋਟੋ ਹੁਣ ਉੱਥੇ ਨਹੀਂ ਹੈ। ਉਹ ਦੁਬਾਰਾ ਪਾਓ।', hi: 'एक फ़ोटो अब वहाँ नहीं है। उसे फिर से जोड़ें।' },
+      'You can add at most 4 photos.': { pa: 'ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ 4 ਤਸਵੀਰਾਂ ਜੋੜ ਸਕਦੇ ਹੋ।', hi: 'आप अधिक से अधिक 4 तस्वीरें जोड़ सकते हैं।' },
       'One of the photos is not valid. Add it again.': { pa: 'ਇੱਕ ਫ਼ੋਟੋ ਠੀਕ ਨਹੀਂ ਹੈ। ਉਹ ਦੁਬਾਰਾ ਪਾਓ।', hi: 'एक फ़ोटो ठीक नहीं है। उसे फिर से जोड़ें।' },
     },
   },

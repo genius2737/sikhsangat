@@ -124,6 +124,8 @@ test('import refuses what is not an export, and removes nothing', () => {
 test('where a kind opens', () => {
   assert.deepEqual(routeFor('shabad:12'), { pathname: '/pothi/shabad', params: { id: '12' } });
   assert.equal(routeFor('shabad:../x'), null);
+  assert.deepEqual(routeFor('track:ab12'), { pathname: '/library/album', params: { track: 'ab12' } }, 'a saved recording opens itself, not the first page of the Library');
+  assert.deepEqual(routeFor('track:local:ab'), { pathname: '/paath' });
   assert.deepEqual(routeFor('news:abc'), { pathname: '/news-item', params: { id: 'abc' } });
   assert.equal(routeFor('bani:2'), null);
 });
