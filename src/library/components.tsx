@@ -14,7 +14,7 @@ import { PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useListen } from '@/listen/PlayerProvider';
 import { phaseLabel } from '@/listen/logic';
-import { collectionOf } from '@/listen/queue';
+import { collectionOf, pagesAfter } from '@/listen/queue';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useContent } from '@/content';
 import { NO_OUTLINE, frame as fieldFrame } from '@/focusRing';
@@ -58,7 +58,9 @@ function IconButton({ icon, label, onPress, color, busy, mark }: { icon: IconNam
 
 // Title, artist, the grey source line with "Open original page", play/pause and Save for offline.
 // `queue` is the album (or saved list) the track belongs to, for next/previous; leave it out for single tracks.
-export function TrackRow({ track, queue, index, first, last, showArtist = true, name }: { track: LibraryTrack; queue?: LibraryTrack[]; index: number; first: boolean; last: boolean; showArtist?: boolean; name?: string }) {
+export type TracksAt = (offset: number) => Promise<{ items: LibraryTrack[]; count: number; total: number }>;
+// after: the tracks of the list that are not loaded yet, when there are any.
+export function TrackRow({ track, queue, after, index, first, last, showArtist = true, name }: { track: LibraryTrack; queue?: LibraryTrack[]; after?: TracksAt; index: number; first: boolean; last: boolean; showArtist?: boolean; name?: string }) {
   const hideDev = useHideDevNotes();
   const { on } = useContent();
   const t = useTheme();
@@ -77,7 +79,10 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true, 
   const start = () => {
     if (isCurrent) return toggle();
     // Every album plays on in its own order; shuffle is the listener’s choice (src/listen/queue.ts).
-    if (queue && queue.length > 1) playList(queue.map((x) => toListenItem(x, off.fileFor(x.id))), index, { collection: collectionOf(track.heading) });
+    if (queue && queue.length > 1) playList(queue.map((x) => toListenItem(x, off.fileFor(x.id))), index, {
+      collection: collectionOf(track.heading),
+      more: after && pagesAfter(async (offset) => { const p = await after(offset); return { ...p, items: p.items.map((x) => toListenItem(x, off.fileFor(x.id))) }; }, queue.length),
+    });
     else play(toListenItem(track, file));
   };
   const remove = () => {

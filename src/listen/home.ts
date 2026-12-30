@@ -34,6 +34,7 @@ export function playerHome(item: Item, on: { listen: boolean; library: boolean }
   const kind = kindOfKey(item.kind, item.key);
   if (kind === 'hukamnama') return cleanHome(item.home) || hukamnamaHome(item.id);
   if (kind === 'sangrand') return '/sangrand';
+  if (kind === 'library' && cleanHome(item.home)) return cleanHome(item.home); // started in the Kirtan library
   if (kind === 'library') return on.library ? '/library' : '/kirtan-library';
   if (kind === 'vyakhya') return '/vyakhya';
   if (kind === 'sehaj') return '/sehaj-paath';

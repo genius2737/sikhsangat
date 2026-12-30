@@ -8,7 +8,7 @@ import { MIN_TOUCH, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useAppLang } from '@/onboarding/store';
 import { EmbedView } from '@/links/EmbedView';
-import { closeLabel, notAffiliated, rowPlay } from './logic';
+import { closeLabel, notAffiliated, rowPlay, sheetHeight } from './logic';
 import { closeInPage } from './store';
 import { useInPage } from './hooks';
 
@@ -34,7 +34,7 @@ export default function InPageSheet() {
   const e = now ? rowPlay(now.url) : null;
   if (!now || !e) return null;
   return (
-    <View testID="inpage-sheet" style={{ height: Math.min(520, Math.round(height * 0.6)), borderTopWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
+    <View testID="inpage-sheet" style={{ height: sheetHeight(height), borderTopWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 4 }}>
         <View style={{ flex: 1, paddingVertical: 6 }}>
           <Text accessibilityRole="header" numberOfLines={2} style={[typo('label', now.title, 16), { color: t.ink }]}>{now.title}</Text>

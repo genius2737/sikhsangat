@@ -80,9 +80,9 @@ test('the public map says machine: true only when asked (the preview server), ne
   assert.deepStrictEqual(T.publicMap(m, { machine: true }).entries, T.publicMap(m).entries);
   assert.strictEqual(T.showsMachine(T.publicMap(m)), false);
   assert.strictEqual(T.showsMachine(T.publicMap(m, { machine: true })), true);
-  // server.js asks for it from review.reviewServer() (REVIEW_BUILD=1) only.
+  // server.js asks for it only on the preview build: a review server (REVIEW_BUILD=1) that was given its build line.
   const src = require('fs').readFileSync(require('path').join(__dirname, 'server.js'), 'utf8');
-  assert.ok(src.includes('titles.publicMap(titleMap(), { machine: review.reviewServer() })'), 'GET /api/titles: machine only on the preview server');
+  assert.ok(src.includes('titles.publicMap(titleMap(), { machine: review.reviewServer() && !!process.env.PREVIEW_BUILD_INFO })'), 'GET /api/titles: machine only on the preview server');
 });
 
 test('the dashboard saves titles only for the kinds the app shows (track, album, ragi); an old one of another kind can be cleared', () => {

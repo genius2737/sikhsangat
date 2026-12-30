@@ -13,6 +13,8 @@ import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
+import { pagesAfter } from '@/listen/queue';
+import { pageAddress } from '@/listen/home';
 import { useKirtanLang, useKirtanLibrary } from './hooks';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
@@ -68,7 +70,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const [karaoke, setKaraoke] = useState(given(at.list) === 'sing');
   const [sort, setSort] = useState<Order>('');
   const [failed, setFailed] = useState('');
-  const { page, fresh, items, state, saved, retry, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke, sort: raga || ragi || source || q.trim() || karaoke || mode === 'all' ? sort : '' });
+  const { page, rowsAt, fresh, items, state, saved, retry, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke, sort: raga || ragi || source || q.trim() || karaoke || mode === 'all' ? sort : '' });
   // Another ragi chosen on the player card while one ragi's recordings are listed: list the new one's.
   React.useEffect(() => {
     if (!playerRagi) return;
@@ -96,8 +98,13 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const src = items.some((x) => x.id === e.id) ? items : first;
     const playable = src.filter((x) => tapAction(x) === 'play');
     const at = playable.findIndex((x) => x.id === e.id);
-    if (at < 0) { play(toPlayerItem(e, lang)); return; }
-    playList(playable.map((x) => toPlayerItem(x, lang)), at, { collection });
+    // The page to go back to: this same list of the Kirtan library.
+    const home = pageAddress('/kirtan-library', { raga, ragi, name: ragi ? ragiShown : '', source, list: karaoke ? 'sing' : mode === 'all' ? 'all' : '' });
+    const item = (x: KirtanEntry) => ({ ...toPlayerItem(x, lang), home });
+    if (at < 0) { play(item(e)); return; }
+    const more = page && fresh && items.length < page.total
+      ? pagesAfter(async (offset) => { const p = await rowsAt(offset); return { ...p, items: p.items.filter((x) => tapAction(x) === 'play').map(item) }; }, items.length) : undefined;
+    playList(playable.map(item), at, { collection, more });
   };
   const tap = async (e: KirtanEntry) => {
     setFailed('');

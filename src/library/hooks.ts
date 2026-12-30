@@ -143,7 +143,13 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
     fetchPage(k, shown.current.length).then(() => { if (key.current === k) setMore('idle'); }, () => { if (key.current === k) setMore('error'); });
   }, [load, more, total, fetchPage]);
 
-  return { tracks, total, answered: answered === base, load, more, loadMore, reload, canLoadMore: load === 'ready' && hasMore(tracks.length, total) };
+  // The tracks after `offset`, for the player: its list goes on past what is loaded on the screen (src/listen/queue.ts).
+  const tracksAt = useCallback(async (offset: number) => {
+    const page = parseTracks(await getJson(`tracks?${tracksQuery({ ...p, offset, limit: PAGE_SIZE })}`));
+    return { items: page.tracks, count: page.tracks.length, total: page.total };
+  }, [base]); // p is described entirely by base
+
+  return { tracks, total, tracksAt, answered: answered === base, load, more, loadMore, reload, canLoadMore: load === 'ready' && hasMore(tracks.length, total) };
 }
 
 export const searchReady = (q: string) => q.trim().length >= MIN_SEARCH;

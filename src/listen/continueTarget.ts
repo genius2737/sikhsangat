@@ -29,6 +29,7 @@ export function continueTarget(given: ListenKind | null, s: Sections, key = '', 
       if (s.listen) return { href: '/listen', name: 'Listen', listenRow: true };
       return s.kirtanLibrary ? { href: '/kirtan-library', name: 'Kirtan library', listenRow: false } : null;
     case 'library':
+      if (s.kirtanLibrary && cleanHome(home).startsWith('/kirtan-library')) return { href: cleanHome(home), name: 'Kirtan library', listenRow: false }; // where it was started
       // Kirtan library tracks are Library tracks of the kirtan heading: either section can play them again.
       if (s.library) return { href: '/library', name: 'Library', listenRow: false };
       return s.kirtanLibrary ? { href: '/kirtan-library', name: 'Kirtan library', listenRow: false } : null;

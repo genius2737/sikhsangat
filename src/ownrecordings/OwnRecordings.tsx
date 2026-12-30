@@ -12,6 +12,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { COLLECTION, STEP, cleanOwn, keyOf, toItems, type OwnKind, type OwnPerson } from './logic';
 
 const asked = new Map<string, Promise<OwnPerson[]>>(); // one request a kind and content version, shared by every page
+const NONE: OwnPerson[] = [];
 function ask(kind: OwnKind, version: number) {
   const key = `${kind}:${version}`;
   let p = asked.get(key);
@@ -19,26 +20,32 @@ function ask(kind: OwnKind, version: number) {
   return p;
 }
 
-export function OwnRecordings({ kind, title }: { kind: OwnKind; title: string }) {
-  const t = useTheme();
-  const ct = useChrome();
+// Whose recordings there are, asked once for every place that shows them; none while the switch is off or the server does not answer.
+export function useOwnPeople(kind: OwnKind, use = true): OwnPerson[] {
   const { content, on } = useContent();
-  const { item, phase, playList, toggle } = useListen();
   const [people, setPeople] = useState<OwnPerson[]>([]);
-  const [who, setWho] = useState(0);
-  const [which, setWhich] = useState(0);
-  const [shown, setShown] = useState(STEP);
-  const wanted = !!API_URL && on('kirtan_local');
+  const wanted = use && !!API_URL && on('kirtan_local');
   useEffect(() => {
     if (!wanted) return;
     let live = true;
     ask(kind, content.version).then((p) => { if (live) setPeople(p); }).catch(() => {}); // no answer: the rest of the page stands without it
     return () => { live = false; };
   }, [kind, wanted, content.version]);
+  return wanted ? people : NONE;
+}
+
+export function OwnRecordings({ kind, title }: { kind: OwnKind; title: string }) {
+  const t = useTheme();
+  const ct = useChrome();
+  const { item, phase, playList, toggle } = useListen();
+  const people = useOwnPeople(kind);
+  const [who, setWho] = useState(0);
+  const [which, setWhich] = useState(0);
+  const [shown, setShown] = useState(STEP);
   const person = people[who] ?? people[0], series = person?.series[which] ?? person?.series[0];
   const notNamed = ct('Name not known');
   const items = useMemo(() => (person && series ? toItems(kind, person.name, series, API_URL, notNamed) : []), [kind, person, series, notNamed]);
-  if (!wanted || !person || !series) return null;
+  if (!person || !series) return null;
   return (
     <View style={{ marginBottom: 16 }}>
       <SectionTitle title={ct(title)} />

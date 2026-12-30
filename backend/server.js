@@ -634,7 +634,7 @@ const CONFIG_FIELDS = [
   { key: 'gurdwara_map_first', label: 'Gurdwara map: which one opens first (google needs the Google map switch on)', type: 'select', options: ['google', 'openstreetmap'], default: 'google' },
   { key: 'feat_gurdwara_follow', label: 'Feature: Follow and Mark visited on Gurdwaras, and My Gurdwaras (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_barakhadi', label: 'Feature: Painti Akhri chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; heard from a recording or the voice of the phone)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_barakhadi', label: 'Feature: Painti Akhri chart in Learn Gurmukhi (each letter with every vowel sign, to see and to hear, and a practice round)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj_speed_fix', label: 'Feature: Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },
@@ -2564,9 +2564,10 @@ const server = http.createServer(guard.listener(async (req, res) => {
       return send(res, 200, { have: c.feat_sehaj === 'on' ? sehaj.available(sehajDir, sehajCorrectedDir, c.feat_sehaj_speed_fix === 'on') : [] }, { 'Cache-Control': 'no-store' });
     }
     // Titles in the chosen language (feat_titles_i18n): only the owner's Punjabi and Hindi titles; nothing else is sent.
-    // Only the preview server lets the app show machine suggestions (flagged), for a native reader to check on a phone.
+    // Only the preview build lets the app show machine suggestions (flagged), for a native reader to check on a phone. It is
+    // known by its build line (PREVIEW_BUILD_INFO): the public server also runs with REVIEW_BUILD=1 and showed misspelt names.
     if (req.method === 'GET' && parts[1] === 'titles' && !parts[2]) {
-      return loadConfig().feat_titles_i18n === 'on' ? sendCached(req, res, titles.publicMap(titleMap(), { machine: review.reviewServer() })) : send(res, 404, { error: 'Titles in your language are turned off' });
+      return loadConfig().feat_titles_i18n === 'on' ? sendCached(req, res, titles.publicMap(titleMap(), { machine: review.reviewServer() && !!process.env.PREVIEW_BUILD_INFO })) : send(res, 404, { error: 'Titles in your language are turned off' });
     }
     if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
       const c = loadConfig();

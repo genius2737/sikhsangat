@@ -35,17 +35,17 @@ const DASAM_STARTS = [
   { key: 'zafarnama', en: 'Zafarnama', pa: 'ਜ਼ਫ਼ਰਨਾਮਹ', hi: 'ज़फ़रनामह', page: 1389 },
   { key: 'hikayatan', en: 'Hikayatan', pa: 'ਹਿਕਾਇਤਾਂ', hi: 'हिकायतां', page: 1394 },
 ];
-// src/sources/logic.ts PAGES for B and S: one entry per Vaar (B page 0 is the opening lines).
-const VAARAN = { B: { first: 0, last: 40 }, S: { first: 1, last: 28 } };
+// src/sources/logic.ts PAGES for B and S: one entry per Vaar (B), one per pauri (S, a single Vaar).
+const VAARAN = { B: { first: 1, last: 40 }, S: { first: 1, last: 28 } };
 // src/sources/logic.ts SHABAD_RUNS: the writer groups, by their first shabad id and BaniDB's writer name.
 const RUNS = {
   N: [[30000, 'Bhai Nand Lal Ji']],
   R: [[31020, 'Bhai Nand Lal Ji'], [31040, 'Bhai Daya Singh Ji'], [31070, 'Bhai Jeevan Singh Ji (Bhai Jaita Ji)'], [31080, 'Bhai Prahilad Singh Ji'],
     [31036, 'Bhai Desa Singh'], [31092, 'Giani Gian Singh'], [43000, 'Guru Gobind Singh Ji']],
 };
-// src/sources/strings.ts: vaarN, opening and maryadas.
+// src/sources/strings.ts: vaarN, pauriN and maryadas.
 const VAAR = { en: (k) => `Vaar ${k}`, pa: (k) => `ਵਾਰ ${k}`, hi: (k) => `वार ${k}` };
-const OPENING = n('Opening lines', 'ਆਰੰਭਕ ਪੰਕਤੀਆਂ', 'आरंभिक पंक्तियाँ');
+const PAURI = { en: (k) => `Pauri ${k}`, pa: (k) => `ਪਉੜੀ ${k}`, hi: (k) => `पउड़ी ${k}` };
 const MARYADAS = n('Rehat Maryada texts', 'ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ', 'रहित मर्यादा पाठ');
 // src/learn/logic.ts GAMES (id and English title) and the Learn home tiles of app/learn/index.tsx. The tiles' Punjabi
 // and Hindi come from the app's chrome strings, so only the English is kept here.
@@ -86,8 +86,8 @@ function moreNodes({ sakhis = [], gurus = [] } = {}) {
 
   const dasam = DASAM_STARTS.map((s) => put(ID.dasam(s.key), 'entry', n(s.en, s.pa, s.hi), { href: page('D', s.page), detail: `Dasam Bani page ${s.page}` }));
   const vaaran = (src) => {
-    const out = [];
-    for (let k = VAARAN[src].first; k <= VAARAN[src].last; k++) out.push(put(ID.vaar(src, k), 'entry', k === 0 ? { ...OPENING } : n(VAAR.en(k), VAAR.pa(k), VAAR.hi(k)), { href: page(src, k), detail: `BaniDB source ${src}, page ${k}` }));
+    const out = [], w = src === 'S' ? PAURI : VAAR;
+    for (let k = VAARAN[src].first; k <= VAARAN[src].last; k++) out.push(put(ID.vaar(src, k), 'entry', n(w.en(k), w.pa(k), w.hi(k)), { href: page(src, k), detail: `BaniDB source ${src}, page ${k}` }));
     return out;
   };
   const runs = (src) => RUNS[src].map(([from, writer]) => put(ID.run(src, from), 'entry', n(writer), { detail: `Shabads from ${from}, read live from BaniDB (heading only)` }));
@@ -97,7 +97,7 @@ function moreNodes({ sakhis = [], gurus = [] } = {}) {
 
   section('s:dasam', 'Dasam Bani page: where some texts begin', '/granths/source?src=D', dasam);
   section('s:vaar-b', 'Bhai Gurdas Ji Vaaran: the Vaaran', '/granths/source?src=B', vaaran('B'));
-  section('s:vaar-s', 'Bhai Gurdas Singh Ji Vaaran: the Vaaran', '/granths/source?src=S', vaaran('S'));
+  section('s:vaar-s', 'Bhai Gurdas Singh Ji Vaaran: the pauris', '/granths/source?src=S', vaaran('S'));
   section('s:nandlal', 'Bhai Nand Lal Ji: writer groups', '/granths/source?src=N', runs('N'));
   section('s:rehit', 'Rehitnamas: writer groups and Rehat Maryada texts', '/granths/source?src=R', [...runs('R'), maryadas]);
   section('s:sakhis', 'Sakhis', '/sakhis', rows(sakhis, ID.sakhi, 'Sakhis', [], {}));
@@ -216,6 +216,6 @@ function headingParity(tree, live) {
 }
 
 module.exports = {
-  MORE, DASAM_STARTS, VAARAN, RUNS, VAAR, OPENING, MARYADAS, GAMES, LEARN_TILES, LEVEL_COUNT, ID, WHY, rowKey,
+  MORE, DASAM_STARTS, VAARAN, RUNS, VAAR, PAURI, MARYADAS, GAMES, LEARN_TILES, LEVEL_COUNT, ID, WHY, rowKey,
   moreNodes, moreTree, extend, apply, arrange, renamedAs, isHidden, parity, keertanShabads, liveHeadingIds, headingParity,
 };

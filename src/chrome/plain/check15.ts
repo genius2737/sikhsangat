@@ -29,4 +29,9 @@ export const CHECK15_GROUPS: DraftGroup[] = [
     where: 'src/library/SyncedText.tsx (the player: the words of a paath, lit in time)',
     text: { 'Gurbani, lit as it is read.': { pa: 'ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ।', hi: 'गुरबाणी, जैसे-जैसे पढ़ी जाती है रोशन होती है।' } },
   },
+  {
+    where: 'src/ask/Pages.tsx (Ask: which page an answer comes from; the same words as that page\'s own name)', text: {
+      'Sikh terms': { pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', hi: 'सिख शब्दावली' },
+    },
+  },
 ];
