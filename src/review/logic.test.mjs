@@ -134,6 +134,9 @@ test('Sikh terms: with its switch off, only the message shows, with a name that 
   for (const l of ['pa', 'hi']) assert.notEqual(chromeText(l, name), name, `${l}: ${name}`);
   assert.ok(src.indexOf('Words you hear at the gurdwara') > src.indexOf('<ReviewGate '), 'the line about the words stands inside the gate');
 });
+test('Sikh terms: a screen reader hears the word in the language of the app, as it is written first, not the English one', () => {
+  assert.match(read('../../app/terms.tsx'), /<EntryRow [^\n]*label=\{`\$\{words\[0\]\}: /);
+});
 test('the lines of Sikh History are written in one script each: an English line with Gurmukhi in it was drawn in the Gurmukhi letters', () => {
   for (const f of ['history', 'terms', 'topics', 'questions', 'pictures', 'personalities', 'about-sikhism', 'historic-gurdwaras', 'gurus', 'sakhis']) for (const [line] of read(`../../app/${f}.tsx`).matchAll(/(detail: |ct\()'[^'\n]*'/g)) assert.doesNotMatch(line, /[\u0900-\u097F\u0A00-\u0A7F]/, `${f}: ${line}`);
 });

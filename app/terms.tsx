@@ -36,18 +36,21 @@ export default function Terms() {
         <WordLangChooser style={{ marginBottom: 12 }} />
         <Text accessibilityLiveRegion="polite" style={[typo('small', count), { color: t.sub, marginBottom: 8 }]}>{count}</Text>
         <Cols gap={24}>
-        {list.map((x) => (
-          <EntryRow key={x.id} label={`${x.term}: ${termMeaning(x, langs[0])}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
+        {list.map((x) => {
+          // The word in the reader's own letters first, large; then the other spellings. A screen reader says the first.
+          const words = (lang === 'pa' ? [x.gurmukhi, x.term, x.hindi] : lang === 'hi' ? [x.hindi, x.gurmukhi, x.term] : [x.term, x.gurmukhi, x.hindi]).filter(Boolean);
+          return (
+          <EntryRow key={x.id} label={`${words[0]}: ${termMeaning(x, langs[0])}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10 }}>
-              {/* The word in the reader's own letters first, large; then the other spellings. */}
-              {(lang === 'pa' ? [x.gurmukhi, x.term, x.hindi] : lang === 'hi' ? [x.hindi, x.gurmukhi, x.term] : [x.term, x.gurmukhi, x.hindi]).filter(Boolean).map((w, i) => (
+              {words.map((w, i) => (
                 <Text key={i} style={[typo(i ? 'body' : 'heading', w), { color: i === 2 ? t.sub : t.ink }]}>{w}</Text>
               ))}
             </View>
             <View style={{ marginTop: 4 }}><InLangs gap={6} texts={{ en: x.en, pa: x.pa, hi: x.hi }}>{(m) => <Text style={[typo('body', m), { color: t.ink }]}>{m}</Text>}</InLangs></View>
             {open === x.id ? <Sources list={x.sources} /> : null}
           </EntryRow>
-        ))}
+          );
+        })}
         </Cols>
         {list.length ? null : <StateNote art={EmptySearch} body={ct('Nothing matches. Try another word.')} action={ct('Show all')} onAction={() => setQ('')} />}
         </> : <NothingYet />}
