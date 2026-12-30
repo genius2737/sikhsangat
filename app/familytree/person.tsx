@@ -86,7 +86,7 @@ function Person() {
     if (!r.ok) { setConfirm(false); return setMsg({ text: S.linkError[r.error], bad: true }); }
     save(r.tree);
     offerBack({ kind: 'person', name, treeId: tree.id, photos: p.photo ? [p.photo] : [], back: () => { const now = currentTree(tree.id); if (now) save(putBack(now, tree, p.id)); } });
-    if (router.canGoBack()) router.back(); else toTree(); // after a reload of the web page there is no page to go back to
+    toTree(); // never only back: on a page opened by its address that is Home, which says nothing of Undo
   };
 
   // A list of relatives; parents and spouses can be unlinked (both people stay in the tree).

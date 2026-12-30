@@ -52,26 +52,26 @@ export const TITLE = 'SikhNet Play';
 
 export const LABELS: Record<Lang, {
   intro: string; categories: string; artists: string; searchTracks: string; searchArtists: string; open: string;
-  back: string; more: string; loading: string; failed: string; retry: string; empty: string; noResults: string; offline: string;
+  more: string; loading: string; failed: string; retry: string; empty: string; noResults: string; offline: string;
   off: string; credit: string;
 }> = {
   en: {
     intro: 'Thousands of kirtan, katha and paath recordings from SikhNet. Choose a kind or an artist, or search.', categories: 'Categories', artists: 'Artists',
-    searchTracks: 'Search recordings or artists', searchArtists: 'Search artists', open: 'Plays in the app’s player', back: 'Back',
+    searchTracks: 'Search recordings or artists', searchArtists: 'Search artists', open: 'Plays in the app’s player',
     more: 'Show more', loading: 'Loading the list…', failed: 'The list did not load.', retry: 'Try again', empty: 'There are no recordings in the list yet.',
     noResults: 'Nothing matches.', offline: 'You seem to be offline. The list is here; playing a recording needs the internet.',
     off: 'SikhNet Play is not switched on.', credit: CREDIT,
   },
   pa: {
     intro: 'SikhNet ਤੋਂ ਕੀਰਤਨ, ਕਥਾ ਅਤੇ ਪਾਠ ਦੀਆਂ ਹਜ਼ਾਰਾਂ ਰਿਕਾਰਡਿੰਗਾਂ। ਕਿਸਮ ਜਾਂ ਕਲਾਕਾਰ ਚੁਣੋ, ਜਾਂ ਲੱਭੋ।', categories: 'ਸ਼੍ਰੇਣੀਆਂ', artists: 'ਕਲਾਕਾਰ',
-    searchTracks: 'ਰਿਕਾਰਡਿੰਗ ਜਾਂ ਕਲਾਕਾਰ ਲੱਭੋ', searchArtists: 'ਕਲਾਕਾਰ ਲੱਭੋ', open: 'ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ', back: 'ਪਿੱਛੇ',
+    searchTracks: 'ਰਿਕਾਰਡਿੰਗ ਜਾਂ ਕਲਾਕਾਰ ਲੱਭੋ', searchArtists: 'ਕਲਾਕਾਰ ਲੱਭੋ', open: 'ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ',
     more: 'ਹੋਰ ਦਿਖਾਓ', loading: 'ਸੂਚੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…', failed: 'ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋਈ।', retry: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', empty: 'ਸੂਚੀ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ।',
     noResults: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।', offline: 'ਲੱਗਦਾ ਹੈ ਇੰਟਰਨੈੱਟ ਬੰਦ ਹੈ। ਸੂਚੀ ਇੱਥੇ ਹੈ; ਰਿਕਾਰਡਿੰਗ ਚਲਾਉਣ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।',
     off: 'SikhNet Play ਲਿੰਕ ਚਾਲੂ ਨਹੀਂ ਹਨ।', credit: 'SikhNet Play ਤੋਂ। ਆਡੀਓ ਉਸ ਦੇ ਮਾਲਕਾਂ ਦੀ ਹੈ ਅਤੇ ਐਪ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ SikhNet ਤੋਂ ਚੱਲਦੀ ਹੈ।',
   },
   hi: {
     intro: 'SikhNet से कीर्तन, कथा और पाठ की हज़ारों रिकॉर्डिंग। किस्म या कलाकार चुनें, या खोजें।', categories: 'श्रेणियाँ', artists: 'कलाकार',
-    searchTracks: 'रिकॉर्डिंग या कलाकार खोजें', searchArtists: 'कलाकार खोजें', open: 'ऐप के प्लेयर में चलता है', back: 'वापस',
+    searchTracks: 'रिकॉर्डिंग या कलाकार खोजें', searchArtists: 'कलाकार खोजें', open: 'ऐप के प्लेयर में चलता है',
     more: 'और दिखाएँ', loading: 'सूची लोड हो रही है…', failed: 'सूची लोड नहीं हुई।', retry: 'फिर कोशिश करें', empty: 'सूची में अभी कोई रिकॉर्डिंग नहीं है।',
     noResults: 'कुछ नहीं मिला।', offline: 'लगता है इंटरनेट बंद है। सूची यहाँ है; रिकॉर्डिंग चलाने के लिए इंटरनेट चाहिए।',
     off: 'SikhNet Play लिंक चालू नहीं हैं।', credit: 'SikhNet Play से। ऑडियो उसके मालिकों का है और ऐप के अपने प्लेयर में SikhNet से चलता है।',

@@ -327,8 +327,8 @@ test('a full list, or as many lists as there can be, is said in the sheet and ne
   assert.match(sheet, /const \[said, say\] = useState\(''\)/, 'the note stands in the sheet, not behind it');
   assert.match(read('../../app/pothi/gutka.tsx'), /full \? S\.listsFull\(MAX_LISTS\)/);
 });
-test('deleting a list on a page opened by its address leads to My Gutka, never to a page that stays', () => {
-  assert.match(readFileSync(new URL('../../app/pothi/list.tsx', import.meta.url), 'utf8'), /if \(router\.canGoBack\(\)\) router\.back\(\); else router\.replace\('\/pothi\/gutka' as never\);/);
+test('deleting a list on a page opened by its address leads to My Gutka, never to Home', () => {
+  assert.match(readFileSync(new URL('../../app/pothi/list.tsx', import.meta.url), 'utf8'), /deleteList\(s, list\.id\)\); router\.dismissTo\('\/pothi\/gutka' as never\);/);
 });
 
 console.log(`\n${n} tests passed`);

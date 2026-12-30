@@ -57,8 +57,8 @@ function EditForm({ tree, editing, of, rel }: { tree: Tree; editing?: Person; of
   const isChild = rel === 'son' || rel === 'daughter' || rel === 'child';
   const personId = editing?.id ?? newPersonId;
 
-  // After a reload of the web page there is no page to go back to.
-  const done = (id: string) => (router.canGoBack() ? router.back() : router.replace({ pathname: '/familytree/person', params: { tree: tree.id, id } }));
+  // To the person's page under this one, or in its place when this page was opened by its address (back would be Home then).
+  const done = (id: string) => router.dismissTo({ pathname: '/familytree/person', params: { tree: tree.id, id } });
 
   const submit = () => {
     const e: typeof err = {};

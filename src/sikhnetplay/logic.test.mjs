@@ -91,3 +91,9 @@ test('an artist is found by a part of the name, by its words in any order and by
   assert.deepEqual(names('zzz'), []);
   assert.deepEqual(filterTracks(c, { query: 'harjinder' }).map((t) => t[0]), ['a'], 'the recordings of an artist are found by the artist too');
 });
+
+test('a category or an artist opened by its address offers the way to the whole list, named after it', () => {
+  const page = readFileSync(new URL('../../app/sikhnet-play.tsx', import.meta.url), 'utf8');
+  assert.match(page, /\{fromList \? null : <Pill label=\{artist != null \? L\.artists : L\.categories\}/);
+  assert.doesNotMatch(page, /canGoBack/, 'it is always true: Home stands under every page');
+});

@@ -546,11 +546,11 @@ test('a date that is wrong opens the folded details it stands in, so Save never 
   assert.match(read('./components.tsx'), /useEffect\(\(\) => \{ if \(wrong\) setOpen\(true\); \}, \[wrong\]\);/);
 });
 
-test('Start the tree from this person leads to the tree, and Remove leads on even after a reload of the web page', () => {
+test('Start the tree from this person leads to the tree, and Remove and Save lead on even on a page opened by its address', () => {
   const page = readFileSync(new URL('../../app/familytree/person.tsx', import.meta.url), 'utf8');
   assert.match(page, /const toTree = \(\) => router\.dismissTo\(\{ pathname: '\/familytree\/tree', params: \{ id: tree\.id \} \}\);/);
   assert.match(page, /rootId: p\.id, collapsed: \[\] \}\); toTree\(\);/);
-  assert.match(page, /if \(router\.canGoBack\(\)\) router\.back\(\); else toTree\(\);/);
+  assert.doesNotMatch(page + readFileSync(new URL('../../app/familytree/edit.tsx', import.meta.url), 'utf8'), /router\.back\(\)/, 'on a page opened by its address Back is Home');
 });
 
 console.log(`\n${n} family tree tests passed`);
