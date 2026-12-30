@@ -132,4 +132,7 @@ assert.match(read('../content.tsx'), /feat_path_side_pane: 'on'/);
 assert.match(read('../../backend/server.js'), /key: 'feat_path_side_pane'/);
 assert.match(read('../Reader.tsx'), /on\('path_side_pane'\)/);
 assert.match(read('../api/banidb.ts'), /header/);
+// The letters have one name in the app: the chooser on the page (src/reading/text.ts) and this pane say the same.
+const { READING_TEXT } = await import('../reading/text.ts');
+for (const l of ['en', 'pa', 'hi']) { assert.equal(SECTION_TEXT[l].scripts.devanagari, READING_TEXT.devanagari[l]); assert.equal(SECTION_TEXT[l].scripts.roman, READING_TEXT.roman[l]); }
 console.log('path side pane: ok');

@@ -100,7 +100,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     const mark = model.unit ? (s.num && s.unit === model.unit ? String(s.num) : '') : String(s.n);
     return (
       <Pressable onPress={() => jump(s.index)} accessibilityRole="button"
-        accessibilityLabel={[nameOf(s), on ? L.now : '', mine ? L.savePlace : '', s.title >= 0 ? lineIn(verses[s.title], script) : caption(s), lineIn(verses[s.first], script)].filter(Boolean).join('. ')}
+        accessibilityLabel={[nameOf(s), on ? L.now : '', mine ? L.placeSaved : '', s.title >= 0 ? lineIn(verses[s.title], script) : caption(s), lineIn(verses[s.first], script)].filter(Boolean).join('. ')}
         accessibilityState={{ selected: on }} aria-selected={on}
         style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: on ? t.sand : 'transparent', borderLeftWidth: 4, borderLeftColor: on ? t.gold : 'transparent', opacity: pressed ? 0.6 : 1 })}>
         <View style={{ minWidth: 36, height: 36, borderRadius: radius.round, borderWidth: 1, borderColor: on ? t.gold : t.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
