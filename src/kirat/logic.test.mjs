@@ -189,6 +189,15 @@ test('what the server answers about a photo has Punjabi and Hindi', () => {
   for (const s of said) if (s !== 'The photos must be a list.') assert.ok(CHROME_TEXT[s]?.pa && CHROME_TEXT[s]?.hi, s); // that one is never met from the form
 });
 
+test('one post: Back to Kirat goes to Kirat, and a copy button answers in its own card', () => {
+  const one = read('app/kirat/[id].tsx');
+  assert.match(one, /dismissTo\('\/kirat' as never\)/); assert.doesNotMatch(one, /canGoBack/);
+  assert.match(one, /\{answer\('video'\)\}/); assert.match(one, /\{answer\(r\.kind\)\}/);
+});
+test('changing a post shows its own waiting photos on the website too', () => {
+  assert.match(read('app/kirat/post.tsx'), /ownPhoto\(API_URL, id, entry\.key\)/); assert.match(read('src/kirat/photos.ts'), /headers: \{ 'X-Kirat-Key': key \}/);
+});
+
 test('listPath builds the query the server reads', () => {
   assert.equal(L.listPath({ tab: 'jobs' }), '/api/kirat/posts?tab=jobs&limit=20');
   const u = new URL('http://x' + L.listPath({ tab: 'business', type: 'service', category: 'food', city: 'New Delhi', q: ' mithai ', offset: 20 }));

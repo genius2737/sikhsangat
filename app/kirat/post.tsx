@@ -12,7 +12,7 @@ import { LIMITS, NO_SAVED, OTHER_CATEGORY, OTHER_KIND, TEXT as EN, TYPES, asType
 import { addMine, addOwnNameKept, loadMine, loadOwnNames, retitleMine } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
 import { Fold } from '@/reader/Fold';
-import { choosePhotos, uploadPhoto } from '@/kirat/photos';
+import { choosePhotos, ownPhoto, uploadPhoto } from '@/kirat/photos';
 import { HomeButton } from '@/page/WayOn';
 import { useChromeLang, useHeaderTitle, useSaid, useWords } from '@/chrome/useChrome';
 
@@ -66,6 +66,7 @@ export default function KiratPost() {
       const item = parseMineReply(await r.json(), [entry.id])[0];
       if (!item || !item.post) { setEditState('gone'); return; }
       const kept = draftFromPost(item.post); setMine(entry); setDraft({ ...kept, startsOn: dayShown(kept.startsOn) }); setEditState('ready');
+      for (const id of kept.photos) ownPhoto(API_URL, id, entry.key).then((uri) => { if (uri) setPreviews((m) => ({ ...m, [id]: uri })); });
     } catch { setEditFailText(EN.editFailed); setEditState('failed'); } finally { clearTimeout(timer); }
   };
   useEffect(() => { if (enabled && editId) loadEdit(); }, [enabled, editId]); // eslint-disable-line react-hooks/exhaustive-deps

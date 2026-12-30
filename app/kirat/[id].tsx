@@ -25,7 +25,7 @@ export default function KiratPost() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [post, setPost] = useState<Post | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'gone' | 'failed' | 'limited'>('loading');
-  const [copied, setCopied] = useState('');
+  const [copied, setCopied] = useState({ at: '', msg: '' }); // which card's button was pressed: it answers there
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState<ReasonId | ''>('');
   const [note, setNote] = useState('');
@@ -54,11 +54,12 @@ export default function KiratPost() {
   if (state === 'loading') return <Screen>{title}<StateNote kind="loading" body={TEXT.loading} /></Screen>;
   if (state === 'limited') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.viewsLimited} action={TEXT.retry} onAction={load} /></Screen>;
   if (state === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={TEXT.failed} action={TEXT.retry} onAction={load} /></Screen>;
-  if (state === 'gone' || !post) return <Screen>{title}<StateNote art={EmptySearch} body={TEXT.gone} action={say('Back to Kirat')} onAction={() => (router.canGoBack() ? router.back() : router.replace('/kirat' as never))} /></Screen>;
+  if (state === 'gone' || !post) return <Screen>{title}<StateNote art={EmptySearch} body={TEXT.gone} action={say('Back to Kirat')} onAction={() => router.dismissTo('/kirat' as never)} /></Screen>;
 
-  const copy = async (value: string, done: string) => {
-    try { await Clipboard.setStringAsync(value); setCopied(done); } catch { setCopied(EN.copyFailed); }
+  const copy = async (at: string, value: string, done: string) => {
+    try { await Clipboard.setStringAsync(value); setCopied({ at, msg: done }); } catch { setCopied({ at, msg: EN.copyFailed }); }
   };
+  const answer = (at: string) => (copied.at === at ? <Text accessibilityLiveRegion="polite" style={[typo('small', say(copied.msg)), { color: t.ink, marginTop: 10 }]}>{say(copied.msg)}</Text> : null);
   const sendReport = async () => {
     if (!reason) { setReportError(EN.reportChoose); return; }
     setReportError(''); setReportState('sending');
@@ -78,6 +79,7 @@ export default function KiratPost() {
   const when = whenText(post, undefined, w);
   const kind = kindLabel(post, say);
   const who = post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${whoText(post, w)}` : whoText(post, w);
+  const contactNote = post.type === 'satsang' ? `${TEXT.satsangNote} ${TEXT.contactNote}` : TEXT.contactNote;
   const isArdas = post.type === 'ardas-request';
   return (
     <Screen>
@@ -96,9 +98,10 @@ export default function KiratPost() {
           <Text style={[typo('overline', TEXT.videoTitle), { color: t.sub }]}>{TEXT.videoTitle.toUpperCase()}</Text>
           <Text selectable style={[typo('small', post.videoUrl), { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{post.videoUrl}</Text>
           <Row>
-            <Button title={TEXT.videoWatch} icon="videocam" onPress={() => { if (!openLink(post.videoUrl, { title: post.title })) copy(post.videoUrl, EN.videoCopied); }} />
-            <Button title={TEXT.videoCopy} tone="ghost" icon="copy-outline" onPress={() => copy(post.videoUrl, EN.videoCopied)} />
+            <Button title={TEXT.videoWatch} icon="videocam" onPress={() => { if (!openLink(post.videoUrl, { title: post.title })) copy('video', post.videoUrl, EN.videoCopied); }} />
+            <Button title={TEXT.videoCopy} tone="ghost" icon="copy-outline" onPress={() => copy('video', post.videoUrl, EN.videoCopied)} />
           </Row>
+          {answer('video')}
         </Card>
       ) : null}
       {post.tab === 'seva' ? <Text style={[typo('small', TEXT.sevaNote), { color: t.sub, marginTop: 12 }]}>{TEXT.sevaNote}</Text> : null}
@@ -112,10 +115,11 @@ export default function KiratPost() {
             <Card key={r.kind} style={{ marginTop: 12 }}>
               <Text style={[typo('overline', say(r.label)), { color: t.sub }]}>{say(r.label).toUpperCase()}</Text>
               <Text selectable style={[typo('bodyStrong', r.value), { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{r.value}</Text>
-              <Button title={say(r.button)} tone="ghost" icon="copy-outline" onPress={() => copy(r.value, r.done)} />
+              <Button title={say(r.button)} tone="ghost" icon="copy-outline" onPress={() => copy(r.kind, r.value, r.done)} />
+              {answer(r.kind)}
             </Card>
           ))}
-          <Text accessibilityLiveRegion="polite" style={[typo('small', say(copied) || (post.type === 'satsang' ? `${TEXT.satsangNote} ${TEXT.contactNote}` : TEXT.contactNote)), { color: copied ? t.ink : t.sub, marginTop: 10 }]}>{say(copied) || (post.type === 'satsang' ? `${TEXT.satsangNote} ${TEXT.contactNote}` : TEXT.contactNote)}</Text>
+          <Text style={[typo('small', contactNote), { color: t.sub, marginTop: 10 }]}>{contactNote}</Text>
         </>
       )}
 
