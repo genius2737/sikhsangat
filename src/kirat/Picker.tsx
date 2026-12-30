@@ -4,7 +4,7 @@ import { Modal } from '@/page/Modal';
 import { useSheet } from '@/page/sheet';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { Button, MIN_TOUCH, radius, space, type, typo, useTheme } from '@/ui';
-import { useLines } from '@/display/lines';
+import { useLines, useTextScale } from '@/display/lines';
 import { Icon } from '@/art/Icon';
 import { SearchField } from '@/page/parts';
 import { useChrome, useSaid, useWords } from '@/chrome/useChrome';
@@ -29,6 +29,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
   const sheet = useSheet();
   const t = useTheme();
   const lines = useLines();
+  const tall = useTextScale() >= 1.5; // large letters: the name above, the choice under it, so the choice is not one word on a line
   const TEXT = useWords(EN);
   const say = useSaid();
   const ct = useChrome();
@@ -58,8 +59,10 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
         accessibilityHint={TEXT.pickerHint}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginTop: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.field, borderWidth: 1, borderColor: invalid ? t.danger : t.line, backgroundColor: t.card, opacity: pressed ? 0.75 : 1 })}
       >
-        <Text style={[typo('small', label), { color: t.sub }]}>{label}</Text>
-        <Text numberOfLines={lines(2)} style={[typo('bodyStrong', value || empty), { color: value ? t.ink : t.sub, flex: 1, textAlign: 'right' }]}>{value || empty}</Text>
+        <View style={tall ? { flex: 1 } : { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Text style={[typo('small', label), { color: t.sub }]}>{label}</Text>
+          <Text numberOfLines={lines(2)} style={[typo('bodyStrong', value || empty), { color: value ? t.ink : t.sub }, tall ? null : { flex: 1, textAlign: 'right' }]}>{value || empty}</Text>
+        </View>
         <Icon name="chevron-down" size={18} color={t.icon} />
       </Pressable>
 
