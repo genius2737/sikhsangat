@@ -435,3 +435,8 @@ export function putBack(s: PothiState, listId: string, ref: ShabadRef, at: numbe
 export const keptIds = (s: PothiState) => new Set(s.lists.flatMap((l) => l.items.map((x) => x.id)));
 export const listsWith = (s: PothiState, shabadId: number) => s.lists.filter((l) => l.items.some((x) => x.id === shabadId)).map((l) => l.id);
 export const savedFileName = (id: number) => `${Math.floor(id)}.json`;
+
+/** A sentence with two scripts in it, cut where the script changes, so each part can be drawn in its own letters. */
+export function scriptRuns(text: string): { text: string; hi: boolean; pa: boolean }[] {
+  return (text.match(/[\u0900-\u0963\u0966-\u097F]+|[\u0A00-\u0A7F]+|[^\u0900-\u0963\u0966-\u097F\u0A00-\u0A7F]+/g) ?? []).map((t) => ({ text: t, hi: /[\u0900-\u0963\u0966-\u097F]/.test(t), pa: /[\u0A00-\u0A7F]/.test(t) }));
+}

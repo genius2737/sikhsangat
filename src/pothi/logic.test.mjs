@@ -8,6 +8,7 @@ import {
   letterOf, lineAt, listById, listsWith, matchLines, matchesLetters, move, moveItem, moveList, newListId, parseAngShabads, parseSavedShabad,
   parseSearch, parseShabad, parseTracks, pickTrack, pushRecent, refOf, removeFromList, renameList, searchSaved, shareText, stepInList,
   titleLine, wordsMode, wordsQuery, SOURCES, parseKirtanList, filterKirtan, letterQuery, addLetter, dropLetter,
+  scriptRuns,
 } from './logic.ts';
 import { S } from './strings.ts';
 import { matchVerses, readerFocus } from '../library/wordsync.ts';
@@ -333,6 +334,12 @@ test('deleting a list on a page opened by its address leads to My Gutka, never t
 test('the words box writes each language in its own letters', () => {
   assert.match(readFileSync(new URL('../../app/pothi/index.tsx', import.meta.url), 'utf8'), /typo\('body', words \|\| S\.wordsPlaceholder\)\.fontFamily/);
   assert.match(readFileSync(new URL('../../app/pothi/shabad.tsx', import.meta.url), 'utf8'), /hindi && l\.hindi \?[^\n]*fontFamily: fonts\.devanagari/, 'the Hindi meaning too');
+});
+test('a sentence with two scripts is drawn each in its own letters', () => {
+  const r = scriptRuns('For "ਸਚੁ ਨਾਮੁ" tap स न क.');
+  assert.equal(r.map((x) => x.text).join(''), 'For "ਸਚੁ ਨਾਮੁ" tap स न क.', 'nothing is lost');
+  assert.deepEqual(r.filter((x) => x.hi).map((x) => x.text), ['स', 'न', 'क']); assert.deepEqual(r.filter((x) => x.pa).map((x) => x.text), ['ਸਚੁ', 'ਨਾਮੁ']);
+  assert.ok(!scriptRuns('हाँ।')[1].hi, 'the danda goes with the sentence');
 });
 
 console.log(`\n${n} tests passed`);

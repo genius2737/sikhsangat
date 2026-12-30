@@ -11,7 +11,7 @@ import { router, Stack } from 'expo-router';
 import { Button, GText, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, radius, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, restoreRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
+import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, restoreRecent, scriptRuns, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
 import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
 import { update } from '@/pothi/storage';
 import { usePothiLists } from '@/pothi/saved';
@@ -91,7 +91,7 @@ export default function Pothi() {
         {mode === 'letters' ? (
           <View style={{ marginTop: 12, gap: 10 }}>
             {three ? <LangSwitcher value={pad} onChange={(lang) => setKb({ ...kb, lang })} /> : null}
-            <Text style={[typo('small', S.lettersBox), { color: t.sub }]}>{pad === 'en' ? S.lettersHelpEn : pad === 'hi' ? S.lettersHelpHi : S.lettersHelp}</Text>
+            <Text style={[typo('small', S.lettersBox), { color: t.sub }]}>{scriptRuns(pad === 'en' ? S.lettersHelpEn : pad === 'hi' ? S.lettersHelpHi : S.lettersHelp).map((x, i) => <Text key={i} style={x.hi ? { fontFamily: fonts.devanagari } : x.pa ? { fontFamily: fonts.gurmukhi } : null}>{x.text}</Text>)}</Text>
             {three ? (
               // A real box, so the phone's or computer's own keyboard types the letters too.
               <TextBox
