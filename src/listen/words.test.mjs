@@ -104,6 +104,7 @@ console.log(`listen words: ${Object.keys(LISTEN_TEXT).length} drafts, ${FILES.le
   const st = { kind: 'radio', title: 'SikhNet Radio', gurmukhi: 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ', note: 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ', artist: '', theme: '' };
   assert.equal(stationTitle(st, 'pa', pa), 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ');
   assert.equal(stationTitle(st, 'en'), 'SikhNet Radio');
+  assert.equal(stationTitle({ ...st, title: 'SikhNet Radio (YouTube)' }, 'pa', pa), 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ (YouTube)', 'the YouTube one of two stations with the same Punjabi name says so');
   assert.equal(subtitle(st, pa), LISTEN_TEXT['Live radio'].pa);
   assert.equal(subtitle({ ...st, note: 'Kirtan all day' }), 'Kirtan all day');
   assert.equal(stationTitle({ kind: 'library', title: 'Live radio' }, 'pa', pa), 'Live radio');

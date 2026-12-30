@@ -61,7 +61,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
           <Icon name="close" size={22} color={t.onNavy} />
         </Pressable>
       </View>
-      <Text style={[typo('title', station.title), { color: t.onNavy }]} numberOfLines={2}>{station.title}</Text>
+      <Text style={[typo('title', station.title), { color: t.onNavy }]} numberOfLines={3}>{station.title}</Text>
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
         {offAir ? <Text style={[typo('body', ct(OFF_AIR)), { color: t.onNavy }]}>{ct(OFF_AIR)}</Text> : failed ? (
           <>

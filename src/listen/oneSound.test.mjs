@@ -53,6 +53,9 @@ const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8')
   assert.match(s, /if \(hushed\.current \|\| !autoRetry\(item\.kind, n\)\)/);
   assert.match(s, /if \(!item \|\| hushed\.current \|\| !roundsRef\.current/);
   assert.match(s, /failedRef\.current\.add\(item\.key\);\s+if \(hushed\.current\) return;/);
+  // On the web "playing" is told at once, before a silent station fails: only a station that is really heard starts its tries afresh.
+  assert.match(s, /if \(s\.playing && s\.isLoaded && \(Platform\.OS !== 'web' \|\| s\.currentTime > 1\)\) stationTries\.current = NO_TRIES;/);
+  assert.doesNotMatch(s, /phase === 'playing'\) stationTries/);
   // Next ragi asks the server first: an answer that comes after a pause, or after another sound started, starts nothing.
   assert.match(read('src/listen/useRagi.ts'), /const stale = \(\) => .*hushCount\(\) !== quiet;/);
 }

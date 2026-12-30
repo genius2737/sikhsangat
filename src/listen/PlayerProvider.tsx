@@ -278,6 +278,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (sleepRef.current != null && Date.now() >= sleepRef.current) sleepNow();
   }, [sleepNow]);
 
+  const stationTries = useRef<StationTries>(NO_TRIES);
   useEffect(() => {
     const sub = player.addListener('playbackStatusUpdate', (s: AudioStatus) => {
       setStatus(s);
@@ -293,6 +294,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       // The dead-link count resets only once a track has really played (past its first second). On the web expo-audio
       // reports playing as soon as play() is called, before a dead source fails, which once reset it on every track.
       if (s.playing && s.isLoaded && s.currentTime > 1) skipsRef.current = 0;
+      // The same for a station's tries: on the web a silent one was counted as playing at every try, so it was tried for ever and
+      // "Try again" with its plain sentence never came.
+      if (s.playing && s.isLoaded && (Platform.OS !== 'web' || s.currentTime > 1)) stationTries.current = NO_TRIES;
       if (s.playing !== wasPlaying.current) {
         // Also Play on the lock screen or a headset. Not a late report of a start that has been paused since: it would stop the
         // sound that paused it.
@@ -341,10 +345,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   // A station that fails is tried again by itself (STATION_RETRIES, STATION_RETRY_MS) before the message shows; a tap
   // on Play or Try again starts the count afresh. Recordings are never retried by themselves.
-  const stationTries = useRef<StationTries>(NO_TRIES);
   const [retrying, setRetrying] = useState(false);
   useEffect(() => {
-    if (phase !== 'error' || !item) { if (phase === 'playing') stationTries.current = { key: item?.key || '', n: 0 }; setRetrying(false); return; }
+    if (phase !== 'error' || !item) { setRetrying(false); return; }
     const n = triesOf(stationTries.current, item.key);
     if (hushed.current || !autoRetry(item.kind, n)) { setRetrying(false); return; }
     setRetrying(true);
