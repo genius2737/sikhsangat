@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import {
   CACHE_MS, FinderError, GEOCODE_TIMEOUT_MS, GURDWARA_NAME_RE, LOCATE_TIMEOUT_MS, LOCATION_NOTICE, MIN_ATTEMPT_MS, OVERPASS, SEARCH_LIMIT_MS,
-  SERVER_TIMEOUT_S, TIMEOUT_MS, _resetAnswers, _resetGeocoder, addressOf, cacheKey, waitText, osmUrl, distanceKm, errorText, findGurdwaras, aboutKm, formatKm,
+  SERVER_TIMEOUT_S, TIMEOUT_MS, _resetAnswers, _resetGeocoder, addressOf, cacheKey, waitText, osmUrl, distanceKm, errorText, findGurdwaras, aboutKm, distanceIn, formatKm,
   geocodeCity, overpassQuery, cleanPhone, cleanWebsite, directionsUrl, parseOverpass, savedLabel, shareText, toSaved,
   contactOf, hoursOf, langarOf, readableHours, LANGAR_SERVED, mapName, shownName,
 } from './logic.ts';
 import { checkedNear, toChecked, withoutChecked } from './checked.ts';
 import { readFileSync } from 'node:fs';
+import { chromeText } from '../chrome/strings.ts';
 const amritsar = JSON.parse(readFileSync(new URL('./fixtures/amritsar.json', import.meta.url), 'utf8'));
 
 let n = 0;
@@ -45,6 +46,9 @@ await test('distance and formatting', () => {
   assert.equal(formatKm(0.42), '400 m');
   assert.equal(formatKm(3.456), '3.5 km');
   assert.equal(formatKm(23.6), '24 km');
+  // "50 m" stayed English on the Punjabi and Hindi cards.
+  const words = (lang) => (en, v) => chromeText(lang, en, v);
+  assert.deepEqual([distanceIn(words('en'), 0.05), distanceIn(words('pa'), 0.05), distanceIn(words('hi'), 0.42), distanceIn(words('pa'), 3.456)], ['50 m', '50 ਮੀਟਰ', '400 मीटर', '3.5 ਕਿ.ਮੀ.']);
   // From the person's own approximate place: whole kilometres, and what is nearer is only "within about 2 km".
   assert.deepEqual([0.01, 1.4, 1.6, 2.6, 9.9, 23.6].map((k) => { const a = aboutKm(k); return a.say.replace('{km}', a.km); }), ['within about 2 km', 'within about 2 km', 'about 2 km', 'about 3 km', 'about 10 km', 'about 24 km']);
 });

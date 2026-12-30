@@ -4,7 +4,7 @@ import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { LANGAR_SERVED, Place, type Tr, aboutKm, directionsUrl, formatKm, hoursIn, mapName, shownName } from './logic';
+import { LANGAR_SERVED, Place, type Tr, aboutKm, directionsUrl, distanceIn, hoursIn, mapName, shownName } from './logic';
 import { openMap, sharePlace } from './hooks';
 import { HISTORIC_ID, cardNames } from './checked';
 import { confirmAction } from '@/ask';
@@ -116,9 +116,8 @@ export function PlaceCard({ p, about }: { p: Place; about?: boolean }) {
   const keep = on('gurdwara_follow');
   const followed = isFollowed(mine.list, p.id);
   const visited = visitDay(mine.list, p.id);
-  const said = useSaid();
   const near = aboutKm(p.km);
-  const far = about ? ct(near.say, { km: near.km }) : said(formatKm(p.km));
+  const far = about ? ct(near.say, { km: near.km }) : distanceIn(ct, p.km);
   const visitedLine = visited ? ct('Visited on {date}', { date: visitText(visited, dateLocale(lang)) }) : '';
   const keptLine = [visitedLine, followed || visited ? ct('Kept in My Gurdwaras') : ''].filter(Boolean).join(' · ');
   return (

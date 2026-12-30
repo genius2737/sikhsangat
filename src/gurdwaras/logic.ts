@@ -77,6 +77,12 @@ export function formatKm(km: number): string {
   return `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
 }
 
+/** A distance in the app's language. "50 m" has one letter only, and src/chrome/said.ts leaves such a text as it is. */
+export function distanceIn(ct: Tr, km: number): string {
+  const [n, unit] = formatKm(km).split(' ');
+  return unit === 'm' ? ct('{n} m', { n }) : ct('{km} km', { km: n });
+}
+
 // From the person's own place, which is approximate (locate in hooks.ts), a distance is told as roughly as it is known: to
 // the whole kilometre, and anything closer than that is only "within about 2 km".
 export const aboutKm = (km: number): { say: 'within about 2 km' | 'about {km} km'; km: number } => (km < 1.5 ? { say: 'within about 2 km', km: 2 } : { say: 'about {km} km', km: Math.round(km) });
