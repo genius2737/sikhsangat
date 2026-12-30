@@ -33,6 +33,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
+import { findReciters } from '@/paath/logic';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { useChrome } from '@/chrome/useChrome';
@@ -252,9 +253,10 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
             value={track.id}
             choices={tracks.map((x) => {
               const twins = tracks.filter((y) => y.artist === x.artist && y.title === x.title);
-              return { value: x.id, label: `${nameIn(x)}${twins.length < 2 ? '' : ` · ${twins.indexOf(x) + 1}`}`, detail: twins.length > 1 && x.album && x.album !== x.title ? x.album : twins.length > 1 ? ct('recording {n}', { n: twins.indexOf(x) + 1 }) : undefined };
+              return { value: x.id, keywords: x.artist, label: `${nameIn(x)}${twins.length < 2 ? '' : ` · ${twins.indexOf(x) + 1}`}`, detail: twins.length > 1 && x.album && x.album !== x.title ? x.album : twins.length > 1 ? ct('recording {n}', { n: twins.indexOf(x) + 1 }) : undefined };
             })}
             onChange={(id) => audio.pick(id)}
+            filter={findReciters}
           />
         </View>
       ) : several ? (

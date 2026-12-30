@@ -3789,7 +3789,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | B: Bhai Gurdas Ji Vaaran | B: ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ |
 | S: Bhai Gurdas Singh Ji Vaaran | S: ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ |
 | N: Bhai Nand Lal Ji | N: ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ |
-| R: Rehitnamas and Panthic writings | R: ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖਤਾਂ |
+| R: Rehitnamas and other Panthic writings | R: ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ |
 | Approved (no review needed) | ਮਨਜ਼ੂਰ (ਜਾਂਚ ਦੀ ਲੋੜ ਨਹੀਂ) |
 | No, they agree | ਨਹੀਂ, ਸਭ ਇੱਕੋ ਦਿਨ ਦੱਸਦੇ ਹਨ |
 | Every approved sakhi in Punjabi and Hindi too | ਹਰ ਮਨਜ਼ੂਰ ਸਾਖੀ ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਵੀ |

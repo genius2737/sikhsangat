@@ -31,7 +31,8 @@ type Undo = { text: string; run: () => void };
 type Ask = { title: string; help?: string; value: string; multiline?: boolean; action: string; submit: (v: string) => string } | null;
 
 // Favourites with folders (feat_fav_folders): folders, search, sort, move, rename, delete and remove with Undo, export and import.
-export default function FavFolders({ items }: { items: Shown[] }) {
+// more: something else is saved below this list (the Pangtis of the day), so it is not "nothing saved".
+export default function FavFolders({ items, more }: { items: Shown[]; more?: boolean }) {
   const t = useTheme();
   const S = useFavWords();
   const ct = useChrome();
@@ -163,7 +164,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
           </ScrollRow>}
         </>
       ) : null}
-      {items.length === 0 ? (
+      {items.length === 0 ? more ? null : (
         <StateNote art={EmptySaved} body={S.emptyAll}>
           {on('nitnem') ? <Button title={ct('Open Nitnem')} tone="ghost" onPress={() => router.push('/nitnem')} /> : null}
         </StateNote>
