@@ -11,6 +11,7 @@ import { PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
+import { useOwnPlayer } from '@/inpage/hooks';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { useChrome } from '@/chrome/useChrome';
@@ -56,7 +57,7 @@ function NotPlayable({ url, title, body, onRetry }: { url: string; title: string
 function List({ a, title }: { a: Answer; title: string }) {
   const th = useTheme();
   const lang = useAppLang();
-  const { item: current, phase, playList, toggle, pause } = useListen();
+  const { item: current, phase, playList, toggle } = useListen();
   const items = useMemo(() => playerItems(a, title), [a, title]);
   const audio = useMemo(() => a.tracks.filter((t) => t.kind === 'audio'), [a]);
   const videos = useMemo(() => a.tracks.filter((t) => t.kind !== 'audio'), [a]);
@@ -64,6 +65,7 @@ function List({ a, title }: { a: Answer; title: string }) {
   const [q, setQ] = useState('');
   const [all, setAll] = useState<Record<string, boolean>>({});
   const [video, setVideo] = useState<string | null>(null);
+  useOwnPlayer(!!video, () => setVideo(null)); // one sound at a time: the player at the foot, or another page, closes the video
   const [badVideo, setBadVideo] = useState<Record<string, boolean>>({});
   const words2 = fold(q).split(/\s+/).filter(Boolean);
   const match = (s: string) => !words2.length || words2.every((w) => fold(s).includes(w));
@@ -133,7 +135,7 @@ function List({ a, title }: { a: Answer; title: string }) {
                   <Pressable onPress={() => {
                     if (t.kind === 'embed') { openLink(t.audio, { title: t.title, source: site }); return; }
                     if (open) { setVideo(null); return; }
-                    pause(); setVideo(t.audio);
+                    setVideo(t.audio);
                   }} accessibilityRole="button" accessibilityLabel={open ? `${words('close', lang)}: ${t.title}` : ct('Play {title}', { title: t.title })}
                     style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                     <View style={{ flex: 1 }}>

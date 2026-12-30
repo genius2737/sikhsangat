@@ -7,14 +7,14 @@ export const CHECK6_GROUPS: DraftGroup[] = [
   {
     // The owner's word for the chart, 30 December 2026.
     where: 'src/learn/pages/barakhadi.tsx (Painti Akhri), and the ways to it', text: {
-      'Painti Akhri': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ', hi: 'पैंती अखरी' },
+      'Painti Akhri': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ', hi: 'पैंती अक्खरी' },
       'Letters with vowel signs': { pa: 'ਲਗਾਂ-ਮਾਤਰਾਂ ਨਾਲ ਅੱਖਰ', hi: 'मात्राओं के साथ अक्षर' },
       'This letter carries a vowel. It takes only these signs.': { pa: 'ਇਹ ਅੱਖਰ ਸਵਰ ਲਿਖਣ ਲਈ ਹੈ। ਇਸ ਨੂੰ ਸਿਰਫ਼ ਇਹ ਲਗਾਂ ਲੱਗਦੀਆਂ ਹਨ।', hi: 'यह अक्षर स्वर लिखने के लिए है। इस पर केवल ये मात्राएँ लगती हैं।' },
       'With vowel signs': { pa: 'ਲਗਾਂ-ਮਾਤਰਾਂ ਨਾਲ', hi: 'मात्राओं के साथ' },
-      'Open Painti Akhri: the whole chart': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ ਖੋਲ੍ਹੋ: ਪੂਰਾ ਚਾਰਟ', hi: 'पैंती अखरी खोलें: पूरा चार्ट' },
-      'Painti Akhri is not switched on yet.': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'पैंती अखरी अभी चालू नहीं है।' },
-      'Painti Akhri: {letter}': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ: {letter}', hi: 'पैंती अखरी: {letter}' },
-      'Painti Akhri (with vowel signs)': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ (ਲਗਾਂ-ਮਾਤਰਾਂ ਨਾਲ)', hi: 'पैंती अखरी (मात्राओं के साथ)' },
+      'Open Painti Akhri: the whole chart': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ ਖੋਲ੍ਹੋ: ਪੂਰਾ ਚਾਰਟ', hi: 'पैंती अक्खरी खोलें: पूरा चार्ट' },
+      'Painti Akhri is not switched on yet.': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'पैंती अक्खरी अभी चालू नहीं है।' },
+      'Painti Akhri: {letter}': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ: {letter}', hi: 'पैंती अक्खरी: {letter}' },
+      'Painti Akhri (with vowel signs)': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ (ਲਗਾਂ-ਮਾਤਰਾਂ ਨਾਲ)', hi: 'पैंती अक्खरी (मात्राओं के साथ)' },
     },
   },
   {

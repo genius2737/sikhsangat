@@ -1,13 +1,13 @@
 // "See how the app works": the film of the whole app, over Home, in the app's own video player and in the language the person picks.
 // It opens in the app's own language. The links come from the dashboard (App settings, ./video.ts).
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { useChromeLang } from '@/chrome/useChrome';
 import { EmbedView } from '@/links/EmbedView';
-import { useListen } from '@/listen/PlayerProvider';
+import { sound } from '@/listen/oneSound';
 import { Modal } from '@/page/Modal';
 import { useSheet } from '@/page/sheet';
 import { MIN_TOUCH, radius, space, typo, useMotionOff, useTheme } from '@/ui';
@@ -18,12 +18,15 @@ const PICK = { en: 'Choose the language of the video', pa: 'ਵੀਡੀਓ ਦ�
 const CLOSE = { en: 'Close', pa: 'ਬੰਦ ਕਰੋ', hi: 'बंद करें' };
 
 export default function Film({ onClose }: { onClose: () => void }) {
-  const t = useTheme(), lang = useChromeLang(), { content } = useContent(), { pause } = useListen(), sheet = useSheet(), insets = useSafeAreaInsets(), still = useMotionOff();
+  const t = useTheme(), lang = useChromeLang(), { content } = useContent(), shut = useRef(onClose), sheet = useSheet(), insets = useSafeAreaInsets(), still = useMotionOff();
   const { height } = useWindowDimensions();
+  shut.current = onClose;
   const films = filmsOf(content.config);
   const [pick, setPick] = useState<FilmLang | null>(null); // null: the app's own language
   const now = pick ?? lang;
-  useEffect(() => { pause(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once: two sounds never play together
+  // One sound at a time: it stops what sounded before, and closes when another sound starts (Play on the lock screen).
+  const [mine] = useState(() => sound(() => shut.current()));
+  useEffect(() => { mine.starts(); return mine.off; }, [mine]);
   if (!films) return null;
   return (
     <Modal visible transparent animationType={still ? 'none' : 'fade'} onRequestClose={onClose}>

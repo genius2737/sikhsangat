@@ -10,6 +10,7 @@ import { ArchCrown } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useToday } from '@/simran/hooks';
+import { useEmbedTurn } from '@/inpage/hooks';
 import OfficialEmbed from '@/listen/OfficialEmbed';
 import { isAllowedEmbed } from '@/links/embed';
 import { ReviewGate, useSection } from '@/review/components';
@@ -78,12 +79,13 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
   const ct = useChrome();
   const { content } = useContent();
   const listen = useListen();
+  const { round, pressed } = useEmbedTurn(); // one sound at a time
   const [failed, setFailed] = useState(false);
   const url = String(content.config.sangrand_audio_url || '');
   const title = String(content.config.sangrand_audio_title || '') || ct('Sangrand reading');
   if (!url) return null;
   if (failed) return <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 10 }]}>{ct(SANGRAND_TEXT.failed)}</Text>;
-  if (isAllowedEmbed(url)) return <View style={{ marginTop: 12, alignSelf: 'stretch' }}><OfficialEmbed url={url} title={title} onFailed={() => setFailed(true)} /></View>;
+  if (isAllowedEmbed(url)) return <View style={{ marginTop: 12, alignSelf: 'stretch' }}><OfficialEmbed key={round} onPressed={pressed} url={url} title={title} onFailed={() => setFailed(true)} /></View>;
   if (!/^https:\/\//i.test(url)) return null;
   const key = `vyakhya:sangrand-${monthKey}`;
   const mine = listen.item?.key === key;

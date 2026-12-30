@@ -13,12 +13,10 @@ import {
 import { LocalRecordings } from '@/amritvela/LocalRecordings';
 import AmritvelaPlayer from '@/amritvela/Player';
 import SoundPlayer from '@/amritvela/SoundPlayer';
-import { useListen } from '@/listen/PlayerProvider';
 import { EmbedVolume, useEmbedVolume } from '@/listen/VolumeControl';
 import { openLink } from '@/links/open';
-import { useRowPlay, useStopForInPage, useStopForPlayer } from '@/inpage/hooks';
+import { useInPage, useOwnPlayer, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
-import { closeInPage } from '@/inpage/store';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { RoutineCard } from '@/amritvela/RoutineCard';
@@ -40,17 +38,15 @@ export default function Amritvela() {
   const [sound, setSound] = useState<SoundMode>('idle');
   const ytVol = useEmbedVolume('YouTube');
   const scVol = useEmbedVolume('SoundCloud');
-  // feat_inpage_play: a row's player and this screen's own two players never sound together.
   const rowPlayOf = useRowPlay();
-  const inPage = useStopForInPage(() => { setMode('idle'); setSound('idle'); });
-  const { pause } = useListen();
-  useStopForPlayer(() => { setMode('idle'); setSound('idle'); });
+  const inPage = useInPage();
+  // One sound at a time (critique M24), and none of it goes on behind another page: YouTube's player, SoundCloud's and every other sound.
+  useOwnPlayer(mode !== 'idle' || sound !== 'idle', () => { setMode('idle'); setSound('idle'); });
   if (!on('amritvela')) return <Screen grid><Stack.Screen options={{ title: tr(EN.title) }} /><P style={{ textAlign: 'center' }}>{TEXT.off}</P></Screen>;
 
   const report = (r: LiveReport) => { if (r !== 'offair') setMode((m) => nextMode(m, r)); };
-  // One sound at a time (critique M24): YouTube's player, SoundCloud's player and the app's own player each stop the others.
-  const watch = () => { closeInPage(); pause(); setSound('idle'); setMode('loading'); };
-  const hear = () => { closeInPage(); pause(); setMode('idle'); setSound('loading'); };
+  const watch = () => { setSound('idle'); setMode('loading'); };
+  const hear = () => { setMode('idle'); setSound('loading'); };
   const said = modeText(mode);
   const status = said ? { heading: ct(said.heading), detail: ct(said.detail) } : null;
   const showPlayer = mode === 'loading' || mode === 'live' || mode === 'recent';

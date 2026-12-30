@@ -126,7 +126,10 @@ function stop(id: string, quiet = false) {
   else ramp(v, RELEASE_MS);
 }
 
-export const noteOn = (midi: number, volume: number) => start('k:' + midi, midi, volume);
+// Told once, at the next key: a page that was quietened by another sound of the app takes its turn again (hooks.ts).
+let nextKey: (() => void) | null = null;
+export function onNextKey(f: () => void) { nextKey = f; return () => { if (nextKey === f) nextKey = null; }; }
+export const noteOn = (midi: number, volume: number) => { const f = nextKey; nextKey = null; f?.(); start('k:' + midi, midi, volume); };
 export const noteOff = (midi: number) => stop('k:' + midi);
 
 // Bellows: change the loudness of every key that is down (and of the drone, by its own share).

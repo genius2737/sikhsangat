@@ -31,7 +31,17 @@ const CORRECTED = {
     s11: { title: 'a41c02f9cb384b12', titlePa: '24bfde57e14a9128', titleHi: 'ea9821451ec78c17' },
     s15: { body: 'cf2a5bab0bf6d172', bodyPa: 'cba39a5cdc601cae', bodyHi: '5b471b27c7c7339f' },
   },
+  topics: { janamsakhis: { parts: '142c6298dffbdb30', partsPa: '227da041091d1887', partsHi: 'd8c94fedfa4cfd16' } }, // it promised a book beside every sakhi
 };
+
+// One name, one spelling (30 Dec 2026): a stored text that differs from the starter text only in how a name is spelt, or in a missing "Ji", takes
+// the starter text, ONCE for each row. A text the owner changed in any other way is never touched, nor a spelling chosen after that.
+const SPELT = [['ਹਰਗੋਬਿੰਦ', 'ਹਰਿਗੋਬਿੰਦ'], ['ਅਮਰਦਾਸ', 'ਅਮਰ ਦਾਸ'], ['ਗੁਰੂ ਰਾਮਦਾਸ', 'ਗੁਰੂ ਰਾਮ ਦਾਸ'], ['ਤੇਗ਼', 'ਤੇਗ'], ['ਹਰਿ ਕ੍ਰਿਸ਼ਨ', 'ਹਰਿਕ੍ਰਿਸ਼ਨ'], ['ਕਨ੍ਹਈਆ', 'ਘਨੱਈਆ'], ['ਕਨ੍ਹੱਈਆ', 'ਘਨੱਈਆ'], ['ਗੱਤਕਾ', 'ਗਤਕਾ'],
+  ['अमरदास', 'अमर दास'], ['गुरु रामदास', 'गुरु राम दास'], ['तेग़', 'तेग'], ['हरि कृष्ण', 'हर कृष्ण'], ['हरकृष्ण', 'हर कृष्ण'], ['हरि राय', 'हर राय'], ['ख़ालस', 'खालस'], ['फ़तेह', 'फतेह'], ['लावां', 'लावाँ'], ['खिदराना', 'खिदराणा'],
+  ['ਆਨੰਦ ਕਾਰਜ', 'ਅਨੰਦ ਕਾਰਜ'], ['ਪ੍ਰਸ਼ਾਦਿ', 'ਪ੍ਰਸ਼ਾਦ'], ['ਫ਼ਤਿਹ', 'ਫ਼ਤਹਿ'], ['वाहिगुरु', 'वाहेगुरु'], ['गुरुगद्दी', 'गुरगद्दी'], ['शीश गंज', 'सीस गंज'], ['पाँच प्यार', 'पंज प्यार'], ['प्रशाद', 'प्रसाद'], ['फागुन', 'फग्गण'], ['आगे | भट्ट', 'मुखिया | भट्ट'],
+  ['Panj Piare', 'Panj Pyare'], ['Ik Oankar', 'Ik Onkar'], ['Sawaiye', 'Savaiye'], ['Lavan', 'Laavan'], ['Shaikh', 'Sheikh']];
+const plainNames = (v) => SPELT.reduce((s, [a, b]) => s.split(a).join(b), String(v == null ? '' : v).replace(/\r\n/g, '\n').trim()).replace(/( Dev| Sahib)? Ji\b/g, '').replace(/( ਦੇਵ| ਸਾਹਿਬ)? ਜੀ(?![\u0A00-\u0A7F])/g, '').replace(/( देव| साहिब)? जी(?![\u0900-\u097F])/g, '');
+const SPELL_LISTS = ['gurus', 'sakhis', 'topics', 'personalities', 'sikh_terms', 'questions', 'guru_facts', 'pictures', 'historic_gurdwaras'];
 
 // Punjabi and Hindi texts added to rows a server already has (26 Dec 2026, Sikh History in three languages): filled in ONCE,
 // only where the stored row has nothing in that field. A text the owner wrote, or cleared on purpose later, is never touched, and a row whose
@@ -76,7 +86,7 @@ function movePoint(row, s, was) {
 }
 
 // Pure. stored: the server's rows; seed: the starter rows; applied: { id: true } from earlier runs, or null for none.
-function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], addNew = true, moved = {}, waiting = { review: 'needs review' }) {
+function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], addNew = true, moved = {}, waiting = { review: 'needs review' }, spell = false) {
   const rows = (Array.isArray(stored) ? stored : []).map((r) => (r && typeof r === 'object' ? { ...r } : r));
   const done = { ...(applied || {}) };
   const at = new Map(rows.map((r, i) => [r && String(r.id), i]));
@@ -86,6 +96,7 @@ function mergeStarters(stored, seed, applied, corrected = {}, fillOnce = [], add
     if (!s || !s.id) continue;
     const i = at.get(String(s.id));
     if (i !== undefined) {
+      if (spell && !done[`${s.id}#names`]) { done[`${s.id}#names`] = true; for (const k of Object.keys(s)) if (typeof s[k] === 'string' && rows[i] && rows[i][k] && rows[i][k] !== s[k] && plainNames(rows[i][k]) === plainNames(s[k])) { rows[i][k] = s[k]; fixed++; } }
       fillAll(rows[i], s);
       for (const [k, h] of Object.entries(corrected[s.id] || {})) {
         if (s[k] && rows[i][k] !== s[k] && textHash(rows[i][k]) === h) { rows[i][k] = s[k]; fixed++; }
@@ -116,7 +127,7 @@ function syncStarters(dataDir, seedDir) {
       const stored = readJson(file, null);
       // Not stored yet: the server copies the whole starter file when the list is first read, so every row is on record now.
       const r = stored === null ? { added: 0, fixed: 0, applied: { ...(before || {}), ...Object.fromEntries(seed.filter((s) => s && s.id).map((s) => [s.id, true])) } }
-        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list], FILL_ONCE[list] || [], permission || ITEM_COLLECTIONS.includes(list), MOVED[list], permission ? { permission: 'pending' } : undefined) : null;
+        : Array.isArray(stored) ? mergeStarters(stored, seed, before, CORRECTED[list], FILL_ONCE[list] || [], permission || ITEM_COLLECTIONS.includes(list), MOVED[list], permission ? { permission: 'pending' } : undefined, SPELL_LISTS.includes(list)) : null;
       if (!r) continue;
       if (r.added || r.fixed) { writeAtomic(file, JSON.stringify(r.rows, null, 2)); writeVersion(dataDir); report[list] = { added: r.added, fixed: r.fixed }; }
       if (!before || Object.keys(r.applied).some((id) => !before[id])) writeAtomic(recFile, JSON.stringify({ applied: r.applied, updatedAt: new Date().toISOString() }));

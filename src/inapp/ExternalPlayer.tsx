@@ -6,6 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
+import { useOwnPlayer } from '@/inpage/hooks';
 import { Icon } from '@/art/Icon';
 import { useLang, LangPills } from '@/review/components';
 import SoundCloudPlayer from './SoundCloudPlayer';
@@ -27,6 +28,8 @@ export default function ExternalPlayer({ plan, title, url }: { plan: Plan; title
     else setMode((m) => nextMode(m, h.event));
   };
   const cannot = mode === 'cannot';
+  // One sound at a time: kirtan started again, or another page, pauses SoundCloud.
+  useOwnPlayer(mode === 'playing', () => { if (mode === 'playing') player.current?.send('playpause'); });
   const shown = now || title;
   const sc = plan.kind === 'soundcloud';
   const ctl = (cmd: 'prev' | 'playpause' | 'next', icon: 'play-skip-back' | 'play' | 'pause' | 'play-skip-forward', label: string, big = false) => (

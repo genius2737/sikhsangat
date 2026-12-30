@@ -71,7 +71,7 @@ test('the chart is called Painti Akhri in every language (owner, 30 Dec 2026); t
   const page = src('src/learn/pages/barakhadi.tsx');
   assert.match(page, /title: ct\('Painti Akhri'\)/);
   assert.match(page, /<H [^\n]*ct\('Letters with vowel signs'\)\}<\/H>/, 'one plain line says what the chart holds');
-  for (const w of ["'Painti Akhri': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ', hi: 'पैंती अखरी' }", "'Letters with vowel signs': { pa: 'ਲਗਾਂ-ਮਾਤਰਾਂ ਨਾਲ ਅੱਖਰ', hi: 'मात्राओं के साथ अक्षर' }"]) assert.ok(src('src/chrome/plain/check6.ts').includes(w), w);
+  for (const w of ["'Painti Akhri': { pa: 'ਪੈਂਤੀ ਅੱਖਰੀ', hi: 'पैंती अक्खरी' }", "'Letters with vowel signs': { pa: 'ਲਗਾਂ-ਮਾਤਰਾਂ ਨਾਲ ਅੱਖਰ', hi: 'मात्राओं के साथ अक्षर' }"]) assert.ok(src('src/chrome/plain/check6.ts').includes(w), w);
   // The two tiles of the home stand side by side: each says what it holds, on a phone too.
   const home = src('src/learn/pages/index.tsx');
   assert.match(home, /short=\{ct\('The 35 letters'\)\}/); assert.match(home, /short=\{ct\('With vowel signs'\)\}/);

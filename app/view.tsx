@@ -11,6 +11,7 @@ import { useChrome, useHeaderTitle, useSaid } from '@/chrome/useChrome';
 import Viewer from '@/links/Viewer';
 import { embedFor } from '@/links/embed';
 import { EmbedView } from '@/links/EmbedView';
+import { useEmbedTurn } from '@/inpage/hooks';
 import { StoryCard } from '@/news/StoryCard';
 import { useContent } from '@/content';
 import { Platform } from 'react-native';
@@ -92,10 +93,17 @@ export default function View_() {
         <Icon name="globe-outline" size={16} color={t.sub} />
         <Text numberOfLines={2} style={[typo('small', from), { color: t.sub, flex: 1 }]}>{from}</Text>
       </View>
-      {embed ? <EmbedView url={url} title={title} /> : (
+      {embed ? <OnePlayer url={url} title={title} /> : (
         <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}
           fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={say(LINK_TEXT.storyNote(one(p.source) || source))} /> : undefined} />
       )}
     </View>
   );
+}
+
+// The provider's player on this page. A press in it stops every other sound; when another one starts, or another page opens over
+// this one, it is put back to its beginning, silent.
+function OnePlayer({ url, title }: { url: string; title: string }) {
+  const { round, pressed } = useEmbedTurn();
+  return <EmbedView key={round} url={url} title={title} onPressed={pressed} />;
 }

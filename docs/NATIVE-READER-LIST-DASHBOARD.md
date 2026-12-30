@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4397), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4463), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -51,8 +51,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Browse and stream audio from SikhLive.com (with permission). The app keeps text and links only, never the audio. | SikhLive.com ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲੱਭੋ ਅਤੇ ਸੁਣੋ (ਇਜਾਜ਼ਤ ਨਾਲ)। ਐਪ ਸਿਰਫ਼ ਲਿਖਤ ਅਤੇ ਲਿੰਕ ਰੱਖਦੀ ਹੈ, ਆਵਾਜ਼ ਕਦੇ ਨਹੀਂ। |
 | Roomy Learn layout: needs Learn Gurmukhi / Punjabi. Every Learn Gurmukhi screen gets more space between sections, taller rows and game buttons and a little more line height for English text (Gurmukhi keeps its own). On the Learn home, today's step or level sits on one card and the settings wait behind one row (Learner and game settings) until it is tapped. Little learners and seniors get the most room. Nothing is removed and no progress changes. Off: the Learn screens are as they were. | ਸਿੱਖਣ ਦੇ ਖੁੱਲ੍ਹੇ ਪੰਨੇ: ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਦੇ ਹਰ ਪੰਨੇ ਉੱਤੇ ਭਾਗਾਂ ਵਿਚਕਾਰ ਵੱਧ ਥਾਂ, ਉੱਚੀਆਂ ਕਤਾਰਾਂ, ਵੱਡੇ ਖੇਡ ਬਟਨ, ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਲਿਖਤ ਦੀਆਂ ਪੰਕਤੀਆਂ ਥੋੜ੍ਹੀਆਂ ਖੁੱਲ੍ਹੀਆਂ (ਗੁਰਮੁਖੀ ਆਪਣੀ ਥਾਂ ਰੱਖਦੀ ਹੈ)। ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਅੱਜ ਦਾ ਕਦਮ ਜਾਂ ਪੱਧਰ ਇੱਕ ਕਾਰਡ ਉੱਤੇ, ਅਤੇ ਸੈਟਿੰਗਾਂ ਇੱਕ ਕਤਾਰ ਪਿੱਛੇ, ਜੋ ਟੈਪ ਕਰਨ ਤੇ ਖੁੱਲ੍ਹਦੀ ਹੈ। ਛੋਟੇ ਬੱਚਿਆਂ ਅਤੇ ਬਜ਼ੁਰਗਾਂ ਲਈ ਸਭ ਤੋਂ ਵੱਧ ਥਾਂ। ਕੁਝ ਹਟਦਾ ਨਹੀਂ ਅਤੇ ਤਰੱਕੀ ਨਹੀਂ ਬਦਲਦੀ। ਬੰਦ: ਪੰਨੇ ਪਹਿਲਾਂ ਵਾਂਗ। |
 | Learn Gurmukhi / Punjabi as one path: needs Learn Gurmukhi / Punjabi. The Learn home leads with the step-by-step course (Continue: step N) until it is finished, and the game levels become practice. Passing every step of a unit opens its level: letters open Level 2, vowel signs Level 3, special signs Level 4, words Level 5; no level ever closes. When the phone has no Punjabi voice, the first sound page of a step says how to add one. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਇੱਕੋ ਰਾਹ ਵਜੋਂ: ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਪਹਿਲਾਂ ਕਦਮ-ਕਦਮ ਵਾਲਾ ਕੋਰਸ ਆਉਂਦਾ ਹੈ, ਜਦ ਤੱਕ ਉਹ ਪੂਰਾ ਨਾ ਹੋ ਜਾਵੇ, ਅਤੇ ਖੇਡਾਂ ਦੇ ਪੱਧਰ ਅਭਿਆਸ ਬਣ ਜਾਂਦੇ ਹਨ। ਇਕਾਈ ਦੇ ਸਾਰੇ ਕਦਮ ਪਾਸ ਕਰਨ ਤੇ ਉਸ ਦਾ ਪੱਧਰ ਖੁੱਲ੍ਹਦਾ ਹੈ: ਅੱਖਰਾਂ ਨਾਲ ਪੱਧਰ 2, ਲਗਾਂ ਮਾਤਰਾਂ ਨਾਲ 3, ਖ਼ਾਸ ਚਿੰਨ੍ਹਾਂ ਨਾਲ 4, ਸ਼ਬਦਾਂ ਨਾਲ 5। ਖੁੱਲ੍ਹਿਆ ਪੱਧਰ ਮੁੜ ਬੰਦ ਨਹੀਂ ਹੁੰਦਾ। ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਾ ਹੋਵੇ ਤਾਂ ਕਦਮ ਦਾ ਪਹਿਲਾ ਧੁਨੀ ਵਾਲਾ ਪੰਨਾ ਦੱਸਦਾ ਹੈ ਕਿ ਕਿਵੇਂ ਜੋੜਨੀ ਹੈ। |
-| Record the letters: needs Gurmukhi sound on. A person you give a recorder code (Gurmukhi sounds, Recorders) records every letter, vowel sign, barakhadi box and word in the app or on the website: record, hear it back, redo, then use it. A code that may publish puts it straight into the course; otherwise it waits for your Approve. Approved recordings play before the phone's voice. | ਅੱਖਰਾਂ ਦੀ ਰਿਕਾਰਡਿੰਗ: ਗੁਰਮੁਖੀ ਧੁਨੀ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ। ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਦਿੰਦੇ ਹੋ (ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ, ਰਿਕਾਰਡ ਕਰਨ ਵਾਲੇ), ਉਹ ਐਪ ਜਾਂ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ ਬੋਲ ਕੇ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ: ਰਿਕਾਰਡ ਕਰੋ, ਸੁਣੋ, ਮੁੜ ਕਰੋ, ਫਿਰ ਵਰਤੋ। ਜਿਸ ਕੋਡ ਨੂੰ ਸਿੱਧਾ ਛਾਪਣ ਦੀ ਆਗਿਆ ਹੋਵੇ, ਉਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਸਿੱਧੀ ਕੋਰਸ ਵਿੱਚ ਜਾਂਦੀ ਹੈ; ਨਹੀਂ ਤਾਂ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰਦੀ ਹੈ। ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਚੱਲਦੀਆਂ ਹਨ। |
-| Gurmukhi sound: tap a letter, vowel sign, barakhadi box or word in Learn Gurmukhi to hear it (slow or normal), a pronunciation tutor and a quiz by sound. Voices, in order: the recordings you upload in Gurmukhi sounds (approved only), then the phone's own Punjabi voice labelled computer voice, else the screen says Sound not added yet. Needs Learn Gurmukhi / Punjabi. | ਗੁਰਮੁਖੀ ਧੁਨੀ: ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਜਾਂ ਸ਼ਬਦ ਟੈਪ ਕਰਕੇ ਸੁਣੋ (ਹੌਲੀ ਜਾਂ ਆਮ), ਨਾਲ ਉਚਾਰਨ ਸਿਖਾਉਣ ਵਾਲਾ ਅਤੇ ਸੁਣ ਕੇ ਬੁੱਝਣ ਦੀ ਖੇਡ। ਆਵਾਜ਼ਾਂ ਇਸ ਤਰਤੀਬ ਵਿੱਚ: ਪਹਿਲਾਂ ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ ਵਿੱਚ ਪਾਈਆਂ ਤੁਹਾਡੀਆਂ ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ, ਫਿਰ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੰਜਾਬੀ ਆਵਾਜ਼ (ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਲਿਖ ਕੇ), ਨਹੀਂ ਤਾਂ ਪੰਨਾ ਕਹਿੰਦਾ ਹੈ ਕਿ ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ। ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
+| Record the letters: needs Gurmukhi sound on. A person you give a recorder code (Gurmukhi sounds, Recorders) records every letter, vowel sign, Painti Akhri box and word in the app or on the website: record, hear it back, redo, then use it. A code that may publish puts it straight into the course; otherwise it waits for your Approve. Approved recordings play before the phone's voice. | ਅੱਖਰਾਂ ਦੀ ਰਿਕਾਰਡਿੰਗ: ਗੁਰਮੁਖੀ ਧੁਨੀ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ। ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਦਿੰਦੇ ਹੋ (ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ, ਰਿਕਾਰਡ ਕਰਨ ਵਾਲੇ), ਉਹ ਐਪ ਜਾਂ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਪੈਂਤੀ ਅੱਖਰੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ ਬੋਲ ਕੇ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ: ਰਿਕਾਰਡ ਕਰੋ, ਸੁਣੋ, ਮੁੜ ਕਰੋ, ਫਿਰ ਵਰਤੋ। ਜਿਸ ਕੋਡ ਨੂੰ ਸਿੱਧਾ ਛਾਪਣ ਦੀ ਆਗਿਆ ਹੋਵੇ, ਉਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਸਿੱਧੀ ਕੋਰਸ ਵਿੱਚ ਜਾਂਦੀ ਹੈ; ਨਹੀਂ ਤਾਂ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰਦੀ ਹੈ। ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਚੱਲਦੀਆਂ ਹਨ। |
+| Gurmukhi sound: tap a letter, vowel sign, Painti Akhri box or word in Learn Gurmukhi to hear it (slow or normal), a pronunciation tutor and a quiz by sound. Voices, in order: the recordings you upload in Gurmukhi sounds (approved only), then the phone's own Punjabi voice labelled computer voice, else the screen says Sound not added yet. Needs Learn Gurmukhi / Punjabi. | ਗੁਰਮੁਖੀ ਧੁਨੀ: ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਪੈਂਤੀ ਅੱਖਰੀ ਦਾ ਖ਼ਾਨਾ ਜਾਂ ਸ਼ਬਦ ਟੈਪ ਕਰਕੇ ਸੁਣੋ (ਹੌਲੀ ਜਾਂ ਆਮ), ਨਾਲ ਉਚਾਰਨ ਸਿਖਾਉਣ ਵਾਲਾ ਅਤੇ ਸੁਣ ਕੇ ਬੁੱਝਣ ਦੀ ਖੇਡ। ਆਵਾਜ਼ਾਂ ਇਸ ਤਰਤੀਬ ਵਿੱਚ: ਪਹਿਲਾਂ ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ ਵਿੱਚ ਪਾਈਆਂ ਤੁਹਾਡੀਆਂ ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ, ਫਿਰ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੰਜਾਬੀ ਆਵਾਜ਼ (ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਲਿਖ ਕੇ), ਨਹੀਂ ਤਾਂ ਪੰਨਾ ਕਹਿੰਦਾ ਹੈ ਕਿ ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ। ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। |
 | Learn Gurmukhi / Punjabi, the whole section: alphabet and sounds, step by step course, ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them. Still waiting for a native speaker (the app no longer says so to users): the step-by-step course Punjabi, the Hear your lessons Hindi and Punjabi, and the mouth-position words. No licensed letter recordings exist yet. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ, ਪੂਰਾ ਭਾਗ: ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ, ਕਦਮ-ਕਦਮ ਕੋਰਸ, ਦਸ ਪੱਧਰ ਅਤੇ ਹਰ ਉਮਰ ਲਈ ਪੰਜ ਬੁਲਬੁਲਾ ਖੇਡਾਂ, ਜੋ ਸਿੱਖੋ: ਸ਼ਬਦ, ਵਾਕ ਅਤੇ ਪੈਰੇ ਵਾਲੀਆਂ ਸੂਚੀਆਂ ਵਰਤਦੀਆਂ ਹਨ। ਪੰਜਾਬੀ ਜਾਣਕਾਰ ਵੱਲੋਂ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। ਅਜੇ ਜਾਣਕਾਰ ਦੀ ਉਡੀਕ ਵਿੱਚ (ਐਪ ਹੁਣ ਲੋਕਾਂ ਨੂੰ ਇਹ ਨਹੀਂ ਦੱਸਦੀ): ਕੋਰਸ ਦੀ ਪੰਜਾਬੀ, ਬੋਲ ਕੇ ਸਿਖਾਉਣ ਵਾਲੇ ਦੀ ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ, ਅਤੇ ਮੂੰਹ ਦੀ ਸਥਿਤੀ ਵਾਲੇ ਸ਼ਬਦ। ਅੱਖਰਾਂ ਦੀਆਂ ਇਜਾਜ਼ਤ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਜੇ ਨਹੀਂ ਹਨ। |
 | Learn Harmonium: a playable keyboard with drone and metronome, and lessons H1 to H10 from the Harmonium: lessons, exercises and melodies lists. The sounds are synthesised. Switch on after testing on a real phone. | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ: ਵਜਾਉਣ ਵਾਲਾ ਕੀ-ਬੋਰਡ, ਡਰੋਨ ਅਤੇ ਤਾਲ ਦੀ ਟਿਕ-ਟਿਕ ਸਮੇਤ, ਅਤੇ ਹਾਰਮੋਨੀਅਮ: ਪਾਠ, ਅਭਿਆਸ ਅਤੇ ਧੁਨਾਂ ਵਾਲੀਆਂ ਸੂਚੀਆਂ ਤੋਂ ਪਾਠ H1 ਤੋਂ H10। ਆਵਾਜ਼ ਕੰਪਿਊਟਰ ਨਾਲ ਬਣੀ ਹੈ। ਅਸਲੀ ਫ਼ੋਨ ਉੱਤੇ ਪਰਖਣ ਤੋਂ ਬਾਅਦ ਚਾਲੂ ਕਰੋ। |
 | Always on (owner, 19 Dec 2026). Links open inside the app: direct audio and video play in the app player; SikhNet Play and SikhLive.com pages list their recordings, which play in the app player (videos play on the same screen); YouTube, SoundCloud, Spotify and Apple Music show their official player in our screen; other pages open in the viewer with Back. Nothing opens another site or app. | ਹਮੇਸ਼ਾਂ ਚਾਲੂ (ਮਾਲਕ, 19 ਦਸੰਬਰ 2026)। ਲਿੰਕ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਖੁੱਲ੍ਹਦੇ ਹਨ: ਸਿੱਧੀ ਆਵਾਜ਼ ਅਤੇ ਵੀਡੀਓ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ; SikhNet Play ਅਤੇ SikhLive.com ਦੇ ਪੰਨੇ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦਿਖਾਉਂਦੇ ਹਨ, ਜੋ ਐਪ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ (ਵੀਡੀਓ ਉਸੇ ਪੰਨੇ ਉੱਤੇ); YouTube, SoundCloud, Spotify ਅਤੇ Apple Music ਦਾ ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਸਾਡੇ ਪੰਨੇ ਵਿੱਚ; ਬਾਕੀ ਪੰਨੇ ਪਿੱਛੇ ਬਟਨ ਸਮੇਤ ਅੰਦਰ ਹੀ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਕੋਈ ਹੋਰ ਸਾਈਟ ਜਾਂ ਐਪ ਨਹੀਂ ਖੁੱਲ੍ਹਦੀ। |
@@ -252,6 +252,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | opens official site (its stream is not https) | ਅਧਿਕਾਰਤ ਸਾਈਟ ਖੋਲ੍ਹਦਾ ਹੈ (ਇਸ ਦਾ ਪ੍ਰਸਾਰਣ https ਨਹੀਂ) |
 | opens official site | ਅਧਿਕਾਰਤ ਸਾਈਟ ਖੋਲ੍ਹਦਾ ਹੈ |
 | · <1>failed in the app {n1} time{s}</1>, last {x2} | · <1>ਐਪ ਵਿੱਚ {n1} ਵਾਰ ਨਹੀਂ ਚੱਲਿਆ</1>, ਪਿਛਲੀ ਵਾਰ {x2} |
+| <1>failed in the app {n1} time{s}</1>, last {x2} | <1>ਐਪ ਵਿੱਚ {n1} ਵਾਰ ਨਹੀਂ ਚੱਲਿਆ</1>, ਪਿਛਲੀ ਵਾਰ {x2} |
 | failed in the app {n1} time{s} | ਐਪ ਵਿੱਚ {n1} ਵਾਰ ਨਹੀਂ ਚੱਲਿਆ |
 | Clear the failure count of {x1} | {x1} ਦੇ ਨਾ ਚੱਲਣ ਦੀ ਗਿਣਤੀ ਸਾਫ਼ ਕਰੋ |
 | In the app (Radio on): {x1}{x2} | ਐਪ ਵਿੱਚ (ਰੇਡੀਓ ਚਾਲੂ): {x1}{x2} |
@@ -371,6 +372,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | This section is hidden in the app because <1>{x1}</1> is off. You can still prepare content. <2>Open App settings</2> | ਇਹ ਭਾਗ ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਸਦਾ ਕਿਉਂਕਿ <1>{x1}</1> ਬੰਦ ਹੈ। ਤੁਸੀਂ ਸਮੱਗਰੀ ਫਿਰ ਵੀ ਤਿਆਰ ਕਰ ਸਕਦੇ ਹੋ। <2>ਐਪ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ</2> |
 | These are the <1>Portals</1> of the Kirtan library (official pages and playlists). The recorded kirtan tracks, with Play, Preview, Check link and Karaoke, are in the <2>Kirtan library</2>. | ਇਹ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਦੇ <1>ਪੋਰਟਲ</1> ਹਨ (ਅਧਿਕਾਰਤ ਪੰਨੇ ਅਤੇ ਸੂਚੀਆਂ)। ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਚਲਾਓ, ਝਲਕ, ਲਿੰਕ ਜਾਂਚੋ ਅਤੇ ਕਰਾਓਕੇ ਸਮੇਤ, <2>ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ</2> ਵਿੱਚ ਹਨ। |
 | Rights: | ਹੱਕ: |
+| Good to know: | ਜਾਣਨ ਵਾਲੀ ਗੱਲ: |
+| Fetching the picture… | ਤਸਵੀਰ ਆ ਰਹੀ ਹੈ… |
 | Checking which banis and Ang ranges still lack audio katha… | ਵੇਖ ਰਹੇ ਹਾਂ ਕਿ ਕਿਹੜੀਆਂ ਬਾਣੀਆਂ ਅਤੇ ਅੰਗਾਂ ਦੀ ਕਥਾ ਅਜੇ ਨਹੀਂ ਹੈ… |
 | Play (next to Preview): {x1} Nothing is copied to our server. | ਚਲਾਓ (ਝਲਕ ਦੇ ਨਾਲ): {x1} ਸਾਡੇ ਸਰਵਰ ਉੱਤੇ ਕੁਝ ਕਾਪੀ ਨਹੀਂ ਹੁੰਦਾ। |
 | The app shows items in this order. Use the arrows to move them (clear search and sorting first). | ਐਪ ਚੀਜ਼ਾਂ ਇਸੇ ਤਰਤੀਬ ਵਿੱਚ ਦਿਖਾਉਂਦੀ ਹੈ। ਥਾਂ ਬਦਲਣ ਲਈ ਤੀਰ ਵਰਤੋ (ਪਹਿਲਾਂ ਖੋਜ ਅਤੇ ਛਾਂਟੀ ਹਟਾਓ)। |
@@ -955,7 +958,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Welcome texts saved. They show in the app after a refresh. | ਸੁਆਗਤ ਦੇ ਸ਼ਬਦ ਸੰਭਾਲੇ ਗਏ। ਐਪ ਤਾਜ਼ਾ ਹੋਣ ਤੇ ਦਿਸਣਗੇ। |
 | Letters | ਅੱਖਰ |
 | Vowel signs | ਲਗਾਂ ਮਾਤਰਾਂ |
-| Barakhadi boxes | ਬਾਰਾਂਖੜੀ ਦੇ ਖ਼ਾਨੇ |
+| Painti Akhri boxes | ਪੈਂਤੀ ਅੱਖਰੀ ਦੇ ਖ਼ਾਨੇ |
 | Words | ਸ਼ਬਦ |
 | Gurbani (a respected reader only) | ਗੁਰਬਾਣੀ (ਸਿਰਫ਼ ਸਤਿਕਾਰਯੋਗ ਪਾਠੀ) |
 | {x1}Speaker: <1>{x2}</1> · Licence note: {x3} · {n4} KB | {x1}ਬੋਲਣ ਵਾਲਾ: <1>{x2}</1> · ਲਾਇਸੈਂਸ ਦਾ ਨੋਟ: {x3} · {n4} KB |
@@ -990,7 +993,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Could not load the recorders. | ਰਿਕਾਰਡ ਕਰਨ ਵਾਲਿਆਂ ਦੀ ਸੂਚੀ ਨਹੀਂ ਆ ਸਕੀ। |
 | not yet | ਅਜੇ ਨਹੀਂ |
 | Recorders: record the letters in the app | ਰਿਕਾਰਡ ਕਰਨ ਵਾਲੇ: ਐਪ ਵਿੱਚ ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ |
-| Give a person a recorder code. In the app (Learn Gurmukhi, Record the letters) or on the website they enter it once, then record each letter, vowel sign, barakhadi box and word: record, hear it back, redo, then use it. "May publish" puts their recordings straight into the course; otherwise each one waits here for Approve. {x1} | ਕਿਸੇ ਨੂੰ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਦਿਓ। ਉਹ ਐਪ (ਗੁਰਮੁਖੀ ਸਿੱਖੋ, ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ) ਜਾਂ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਇਹ ਇੱਕ ਵਾਰ ਪਾਉਂਦਾ ਹੈ, ਫਿਰ ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ: ਰਿਕਾਰਡ ਕਰੋ, ਸੁਣੋ, ਮੁੜ ਕਰੋ, ਫਿਰ ਵਰਤੋ। "ਸਿੱਧਾ ਛਾਪ ਸਕਦਾ ਹੈ" ਨਾਲ ਉਸ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸਿੱਧੀਆਂ ਕੋਰਸ ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ; ਨਹੀਂ ਤਾਂ ਹਰ ਇੱਕ ਇੱਥੇ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰਦੀ ਹੈ। {x1} |
+| Give a person a recorder code. In the app (Learn Gurmukhi, Record the letters) or on the website they enter it once, then record each letter, vowel sign, Painti Akhri box and word: record, hear it back, redo, then use it. "May publish" puts their recordings straight into the course; otherwise each one waits here for Approve. {x1} | ਕਿਸੇ ਨੂੰ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਦਿਓ। ਉਹ ਐਪ (ਗੁਰਮੁਖੀ ਸਿੱਖੋ, ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ) ਜਾਂ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਇਹ ਇੱਕ ਵਾਰ ਪਾਉਂਦਾ ਹੈ, ਫਿਰ ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਪੈਂਤੀ ਅੱਖਰੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ: ਰਿਕਾਰਡ ਕਰੋ, ਸੁਣੋ, ਮੁੜ ਕਰੋ, ਫਿਰ ਵਰਤੋ। "ਸਿੱਧਾ ਛਾਪ ਸਕਦਾ ਹੈ" ਨਾਲ ਉਸ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸਿੱਧੀਆਂ ਕੋਰਸ ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ; ਨਹੀਂ ਤਾਂ ਹਰ ਇੱਕ ਇੱਥੇ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰਦੀ ਹੈ। {x1} |
 | Name of the person who will record (shown as the speaker) | ਰਿਕਾਰਡ ਕਰਨ ਵਾਲੇ ਦਾ ਨਾਮ (ਬੋਲਣ ਵਾਲੇ ਵਜੋਂ ਦਿਸਦਾ ਹੈ) |
 | May publish (recordings go straight into the course) | ਸਿੱਧਾ ਛਾਪ ਸਕਦਾ ਹੈ (ਰਿਕਾਰਡਿੰਗਾਂ ਸਿੱਧੀਆਂ ਕੋਰਸ ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ) |
 | Make a recorder code | ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਬਣਾਓ |
@@ -1182,7 +1185,6 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | {x1} (light), {x2} (dark) | {x1} (ਹਲਕਾ), {x2} (ਗੂੜ੍ਹਾ) |
 | Not a colour like #E3C06E, so the app uses the default soft gold. | ਇਹ #E3C06E ਵਰਗਾ ਰੰਗ ਨਹੀਂ, ਇਸ ਲਈ ਐਪ ਮੁੱਢਲਾ ਹਲਕਾ ਸੁਨਹਿਰੀ ਰੰਗ ਵਰਤਦੀ ਹੈ। |
 | The app uses the default soft gold. | ਐਪ ਮੁੱਢਲਾ ਹਲਕਾ ਸੁਨਹਿਰੀ ਰੰਗ ਵਰਤਦੀ ਹੈ। |
-| The app uses {x1}{x2}. Button text: {x3} ({x4}:1). | ਐਪ {x1} ਵਰਤਦੀ ਹੈ{x2}। ਬਟਨ ਦੀ ਲਿਖਤ: {x3} ({x4}:1)। |
 | , adjusted so text stays readable | , ਲਿਖਤ ਪੜ੍ਹਨਯੋਗ ਰੱਖਣ ਲਈ ਬਦਲਿਆ |
 | Accent must look like #E3C06E | ਮੁੱਖ ਰੰਗ #E3C06E ਵਰਗਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
 | Someone changed this after you opened the page | ਤੁਹਾਡੇ ਪੰਨਾ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਨੇ ਇਹ ਬਦਲ ਦਿੱਤਾ |
@@ -1380,7 +1382,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Passing letters, vowel signs, special signs and words opens game levels 2 to 5 | ਅੱਖਰ, ਲਗਾਂ ਮਾਤਰਾਂ, ਖ਼ਾਸ ਚਿੰਨ੍ਹ ਅਤੇ ਸ਼ਬਦ ਪਾਸ ਕਰਨ ਤੇ ਖੇਡਾਂ ਦੇ ਪੱਧਰ 2 ਤੋਂ 5 ਖੁੱਲ੍ਹਦੇ ਹਨ |
 | A phone with no Punjabi voice gets a note on how to add one | ਜਿਸ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ, ਉਸ ਨੂੰ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ ਕਿ ਕਿਵੇਂ ਜੋੜਨੀ ਹੈ |
 | Off: the Learn home leads with the game levels, as before | ਬੰਦ: ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਪਹਿਲਾਂ ਖੇਡਾਂ ਦੇ ਪੱਧਰ, ਪਹਿਲਾਂ ਵਾਂਗ |
-| No API: a Barakhadi chart and practice round in Learn Gurmukhi. Text only; no audio is recorded for these syllables (not verified by ear). | API ਨਹੀਂ: ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਬਾਰਾਂਖੜੀ ਦੀ ਸਾਰਣੀ ਅਤੇ ਅਭਿਆਸ। ਸਿਰਫ਼ ਲਿਖਤ; ਇਨ੍ਹਾਂ ਧੁਨੀਆਂ ਦੀ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ (ਸੁਣ ਕੇ ਨਹੀਂ ਜਾਂਚਿਆ)। |
+| No API: a Painti Akhri chart and practice round in Learn Gurmukhi. Text only; no audio is recorded for these syllables (not verified by ear). | API ਨਹੀਂ: ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਪੈਂਤੀ ਅੱਖਰੀ ਦੀ ਸਾਰਣੀ ਅਤੇ ਅਭਿਆਸ। ਸਿਰਫ਼ ਲਿਖਤ; ਇਨ੍ਹਾਂ ਧੁਨੀਆਂ ਦੀ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ (ਸੁਣ ਕੇ ਨਹੀਂ ਜਾਂਚਿਆ)। |
 | Chart of every consonant with every vowel sign | ਹਰ ਵਿਅੰਜਨ ਦੀ ਹਰ ਲਗ ਮਾਤਰਾ ਨਾਲ ਸਾਰਣੀ |
 | Tap a syllable to see it large with its sound in English letters | ਧੁਨੀ ਨੂੰ ਟੈਪ ਕਰੋ ਤਾਂ ਵੱਡੀ ਦਿਸਦੀ ਹੈ, ਉਚਾਰਨ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ |
 | Practice round on one row, scored by the mastery system | ਇੱਕ ਕਤਾਰ ਦਾ ਅਭਿਆਸ, ਪੱਕੀ ਸਿੱਖਿਆ ਦੇ ਹਿਸਾਬ ਨਾਲ ਅੰਕ |
@@ -1633,11 +1635,11 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Needs Gurmukhi sound on. Make a recorder code in Gurmukhi sounds (Recorders), then enter it in the app: Learn Gurmukhi, Record the letters. | ਗੁਰਮੁਖੀ ਧੁਨੀ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ। ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ (ਰਿਕਾਰਡ ਕਰਨ ਵਾਲੇ) ਵਿੱਚ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਬਣਾਓ, ਫਿਰ ਐਪ ਵਿੱਚ ਪਾਓ: ਗੁਰਮੁਖੀ ਸਿੱਖੋ, ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ। |
 | Learn Gurmukhi home: Record the letters (for the person you chose) | ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਦਾ ਮੁੱਖ ਪੰਨਾ: ਅੱਖਰ ਰਿਕਾਰਡ ਕਰੋ (ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਚੁਣਿਆ) |
 | Enter the recorder code once; it stays on that phone or browser until Sign out | ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਇੱਕ ਵਾਰ ਪਾਓ; ਸਾਈਨ ਆਊਟ ਤੱਕ ਉਸੇ ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ |
-| Each letter, vowel sign, barakhadi box and word: record, hear it back, redo, then use it | ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ: ਰਿਕਾਰਡ ਕਰੋ, ਸੁਣੋ, ਮੁੜ ਕਰੋ, ਫਿਰ ਵਰਤੋ |
+| Each letter, vowel sign, Painti Akhri box and word: record, hear it back, redo, then use it | ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਪੈਂਤੀ ਅੱਖਰੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ: ਰਿਕਾਰਡ ਕਰੋ, ਸੁਣੋ, ਮੁੜ ਕਰੋ, ਫਿਰ ਵਰਤੋ |
 | A code that may publish puts the recording straight into the course; any other code sends it for your Approve here | ਜਿਸ ਕੋਡ ਨੂੰ ਸਿੱਧਾ ਛਾਪਣ ਦੀ ਆਗਿਆ ਹੈ, ਉਸ ਦੀ ਰਿਕਾਰਡਿੰਗ ਸਿੱਧੀ ਕੋਰਸ ਵਿੱਚ; ਬਾਕੀ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਲਈ ਇੱਥੇ ਆਉਂਦੀ ਹੈ |
 | Works on the phone app and the website (microphone asked first) | ਫ਼ੋਨ ਐਪ ਅਤੇ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਚੱਲਦਾ ਹੈ (ਪਹਿਲਾਂ ਮਾਈਕ ਪੁੱਛਦਾ ਹੈ) |
 | Needs Learn Gurmukhi / Punjabi. Zero recordings is normal until you upload and approve some in Gurmukhi sounds; the phone's own Punjabi voice (labelled computer voice) is used meanwhile, or the screen says Sound not added yet. | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ। ਗੁਰਮੁਖੀ ਧੁਨੀਆਂ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗਾਂ ਪਾ ਕੇ ਮਨਜ਼ੂਰ ਕਰਨ ਤੱਕ ਸਿਫ਼ਰ ਹੋਣਾ ਆਮ ਗੱਲ ਹੈ; ਉਦੋਂ ਤੱਕ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਪੰਜਾਬੀ ਆਵਾਜ਼ (ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਲਿਖ ਕੇ) ਵਰਤੀ ਜਾਂਦੀ ਹੈ, ਜਾਂ ਪੰਨਾ ਕਹਿੰਦਾ ਹੈ ਕਿ ਆਵਾਜ਼ ਅਜੇ ਨਹੀਂ ਜੋੜੀ। |
-| Alphabet and sounds: tap a letter, vowel sign, barakhadi box or example word to hear it, normal or slow | ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ: ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਜਾਂ ਉਦਾਹਰਨ ਦਾ ਸ਼ਬਦ ਟੈਪ ਕਰਕੇ ਸੁਣੋ, ਆਮ ਜਾਂ ਹੌਲੀ |
+| Alphabet and sounds: tap a letter, vowel sign, Painti Akhri box or example word to hear it, normal or slow | ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ: ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਪੈਂਤੀ ਅੱਖਰੀ ਦਾ ਖ਼ਾਨਾ ਜਾਂ ਉਦਾਹਰਨ ਦਾ ਸ਼ਬਦ ਟੈਪ ਕਰਕੇ ਸੁਣੋ, ਆਮ ਜਾਂ ਹੌਲੀ |
 | Pronunciation tutor on each letter: listen, say it, compare, with the mouth position in words; a recording of yourself stays on the phone only and is deleted when you leave | ਹਰ ਅੱਖਰ ਦਾ ਉਚਾਰਨ ਸਿਖਾਉਣ ਵਾਲਾ: ਸੁਣੋ, ਬੋਲੋ, ਮਿਲਾਓ, ਮੂੰਹ ਦੀ ਸਥਿਤੀ ਸ਼ਬਦਾਂ ਵਿੱਚ; ਤੁਹਾਡੀ ਆਪਣੀ ਰਿਕਾਰਡਿੰਗ ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਪੰਨਾ ਛੱਡਣ ਤੇ ਮਿਟ ਜਾਂਦੀ ਹੈ |
 | Sound quiz: hear a letter and pick it | ਧੁਨੀ ਦੀ ਬੁਝਾਰਤ: ਅੱਖਰ ਸੁਣੋ ਅਤੇ ਚੁਣੋ |
 | A recording shows its speaker; a phone voice says Computer voice; no sound says Sound not added yet | ਰਿਕਾਰਡਿੰਗ ਨਾਲ ਬੋਲਣ ਵਾਲੇ ਦਾ ਨਾਮ; ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਾਲ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼; ਆਵਾਜ਼ ਨਾ ਹੋਵੇ ਤਾਂ ਅਜੇ ਨਹੀਂ ਜੋੜੀ ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ |
@@ -2289,7 +2291,10 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | The other map stays one tap away. With the Google map off, OpenStreetMap is the only one. | ਦੂਜਾ ਨਕਸ਼ਾ ਇੱਕ ਟੈਪ ਦੂਰ ਰਹਿੰਦਾ ਹੈ। Google ਦਾ ਨਕਸ਼ਾ ਬੰਦ ਹੋਵੇ ਤਾਂ ਸਿਰਫ਼ OpenStreetMap। |
 | Areas kept for a fast search | ਤੇਜ਼ ਖੋਜ ਲਈ ਸੰਭਾਲੇ ਇਲਾਕੇ |
 | When somebody searches a place, this server asks OpenStreetMap once and keeps the map's answer, so the next search there is instant. An area is read again after {x1} days. It is kept with no name and no exact place of who asked. | ਜਦੋਂ ਕੋਈ ਥਾਂ ਲੱਭਦਾ ਹੈ, ਇਹ ਸਰਵਰ OpenStreetMap ਤੋਂ ਇੱਕ ਵਾਰ ਪੁੱਛ ਕੇ ਜਵਾਬ ਸੰਭਾਲ ਲੈਂਦਾ ਹੈ, ਇਸ ਲਈ ਉੱਥੇ ਅਗਲੀ ਖੋਜ ਤੁਰੰਤ ਹੁੰਦੀ ਹੈ। ਇਲਾਕਾ {x1} ਦਿਨਾਂ ਬਾਅਦ ਮੁੜ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। ਇਹ ਪੁੱਛਣ ਵਾਲੇ ਦੇ ਨਾਮ ਅਤੇ ਪੱਕੀ ਥਾਂ ਤੋਂ ਬਿਨਾਂ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ। |
-| <1>{x1}</1> {x2} and <2>{x3}</2> looked-up {x4} kept{x5}. Common cities ready: {x6} of {x7}{x8}. | <1>{x1}</1> ਇਲਾਕੇ ਅਤੇ <2>{x3}</2> ਲੱਭੀਆਂ ਥਾਵਾਂ ਸੰਭਾਲੀਆਂ{x5}। ਆਮ ਸ਼ਹਿਰ ਤਿਆਰ: {x7} ਵਿੱਚੋਂ {x6}{x8}। |
+| <1>{x1}</1> {x2} and <2>{x3}</2> looked-up {x4} kept. Common cities ready: {x5} of {x6}. | <1>{x1}</1> ਇਲਾਕੇ ਅਤੇ <2>{x3}</2> ਲੱਭੀਆਂ ਥਾਵਾਂ ਸੰਭਾਲੀਆਂ। ਆਮ ਸ਼ਹਿਰ ਤਿਆਰ: {x6} ਵਿੱਚੋਂ {x5}। |
+| <1>{x1}</1> {x2} and <2>{x3}</2> looked-up {x4} kept. Common cities ready: {x5} of {x6}. Reading one now. | <1>{x1}</1> ਇਲਾਕੇ ਅਤੇ <2>{x3}</2> ਲੱਭੀਆਂ ਥਾਵਾਂ ਸੰਭਾਲੀਆਂ। ਆਮ ਸ਼ਹਿਰ ਤਿਆਰ: {x6} ਵਿੱਚੋਂ {x5}। ਹੁਣ ਇੱਕ ਪੜ੍ਹ ਰਹੇ ਹਾਂ। |
+| <1>{x1}</1> {x2} and <2>{x3}</2> looked-up {x4} kept ({x7}), read between {x8} and {x9}. Common cities ready: {x5} of {x6}. | <1>{x1}</1> ਇਲਾਕੇ ਅਤੇ <2>{x3}</2> ਲੱਭੀਆਂ ਥਾਵਾਂ ਸੰਭਾਲੀਆਂ ({x7}), {x8} ਤੋਂ {x9} ਵਿਚਕਾਰ ਪੜ੍ਹੇ। ਆਮ ਸ਼ਹਿਰ ਤਿਆਰ: {x6} ਵਿੱਚੋਂ {x5}। |
+| <1>{x1}</1> {x2} and <2>{x3}</2> looked-up {x4} kept ({x7}), read between {x8} and {x9}. Common cities ready: {x5} of {x6}. Reading one now. | <1>{x1}</1> ਇਲਾਕੇ ਅਤੇ <2>{x3}</2> ਲੱਭੀਆਂ ਥਾਵਾਂ ਸੰਭਾਲੀਆਂ ({x7}), {x8} ਤੋਂ {x9} ਵਿਚਕਾਰ ਪੜ੍ਹੇ। ਆਮ ਸ਼ਹਿਰ ਤਿਆਰ: {x6} ਵਿੱਚੋਂ {x5}। ਹੁਣ ਇੱਕ ਪੜ੍ਹ ਰਹੇ ਹਾਂ। |
 | Read the common cities now | ਆਮ ਸ਼ਹਿਰ ਹੁਣੇ ਪੜ੍ਹੋ |
 | Clear the kept areas | ਸੰਭਾਲੇ ਇਲਾਕੇ ਸਾਫ਼ ਕਰੋ |
 | ({x1}), read between {x2} and {x3} | ({x1}), {x2} ਤੋਂ {x3} ਵਿਚਕਾਰ ਪੜ੍ਹੇ |
@@ -2313,7 +2318,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | The app shows its own words again. You can take this back with Undo. | ਐਪ ਮੁੜ ਆਪਣੇ ਸ਼ਬਦ ਦਿਖਾਉਂਦੀ ਹੈ। ਵਾਪਸ ਕਰੋ ਨਾਲ ਇਹ ਮੋੜਿਆ ਜਾ ਸਕਦਾ ਹੈ। |
 | In-app keyboard: English, Hindi and Punjabi | ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ: ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ ਅਤੇ ਪੰਜਾਬੀ |
 | In-app keyboard | ਐਪ ਦਾ ਆਪਣਾ ਕੀ-ਬੋਰਡ |
-| Typing in {x1}{x2} | {x1} ਵਿੱਚ ਲਿਖ ਰਹੇ ਹੋ{x2} |
+| Typing in {x1} | {x1} ਵਿੱਚ ਲਿਖ ਰਹੇ ਹੋ |
 | Hide keyboard | ਕੀ-ਬੋਰਡ ਲੁਕਾਓ |
 | sign {n1} | ਨਿਸ਼ਾਨ {n1} |
 | Numbers and symbols | ਅੰਕ ਅਤੇ ਚਿੰਨ੍ਹ |
@@ -2395,7 +2400,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Gurdwara map: which one opens first (google needs the Google map switch on) | ਗੁਰਦੁਆਰੇ ਦਾ ਨਕਸ਼ਾ: ਪਹਿਲਾਂ ਕਿਹੜਾ ਖੁੱਲ੍ਹੇ (google ਲਈ Google ਦੇ ਨਕਸ਼ੇ ਵਾਲਾ ਸਵਿੱਚ ਚਾਲੂ ਚਾਹੀਦਾ ਹੈ) |
 | Follow and Mark visited on Gurdwaras, and My Gurdwaras (kept on the phone only) | ਗੁਰਦੁਆਰੇ ਪਸੰਦ ਕਰੋ ਅਤੇ ਦਰਸ਼ਨ ਕੀਤੇ ਲਿਖੋ, ਅਤੇ ਮੇਰੇ ਗੁਰਦੁਆਰੇ (ਸਿਰਫ਼ ਫ਼ੋਨ ਉੱਤੇ) |
 | Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR) | ਸਹਿਜ ਪਾਠ - ਗਿਆਨੀ ਮੇਹਨਗਾ ਸਿੰਘ (ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ; SEHAJ_AUDIO_DIR ਦੀਆਂ ਫ਼ਾਈਲਾਂ ਚਲਾਉਂਦਾ ਹੈ) |
-| Barakhadi chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; text only, no audio) | ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਬਾਰਾਂਖੜੀ ਦੀ ਸਾਰਣੀ (ਹਰ ਵਿਅੰਜਨ ਹਰ ਲਗ ਮਾਤਰਾ ਨਾਲ, ਅਤੇ ਅਭਿਆਸ; ਸਿਰਫ਼ ਲਿਖਤ, ਆਵਾਜ਼ ਨਹੀਂ) |
+| Painti Akhri chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; text only, no audio) | ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਪੈਂਤੀ ਅੱਖਰੀ ਦੀ ਸਾਰਣੀ (ਹਰ ਵਿਅੰਜਨ ਹਰ ਲਗ ਮਾਤਰਾ ਨਾਲ, ਅਤੇ ਅਭਿਆਸ; ਸਿਰਫ਼ ਲਿਖਤ, ਆਵਾਜ਼ ਨਹੀਂ) |
 | Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified) | ਸਹਿਜ ਪਾਠ ਦੀ ਠੀਕ ਕੀਤੀ ਰਫ਼ਤਾਰ (SEHAJ_CORRECTED_DIR ਦੀਆਂ ਕਾਪੀਆਂ ਚਲਾਉਂਦਾ ਹੈ; ਉਨ੍ਹਾਂ ਦੇ ਸ਼ਬਦਾਂ ਦਾ ਸਮਾਂ ਹਿਸਾਬ ਨਾਲ ਬਦਲਿਆ ਹੈ, ਜਾਂਚਿਆ ਨਹੀਂ) |
 | Radio & Kirtan | ਰੇਡੀਓ ਅਤੇ ਕੀਰਤਨ |
 | Calendar | ਕੈਲੰਡਰ |
@@ -2410,7 +2415,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Roomy Learn layout (more space between sections, taller rows and buttons, a little more line height, today's step on one card and the settings folded behind one row on the Learn home; most room for little learners and seniors; needs Learn Gurmukhi / Punjabi) | ਸਿੱਖਣ ਦੇ ਖੁੱਲ੍ਹੇ ਪੰਨੇ (ਭਾਗਾਂ ਵਿਚਕਾਰ ਵੱਧ ਥਾਂ, ਉੱਚੀਆਂ ਕਤਾਰਾਂ ਅਤੇ ਵੱਡੇ ਬਟਨ, ਪੰਕਤੀਆਂ ਥੋੜ੍ਹੀਆਂ ਖੁੱਲ੍ਹੀਆਂ, ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਅੱਜ ਦਾ ਕਦਮ ਇੱਕ ਕਾਰਡ ਉੱਤੇ ਅਤੇ ਸੈਟਿੰਗਾਂ ਇੱਕ ਕਤਾਰ ਪਿੱਛੇ; ਛੋਟੇ ਬੱਚਿਆਂ ਅਤੇ ਬਜ਼ੁਰਗਾਂ ਲਈ ਸਭ ਤੋਂ ਵੱਧ ਥਾਂ; ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
 | Learn Gurmukhi / Punjabi as one path (the step-by-step course leads on the Learn home; passing letters, vowel signs, special signs and words opens game levels 2 to 5; help to add the phone's Punjabi voice; needs Learn Gurmukhi / Punjabi) | ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਇੱਕੋ ਰਾਹ ਵਜੋਂ (ਮੁੱਖ ਪੰਨੇ ਉੱਤੇ ਪਹਿਲਾਂ ਕਦਮ-ਕਦਮ ਕੋਰਸ; ਅੱਖਰ, ਲਗਾਂ ਮਾਤਰਾਂ, ਖ਼ਾਸ ਚਿੰਨ੍ਹ ਅਤੇ ਸ਼ਬਦ ਪਾਸ ਕਰਨ ਤੇ ਖੇਡਾਂ ਦੇ ਪੱਧਰ 2 ਤੋਂ 5 ਖੁੱਲ੍ਹਦੇ ਹਨ; ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਜੋੜਨ ਵਿੱਚ ਮਦਦ; ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
 | Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi) | ਗੁਰਮੁਖੀ ਧੁਨੀ (ਅੱਖਰ, ਮਾਤਰਾ ਜਾਂ ਸ਼ਬਦ ਟੈਪ ਕਰਕੇ ਸੁਣੋ; ਉਚਾਰਨ ਸਿਖਾਉਣ ਵਾਲਾ; ਧੁਨੀ ਦੀ ਬੁਝਾਰਤ; ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
-| Record the letters in the app (a person you give a recorder code records each Gurmukhi letter, vowel sign, barakhadi box and word in Learn Gurmukhi, hears it back, redoes it and sends it; approved recordings play in the course before the phone's voice; needs Gurmukhi sound) | ਐਪ ਵਿੱਚ ਅੱਖਰਾਂ ਦੀ ਰਿਕਾਰਡਿੰਗ (ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਦਿਓ, ਉਹ ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਬਾਰਾਂਖੜੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ ਰਿਕਾਰਡ ਕਰਦਾ, ਸੁਣਦਾ, ਮੁੜ ਕਰਦਾ ਅਤੇ ਭੇਜਦਾ ਹੈ; ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ ਕੋਰਸ ਵਿੱਚ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਚੱਲਦੀਆਂ ਹਨ; ਗੁਰਮੁਖੀ ਧੁਨੀ ਚਾਹੀਦੀ ਹੈ) |
+| Record the letters in the app (a person you give a recorder code records each Gurmukhi letter, vowel sign, Painti Akhri box and word in Learn Gurmukhi, hears it back, redoes it and sends it; approved recordings play in the course before the phone's voice; needs Gurmukhi sound) | ਐਪ ਵਿੱਚ ਅੱਖਰਾਂ ਦੀ ਰਿਕਾਰਡਿੰਗ (ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਰਿਕਾਰਡਿੰਗ ਕੋਡ ਦਿਓ, ਉਹ ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਹਰ ਅੱਖਰ, ਲਗ ਮਾਤਰਾ, ਪੈਂਤੀ ਅੱਖਰੀ ਦਾ ਖ਼ਾਨਾ ਅਤੇ ਸ਼ਬਦ ਰਿਕਾਰਡ ਕਰਦਾ, ਸੁਣਦਾ, ਮੁੜ ਕਰਦਾ ਅਤੇ ਭੇਜਦਾ ਹੈ; ਮਨਜ਼ੂਰ ਰਿਕਾਰਡਿੰਗਾਂ ਕੋਰਸ ਵਿੱਚ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਚੱਲਦੀਆਂ ਹਨ; ਗੁਰਮੁਖੀ ਧੁਨੀ ਚਾਹੀਦੀ ਹੈ) |
 | Shabads in Learn Harmonium (harmonium notes for about five well-known shabads, worked out from Library recordings and marked "to be checked by a teacher" until checked in the dashboard; hear the ragi sing each line, then play it; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਸ਼ਬਦ (ਲਗਭਗ ਪੰਜ ਪ੍ਰਸਿੱਧ ਸ਼ਬਦਾਂ ਦੇ ਸੁਰ, ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਤੋਂ ਕੱਢੇ, ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਜਾਂਚੇ ਜਾਣ ਤੱਕ "ਅਧਿਆਪਕ ਨੇ ਜਾਂਚਣੇ ਹਨ" ਲਿਖੇ; ਹਰ ਪੰਗਤੀ ਰਾਗੀ ਤੋਂ ਸੁਣੋ, ਫਿਰ ਵਜਾਓ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
 | Guided harmonium keyboard (Demo plays the piece first, then it is your turn; Learn lights the next key and waits; Play along at 0.25x to 1x; sargam with the Western name beside it; fit all keys or scroll; finger numbers on the alankar drills only; works offline; needs Learn Harmonium) | ਸੇਧ ਵਾਲਾ ਹਾਰਮੋਨੀਅਮ (ਨਮੂਨਾ ਪਹਿਲਾਂ ਧੁਨ ਵਜਾਉਂਦਾ ਹੈ, ਫਿਰ ਤੁਹਾਡੀ ਵਾਰੀ; ਸਿੱਖੋ ਅਗਲੀ ਕੁੰਜੀ ਚਮਕਾ ਕੇ ਉਡੀਕਦਾ ਹੈ; 0.25x ਤੋਂ 1x ਨਾਲ ਵਜਾਓ; ਸਰਗਮ ਨਾਲ ਪੱਛਮੀ ਨਾਮ; ਸਾਰੀਆਂ ਕੁੰਜੀਆਂ ਇਕੱਠੀਆਂ ਜਾਂ ਸਰਕਾ ਕੇ; ਉਂਗਲਾਂ ਦੇ ਨੰਬਰ ਸਿਰਫ਼ ਅਲੰਕਾਰਾਂ ਉੱਤੇ; ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦਾ ਹੈ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
 | Drone and practice in Learn Harmonium (a tanpura-style drone with a choice of Sa and volume, alankar patterns up and down at an adjustable tempo, and a microphone check of the note you sing; needs Learn Harmonium) | ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਵਿੱਚ ਡਰੋਨ ਅਤੇ ਅਭਿਆਸ (ਤਾਨਪੁਰੇ ਵਰਗਾ ਡਰੋਨ, ਸਾ ਅਤੇ ਆਵਾਜ਼ ਦੀ ਚੋਣ ਸਮੇਤ, ਅਲੰਕਾਰ ਉੱਪਰ-ਹੇਠਾਂ ਆਪਣੀ ਰਫ਼ਤਾਰ ਨਾਲ, ਅਤੇ ਤੁਹਾਡੇ ਗਾਏ ਸੁਰ ਦੀ ਮਾਈਕ ਨਾਲ ਜਾਂਚ; ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ ਚਾਹੀਦਾ ਹੈ) |
@@ -3004,7 +3009,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Date must be MM-DD (every year, e.g. 04-14) or YYYY-MM-DD (one year, e.g. 2027-01-15) | ਤਾਰੀਖ਼ MM-DD (ਹਰ ਸਾਲ, ਜਿਵੇਂ 04-14) ਜਾਂ YYYY-MM-DD (ਇੱਕ ਸਾਲ, ਜਿਵੇਂ 2027-01-15) ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ |
 | Year must be between 1900 and 2100 | ਸਾਲ 1900 ਤੋਂ 2100 ਦੇ ਵਿਚਕਾਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
 | Month must be 01 to 12 (got {x1}) | ਮਹੀਨਾ 01 ਤੋਂ 12 ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ (ਲਿਖਿਆ {x1}) |
-| Day must be 01 to {x1} for month {x2}{x3} (got {x4}) | ਮਹੀਨੇ {x2} ਲਈ ਦਿਨ 01 ਤੋਂ {x1} ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ (ਲਿਖਿਆ {x4}) |
+| Day must be 01 to {x1} for month {x2} (got {x4}) | ਮਹੀਨੇ {x2} ਲਈ ਦਿਨ 01 ਤੋਂ {x1} ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ (ਲਿਖਿਆ {x4}) |
+| Day must be 01 to {x1} for month {x2} in {x3} (got {x4}) | {x3} ਦੇ ਮਹੀਨੇ {x2} ਲਈ ਦਿਨ 01 ਤੋਂ {x1} ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ (ਲਿਖਿਆ {x4}) |
 | Keep it to 60 letters or fewer. | 60 ਜਾਂ ਘੱਟ ਅੱਖਰਾਂ ਵਿੱਚ ਰੱਖੋ। |
 | Gurbani is never used here (no verse marks or Ik Onkar sign). Write your own words. | ਇੱਥੇ ਗੁਰਬਾਣੀ ਕਦੇ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ (ਪੰਗਤੀ ਦੇ ਨਿਸ਼ਾਨ ਜਾਂ ਇੱਕ ਓਅੰਕਾਰ ਨਹੀਂ)। ਆਪਣੇ ਸ਼ਬਦ ਲਿਖੋ। |
 | Paste the line in Gurmukhi. | ਪੰਗਤੀ ਗੁਰਮੁਖੀ ਵਿੱਚ ਪੇਸਟ ਕਰੋ। |
@@ -3212,7 +3218,9 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Lesson pieces must all be played through to finish the lesson. Extra practice is optional. Within a lesson, pieces show in the order of this list. | ਪਾਠ ਪੂਰਾ ਕਰਨ ਲਈ ਪਾਠ ਦੀਆਂ ਸਾਰੀਆਂ ਧੁਨਾਂ ਵਜਾਉਣੀਆਂ ਜ਼ਰੂਰੀ ਹਨ। ਵਾਧੂ ਅਭਿਆਸ ਮਰਜ਼ੀ ਉੱਤੇ ਹੈ। ਪਾਠ ਦੇ ਅੰਦਰ ਇਹ ਇਸੇ ਸੂਚੀ ਦੀ ਤਰਤੀਬ ਵਿੱਚ ਦਿਸਦੀਆਂ ਹਨ। |
 | Tempo (beats per minute, 30 to 200) | ਰਫ਼ਤਾਰ (ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਮਾਤਰਾਂ, 30 ਤੋਂ 200) |
 | Licence: who wrote it and on what terms | ਲਾਇਸੈਂਸ: ਕਿਸ ਨੇ ਅਤੇ ਕਿਨ੍ਹਾਂ ਸ਼ਰਤਾਂ ਉੱਤੇ ਲਿਖਿਆ |
-| {x1} in {x2} | {x2} ਵਿੱਚ {x1} |
+| {x1} in Punjabi (Gurmukhi) | ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ) ਵਿੱਚ {x1} |
+| {x1} in Punjabi | ਪੰਜਾਬੀ ਵਿੱਚ {x1} |
+| {x1} in Hindi | ਹਿੰਦੀ ਵਿੱਚ {x1} |
 | List name (up to {x1} letters) | ਸੂਚੀ ਦਾ ਨਾਮ (ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਅੱਖਰ) |
 | Affirmations, one per line (up to {x1} lines, {x2} letters each) | ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਸ਼ਬਦ, ਹਰ ਪੰਕਤੀ ਵਿੱਚ ਇੱਕ (ਵੱਧ ਤੋਂ ਵੱਧ {x1} ਪੰਕਤੀਆਂ, ਹਰ ਇੱਕ {x2} ਅੱਖਰ) |
 | Plain everyday encouragement. Gurbani is never used here, and lines that look like it are refused. | ਰੋਜ਼ ਦੀ ਸਾਦੀ ਹੱਲਾਸ਼ੇਰੀ। ਇੱਥੇ ਗੁਰਬਾਣੀ ਕਦੇ ਨਹੀਂ ਵਰਤੀ ਜਾਂਦੀ, ਅਤੇ ਉਸ ਵਰਗੀਆਂ ਪੰਕਤੀਆਂ ਨਹੀਂ ਲਈਆਂ ਜਾਂਦੀਆਂ। |
@@ -3600,7 +3608,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Gurdwara map: which one opens first | ਗੁਰਦੁਆਰੇ ਦਾ ਨਕਸ਼ਾ: ਪਹਿਲਾਂ ਕਿਹੜਾ ਖੁੱਲ੍ਹੇ |
 | Follow and Mark visited on Gurdwaras, and My Gurdwaras | ਗੁਰਦੁਆਰੇ ਪਸੰਦ ਕਰੋ ਅਤੇ ਦਰਸ਼ਨ ਕੀਤੇ ਲਿਖੋ, ਅਤੇ ਮੇਰੇ ਗੁਰਦੁਆਰੇ |
 | Sehaj Paath - Giani Mehnga Singh | ਸਹਿਜ ਪਾਠ - ਗਿਆਨੀ ਮੇਹਨਗਾ ਸਿੰਘ |
-| Barakhadi chart in Learn Gurmukhi | ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਬਾਰਾਂਖੜੀ ਦੀ ਸਾਰਣੀ |
+| Painti Akhri chart in Learn Gurmukhi | ਗੁਰਮੁਖੀ ਸਿੱਖੋ ਵਿੱਚ ਪੈਂਤੀ ਅੱਖਰੀ ਦੀ ਸਾਰਣੀ |
 | Sehaj Paath corrected speed | ਸਹਿਜ ਪਾਠ ਦੀ ਠੀਕ ਕੀਤੀ ਰਫ਼ਤਾਰ |
 | Karaoke from the Library and any timed track | ਲਾਇਬ੍ਰੇਰੀ ਅਤੇ ਸਮਿਆਂ ਵਾਲੀ ਕਿਸੇ ਵੀ ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਕਰਾਓਕੇ |
 | Track, album and ragi titles in the chosen language | ਰਿਕਾਰਡਿੰਗਾਂ, ਐਲਬਮਾਂ ਅਤੇ ਰਾਗੀਆਂ ਦੇ ਸਿਰਲੇਖ ਚੁਣੀ ਭਾਸ਼ਾ ਵਿੱਚ |
@@ -3784,6 +3792,36 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | R: Rehitnamas and Panthic writings | R: ਰਹਿਤਨਾਮੇ ਅਤੇ ਪੰਥਕ ਲਿਖਤਾਂ |
 | Approved (no review needed) | ਮਨਜ਼ੂਰ (ਜਾਂਚ ਦੀ ਲੋੜ ਨਹੀਂ) |
 | No, they agree | ਨਹੀਂ, ਸਭ ਇੱਕੋ ਦਿਨ ਦੱਸਦੇ ਹਨ |
+| Every approved sakhi in Punjabi and Hindi too | ਹਰ ਮਨਜ਼ੂਰ ਸਾਖੀ ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਵੀ |
+| While it is not on for everyone, only the first English sakhis show | ਜਦ ਤੱਕ ਇਹ ਸਭ ਲਈ ਚਾਲੂ ਨਹੀਂ, ਸਿਰਫ਼ ਪਹਿਲੀਆਂ ਅੰਗਰੇਜ਼ੀ ਸਾਖੀਆਂ ਦਿਸਦੀਆਂ ਹਨ |
+| A list by country, with search | ਦੇਸ਼ ਅਨੁਸਾਰ ਸੂਚੀ, ਲੱਭਣ ਵਾਲੇ ਡੱਬੇ ਨਾਲ |
+| Each Gurdwara with its history, its place on the map and its sources | ਹਰ ਗੁਰਦੁਆਰਾ ਆਪਣੇ ਇਤਿਹਾਸ, ਨਕਸ਼ੇ ਉੱਤੇ ਥਾਂ ਅਤੇ ਸਰੋਤਾਂ ਨਾਲ |
+| A list with search and kinds | ਲੱਭਣ ਵਾਲੇ ਡੱਬੇ ਅਤੇ ਕਿਸਮਾਂ ਵਾਲੀ ਸੂਚੀ |
+| A short page for each person, with sources | ਹਰ ਸ਼ਖ਼ਸੀਅਤ ਦਾ ਛੋਟਾ ਪੰਨਾ, ਸਰੋਤਾਂ ਨਾਲ |
+| Every term in Gurmukhi with its meaning in English, Punjabi and Hindi | ਹਰ ਸ਼ਬਦ ਗੁਰਮੁਖੀ ਵਿੱਚ, ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਅਰਥ ਨਾਲ |
+| Search in any of the three | ਤਿੰਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਵਿੱਚ ਵੀ ਲੱਭੋ |
+| A short introduction in the language of the app | ਐਪ ਦੀ ਭਾਸ਼ਾ ਵਿੱਚ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ |
+| The sources stand under each part | ਹਰ ਹਿੱਸੇ ਹੇਠਾਂ ਉਸ ਦੇ ਸਰੋਤ ਹਨ |
+| Parents, family, towns and joti jot on the page of each Guru | ਹਰ ਗੁਰੂ ਸਾਹਿਬ ਦੇ ਪੰਨੇ ਉੱਤੇ ਮਾਤਾ-ਪਿਤਾ, ਪਰਿਵਾਰ, ਵਸਾਏ ਨਗਰ ਅਤੇ ਜੋਤੀ ਜੋਤਿ |
+| The approved paintings on the pages of the Gurus and on the Pictures page | ਮਨਜ਼ੂਰ ਚਿੱਤਰ ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੇ ਪੰਨਿਆਂ ਅਤੇ ਤਸਵੀਰਾਂ ਵਾਲੇ ਪੰਨੇ ਉੱਤੇ |
+| The photos on the pages of the Gurdwaras | ਗੁਰਦੁਆਰਿਆਂ ਦੇ ਪੰਨਿਆਂ ਉੱਤੇ ਫ਼ੋਟੋਆਂ |
+| Maker and licence under every picture | ਹਰ ਤਸਵੀਰ ਹੇਠਾਂ ਬਣਾਉਣ ਵਾਲਾ ਅਤੇ ਲਾਇਸੈਂਸ |
+| Questions by topic, each opening its short answer | ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸਵਾਲ, ਹਰ ਇੱਕ ਆਪਣਾ ਛੋਟਾ ਜਵਾਬ ਖੋਲ੍ਹਦਾ ਹੈ |
+| The sources stand under each answer | ਹਰ ਜਵਾਬ ਹੇਠਾਂ ਉਸ ਦੇ ਸਰੋਤ ਹਨ |
+| The stops of the journeys in order, each with its map | ਉਦਾਸੀਆਂ ਦੇ ਪੜਾਅ ਤਰਤੀਬ ਨਾਲ, ਹਰ ਇੱਕ ਆਪਣੇ ਨਕਸ਼ੇ ਨਾਲ |
+| Short pages by kind | ਕਿਸਮ ਅਨੁਸਾਰ ਛੋਟੇ ਪੰਨੇ |
+| A name in our own texts opens its page inside the app | ਸਾਡੀਆਂ ਲਿਖਤਾਂ ਵਿੱਚ ਆਇਆ ਨਾਮ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਆਪਣਾ ਪੰਨਾ ਖੋਲ੍ਹਦਾ ਹੈ |
+| No API of its own: the pauri comes from BaniDB. | ਇਸ ਦਾ ਆਪਣਾ API ਨਹੀਂ: ਪਉੜੀ BaniDB ਤੋਂ ਆਉਂਦੀ ਹੈ। |
+| The pauri of the month from Barah Maha Majh, opened from the Hukamnama page | ਬਾਰਹ ਮਾਹਾ ਮਾਝ ਵਿੱਚੋਂ ਮਹੀਨੇ ਦੀ ਪਉੜੀ, ਹੁਕਮਨਾਮੇ ਵਾਲੇ ਪੰਨੇ ਤੋਂ ਖੁੱਲ੍ਹਦੀ ਹੈ |
+| A reading plays only when its address and a permission note are in App settings | ਪਾਠ ਉਦੋਂ ਹੀ ਚੱਲਦਾ ਹੈ ਜਦੋਂ ਐਪ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਉਸ ਦਾ ਪਤਾ ਅਤੇ ਇਜਾਜ਼ਤ ਦਾ ਨੋਟ ਹੋਵੇ |
+| Gatka and turban tying in Videos, in the official player, with credit | ਵੀਡੀਓ ਵਿੱਚ ਗਤਕਾ ਅਤੇ ਦਸਤਾਰ ਸਜਾਉਣਾ, ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਿੱਚ, ਸਰੋਤ ਦੇ ਨਾਮ ਨਾਲ |
+| Only videos with a permission or licence note | ਸਿਰਫ਼ ਇਜਾਜ਼ਤ ਜਾਂ ਲਾਇਸੈਂਸ ਦੇ ਨੋਟ ਵਾਲੇ ਵੀਡੀਓ |
+| Not on for everyone yet, so the app gets nothing, as it should. Its items wait in the Review queue. | ਅਜੇ ਸਭ ਲਈ ਚਾਲੂ ਨਹੀਂ, ਇਸ ਲਈ ਐਪ ਨੂੰ ਕੁਝ ਨਹੀਂ ਮਿਲਦਾ, ਜਿਵੇਂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। ਇਸ ਦੀਆਂ ਚੀਜ਼ਾਂ ਜਾਂਚ ਦੀ ਕਤਾਰ ਵਿੱਚ ਹਨ। |
+| Worldwide | ਸਾਰੀ ਦੁਨੀਆ |
+| Somebody else changed the points formula after you opened this page. Nothing was saved. Open the page again to see it as it is now. | ਤੁਹਾਡੇ ਇਹ ਪੰਨਾ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਅੰਕਾਂ ਦਾ ਹਿਸਾਬ ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਹੁਣ ਵਾਲਾ ਹਿਸਾਬ ਵੇਖਣ ਲਈ ਪੰਨਾ ਮੁੜ ਖੋਲ੍ਹੋ। |
+| Somebody else changed "{x1}" after you opened this page. Nothing was saved. Open the page again to see it as it is now. | ਤੁਹਾਡੇ ਇਹ ਪੰਨਾ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ "{x1}" ਬਦਲ ਦਿੱਤਾ। ਕੁਝ ਵੀ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ। ਹੁਣ ਵਾਲੇ ਸ਼ਬਦ ਵੇਖਣ ਲਈ ਪੰਨਾ ਮੁੜ ਖੋਲ੍ਹੋ। |
+| None (a place) | ਕੋਈ ਨਹੀਂ (ਇਹ ਅਸਥਾਨ ਹੈ) |
+| No raga | ਕੋਈ ਰਾਗ ਨਹੀਂ |
 | From the Gurmukhi spelling | ਗੁਰਮੁਖੀ ਸ਼ਬਦ-ਜੋੜ ਤੋਂ |
 | {n1} banis in BaniDB, {n2} shown in the app. Missing: {x3}. Folder placement to be confirmed by a granthi (BaniDB gives no folders): {x4}. | BaniDB ਵਿੱਚ {n1} ਬਾਣੀਆਂ, ਐਪ ਵਿੱਚ {n2} ਦਿਸਦੀਆਂ। ਨਹੀਂ ਹਨ: {x3}। ਕਿਸ ਫੋਲਡਰ ਵਿੱਚ ਹੋਣ, ਇਹ ਗ੍ਰੰਥੀ ਜੀ ਨੇ ਪੱਕਾ ਕਰਨਾ ਹੈ (BaniDB ਫੋਲਡਰ ਨਹੀਂ ਦਿੰਦਾ): {x4}। |
 | <1/> · {n1} inside · also in: {x2} · {x3} | <1/> · ਅੰਦਰ {n1} · ਇੱਥੇ ਵੀ: {x2} · {x3} |
@@ -3927,6 +3965,9 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Rejected in the dashboard | ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਨਾਮਨਜ਼ੂਰ ਕੀਤੀ |
 | Approved in the dashboard (was {x1}); sends {x2} | ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਮਨਜ਼ੂਰ ਕੀਤੀ (ਪਹਿਲਾਂ: {x1}); {x2} ਭੇਜੀ ਜਾਵੇਗੀ |
 | Put back by Undo after its sending time: Approve it or press Send now if it should go out | ਭੇਜਣ ਦਾ ਸਮਾਂ ਲੰਘਣ ਤੋਂ ਬਾਅਦ "ਵਾਪਸ ਕਰੋ" ਨਾਲ ਮੁੜ ਆਈ: ਜੇ ਭੇਜਣੀ ਹੈ ਤਾਂ ਮਨਜ਼ੂਰ ਕਰੋ ਜਾਂ "ਹੁਣੇ ਭੇਜੋ" ਦਬਾਓ |
+| Undo in Changes: News settings | ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਵਾਪਸ: ਖ਼ਬਰਾਂ ਦੀਆਂ ਸੈਟਿੰਗਾਂ |
+| Undo in Changes: your own news | ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਵਾਪਸ: ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਖ਼ਬਰਾਂ |
+| Undo in Changes: Photo Gallery | ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਵਾਪਸ: ਫ਼ੋਟੋ ਗੈਲਰੀ |
 | Undo in Changes: {x1} again | ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਵਾਪਸ: ਮੁੜ {x1} |
 | {x1} (credit: {x2}) | {x1} (ਸਰੋਤ: {x2}) |
 | Pause all: no alert is sent | ਸਭ ਰੋਕੋ: ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ |
@@ -4407,8 +4448,33 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | This recording is not in the list. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੈ। |
 | Write a name of 1 to {n1} letters. | 1 ਤੋਂ {n1} ਅੱਖਰਾਂ ਦਾ ਨਾਮ ਲਿਖੋ। |
 | own-names.json is damaged. Nothing was changed: repair it from own-names.json.bak first. | own-names.json ਖ਼ਰਾਬ ਹੈ। ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ: ਪਹਿਲਾਂ ਇਸ ਨੂੰ own-names.json.bak ਤੋਂ ਠੀਕ ਕਰੋ। |
+| Search this section | ਇਸ ਭਾਗ ਵਿੱਚ ਲੱਭੋ |
+| Search saved days by date or Ang | ਸੰਭਾਲੇ ਦਿਨ ਤਾਰੀਖ਼ ਜਾਂ ਅੰਗ ਨਾਲ ਲੱਭੋ |
+| Search word timings by title, ragi or shabad | ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ ਸਿਰਲੇਖ, ਰਾਗੀ ਜਾਂ ਸ਼ਬਦ ਨਾਲ ਲੱਭੋ |
+| Filter by how much | ਕਿੰਨਾ ਪਾਠ ਹੈ, ਉਸ ਅਨੁਸਾਰ ਛਾਂਟੋ |
+| {n1} lines need fixing; nothing was changed | {n1} ਪੰਗਤੀਆਂ ਠੀਕ ਕਰਨ ਵਾਲੀਆਂ ਹਨ; ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ |
+| {n1} line needs fixing; nothing was changed | {n1} ਪੰਗਤੀ ਠੀਕ ਕਰਨ ਵਾਲੀ ਹੈ; ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ |
+| Sikh filter saved ({n1} allow words, {n2} deny words) | ਸਿੱਖ ਖ਼ਬਰਾਂ ਦੀ ਛਾਂਟੀ ਸੰਭਾਲੀ ({n1} ਰੱਖਣ ਵਾਲੇ ਸ਼ਬਦ, {n2} ਹਟਾਉਣ ਵਾਲੇ ਸ਼ਬਦ) |
+| rahao | ਰਹਾਉ |
+| less sure | ਪੱਕਾ ਨਹੀਂ |
+| no notes worked out | ਸੁਰ ਨਹੀਂ ਨਿਕਲੇ |
+| Meditative Gurbani: recordings | ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ: ਰਿਕਾਰਡਿੰਗਾਂ |
+| Sankat Mochan Shabad: recordings | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ: ਰਿਕਾਰਡਿੰਗਾਂ |
+| Meditative Gurbani | ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ |
+| Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ |
+| Bhagats | ਭਗਤ ਸਾਹਿਬਾਨ |
+| Takhts | ਤਖ਼ਤ ਸਾਹਿਬਾਨ |
+| Practices | ਮਰਯਾਦਾ |
+| Books | ਗ੍ਰੰਥ |
+| All together | ਸਾਰੇ ਇਕੱਠੇ |
+| One shabad | ਇੱਕ ਸ਼ਬਦ |
+| Our library | ਸਾਡੀ ਲਾਇਬ੍ਰੇਰੀ |
+| Days | ਦਿਹਾੜੇ |
+| Amritvela Trust: links: {x1} | ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ: ਲਿੰਕ: {x1} |
+| Links only (Read the page here). In the app: Meditative Gurbani (More > Meditative Gurbani). | ਸਿਰਫ਼ ਲਿੰਕ (ਪੰਨਾ ਇੱਥੇ ਪੜ੍ਹੋ)। ਐਪ ਵਿੱਚ: ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ (ਹੋਰ > ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ)। |
+| Links only (Read the page here). In the app: Sankat Mochan Shabad (More > Sankat Mochan Shabad). | ਸਿਰਫ਼ ਲਿੰਕ (ਪੰਨਾ ਇੱਥੇ ਪੜ੍ਹੋ)। ਐਪ ਵਿੱਚ: ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ (ਹੋਰ > ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ)। |
 
-## Short words: menu, headings, buttons, boxes (515), backend/adminwordspage.js
+## Short words: menu, headings, buttons, boxes (516), backend/adminwordspage.js
 
 | English | Punjabi draft |
 |---|---|
@@ -4864,6 +4930,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | will be removed from the app. You can take it back with Undo for one minute, and later under Changes. | ਐਪ ਵਿੱਚੋਂ ਹਟ ਜਾਵੇਗਾ। ਇੱਕ ਮਿੰਟ ਤੱਕ ਵਾਪਸ ਕਰੋ ਨਾਲ, ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਤਬਦੀਲੀਆਂ ਵਿੱਚੋਂ ਮੁੜ ਲਿਆ ਸਕਦੇ ਹੋ। |
 | What you see here is what the app shows. Changes appear in the app after a refresh. | ਜੋ ਇੱਥੇ ਦਿਸਦਾ ਹੈ, ਉਹੀ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ। ਤਬਦੀਲੀਆਂ ਐਪ ਤਾਜ਼ਾ ਕਰਨ ਤੋਂ ਬਾਅਦ ਆਉਂਦੀਆਂ ਹਨ। |
 | Who changed what in this dashboard, newest first. Kept: the last 1,500 or more. | ਇਸ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਕਿਸ ਨੇ ਕੀ ਬਦਲਿਆ, ਨਵਾਂ ਪਹਿਲਾਂ। ਘੱਟੋ-ਘੱਟ ਪਿਛਲੀਆਂ 1,500 ਰੱਖੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। |
+| Read-only: all that is written in this item | ਸਿਰਫ਼ ਵੇਖਣ ਲਈ: ਇਸ ਚੀਜ਼ ਵਿੱਚ ਜੋ ਕੁਝ ਲਿਖਿਆ ਹੈ |
 | Read-only: as the app shows it | ਸਿਰਫ਼ ਵੇਖਣ ਲਈ: ਜਿਵੇਂ ਐਪ ਵਿੱਚ ਦਿਸਦਾ ਹੈ |
 | The app shows items in this order. Use the arrows to move them (clear search and sorting first). Press | ਐਪ ਚੀਜ਼ਾਂ ਇਸੇ ਤਰਤੀਬ ਵਿੱਚ ਦਿਖਾਉਂਦੀ ਹੈ। ਥਾਂ ਬਦਲਣ ਲਈ ਤੀਰ ਵਰਤੋ (ਪਹਿਲਾਂ ਖੋਜ ਅਤੇ ਛਾਂਟੀ ਹਟਾਓ)। ਦਬਾਓ |
 | to save | ਸੰਭਾਲਣ ਲਈ |

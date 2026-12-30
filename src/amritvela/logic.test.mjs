@@ -171,10 +171,11 @@ test('readMessage accepts only our player page messages', () => {
 });
 test('one player at a time: YouTube, SoundCloud and the app each close the others (critique M24)', () => {
   const page = read('../../app/amritvela.tsx');
-  assert.match(page, /const watch = \(\) => \{ closeInPage\(\); pause\(\); setSound\('idle'\); setMode\('loading'\); \}/);
-  assert.match(page, /const hear = \(\) => \{ closeInPage\(\); pause\(\); setMode\('idle'\); setSound\('loading'\); \}/);
+  assert.match(page, /const watch = \(\) => \{ setSound\('idle'\); setMode\('loading'\); \}/);
+  assert.match(page, /const hear = \(\) => \{ setMode\('idle'\); setSound\('loading'\); \}/);
   assert.equal((page.match(/setSound\('loading'\)/g) || []).length, 1, 'SoundCloud opens in one place only');
-  assert.match(page, /useStopForPlayer\(\(\) => \{ setMode\('idle'\); setSound\('idle'\); \}\)/);
+  // Every other sound of the app, and another page opened over this one (src/listen/oneSound.test.mjs).
+  assert.match(page, /useOwnPlayer\(mode !== 'idle' \|\| sound !== 'idle', \(\) => \{ setMode\('idle'\); setSound\('idle'\); \}\)/);
 });
 test('a live station with nothing behind it reports off air, or live, and never swaps to other videos (critique M18)', () => {
   const page = playerHtml('https://www.youtube-nocookie.com/embed/live_stream?channel=UCxxxxxxxxxxxxxxxxxxxxxx&enablejsapi=1');

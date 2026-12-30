@@ -10,7 +10,7 @@ import OfficialEmbed from '@/listen/OfficialEmbed';
 
 // A link to a provider with an official embed player (YouTube, SoundCloud, Apple Music, Spotify, Vimeo, a map) shows
 // that player here instead of the provider's page, on phones and on the web alike (src/links/embed.ts).
-export function EmbedView({ url, title }: { url: string; title: string }) {
+export function EmbedView({ url, title, onPressed }: { url: string; title: string; onPressed?: () => void }) {
   const t = useTheme();
   const ct = useChrome();
   const say = useSaid();
@@ -37,7 +37,7 @@ export function EmbedView({ url, title }: { url: string; title: string }) {
         </View>
       ) : (
         <View testID="link-viewer-embed" style={{ width: '100%', maxWidth: 900, alignSelf: 'center' }}>
-          <OfficialEmbed key={`${src}#${tries}`} url={src} title={title} label={ct(e.kind === 'map' ? '{site} map: {title}' : '{site} player: {title}', { site: e.provider, title })} height={embedHeight(e, inner)} onFailed={() => setFailed(true)} />
+          <OfficialEmbed key={`${src}#${tries}`} url={src} title={title} label={ct(e.kind === 'map' ? '{site} map: {title}' : '{site} player: {title}', { site: e.provider, title })} height={embedHeight(e, inner)} onFailed={() => setFailed(true)} onPressed={onPressed} />
         </View>
       )}
     </ScrollView>

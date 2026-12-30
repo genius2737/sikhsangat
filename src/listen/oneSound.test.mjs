@@ -67,4 +67,7 @@ assert.match(read('src/inpage/hooks.ts'), /useFocusEffect\(useCallback\(\(\) => 
 assert.match(read('src/listen/OfficialEmbed.web.tsx'), /document\.activeElement === frame\.current\) press\.current\?\.\(\)/);
 assert.match(read('src/listen/OfficialEmbed.tsx'), /< 12\) onPressed\?\.\(\)/);
 assert.match(read('src/inpage/hooks.ts'), /if \(used\.current\) \{ used\.current = false; setRound/);
+// Every other player of the app takes its turn too: the harmonium (keys, drone, practice pattern, the ragi's line), Amritvela's two
+// players, a page's own video, View, Sangrand, the film of the whole app and the lesson voices.
+for (const [f, want] of [['src/harmonium/hooks.ts', /sound\(.*'lesson'\)/], ['src/harmonium/droneUi.tsx', /useOwnPlayer\(on, /], ['src/harmonium/clip.ts', /useOwnPlayer\(busy, stop\)/], ['app/amritvela.tsx', /useOwnPlayer\(mode !== 'idle' \|\| sound !== 'idle'/], ['src/pageaudio/Recordings.tsx', /useOwnPlayer\(!!video, /], ['src/inapp/ExternalPlayer.tsx', /useOwnPlayer\(mode === 'playing'/], ['app/view.tsx', /useEmbedTurn\(\)/], ['app/sangrand.tsx', /onPressed=\{pressed\}/], ['src/howto/Film.tsx', /mine\.starts\(\)/], ['src/voice/floor.ts', /lessons\.starts\(\)/]]) assert.match(read(f), want, f);
 console.log('one sound at a time: ok');

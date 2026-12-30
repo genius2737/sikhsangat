@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useIsFocused } from 'expo-router';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { onSynced } from '@/accounts/registry';
 import { useContent } from '@/content';
 import { useExperience } from '@/learn/hooks';
 import { dayKey, streak } from '@/learn/logic';
-import { useListen } from '@/listen/PlayerProvider';
+import { sound } from '@/listen/oneSound';
 import { usePracticeClock } from '@/harmhome/store';
 import * as audio from './audio';
 import { chaptersFor, courseFor } from './course';
@@ -94,23 +95,27 @@ export function useFeel() {
 }
 
 // ---------- the instrument while a harmonium screen is open ----------
-// Opens the players for the current Sa, keeps the drone in step with the settings, pauses kirtan from Listen,
-// and goes quiet when the app leaves the foreground or the screen closes.
+// Opens the players for the current Sa, keeps the drone in step with the settings, stops any other sound of the app,
+// and goes quiet when the app leaves the foreground, another page opens over it or the screen closes.
 // alongside (the karaoke card's "Play harmonium along", C-4): the kirtan keeps playing and there is no drone, because
 // the recording's key is not known and a drone in another key would clash with it.
 let open = 0;
-// Screens that own the drone (every harmonium screen except the karaoke card's keys, which never touch it: C-3/C-4
-// review, a lesson's drone was left playing when the card was open too).
-let droneOpen = 0;
+// The screens whose drone may sound: the harmonium page in front (for a moment two, while one opens over another). Never the
+// karaoke card's keys, which have no drone.
+let inFront = 0;
 // ownDrone (the Drone and practice screen): this screen runs its own drone, so the settings' Sa and Pa drone stays off.
 export function useInstrument({ alongside = false, ownDrone = false }: { alongside?: boolean; ownDrone?: boolean } = {}) {
   const { state } = useHarmonium();
   const { shift, droneSa, dronePa, droneVolume } = state.settings;
   usePracticeClock(!alongside); // the time practised on the Learn Harmonium home (feat_harm_home); nothing while that is off
-  const listen = useListen();
-  const pauseListen = useRef(listen.pause);
-  pauseListen.current = listen.pause;
-  const playing = listen.phase === 'playing';
+  // One sound at a time (src/listen/oneSound.ts): opening this page stops kirtan and any other sound. Kirtan started again from the
+  // small player quietens the harmonium until its next key. Under another page it is silent and stops nobody.
+  const here = useIsFocused();
+  const [hushed, setHushed] = useState(false);
+  const [turn] = useState(() => sound(() => { audio.allOff(); setHushed(true); }, 'lesson'));
+  useEffect(() => turn.off, [turn]);
+  useEffect(() => { if (here && !alongside) { setHushed(false); turn.starts(); } }, [here, alongside, turn]);
+  useEffect(() => (hushed && here && !alongside ? audio.onNextKey(() => { setHushed(false); turn.starts(); }) : undefined), [hushed, here, alongside, turn]);
   // Reed sound (feat_harm_reed_sound, off by default): the richer synthesised reeds with bellows attack and release.
   // Declared before prepare() so the players are opened from the chosen set; a change reopens them and the drone.
   const reed = useContent().on('harm_reed_sound');
@@ -119,7 +124,6 @@ export function useInstrument({ alongside = false, ownDrone = false }: { alongsi
   useEffect(() => {
     audio.prepare(Array.from({ length: KEY_COUNT }, (_, k) => midiOf(k, shift)));
   }, [shift, reed]);
-  useEffect(() => { if (playing && !alongside) pauseListen.current(); }, [playing, alongside]);
 
   // Drone: middle Sa and the Pa below it, a calm low floor under the melody.
   const active = useRef(AppState.currentState === 'active');
@@ -129,6 +133,8 @@ export function useInstrument({ alongside = false, ownDrone = false }: { alongsi
       const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') audio.allOff(); });
       return () => sub.remove();
     }
+    if (!here || hushed) return;
+    inFront++;
     const apply = () => {
       const notes = [droneSa ? midiOf(12, shift) : null, dronePa ? midiOf(7, shift) : null].filter((m): m is number => m != null);
       audio.setDrone(active.current ? notes : [], droneVolume);
@@ -138,15 +144,13 @@ export function useInstrument({ alongside = false, ownDrone = false }: { alongsi
       active.current = st === 'active';
       if (!active.current) audio.allOff(); else apply();
     });
-    // Another harmonium screen still open (a lesson under a piece) keeps the drone going.
-    return () => { sub.remove(); if (droneOpen <= 1) audio.setDrone([], 0); };
-  }, [droneSa, dronePa, droneVolume, shift, active, alongside, ownDrone, reed]);
-  // Declared last: cleanups run in order, so the drone check above still counts this screen as open.
+    // A harmonium page that opens over this one (a piece over its lesson) keeps the drone going.
+    return () => { sub.remove(); inFront--; setTimeout(() => { if (!inFront) audio.setDrone([], 0); }, 0); };
+  }, [droneSa, dronePa, droneVolume, shift, active, alongside, ownDrone, reed, here, hushed]);
   useEffect(() => {
     // Several harmonium screens can be open at once (a piece over its lesson); the last one to close frees the players.
     open++;
-    if (!alongside && !ownDrone) droneOpen++;
     audio.prepareClicks();
-    return () => { if (!alongside && !ownDrone) droneOpen--; if (--open === 0) audio.release(); };
+    return () => { if (--open === 0) audio.release(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }

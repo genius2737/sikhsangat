@@ -159,13 +159,13 @@ export default [
       'कोई नाम या शब्द लिखें। लिस्ट में सिर्फ़ वही साखियाँ रहेंगी जिनमें वह है।'), { at: 'top' }),
     s('Stories about', { k: 'dropdown', label: 'Stories about', items: ['All stories', NANAK, 'Mai Bhago Ji'], pick: 1 }, w(
       'Choose a name and see only the stories about that person. “All stories” brings back the full list.',
-      'ਕੋਈ ਨਾਂ ਚੁਣੋ, ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਦੀਆਂ ਸਾਖੀਆਂ ਦਿਸਣਗੀਆਂ। “ਸਾਰੀਆਂ ਕਹਾਣੀਆਂ” ਨਾਲ ਪੂਰੀ ਲਿਸਟ ਮੁੜ ਆ ਜਾਂਦੀ ਹੈ।',
-      'कोई नाम चुनें, सिर्फ़ उनकी साखियाँ दिखेंगी। “सभी कहानियाँ” से पूरी लिस्ट फिर आ जाती है।'), { at: 'top' }),
+      'ਕੋਈ ਨਾਂ ਚੁਣੋ, ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਦੀਆਂ ਸਾਖੀਆਂ ਦਿਸਣਗੀਆਂ। “ਸਾਰੀਆਂ ਸਾਖੀਆਂ” ਨਾਲ ਪੂਰੀ ਲਿਸਟ ਮੁੜ ਆ ਜਾਂਦੀ ਹੈ।',
+      'कोई नाम चुनें, सिर्फ़ उनकी साखियाँ दिखेंगी। “सभी साखियाँ” से पूरी लिस्ट फिर आ जाती है।'), { at: 'top' }),
     readIn({ at: 'top', on: ['sakhis_more'] }, w(
       'Press the language you want and press the others to turn them off. The list and the stories are then in that one.',
       'ਜਿਹੜੀ ਭਾਸ਼ਾ ਚਾਹੀਦੀ ਹੈ ਉਹ ਦਬਾਓ, ਅਤੇ ਦੂਜੀ ਨੂੰ ਦਬਾ ਕੇ ਹਟਾ ਦਿਓ। ਫਿਰ ਲਿਸਟ ਅਤੇ ਸਾਖੀਆਂ ਉਸੇ ਭਾਸ਼ਾ ਵਿੱਚ ਹਨ।',
       'जो भाषा चाहिए वह दबाएँ, और दूसरी को दबाकर हटा दें। फिर लिस्ट और साखियाँ उसी भाषा में हैं।')),
-    s(w('Saved stories', 'ਸੇਵ ਕੀਤੀਆਂ ਕਹਾਣੀਆਂ', 'सेव की हुई कहानियाँ'), { k: 'pills', items: ['All stories', w('Saved stories', 'ਸੇਵ ਕੀਤੀਆਂ ਕਹਾਣੀਆਂ', 'सेव की हुई कहानियाँ')], pick: 1 }, w(
+    s(w('Saved stories', 'ਸੇਵ ਕੀਤੀਆਂ ਸਾਖੀਆਂ', 'सेव की हुई साखियाँ'), { k: 'pills', items: ['All stories', w('Saved stories', 'ਸੇਵ ਕੀਤੀਆਂ ਸਾਖੀਆਂ', 'सेव की हुई साखियाँ')], pick: 1 }, w(
       'Once you have saved a story with the heart, this button appears at the top and shows only the saved ones.',
       'ਜਦੋਂ ਤੁਸੀਂ ਦਿਲ ਦਬਾ ਕੇ ਕੋਈ ਸਾਖੀ ਸੇਵ ਕਰ ਲੈਂਦੇ ਹੋ, ਇਹ ਬਟਨ ਉੱਪਰ ਆ ਜਾਂਦਾ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਸੇਵ ਕੀਤੀਆਂ ਦਿਖਾਉਂਦਾ ਹੈ।',
       'जब आप दिल दबाकर कोई साखी सेव कर लेते हैं, यह बटन ऊपर आ जाता है और सिर्फ़ सेव की हुई दिखाता है।'), { at: 'top' }),

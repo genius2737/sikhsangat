@@ -181,6 +181,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // While `target` is set, layout changes scroll back to it. It clears once layout settles or the reader scrolls.
   const target = useRef<Target | null>(null);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restored = useRef(false);
   const finished = useRef(false);
   // The verses that have been on screen (H3), and the place left on an earlier day while the reader asks about it (M7).
@@ -379,7 +380,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // Save when leaving the screen or the app, which a scroll-end event doesn't cover (e.g. during auto-scroll).
   useEffect(() => {
     const sub = AppState.addEventListener('change', (a) => { if (a !== 'active') persistRef.current(); });
-    return () => { sub.remove(); persistRef.current(); if (settle.current) clearTimeout(settle.current); if (resume.current) clearTimeout(resume.current); };
+    return () => { sub.remove(); persistRef.current(); if (settle.current) clearTimeout(settle.current); if (rest.current) clearTimeout(rest.current); if (resume.current) clearTimeout(resume.current); };
   }, []);
 
   useEffect(() => {
@@ -638,7 +639,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
           if (tuck.current.hidden !== tucked) setTucked(tuck.current.hidden);
           const seenTo = onScreen(boxes.current, y.current, view.current.h);
           if (seenTo && verses?.length) setThrough(Math.round(((seenTo[1] + 1) / verses.length) * 100));
-          if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse)); }}
+          if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse));
+          // A browser tells no end of a scroll, and a closed tab is not told of in time: the place is kept once it rests.
+          if (Platform.OS === 'web') { if (rest.current) clearTimeout(rest.current); rest.current = setTimeout(() => persistRef.current(), 600); } }}
         onScrollBeginDrag={() => { target.current = null; setAuto(false); setOptions(false); setMore(false); byHand(); }}
         onScrollEndDrag={() => persist()}
         onMomentumScrollEnd={() => persist()}

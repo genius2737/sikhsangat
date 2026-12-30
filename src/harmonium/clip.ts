@@ -1,9 +1,9 @@
 // Hear the ragi (feat_harmonium_shabads): plays one sung line of a Library recording, from its start to its end, then
-// stops. Kirtan from Listen is paused first so two recordings never play together. Streams from the recording's own link.
+// stops. It is the one sound of the app while it plays (useOwnPlayer), so two recordings never play together. Streams from the recording's own link.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useListen } from '@/listen/PlayerProvider';
+import { useOwnPlayer } from '@/inpage/hooks';
 import { clipTick, watchClip, type ClipWatch } from './shabads';
 
 export type ClipState = { playing: string | null; loading: string | null; failed: string | null };
@@ -11,9 +11,6 @@ export type ClipState = { playing: string | null; loading: string | null; failed
 export function useClip() {
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
-  const listen = useListen();
-  const pauseListen = useRef(listen.pause);
-  pauseListen.current = listen.pause;
   const [st, setSt] = useState<ClipState>({ playing: null, loading: null, failed: null });
   const want = useRef<{ key: string; url: string; start: number; end: number; seeking: boolean; watch: ClipWatch } | null>(null);
   const source = useRef('');
@@ -27,7 +24,6 @@ export function useClip() {
   }, [player]);
 
   const play = useCallback((key: string, url: string, start: number, end: number) => {
-    pauseListen.current();
     want.current = { key, url, start, end, seeking: false, watch: watchClip(Date.now()) };
     setSt({ playing: null, loading: key, failed: null });
     try {
@@ -66,6 +62,7 @@ export function useClip() {
   clock.current = status.currentTime;
   useEffect(() => { look(status.currentTime); }, [status.currentTime, look]);
   const busy = !!(st.loading || st.playing);
+  useOwnPlayer(busy, stop);
   useEffect(() => {
     if (!busy) return;
     const id = setInterval(() => look(clock.current), 1000);

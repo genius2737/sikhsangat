@@ -12,6 +12,7 @@ import { SwitchRow } from '@/learn/screens';
 import type { Experience } from '@/learn/logic';
 import * as audio from './audio';
 import { useContent } from '@/content';
+import { useOwnPlayer } from '@/inpage/hooks';
 import { useHarmonium } from './hooks';
 import { useSur } from './useSay';
 import { BPM_MAX, BPM_MIN, clampBpm, MIDDLE_SA, midiOf } from './logic';
@@ -59,6 +60,7 @@ export function DronePanel({ x, onSounding, children }: { x: Experience; onSound
   const sounding = useRef(onSounding);
   sounding.current = onSounding;
   useEffect(() => { sounding.current(on); }, [on]);
+  useOwnPlayer(on, () => setOn(false), 'lesson'); // kirtan started again, or another page, ends it
 
   // The sound set (feat_harm_reed_sound). Set here as well as in useInstrument: this panel's effects run before the
   // screen's, so the drone below already opens the chosen set (a second call with the same value does nothing).
@@ -127,6 +129,7 @@ export function TrainerPanel({ x, onSounding }: { x: Experience; onSounding: (on
   const sounding = useRef(onSounding);
   sounding.current = onSounding;
   useEffect(() => { sounding.current(on); }, [on]);
+  useOwnPlayer(on, () => setOn(false), 'lesson');
 
   const groups = useMemo(() => trainerGroups(pattern, dir), [pattern, dir]);
   const notes = useMemo(() => trainerNotes(pattern, dir), [pattern, dir]);

@@ -184,17 +184,17 @@ export default [
   ]),
 
   guide('learn/barakhadi', PAINTI, 'grid', w(
-    'See each letter with all the vowel signs, ten sounds for every letter.',
-    'ਹਰ ਅੱਖਰ ਨੂੰ ਸਾਰੀਆਂ ਲਗਾਂ ਮਾਤਰਾਂ ਨਾਲ ਵੇਖੋ, ਹਰ ਅੱਖਰ ਦੀਆਂ ਦਸ ਆਵਾਜ਼ਾਂ।',
-    'हर अक्षर को सारी मात्राओं के साथ देखें, हर अक्षर की दस आवाज़ें।'), [
+    'See and hear each letter with the vowel signs it takes.',
+    'ਹਰ ਅੱਖਰ ਨੂੰ ਉਸ ਦੀਆਂ ਲਗਾਂ ਮਾਤਰਾਂ ਨਾਲ ਵੇਖੋ ਅਤੇ ਸੁਣੋ।',
+    'हर अक्षर को उसकी मात्राओं के साथ देखें और सुनें।'), [
     s(w('Pick a letter', 'ਅੱਖਰ ਚੁਣੋ', 'अक्षर चुनें'), { k: 'pills', items: ['ਸ', 'ਹ', 'ਕ', 'ਖ', 'ਗ'], pick: 2 }, w(
       'The letters stand in a row at the top. Slide the row sideways and press the one you want.',
       'ਅੱਖਰ ਉੱਪਰ ਇੱਕ ਕਤਾਰ ਵਿੱਚ ਹਨ। ਕਤਾਰ ਨੂੰ ਪਾਸੇ ਸਰਕਾਓ ਅਤੇ ਜਿਹੜਾ ਚਾਹੀਦਾ ਹੈ ਉਹ ਦਬਾਓ।',
       'अक्षर ऊपर एक कतार में हैं। कतार को बगल में सरकाएँ और जो चाहिए वह दबाएँ।'), { at: 'top' }),
     s(w('Letter with a sign', 'ਲਗ ਨਾਲ ਅੱਖਰ', 'मात्रा के साथ अक्षर'), { k: 'letters', items: ['ਕ', 'ਕਾ', 'ਕਿ', 'ਕੀ', 'ਕੁ', 'ਕੂ'], pick: 1 }, w(
-      'Press a box to see it large, with its sound written in English letters. You hear it too, once a recording is added.',
-      'ਖਾਨਾ ਦਬਾਓ, ਉਹ ਵੱਡਾ ਦਿਸੇਗਾ, ਆਵਾਜ਼ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖੀ ਹੋਈ। ਰਿਕਾਰਡਿੰਗ ਜੁੜਨ ’ਤੇ ਆਵਾਜ਼ ਵੀ ਸੁਣਾਈ ਦੇਵੇਗੀ।',
-      'खाना दबाएँ, वह बड़ा दिखेगा, आवाज़ अंग्रेज़ी अक्षरों में लिखी हुई। रिकॉर्डिंग जुड़ने पर आवाज़ भी सुनाई देगी।'), { at: 'middle' }),
+      'Press a box to see it large, with its sound written in English letters. Where there is a sound, you hear it too.',
+      'ਖਾਨਾ ਦਬਾਓ, ਉਹ ਵੱਡਾ ਦਿਸੇਗਾ, ਆਵਾਜ਼ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਲਿਖੀ ਹੋਈ। ਜਿੱਥੇ ਆਵਾਜ਼ ਹੈ, ਉਹ ਵੀ ਸੁਣਾਈ ਦੇਵੇਗੀ।',
+      'खाना दबाएँ, वह बड़ा दिखेगा, आवाज़ अंग्रेज़ी अक्षरों में लिखी हुई। जहाँ आवाज़ है, वह भी सुनाई देगी।'), { at: 'middle' }),
     s(w('Practise this letter', 'ਇਸ ਅੱਖਰ ਦਾ ਅਭਿਆਸ ਕਰੋ', 'इस अक्षर का अभ्यास करें'), { k: 'button', icon: 'play', label: w('Practise sassa', 'ਸੱਸਾ ਦਾ ਅਭਿਆਸ ਕਰੋ', 'ससा का अभ्यास करें') }, w(
       'A short round of questions about this letter. Press the sound you think is right and see your score at the end.',
       'ਇਸ ਅੱਖਰ ਬਾਰੇ ਕੁਝ ਸਵਾਲ। ਜਿਹੜੀ ਆਵਾਜ਼ ਸਹੀ ਲੱਗੇ ਉਹ ਦਬਾਓ ਅਤੇ ਅੰਤ ਵਿੱਚ ਆਪਣੇ ਅੰਕ ਵੇਖੋ।',
@@ -309,10 +309,10 @@ export default [
       'Lists of signs, words and sentences. Press Hear beside a line, if your phone has a Punjabi voice.',
       'ਲਗਾਂ, ਸ਼ਬਦਾਂ ਅਤੇ ਵਾਕਾਂ ਦੀਆਂ ਲਿਸਟਾਂ। ਜੇ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਹੈ, ਤਾਂ ਕਤਾਰ ਨਾਲ “ਸੁਣੋ” ਦਬਾਓ।',
       'मात्राओं, शब्दों और वाक्यों की लिस्टें। अगर फ़ोन में पंजाबी आवाज़ है, तो लाइन के पास “सुनें” दबाएँ।'), { at: 'middle' }),
-    s('Words by theme', { k: 'pills', items: ['Family', 'Food', 'The home'], pick: 1 }, w(
-      'In the word and sentence levels, press a theme to see only the words about it.',
-      'ਸ਼ਬਦਾਂ ਅਤੇ ਵਾਕਾਂ ਵਾਲੇ ਲੈਵਲਾਂ ਵਿੱਚ ਟੌਪਿਕ ਦਬਾਓ, ਸਿਰਫ਼ ਉਸ ਬਾਰੇ ਸ਼ਬਦ ਦਿਸਣਗੇ।',
-      'शब्दों और वाक्यों वाले लेवलों में टॉपिक दबाएँ, सिर्फ़ उससे जुड़े शब्द दिखेंगे।'), { at: 'middle' }),
+    s('Words by theme', { k: 'dropdown', label: 'Word topic', items: ['Family', 'Food', 'The home'], pick: 1 }, w(
+      'In the word and sentence levels, open this box and choose a topic. Only the words about it are shown.',
+      'ਸ਼ਬਦਾਂ ਅਤੇ ਵਾਕਾਂ ਵਾਲੇ ਲੈਵਲਾਂ ਵਿੱਚ ਇਹ ਖਾਨਾ ਖੋਲ੍ਹੋ ਅਤੇ ਟੌਪਿਕ ਚੁਣੋ। ਸਿਰਫ਼ ਉਸ ਬਾਰੇ ਸ਼ਬਦ ਦਿਸਣਗੇ।',
+      'शब्दों और वाक्यों वाले लेवलों में यह खाना खोलें और टॉपिक चुनें। सिर्फ़ उससे जुड़े शब्द दिखेंगे।'), { at: 'middle' }),
     s('Passages', { k: 'rows', items: [w('A short story', 'ਇੱਕ ਛੋਟੀ ਕਹਾਣੀ', 'एक छोटी कहानी'), w('Another story', 'ਇੱਕ ਹੋਰ ਕਹਾਣੀ', 'एक और कहानी')], icon: 'reader' }, w(
       'In the reading level, press a passage to read it and then answer about it.',
       'ਪੜ੍ਹਨ ਵਾਲੇ ਲੈਵਲ ਵਿੱਚ ਪਾਠ ਦਬਾ ਕੇ ਪੜ੍ਹੋ, ਫਿਰ ਉਸ ਬਾਰੇ ਜਵਾਬ ਦਿਓ।',
