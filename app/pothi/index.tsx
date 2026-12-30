@@ -165,11 +165,13 @@ export default function Pothi() {
             </View>
             {!angOf(angText) && (angText || askedAng) ? <Message text={S.angBad} /> : null}
             {ang ? (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Button title={S.prevAng} tone="ghost" icon="chevron-back" onPress={() => goAng(Math.max(1, ang - 1))} />
-                <Text style={[typo('heading', S.byAng), { color: t.ink }]}>{S.ang(ang)}</Text>
-                <Button title={S.nextAng} tone="ghost" icon="chevron-forward" onPress={() => goAng(Math.min(1430, ang + 1))} />
-              </View>
+              <>
+                <Text accessibilityRole="header" style={[typo('heading', S.byAng), { color: t.ink, textAlign: 'center' }]}>{S.ang(ang)}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 }}>
+                  <Button title={S.prevAng} tone="ghost" icon="chevron-back" disabled={ang <= 1} onPress={() => goAng(ang - 1)} />
+                  <Button title={S.nextAng} tone="ghost" icon="chevron-forward" disabled={ang >= 1430} onPress={() => goAng(ang + 1)} />
+                </View>
+              </>
             ) : null}
             {angLoad.state.kind === 'loading' ? <ActivityIndicator color={t.icon} style={{ marginTop: 12 }} /> : null}
             {angLoad.state.kind === 'error' ? <Message art="offline" text={S.needsNet} retry={angLoad.retry} /> : null}
