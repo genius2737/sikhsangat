@@ -54,7 +54,7 @@ export default function RoutineStep() {
   const stop = () => router.dismissTo(ROUTINE_HREF);
   // Next and Finish: a bani whose end was reached counts as read today, in the Nitnem tab's own store.
   const goOn = (finished: boolean) => {
-    if (finished && step.kind === 'bani') markFinished(baniKey(step.id));
+    if (finished && step.kind === 'bani') markFinished(baniKey(step.id), 'Morning'); // Ardas here is the morning's, also before 4
     if (next === null) stop(); else openStep(next, true);
   };
   const bar = (

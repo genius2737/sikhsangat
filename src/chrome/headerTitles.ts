@@ -31,7 +31,6 @@ export const HEADER_NEW: Words = {
   // 'Personalities and martyrs', 'About Sikhism', 'Record the letters' and 'Find your level' were drafted here first; the same
   // words are now in src/chrome/learnArea.ts (the screens use them too), so the top bar takes them from there.
   'Page': { pa: 'ਪੰਨਾ', hi: 'पन्ना' },
-  'Sehaj Paath': { pa: 'ਸਹਿਜ ਪਾਠ', hi: 'सहज पाठ' },
   'Bani folder': { pa: 'ਬਾਣੀ ਫੋਲਡਰ', hi: 'बाणी फ़ोल्डर' },
   // Words in plain English: the same words are now in src/harmonium/screenStrings.ts (the glossary screen uses them
   // too), so the top bar takes them from src/chrome/strings.ts.
