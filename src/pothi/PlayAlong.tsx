@@ -145,7 +145,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[typo('small', S.listen), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
-        {track.attached ? '' : `${S.suggestedHelp} `}{singer(track.artist)}{pa.synced ? ` · ${S.follows}` : ''}
+        {track.attached ? '' : `${S.suggestedHelp} `}{singer(track.artist)}{mine ? ` · ${track.title}` : ''}{pa.synced ? ` · ${S.follows}` : ''}
       </Text>
     </View>
   );

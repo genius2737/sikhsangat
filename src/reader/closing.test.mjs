@@ -60,6 +60,11 @@ test('the double danda gets its space too, a verse number stays joined, and Gurb
   assert.match(reader, /v\.hindi && tidyMeaning\(v\.hindi\)/);
   assert.doesNotMatch(reader, /tidyMeaning\(v\.gurmukhi/, 'the Gurbani line is shown as BaniDB gives it');
 });
+test('a Punjabi meaning with its two signs typed the wrong way round shows no dotted ring; the text itself is kept', () => {
+  assert.equal(tidyMeaning('\u0A39\u0A70\u0A41\u0A26\u0A3E ਹੈ'), '\u0A39\u0A41\u0A70\u0A26\u0A3E ਹੈ');
+  assert.equal(tidyMeaning('\u0A2A\u0A71\u0A41\u0A24\u0A30'), '\u0A2A\u0A41\u0A71\u0A24\u0A30');
+  assert.equal(tidyMeaning('ਹੁੰਦਾ ਹੈ'), 'ਹੁੰਦਾ ਹੈ', 'one that is right stays');
+});
 test('Hindi in the reader is drawn in the Hindi font: Mukta Mahee has no Hindi letters (boxes in place of words, 30 Dec 2026)', () => {
   const reader = readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8'), pane = readFileSync(new URL('./SectionsPane.tsx', import.meta.url), 'utf8');
   assert.match(reader, /script\(hindiTranslit, v\.hindiTranslit, GURMUKHI_LINE\(sub\), fonts\.devanagari\)/);

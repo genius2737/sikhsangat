@@ -38,6 +38,8 @@ import { useReading } from '@/reading/useReading';
 import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/listen/placement';
 import { ReaderAudioBar, useReaderAudio, useReaderPlay } from '@/library/ReaderAudio';
 import { Recordings } from '@/readaudio/Recordings';
+import { StackBack } from '@/StackBack';
+import { HowButton } from '@/howto/Button';
 
 
 const USER_SCROLL_PAUSE_MS = 5000;
@@ -187,7 +189,9 @@ function Reading({ id, listId }: { id: number; listId: string }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.reader }}>
-      <Stack.Screen options={{ title: ref0 ? (shabad?.ang ? S.ang(shabad.ang) : S.title) : err ? S.title : '', headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink }} />
+      <Stack.Screen options={{ title: ref0 ? (shabad?.ang ? S.ang(shabad.ang) : S.title) : err ? S.title : '', headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink,
+        // Night reading has its own colours, so the two buttons of the bar take them too: they were dark on dark.
+        headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack color={t.ink} /> : null), headerRight: () => <HowButton color={t.ink} /> }} />
       {p.night ? <StatusBar style="light" /> : null}
       {p.awake ? <Awake /> : null}
       {err ? (
