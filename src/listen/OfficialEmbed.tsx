@@ -15,17 +15,21 @@ import { useNoWayOut } from '@/links/noWayOut';
 import { useChrome } from '@/chrome/useChrome';
 export const EMBED_HEIGHT = 170;
 
-export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number /* web only (OfficialEmbed.web.tsx) */ }) {
+export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label, onPressed }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number /* web only (OfficialEmbed.web.tsx) */; onPressed?: () => void }) {
   const ct = useChrome();
   const noWayOut = useNoWayOut();
   const th = useTheme(); // the frame behind the player while it loads: the card colour, so dark mode has no white flash
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
   // A player address off the allowlist is never loaded: the caller shows its "cannot play here" note.
   React.useEffect(() => { if (!allowed) onFailed(); }, [allowed, url]); // eslint-disable-line react-hooks/exhaustive-deps
+  const down = React.useRef<[number, number] | null>(null);
   if (!allowed) return null;
   const allow = (req: WebViewNavigation & { isTopFrame?: boolean }) => embedMayLoad(url, req.url, req.isTopFrame);
   return (
-    <View style={{ width: '100%', height, borderRadius: radius.card, overflow: 'hidden', backgroundColor: th.card }}>
+    // A tap in the player (not a scroll over it): the player itself tells us nothing.
+    <View onTouchStart={(e) => { down.current = [e.nativeEvent.pageX, e.nativeEvent.pageY]; }}
+      onTouchEnd={(e) => { const d = down.current; if (d && Math.abs(e.nativeEvent.pageX - d[0]) + Math.abs(e.nativeEvent.pageY - d[1]) < 12) onPressed?.(); }}
+      style={{ width: '100%', height, borderRadius: radius.card, overflow: 'hidden', backgroundColor: th.card }}>
       <WebView {...noWayOut}
         source={{ uri: url }}
         // originWhitelist ['*'] hands EVERY address to allow, which says no to anything but the player itself. A narrower

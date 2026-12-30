@@ -23,6 +23,20 @@ export function useOwnPlayer(open: boolean, close: () => void, family?: string) 
   useFocusEffect(useCallback(() => () => shut.current(), []));
 }
 
+// A provider's player that stands on its page all the time (src/listen/OfficialEmbed.tsx, `onPressed`): the first press in it
+// stops every other sound; when another one starts, or another page opens over this one, it is put back to its beginning,
+// silent. One that was never pressed is left alone. Use: const { round, pressed } = useEmbedTurn(); key={round} onPressed={pressed}
+export function useEmbedTurn() {
+  const [round, setRound] = useState(0);
+  const used = useRef(false);
+  const stop = useCallback(() => { if (used.current) { used.current = false; setRound((n) => n + 1); } }, []);
+  const [me] = useState(() => sound(stop));
+  useEffect(() => me.off, [me]);
+  useFocusEffect(useCallback(() => stop, [stop]));
+  const pressed = useCallback(() => { used.current = true; me.starts(); }, [me]);
+  return { round, pressed };
+}
+
 // One player at a time: stop a screen's own player when a row's player opens. It only ever stops, never starts.
 export function useStopForInPage(stop: () => void) {
   const now = useInPage();

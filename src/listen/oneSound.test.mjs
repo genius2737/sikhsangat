@@ -51,4 +51,9 @@ const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8')
 // A station's own frame on Radio and on Listen: the same rule, and it closes when the page is left.
 for (const f of ['app/radio.tsx', 'app/(tabs)/listen.tsx']) assert.match(read(f), /useOwnPlayer\(!!embedFor, \(\) => setEmbedFor\(null\)\)/, f);
 assert.match(read('src/inpage/hooks.ts'), /useFocusEffect\(useCallback\(\(\) => \(\) => shut\.current\(\), \[\]\)\)/);
+// A provider's player that stands on its page (useEmbedTurn): a press in it is told, on the web by the frame taking the keys and
+// on phones by a tap that is not a scroll; one that was never pressed is not put back when something else plays.
+assert.match(read('src/listen/OfficialEmbed.web.tsx'), /document\.activeElement === frame\.current\) press\.current\?\.\(\)/);
+assert.match(read('src/listen/OfficialEmbed.tsx'), /< 12\) onPressed\?\.\(\)/);
+assert.match(read('src/inpage/hooks.ts'), /if \(used\.current\) \{ used\.current = false; setRound/);
 console.log('one sound at a time: ok');
