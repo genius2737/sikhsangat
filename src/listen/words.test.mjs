@@ -88,12 +88,39 @@ for (const [en, v] of Object.entries(LISTEN_TEXT)) {
 }
 console.log(`listen words: ${Object.keys(LISTEN_TEXT).length} drafts, ${FILES.length} screens checked`);
 
+// Every station the app lists has its name in Punjabi and Hindi, and Radio, Listen and the player say the same one (30 Dec 2026:
+// Radio showed "Simran" with its Punjabi name twice under it, and most stations only in English).
+{
+  const { qualityOf, linkItems, linkPlay, plainNote } = await import('./logic.ts');
+  const seed = JSON.parse(readFileSync(new URL('../data/seed/radio.json', import.meta.url), 'utf8'));
+  const listed = linkItems('radio', seed).filter((l) => linkPlay(l, true) !== 'page' && !l.amritvela);
+  assert.ok(listed.length >= 13);
+  for (const l of listed) { const t = CHROME_TEXT[qualityOf(l.title).base]; assert.ok(t && GURMUKHI.test(t.pa) && DEVA.test(t.hi), `no Punjabi or Hindi name: ${l.title}`); }
+  // and the line under SGPC's own stream, in the player and in the lists
+  assert.ok(CHROME_TEXT[plainNote(seed.find((r) => /128 kbps/.test(r.note)).note)], "no Punjabi or Hindi for the line under SGPC's stream");
+  for (const f of ['app/radio.tsx', 'app/(tabs)/listen.tsx']) assert.match(readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), /const nameOf = .*stationTitle\(/, f);
+}
+
 // A live station reads in the app language in the player: its own Gurmukhi name in Punjabi, one name only, never twice.
 {
   const st = { kind: 'radio', title: 'SikhNet Radio', gurmukhi: 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ', note: 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ', artist: '', theme: '' };
   assert.equal(stationTitle(st, 'pa', pa), 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ');
   assert.equal(stationTitle(st, 'en'), 'SikhNet Radio');
+  assert.equal(stationTitle({ ...st, title: 'SikhNet Radio (YouTube)' }, 'pa', pa), 'ਸਿੱਖਨੈੱਟ ਰੇਡੀਓ (YouTube)', 'the YouTube one of two stations with the same Punjabi name says so');
   assert.equal(subtitle(st, pa), LISTEN_TEXT['Live radio'].pa);
   assert.equal(subtitle({ ...st, note: 'Kirtan all day' }), 'Kirtan all day');
   assert.equal(stationTitle({ kind: 'library', title: 'Live radio' }, 'pa', pa), 'Live radio');
+}
+
+// The Volume button's word and number are written in one face chosen from both: "80%" alone chose a face without Hindi letters,
+// so "आवाज़" showed as boxes. And Back / Forward 10 sec stand on two lines in every language, the number beside its unit.
+const vol = readFileSync(new URL('./VolumeControl.tsx', import.meta.url), 'utf8');
+assert.match(vol, /typo\('label', words\)[^\n]*>\{words\}<\/Text>/);
+assert.doesNotMatch(vol, /typo\('label', shown\)/);
+const now = readFileSync(new URL('./NowPlaying.tsx', import.meta.url), 'utf8');
+assert.ok(now.includes(String.raw`.replace(/ (?=\S+$)/, '\u00a0').replace(' ', '\n')`));
+for (const en of ['Back 10 sec', 'Forward 10 sec']) for (const lang of ['en', 'pa', 'hi']) {
+  const lines = chromeText(lang, en).replace(/ (?=\S+$)/, '\u00a0').replace(' ', '\n').split('\n');
+  assert.equal(lines.length, 2, `${lang}: ${en}`);
+  assert.match(lines[1], /^10\u00a0\S+$/, `${lang}: the number beside its unit: ${en}`);
 }

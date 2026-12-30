@@ -189,7 +189,8 @@ test('the screen shows the player for a station it plays, and the embed card', (
   assert.match(src, /\{current\?\.report \? <NowPlaying \/> : null\}/);
   assert.match(src, /<EmbedCard/);
   assert.match(src, /else if \('play' in act\)/);
-  assert.match(src, /else if \('embed' in act\) \{ pause\(\);/, 'opening an embed pauses the player bar, so two sounds never play');
+  assert.match(src, /else if \('embed' in act\) \{ setEmbedFor\(/);
+  assert.match(src, /useOwnPlayer\(!!embedFor, \(\) => setEmbedFor\(null\)\)/, 'opening an embed stops every other sound, so two sounds never play (src/listen/oneSound.test.mjs)');
 });
 // PLAY_TEXT.embedFailed says "try again": the card gives a Try again that loads the station's player afresh, so the
 // only way back is not closing the card and finding the station again (dead end, review 23 Dec 2026).

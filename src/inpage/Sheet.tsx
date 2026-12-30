@@ -1,12 +1,11 @@
 // Job 209: the player docked under the page. It takes its own room (the list above stays scrollable and searchable),
 // shows the provider's official player for one row, and goes away on Close, on Back, on Escape, when another screen
-// opens, or when the app's own player starts, so two sounds never play together.
-import React, { useEffect, useRef } from 'react';
+// opens, or when any other sound of the app starts (./store.ts), so two sounds never play together.
+import React, { useEffect } from 'react';
 import { BackHandler, Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { usePathname } from 'expo-router';
 import { MIN_TOUCH, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { useListen } from '@/listen/PlayerProvider';
 import { useAppLang } from '@/onboarding/store';
 import { EmbedView } from '@/links/EmbedView';
 import { closeLabel, notAffiliated, rowPlay } from './logic';
@@ -18,19 +17,8 @@ export default function InPageSheet() {
   const lang = useAppLang();
   const { height } = useWindowDimensions();
   const now = useInPage();
-  const { item, phase, pause } = useListen();
   const path = usePathname();
   const open = !!now;
-  const url = now?.url;
-
-  // Opening a row's player pauses ours; ours starting again closes the row's player.
-  useEffect(() => { if (url) pause(); }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
-  const started = useRef('');
-  useEffect(() => {
-    const k = phase === 'playing' || phase === 'loading' ? `${item?.key}` : '';
-    if (k && k !== started.current) closeInPage();
-    started.current = k;
-  }, [item?.key, phase]);
   useEffect(() => { closeInPage(); }, [path]);
   useEffect(() => {
     if (!open) return;

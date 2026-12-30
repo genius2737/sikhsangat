@@ -65,7 +65,7 @@ export default function MiniPlayer() {
         <Pressable
           onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"
-          accessibilityLabel={ct('{title}, {state}. Open player', { title: shown, state: phase === 'error' ? ct("couldn't play, retry") : ct(phaseLabel[phase] || 'paused') })}
+          accessibilityLabel={phase === 'error' ? `${shown}, ${ct("couldn't play, retry")}` : ct('{title}, {state}. Open player', { title: shown, state: ct(phaseLabel[phase] || 'paused') })}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}
         >
           {narrow ? null : <View style={{ width: 40, height: 40, borderRadius: radius.chip, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>

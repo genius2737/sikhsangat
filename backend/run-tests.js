@@ -149,6 +149,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurus/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/favourites/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/radio/logic.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/listen/oneSound.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/listen/queue.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/listen/trackButtons.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/vyakhya/logic.test.mjs",

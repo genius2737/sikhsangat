@@ -14,7 +14,7 @@ import { useChrome } from '@/chrome/useChrome';
 export const EMBED_HEIGHT = 170;
 const LOAD_MS = 20000;
 
-export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label, youtubeVolume }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number }) {
+export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label, youtubeVolume, onPressed }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number; onPressed?: () => void }) {
   const ct = useChrome();
   const named = label || ct('{title}: official player', { title });
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
@@ -30,6 +30,14 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
   };
   useEffect(() => { sendVolume(); }, [youtubeVolume]); // eslint-disable-line react-hooks/exhaustive-deps
   failed.current = onFailed;
+  // The provider's page tells us nothing; that the frame now has the keys tells that the person pressed something in it.
+  const press = useRef(onPressed);
+  press.current = onPressed;
+  useEffect(() => {
+    const look = () => setTimeout(() => { if (frame.current && document.activeElement === frame.current) press.current?.(); }, 0);
+    window.addEventListener('blur', look);
+    return () => window.removeEventListener('blur', look);
+  }, []);
   useEffect(() => {
     if (!allowed) { failed.current(); return; }
     loaded.current = false;

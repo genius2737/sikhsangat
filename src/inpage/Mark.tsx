@@ -6,7 +6,8 @@ import { PlayMark } from '@/listen/page';
 
 export function InPageMark({ current }: { current?: boolean }) {
   return (
-    <View testID="inpage-play" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+    // 48 px, and in line with the 40 px marks of the rows around it.
+    <View testID="inpage-play" style={{ width: 48, height: 48, marginHorizontal: -4, alignItems: 'center', justifyContent: 'center' }}>
       <PlayMark icon="play" current={current} />
     </View>
   );
