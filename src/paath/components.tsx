@@ -20,7 +20,6 @@ import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { playLabel, playsDirect } from '@/inpage/logic';
 import { InPageMark } from '@/inpage/Mark';
-import { ScrollRow } from '@/ScrollRow';
 import { useLibraryBanis, type Load } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
 import { cleanName } from '@/raginame/logic';
@@ -249,14 +248,15 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
   const timed = fa.mode === 'timed';
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingTop: 8 }} accessibilityLabel={tr('follow', L)}>
-      <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
+      {/* It wraps: in one scrolling line the + stood half under the arrow of the row on a phone. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
         {fa.started ? <Pill label={tr('restart', L)} icon="refresh" onPress={fa.restart} /> : null}
         {!timed ? (
-          <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Pill label="−" accessibilityLabel={`${tr('slower', L)}, ${fa.wpm} ${tr('wpm', L)}`} disabled={fa.wpm <= MIN_WPM} onPress={() => fa.setWpm(fa.wpm - WPM_STEP)} />
             <Text style={[typo('small', tr('wpm', L)), { color: t.ink }]} accessibilityLiveRegion="polite">{fa.wpm} {tr('wpm', L)}</Text>
             <Pill label="+" accessibilityLabel={`${tr('faster', L)}, ${fa.wpm} ${tr('wpm', L)}`} disabled={fa.wpm >= MAX_WPM} onPress={() => fa.setWpm(fa.wpm + WPM_STEP)} />
-          </>
+          </View>
         ) : null}
         {fa.timedItems.length && needsDropdown(fa.timedItems.length + 1) ? (
           <Dropdown
@@ -272,7 +272,7 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
             {fa.timedItems.map((x) => <Pill key={x.id} label={`${tr('timed', L)}: ${x.artist || x.title}`} active={fa.source === x.id} onPress={() => fa.setSource(x.id)} />)}
           </>
         ) : null}
-      </ScrollRow>
+      </View>
       <Text style={[typo('small', tr('pace', L)), { color: t.sub, paddingHorizontal: 16, paddingTop: 4 }]}>{timed ? tr('timedHint', L) : tr('pace', L)}</Text>
     </View>
   );

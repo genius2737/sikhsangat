@@ -379,6 +379,12 @@ test('the reciter drop-downs find a name typed in Gurmukhi, Hindi or English let
   assert.equal(src.match(/filter=\{findReciters\}/g).length, 2, 'both drop-downs');
 });
 
+test('Follow along: the speed stands together, whole, on a line that wraps', () => {
+  const c = read('./components.tsx'), bar = c.slice(c.indexOf('export function FollowBar'));
+  assert.match(bar, /flexWrap: 'wrap'[^\n]*\n\s*\{fa\.started/);
+  assert.doesNotMatch(bar.slice(0, bar.indexOf('fa.timedItems')), /<ScrollRow/);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try { fn(); console.log('ok  :', name); } catch (e) { failed++; console.error('FAIL:', name, '\n', e.message); }
