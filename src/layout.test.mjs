@@ -4,10 +4,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import {
-  GRID_WIDE, listColumns, sheetCentred, PAGE_MAX_WIDTH, READING_WIDE, SECTIONS_PANE_WIDTH, SIDE_NAV_ENTRIES, SIDE_NAV_WIDTH, WIDE_MIN_WIDTH,
+  GRID_WIDE, listColumns, sheetCentred, PAGE_MAX_WIDTH, READING_USUAL, READING_WIDE, SECTIONS_PANE_WIDTH, SIDE_NAV_ENTRIES, SIDE_NAV_WIDTH, WIDE_MIN_WIDTH,
   DESKTOP_MIN_WIDTH, DESKTOP_READING, DESKTOP_TEXT_MAX, desktopLayout,
   activeEntry, barInset, columns, contentWidth, isTablet, menuShown, miniPlayerBottom, normalOrientation, tabBarHeight, pageFrame, paneBeside, sideNav, sideNavEntries,
 } from './layout.ts';
+import { READING_WIDTHS } from './display/logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -71,6 +72,14 @@ test('columns: a comfortable reading width and a wider one for screens of tiles,
   // A wider chosen reading width (Settings > Display) is kept.
   assert.equal(columns({ chosen: 960, content: 1672, side: true }).reading, 960);
   assert.deepEqual(columns({ chosen: 720, content: 960, side: false }), { reading: 720, grid: 720 }, 'no menu: as chosen');
+  // Each choice in Settings > Display does something on a computer: "Narrow" was the same as "Normal". Tiles stay wide.
+  assert.equal(READING_WIDTHS.normal, READING_USUAL);
+  for (const desktop of [true, false]) {
+    const w = Object.values(READING_WIDTHS).map((chosen) => columns({ chosen, content: 1440 - SIDE_NAV_WIDTH, side: true, desktop }));
+    assert.equal(w[0].reading, READING_WIDTHS.narrow);
+    assert.ok(w[0].reading < w[1].reading && w[1].reading <= w[2].reading && w[2].reading < w[3].reading, w.map((x) => x.reading).join());
+    assert.equal(w[0].grid, w[1].grid);
+  }
 });
 
 test('rows of a list: one across on a phone and in the reading column, two on a laptop, three on a big screen', () => {

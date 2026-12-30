@@ -14,6 +14,7 @@ export const SIDE_NAV_WIDTH = 248; // the app name and each place with its icon,
 export const READING_WIDE = 820; // a comfortable line: a Gurbani line of 6 to 9 words, a meaning of 70 to 80 letters
 export const GRID_WIDE = 1280; // screens of tiles and lists: four or five tiles, two or three columns of rows (listColumns)
 export const SECTIONS_PANE_WIDTH = 300; // the reader's Sections pane when it stands beside the text
+export const READING_USUAL = 640; // the width nobody chose: "Normal" in Settings > Display (READING_WIDTHS in src/display/logic.ts)
 export const READING_MIN = 640; // the narrowest the text may get to make room for that pane
 const EDGE = 48; // a column never touches the edges of the area it sits in (24 px each side)
 
@@ -66,12 +67,13 @@ export function contentWidth(opts: { os: Os; width: number; page: number; side: 
 // With the side menu a reading screen gets at least READING_WIDE and a screen of tiles GRID_WIDE, never more than the
 // content area less its edges; a wider chosen width is kept. Without the side menu both stay the chosen width, as before.
 // `desktop` (feat_desktop_layout in force): the reading column is DESKTOP_READING instead of READING_WIDE, so a line of
-// text is about DESKTOP_TEXT_MAX at most; a wider width the person chose in Settings > Display is still kept.
+// text is about DESKTOP_TEXT_MAX at most; a wider width the person chose in Settings > Display is still kept, and so is a
+// narrower one ("Narrow", which did nothing on a computer).
 export function columns(opts: { chosen: number; content: number; side: boolean; desktop?: boolean }) {
   const { chosen, content, side, desktop = false } = opts;
   if (!side) return { reading: chosen, grid: chosen };
   const room = Math.max(320, content - EDGE);
-  const reading = Math.min(Math.max(chosen, desktop ? DESKTOP_READING : READING_WIDE), room);
+  const reading = Math.min(chosen < READING_USUAL ? chosen : Math.max(chosen, desktop ? DESKTOP_READING : READING_WIDE), room);
   return { reading, grid: Math.min(Math.max(reading, GRID_WIDE), room) };
 }
 
