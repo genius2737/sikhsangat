@@ -8,7 +8,7 @@ import { StateNote } from '@/page/parts';
 import { BigButton, Block, Choice, DisplayPrefs, FamilyGate, Field, More, Notice, T, TakeBack } from '@/familytree/components';
 import { offerBack, useFamily, useLook, useSavedCopies, useWords } from '@/familytree/hooks';
 import { KeptCopies, SavedTrouble } from '@/familytree/SavedCopies';
-import { createTree, displayName, Gender, nameMissing, Tree } from '@/familytree/logic';
+import { createTree, displayName, freeName, Gender, nameMissing, Tree } from '@/familytree/logic';
 import { openBackup } from '@/familytree/files';
 
 export default function FamilyTrees() {
@@ -30,9 +30,10 @@ function Trees() {
       const r = await openBackup(S);
       if (!r) return;
       if (!r.ok) return setMsg({ text: S.importError[r.error], bad: true });
-      addTree(r.tree);
+      const name = freeName(r.tree.name, state.trees);
+      addTree({ ...r.tree, name });
       const n = Object.keys(r.tree.people).length;
-      setMsg({ text: S.imported(r.tree.name, n) + (r.dropped ? ' ' + S.importRepaired(r.dropped) : '') });
+      setMsg({ text: S.imported(name, n) + (r.dropped ? ' ' + S.importRepaired(r.dropped) : '') });
     } catch (e) {
       setMsg({ text: (e as Error).message || S.fileError, bad: true });
     }

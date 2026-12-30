@@ -2,6 +2,7 @@
 // Add --live to also query the real Overpass and Nominatim servers (Southall, London).
 import assert from 'node:assert/strict';
 import {
+  cutShort,
   CACHE_MS, FinderError, GEOCODE_TIMEOUT_MS, GURDWARA_NAME_RE, LOCATE_TIMEOUT_MS, LOCATION_NOTICE, MIN_ATTEMPT_MS, OVERPASS, SEARCH_LIMIT_MS,
   SERVER_TIMEOUT_S, TIMEOUT_MS, _resetAnswers, _resetGeocoder, addressOf, cacheKey, waitText, osmUrl, distanceKm, errorText, findGurdwaras, aboutKm, distanceIn, formatKm,
   geocodeCity, overpassQuery, cleanPhone, cleanWebsite, directionsUrl, parseOverpass, savedLabel, shareText, toSaved,
@@ -344,6 +345,14 @@ await test('H18: the word Gurdwara reads the same however the map spells it, and
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
     assert.match(src, /const \[name, alt\] = cardNames\((p|m), lang, ct\)/, f); assert.match(src, /ct\('Name on the map: \{name\}'/, f);
   }
+});
+await test('a city with more Gurdwaras than one search brings: the count says these are the nearest ones, not all', () => {
+  const many = (n) => ({ elements: Array.from({ length: n }, (_, i) => ({ type: 'node', id: i + 1, lat: 0.001 * (i + 1), lon: 0, tags: { religion: 'sikh', name: 'Test Gurdwara ' + (i + 1) } })) });
+  const few = parseOverpass(many(59), { lat: 0, lon: 0 }), lots = parseOverpass(many(90), { lat: 0, lon: 0 });
+  assert.equal(few.length, 59); assert.equal(lots.length, 60);
+  assert.equal(cutShort(few), false); assert.equal(cutShort(lots), true); assert.equal(cutShort(null), false);
+  assert.match(readFileSync(new URL('../../app/gurdwaras.tsx', import.meta.url), 'utf8'), /ct\(cutShort\(places\) \? 'Nearest \{n\} Gurdwaras' : '\{n\} Gurdwaras', \{ n: inside \}\)/);
+  for (const l of ['pa', 'hi']) assert.match(chromeText(l, 'Nearest {n} Gurdwaras', { n: 60 }), /60/);
 });
 await test('the two names on a card: the readable one first, in Punjabi the Gurmukhi one, never the same name twice', async () => {
   const { cardNames } = await import('./checked.ts'), tr = (x) => 'tr:' + x;
