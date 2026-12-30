@@ -199,7 +199,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const slowLine = ct('There is no hurry. Would you like to hear it again, slowly?');
   const nextLine = next ? ct('Next: step {n}, {title}', { n: n + 1, title: L.line(next.title) }) : ct('You have finished every step');
   const title = L.line(step.title), lead = L.line(leadLine(step)), reminderLine = L.line(step.reminder), doingLine = L.line(step.doing), recapLine = L.line(step.recap);
-  const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : backOr('/harmonium'));
+  const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : router.dismissTo('/harmonium'));
 
   // What the bar offers: hear it and try while learning, the next step once it is done. While trying, the keys are the thing to press.
   const listenBtn = { title: demo.playing ? ct('Stop') : ct('Listen'), icon: demo.playing ? 'stop' as const : 'volume-high' as const, onPress: () => (demo.playing ? demo.stop() : demo.play(step.listen, step.bpm)) };
