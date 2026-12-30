@@ -401,7 +401,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | Choose | ਚੁਣੋ | चुनें |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This section is not switched on yet. | ਇਹ ਭਾਗ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ। | यह भाग अभी चालू नहीं है। |
 | src/professionals/logic.ts (Punjabi and Sikh Professionals) (NEW DRAFT) | This needs the internet. | ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। | इसके लिए इंटरनेट चाहिए। |
-| src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads) (NEW DRAFT) | Type in ਪੰਜਾਬੀ, English or हिन्दी | ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਜਾਂ हिन्दी ਵਿੱਚ ਲਿਖੋ | ਪੰਜਾਬੀ, अंग्रेज़ी या हिन्दी में लिखें |
+| src/keyboard/logic.ts LANG_HINT_IN (the line under a box that takes three keypads) (NEW DRAFT) | Type in ਪੰਜਾਬੀ, English or हिंदी | ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਜਾਂ हिंदी ਵਿੱਚ ਲਿਖੋ | ਪੰਜਾਬੀ, अंग्रेज़ी या हिंदी में लिखें |
 | src/calendar/remindStrings.ts (what the website says about reminders while it is closed) (NEW DRAFT) | Reminders reach this browser even when this page is closed, once you allow notifications. You are asked when you add a reminder. The name and time of each reminder are then kept on the Sangat Saathi server so it can send them. | ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦੇਣ ਤੋਂ ਬਾਅਦ, ਇਹ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੱਕ ਪਹੁੰਚਦੀਆਂ ਹਨ। ਯਾਦ-ਦਹਾਨੀ ਜੋੜਨ ਵੇਲੇ ਤੁਹਾਡੇ ਤੋਂ ਇਜਾਜ਼ਤ ਮੰਗੀ ਜਾਂਦੀ ਹੈ। ਫਿਰ ਭੇਜਣ ਲਈ ਹਰ ਯਾਦ-ਦਹਾਨੀ ਦਾ ਨਾਂ ਅਤੇ ਸਮਾਂ ਸੰਗਤ ਸਾਥੀ ਸਰਵਰ ਤੇ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ। | सूचनाओं की अनुमति देने के बाद, यह पेज बंद होने पर भी रिमाइंडर इस ब्राउज़र तक पहुँचते हैं। रिमाइंडर जोड़ते समय आपसे अनुमति माँगी जाती है। फिर भेजने के लिए हर रिमाइंडर का नाम और समय संगत साथी सर्वर पर रखा जाता है। |
 | src/calendar/remindStrings.ts (what the website says about reminders while it is closed) (NEW DRAFT) | Notifications are blocked for this website, so reminders show here only while this page is open. Allow them in the browser’s settings for this website, and reminders come even when this page is closed. | ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਸੂਚਨਾਵਾਂ ਰੋਕੀਆਂ ਹੋਈਆਂ ਹਨ, ਇਸ ਲਈ ਯਾਦ-ਦਹਾਨੀਆਂ ਸਿਰਫ਼ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ। ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਵੈੱਬਸਾਈਟ ਲਈ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਆਉਣਗੀਆਂ। | इस वेबसाइट के लिए सूचनाएँ रोकी हुई हैं, इसलिए रिमाइंडर केवल यह पेज खुला होने पर दिखते हैं। ब्राउज़र की सेटिंग में इस वेबसाइट के लिए अनुमति दें, फिर पेज बंद होने पर भी रिमाइंडर आएँगे। |
 | src/calendar/remindStrings.ts (what the website says about reminders while it is closed) (NEW DRAFT) | Our server could not be reached just now, so for the moment reminders show only while this page is open. | ਇਸ ਵੇਲੇ ਸਾਡੇ ਸਰਵਰ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ, ਇਸ ਲਈ ਹਾਲੇ ਯਾਦ-ਦਹਾਨੀਆਂ ਸਿਰਫ਼ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ। | अभी हमारे सर्वर तक पहुँच नहीं हो सकी, इसलिए फ़िलहाल रिमाइंडर केवल यह पेज खुला होने पर दिखते हैं। |
@@ -4918,11 +4918,11 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | No meanings | ਕੋਈ ਅਰਥ ਨਹੀਂ | कोई अर्थ नहीं | draft, needs a native reader |
 | At least one reading script stays on | ਘੱਟੋ-ਘੱਟ ਇੱਕ ਪੜ੍ਹਨ ਦੀ ਲਿਪੀ ਚਾਲੂ ਰਹਿੰਦੀ ਹੈ | कम से कम एक पढ़ने की लिपि चालू रहती है | draft, needs a native reader |
 | Gurmukhi, the original | ਗੁਰਮੁਖੀ, ਅਸਲ | गुरमुखी, मूल | draft, needs a native reader |
-| Hindi transliteration in Devanagari | ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਲਿਪੀਅੰਤਰ | देवनागरी में हिन्दी लिप्यंतरण | draft, needs a native reader |
+| Hindi transliteration in Devanagari | ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਲਿਪੀਅੰਤਰ | देवनागरी में हिंदी लिप्यंतरण | draft, needs a native reader |
 | Punjabi meaning | ਪੰਜਾਬੀ ਅਰਥ | पंजाबी अर्थ | draft, needs a native reader |
 | English meaning | ਅੰਗਰੇਜ਼ੀ ਅਰਥ | अंग्रेज़ी अर्थ | draft, needs a native reader |
 | Gurmukhi, always shown | ਗੁਰਮੁਖੀ, ਹਮੇਸ਼ਾ ਦਿਖਾਈ ਜਾਂਦੀ | गुरमुखी, हमेशा दिखाई जाती है | draft, needs a native reader |
-| Hindi words in Devanagari | ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਸ਼ਬਦ | देवनागरी में हिन्दी शब्द | draft, needs a native reader |
+| Hindi words in Devanagari | ਦੇਵਨਾਗਰੀ ਵਿੱਚ ਹਿੰਦੀ ਸ਼ਬਦ | देवनागरी में हिंदी शब्द | draft, needs a native reader |
 | Words in English letters | ਅੰਗਰੇਜ਼ੀ ਅੱਖਰਾਂ ਵਿੱਚ ਸ਼ਬਦ | अंग्रेज़ी अक्षरों में शब्द | draft, needs a native reader |
 | {label}, shown | {label}, ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ | {label}, दिखाया जा रहा है | draft, needs a native reader |
 | {label}, hidden | {label}, ਲੁਕਾਇਆ ਹੋਇਆ | {label}, छिपा हुआ | draft, needs a native reader |

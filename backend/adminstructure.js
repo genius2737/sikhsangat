@@ -34,7 +34,7 @@ async function showStructure() {
   ST.data = await api('GET', '/admin/structure');
   ST.sel.clear();
   $('#main').innerHTML = `<div class="bar"><div><h1>Structure editor</h1><div class="sub">What you see here is what the app shows. Changes appear in the app after a refresh.</div></div></div>
-    <div class="card section"><div class="field"><label for="stq">Find anything: English, ਪੰਜਾਬੀ, हिन्दी or first letters</label><input id="stq" type="search" maxlength="100" autocomplete="off" spellcheck="false" value="${esc(ST.q)}"></div>
+    <div class="card section"><div class="field"><label for="stq">Find anything: English, ਪੰਜਾਬੀ, हिंदी or first letters</label><input id="stq" type="search" maxlength="100" autocomplete="off" spellcheck="false" value="${esc(ST.q)}"></div>
       <div id="stFound" aria-live="polite"></div></div>
     <div class="card section">
       <div class="row-acts" role="toolbar" aria-label="Selected items"><b id="stCount" aria-live="polite"></b>

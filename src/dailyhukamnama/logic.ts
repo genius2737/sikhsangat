@@ -13,7 +13,7 @@ import { dateIn, type Parts } from '../chrome/dates.ts';
 export type Lang = 'pa' | 'en' | 'hi';
 export const LANGS: Lang[] = ['pa', 'en', 'hi'];
 export const isLang = (v: unknown): v is Lang => v === 'pa' || v === 'en' || v === 'hi';
-export const LANG_NAMES: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिन्दी' };
+export const LANG_NAMES: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिंदी' };
 
 // Screen words in Punjabi, English and Hindi (the Punjabi and Hindi ones are marked needs review in docs/DAILY-HUKAMNAMA.md).
 export const TEXT = {

@@ -12,7 +12,7 @@ const NAME = 'Sangat-Saathi.apk', TYPE = 'application/vnd.android.package-archiv
 const STEPS = [
   ['en', 'English', 'Open this page in Chrome on your Android phone and press the button.', 'When it has come, press Open. If the phone asks, allow Chrome to install apps, then go back.', 'Press Install, or Update. What you have saved in the app stays.', 'If you do not see Open: Chrome, the three dots, Downloads, Sangat-Saathi.'],
   ['pa', 'ਪੰਜਾਬੀ', 'ਇਹ ਪੰਨਾ ਆਪਣੇ ਐਂਡਰਾਇਡ ਫ਼ੋਨ ਦੇ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਅਤੇ ਬਟਨ ਦਬਾਓ।', 'ਜਦੋਂ ਆ ਜਾਵੇ, Open ਦਬਾਓ। ਜੇ ਫ਼ੋਨ ਪੁੱਛੇ, Chrome ਨੂੰ ਐਪ ਲਗਾਉਣ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਵਾਪਸ ਆਓ।', 'Install ਜਾਂ Update ਦਬਾਓ। ਐਪ ਵਿੱਚ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ ਰਹਿੰਦਾ ਹੈ।', 'ਜੇ Open ਨਾ ਦਿਸੇ: Chrome, ਤਿੰਨ ਬਿੰਦੀਆਂ, Downloads, Sangat-Saathi।'],
-  ['hi', 'हिन्दी', 'यह पन्ना अपने एंड्रॉइड फ़ोन के Chrome में खोलें और बटन दबाएँ।', 'जब आ जाए, Open दबाएँ। अगर फ़ोन पूछे, Chrome को ऐप लगाने की अनुमति दें, फिर वापस आएँ।', 'Install या Update दबाएँ। ऐप में सहेजा सब कुछ रहता है।', 'अगर Open न दिखे: Chrome, तीन बिंदु, Downloads, Sangat-Saathi।'],
+  ['hi', 'हिंदी', 'यह पन्ना अपने एंड्रॉइड फ़ोन के Chrome में खोलें और बटन दबाएँ।', 'जब आ जाए, Open दबाएँ। अगर फ़ोन पूछे, Chrome को ऐप लगाने की अनुमति दें, फिर वापस आएँ।', 'Install या Update दबाएँ। ऐप में सहेजा सब कुछ रहता है।', 'अगर Open न दिखे: Chrome, तीन बिंदु, Downloads, Sangat-Saathi।'],
 ];
 function page(version, bytes) {
   const size = `${Math.round(bytes / 1048576)} MB`;

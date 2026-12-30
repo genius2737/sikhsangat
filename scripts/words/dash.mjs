@@ -119,7 +119,7 @@ function stringsOf(file, src, want = () => true) {
 }
 
 // Strings of more than one word that are no words: styles, headers, names of boxes.
-const NOT_WORDS = /^(use strict|Mozilla\/.*|danger solid|card section|8px 0|dot \w+|# \uE000[^]*\||encrypted-media; .*|Bearer \uE000|GET \uE000|dot \uE000|\(ਪੰਜਾਬੀ, English, हिन्दी\))$|^(class|id|type|inputmode|required)\b[^<]*="/;
+const NOT_WORDS = /^(use strict|Mozilla\/.*|danger solid|card section|8px 0|dot \w+|# \uE000[^]*\||encrypted-media; .*|Bearer \uE000|GET \uE000|dot \uE000|\(ਪੰਜਾਬੀ, English, हिंदी\))$|^(class|id|type|inputmode|required)\b[^<]*="/;
 // Not the dashboard's own words: what the app preview shows (adminpreview.js previewHtml, App screens in admin.html), and
 // lists of names the app itself shows.
 const APP_PREVIEW = /^(previewHtml|gurbaniScreen|simranScreen|gamesScreen|gurdwarasScreen|countdown|readingTime|gurushipLabel|LOCATION_NOTICE)$/;

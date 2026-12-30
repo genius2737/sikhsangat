@@ -3,7 +3,7 @@
 
 export type Lang = 'pa' | 'hi' | 'en';
 export const LANGS: Lang[] = ['pa', 'hi', 'en'];
-export const LANG_NAMES: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', hi: 'हिन्दी', en: 'English' }; // each in its own script
+export const LANG_NAMES: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी', en: 'English' }; // each in its own script
 
 export const STEPS = ['language', 'size', 'reminders', 'nitnem', 'listen', 'simran', 'pothi', 'learn', 'respect'] as const;
 export type Step = (typeof STEPS)[number];

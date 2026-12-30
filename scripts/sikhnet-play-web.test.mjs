@@ -124,10 +124,10 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         await page.waitForURL(/artist=/);
         await page.getByRole('button', { name: /Plays in the app’s player$/ }).first().waitFor();
         // The page's own language is a drop-down at its end (src/listen/PageLanguage.tsx).
-        const language = async (to) => { await page.getByRole('button', { name: /: (English|ਪੰਜਾਬੀ|हिन्दी)$/ }).last().click(); await page.getByRole('option', { name: new RegExp(`^${to}(,|$)`) }).click(); };
+        const language = async (to) => { await page.getByRole('button', { name: /: (English|ਪੰਜਾਬੀ|हिंदी)$/ }).last().click(); await page.getByRole('option', { name: new RegExp(`^${to}(,|$)`) }).click(); };
         await language('ਪੰਜਾਬੀ');
         await page.getByRole('button', { name: /ਚੱਲਦਾ ਹੈ$/ }).first().waitFor();
-        await language('हिन्दी');
+        await language('हिंदी');
         await page.getByRole('button', { name: /चलता है$/ }).first().waitFor();
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the page is wider than the screen');
       });

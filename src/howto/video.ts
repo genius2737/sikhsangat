@@ -3,7 +3,7 @@
 import { embedFor } from '../links/embed.ts';
 
 export type FilmLang = 'en' | 'pa' | 'hi';
-export const FILM_LANGS: { id: FilmLang; name: string }[] = [{ id: 'pa', name: 'ਪੰਜਾਬੀ' }, { id: 'hi', name: 'हिन्दी' }, { id: 'en', name: 'English' }];
+export const FILM_LANGS: { id: FilmLang; name: string }[] = [{ id: 'pa', name: 'ਪੰਜਾਬੀ' }, { id: 'hi', name: 'हिंदी' }, { id: 'en', name: 'English' }];
 export const FILM = 'the film'; // its name among the pages this phone has opened (./store.ts)
 
 /** The three links, or null while one is missing or is not a video that plays inside the app. */

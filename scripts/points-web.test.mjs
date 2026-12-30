@@ -98,7 +98,7 @@ const go = async (p) => { await page.goto(origin + p, { waitUntil: 'networkidle'
 const see = (t) => page.getByText(t, { exact: false }).filter({ visible: true }).first().waitFor({ timeout: 20000 });
 const btn = (name) => page.getByRole('button', { name }).filter({ visible: true }).first();
 // The page's own language is a drop-down (src/listen/PageLanguage.tsx); its caption is in the language chosen now.
-const language = async (name) => { await btn(/: (English|ਪੰਜਾਬੀ|हिन्दी|हिंदी)$/).click(); await page.getByRole('option', { name: new RegExp(`^${name}(,|$)`) }).click(); };
+const language = async (name) => { await btn(/: (English|ਪੰਜਾਬੀ|हिंदी)$/).click(); await page.getByRole('option', { name: new RegExp(`^${name}(,|$)`) }).click(); };
 // The bani's own lines are on the screen (the credit stands on the Credits page only, 2f4bfad).
 const textIsHere = () => page.waitForFunction(() => (document.body.innerText.match(/[\u0A00-\u0A7F]{2,}[^\n]*॥/g) || []).length > 10, null, { timeout: 20000 });
 const body = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
@@ -141,7 +141,7 @@ try {
     for (const tab of ['This month', 'All time', 'This week']) await btn(tab).click();
     assert(await btn('Earlier month').isDisabled() && await btn('Later month').isDisabled(), 'months with nothing in them can be opened');
     await language('ਪੰਜਾਬੀ'); await see('ਅੱਜ ਆਪਣਾ ਦੀਵਾ ਜਗਾਓ'); await shot(page, 'app-390-seva-punjabi');
-    await language('हिन्दी'); await see('आज अपना दीया जलाएँ');
+    await language('हिंदी'); await see('आज अपना दीया जलाएँ');
     await language('English'); await see('Light your diya today');
     await btn('Open Nitnem').click(); await page.waitForURL(/nitnem/);
     await go('/seva'); await btn('Open Simran').click(); await page.waitForURL(/simran/);

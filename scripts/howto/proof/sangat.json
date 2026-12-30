@@ -42,7 +42,7 @@
 {"page":"settings?page=reading","slide":"Reset reading progress","at":"/settings?page=reading","see":"Start every bani and Ang from the beginning","note":"The question is the browser's own box, which the test browser closes; code: app/settings.tsx confirmResetReading"},
 {"page":"settings?page=reading","slide":"Meaning language by section","at":"/settings?page=reading","act":"press:Meaning language by section","then":["Pangti of the day: English","Own choice for Nitnem"]},
 {"page":"settings?page=reading","slide":"Simran goal","at":"/settings?page=reading","see":["Simran goal","Usual goals"],"act":"type:Your goal=250","then":"Set goal"},
-{"page":"settings?page=language","slide":"App language","at":"/settings?page=language","see":["ਪੰਜਾਬੀ","हिन्दी","English"],"act":"press:ਪੰਜਾਬੀ","then":"ਐਪ ਦੀ ਭਾਸ਼ਾ"},
+{"page":"settings?page=language","slide":"App language","at":"/settings?page=language","see":["ਪੰਜਾਬੀ","हिंदी","English"],"act":"press:ਪੰਜਾਬੀ","then":"ਐਪ ਦੀ ਭਾਸ਼ਾ"},
 {"page":"settings?page=language","slide":"Repeat the welcome tour","at":"/settings?page=language","see":"Language, text size, reminders and a short tour","act":"press:Repeat the welcome tour","gone":"Use the in-app keyboard"},
 {"page":"settings?page=language","slide":"Use the in-app keyboard on every text box","at":"/settings?page=language","see":["Use the in-app keyboard on every text box","press the globe in any text box"],"act":"press:Use the in-app keyboard"},
 {"page":"settings?page=reminders","slide":"Gurbani alarm","at":"/settings?page=reminders","see":"The Gurbani alarm works in the Sangat Saathi app on your phone","note":"Phone app only, the website shows this note instead; code: app/settings.tsx AlarmSettings, the switch and TimePicker"},

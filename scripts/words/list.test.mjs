@@ -38,7 +38,7 @@ function run(code, file = 'src/x/strings.ts') {
 }
 const x = run(`
   export const T = { en: { save: 'Save', left: (n) => (n === 1 ? '1 day left' : \`\${n} days left\`) }, pa: { save: 'ਸੰਭਾਲੋ', left: (n) => \`\${n} ਦਿਨ ਬਾਕੀ\` }, hi: { save: 'सहेजें', left: (n) => \`\${n} दिन बाकी\` } };
-  export const LANGS = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिन्दी' };
+  export const LANGS = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
   const t = (en, pa, hi) => ({ en, pa, hi });
   export const DAY = t('Notes', 'ਸੁਰ', 'सुर');
   export const S = { title: 'Send it', off: 'Not on yet.', again: 'Try again', n: 5 };

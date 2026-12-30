@@ -281,7 +281,7 @@ test('without feat_keypads the language is remembered on the phone only, never o
 // ---------- three keypads (feat_keypads) ----------
 test('the switcher offers Punjabi, English and Hindi, in that order, with its own names', () => {
   assert.deepEqual(K.SWITCHER, ['pa', 'en', 'hi']);
-  assert.deepEqual(K.SWITCHER.map((l) => K.SWITCH_LABEL[l]), ['ਪੰਜਾਬੀ', 'English', 'हिन्दी']);
+  assert.deepEqual(K.SWITCHER.map((l) => K.SWITCH_LABEL[l]), ['ਪੰਜਾਬੀ', 'English', 'हिंदी']);
 });
 test('the switcher: Punjabi is the default, the last choice is kept, a latin or number box still opens in English', () => {
   assert.equal(K.cleanPrefs(null, 'pa').lang, 'pa');

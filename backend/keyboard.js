@@ -28,7 +28,7 @@
   const LANGS = ['en', 'hi', 'pa'];
   // On the language key and in the panel's header.
   const LANG_LABEL = { en: 'EN', hi: 'हि', pa: 'ਪੰ' };
-  const LANG_NAME = { en: 'English', hi: 'हिन्दी Hindi', pa: 'ਪੰਜਾਬੀ Punjabi' };
+  const LANG_NAME = { en: 'English', hi: 'हिंदी Hindi', pa: 'ਪੰਜਾਬੀ Punjabi' };
   const PAGES = ['base', 'shift', 'symbols'];
   const MODES = ['device', 'app'];
 
@@ -76,7 +76,7 @@
 
   // Three keypads (feat_keypads): the switcher's order and names. Punjabi first; it is also the default.
   const SWITCHER = ['pa', 'en', 'hi'];
-  const SWITCH_LABEL = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिन्दी' };
+  const SWITCH_LABEL = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिंदी' };
   // The letter keypad (first-letter search): the 35 letters in their usual rows, the Devanagari letters in the same
   // places (so the third row of one is the third row of the other), and the English letters.
   const LETTER_ROWS = {

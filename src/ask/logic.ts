@@ -141,4 +141,4 @@ export const TEXT: Record<Lang, Texts> = {
     privacy: 'आपका प्रश्न हमारे सर्वर को, और मिले स्रोतों के साथ उत्तर लिखने के लिए एक AI सेवा को भेजा जाता है। आपके बारे में कुछ नहीं भेजा या रखा जाता।',
   },
 };
-export const LANG_LABEL: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिन्दी' };
+export const LANG_LABEL: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };

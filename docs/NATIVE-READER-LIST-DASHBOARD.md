@@ -2121,7 +2121,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Gurdwara | ਗੁਰਦੁਆਰਾ |
 | <1>Granths regroup</1> is off. | <1>ਗ੍ਰੰਥਾਂ ਦੀ ਨਵੀਂ ਵੰਡ</1> ਬੰਦ ਹੈ। |
 | Granths regroup | ਗ੍ਰੰਥਾਂ ਦੀ ਨਵੀਂ ਵੰਡ |
-| Find anything: English, ਪੰਜਾਬੀ, हिन्दी or first letters | ਕੁਝ ਵੀ ਲੱਭੋ: ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਪਹਿਲੇ ਅੱਖਰ |
+| Find anything: English, ਪੰਜਾਬੀ, हिंदी or first letters | ਕੁਝ ਵੀ ਲੱਭੋ: ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਪਹਿਲੇ ਅੱਖਰ |
 | Tick items (Shift-click ticks a range), then Cut or Copy and press Paste here on a folder. Copy is a second link to the same item: no text or audio is duplicated. | ਚੀਜ਼ਾਂ ਉੱਤੇ ਨਿਸ਼ਾਨ ਲਾਓ (Shift ਦਬਾ ਕੇ ਕਲਿੱਕ ਕਰੋ ਤਾਂ ਵਿਚਕਾਰਲੀਆਂ ਸਾਰੀਆਂ), ਫਿਰ ਕੱਟੋ ਜਾਂ ਕਾਪੀ ਕਰੋ ਅਤੇ ਫੋਲਡਰ ਉੱਤੇ ਇੱਥੇ ਰੱਖੋ ਦਬਾਓ। ਕਾਪੀ ਉਸੇ ਚੀਜ਼ ਦਾ ਦੂਜਾ ਲਿੰਕ ਹੈ: ਕੋਈ ਪਾਠ ਜਾਂ ਆਵਾਜ਼ ਦੁਹਰਾਈ ਨਹੀਂ ਜਾਂਦੀ। |
 | {x1} folder {x2} | ਫੋਲਡਰ {x2}: {x1} |
 | (hidden in the app) | (ਐਪ ਵਿੱਚ ਲੁਕਾਇਆ) |

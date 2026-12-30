@@ -166,7 +166,7 @@ export const LABELS = {
     loading: 'खुल रहा है…',
     opensNote: 'स्रोत की अपनी वेबसाइट पर खुलता है।',
     creditNote: 'हर रिकॉर्डिंग उसके स्रोत के नाम के साथ है। हमारा उनसे कोई संबंध नहीं।',
-    back: 'पीछे',
+    back: 'वापस',
     karaoke: 'साथ गाएँ',
     karaokeOnly: 'सिर्फ़ साथ गाने वाले',
     karaokeNote: 'गाई जा रही पंक्ति साथ-साथ चमकती है।',
@@ -187,7 +187,7 @@ export const LABELS = {
 } as const;
 
 export type Lang = keyof typeof LABELS;
-export const LANGS: { id: Lang; label: string }[] = [{ id: 'pa', label: 'ਪੰਜਾਬੀ' }, { id: 'en', label: 'English' }, { id: 'hi', label: 'हिन्दी' }];
+export const LANGS: { id: Lang; label: string }[] = [{ id: 'pa', label: 'ਪੰਜਾਬੀ' }, { id: 'en', label: 'English' }, { id: 'hi', label: 'हिंदी' }];
 // '1 recording', '2 recordings'.
 export const recordingCount = (n: number, lang: Lang) => `${n.toLocaleString()} ${n === 1 ? LABELS[lang].recording : LABELS[lang].recordings}`;
 // The order of a list: as the server lists it (raga order, or best match first for a search), by title, or by ragi.

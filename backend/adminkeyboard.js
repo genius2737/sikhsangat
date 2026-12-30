@@ -245,7 +245,7 @@
       marked.delete(el);
     }
   }
-  const HINT = ' (ਪੰਜਾਬੀ, English, हिन्दी)';
+  const HINT = ' (ਪੰਜਾਬੀ, English, हिंदी)';
   function hint(on) {
     const q = doc.getElementById && doc.getElementById('gq');
     if (!q) return;

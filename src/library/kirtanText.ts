@@ -23,7 +23,7 @@ export const SCRIPT_TEXT: Record<Script, { label: string; a11y: string }> = {
 };
 export const MEANING_TEXT: Record<Meaning, { label: string; a11y: string }> = {
   pa: { label: 'ਪੰਜਾਬੀ', a11y: 'Punjabi meaning' },
-  hi: { label: 'हिन्दी', a11y: 'Hindi meaning' },
+  hi: { label: 'हिंदी', a11y: 'Hindi meaning' },
   en: { label: 'English', a11y: 'English meaning' },
 };
 

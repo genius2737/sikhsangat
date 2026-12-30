@@ -137,7 +137,7 @@ const fn = (page, a) => page.click(`#kbPanel button[data-kb="${a}"]`);
       ok(await value(page) === 'gxur', 'desktop: keys type at the cursor');
       await page.fill('#q', '');
       await fn(page, 'lang');
-      ok(/हिन्दी/.test(await page.textContent('#kbPanel .kb-head')), 'desktop: the language key goes to Hindi');
+      ok(/हिंदी/.test(await page.textContent('#kbPanel .kb-head')), 'desktop: the language key goes to Hindi');
       await key(page, 'न'); await key(page, 'म'); await key(page, 'स'); await key(page, '्'); await key(page, 'त'); await key(page, 'े');
       ok(await value(page) === 'नमस्ते', 'desktop: Hindi keys with halant make a conjunct');
       await fn(page, 'lang');

@@ -53,7 +53,7 @@ export function previewOf(text: string, secure: boolean, max = 60): string {
 }
 
 // Under a box that takes any of the three languages (feat_keypads).
-export const LANG_HINT = ['Type in ', 'ਪੰਜਾਬੀ', ', English or ', 'हिन्दी'] as const;
+export const LANG_HINT = ['Type in ', 'ਪੰਜਾਬੀ', ', English or ', 'हिंदी'] as const;
 // The same line in Punjabi and Hindi, with what follows the last name: new drafts (24 Dec 2026), not read by a native speaker.
 export const LANG_HINT_IN: Record<Lang, readonly [string, string, string, string, string]> = {
   en: [...LANG_HINT, ''],
