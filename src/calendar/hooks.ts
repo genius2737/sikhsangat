@@ -6,6 +6,7 @@ import { API_URL, useContent } from '@/content';
 import { cancel, ensurePermission, permissionHelp, scheduleOnce } from '@/notifications';
 import { reminderLang } from './remindStore';
 import { reminderWords } from './remindStrings';
+import { msToMidnight } from '@/simran/logic';
 import { type CalEvent, nextReminder, reminderId, reminderText, toEvents } from './logic';
 
 // ---- Events ----
@@ -61,7 +62,7 @@ export function useEvents() {
 // ---- Today ----
 // The date a calendar screen counts from: read again when the screen comes back into view and when the app comes back to
 // the front, so "Today" and the countdowns turn over after midnight even when the phone was locked on this screen
-// (docs/CALENDAR-AUDIT.md, bug 4).
+// (docs/CALENDAR-AUDIT.md, bug 4); and at midnight itself, for a page left open in view.
 export function useNow() {
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(useCallback(() => { setNow(new Date()); }, []));
@@ -69,6 +70,10 @@ export function useNow() {
     const sub = AppState.addEventListener('change', (a) => { if (a === 'active') setNow(new Date()); });
     return () => sub.remove();
   }, []);
+  useEffect(() => {
+    const timer = setTimeout(() => setNow(new Date()), msToMidnight());
+    return () => clearTimeout(timer);
+  }, [now]);
   return now;
 }
 

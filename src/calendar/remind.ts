@@ -198,13 +198,14 @@ export function scheduleKey(now: Date, permission: string, zone?: string): strin
 
 // The days "Add a reminder" offers: only those still ahead, the next one first, each with the year it falls in (H12: the
 // list used to start in the past January and showed no year). Today counts while a reminder on the day could still ring.
+// `shown`: a day's name and kind as the page shows them, so a search in Punjabi or Hindi finds them too.
 export type Choice = { event: CalEvent; date: Date };
 export const MAX_CHOICES = 30;
-export function reminderChoices(events: CalEvent[], now: Date, query = ''): Choice[] {
+export function reminderChoices(events: CalEvent[], now: Date, query = '', shown: (e: CalEvent) => string = () => ''): Choice[] {
   const s = query.trim().toLowerCase();
   const out: Choice[] = [];
   for (const e of events) {
-    if (s && !e.title.toLowerCase().includes(s) && !e.category.toLowerCase().includes(s) && !e.gurmukhi.includes(s)) continue;
+    if (s && !e.title.toLowerCase().includes(s) && !e.category.toLowerCase().includes(s) && !e.gurmukhi.includes(s) && !shown(e).toLowerCase().includes(s)) continue;
     const date = nextOccurrence(e, now);
     if (date) out.push({ event: e, date });
   }

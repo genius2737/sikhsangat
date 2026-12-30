@@ -140,4 +140,19 @@ await test('a calendar day with "Repeat every year": scheduled for each coming d
   assert.deepEqual(mine().map((d) => [d.getFullYear(), d.getMonth(), d.getDate()]), want, 'the yearly choice survives the calendar');
   assert.equal(JSON.parse(store.get('sangat-saathi:reminders-fix:v1')).find((x) => x.id === r.reminder.id).year, null);
 });
-console.log(`reminders store: ${passed}/11 tests passed`);
+// 30 Dec 2026: a reminder of a calendar day came as "ਕੱਲ੍ਹ: Sangrand of Magh (Nanakshahi)", its name in English, in a Punjabi or Hindi app.
+await (await import('../words/words.ts')).loadWords('hi');
+await test('the notification names a calendar day in the app language, on the phone, on the open page and from the server', async () => {
+  const day = { id: 's1', title: 'Sangrand of Magh (Nanakshahi)', gurmukhi: 'ਮਾਘ (ਨਾਨਕਸ਼ਾਹੀ) ਦੀ ਸੰਗਰਾਂਦ', date: `${Y}-05-10`, month: 5, day: 10, year: Y, category: 'Sangrand', note: '', checked: true, needsReview: false };
+  await S.syncWithEvents([day]);
+  S.setReminderLang('pa'); fake.reset();
+  const { reminder } = await S.saveDraft({ eventId: 's1', title: day.title, date: day.date, yearly: false, hour: 8, minute: 0, leadDays: 1 });
+  const sent = n.scheduled.find((x) => x.identifier === `rem:${reminder.id}:0`).content;
+  assert.ok(sent.title.endsWith(day.gurmukhi) && sent.body.startsWith(day.gurmukhi) && !/[A-Za-z]/.test(sent.title + sent.body), sent.title);
+  const hi = S.pushFires([reminder], new Date(Y, 4, 1), 'hi')[0];
+  assert.ok(!/[A-Za-z]/.test(hi.title + hi.body) && hi.title.includes('माघ'), hi.title);
+  assert.equal(S.textFor(reminder, 'en').title, `Tomorrow: ${day.title}`);
+  assert.ok(S.textFor({ ...reminder, eventId: null, title: 'Birthday' }, 'pa').title.endsWith('Birthday'), 'the person\'s own words stay as typed');
+  S.setReminderLang('en');
+});
+console.log(`reminders store: ${passed}/12 tests passed`);
