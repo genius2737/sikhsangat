@@ -270,4 +270,6 @@ test('one name for the Rehitnamas: on the tile, their page, the search list and 
   for (const l of ['en', 'pa', 'hi']) assert.equal(SOURCES.R[l], S[l].rehit);
 });
 
+test('the two recordings of Sidh Gosht are told apart by a screen reader too', () => assert.match(code('app/granths/sidhgosht.tsx'), /a11y=\{`\$\{w\('title'\)\}\. \$\{r\.group\}`\}/));
+
 console.log(`\nsources: ${n} passed`);

@@ -238,7 +238,7 @@ function Sggs() {
       <Fold label={ct('Raags and their Angs')} style={{ marginTop: 24 }}>
         <ListGroup>
           {RAGAS.map((r) => (
-            <ListItem key={r.id} label={said(r, lang)} detail={ct('Ang {from} to {to}', { from: r.start, to: r.end })} onPress={() => setAng(r.start)} />
+            <ListItem key={r.id} label={said(r, lang)} detail={ct('Ang {from} to {to}', { from: r.start, to: r.end })} a11y={`${said(r, lang)}. ${ct('Ang {from} to {to}', { from: r.start, to: r.end })}`} onPress={() => setAng(r.start)} />
           ))}
         </ListGroup>
       </Fold>
