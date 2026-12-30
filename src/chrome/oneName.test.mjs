@@ -24,7 +24,7 @@ assert.ok(n > 40, `only ${n} names compared`);
 const seva = fs.readFileSync(new URL('../points/strings.ts', import.meta.url), 'utf8');
 for (const l of ['pa', 'hi']) assert.ok(seva.includes(`title: '${CHROME_TEXT['Seva and streak'][l]}'`), `Seva page (${l})`);
 // Back is one word: the arrow of every page (src/StackBack.tsx), the viewer and a saved page.
-const back = /const BACK = \{ en: 'Back', pa: '([^']+)', hi: '([^']+)' \}/.exec(fs.readFileSync(new URL('../StackBack.tsx', import.meta.url), 'utf8'));
+const back = /export const BACK = \{ en: 'Back', pa: '([^']+)', hi: '([^']+)' \}/.exec(fs.readFileSync(new URL('../StackBack.tsx', import.meta.url), 'utf8'));
 assert.deepEqual([word('back', 'pa'), word('back', 'hi')], [back[1], back[2]], 'a saved page');
-assert.deepEqual([CHROME_TEXT.Back.pa, CHROME_TEXT.Back.hi], [back[1], back[2]], 'the viewer');
+assert.match(fs.readFileSync(new URL('../../app/view.tsx', import.meta.url), 'utf8'), /const backWord = BACK\[useAppLang\(\)\]/, 'the viewer');
 console.log(`${n} names compared, one name each`);

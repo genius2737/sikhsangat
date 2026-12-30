@@ -25,7 +25,8 @@ import { useFavFolders } from '@/favourites/FavSheet';
 import { kindOf, offersRemove, removeFromFavourites, routeFor } from '@/favourites/logic';
 import { useRadioRows } from '@/listen/hooks';
 import { allStations, stationGroups, stationIds } from '@/radio/logic';
-import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
+import { parseReaderKey, targetParams } from '@/sources/logic';
+import { granthTitle } from '@/favourites/granthTitle';
 import { useRegroup } from '@/structure/regroup';
 import { useContent } from '@/content';
 import { SavedQuotes } from '@/dailyquote/SavedQuotes';
@@ -129,7 +130,7 @@ export default function Favorites() {
         return { key, kind, title: names.get(v)?.name || ct('Baby name (removed)'), icon: 'heart-outline', open: () => router.push(names.get(v) ? { pathname: '/names', params: { open: v } } : '/names') };
       case 'src': {
         const to = parseReaderKey(key);
-        if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
+        if (to) return { key, kind, title: granthTitle(to, lang, to.kind === 'bani' ? baniIn(lang, to.n) : undefined), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
         return { key, kind: 'other', title: key, icon: 'heart-outline' };
       }
       case 'radio':

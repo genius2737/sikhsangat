@@ -21,6 +21,8 @@ import { opensAsRecordings } from '@/pageaudio/logic';
 import { appScreen } from '@/links/plan';
 import { useSavedPages } from '@/savedpages/store';
 import { savedKey } from '@/savedpages/logic';
+import { BACK } from '@/StackBack';
+import { useAppLang } from '@/onboarding/store';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || '';
 
@@ -28,6 +30,7 @@ export default function View_() {
   const t = useTheme();
   const ct = useChrome(), tr = useHeaderTitle();
   const say = useSaid();
+  const backWord = BACK[useAppLang()] ?? BACK.en; // the same word as on every other page's arrow
   const { on } = useContent();
   const saved = useSavedPages();
   const p = useLocalSearchParams<{ url?: string; title?: string; source?: string; snippet?: string; published?: string; page?: string; nosaved?: string }>();
@@ -55,10 +58,10 @@ export default function View_() {
       // One line, inside the room left by Back, so a long title never pushes the screen wider than the phone.
       headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, type.label.lineHeight), { color: t.ink, maxWidth: Math.max(120, width - 160) }]}>{title}</Text>,
       headerLeft: () => (
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={ct(LINK_TEXT.back)} hitSlop={6}
+        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={backWord} hitSlop={6}
           style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12, paddingRight: 8 }}>
           <Icon name="chevron-back" size={22} color={t.ink} />
-          <Text style={[typo('label', ct(LINK_TEXT.back)), { color: t.ink }]}>{ct(LINK_TEXT.back)}</Text>
+          <Text style={[typo('label', backWord), { color: t.ink }]}>{backWord}</Text>
         </Pressable>
       ),
     }} />

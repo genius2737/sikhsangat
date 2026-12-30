@@ -199,3 +199,18 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   assert.match(readFileSync(new URL('../../app/names.tsx', import.meta.url), 'utf8'), /setOpenId\] = useState<string \| null>\(linkId \|\| null\)/);
   console.log('ok  : a saved baby name opens itself');
 }
+
+{ // Saved: a Granth item is named in the app language; the first bani cannot go up nor the last one down; a grey Play all says why.
+  const { granthTitle } = await import('./granthTitle.ts');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(granthTitle({ kind: 'page', src: 'B', n: 5 }, 'en'), 'Bhai Gurdas Ji Vaaran, Vaar 5');
+  assert.equal(granthTitle({ kind: 'page', src: 'B', n: 5 }, 'pa'), 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ, ਵਾਰ 5');
+  assert.equal(granthTitle({ kind: 'shabad', src: 'N', n: 7 }, 'hi'), 'भाई नंद लाल जी, शबद 7');
+  assert.equal(granthTitle({ kind: 'bani', n: 24, len: 's' }, 'pa', 'ਅਰਦਾਸ'), 'ਅਰਦਾਸ');
+  for (const src of ['D', 'B', 'S']) for (const l of ['pa', 'hi']) assert.doesNotMatch(granthTitle({ kind: 'page', src, n: 0 }, l), /[A-Za-z]/);
+  const page = readFileSync(new URL('../../app/favorites.tsx', import.meta.url), 'utf8'), list = readFileSync(new URL('./FavFolders.tsx', import.meta.url), 'utf8');
+  assert.match(page, /granthTitle\(to, lang, to\.kind === 'bani' \? baniIn\(lang, to\.n\)/, 'Ardas, not Bani 24');
+  assert.match(list, /disabled=\{nitnemKeys\[0\] === i\.key\}/);
+  assert.match(list, /<NitnemPlayAll why=\{nitnemKeys\.length > 0\} \/>/);
+  console.log('ok  : Saved names Granth items in the app language, and no button does nothing');
+}

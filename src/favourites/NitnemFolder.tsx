@@ -50,7 +50,7 @@ async function resolve(entries: NitnemEntry[]): Promise<Map<string, LibraryTrack
 }
 
 // "Play the whole Nitnem folder": the folder's order, in the one shared player, each recitation resuming where it was left.
-export function NitnemPlayAll() {
+export function NitnemPlayAll({ why }: { why?: boolean }) { // why: the folder holds banis but no recitation, so it says how to add one
   const t = useTheme();
   const N = useNitnemWords();
   const { state } = useApp();
@@ -71,6 +71,7 @@ export function NitnemPlayAll() {
   return (
     <View style={{ gap: space.sm }}>
       <Button title={N.playAll} icon="play" onPress={go} disabled={busy || entries.length === 0} accessibilityLabel={`${N.playAll}. ${N.resumeAt}`} />
+      {why && !entries.length ? <Text style={[typo('small', N.empty), { color: t.sub }]}>{N.empty}</Text> : null}
       {msg ? <Text accessibilityLiveRegion="polite" style={[typo('small', msg), { color: t.sub }]}>{msg}</Text> : null}
     </View>
   );
