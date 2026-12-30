@@ -52,12 +52,13 @@ export default function RakhyaShabad() {
   const p = usePractice();
   const size = clampSize(usePothi().prefs.size);
   const { rows } = useOfficialLinks('rakhya_links');
-  const { rounds, playRounds, changeRounds, stop, volumeSupport, currentTime } = useListen();
+  const { rounds, playRounds, changeRounds, stop, volumeSupport, currentTime, phase } = useListen();
   const silent = useSilent();
   const [choseLoud, setChoseLoud] = useState<Loud>('aloud');
   const [text, setText] = useState<PothiShabad | 'failed' | null>(null);
   const [perm, setPerm] = useState<Permission>('granted');
   const typing = useRef<ReturnType<typeof setTimeout> | null>(null), latest = useRef<(n: number) => void>(() => {});
+  const doneAt = useRef({ id: '', n: 0, sec: 0 }); // the time that was spent on what is done today
   const [typed, setTyped] = useState<string | null>(null); // the person's own number, as it is being typed; null: the box is closed
   const open = on('rakhya') && !!r;
   const load = useCallback(() => {
@@ -112,7 +113,11 @@ export default function RakhyaShabad() {
     return h === 1 ? ct(rest ? TEXT.hour1Min : TEXT.hour1, { m: rest }) : ct(rest ? TEXT.hoursMin : TEXT.hours, { h, m: rest });
   };
   const timeOf = (n: number, v: number) => (n && pieces.length ? secondsFor(pieces, pieces.map((x) => secs(x.item.key)), n, v) : 0);
-  const tally = (n: number) => `${ct(n === 1 ? TEXT.timeOne : TEXT.timesN, { n })}${pieces.length ? ` · ${clockOf(timeOf(n, speed))}` : ''}`;
+  const tally = (n: number, sec = timeOf(n, speed)) => `${ct(n === 1 ? TEXT.timeOne : TEXT.timesN, { n })}${pieces.length ? ` · ${clockOf(sec)}` : ''}`;
+  // What is done keeps its time when another speed is chosen: only what is counted after that has the new one.
+  if (pieces.length && (doneAt.current.id !== id || doneAt.current.n > today)) doneAt.current = { id, n: today, sec: timeOf(today, speed) };
+  else if (pieces.length && doneAt.current.n < today) doneAt.current = { id, n: today, sec: doneAt.current.sec + timeOf(today - doneAt.current.n, speed) };
+  const was = doneAt.current.sec;
   const toDo = nonStop ? ct(TEXT.nonStop) : tally(toGo);
   // How long the whole count takes at each speed, so the person can choose by the time there is (owner, 29 Dec 2026).
   const speeds = speedsFor(Platform.OS === 'web', !withKirtan).map((v) => ({ v, time: nonStop ? ct(TEXT.timesN, { n: Math.floor(86400 * 100 / Math.max(1, timeOf(100, v))) }) : clockOf(timeOf(todo, v)) }));
@@ -221,8 +226,8 @@ export default function RakhyaShabad() {
           {small(days ? ct(TEXT.dayOf, { d: Math.min(day, days), total: days }) : ct(TEXT.day, { d: day }))}
         </View>
         {/* What is done stands on the left and what is left on the right, each in times and in minutes (owner, 29 Dec 2026). */}
-        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-          {([[TEXT.done, tally(today), 'left'], [TEXT.left, toDo, 'right']] as const).map(([word, value, side]) => (
+        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+          {([[TEXT.done, tally(today, was), 'left'], [TEXT.left, toDo, 'right']] as const).map(([word, value, side]) => (
             <View key={side} style={{ flex: 1 }}>
               <Text style={[typo('small', ct(word)), { color: t.sub, textAlign: side }]}>{ct(word)}</Text>
               <Text style={[typo('bodyStrong', value), { color: t.ink, textAlign: side }]}>{value}</Text>
@@ -261,8 +266,9 @@ export default function RakhyaShabad() {
         ) : null}
         {hush && silent.paused ? <>{small(ct(TEXT.silentPaused))}<Button title={ct(TEXT.goOn)} icon="play" onPress={silent.goOn} /></> : null}
         {on_ ? <Button title={ct(TEXT.stop)} icon="stop" onPress={hush ? silent.stop : stop} /> : pieces.length ? <Button title={nonStop ? ct(TEXT.playOn) : todo === 1 ? ct(TEXT.playOne) : ct(TEXT.play, { n: todo })} icon="repeat" onPress={start} /> : small(ct(TEXT.noSound))}
+        {mine && phase === 'error' ? <P>{ct(TEXT.cannotPlay)}</P> : null}
         {nonStop && loud === 'aloud' ? small(ct(TEXT.nonStopNote)) : null}
-        {loud !== 'aloud' ? small(ct(Platform.OS === 'web' ? TEXT.silentWeb : TEXT.silentNote)) : null}
+        {loud !== 'aloud' ? small(ct(loud === 'silent' ? (Platform.OS === 'web' ? TEXT.mutedWeb : TEXT.mutedNote) : Platform.OS === 'web' ? TEXT.silentWeb : TEXT.silentNote)) : null}
         {loud === 'silent' ? small(ct(TEXT.silentWhat)) : null}
         {loud === 'whisper' || loud === 'silent' ? small(ct(TEXT.silentHonest)) : null}
         {nonStop || loud !== 'aloud' || todo > 500 ? <BatteryNote /> : null}

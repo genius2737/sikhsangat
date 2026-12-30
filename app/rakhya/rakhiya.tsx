@@ -68,7 +68,7 @@ export default function Rakhya() {
               <View style={{ flex: 1 }}>
                 <Text style={[typo('heading', name), { color: t.ink }]}>{name}</Text>
                 {s.longer ? <Text style={[typo('small', ct(TEXT.longer)), { color: t.sub }]}>{ct(TEXT.longer)}</Text> : null}
-                {!isOpen && first ? <Text numberOfLines={1} style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18) }}>{first}</Text> : null}
+                {!isOpen && first ? <Text numberOfLines={2} style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18) }}>{first}</Text> : null}
               </View>
               <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} color={t.icon} />
             </Pressable>

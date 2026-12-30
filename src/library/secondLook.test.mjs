@@ -56,7 +56,7 @@ assert.doesNotMatch(read('src/favourites/FavFolders.tsx'), /\{state\.favFolders\
 assert.doesNotMatch(read('app/library/artists.tsx'), /numberOfLines=\{lines\(2\)\}/);
 
 // Saved: with only a Pangti of the day saved, the page does not say that nothing is saved.
-assert.match(read('app/favorites.tsx'), /<FavFolders .*more=\{hasQuotes\}/);
+assert.match(read('app/favorites.tsx'), /<FavFolders .*more=\{more\}/); assert.match(read('app/favorites.tsx'), /const more = hasQuotes \|\| shabads > 0;/); // the Pangtis, and the shabads of Sankat Mochan Shabad
 assert.match(read('src/favourites/FavFolders.tsx'), /items\.length === 0 \? more \? null :/);
 
 // A saved recording: its album, asked by its id, and a clear word when it is gone.

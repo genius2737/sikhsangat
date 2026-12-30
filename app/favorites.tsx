@@ -31,6 +31,8 @@ import { useRegroup } from '@/structure/regroup';
 import { useContent } from '@/content';
 import { SavedQuotes } from '@/dailyquote/SavedQuotes';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
+import { HOME_TITLE } from '@/rakhya/logic';
+import { SavedShabads, useSavedShabads } from '@/rakhya/SavedShabads';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { baniIn } from '@/nitnem/baniIn';
@@ -101,6 +103,8 @@ export default function Favorites() {
   const { on } = useContent();
   const quotes = useSavedQuotes();
   const hasQuotes = on('saved_quotes') && quotes.list.length > 0;
+  const shabads = useSavedShabads().length; // saved in Sankat Mochan Shabad
+  const more = hasQuotes || shabads > 0;
   const [pick, setPick] = useState<Pick>('all'); // the filter pill chosen (feat_design_saved)
 
   const toItem = (key: string): Saved => {
@@ -154,7 +158,7 @@ export default function Favorites() {
 
   // The old Hukamnama's note is put in the app language here, once (its English stays LEGACY_NOTE in savedHukam.ts).
   const items = state.favorites.map(toItem).map((x) => (x.legacy && x.note ? { ...x, note: ct(x.note) } : x));
-  if (folders) return <Screen grid><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} more={hasQuotes} /><SavedQuotes /></Screen>;
+  if (folders) return <Screen grid><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} more={more} /><SavedShabads /><SavedQuotes /></Screen>;
   const groups = KINDS.map((g) => {
     // A kind saved while feat_fav_folders was on (a recording, a news item) still shows, under Other.
     const list = items.filter((x) => x.kind === g.kind || (g.kind === 'other' && !KINDS.some((k) => k.kind === x.kind)));
@@ -180,15 +184,15 @@ export default function Favorites() {
     const nQuotes = hasQuotes ? quotes.list.length : 0;
     const chosen = currentPick(pick, groups, nQuotes);
     // The labels of the groups are already in the app language; "All" and "Saved quotes" come from the layout in English.
-    const total = groups.reduce((a, g) => a + g.list.length, 0) + nQuotes;
+    const total = groups.reduce((a, g) => a + g.list.length, 0) + nQuotes + shabads;
     const head = {
       headline: ct(total === 1 ? '{n} saved item' : '{n} saved items', { n: total }),
-      parts: [...groups.map((g) => `${g.label} ${g.list.length}`), ...(nQuotes ? [`${ct('Saved quotes')} ${nQuotes}`] : [])].join(' · '),
+      parts: [...groups.map((g) => `${g.label} ${g.list.length}`), ...(shabads ? [`${ct(HOME_TITLE)} ${shabads}`] : []), ...(nQuotes ? [`${ct('Saved quotes')} ${nQuotes}`] : [])].join(' · '),
     };
     const choices = pills(groups, nQuotes).map((c) => (c.id === 'all' || c.id === QUOTES ? { ...c, label: ct(c.label) } : c));
     return (
       <Screen grid>
-        {items.length === 0 && !hasQuotes ? (
+        {items.length === 0 && !more ? (
           <StateNote art={EmptySaved} title={ct('Nothing saved yet')} body={ct('Tap “Save” inside any reader or story, and it waits for you here.')}>
             <Button title={ct('Open Nitnem')} tone="ghost" onPress={() => router.push('/nitnem')} />
           </StateNote>
@@ -218,6 +222,7 @@ export default function Favorites() {
             <ListGroup>{g.list.map(row)}</ListGroup>
           </React.Fragment>
         ))}
+        {chosen === 'all' ? <SavedShabads /> : null}
         {quotesShown(chosen) ? <SavedQuotes /> : null}
       </Screen>
     );
@@ -225,7 +230,7 @@ export default function Favorites() {
 
   return (
     <Screen grid>
-      {items.length === 0 && !hasQuotes ? (
+      {items.length === 0 && !more ? (
         <StateNote art={EmptySaved} body={ct('Nothing saved yet. Tap “Save” inside any reader or story.')}>
           {on('nitnem') ? <Button title={ct('Open Nitnem')} tone="ghost" onPress={() => router.push('/nitnem')} /> : null}
         </StateNote>
@@ -235,6 +240,7 @@ export default function Favorites() {
           {g.list.map(row)}
         </Group>
       ))}
+      <SavedShabads />
       <SavedQuotes />
     </Screen>
   );

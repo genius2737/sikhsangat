@@ -3065,7 +3065,10 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Times | ਕਿੰਨੀ ਵਾਰ | कितनी बार |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Its vidhi | ਇਸ ਦੀ ਵਿਧੀ | इसकी विधि |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | My number | ਮੇਰੀ ਗਿਣਤੀ | मेरी गिनती |
-| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Repeat with | ਕਿਸ ਨਾਲ ਦੁਹਰਾਓ | किसके साथ दोहराएँ |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Repeat with | ਕੀ ਸੁਣਨਾ | क्या सुनना |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The sound could not be fetched. Check your connection; the count waits. | ਆਵਾਜ਼ ਨਹੀਂ ਆ ਸਕੀ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ; ਗਿਣਤੀ ਉਡੀਕ ਕਰੇਗੀ। | आवाज़ नहीं आ सकी। अपना इंटरनेट देखें; गिनती रुकी रहेगी। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It goes on without a voice while you use the rest of the app, other apps, or with the screen off, and every time counts. Set the phone's media volume to about half. An iPhone holds it during a call and goes on after it. | ਇਹ ਬਿਨਾਂ ਆਵਾਜ਼ ਸੁਣੇ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਬਾਕੀ ਐਪ ਜਾਂ ਹੋਰ ਐਪਾਂ ਵਰਤਦੇ ਹੋ, ਜਾਂ ਸਕ੍ਰੀਨ ਬੰਦ ਹੋਵੇ, ਅਤੇ ਹਰ ਵਾਰ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਫ਼ੋਨ ਦੀ ਮੀਡੀਆ ਆਵਾਜ਼ ਅੱਧੀ ਕੁ ਰੱਖੋ। ਆਈਫ਼ੋਨ ਕਾਲ ਵੇਲੇ ਇਸਨੂੰ ਰੋਕਦਾ ਹੈ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਚਲਾਉਂਦਾ ਹੈ। | यह बिना आवाज़ सुनाई दिए चलता रहता है जब आप बाकी ऐप या दूसरे ऐप इस्तेमाल करते हैं, या स्क्रीन बंद हो, और हर बार गिनी जाती है। फ़ोन की मीडिया आवाज़ लगभग आधी रखें। आईफ़ोन कॉल के समय इसे रोकता है और बाद में फिर चलाता है। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | It goes on without a voice while you use other pages, and every time counts. Keep the app open in the browser, and set the volume to about half. | ਇਹ ਬਿਨਾਂ ਆਵਾਜ਼ ਸੁਣੇ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਹੋਰ ਪੰਨੇ ਵਰਤਦੇ ਹੋ, ਅਤੇ ਹਰ ਵਾਰ ਗਿਣੀ ਜਾਂਦੀ ਹੈ। ਐਪ ਨੂੰ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੁੱਲ੍ਹਾ ਰੱਖੋ, ਅਤੇ ਆਵਾਜ਼ ਅੱਧੀ ਕੁ ਰੱਖੋ। | यह बिना आवाज़ सुनाई दिए चलता रहता है जब आप दूसरे पन्ने इस्तेमाल करते हैं, और हर बार गिनी जाती है। ऐप को ब्राउज़र में खुला रखें, और आवाज़ लगभग आधी रखें। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Kirtan of this shabad | ਇਸ ਸ਼ਬਦ ਦਾ ਕੀਰਤਨ | इस शबद का कीर्तन |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | No recording can play here just now. You can still read and count. | ਇਸ ਵੇਲੇ ਇੱਥੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। ਤੁਸੀਂ ਪੜ੍ਹ ਅਤੇ ਗਿਣ ਸਕਦੇ ਹੋ। | इस समय यहाँ कोई रिकॉर्डिंग नहीं चल सकती। आप पढ़ और गिन सकते हैं। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Vidhi, as the old gutka gives it | ਵਿਧੀ, ਜਿਵੇਂ ਪੁਰਾਣੇ ਗੁਟਕੇ ਵਿੱਚ ਹੈ | विधि, जैसी पुराने गुटके में है |
@@ -6041,15 +6044,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/amritvela.tsx:116 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:110 | title | Calendar |
-| app/favorites.tsx:48 | label | Nitnem |
-| app/favorites.tsx:49 | label | Hukamnama |
-| app/favorites.tsx:50 | label | Guru Granth Sahib |
-| app/favorites.tsx:51 | label | Shabads |
-| app/favorites.tsx:52 | label | Stories |
-| app/favorites.tsx:53 | label | Baby names |
-| app/favorites.tsx:54 | label | Granths and Banis |
-| app/favorites.tsx:55 | label | Radio stations |
-| app/favorites.tsx:56 | label | Other |
+| app/favorites.tsx:50 | label | Nitnem |
+| app/favorites.tsx:51 | label | Hukamnama |
+| app/favorites.tsx:52 | label | Guru Granth Sahib |
+| app/favorites.tsx:53 | label | Shabads |
+| app/favorites.tsx:54 | label | Stories |
+| app/favorites.tsx:55 | label | Baby names |
+| app/favorites.tsx:56 | label | Granths and Banis |
+| app/favorites.tsx:57 | label | Radio stations |
+| app/favorites.tsx:58 | label | Other |
 | app/gurdwara-map.tsx:24 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:307 | text | SEARCH_FROM \|\| find.query) ? |
@@ -6079,7 +6082,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:224 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:229 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:74 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |

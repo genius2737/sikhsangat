@@ -182,12 +182,27 @@ const last = (p: Practice, id: string) => Object.keys(p.counts[id] || {}).sort()
 // ---------- search: the need in three languages, the first line, the Ang, the names of the need's tile and of the collection ----------
 // Numbers may be typed in Gurmukhi or Devanagari figures. say: a name in the app's language.
 const flat = (s: string) => s.replace(/[੦-੯०-९]/g, (d) => String((d.charCodeAt(0) & 15) - 6)).toLowerCase().normalize('NFC').replace(/[॥।,.]/g, ' ').replace(/\s+/g, ' ').trim();
+// Everyday words for a need, in the app's three languages: people type "loan" or "exam", and the old gutkas' needs say it otherwise.
+const SAID: [RegExp, string][] = [
+  [/poverty|money|wealth|income|savings|\bwant\b/i, 'loan debt loans debts salary cash rich ਪੈਸਾ ਪੈਸੇ ਕਰਜ਼ਾ ਕਰਜ਼ ਕਰਜਾ ਤਨਖ਼ਾਹ ਗਰੀਬੀ पैसा पैसे कर्ज कर्ज़ कर्जा क़र्ज़ वेतन गरीबी'],
+  [/stud(y|ies)|school|learning|clear and quick mind/i, 'exam exams test results marks education college ਪੜ੍ਹਾਈ ਇਮਤਿਹਾਨ ਪ੍ਰੀਖਿਆ ਸਕੂਲ पढ़ाई परीक्षा इम्तिहान स्कूल'],
+  [/mind keeps wandering|unrest|steady mind|worr|peace of mind/i, 'sleep insomnia stress tension anxiety depression ਨੀਂਦ ਟੈਨਸ਼ਨ ਤਣਾਅ ਚਿੰਤਾ नींद टेंशन तनाव चिंता'],
+  [/ill(ness)?\b|pain|fever|sickness|disease|unwell|health|trouble of the (eyes|stomach)/i, 'disease sick doctor hospital headache ਬਿਮਾਰੀ ਬੀਮਾਰੀ ਬਿਮਾਰ ਰੋਗ ਦਰਦ ਸਿਹਤ बीमारी बिमारी बीमार रोग दर्द सेहत'],
+  [/marriage|wedding|engagement|good (husband|match)/i, 'shaadi shadi vivah rishta ਵਿਆਹ ਸ਼ਾਦੀ ਰਿਸ਼ਤਾ शादी विवाह ब्याह रिश्ता'],
+  [/husband and wife|quarrels|harmony/i, 'fight divorce wife family problem ਝਗੜਾ ਲੜਾਈ ਪਤੀ ਪਤਨੀ झगड़ा लड़ाई पति पत्नी'],
+  [/\bcase\b|cases|prison|sentence|acquittal/i, 'jail police lawyer bail ਕੇਸ ਮੁਕੱਦਮਾ ਕਚਹਿਰੀ ਜੇਲ੍ਹ केस मुकदमा कचहरी जेल'],
+  [/job|promotion|higher post|high post|high position/i, 'naukri employment interview ਨੌਕਰੀ ਕੰਮ नौकरी काम'],
+  [/business|trade|profit/i, 'shop company ਕਾਰੋਬਾਰ ਦੁਕਾਨ ਵਪਾਰ कारोबार दुकान व्यापार'],
+  [/child|pregnan|son or daughter|birth/i, 'baby kids ਬੱਚਾ ਬੱਚੇ ਔਲਾਦ ਸੰਤਾਨ बच्चा बच्चे औलाद संतान'],
+  [/journey|abroad/i, 'travel visa foreign flight ਸਫ਼ਰ ਵਿਦੇਸ਼ ਵੀਜ਼ਾ सफर यात्रा विदेश वीज़ा वीजा'],
+  [/fear|spirits|enem|enmity|harm/i, 'afraid scared ghost ਡਰ ਭੂਤ ਦੁਸ਼ਮਣ डर भूत दुश्मन'],
+];
 export function search(c: Collection, q: string, say: (en: string) => string = (en) => en): Entry[] {
   const words = flat(q).split(' ').filter(Boolean);
   if (!words.length) return [];
   return c.rows.filter((r) => {
     const n = c.needs[r.n], names = [CATS.find((x) => x.id === n.cat)?.name || '', SETS.find((x) => x.id === setOf(r.id))?.name || TITLE];
-    const hay = flat([n.en, n.pa, n.hi, r.line, 'ang ਅੰਗ अंग', ...names, ...names.map(say)].join(' '));
+    const hay = flat([...SAID.filter(([re]) => re.test(n.en)).map(([, w]) => w), n.en, n.pa, n.hi, r.line, 'ang ਅੰਗ अंग', ...names, ...names.map(say)].join(' '));
     return words.every((w) => (/^\d+$/.test(w) ? r.ang === Number(w) : hay.includes(w)));
   });
 }

@@ -74,6 +74,7 @@ test('anything can be in the phone’s storage: what does not fit is dropped', (
 test('search finds by need, first line and Ang', () => {
   assert.ok(C.search(c, 'business').length >= 5); assert.ok(C.search(c, 'ਵਪਾਰ').length >= 3); assert.ok(C.search(c, 'व्यापार').length >= 3);
   assert.ok(C.search(c, 'ਤਾਤੀ ਵਾਉ').some((r) => r.s === 3085)); assert.ok(C.search(c, '819').every((r) => r.ang === 819));
+  for (const w of ['loan', 'debt', 'exam', 'sleep', 'ਪੈਸਾ', 'ਕਰਜ਼ਾ', 'ਕਰਜ਼', 'ਬਿਮਾਰੀ', 'पैसा', 'कर्ज', 'शादी', 'केस']) assert.ok(C.search(c, w).length, `everyday word: ${w}`);
   assert.deepEqual(C.search(c, '  '), []);
 });
 test('the number box: digits of any keyboard, nine at most, never letters', () => {
