@@ -809,16 +809,16 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, hea
   const letterInk = gurmukhi ? soft : t.ink; // letters standing in the place of a hidden Gurmukhi read at full strength
   const centre = heading ? { textAlign: 'center' as const } : null;
   // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
-  const script = (on: boolean | undefined, words: string | undefined, line: number) => (on && words
-    ? <Text style={{ color: letterInk, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8, ...centre }}>{words}</Text> : null);
+  const script = (on: boolean | undefined, words: string | undefined, line: number, font: string = fonts.medium) => (on && words
+    ? <Text style={{ color: letterInk, fontFamily: font, fontSize: sub, lineHeight: spaced(line), marginTop: 8, ...centre }}>{words}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
-  const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
+  const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub), fonts.devanagari) /* the other fonts have no Hindi letters */;
   // With two or three meanings on, each stands under a quiet label naming its language; one alone needs none under every
   // line (M8), its language is said once above the text. The first one chosen reads at full strength, the others softer.
   const meanings = [
     { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && tidyMeaning(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
     { key: 'meaningEn' as const, on: english, words: v.english, font: fonts.body, line: Math.ceil(sub * 1.65) },
-    { key: 'meaningHi' as const, on: !!hindi, words: v.hindi && tidyMeaning(v.hindi), font: fonts.body, line: GURMUKHI_LINE(sub) },
+    { key: 'meaningHi' as const, on: !!hindi, words: v.hindi && tidyMeaning(v.hindi), font: fonts.devanagari, line: GURMUKHI_LINE(sub) },
   ];
   if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (

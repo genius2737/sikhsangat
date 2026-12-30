@@ -52,8 +52,8 @@ export function SectionsPane({ sections, title, current, onPick }: { sections: S
                     accessibilityLabel={`${k + 1}. ${s.label}${here ? ', ' + reading : ''}`}
                     style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: radius.field, backgroundColor: here ? t.card : 'transparent', borderLeftWidth: 4, borderLeftColor: here ? t.accent : 'transparent' }}
                   >
-                    <Text style={[typo('body', `${k + 1}. ${s.label}`), { flex: 1, color: t.ink, fontFamily: here ? fonts.bold : fonts.body }]}>{`${k + 1}. ${s.label}`}</Text>
-                    {here ? <Text style={[typo('small', reading), { color: t.icon, fontFamily: fonts.bold }]}>{reading}</Text> : null}
+                    <Text style={[typo(here ? 'bodyStrong' : 'body', `${k + 1}. ${s.label}`), { flex: 1, color: t.ink }]}>{`${k + 1}. ${s.label}`}</Text>
+                    {here ? <Text style={[typo('small', reading), { color: t.icon }]}>{reading}</Text> : null}
                   </Pressable>
                 );
               })}

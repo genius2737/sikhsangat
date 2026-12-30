@@ -71,7 +71,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
     const common = { color: soft ? t.sub : t.ink };
     return gur
       ? <Text {...(gurmukhiLang(a11y) as object)} style={{ ...common, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{s}</Text>
-      : <Text style={{ ...common, fontFamily: fonts.body, fontSize: size - 2, lineHeight: Math.ceil((size - 2) * 1.65) }}>{s}</Text>;
+      : <Text style={[typo('body', s, size - 2), common, { lineHeight: Math.ceil((size - 2) * (script === 'devanagari' ? 1.9 : 1.65)) }]}>{s}</Text>;
   };
   const nameOf = (s: PathSection | undefined) => sectionName(L, model, s);
   const most = model.unit ? model.last ?? 0 : model.list.length;
@@ -154,7 +154,7 @@ export function SectionsPane({ verses, model, current, lang, wide, follows, plac
   return (
     <View {...swipe.panHandlers} onLayout={(e) => { const h = e.nativeEvent.layout.height; setLow((was) => was ?? h < ROOMY); }} accessibilityViewIsModal={!wide} style={{ flex: 1, backgroundColor: t.bg, borderRightWidth: 1, borderRightColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 16, borderBottomWidth: 1, borderBottomColor: t.line }}>
-        <Text accessibilityRole="header" style={[typo('label', L.title), { flex: 1, color: t.ink, fontFamily: fonts.medium }]}>{L.title}{model.unit ? ` · ${L.count[model.unit](most)}` : model.list.length ? ` · ${model.list.length}` : ''}</Text>
+        <Text accessibilityRole="header" style={[typo('label', L.title), { flex: 1, color: t.ink }]}>{L.title}{model.unit ? ` · ${L.count[model.unit](most)}` : model.list.length ? ` · ${model.list.length}` : ''}</Text>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={L.close} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.ink} />
         </Pressable>

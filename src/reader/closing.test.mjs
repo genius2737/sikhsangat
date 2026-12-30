@@ -60,4 +60,10 @@ test('the double danda gets its space too, a verse number stays joined, and Gurb
   assert.match(reader, /v\.hindi && tidyMeaning\(v\.hindi\)/);
   assert.doesNotMatch(reader, /tidyMeaning\(v\.gurmukhi/, 'the Gurbani line is shown as BaniDB gives it');
 });
+test('Hindi in the reader is drawn in the Hindi font: Mukta Mahee has no Hindi letters (boxes in place of words, 30 Dec 2026)', () => {
+  const reader = readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8'), pane = readFileSync(new URL('./SectionsPane.tsx', import.meta.url), 'utf8');
+  assert.match(reader, /script\(hindiTranslit, v\.hindiTranslit, GURMUKHI_LINE\(sub\), fonts\.devanagari\)/);
+  assert.match(reader, /key: 'meaningHi' as const[^\n]*font: fonts\.devanagari/);
+  assert.match(pane, /style=\{\[typo\('body', s, size - 2\), common/); assert.match(pane, /typo\('label', L\.title\), \{ flex: 1, color: t\.ink \}/);
+});
 console.log(`${n} closing mark tests passed`);

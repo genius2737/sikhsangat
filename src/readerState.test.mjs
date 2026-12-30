@@ -184,4 +184,4 @@ await test('each change is a new snapshot (useSyncExternalStore redraws only on 
   await settle();
 });
 
-console.log(`reader state: ${passed}/10 tests passed`);
+console.log(`reader state: ${passed}/11 tests passed`);
