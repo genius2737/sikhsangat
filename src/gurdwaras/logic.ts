@@ -261,6 +261,9 @@ function tidy(all: Place[]): Place[] {
   return out.slice(0, MAX_RESULTS);
 }
 
+// A big city has more Gurdwaras than one search brings: the page then says "Nearest 60", never that these are all.
+export const cutShort = (places: readonly unknown[] | null) => (places?.length ?? 0) >= MAX_RESULTS;
+
 // ---------- No location: what the screen says when it opens the city box instead ----------
 // 'blocked': the phone will not ask again (found before asking); the rest are what locate() reports after asking.
 export type NoLocation = 'blocked' | 'denied' | 'off' | 'unavailable';

@@ -1,7 +1,8 @@
 // One album's tracks, 50 at a time. Playing a track queues the album for next/previous.
 // With all=1 (the artist screen's "All tracks" row): every track by the artist, in every album.
+// With track=<id> (a saved recording): asks where that recording is, then shows it in its album.
 // Choosing another ragi on the player card opens that ragi's page (their album of the same name, else all tracks).
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { type, typo, useTheme } from '@/ui';
@@ -10,13 +11,47 @@ import { trCount } from '@/listen/say';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { searchReady, useTracks } from '@/library/hooks';
-import { albumLabel } from '@/library/logic';
+import { albumLabel, parseTrack } from '@/library/logic';
+import { getJson, HttpError } from '@/library/api';
 import { ragiAddress } from '@/listen/ragi';
 import { LibraryHeader, LibraryOff, ListCell, LoadState, PageFooter, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { useTitles } from '@/titles/useTitles';
 
-export default function Album() {
+// A saved recording knows only its id. Its album opens with the recording's name in the search box, so it stands in sight in a
+// long album too; clearing the box shows the whole album.
+function FindTrack({ id }: { id: string }) {
+  const ct = useChrome();
+  const list = useListStyle();
+  const [state, setState] = useState<'loading' | 'offline' | 'gone'>('loading');
+  const find = useCallback(() => {
+    setState('loading');
+    getJson(`track/${encodeURIComponent(id)}`).then((raw) => {
+      const x = parseTrack(raw);
+      if (x) router.replace({ pathname: '/library/album', params: { artist: x.artistId, name: x.artist, album: x.album, heading: x.heading, q: x.title } });
+      else setState('gone');
+    }).catch((e) => setState(e instanceof HttpError ? 'gone' : 'offline'));
+  }, [id]);
+  useEffect(find, [find]);
+  return (
+    <>
+      <Stack.Screen options={{ title: '' }} />
+      <FlatList key={list.numColumns} {...list} data={[]} renderItem={null} ListHeaderComponent={
+        <LibraryHeader>
+          {state === 'gone' ? <StateNote art={EmptyListen} body={ct('This recording was removed')} action={ct('Open the Library')} onAction={() => router.replace('/library')} /> : <LoadState load={state} retry={find} what="recordings" />}
+        </LibraryHeader>
+      } />
+    </>
+  );
+}
+
+export default function AlbumPage() {
+  const enabled = useLibraryOn();
+  const { track = '' } = useLocalSearchParams<{ track?: string }>();
+  return enabled && track ? <FindTrack id={String(track)} /> : <Album />;
+}
+
+function Album() {
   const t = useTheme();
   const ct = useChrome();
   const enabled = useLibraryOn();

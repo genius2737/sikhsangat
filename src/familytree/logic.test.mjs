@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   photoName,  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, changedFields, childrenOf, cleanDate, cleanTree, dateProblem, dateText, putBack,
-  createTree, displayName, exportTree, formOf, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
+  createTree, displayName, exportTree, formOf, freeName, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, printHtml,
   relationPath, relationsFrom, relinkParent, relinkSpouse, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkParent, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
 import { HI, PA, S } from './strings.ts';
@@ -493,6 +493,41 @@ test('saved data: missing or broken data gives an empty start, trees and setting
   assert.deepEqual(s.trees[0].people, t.people);
   assert.deepEqual(s.prefs, { largeText: true, highContrast: false, phonesInPrint: false });
 });
+test('a parent not filled in yet makes nobody a half brother or sister', () => {
+  let t = createTree('x', { name: 'Me', gender: 'm' }), dad, sis, mum;
+  const me = t.rootId;
+  [t, dad] = add(t, me, 'father', { name: 'Dad' });
+  [t, sis] = add(t, me, 'sister', { name: 'Sister' });
+  [t, mum] = add(t, me, 'mother', { name: 'Mum' });
+  assert.deepEqual([t.people[me].parents, t.people[sis].parents], [[dad, mum], [dad]]);
+  assert.deepEqual(siblingsOf(t, me), [{ id: sis, half: false }]);
+  assert.equal(relationsFrom(t, me).get(sis).english, 'Sister');
+  let other; [t, other] = add(t, sis, 'mother', { name: 'Second wife' });
+  assert.deepEqual([siblingsOf(t, me), t.people[sis].parents], [[{ id: sis, half: true }], [dad, other]]);
+  assert.equal(relationsFrom(t, me).get(sis).english, 'Half-sister');
+});
+test('a father added after a brother takes the place of the parent with no name, and the mother still fits', () => {
+  let t = createTree('x', { name: 'Me', gender: 'm' }), bro, dad, mum;
+  const me = t.rootId;
+  [t, bro] = add(t, me, 'brother', { name: 'Brother' });
+  const blank = t.people[me].parents[0];
+  t = { ...t, rootId: blank };
+  [t, dad] = add(t, me, 'father', { name: 'Dad' });
+  assert.deepEqual([t.people[me].parents, t.people[bro].parents, t.people[blank], t.rootId], [[dad], [dad], undefined, dad]);
+  [t, mum] = add(t, me, 'mother', { name: 'Mum' });
+  assert.deepEqual(t.people[me].parents, [dad, mum]);
+  // Somebody of whom anything is known is kept.
+  let u = createTree('x', { name: 'Me' }), b2, d2; [u, b2] = add(u, u.rootId, 'brother', { name: 'B' });
+  const known = u.people[b2].parents[0];
+  u = updatePerson(u, known, { place: 'Lahore' });
+  [u, d2] = add(u, u.rootId, 'father', { name: 'Dad' });
+  assert.deepEqual(u.people[u.rootId].parents, [known, d2]);
+});
+test('a copy opened beside its own tree has a name of its own', () => {
+  assert.equal(freeName('Narang', []), 'Narang');
+  assert.equal(freeName('Narang', [{ name: 'Narang' }]), 'Narang (2)');
+  assert.equal(freeName('Narang', [{ name: 'Narang (2)' }, { name: 'Narang' }]), 'Narang (3)');
+});
 test('the printable page lists every generation, escapes names and leaves phones out unless asked', () => {
   let { t, ids } = family();
   t = updatePerson(t, ids.me, { name: '<img src=x onerror=alert(1)>', phone: '98765' });
@@ -503,6 +538,7 @@ test('the printable page lists every generation, escapes names and leaves phones
   assert.ok(printHtml(t, { phones: true }).includes('98765'));
   assert.equal((html.match(/<h2>/g) || []).length, layout(t, t.rootId, []).rows.length);
   assert.ok(html.includes('Children of'));
+  assert.ok(html.includes('25-10-2026'), 'the date as the app writes dates');
 });
 test('limits: a full tree refuses more people', () => {
   const people = {};

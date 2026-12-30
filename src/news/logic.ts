@@ -2,7 +2,7 @@
 // directly. The server (backend/news.js) reads the papers' feeds; this file checks what comes back, keeps the phone's
 // own choices (topics, sources) and filters the list. Every item opens the paper's own page.
 
-import { dateIn, localDate } from '../chrome/dates.ts';
+import { dateIn, localDate, pageLocale } from '../chrome/dates.ts';
 
 export type Topic = { id: string; label: string };
 export type Source = { id: string; name: string; lang: string; site: string; official: boolean };
@@ -235,7 +235,7 @@ export function storyTime(iso: string, locale?: string): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const d = new Date(t);
-  return `${localDate(d, locale, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', ...(locale ? { hourCycle: 'h23' as const } : {}) })}`;
+  return `${localDate(d, locale, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(locale ?? pageLocale('en'), { hour: '2-digit', minute: '2-digit', ...(locale ? { hourCycle: 'h23' as const } : {}) })}`;
 }
 
 // The gallery list from the server: only photos with a credit and our own server's image address.

@@ -102,11 +102,12 @@ export default function SyncedText() {
     <Text style={[typo('small', NOT_VERIFIED), { color: t.onNavySub, marginTop: 16 }]}>{NOT_VERIFIED}</Text>
   ) : null;
   const cur = currentWord(tm, now);
+  const lit = ct('Gurbani, lit as it is read.'); // word timings are of paath; the lines of a kirtan are in KirtanLines
 
   return (
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 12 }}>
-      <Text style={[typo('small', ct('Gurbani, lit as it is sung.')), { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
-        {ct('Gurbani, lit as it is sung.')} {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
+      <Text style={[typo('small', lit), { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
+        {lit} {(DEBUG && !hideDev) ? TIER_NOTE[tm.tier] : ''}
       </Text>
       {(DEBUG && !hideDev) && on('karaoke_library') && !tm.verified ? <Text style={[typo('small', NOT_VERIFIED_NOTE), { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
       {three ? <LanguageChooser navy style={{ marginBottom: 12 }} /> : null}
