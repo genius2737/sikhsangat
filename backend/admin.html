@@ -220,6 +220,7 @@
   /* Narrower windows (a 1365 px laptop with the menu): text columns give up room first. */
   @media (max-width:1500px) { #tbl td .cell { max-width:200px; } #tbl th, #tbl td { padding:6px 8px; } #tbl td.act .wrap { max-width:290px; } #tbl .lo2 { display:none; } }
   @media (max-width:1100px) { #tbl td .cell { max-width:150px; } }
+  @media (max-width:1500px) { body.has-preview #tbl .lo { display:none; } } /* beside an open preview the name keeps its room */
   /* Seva points leaderboard: on a phone the country and day columns give way, so Hide and Remove stay in view. */
   @media (max-width:600px) { #ptRows .ptx { display:none; } #ptRows th, #ptRows td { padding:6px 4px; } #ptRows td.act .wrap { flex-direction:column; } }
   @media (max-width:600px) { #ptForm th, #ptForm td { padding:6px 4px; white-space:normal; } #ptForm td .ptW { width:60px !important; } #ptForm td .ptS { width:84px !important; } }
@@ -1974,7 +1975,7 @@ async function pictureFile(id) {
   const blob = await r.blob();
   return new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
 }
-const pictureBox = (src, c) => (c ? `<div style="position:relative;overflow:hidden;width:260px;aspect-ratio:${c.ratio};margin:0 auto"><img src="${src}" alt="" style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"></div>` : `<img src="${src}" alt="" style="display:block;max-width:100%;max-height:60vh;margin:0 auto">`);
+const pictureBox = (src, c) => (c ? `<div style="position:relative;overflow:hidden;width:260px;aspect-ratio:${c.ratio};margin:0 auto 16px"><img src="${src}" alt="" style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"></div>` : `<img src="${src}" alt="" style="display:block;max-width:100%;max-height:60vh;margin:0 auto 16px">`);
 
 // ---------- App screens without a dashboard list: drawn from the same source the app uses ----------
 const verseHtml = (v) => `<div class="pv-verse"><div class="pv-gur" lang="pa">${esc(v.gurmukhi)}</div>${v.translit ? `<div class="pv-mute">${esc(v.translit)}</div>` : ''}${v.english ? `<div>${esc(v.english)}</div>` : ''}</div>`;
@@ -3199,7 +3200,7 @@ function renderTable(flashId) {
       ${orderable ? `<td class="ord"><div class="wrap"><span class="n">${i + 1}</span>
         <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}><span class="i i-arrow-up" aria-hidden="true"></span></button>
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}><span class="i i-arrow-down" aria-hidden="true"></span></button></div></td>` : ''}
-      ${cols.map((c, ci) => `<td${loCls(ci, c.key)}><div class="cell"${SAYS.has(c.key) ? ` data-label="${esc(c.label)}"` : ''}${c.type === 'select' ? ' data-ours' : ''} title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div>${!ci && view.hidden.has(r.id) ? '<span class="badge">Hidden in the app</span>' : ''}</td>`).join('')}
+      ${cols.map((c, ci) => `<td${loCls(ci, c.key)}><div class="cell"${SAYS.has(c.key) ? ` data-label="${esc(c.label)}"` : ''}${c.type === 'select' ? ' data-ours' : ''} title="${esc(r[c.key])}">${esc(r[c.key]) || `<span class="hint">${esc(c.blankLabel || '—')}</span>`}</div>${!ci && view.hidden.has(r.id) ? '<span class="badge">Hidden in the app</span>' : ''}</td>`).join('')}
       <td class="act"><div class="wrap">${k === 'bani_audio' || k === 'granth_audio' ? approveBtn(r) : ''}${k === 'radio' && r.status === 'hidden' ? reshowBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button>${(schema.hideable || []).includes(k) && (parityOn() || view.hidden.has(r.id)) ? `<button class="sm" data-hide="${esc(r.id)}" aria-label="${view.hidden.has(r.id) ? 'Show' : 'Hide'} ${esc(r[cols[0].key])}">${view.hidden.has(r.id) ? 'Show' : 'Hide'}</button>` : ''}<button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}${IN_APP_LISTS.has(k) ? inAppLine(k, r) : ''}${k === 'radio' ? stationLine(r) : ''}</td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}">${view.noAudio && !view.q.trim() ? emptyState('EmptySaved', 'Every item here has something to play.') : emptyState('EmptySearch', `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`)}</td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;

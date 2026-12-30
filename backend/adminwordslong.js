@@ -239,6 +239,7 @@ module.exports = {
   'opens official site (its stream is not https)': 'ਅਧਿਕਾਰਤ ਸਾਈਟ ਖੋਲ੍ਹਦਾ ਹੈ (ਇਸ ਦਾ ਪ੍ਰਸਾਰਣ https ਨਹੀਂ)',
   'opens official site': 'ਅਧਿਕਾਰਤ ਸਾਈਟ ਖੋਲ੍ਹਦਾ ਹੈ',
   '· <1>failed in the app {n1} time{s}</1>, last {x2}': '· <1>ਐਪ ਵਿੱਚ {n1} ਵਾਰ ਨਹੀਂ ਚੱਲਿਆ</1>, ਪਿਛਲੀ ਵਾਰ {x2}',
+  '<1>failed in the app {n1} time{s}</1>, last {x2}': '<1>ਐਪ ਵਿੱਚ {n1} ਵਾਰ ਨਹੀਂ ਚੱਲਿਆ</1>, ਪਿਛਲੀ ਵਾਰ {x2}',
   'failed in the app {n1} time{s}': 'ਐਪ ਵਿੱਚ {n1} ਵਾਰ ਨਹੀਂ ਚੱਲਿਆ',
   'Clear the failure count of {x1}': '{x1} ਦੇ ਨਾ ਚੱਲਣ ਦੀ ਗਿਣਤੀ ਸਾਫ਼ ਕਰੋ',
   'In the app (Radio on): {x1}{x2}': 'ਐਪ ਵਿੱਚ (ਰੇਡੀਓ ਚਾਲੂ): {x1}{x2}',
