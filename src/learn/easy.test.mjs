@@ -163,7 +163,7 @@ test('stopping the placement check: the question on screen counts as a miss', ()
 test('a tap on a letter or a sound changes what is shown and never moves what is under the finger', () => {
   const level = read('src/learn/pages/level.tsx'), chart = read('src/learn/pages/barakhadi.tsx');
   assert.match(level, /useState\(0\); \/\/ a letter is always shown/); // the row above the grid is there from the start
-  assert.match(chart, /const shown = detail\?\.glyph === one\.glyph \? detail : parseKey\(syllableKey\(one\.glyph, COLUMNS\[0\]\.name\)\)!/);
+  assert.match(chart, /const shown = detail\?\.glyph === one\.glyph \? detail : parseKey\(rowKeys\(one\.glyph\)\[0\]\)!/);
   assert.ok(chart.indexOf('COLUMNS.map((c) => syllable(syllableKey(l.glyph') < chart.lastIndexOf('detailCard : null'), 'in the whole chart the large card opens under its row');
 });
 test('a sound is promised only where there is one', () => {

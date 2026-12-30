@@ -2,15 +2,22 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COLUMNS, CONSONANTS, barakhadiQuestion, barakhadiRound, parseKey, rowKeys, rowMastered, syllableKey, barakhadiTrack } from './barakhadi.ts';
+import { LETTERS } from '../data/gurmukhi.ts';
 import { EMPTY_ADAPT, recordQuestion } from './adapt.ts';
 import { seeded } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 
-test('32 consonant rows, no vowel carriers, 10 columns', () => {
+test('all 35 letters have a row: 32 consonants with ten boxes, and the three vowel carriers with the signs they take', () => {
   assert.equal(CONSONANTS.length, 32);
   assert.ok(!CONSONANTS.some((l) => 'ੳਅੲ'.includes(l.glyph)));
+  const row = (g) => rowKeys(g).map((k) => { const s = parseKey(k); return `${s.text} ${s.vowel} ${s.roman}`; });
+  assert.deepEqual(row('ੳ'), ['ਉ aunkar u', 'ਊ dulainkar oo', 'ਓ hora o']);
+  assert.deepEqual(row('ਅ'), ['ਅ mukta a', 'ਆ kanna aa', 'ਐ dulavan ai', 'ਔ kanaura au']);
+  assert.deepEqual(row('ੲ'), ['ਇ sihari i', 'ਈ bihari ee', 'ਏ lavan e']);
+  assert.equal(LETTERS.flatMap((l) => rowKeys(l.glyph)).length, 330);
+  assert.match(readFileSync(new URL('./pages/barakhadi.tsx', import.meta.url), 'utf8'), /\{LETTERS\.map\(\(l, i\)/, 'the page shows all of them');
   assert.equal(COLUMNS.length, 10);
   assert.equal(rowKeys('ਕ').length, 10);
 });
@@ -19,11 +26,11 @@ test('syllables are the consonant plus the sign, with the sound in English lette
   assert.equal(parseKey(syllableKey('ਕ', 'mukta')).roman, 'ka');
   assert.equal(parseKey(syllableKey('ਕ', 'kanna')).text, 'ਕਾ');
   assert.equal(parseKey(syllableKey('ਖ', 'sihari')).roman, 'khi');
-  assert.equal(parseKey('bk:ਅ:kanna'), null);
+  assert.equal(parseKey('bk:ਅ:sihari'), null, 'not every sign goes on a vowel carrier');
   assert.equal(parseKey('nonsense'), null);
 });
 test('every question has exactly one right option and no repeated option', () => {
-  for (const l of CONSONANTS) for (const k of rowKeys(l.glyph)) {
+  for (const l of LETTERS) for (const k of rowKeys(l.glyph)) {
     const q = barakhadiQuestion(k, seeded(7));
     assert.ok(q.options.includes(q.answer));
     assert.equal(new Set(q.options).size, q.options.length);
@@ -50,7 +57,7 @@ test('it sits behind feat_barakhadi, on by default (20 Dec 2026), and plays the 
   assert.match(screen, /<SpeakRow sound=\{sound\} text=\{detail\.text\}/, 'the chart');
   assert.match(screen, /chosen && sound\.enabled \? [^\n]*<SpeakRow sound=\{sound\} text=\{q\.text\}/, 'after an answer, never before it');
   const items = JSON.parse(src('backend/gurmukhi-sound-items.json')).map((i) => i.text.normalize('NFC'));
-  for (const c of CONSONANTS) for (const k of rowKeys(c.glyph)) assert.ok(items.includes(parseKey(k).text.normalize('NFC')), `${k} has a place for a recording`);
+  for (const c of LETTERS) for (const k of rowKeys(c.glyph)) assert.ok(items.includes(parseKey(k).text.normalize('NFC')), `${k} has a place for a recording`);
   assert.match(src('src/learn/pages/barakhadi.tsx'), /on\('barakhadi'\)/);
 });
 test('the chart is called Painti Akhri in every language (owner, 30 Dec 2026); the old word is only a word to search by', () => {
