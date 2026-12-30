@@ -129,7 +129,7 @@ export default function Radio() {
       </View>
       {here?.play ? <InPageMark current={inPage?.url === (row.embed || row.url)} /> : it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
-    <FavButton item={{ key: stationFavKey(st, favIds), title: st.label }} />
+    <FavButton item={{ key: stationFavKey(st, favIds), title: stName }} />
     {star ? (
       <Pressable
         onPress={() => (faved ? savedIds.forEach((id) => toggleFav(FAV_PREFIX + id)) : toggleFav(FAV_PREFIX + st.id))}
