@@ -11,7 +11,7 @@ import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { sourceLine } from '@/devnotes/logic';
 import { DEBUG } from '@/debug';
 import { getMaryadas } from '@/sources/api';
-import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
+import { CHANDI_DI_VAAR, DASAM_STARTS, NANDLAL_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
 import { ContinueRow, LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
 import { unitName } from '@/sources/strings';
 import { BadLink } from '@/sources/BadLink';
@@ -109,6 +109,14 @@ function Shabads({ src }: { src: 'N' | 'R' }) {
   const pill = (id: number) => <Pill key={id} label={L.sectionN(nth.get(id)!)} onPress={() => openTarget({ kind: 'shabad', src, n: id })} />;
   return (
     <>
+      {src === 'N' ? (
+        <>
+          <SectionTitle title={L.starts} />
+          <ListGroup>
+            {NANDLAL_STARTS.map((s) => <ListItem key={s.id} label={s[lang]} detail={L.sectionN(nth.get(s.id)!)} onPress={() => openTarget({ kind: 'shabad', src, n: s.id })} />)}
+          </ListGroup>
+        </>
+      ) : null}
       {arrange(more, src === 'N' ? 's:nandlal' : 's:rehit', SHABAD_RUNS[src], (run) => ID.run(src, run.from)).map((run) => (
         <View key={run.from} style={{ marginBottom: 6 }}>
           {run.writer && run.writer !== SOURCES[src].en ? <SectionTitle title={renamedAs(more, ID.run(src, run.from), lang) ?? ct(run.writer)} /> : null}

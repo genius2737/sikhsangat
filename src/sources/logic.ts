@@ -70,6 +70,15 @@ export const SHABAD_RUNS: Record<'N' | 'R', ShabadRun[]> = {
   ],
 };
 
+// Where the works of Bhai Nand Lal Ji begin among those shabads: only the ones whose own first line in BaniDB names them (read
+// 30 Dec 2026: "ਰੁਬਾਈਆਣ" in 30063, "ਜ਼ਿੰਦਗੀ ਨਾਮਾ" in 32001, "ਗੰਜ ਨਾਮਾ" in 30065, "ਜੋਤਿ ਬਿਗਾਸ" in 30081). What stands before them has no heading, so it gets no name.
+export const NANDLAL_STARTS: { id: number; en: string; pa: string; hi: string }[] = [
+  { id: 30063, en: 'Rubaiyan', pa: 'ਰੁਬਾਈਆਣ', hi: 'रुबाइयाँ' },
+  { id: 32001, en: 'Zindagi Nama', pa: 'ਜ਼ਿੰਦਗੀ ਨਾਮਾ', hi: 'ज़िंदगी नामा' },
+  { id: 30065, en: 'Ganj Nama', pa: 'ਗੰਜ ਨਾਮਾ', hi: 'गंज नामा' },
+  { id: 30081, en: 'Joti Bigas', pa: 'ਜੋਤਿ ਬਿਗਾਸ', hi: 'जोति बिगास' },
+];
+
 // How many banis GET /v2/banis listed on 2026-11-20. The Feature check compares the live count with what the app shows.
 export const API_BANI_COUNT = 104;
 
@@ -98,7 +107,7 @@ export const DASAM_STARTS: { key: string; en: string; pa: string; hi: string; pa
 
 // Chandi di Vaar and the Dasam Bani banis named beside it, as BaniDB bani ids (GET /v2/banis).
 export const CHANDI_DI_VAAR = 13;
-export const DASAM_FEATURED = [13, 12, 25, 26, 4, 8, 29, 3, 5];
+export const DASAM_FEATURED = [13, 12, 25, 26, 4, 8, 29, 5];
 
 // ---------- verses ----------
 

@@ -8,7 +8,7 @@ import {
   API_BANI_COUNT, CHANDI_DI_VAAR, DASAM_FEATURED, DASAM_IDS, DASAM_REVIEW_IDS, DASAM_STARTS, MIN_LINE_MS, NITNEM_IDS, PAGES, SEARCH_SOURCES,
   SHABAD_RUNS, SOURCES, aidsOf, buildFolders, chapterText, completeness, inPages, lengthChoices, lineMs, pageOf, parseLine, parseReaderKey,
   parseSearch, parseTarget, problemOf, readerKey, savedTitle, searchPath, sectionsOf, shabadPage, targetParams, touchKey, baniVerses,
-  chapters, cleanLast, lastHref, lastPlace, unitOf,
+  NANDLAL_STARTS, chapters, cleanLast, lastHref, lastPlace, unitOf,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
 import { S, unitName } from './strings.ts';
@@ -234,6 +234,11 @@ test('a page language put back to the app\'s own follows the app again', () => {
   assert.match(code('src/sources/components.tsx'), /setLang\(l, app\)/);
 });
 test('one line is not "1 lines"', () => { assert.equal(S.en.results(1), '1 line'); assert.equal(S.pa.results(1), '1 ਪੰਕਤੀ'); assert.equal(S.hi.results(1), '1 पंक्ति'); });
+test('the works of Bhai Nand Lal Ji that name themselves are listed where they begin', () => {
+  const ids = SHABAD_RUNS.N.flatMap((r) => r.ids);
+  assert.deepEqual(NANDLAL_STARTS.map((s) => [s.en, ids.indexOf(s.id) + 1]), [['Rubaiyan', 64], ['Zindagi Nama', 65], ['Ganj Nama', 575], ['Joti Bigas', 591]]);
+  assert.match(code('app/granths/source.tsx'), /NANDLAL_STARTS\.map/);
+});
 test('591 sections of Bhai Nand Lal Ji are a number to type and folded fifties, numbered as the reader numbers them', () => {
   const s = code('app/granths/source.tsx');
   assert.match(s, /run\.ids\.length <= FIFTY \?/);
