@@ -41,7 +41,7 @@ function PersonCard({ p, lang, professions }: { p: Person; lang: Lang; professio
     <Card style={{ marginTop: 12 }} accessibilityLabel={`${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city}`}>
       <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
       <Text style={[typo('label', prof ? nameIn(prof, lang) : p.profession), { color: t.icon, marginTop: 2 }]}>{prof ? nameIn(prof, lang) : p.profession}</Text>
-      <Text style={[typo('small', p.city), { color: t.sub, marginTop: 4 }]}>{p.city} · {p.experience} {w(p.experience === 1 ? 'year' : 'years', lang)}</Text>
+      <Text style={[typo('small', p.city), { color: t.sub, marginTop: 4 }]}>{p.city} · {p.experience} {w(p.experience === 1 ? 'oneYear' : 'years', lang)}</Text>
       {langs ? <Text style={[typo('small', langs), { color: t.sub, marginTop: 2 }]}>{w('speaks', lang)}: {langs}</Text> : null}
       <View style={{ marginTop: 10 }}>
         {phone ? <><Text selectable style={[typo('bodyStrong', phone), { color: t.ink, marginBottom: 8 }]}>{phone}</Text><Button title={copied ? w('copied', lang) : w('copy', lang)} tone="ghost" icon="copy-outline" onPress={async () => { try { await Clipboard.setStringAsync(phone); setCopied(true); } catch { setProblem('copyFailed'); } }} /></> : <Button title={busy ? w('sending', lang) : w('showPhone', lang)} onPress={showPhone} disabled={busy} />}

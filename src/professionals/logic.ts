@@ -24,7 +24,7 @@ export const WORDS: Record<string, L3> = {
   moreFailed: { en: 'More names could not be loaded. Check the internet and try again.', pa: 'ਹੋਰ ਨਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'और नाम लोड नहीं हो सके। इंटरनेट देखें और फिर कोशिश करें।' },
   failed: { en: 'The list could not be read. Check the internet and try again.', pa: 'ਸੂਚੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'सूची पढ़ी नहीं जा सकी। इंटरनेट देखें और फिर कोशिश करें।' },
   retry: { en: 'Try again', pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर कोशिश करें' },
-  year: { en: 'year of experience', pa: 'ਸਾਲ ਦਾ ਤਜਰਬਾ', hi: 'साल का अनुभव' },
+  oneYear: { en: 'year of experience', pa: 'ਸਾਲ ਦਾ ਤਜਰਬਾ', hi: 'साल का अनुभव' },
   years: { en: 'years of experience', pa: 'ਸਾਲ ਦਾ ਤਜਰਬਾ', hi: 'साल का अनुभव' },
   speaks: { en: 'Languages', pa: 'ਭਾਸ਼ਾਵਾਂ', hi: 'भाषाएँ' },
   copy: { en: 'Copy the number', pa: 'ਨੰਬਰ ਕਾਪੀ ਕਰੋ', hi: 'नंबर कॉपी करें' },
