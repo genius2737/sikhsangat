@@ -42,6 +42,7 @@ const { describe, AREAS, ACTIONS } = require('./changelog'); let changes = 0;
 for (const area of Object.keys(AREAS)) for (const x of ['l01', 'recorders']) for (const act of ['', ...Object.keys(ACTIONS)]) {
   const line = describe({ method: 'POST', parts: ['api', 'admin', area, x, act], body: {}, steps: [], labels: { rows: (c) => AREAS[c] || c } }); LATIN(line, ['l01', 'SikhLive', 'YouTube']); changes++;
 }
+for (const t of ['Slow', 'Quick', 'BaniDB did not answer (timed out). The app would show its saved copy, if it has one.', 'has a word like Shabad, Raag, Kirtan, Live, Album or Part; is used by very few tracks', 'is a track title or part of one; is written like a title, all capitals', 'Meditative Gurbani: recordings <1>15</1>', 'Imported 5168 items · Published to app', 'Deleted · Published to app', 'App folders and banis', 'Banis (BaniDB)', 'Granths and sources (BaniDB)']) LATIN(t, ['BaniDB']);
 for (const t of ['Library: an artist changed', 'From the CSV: none', 'Station check: Not checked. It has no address that plays inside the app, so the app does not list it.', 'Raag Gujri (Ang 489 to 526)', 'Raag Asa (Ang 347 to 488)']) LATIN(t, ['CSV']);
 ok(`notes of the previews and ${changes} lines of the Changes page`);
 console.log('\nadminwordspage: all tests passed');

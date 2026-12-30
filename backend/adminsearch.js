@@ -50,7 +50,9 @@ const NAMES = {
   sakhis: ['title', 'guru'], gurus: ['name'], radio: ['name'], kirtan: ['title', 'artist'], events: ['title', 'gurmukhi'], names: ['name', 'gurmukhi'],
   learn_words: ['gurmukhi', 'roman', 'english'], learn_sentences: ['gurmukhi', 'roman', 'english'], learn_passages: ['title', 'titleEnglish'], speak_lines: ['gurmukhi', 'roman', 'english'],
   harmonium_lessons: ['title', 'code'], harmonium_exercises: ['title'], harmonium_melodies: ['title'],
-  vyakhya: ['title', 'speaker'], sources: ['name'], tv_lists: ['title'], bani_audio: ['title', 'artist'], granth_audio: ['title', 'artist'], announcements: ['title'],
+  sikh_terms: ['term', 'gurmukhi', 'hindi'], personalities: ['name', 'gurmukhi'], historic_gurdwaras: ['name', 'gurmukhi'], city_gurdwaras: ['name', 'gurmukhi'], guru_facts: ['name'],
+  questions: ['question', 'questionPa', 'questionHi'], topics: ['name', 'namePa', 'nameHi'], journeys: ['place', 'placePa', 'placeHi'],
+  vyakhya: ['title', 'speaker'], sources: ['name'], tv_lists: ['name'], bani_audio: ['title', 'artist'], granth_audio: ['title', 'artist'], announcements: ['title'],
 };
 // Sargam notation is letters like S R G M: it would match almost any short word, so it is not searched.
 const SKIP_FIELDS = new Set(['notation']);

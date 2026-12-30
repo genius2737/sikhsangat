@@ -144,7 +144,7 @@ async function stBar(act) {
   if (act === 'undo') return stChange({ op: 'undo' });
   if (act === 'history') {
     const h = ST.data.history;
-    const answer = ask('History', h.length ? `<div class="st-pick" role="radiogroup" aria-label="Changes">${h.map((x) => `<label><input type="radio" name="stHist" value="${esc(x.id)}"><span>${esc(new Date(x.at).toLocaleString())} · ${esc(x.what)}</span></label>`).join('')}</div><p class="hint">Restore goes back to how it was just before the chosen change.</p>` : '<p>No changes yet.</p>', h.length ? 'Restore' : 'Close');
+    const answer = ask('Last changes', h.length ? `<div class="st-pick" role="radiogroup" aria-label="Changes">${h.map((x) => `<label><input type="radio" name="stHist" value="${esc(x.id)}"><span>${esc(new Date(x.at).toLocaleString())} · ${esc(x.what)}</span></label>`).join('')}</div><p class="hint">Restore goes back to how it was just before the chosen change.</p>` : '<p>No changes yet.</p>', h.length ? 'Restore' : 'Close');
     if (!(await answer) || !h.length) return;
     const c = $('input[name="stHist"]:checked');
     return c ? stChange({ op: 'restore', id: c.value }) : toast('No change was chosen.', true);
