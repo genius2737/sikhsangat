@@ -40,7 +40,7 @@ export const GAME_TEXT: Record<string, { pa: string; hi: string }> = {
   'Opening the shabad': { pa: 'ਸ਼ਬਦ ਖੋਲ੍ਹ ਰਹੇ ਹਾਂ', hi: 'शबद खोल रहे हैं' },
   'This piece is not available.': { pa: 'ਇਹ ਰਚਨਾ ਮੌਜੂਦ ਨਹੀਂ ਹੈ।', hi: 'यह रचना उपलब्ध नहीं है।' },
   'Back to the list': { pa: 'ਸੂਚੀ ਵਿੱਚ ਵਾਪਸ', hi: 'सूची में वापस' },
-  'Back': { pa: 'ਪਿੱਛੇ', hi: 'पीछे' },
+  'Back': { pa: 'ਪਿੱਛੇ', hi: 'वापस' },
   'Score {score}, combo {combo}': { pa: 'ਅੰਕ {score}, ਲਗਾਤਾਰ {combo}', hi: 'अंक {score}, लगातार {combo}' },
   'Score {score}': { pa: 'ਅੰਕ {score}', hi: 'अंक {score}' },
   'Combo {combo}': { pa: 'ਲਗਾਤਾਰ {combo}', hi: 'लगातार {combo}' },

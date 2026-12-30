@@ -72,7 +72,7 @@ export function SaPicker({ x }: { x: Experience }) {
       <Label x={x}>{ct('Sa (scale)')}</Label>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {btn('remove', ct('Lower Sa by one step'), () => pick(i - 1), i <= 0)}
-        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Sa sounds at')} accessibilityValue={{ text: pitch(SA_OPTIONS[i]?.spoken ?? 'C') }}
+        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Sa sounds at')} aria-valuetext={pitch(SA_OPTIONS[i]?.spoken ?? 'C')}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => pick(i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))}
           style={{ flex: 1, alignItems: 'center' }}>
           <Text style={[typo('title', saLine, scaled(x, 22)), { color: t.ink }]}>{saLine}</Text>
@@ -130,7 +130,7 @@ export function Bellows({ x, allowPump, onLevel }: { x: Experience; allowPump: b
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={pump ? ct('Bellows air') : ct('Bellows volume')}
-        accessibilityValue={{ min: 0, max: 100, now: Math.round(shown * 100) }}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(shown * 100)}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment')}
         style={[{ height: MIN_TOUCH + 12, borderRadius: radius.chip, backgroundColor: t.sand, overflow: 'hidden', borderWidth: x.highContrast ? 2 : 0, borderColor: t.ink }, web?.style]}
@@ -206,7 +206,7 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
       <Label x={x}>{ct('Metronome')}</Label>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         <Pill label="" icon="remove" onPress={() => setBpm(bpm - 5)} accessibilityLabel={ct('Slower')} />
-        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Tempo')} accessibilityValue={{ text: ct('{n} beats per minute', { n: bpm }) }}
+        <View accessible accessibilityRole="adjustable" accessibilityLabel={ct('Tempo')} aria-valuetext={ct('{n} beats per minute', { n: bpm })}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => setBpm(bpm + (e.nativeEvent.actionName === 'increment' ? 5 : -5))}
           style={{ minWidth: 72, alignItems: 'center' }}>
           <Text style={[type.title, { color: t.ink, fontSize: scaled(x, 22) }]}>{bpm}</Text>

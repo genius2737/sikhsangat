@@ -261,7 +261,7 @@ function Strip({ width, total, x, onGo, whiteW, lit }: { width: number; total: n
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={ct('Move along the keyboard')}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round((x / Math.max(1, total - width)) * 100) }}
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((x / Math.max(1, total - width)) * 100)}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onGo(x + (e.nativeEvent.actionName === 'increment' ? step : -step))}
     >

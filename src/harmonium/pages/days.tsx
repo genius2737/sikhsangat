@@ -42,7 +42,7 @@ function Days() {
       {title}
       <Head x={x}>{ct('30-day harmonium course')}</Head>
       <Body x={x} bold style={{ marginTop: 14 }}>{ct('{n} of 30 days done', { n: done })}</Body>
-      <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: COURSE_DAYS, now: done }} style={{ height: 8, borderRadius: radius.round, backgroundColor: t.sand, marginTop: 8, overflow: 'hidden' }}>
+      <View accessibilityRole="progressbar" aria-valuemin={0} aria-valuemax={COURSE_DAYS} aria-valuenow={done} style={{ height: 8, borderRadius: radius.round, backgroundColor: t.sand, marginTop: 8, overflow: 'hidden' }}>
         <View style={{ height: 8, width: `${(done / COURSE_DAYS) * 100}%`, backgroundColor: t.gold }} />
       </View>
 

@@ -6,7 +6,7 @@
 // scrolls above and a keyboard docked along the bottom that never takes more than 40% of the height (uprightLayout).
 // A lesson step (`follow`) never turns the phone or asks for it: it follows how the phone is held.
 import React, { useCallback, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, column, hasGurmukhi, radius, type, typo, useTheme } from '@/ui';
@@ -26,6 +26,14 @@ import { midiOf } from './logic';
 import { keyWidth } from './guided';
 import { useGuided } from './guidedStore';
 import { useFollowPhone, useSideways } from './orientation';
+
+// The height a screen really has, for the sideways layout: the window's height is too much while the line "How this works"
+// (src/howto) stands above the page, and the harmonium would then be drawn over the last buttons of the panel.
+export function useRoomHeight(windowHeight: number) {
+  const [room, setRoom] = useState<number | null>(null);
+  const onLayout = useCallback((e: LayoutChangeEvent) => setRoom(Math.floor(e.nativeEvent.layout.height)), []);
+  return { room: room ? Math.min(room, windowHeight) : windowHeight, onLayout };
+}
 
 // Key presses to sound: remembers which pitch each key started, so a Sa change mid-note still stops the right one.
 export function useKeySound() {
@@ -69,6 +77,7 @@ export function PlayingScreen({ title: given, sideTitle, children, dock, page, l
   const guided = useGuided();
   const both = guided.on && guided.prefs.both, fit = guided.on && guided.prefs.fit;
   const { width, height } = useWindowDimensions();
+  const { room, onLayout } = useRoomHeight(height);
   const insets = useSafeAreaInsets();
   const [panel, setPanel] = useState(true);
   // Tutor mode (feat_harmonium_tutor_landscape, off by default): a Tutor button on the sideways bar and one line above the keys.
@@ -87,7 +96,7 @@ export function PlayingScreen({ title: given, sideTitle, children, dock, page, l
     const up = uprightLayout({ height, want: f.keyH, bottomInset: insets.bottom });
     const kw = keyWidth(f.whiteW, width - 16 - 2 * Math.max(insets.left, insets.right), fit); // Fit all keys: when all 22 can fit
     return (
-      <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <View onLayout={onLayout} style={{ flex: 1, backgroundColor: t.bg }}>
         <Stack.Screen options={{ title, headerShown: true }} />
         <ScrollView key={page} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
           {children}
@@ -113,7 +122,8 @@ export function PlayingScreen({ title: given, sideTitle, children, dock, page, l
     );
   }
 
-  const L = landscapeLayout({ width, height, insets, minWhite: f.whiteW, panel, fit });
+  // The tutor's line stands between the panel and the keys, so its height comes off the room for both.
+  const L = landscapeLayout({ width, height: room - (tutorAvailable && tutor ? MIN_TOUCH : 0), insets, minWhite: f.whiteW, panel, fit });
   // Sideways, the buttons come out of the panel's own height when it has room for them; on a phone they lead the panel instead.
   const dockBelow = !!dock && dockFits(L.panelH);
   const barTitle = sideTitle ?? title;
@@ -128,7 +138,7 @@ export function PlayingScreen({ title: given, sideTitle, children, dock, page, l
     </Pressable>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
+    <View onLayout={onLayout} style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title, headerShown: false }} />
       <View style={{ height: BAR_H + insets.top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {barBtn('arrow-back', '', ct('Back'), goBack)}

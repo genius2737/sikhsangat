@@ -15,10 +15,11 @@ import { useChrome } from '@/chrome/useChrome';
 import * as audio from '@/harmonium/audio';
 import { HarmoniumGate } from '@/harmonium/components';
 import { useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
-import { useKeySound } from '@/harmonium/screens';
+import { useKeySound, useRoomHeight } from '@/harmonium/screens';
 import { useSideways } from '@/harmonium/orientation';
 import { BAR_H, GUTTER } from '@/harmonium/landscape';
 import { useShabads } from '@/harmonium/useShabads';
+import { ShabadWait } from '@/harmonium/ShabadWait';
 import { useGameBest } from '@/harmonium/gameStore';
 import { FallingBoard, GameKeys } from '@/harmonium/GameBoard';
 import { drawnName } from '@/harmonium/logic';
@@ -52,7 +53,7 @@ function Entry() {
     return (
       <Screen>
         {title}
-        {String(id || '').startsWith('shabad:') && shabads.state === 'loading' ? <StateNote kind="loading" body={ct('Opening the shabad')} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')} action={ct('Back to the list')} onAction={() => router.replace('/harmonium/game')} />}
+        {String(id || '').startsWith('shabad:') && shabads.state !== 'ready' && shabads.state !== 'off' ? <ShabadWait shabads={shabads} /> : <StateNote art={LearnPhatti} body={ct('This piece is not available.')} action={ct('Back to the list')} onAction={() => router.dismissTo('/harmonium/game')} />}
       </Screen>
     );
   }
@@ -76,7 +77,8 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
   const sound = useKeySound();
   const best = useGameBest();
   const scored = isScored(source); // a shabad is played along: nothing is counted, judged aloud or saved
-  const { width, height } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
+  const { room: height, onLayout } = useRoomHeight(windowHeight);
   const insets = useSafeAreaInsets();
   const s = Math.min(x.textScale, 1.3);
 
@@ -219,7 +221,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
   const pad = { paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right, paddingBottom: 16 + insets.bottom };
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
+    <View onLayout={onLayout} style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: ct('Falling notes'), headerShown: false }} />
       {bar}
 

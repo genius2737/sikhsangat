@@ -215,11 +215,11 @@ function Entry({ levelId, practice }: { levelId: string; practice: boolean }) {
   const level = levelById(levelId);
   if (!on('harm_tutor')) return <Off />;
   if (!level) {
-    return <Screen><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('This level is not available.')} action={ct('Back to the levels')} onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
+    return <Screen><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('This level is not available.')} action={ct('Back to the levels')} onAction={() => router.dismissTo(TUTOR_ROUTE as never)} /></Screen>;
   }
   if (!ready) return <Screen><Stack.Screen options={{ title: ct(level.title) }} /></Screen>;
   if (!levelOpen(progress, level.n)) {
-    return <Screen><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('Level {n} is locked. Pass level {m} first.', { n: level.n, m: level.n - 1 })} action={ct('Back to the levels')} onAction={() => router.replace(TUTOR_ROUTE as never)} /></Screen>;
+    return <Screen><Stack.Screen options={{ title: ct('Harmonium tutor') }} /><StateNote art={LearnPhatti} body={ct('Level {n} is locked. Pass level {m} first.', { n: level.n, m: level.n - 1 })} action={ct('Back to the levels')} onAction={() => router.dismissTo(TUTOR_ROUTE as never)} /></Screen>;
   }
   return <Play key={`${level.id}${practice ? 'p' : ''}`} level={level} practice={practice} />;
 }
@@ -355,7 +355,7 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
     : ct('Your teacher guide: {text}', { text: say(levelReason(level, progress.best[level.id])) });
 
   // The one thing to press, just above the keys: Start, then nothing to hunt for, then the guide's next step.
-  const toLevels = { title: ct('Back to the levels'), icon: 'list' as const, onPress: () => router.replace(TUTOR_ROUTE as never) };
+  const toLevels = { title: ct('Back to the levels'), icon: 'list' as const, onPress: () => router.dismissTo(TUTOR_ROUTE as never) };
   const againBtn = { title: out?.practice ? ct('Practise again') : out?.verdict?.passed ? ct('Play this level again') : ct('Try again'), icon: 'refresh' as const, onPress: start };
   const canAgain = !out?.practice || canPractise;
   const onward = plan ? { title: say(plan.title), icon: plan.practice ? 'barbell' as const : 'arrow-forward' as const, onPress: () => goPlan(plan) }
@@ -438,7 +438,7 @@ function Play({ level, practice }: { level: Level; practice: boolean }) {
           {plan && !out.practice && out.verdict?.passed && nextLevel && !planIsNext ? <Button title={ct('Next: level {n}, {title}', { n: nextLevel.n, title: ct(nextLevel.title) })} tone="ghost" icon="arrow-forward" onPress={() => router.replace(playRoute(nextLevel.id) as never)} /> : null}
           {out.practice && !canPractise ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{ct('Your weak list is clear for the levels up to this one.')}</P> : null}
           {!out.practice && canPractise ? <Button title={ct('Practise my weak notes')} tone="ghost" icon="barbell" onPress={() => router.replace(playRoute(level.id, true) as never)} /> : null}
-          <Button title={ct('Back to the levels')} tone="ghost" icon="list" onPress={() => router.replace(TUTOR_ROUTE as never)} />
+          <Button title={ct('Back to the levels')} tone="ghost" icon="list" onPress={() => router.dismissTo(TUTOR_ROUTE as never)} />
         </>
       ) : null}
     </View>
