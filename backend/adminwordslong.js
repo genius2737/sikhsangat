@@ -3839,7 +3839,7 @@ module.exports = {
   'Questions by topic, each opening its short answer': 'ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸਵਾਲ, ਹਰ ਇੱਕ ਆਪਣਾ ਛੋਟਾ ਜਵਾਬ ਖੋਲ੍ਹਦਾ ਹੈ',
   'The sources stand under each answer': 'ਹਰ ਜਵਾਬ ਹੇਠਾਂ ਉਸ ਦੇ ਸਰੋਤ ਹਨ',
   'The stops of the journeys in order, each with its map': 'ਉਦਾਸੀਆਂ ਦੇ ਪੜਾਅ ਤਰਤੀਬ ਨਾਲ, ਹਰ ਇੱਕ ਆਪਣੇ ਨਕਸ਼ੇ ਨਾਲ',
-  'Short pages by kind, with search': 'ਕਿਸਮ ਅਨੁਸਾਰ ਛੋਟੇ ਪੰਨੇ, ਲੱਭਣ ਵਾਲੇ ਡੱਬੇ ਨਾਲ',
+  'Short pages by kind': 'ਕਿਸਮ ਅਨੁਸਾਰ ਛੋਟੇ ਪੰਨੇ',
   'A name in our own texts opens its page inside the app': 'ਸਾਡੀਆਂ ਲਿਖਤਾਂ ਵਿੱਚ ਆਇਆ ਨਾਮ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਆਪਣਾ ਪੰਨਾ ਖੋਲ੍ਹਦਾ ਹੈ',
   'No API of its own: the pauri comes from BaniDB.': 'ਇਸ ਦਾ ਆਪਣਾ API ਨਹੀਂ: ਪਉੜੀ BaniDB ਤੋਂ ਆਉਂਦੀ ਹੈ।',
   'The pauri of the month from Barah Maha Majh, opened from the Hukamnama page': 'ਬਾਰਹ ਮਾਹਾ ਮਾਝ ਵਿੱਚੋਂ ਮਹੀਨੇ ਦੀ ਪਉੜੀ, ਹੁਕਮਨਾਮੇ ਵਾਲੇ ਪੰਨੇ ਤੋਂ ਖੁੱਲ੍ਹਦੀ ਹੈ',
