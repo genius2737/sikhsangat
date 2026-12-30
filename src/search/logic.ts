@@ -379,8 +379,9 @@ export function vyakhyaItems(topics: { key: string; title: string; detail: strin
   return out;
 }
 
-export const radioItems = (groups: { title: string; rows: { id: string; label: string }[] }[]): Item[] =>
-  groups.flatMap((g) => g.rows.map((r) => ({ id: 'radio:' + r.id, kind: 'radio' as const, title: r.label, detail: g.title, target: { pathname: '/radio' }, names: [r.label], extra: [g.title] })));
+// A station opens Radio with that station alone; the Amritvela row opens the Amritvela screen, as it says.
+export const radioItems = (groups: { title: string; rows: { id: string; label: string; target?: string }[] }[]): Item[] =>
+  groups.flatMap((g) => g.rows.map((r) => ({ id: 'radio:' + r.id, kind: 'radio' as const, title: r.label, detail: g.title, target: r.target === 'amritvela' ? { pathname: '/amritvela' } : { pathname: '/radio', params: { q: r.label } }, names: [r.label], extra: [g.title] })));
 
 export type TrackLike = { id: string; title: string; artist: string; artistId: string; album: string; heading: string };
 export const trackItems = (list: TrackLike[]): Item[] => list.filter((x) => x?.id && x?.title).map((x) => ({

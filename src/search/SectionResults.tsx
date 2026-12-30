@@ -14,6 +14,7 @@ import { useEvents } from '@/calendar/hooks';
 import { useGurus } from '@/gurus/hooks';
 import { useSakhis } from '@/sakhis/hooks';
 import { useLearnData } from '@/learn/hooks';
+import { useLesson, useSaid } from '@/chrome/useChrome';
 import { useNameSearch } from '@/names/hooks';
 import { useRadioRows } from '@/listen/hooks';
 import { useAnswering } from '@/listen/useUnavailable';
@@ -107,6 +108,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const gurus = useGurus();
   const events = useEvents();
   const { words } = useLearnData();
+  const say = useSaid('learn'), { meaning } = useLesson(); // as Learn's own search reads them (src/learn/LearnSearch.tsx)
   const radioRows = useAnswering(useRadioRows());
   const kathaAll = useOfficialLinks('katha_links').rows;
   const keepOnWeb = useKeepOnWeb(); // feat_web_hide_pages: the same rows as the Katha list itself
@@ -146,8 +148,8 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       sakhis: row(sakhis, TEXT_OF.sakhi, (s) => sakhiItems([s])[0]),
       gurus: row(gurus, TEXT_OF.guru, (g) => guruItems([g])[0]),
       learn: [
-        ...row(COURSE, TEXT_OF.step, (s) => link('step:' + s.id, s.title, s.summary, '/learn')),
-        ...row(words, TEXT_OF.word, (w) => ({ ...link('word:' + w.id, w.gurmukhi, [w.roman, w.english].filter(Boolean).join(' · '), '/learn'), names: [w.gurmukhi, w.roman, w.english] })),
+        ...row(COURSE, (s) => `${TEXT_OF.step(s)} ${say(s.title)}`, (s) => ({ ...link('step:' + s.id, s.title, s.summary, '/learn'), target: { pathname: '/learn/step', params: { n: String(COURSE.indexOf(s)) } } })),
+        ...row(words, (w) => `${TEXT_OF.word(w)} ${meaning(w.english)}`, (w) => ({ ...link('word:' + w.id, w.gurmukhi, [w.roman, meaning(w.english)].filter(Boolean).join(' · '), '/learn'), names: [w.gurmukhi, w.roman, w.english] })),
       ],
       calendar: row(events, TEXT_OF.event, (e) => days.get('event:' + e.id)),
       gurdwaras: row(toHistoric(content.historic_gurdwaras), TEXT_OF.gurdwara, (g) => ({ ...link('gurdwara:' + g.id, g.name, `${g.place} · ${g.country}`, '/historic-gurdwaras'), gurmukhi: g.gurmukhi })),
@@ -158,7 +160,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
         ...(on('vyakhya') ? row(kathaRecordings(vyakhya), (it) => kathaText(it, (id) => NITNEM.find((n) => n.id === id)?.title ?? ''), (it) => link('katha:' + it.id, it.title, creditLine(it), '/katha')) : []),
       ],
     };
-  }, [content, sakhis, gurus, events, words, radioRows, katha, vyakhya, source]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [content, sakhis, gurus, events, words, radioRows, katha, vyakhya, source, say, meaning]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gurbani was what was looked for: the text names a bani, or a bani or a Gurbani line fits it well.
   const gurbani = useMemo(() => gurbaniFound([...local, ...lines], jump), [local, lines, jump]);

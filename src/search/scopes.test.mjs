@@ -194,4 +194,10 @@ test('where a recording comes from is named on the Credits page only, not under 
   assert.match(read('./logic.ts'), /detail: it\.speaker \|\| it\.source,/);
 });
 
+test('a lesson found in Search opens that lesson, not a list with it in (30 Dec 2026)', () => {
+  assert.match(read('./SectionResults.tsx'), /target: \{ pathname: '\/learn\/step', params: \{ n: String\(COURSE\.indexOf\(s\)\) \} \}/);
+  for (const t of ['say(s.title)', 'meaning(w.english)']) for (const f of ['./SectionResults.tsx', '../learn/LearnSearch.tsx']) assert.ok(read(f).includes(t), `${f}: found by its Punjabi and Hindi words too, so the counts agree`);
+  assert.match(read('../learn/StepPath.tsx'), /`\/learn\/step\?n=\$\{i\}`/, 'the number Learn itself uses');
+});
+
 console.log(`${passed} search scope tests passed`);

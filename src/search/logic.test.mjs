@@ -99,6 +99,7 @@ test('one row per thing never hides a distinct result that only shares a title a
   assert.equal(kept([t('event:1', 'Sangrand', 'event', { pathname: '/calendar' }), t('event:2', 'Sangrand', 'event', { pathname: '/calendar' })]).length, 2);
   assert.equal(kept([t('gurdwara:1', 'Gurdwara Singh Sabha', 'go', { pathname: '/historic-gurdwaras', params: { q: 'Gurdwara Singh Sabha' } }), t('gurdwara:2', 'Gurdwara Singh Sabha', 'go', { pathname: '/historic-gurdwaras', params: { q: 'Gurdwara Singh Sabha' } })]).length, 2);
   assert.equal(kept([t('name:1', 'Harpreet', 'name', { pathname: '/names' }), t('name:2', 'Harpreet', 'name', { pathname: '/names' })]).length, 2);
+  assert.deepEqual(L.radioItems([{ title: 'x', rows: [{ id: 'a', label: 'Simran', target: 'sikhnet' }, { id: 'b', label: 'Amritvela live kirtan', target: 'amritvela' }] }]).map((x) => x.target), [{ pathname: '/radio', params: { q: 'Simran' } }, { pathname: '/amritvela' }], 'a station opens itself, not the whole list');
   assert.equal(kept([t('radio:1', 'Live', 'radio', { pathname: '/radio' }), t('radio:2', 'Live', 'radio', { pathname: '/radio' })]).length, 2);
   // A Gurbani line is one row when its Gurmukhi and the Ang it opens are the same...
   const line = (id, gurmukhi, translit, ang) => ({ item: L.lineItems([{ id, gurmukhi, translit, english: '', hindi: '', source: 'G', ang, shabadId: 1 }], { pothi: false, sggs: true })[0], score: 0.8 });
