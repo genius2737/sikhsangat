@@ -8,10 +8,10 @@ import {
   API_BANI_COUNT, CHANDI_DI_VAAR, DASAM_FEATURED, DASAM_IDS, DASAM_REVIEW_IDS, DASAM_STARTS, MIN_LINE_MS, NITNEM_IDS, PAGES, SEARCH_SOURCES,
   SHABAD_RUNS, SOURCES, aidsOf, buildFolders, chapterText, completeness, inPages, lengthChoices, lineMs, pageOf, parseLine, parseReaderKey,
   parseSearch, parseTarget, problemOf, readerKey, savedTitle, searchPath, sectionsOf, shabadPage, targetParams, touchKey, baniVerses,
-  cleanLast, lastHref, lastPlace, unitOf,
+  chapters, cleanLast, lastHref, lastPlace, unitOf,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
-import { S } from './strings.ts';
+import { S, unitName } from './strings.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -193,16 +193,21 @@ test('offline copies: most recent first, oldest dropped past the limit', () => {
   assert.deepEqual(touchKey(['a', 'b', 'c'], 'd', 3), { order: ['d', 'a', 'b'], dropped: ['c'] });
 });
 test('Rehat chapters become plain paragraphs', () => {
-  assert.deepEqual(chapterText('<i><b>Article I</b></i><br>\nAny one &amp; all<br><b>i.</b> One'), ['Article I', 'Any one & all', 'i. One']);
+  assert.deepEqual(chapterText('<i><b>Article I</b></i><br>\nAny one &amp; all<br><b>i.</b> One').map((x) => x.text), ['Article I', 'Any one & all', 'i. One']);
+  // As BaniDB sent them on 30 Dec 2026: a heading with no break after it, a line of the file that ends in the middle of a sentence, list rows, a name with &amp;.
+  assert.deepEqual(chapterText('<h3><strong>ਸਿੱਖ ਦੀ ਤਾਰੀ</strong></h3>ਜੋ ਇਸਤਰੀ ਜਾਂ ਪੁਰਸ਼<br><br><p>ਸਿੱਖ</p><strong><h3>ਨਾਮ ਬਾਣੀ</h3></strong><p >  1. ਸਿੱਖ</p>'),
+    [{ text: 'ਸਿੱਖ ਦੀ ਤਾਰੀ', head: true }, { text: 'ਜੋ ਇਸਤਰੀ ਜਾਂ ਪੁਰਸ਼' }, { text: 'ਸਿੱਖ' }, { text: 'ਨਾਮ ਬਾਣੀ', head: true }, { text: '1. ਸਿੱਖ' }]);
+  assert.deepEqual(chapterText('does not owe allegiance to any\nother religion, is a Sikh.\n<ul>\n<li>An Ardas</li>\n<li>Water</li></ul>').map((x) => x.text), ['does not owe allegiance to any other religion, is a Sikh.', '\u2022 An Ardas', '\u2022 Water']);
+  assert.deepEqual(chapters({ chapters: [{ chapterID: 36, chapterName: 'Akhand Paath &amp; Sehaj Paath' }] }), [{ id: 36, name: 'Akhand Paath & Sehaj Paath' }]);
 });
 
 // ---------- check of 30 Dec 2026, part 14 ----------
 const code = (f) => readFileSync(fileURLToPath(new URL(`../../${f}`, import.meta.url)), 'utf8');
 test('Continue on a tile leads somewhere: the place is kept, opens again, and is named in the language of the page', () => {
   const vaar = cleanLast(JSON.parse(JSON.stringify({ target: { kind: 'page', src: 'B', n: 5 } })));
-  assert.deepEqual(lastPlace(vaar), { vaar: 5 });
+  assert.deepEqual(lastPlace(vaar), { unit: 'vaar', n: 5 });
   assert.deepEqual(lastHref(vaar), { pathname: '/granths/read', params: { kind: 'page', src: 'B', n: '5' } });
-  assert.deepEqual(lastPlace(cleanLast({ target: { kind: 'page', src: 'D', n: 39 } })), { page: 39 });
+  assert.deepEqual(lastPlace(cleanLast({ target: { kind: 'page', src: 'D', n: 39 } })), { unit: 'page', n: 39 });
   assert.deepEqual(lastPlace(cleanLast({ target: { kind: 'shabad', src: 'N', n: 32001 } })), { section: 65 });
   const chapter = cleanLast({ rehat: 1, ch: 7 });
   assert.equal(lastPlace(chapter), null);
@@ -216,8 +221,13 @@ test('a line of Guru Granth Sahib found here opens in its own reader; a Vaar is 
   const s = code('src/sources/components.tsx');
   assert.match(s, /to\.src === 'G' \? router\.push\(\{ pathname: '\/sggs', params: \{ ang: String\(to\.n\), line \} \}\)/);
   assert.match(s, /onPress=\{to \? \(\) => openHit\(to, h\.id\)/);
-  assert.equal(unitOf('B'), 'vaar'); assert.equal(unitOf('S'), 'vaar'); assert.equal(unitOf('D'), 'page'); assert.equal(unitOf('N'), null);
-  assert.match(s, /unitOf\(h\.source\) === 'vaar'/);
+  assert.equal(unitOf('B'), 'vaar'); assert.equal(unitOf('S'), 'pauri'); assert.equal(unitOf('D'), 'page'); assert.equal(unitOf('N'), null);
+  assert.match(s, /unitName\(unitOf\(h\.source\), h\.ang, L\)/);
+  // Bhai Gurdas Singh Ji wrote one Vaar: BaniDB's 28 pages of it are its pauris.
+  assert.deepEqual([['vaar', 5], ['vaar', 0], ['pauri', 28], ['page', 39]].map(([u, n]) => unitName(u, n, S.en)), ['Vaar 5', 'Opening lines', 'Pauri 28', 'Page 39']);
+  assert.equal(savedTitle({ kind: 'page', src: 'S', n: 28 }), 'Bhai Gurdas Singh Ji Vaaran, pauri 28');
+  assert.equal(savedTitle({ kind: 'page', src: 'D', n: 39 }), 'Dasam Bani, page 39');
+  assert.equal(savedTitle({ kind: 'shabad', src: 'N', n: 32001 }), 'Bhai Nand Lal Ji, section 65', 'the number its own page gives it, not BaniDB\'s');
 });
 test('a page language put back to the app\'s own follows the app again', () => {
   assert.match(code('src/sources/api.ts'), /picked: lang !== app/);

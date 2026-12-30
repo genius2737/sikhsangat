@@ -17,6 +17,7 @@ import {
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
+import { unitName } from '@/sources/strings';
 import { BadLink } from '@/sources/BadLink';
 import { useRegroup } from '@/structure/tree';
 import { ScrollRow } from '@/ScrollRow';
@@ -66,7 +67,7 @@ export default function Read() {
     if (target.kind === 'page') {
       const u = await getPage(target.src, target.n);
       const pages = PAGES[target.src]!;
-      const unitLabel = (n: number) => (pages.unit === 'vaar' ? (n === 0 ? L.opening : L.vaarN(n)) : target.src === 'G' ? ct('Ang {n}', { n }) : L.pageN(n));
+      const unitLabel = (n: number) => (target.src === 'G' ? ct('Ang {n}', { n }) : unitName(pages.unit, n, L));
       out = u.verses;
       next = {
         ...EMPTY, title: srcName(target.src), sub: unitLabel(target.n), source: target.src, fromCache: u.fromCache,

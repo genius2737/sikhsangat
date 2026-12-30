@@ -36,11 +36,13 @@ export const isSourceId = (v: unknown): v is SourceId => typeof v === 'string' &
 
 // Page-numbered sources and the pages BaniDB answers for (checked 2026-11-20). G is read in the Guru Granth Sahib reader.
 // B page 0 is two opening lines before Vaar 1; B pages 1 to 40 are the 40 Vaaran.
-export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit: 'page' | 'vaar' }>> = {
+export type Unit = 'page' | 'vaar' | 'pauri';
+export const PAGES: Partial<Record<SourceId, { first: number; last: number; unit: Unit }>> = {
   G: { first: 1, last: 1430, unit: 'page' },
   D: { first: 1, last: 1428, unit: 'page' },
   B: { first: 0, last: 40, unit: 'vaar' },
-  S: { first: 1, last: 28, unit: 'vaar' },
+  // One Vaar of 28 pauris, one on each page: BaniDB's own text ends "॥੨੮॥੪੧॥", the 28th pauri of the 41st Vaar (read 30 Dec 2026).
+  S: { first: 1, last: 28, unit: 'pauri' },
 };
 export const unitOf = (src: SourceId) => PAGES[src]?.unit ?? null;
 // Shabad-numbered sources (N and R have no page numbers in BaniDB): read one shabad at a time, in BaniDB's own order,
@@ -249,17 +251,22 @@ export const keertanIndex = (j: any): KeertanItem[] =>
   (Array.isArray(j?.index) ? j.index : []).filter((x: any) => Number.isInteger(x?.ShabadID))
     .map((x: any) => ({ shabadId: x.ShabadID, gurmukhi: str(x.GurmukhiUni), page: Number.isInteger(x.PageNo) ? x.PageNo : null }));
 
+const entities = (s: string) => s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&');
 export type Maryada = { id: number; name: string };
 export const maryadas = (j: any): Maryada[] =>
-  (Array.isArray(j?.maryadas) ? j.maryadas : []).filter((m: any) => Number.isInteger(m?.rehatID)).map((m: any) => ({ id: m.rehatID, name: str(m.rehatName) }));
+  (Array.isArray(j?.maryadas) ? j.maryadas : []).filter((m: any) => Number.isInteger(m?.rehatID)).map((m: any) => ({ id: m.rehatID, name: entities(str(m.rehatName)) }));
 export const chapters = (j: any): { id: number; name: string }[] =>
-  (Array.isArray(j?.chapters) ? j.chapters : []).filter((c: any) => Number.isInteger(c?.chapterID)).map((c: any) => ({ id: c.chapterID, name: str(c.chapterName) }));
-// A Rehat chapter comes as simple HTML; the app shows it as plain paragraphs.
-export function chapterText(html: unknown): string[] {
-  return str(html)
-    .replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .split(/\n+/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  (Array.isArray(j?.chapters) ? j.chapters : []).filter((c: any) => Number.isInteger(c?.chapterID)).map((c: any) => ({ id: c.chapterID, name: entities(str(c.chapterName)) }));
+// A Rehat chapter comes as simple HTML; the app shows it as plain paragraphs, its headings as headings. A line break in the
+// HTML itself is only a space, and every closed heading, paragraph and list row ends a paragraph: before, a heading ran into
+// the words after it ("ਸਿੱਖ ਦੀ ਤਾਰੀਜੋ ਇਸਤਰੀ").
+export type Para = { text: string; head?: true };
+export function chapterText(html: unknown): Para[] {
+  return entities(str(html).replace(/\s+/g, ' ')
+    .replace(/<h[1-6]\b[^>]*>/gi, '\n\u0001').replace(/<li\b[^>]*>/gi, '\n\u2022 ')
+    .replace(/<\/?(?:br|p|h[1-6]|li|ul|ol|div|blockquote|table|tr)\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, ''))
+    .split('\n').map((x): Para => ({ text: x.replace(/[\u0001\s]+/g, ' ').trim(), ...(x.includes('\u0001') ? { head: true as const } : null) }))
+    .filter((x) => x.text && x.text !== '\u2022');
 }
 
 // ---------- search ----------
@@ -345,18 +352,18 @@ export function cleanLast(v: unknown): LastTo | null {
 export const lastHref = (to: LastTo): { pathname: '/granths/read' | '/granths/rehat'; params: Record<string, string> } =>
   ('target' in to ? { pathname: '/granths/read', params: targetParams(to.target) } : { pathname: '/granths/rehat', params: { id: String(to.rehat), ch: String(to.ch) } });
 // Its name in the language of the screen now, whatever it was read in; null: the name kept with it (a chapter's own name).
-export function lastPlace(to: LastTo): { vaar: number } | { page: number } | { section: number } | null {
+export function lastPlace(to: LastTo): { unit: Unit; n: number } | { section: number } | null {
   if (!('target' in to)) return null;
   const x = to.target;
-  if (x.kind === 'page') return unitOf(x.src) === 'vaar' ? { vaar: x.n } : { page: x.n };
+  if (x.kind === 'page') return { unit: unitOf(x.src) ?? 'page', n: x.n };
   if (x.kind !== 'shabad' || (x.src !== 'N' && x.src !== 'R')) return null;
   const i = SHABAD_RUNS[x.src].flatMap((r) => r.ids).indexOf(x.n);
   return i >= 0 ? { section: i + 1 } : null;
 }
-// A plain English title for Saved; the reader's own header shows BaniDB's names.
+// A plain title for Saved; the reader's own header shows BaniDB's names.
 export function savedTitle(t: Target, baniName?: string): string {
-  if (t.kind === 'page') return t.src === 'B' || t.src === 'S' ? `${SOURCES[t.src].en}, ${t.n === 0 ? 'opening lines' : `Vaar ${t.n}`}` : `${SOURCES[t.src].en}, page ${t.n}`;
-  if (t.kind === 'shabad') return `${SOURCES[t.src].en}, shabad ${t.n}`;
+  if (t.kind === 'page') { const u = unitOf(t.src); return `${SOURCES[t.src].en}, ${u === 'vaar' ? (t.n === 0 ? 'opening lines' : `Vaar ${t.n}`) : `${u} ${t.n}`}`; }
+  if (t.kind === 'shabad') { const p = lastPlace({ target: t }); return `${SOURCES[t.src].en}, ${p && 'section' in p ? `section ${p.section}` : `shabad ${t.n}`}`; }
   if (t.kind === 'bani') return baniName || `Bani ${t.n}`;
   return `${SOURCES.A.en}, shabad ${t.n}`;
 }

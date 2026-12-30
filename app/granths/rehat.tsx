@@ -41,7 +41,7 @@ export default function Rehat() {
           <>
             {text.data.fromCache ? <Text style={[typo('small', L.offlineCopy), { color: t.sub, marginBottom: 10 }]}>{L.offlineCopy}</Text> : null}
             {text.data.value.map((para, i) => (
-              <Text key={i} style={[typo('reading', para), { color: t.ink, marginBottom: 16 }]}>{para}</Text>
+              <Text key={i} accessibilityRole={para.head ? 'header' : undefined} style={[typo(para.head ? 'heading' : 'reading', para.text), { color: t.ink, marginTop: para.head && i ? 8 : 0, marginBottom: para.head ? 8 : 16 }]}>{para.text}</Text>
             ))}
             {after ? <Button title={`${L.next}: ${at + 2}. ${after.name}`} tone="accent" icon="arrow-forward" style={{ marginTop: 8 }} onPress={() => { scroll.current?.scrollTo({ y: 0, animated: false }); router.setParams({ ch: String(after.id) }); }} /> : null}
           </>

@@ -20,7 +20,7 @@ import {
   type Hit, type Lang, type SearchSource, type SourceId, type Target,
 } from './logic';
 import { openTarget, useLoad } from './load';
-import { S } from './strings';
+import { S, unitName } from './strings';
 import { PageLanguage } from '@/listen/PageLanguage';
 import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
@@ -61,7 +61,7 @@ export function Message({ text, onRetry, retry }: { text: string; onRetry?: () =
 // The place a source was last read at, named in the language of the page now ("Page 39", "Vaar 5", a chapter's own name).
 export function lastName(at: Last, L: (typeof S)[Lang]): string {
   const p = at.to ? lastPlace(at.to) : null;
-  return !p ? at.label : 'vaar' in p ? (p.vaar === 0 ? L.opening : L.vaarN(p.vaar)) : 'page' in p ? L.pageN(p.page) : L.sectionN(p.section);
+  return !p ? at.label : 'section' in p ? L.sectionN(p.section) : unitName(p.unit, p.n, L);
 }
 // Going on where one stopped, first on a source's page: its tile on Granths says "Continue: Page 39", so the page has it.
 export function ContinueRow({ src }: { src: SourceId }) {
@@ -212,7 +212,7 @@ export function SourceSearch() {
         const to = hitTarget(h);
         // A Vaar is called a Vaar here too, as on its own page.
         const where = h.source === 'G' ? ct('Ang {n}', { n: h.ang ?? '' }) : typeof h.ang !== 'number' || !h.source || h.source === 'N' || h.source === 'R' ? ''
-          : unitOf(h.source) === 'vaar' ? (h.ang === 0 ? L.opening : L.vaarN(h.ang)) : L.pageN(h.ang);
+          : unitName(unitOf(h.source), h.ang, L);
         return (
           <Pressable
             key={h.id + ':' + i}

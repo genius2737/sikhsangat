@@ -168,7 +168,7 @@ export async function getKeertanShabad(id: number): Promise<Unit> {
 export const getMaryadas = () => kept('rehats', '/rehats', maryadas, (v) => !v.length);
 export const getChapters = (id: number) => kept(`rehat:${id}`, `/rehats/${id}`, chapters, (v) => !v.length);
 export const getChapter = (id: number, ch: number) =>
-  kept(`rehat:${id}:${ch}`, `/rehats/${id}/chapters/${ch}`, (j) => chapterText(j?.chapters?.[0]?.chapterContent), (v) => !v.length);
+  kept(`chapter:${id}:${ch}`, `/rehats/${id}/chapters/${ch}`, (j) => chapterText(j?.chapters?.[0]?.chapterContent), (v) => !v.length); // a new key: copies under rehat: have the headings run into the text
 
 // Searches are never kept: they need BaniDB.
 export async function search(q: string, src: SearchSource, page = 1) {

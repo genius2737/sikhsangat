@@ -13,6 +13,7 @@ import { DEBUG } from '@/debug';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
 import { ContinueRow, LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
+import { unitName } from '@/sources/strings';
 import { BadLink } from '@/sources/BadLink';
 import { Fold } from '@/reader/Fold';
 import { useChrome } from '@/chrome/useChrome';
@@ -89,7 +90,7 @@ function Vaaran({ src }: { src: 'B' | 'S' }) {
   return (
     <ListGroup>
       {arrange(more, src === 'B' ? 's:vaar-b' : 's:vaar-s', range(pages.first, pages.last), (n) => ID.vaar(src, n)).map((n) => (
-        <ListItem key={n} label={renamedAs(more, ID.vaar(src, n), lang) ?? (n === 0 ? L.opening : L.vaarN(n))} onPress={() => openTarget({ kind: 'page', src, n })} />
+        <ListItem key={n} label={renamedAs(more, ID.vaar(src, n), lang) ?? unitName(pages.unit, n, L)} onPress={() => openTarget({ kind: 'page', src, n })} />
       ))}
     </ListGroup>
   );
@@ -114,7 +115,6 @@ function Shabads({ src }: { src: 'N' | 'R' }) {
           {run.ids.length <= FIFTY ? <View style={PILLS}>{run.ids.map(pill)}</View> : <Fifties ids={run.ids} pill={pill} onGo={(id) => openTarget({ kind: 'shabad', src, n: id })} />}
         </View>
       ))}
-      <Text style={[typo('small', src === 'R' ? L.rehitDetail : ''), { color: t.sub, marginTop: 10 }]}>{src === 'R' ? L.rehitDetail : ''}</Text>
     </>
   );
 }
