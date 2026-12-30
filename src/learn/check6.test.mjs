@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { keepSame } from './kept.ts';
 import { joinSpeech } from '../gurmukhi/joinSpeech.ts';
 import { EMPTY_SPEAK, setUnderstands } from './speak.ts';
-import { toWords } from './logic.ts';
+import { GAMES, toWords } from './logic.ts';
+import { GAME_HI } from '../voice/scripts.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -55,5 +56,9 @@ test('Speak Punjabi: changing "I understand Punjabi" does not open a lesson at a
   const s = { ...EMPTY_SPEAK, at: { meet: 9 }, done: ['live'] };
   const t = setUnderstands(s, true); assert.deepEqual([t.understands, t.at, t.done], [true, {}, ['live']]);
   assert.equal(setUnderstands(t, true), t);
+});
+test('the Hindi voice calls each game by the name on the screen', () => {
+  const table = read('src/chrome/learnArea.ts');
+  for (const g of GAMES) { const hi = table.match(new RegExp(`'${g.title}': \\{ pa: '[^']+', hi: '([^']+)'`))[1]; assert.ok(GAME_HI[g.id].startsWith(hi + '।'), g.id + ': ' + hi); }
 });
 console.log(n + ' passed');
