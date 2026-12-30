@@ -86,10 +86,11 @@ function routes({ dataDir, send, body, config, who, clientIp, changes = NO_LOG }
   const saveUser = (id) => { const u = users.get(id); cache.delete(id); boardCache = new Map(); writeJson(path.join(usersDir, id + '.json'), u); };
   const userOf = (id) => { if (!ID_FILE.test(id)) throw err('token', 'Sign in first.', 401); let u = users.get(id); if (!u) { u = { events: [], profile: { optIn: false }, hidden: false }; users.set(id, u); } return u; };
   const calc = (id) => {
-    const u = users.get(id), c = cache.get(id);
-    if (c && c.v === version) return c.result;
+    // "Today" and the streak turn at midnight where the person is (always on a quarter of an hour), so a result is kept no longer.
+    const u = users.get(id), c = cache.get(id), quarter = Math.floor(Date.now() / 900000);
+    if (c && c.v === version && c.quarter === quarter) return c.result;
     const result = P.compute(u ? u.events : [], cfg);
-    cache.set(id, { v: version, result });
+    cache.set(id, { v: version, quarter, result });
     return result;
   };
   const sums = (id, now = Date.now()) => {

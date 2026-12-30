@@ -8,7 +8,8 @@ import { useFocusEffect } from 'expo-router';
 import { API_URL, useContent } from '@/content';
 import { call, currentSession, useAccount } from '@/accounts/sync';
 import { signedIn } from '@/accounts/logic';
-import { cleanConfig, compute, DEFAULT_CONFIG, overview, type Overview, type PointsConfig } from '../../backend/points.js';
+import { useToday } from '@/simran/hooks';
+import { cleanConfig, compute, DEFAULT_CONFIG, onDay, overview, type Overview, type PointsConfig } from '../../backend/points.js';
 import {
   afterSend, backMalas, countMalas, empty, finish, keepHere, KEY, moveTo, needsOffer, nextBatch, offerCount, parse, phoneZone, resetMalas,
   since, reading, spend, timeKey, type Local,
@@ -153,8 +154,8 @@ export function usePoints() {
   const s = useSyncExternalStore(subscribe, () => state);
   const { session, signedIn: inNow } = useAccount();
   const me = inNow && session && s.meFor === session.username ? s.me : null;
-  const minute = Math.floor(Date.now() / 60000); // a new day shows without a new event
-  const mine = useMemo(() => me?.overview ?? overview(compute(s.local.events, s.config, phoneZone())), [me, s.local.events, s.config, minute]);
+  const today = useToday(); // a new day shows without a new event, on a page left open too
+  const mine = useMemo(() => (me ? onDay(me.overview, today) : overview(compute(s.local.events, s.config, phoneZone()))), [me, s.local.events, s.config, today]);
   return {
     ready: s.ready, offline: s.offline, syncing: s.syncing, config: s.config, me, overview: mine,
     username: inNow && session ? session.username : '',

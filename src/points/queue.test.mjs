@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reading, MAX_EVENTS, afterSend, guestPoints, makeEvent, nextBatch, offerCount, parse, record, empty, unsent, since, spend, timeKey, finish, countMalas, resetMalas, backMalas, needsOffer, moveTo, keepHere } from './queue.ts';
+import { nickProblem, WORDS } from './strings.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -103,5 +104,14 @@ test('the sign-in offer: move them, or keep them on the phone', () => {
   assert.equal(unsent(kept).length, 0);
   assert.equal(kept.events.length, 1);
   assert.equal(parse(JSON.stringify(kept)).owner, 'asha');
+});
+test('what is wrong with a nickname is said in the page\'s language', () => {
+  const api = readFileSync(new URL('../../backend/pointsapi.js', import.meta.url), 'utf8');
+  for (const said of api.match(/err\('nickname', '[^']+'/g).map((x) => x.slice(17, -1))) {
+    assert.equal(nickProblem('en', said), said);
+    for (const l of ['pa', 'hi']) { assert.doesNotMatch(nickProblem(l, said), /[A-Za-z]/); assert.notEqual(nickProblem(l, said), WORDS[l].couldNot, said); }
+  }
+  assert.equal(nickProblem('pa', 'That nickname is taken. Try another.'), WORDS.pa.taken);
+  assert.equal(nickProblem('hi', 'Cannot reach the server'), WORDS.hi.couldNot);
 });
 console.log(n + ' tests passed');

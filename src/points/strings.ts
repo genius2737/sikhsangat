@@ -54,6 +54,7 @@ const en = {
   signIn: 'Sign in',
   hidden: 'Your name is not shown on the board at present. Your points are yours as before.',
   couldNot: 'Could not save. Please try again.',
+  taken: 'That nickname is taken. Try another.',
   search: 'Search nicknames',
   empty: 'No one is on the board for this time yet.',
   noMatch: 'No nickname matches.',
@@ -119,6 +120,7 @@ const pa: Words = {
   signIn: 'ਸਾਈਨ ਇਨ',
   hidden: 'ਫ਼ਿਲਹਾਲ ਤੁਹਾਡਾ ਨਾਮ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ। ਤੁਹਾਡੇ ਅੰਕ ਪਹਿਲਾਂ ਵਾਂਗ ਤੁਹਾਡੇ ਹਨ।',
   couldNot: 'ਸੰਭਾਲ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+  taken: 'ਇਹ ਉਪਨਾਮ ਕਿਸੇ ਹੋਰ ਨੇ ਲਿਆ ਹੋਇਆ ਹੈ। ਕੋਈ ਹੋਰ ਵਰਤੋ।',
   search: 'ਉਪਨਾਮ ਲੱਭੋ',
   empty: 'ਇਸ ਸਮੇਂ ਲਈ ਅਜੇ ਸੂਚੀ ਵਿੱਚ ਕੋਈ ਨਹੀਂ।',
   noMatch: 'ਕੋਈ ਉਪਨਾਮ ਨਹੀਂ ਮਿਲਿਆ।',
@@ -182,6 +184,7 @@ const hi: Words = {
   signIn: 'साइन इन',
   hidden: 'अभी आपका नाम सूची में नहीं दिखाया जा रहा। आपके अंक पहले की तरह आपके हैं।',
   couldNot: 'सहेजा नहीं जा सका। फिर कोशिश करें।',
+  taken: 'यह उपनाम किसी और ने ले रखा है। कोई दूसरा आज़माएँ।',
   search: 'उपनाम खोजें',
   empty: 'इस समय के लिए अभी सूची में कोई नहीं।',
   noMatch: 'कोई उपनाम नहीं मिला।',
@@ -195,3 +198,10 @@ const hi: Words = {
 };
 
 export const WORDS: Record<Lang, Words> = { en, pa, hi };
+
+// What is wrong with a nickname, in the page's language. English keeps the server's own words (backend/pointsapi.js cleanProfile).
+export function nickProblem(lang: Lang, message: string): string {
+  const w = WORDS[lang];
+  if (lang === 'en') return message || w.couldNot;
+  return /nickname is taken/.test(message) ? w.taken : /nickname/i.test(message) ? w.nicknameHelp : w.couldNot;
+}

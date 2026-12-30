@@ -9,10 +9,10 @@ import { ALARM_IDS, ALARM_KEY, DEFAULT_ALARM, SNOOZE_ID, alarmId, cleanAlarm, pa
 const ALARM_CHANNEL = 'kirtan-alarm';
 const STOPPED_KEY = 'sangat-saathi:alarm-stopped:v1'; // the alarm was on and the app had to switch it off
 
-async function alarmChannel() {
+async function alarmChannel(w: AlarmWords) {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(ALARM_CHANNEL, {
-    name: 'Gurbani alarm', description: 'Wake-up kirtan alarm', importance: Notifications.AndroidImportance.HIGH,
+    name: w('Gurbani alarm'), description: w('Wake up to kirtan or your Amritvela routine'), importance: Notifications.AndroidImportance.HIGH,
   });
 }
 
@@ -60,7 +60,7 @@ export function applyAlarm(next: Alarm, ask = false, w: AlarmWords = english, ke
       await saveAlarm(off);
       return { alarm: off, permission };
     }
-    await alarmChannel();
+    await alarmChannel(w);
     for (const day of a.days) {
       await Notifications.scheduleNotificationAsync({
         identifier: alarmId(day), content: content(a, w),
@@ -83,7 +83,7 @@ export async function testAlarm(a: Alarm, w: AlarmWords = english): Promise<Perm
   const permission = await ensurePermission(true);
   if (permission !== 'granted') return permission;
   await serial(async () => {
-    await alarmChannel();
+    await alarmChannel(w);
     await cancel('kirtan-alarm-test');
     await Notifications.scheduleNotificationAsync({
       identifier: 'kirtan-alarm-test', content: content(clean, w),
@@ -98,7 +98,7 @@ export function snoozeAlarm(a: Alarm, w: AlarmWords = english): Promise<boolean>
   return serial(async () => {
     await cancel(SNOOZE_ID);
     if ((!a.track && !a.routine) || (await ensurePermission(false)) !== 'granted') return false;
-    await alarmChannel();
+    await alarmChannel(w);
     await Notifications.scheduleNotificationAsync({
       identifier: SNOOZE_ID, content: content(a, w),
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: snoozeDate(Date.now(), a.snooze), channelId: ALARM_CHANNEL },

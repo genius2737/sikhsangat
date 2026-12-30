@@ -18,6 +18,22 @@ let n = 0;
 const now = Date.now();
 const japji = (minsAgo, extra = {}) => ({ id: 'evt' + String(++n).padStart(8, '0'), type: 'paath', baniId: 2, ts: now - minsAgo * 60000, durationSec: 900, tz: 'Asia/Kolkata', tzOffsetMin: 330, ...extra });
 
+// The same person's figures on the next day, with nothing new sent: yesterday's paath is not today's.
+{
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-pts-day-')), real = Date.now;
+  const api = require('./pointsapi').routes({ dataDir: d, send: () => {}, body: async () => ({}), config: () => ({ feat_points: 'on' }), who: () => null, clientIp: () => '' });
+  Date.now = () => Date.parse('2026-12-03T16:00:00Z');
+  api.addEvents('person1', [{ ...japji(0), ts: Date.now() - 60000 }]);
+  const first = api.meView('person1');
+  Date.now = () => Date.parse('2026-12-03T18:31:00Z'); // 00:01 in India
+  const next = api.meView('person1');
+  Date.now = () => Date.parse('2026-12-07T06:00:00Z');
+  const later = api.meView('person1');
+  Date.now = real; fs.rmSync(d, { recursive: true, force: true });
+  ok(first.overview.today.paath === 1 && next.overview.today.paath === 0 && next.today === 0 && next.streak.current === 1, 'me: after midnight where the person is, yesterday is not shown as today');
+  ok(later.streak.current === 0, 'me: a streak that was not carried on ends by itself');
+}
+
 (async () => {
   for (const end = Date.now() + 60000; ; await wait(100)) { try { await j('GET', '/api/content'); break; } catch (e) { if (Date.now() > end) throw e; } }
   let r = await j('GET', '/api/content'); ok(r.j.config.feat_points === 'off', 'feat_points is off by default');

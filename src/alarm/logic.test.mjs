@@ -36,6 +36,7 @@ t('L8: the alarm page opened with no alarm says so, and never looks for a kirtan
   assert.equal(L.alarmPage(null, undefined), 'loading');
   assert.equal(L.alarmPage(L.DEFAULT_ALARM, undefined), 'none');
   assert.equal(L.alarmPage({ ...set, enabled: false }, ''), 'none');
+  assert.equal(L.alarmPage(L.DEFAULT_ALARM, undefined, true), 'web', 'the website: no way to set one is promised');
   assert.equal(L.alarmPage(set, undefined), 'set', 'opened by hand: it says when it rings');
   assert.equal(L.alarmPage(set, track.key), 'ring');
   assert.equal(L.alarmPage(L.DEFAULT_ALARM, track.key), 'ring', 'a snooze or a test still plays');

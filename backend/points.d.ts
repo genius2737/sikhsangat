@@ -13,7 +13,8 @@ export type Result = { ledger: Ledger[]; total: number; today: number; streak: S
 export type Breakdown = { paath: number; mala: number; streak: number; amritvela: number; total: number };
 export type Overview = { day: string; streak: Streak; today: { points: number; paath: number; mala: number }; breakdown: { week: Breakdown; month: Breakdown; all: Breakdown }; days: string[] };
 export function breakdown(ledger: Ledger[], from?: number): Breakdown;
-export function overview(result: Result, now?: number): Overview;
+export function overview(result: Result): Overview;
+export function onDay(o: Overview, day: string): Overview;
 export const DEFAULT_CONFIG: PointsConfig;
 export function cleanConfig(input: unknown): PointsConfig;
 export function cleanEvent(raw: unknown, cfg: PointsConfig, now?: number): PointsEvent | { id?: string; reject: string };
