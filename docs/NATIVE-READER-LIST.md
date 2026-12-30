@@ -1510,7 +1510,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/dhadi.tsx, app/speeches.tsx, app/history.tsx (the folders of official pages: intros and notes) (NEW DRAFT) | The timeline of the Gurus’ lives, written for this app | ਗੁਰੂ ਸਾਹਿਬਾਨ ਦੇ ਜੀਵਨ ਦਾ ਸਮਾਂ-ਕ੍ਰਮ, ਇਸ ਐਪ ਲਈ ਲਿਖਿਆ ਗਿਆ | गुरु साहिबान के जीवन का समय-क्रम, इस ऐप के लिए लिखा गया |
 | app/sakhis.tsx, app/names.tsx, app/terms.tsx, src/gurus/GuruCards.tsx, src/review/components.tsx (Sakhis, Baby names, Sikh terms, the Gurus) (NEW DRAFT) | Stories about | ਕਿਸ ਬਾਰੇ ਸਾਖੀਆਂ | किसके बारे में साखियाँ |
 | app/sakhis.tsx, app/names.tsx, app/terms.tsx, src/gurus/GuruCards.tsx, src/review/components.tsx (Sakhis, Baby names, Sikh terms, the Gurus) (NEW DRAFT) | Baby name shortlist | ਬੱਚਿਆਂ ਦੇ ਚੁਣੇ ਨਾਮ | बच्चों के चुने हुए नाम |
-| app/sakhis.tsx, app/names.tsx, app/terms.tsx, src/gurus/GuruCards.tsx, src/review/components.tsx (Sakhis, Baby names, Sikh terms, the Gurus) (NEW DRAFT) | Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी. | ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਸੁਣੇ ਜਾਂਦੇ ਸ਼ਬਦ, ਸਰਲ ਬੋਲੀ ਵਿੱਚ। ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ ਖੋਜੋ। | गुरुद्वारे में सुने जाने वाले शब्द, सरल भाषा में। अंग्रेज़ी, पंजाबी या हिंदी में खोजें। |
+| app/sakhis.tsx, app/names.tsx, app/terms.tsx, src/gurus/GuruCards.tsx, src/review/components.tsx (Sakhis, Baby names, Sikh terms, the Gurus) (NEW DRAFT) | Words you hear at the gurdwara, explained simply. Search in English, Punjabi or Hindi. | ਗੁਰਦੁਆਰੇ ਵਿੱਚ ਸੁਣੇ ਜਾਂਦੇ ਸ਼ਬਦ, ਸਰਲ ਬੋਲੀ ਵਿੱਚ। ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ ਖੋਜੋ। | गुरुद्वारे में सुने जाने वाले शब्द, सरल भाषा में। अंग्रेज़ी, पंजाबी या हिंदी में खोजें। |
 | app/sakhis.tsx, app/names.tsx, app/terms.tsx, src/gurus/GuruCards.tsx, src/review/components.tsx (Sakhis, Baby names, Sikh terms, the Gurus) (NEW DRAFT) | Search a word | ਸ਼ਬਦ ਖੋਜੋ | शब्द खोजें |
 | app/sakhis.tsx, app/names.tsx, app/terms.tsx, src/gurus/GuruCards.tsx, src/review/components.tsx (Sakhis, Baby names, Sikh terms, the Gurus) (NEW DRAFT) | Search Sikh terms | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਵਿੱਚ ਖੋਜੋ | सिख शब्दावली में खोजें |
 | app/sakhis.tsx, app/names.tsx, app/terms.tsx, src/gurus/GuruCards.tsx, src/review/components.tsx (Sakhis, Baby names, Sikh terms, the Gurus) (NEW DRAFT) | 1 term | 1 ਸ਼ਬਦ | 1 शब्द |
@@ -5574,7 +5574,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/guru/[id].tsx | Born | ਜਨਮ | जन्म |
 | app/guru/[id].tsx | Place of birth | ਜਨਮ ਸਥਾਨ | जन्म स्थान |
 | app/guru/[id].tsx | Guru (founder) | ਗੁਰੂ (ਬਾਨੀ) | गुरु (संस्थापक) |
-| app/guru/[id].tsx | Guruship | ਗੁਰਗੱਦੀ | गुरुगद्दी |
+| app/guru/[id].tsx | Guruship | ਗੁਰਗੱਦੀ | गुरगद्दी |
 | app/guru/[id].tsx | Life | ਜੀਵਨ | जीवन |
 | app/guru/[id].tsx | Key teachings | ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ | मुख्य शिक्षाएँ |
 | app/guru/[id].tsx | Related sakhis | ਸੰਬੰਧਿਤ ਸਾਖੀਆਂ | संबंधित साखियाँ |
@@ -5668,7 +5668,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/personalities.tsx | Hide the page | ਪੰਨਾ ਲੁਕਾਓ | पेज छिपाएँ |
 | app/historic-gurdwaras.tsx | Country | ਦੇਸ਼ | देश |
 | app/history.tsx | About Sikhism | ਸਿੱਖ ਧਰਮ ਬਾਰੇ | सिख धर्म के बारे में |
-| app/history.tsx | A short introduction in English, ਪੰਜਾਬੀ and हिंदी | ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਇੱਕ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ | अंग्रेज़ी, पंजाबी और हिंदी में एक छोटा परिचय |
+| app/history.tsx | A short introduction in English, Punjabi and Hindi | ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਇੱਕ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ | अंग्रेज़ी, पंजाबी और हिंदी में एक छोटा परिचय |
 | app/history.tsx | Sikh personalities and martyrs | ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ | सिख व्यक्तित्व और शहीद |
 | app/history.tsx | Short pages in our own words, with sources | ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਛੋਟੇ ਪੰਨੇ, ਹਵਾਲਿਆਂ ਸਮੇਤ | हमारे अपने शब्दों में छोटे पेज, स्रोतों सहित |
 | app/history.tsx | India and Pakistan: history, search and map | ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ: ਇਤਿਹਾਸ, ਖੋਜ ਅਤੇ ਨਕਸ਼ਾ | भारत और पाकिस्तान: इतिहास, खोज और नक्शा |
@@ -5901,7 +5901,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (185)
+## B. English written straight into a screen, with no Punjabi or Hindi (186)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -6009,7 +6009,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/listen/VolumeControl.tsx:150 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
 | src/paath/components.tsx:54 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
 
-### Other screens (111)
+### Other screens (112)
 
 | Where | Kind | English |
 |---|---|---|
@@ -6056,6 +6056,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/guru/[id].tsx:187 | label | ${s.title}, ${readingTime(s.body, ct)} |
 | app/gurus.tsx:24 | title | The Gurus |
 | app/history.tsx:20 | label | About Sikhism |
+| app/history.tsx:20 | detail | A short introduction in English, Punjabi and Hindi |
 | app/history.tsx:21 | label | Know Sikhi |
 | app/history.tsx:21 | detail | Short pages about people, places and ideas |
 | app/history.tsx:22 | label | Common questions |

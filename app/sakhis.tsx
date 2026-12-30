@@ -76,7 +76,7 @@ function Sakhis() {
       <Stack.Screen options={{ title: '' }} />
       <View style={{ paddingHorizontal: 20 }}>
         <Text accessibilityRole="header" style={[typo('display', ct('Sakhis')), { color: t.ink }]}>{ct('Sakhis')}</Text>
-        <Text style={[typo('body', storiesLine), { color: t.sub }]}>{storiesLine}</Text>
+        {sakhis.length ? <Text style={[typo('body', storiesLine), { color: t.sub }]}>{storiesLine}</Text> : null}
         {/* Like Baby names: once a story is saved, the saved ones are one press away here too, not only in Saved. */}
         {savedCount ? (
           <Row gap={8} style={{ marginTop: 16 }}>
@@ -84,7 +84,7 @@ function Sakhis() {
             <Pill label={ct('Saved stories · {n}', { n: savedCount })} icon={onlySaved ? 'heart' : 'heart-outline'} active={onlySaved} onPress={() => { setMine(true); setPerson(ALL); }} />
           </Row>
         ) : null}
-        {scoped.on ? <View style={{ marginTop: 16 }}><ScopedBox scope="sakhis" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} placeholder={ct('Search stories')} /></View>
+        {!sakhis.length ? null : scoped.on ? <View style={{ marginTop: 16 }}><ScopedBox scope="sakhis" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} placeholder={ct('Search stories')} /></View>
           : <SearchField value={query} onChangeText={setQuery} placeholder={ct('Search stories')} accessibilityLabel={ct('Search stories')} style={{ marginTop: 16 }} />}
       </View>
       {langs.length > 1 ? <View style={{ paddingHorizontal: 20, paddingTop: 16 }}><WordLangChooser langs={langs} /></View> : null}

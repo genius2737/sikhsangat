@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { aboutIn, aboutParts, inLang, filterHistoric, filterPersonalities, filterTerms, LANGS, MONTHS_GURMUKHI, pauriOfMonth, pauriRange, sakhiIn, sakhiLangs, termMeaning, toHistoric, toPersonalities, toTerms } from './logic.ts';
 import { buildDays, MONTHS_GURMUKHI as CAL_MONTHS } from '../calendar/astro.ts';
+import { chromeText } from '../chrome/strings.ts';
 
 const require = createRequire(import.meta.url);
 const seed = (n) => require(`../data/seed/${n}.json`);
@@ -127,5 +128,20 @@ test('Sikh History in three languages: Punjabi and Hindi text on every starter r
   for (const g of toHistoric(seed('historic_gurdwaras'))) assert.ok(g.historyPa && g.historyHi, g.id);
   assert.match(read('../../app/personalities.tsx'), /<InLangs texts=\{\{ en: p\.body, pa: p\.bodyPa, hi: p\.bodyHi \}\}>/);
   assert.match(read('../../app/historic-gurdwaras.tsx'), /<InLangs texts=\{\{ en: g\.history, pa: g\.historyPa, hi: g\.historyHi \}\}>/);
+});
+test('Sikh terms: with its switch off, only the message shows, with a name that is written in the three languages', () => {
+  const src = read('../../app/terms.tsx'), name = src.match(/<ReviewGate flag=\{FLAG\.terms\} name="([^"]+)">/)[1];
+  for (const l of ['pa', 'hi']) assert.notEqual(chromeText(l, name), name, `${l}: ${name}`);
+  assert.ok(src.indexOf('Words you hear at the gurdwara') > src.indexOf('<ReviewGate '), 'the line about the words stands inside the gate');
+});
+test('the lines of Sikh History are written in one script each: an English line with Gurmukhi in it was drawn in the Gurmukhi letters', () => {
+  for (const f of ['history', 'terms', 'topics', 'questions', 'pictures', 'personalities', 'about-sikhism', 'historic-gurdwaras', 'gurus', 'sakhis']) for (const [line] of read(`../../app/${f}.tsx`).matchAll(/(detail: |ct\()'[^'\n]*'/g)) assert.doesNotMatch(line, /[\u0900-\u097F\u0A00-\u0A7F]/, `${f}: ${line}`);
+});
+test('a page with nothing in it offers no search over nothing, and a story that is gone still has a name at the top', () => {
+  assert.match(read('../../app/gurus.tsx'), /\{!gurus\.length \? null : cards \?/);
+  const list = read('../../app/sakhis.tsx');
+  assert.match(list, /\{sakhis\.length \? <Text [^\n]*storiesLine/);
+  assert.match(list, /\{!sakhis\.length \? null : scoped\.on \?/);
+  assert.match(read('../../app/sakhi/[id].tsx'), /if \(!s\) return \(\s*<Screen>\s*<Stack\.Screen options=\{\{ title: ct\('Sakhis'\) \}\} \/>/);
 });
 console.log(`\n${n} review-section tests passed`);

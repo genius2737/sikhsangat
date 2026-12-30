@@ -590,7 +590,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Born': { pa: 'ਜਨਮ', hi: 'जन्म' },
     'Place of birth': { pa: 'ਜਨਮ ਸਥਾਨ', hi: 'जन्म स्थान' },
     'Guru (founder)': { pa: 'ਗੁਰੂ (ਬਾਨੀ)', hi: 'गुरु (संस्थापक)' },
-    'Guruship': { pa: 'ਗੁਰਗੱਦੀ', hi: 'गुरुगद्दी' },
+    'Guruship': { pa: 'ਗੁਰਗੱਦੀ', hi: 'गुरगद्दी' },
     'Life': { pa: 'ਜੀਵਨ', hi: 'जीवन' },
     'Key teachings': { pa: 'ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ', hi: 'मुख्य शिक्षाएँ' },
     'Related sakhis': { pa: 'ਸੰਬੰਧਿਤ ਸਾਖੀਆਂ', hi: 'संबंधित साखियाँ' },
@@ -719,7 +719,7 @@ export const LEARN_AREA: Record<string, Words> = {
   // Sikh History folder (app/history.tsx): the four cards of our own pages
   'app/history.tsx': {
     'About Sikhism': { pa: 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ', hi: 'सिख धर्म के बारे में' },
-    'A short introduction in English, ਪੰਜਾਬੀ and हिंदी': { pa: 'ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਇੱਕ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ', hi: 'अंग्रेज़ी, पंजाबी और हिंदी में एक छोटा परिचय' },
+    'A short introduction in English, Punjabi and Hindi': { pa: 'ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਇੱਕ ਛੋਟੀ ਜਾਣ-ਪਛਾਣ', hi: 'अंग्रेज़ी, पंजाबी और हिंदी में एक छोटा परिचय' },
     'Sikh personalities and martyrs': { pa: 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'सिख व्यक्तित्व और शहीद' },
     'Short pages in our own words, with sources': { pa: 'ਸਾਡੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਛੋਟੇ ਪੰਨੇ, ਹਵਾਲਿਆਂ ਸਮੇਤ', hi: 'हमारे अपने शब्दों में छोटे पेज, स्रोतों सहित' },
     'India and Pakistan: history, search and map': { pa: 'ਭਾਰਤ ਅਤੇ ਪਾਕਿਸਤਾਨ: ਇਤਿਹਾਸ, ਖੋਜ ਅਤੇ ਨਕਸ਼ਾ', hi: 'भारत और पाकिस्तान: इतिहास, खोज और नक्शा' },
