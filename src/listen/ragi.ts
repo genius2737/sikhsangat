@@ -102,19 +102,21 @@ export function startIndex(n: number, shuffle: boolean, rand: () => number = Mat
 // random page of each. From a ragi's page (list): what the new page will list, so the two never differ: one artist id,
 // from its first track, the album of the same name when the ragi has one (album, in the answer), else all of theirs.
 export type RagiPageOf<T> = (artist: string, album: string | null, offset: number) => Promise<{ tracks: T[]; total: number }>;
-export async function ragiRecordings<T>(r: Ragi, load: RagiPageOf<T>, opts: { list?: { album: string | null }; shuffle?: boolean; rand?: () => number } = {}): Promise<{ tracks: T[]; artistId: string; album: string | null }> {
+export async function ragiRecordings<T>(r: Ragi, load: RagiPageOf<T>, opts: { list?: { album: string | null }; shuffle?: boolean; rand?: () => number } = {}): Promise<{ tracks: T[]; artistId: string; album: string | null; rest?: { artist: string; album: string | null; next: number; start: number } }> {
   const ids = r.ids ?? [r.id];
   if (opts.list) {
     const want = opts.list.album;
     for (const album of want == null ? [null] : [want, null]) {
       for (const id of ids) {
         const page = await load(id, album, 0);
-        if (page.tracks.length) return { tracks: page.tracks, artistId: id, album };
+        if (page.tracks.length) return { tracks: page.tracks, artistId: id, album, ...(page.total > page.tracks.length ? { rest: { artist: id, album, next: page.tracks.length, start: 0 } } : {}) };
       }
     }
     return { tracks: [], artistId: r.id, album: null };
   }
   const tracks: T[] = [];
+  // rest: where the recordings not loaded yet begin (of the last id that has any), for the player's list (queue.ts pagesAfter).
+  let rest: { artist: string; album: string | null; next: number; start: number } | undefined;
   for (const id of ids) {
     let page = await load(id, null, 0);
     // Shuffle over a ragi with more than one page: a random page, so any of their recordings can start.
@@ -122,10 +124,11 @@ export async function ragiRecordings<T>(r: Ragi, load: RagiPageOf<T>, opts: { li
       const size = page.tracks.length;
       const at = Math.floor((opts.rand ?? Math.random)() * Math.ceil(page.total / size)) * size;
       if (at > 0) page = await load(id, null, at);
-    }
+      rest = { artist: id, album: null, next: at + page.tracks.length >= page.total ? 0 : at + page.tracks.length, start: at };
+    } else if (page.total > page.tracks.length) rest = { artist: id, album: null, next: page.tracks.length, start: 0 };
     tracks.push(...page.tracks);
   }
-  return { tracks, artistId: r.id, album: null };
+  return { tracks, artistId: r.id, album: null, ...(rest ? { rest } : {}) };
 }
 
 // The address of the page that shows the new ragi: their tracks (an album, or all of them) or their albums.

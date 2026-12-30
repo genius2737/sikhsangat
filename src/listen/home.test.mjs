@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { cleanHome, kindOfKey, openPlayer, pageAddress, playerHome } from './home.ts';
 import { KINDS } from './logic.ts';
+import { continueTarget } from './continueTarget.ts';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const ON = { listen: true, library: true };
@@ -64,4 +65,14 @@ test('eight controls show; Shuffle and Repeat are in one place, under More (crit
 test('Play and Pause stay on screen while the ragi list is open (critique L13)', () => {
   assert.match(read('./NowPlaying.tsx'), /<RagiPicker [^>]*bar=\{playBar\}/);
   assert.match(read('../dropdown/Dropdown.tsx'), /\{bar \? <View/);
+});
+test('a recording started in the Kirtan library goes back there, with the Library on too', () => {
+  const home = '/kirtan-library?ragi=Bhai%20A';
+  assert.equal(playerHome(it('library', 'library:1', '1', { home }), ON), home);
+  assert.equal(playerHome(it('library', 'library:1', '1'), ON), '/library');
+  const s = { listen: true, library: true, kirtanLibrary: true, sehaj: true, vyakhya: true };
+  assert.equal(continueTarget('library', s, 'library:1', home).href, home);
+  assert.equal(continueTarget('library', { ...s, kirtanLibrary: false }, 'library:1', home).href, '/library');
+  assert.equal(continueTarget('library', s, 'library:1', '').href, '/library');
+  assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /const home = pageAddress\('\/kirtan-library'/);
 });

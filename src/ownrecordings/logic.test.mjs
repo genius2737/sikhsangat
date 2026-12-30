@@ -1,8 +1,9 @@
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ownrecordings/logic.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COLLECTION, cleanOwn, keyOf, toItems } from './logic.ts';
+import { COLLECTION, allItems, cleanOwn, keyOf, ownText, toItems } from './logic.ts';
 import { playerHome } from '../listen/home.ts';
+import { filterRows } from '../search/logic.ts';
 import { groupPeople } from '../raginame/logic.ts';
 
 const A = 'a'.repeat(16), B = 'b'.repeat(16);
@@ -20,4 +21,10 @@ assert.deepEqual(g.map((p) => [p.unknown, p.count]), [[false, 1], [true, 29]]);
 // The player was headed "Paath" while katha played.
 assert.deepEqual(COLLECTION, { katha: 'other', sehaj: 'paath', paath: 'paath', simran: 'other' });
 assert.match(readFileSync(new URL('./OwnRecordings.tsx', import.meta.url), 'utf8'), /collection: COLLECTION\[kind\]/);
+// The Katha page's search box said No results for the owner's own katha that stood right above it.
+const everyOne = allItems('katha', people, 'https://app.example', 'Name not known');
+assert.deepEqual(filterRows(everyOne, 'japji', ownText).map((x) => x.key), [keyOf(A), keyOf(B)]);
+assert.equal(filterRows(everyOne, 'giani test', ownText).length, 2);
+assert.equal(filterRows(everyOne, 'zzzz', ownText).length, 0);
+assert.match(readFileSync(new URL('../officiallinks/KathaFound.tsx', import.meta.url), 'utf8'), /total: own\.length \+ listed\.length/);
 console.log('ownrecordings: all passed');

@@ -83,7 +83,7 @@ function Album() {
         data={tracks.tracks}
         keyExtractor={(tr) => tr.id}
         renderItem={({ item: tr, index }) => (
-          <ListCell><TrackRow track={tr} queue={tracks.tracks} index={index} first={index < list.numColumns} last={index === tracks.tracks.length - 1} showArtist={false} /></ListCell>
+          <ListCell><TrackRow track={tr} queue={tracks.tracks} after={tracks.canLoadMore ? tracks.tracksAt : undefined} index={index} first={index < list.numColumns} last={index === tracks.tracks.length - 1} showArtist={false} /></ListCell>
         )}
         ListHeaderComponent={
           <LibraryHeader>

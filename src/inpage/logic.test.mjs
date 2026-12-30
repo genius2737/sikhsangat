@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rowPlay, noPlayerNote, playLabel } from './logic.ts';
+import { rowPlay, noPlayerNote, playLabel, sheetHeight } from './logic.ts';
 import { openInPage, closeInPage, inPageNow, onInPage, setInPagePlay } from './store.ts';
 
 const SN = 'https://play.sikhnet.com/track/simran';
@@ -95,4 +95,9 @@ test('website dead ends (feat_web_hide_pages): only rows the website can neither
   assert.match(ol, /sectionsOf\(list, rows, Object\.keys\(sectionTop \|\| \{\}\)\)/, 'a section with its own top (the Gurus timeline) stays when its rows go');
   assert.match(hook, /\|\| !isDeadHere\(r\.url\)/, 'a row with a saved copy of its page stays');
   assert.match(read('src/search/SectionResults.tsx'), /kathaAll\.filter\(keepOnWeb\)/, 'Search leaves out the same Katha rows');
+});
+
+test('the docked player leaves room for a whole video on a phone on its side', () => {
+  assert.equal(sheetHeight(844), 506); assert.equal(sheetHeight(1200), 520);
+  assert.equal(sheetHeight(390), 334, 'not 234, where the small player covers all but a strip of the video');
 });

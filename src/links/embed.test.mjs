@@ -1,5 +1,5 @@
 // Official embed players for outside links (src/links/embed.ts). Run: npm run test:links
-import { embedFor, embedHeight, mapEmbed, resolveMedia, webCsp, YOUTUBE_CHANNELS } from './embed.ts';
+import { embedFit, embedFor, embedHeight, mapEmbed, resolveMedia, webCsp, YOUTUBE_CHANNELS } from './embed.ts';
 import { apiBase } from '../apiBase.ts';
 import { embedFailedFor, embedNoteFor } from './logic.ts';
 import { deadOnWeb } from './plan.ts';
@@ -48,6 +48,8 @@ ok(mapEmbed(0, 0).includes('marker=0.00000,0.00000'), 'map embed for a point');
 
 ok(embedFor('https://sikhlive.com/x') === null && embedFor('javascript:alert(1)') === null && embedFor('') === null, 'other links have no embed');
 ok(embedHeight(yt, 360) === 203 && embedHeight(yt, 2000) === 480 && embedHeight(sc, 360) === 400, 'player heights');
+const low = embedFit(yt, 900, 330);
+ok(low.height === 330 && low.width === 587 && embedFit(yt, 900, 0).height === 480 && embedFit(yt, 358, 300).width === 358 && embedFit(yt, 700, 90).height === 200 && embedFit(sc, 360, 90).height === 400, 'a video fits the room it has, so its own play bar is not cut off');
 
 ok(resolveMedia('https://sikhlive.com/x').kind === 'blocked' && resolveMedia('https://a.org/x.mp3').kind === 'native-audio', 'the app reaches the shared resolver');
 // The Gurdwara Map button (src/gurdwaras/hooks.ts openMap): OpenStreetMap's map, and its words never speak of a player
