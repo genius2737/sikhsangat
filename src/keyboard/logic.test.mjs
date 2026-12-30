@@ -362,4 +362,11 @@ test('a one-line box on Android has its room as height, not as padding, so the p
 });
 test('the Ang box takes Hindi digits too', () => assert.deepEqual(parseAng('७००'), { ang: 700 }));
 
+test('a Hindi hint in an empty box is drawn in the Hindi face (30 Dec 2026)', () => {
+  // "इस फ़ोल्डर में खोजें" in Saved was asked of a face with no Hindi letters, and showed as empty squares where the device has none.
+  const box = readFileSync(new URL('./Keyboard.tsx', import.meta.url), 'utf8');
+  assert.match(box, /const script = typed \|\| \(!value && \/\[\\u0900-\\u097F\]\/\.test\(props\.placeholder \?\? ''\) \? 'hi' : ''\);/);
+  assert.match(box, /if \(!script\) return <TextInput ref=\{setRef\} \{\.\.\.props\} style=\{style\} \/>;/);
+});
+
 console.log(`${passed} keyboard tests passed`);
