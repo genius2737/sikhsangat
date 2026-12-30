@@ -14,6 +14,7 @@ import { useEvents } from '@/calendar/hooks';
 import { useGurus } from '@/gurus/hooks';
 import { useSakhis } from '@/sakhis/hooks';
 import { useLearnData } from '@/learn/hooks';
+import { useLesson, useSaid } from '@/chrome/useChrome';
 import { useNameSearch } from '@/names/hooks';
 import { useRadioRows } from '@/listen/hooks';
 import { useAnswering } from '@/listen/useUnavailable';
@@ -95,9 +96,11 @@ type Props = {
   onOpen: (it: Item) => void; onRecent: (q: string) => void;
   busy: boolean; // Gurbani lines are still on the way
   onClear?: () => void; // a chip is chosen: how to clear it
+  offline: boolean; // the page already says so above, with Try again
+  retried: number; // how often that Try again was pressed: it asks here again too
 };
 
-export function SectionResults({ query, lang, scope, source, local, lines, jump, onOpen, onRecent, busy, onClear }: Props) {
+export function SectionResults({ query, lang, scope, source, local, lines, jump, onOpen, onRecent, busy, onClear, offline, retried }: Props) {
   const th = useTheme();
   const { content, on } = useContent();
   const shownScopes = useShownScopes();
@@ -105,13 +108,15 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const gurus = useGurus();
   const events = useEvents();
   const { words } = useLearnData();
+  const say = useSaid('learn'), { meaning } = useLesson(); // as Learn's own search reads them (src/learn/LearnSearch.tsx)
   const radioRows = useAnswering(useRadioRows());
   const kathaAll = useOfficialLinks('katha_links').rows;
   const keepOnWeb = useKeepOnWeb(); // feat_web_hide_pages: the same rows as the Katha list itself
   const katha = useMemo(() => kathaAll.filter(keepOnWeb), [kathaAll, keepOnWeb]);
   const vyakhya = useVyakhyaItems(); // the katha recordings, searched on the Katha page too (src/officiallinks/KathaFound.tsx)
   const names = useNameSearch(query, 'all', '');
-  const [attempt, setAttempt] = useState(0);
+  const [again, setAttempt] = useState(0);
+  const attempt = again + retried;
 
   const kirtan = useRemote(query, on('kirtan_library') && !!API_URL && source === 'all', async (q) => {
     const r = await fetch(pageUrl(API_URL!, { q }, content.version, Platform.OS === 'web'));
@@ -120,7 +125,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
     return {
       total: page.total,
       items: page.items.slice(0, MAX_SHOWN).map((e): Item => ({
-        id: 'kirtan:' + toPlayerItem(e).key, kind: 'track', title: e.title, gurmukhi: e.gurmukhi, detail: [e.ragi, e.source].filter(Boolean).join(' · '),
+        id: 'kirtan:' + toPlayerItem(e).key, kind: 'track', title: e.title, gurmukhi: e.gurmukhi, detail: e.ragi, // where it comes from is on the Credits page (owner, 29 Dec 2026)
         target: { pathname: '/kirtan-library', params: { q: e.title } }, names: [e.title],
       })),
     };
@@ -143,8 +148,8 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       sakhis: row(sakhis, TEXT_OF.sakhi, (s) => sakhiItems([s])[0]),
       gurus: row(gurus, TEXT_OF.guru, (g) => guruItems([g])[0]),
       learn: [
-        ...row(COURSE, TEXT_OF.step, (s) => link('step:' + s.id, s.title, s.summary, '/learn')),
-        ...row(words, TEXT_OF.word, (w) => ({ ...link('word:' + w.id, w.gurmukhi, [w.roman, w.english].filter(Boolean).join(' · '), '/learn'), names: [w.gurmukhi, w.roman, w.english] })),
+        ...row(COURSE, (s) => `${TEXT_OF.step(s)} ${say(s.title)}`, (s) => ({ ...link('step:' + s.id, s.title, s.summary, '/learn'), target: { pathname: '/learn/step', params: { n: String(COURSE.indexOf(s)) } } })),
+        ...row(words, (w) => `${TEXT_OF.word(w)} ${meaning(w.english)}`, (w) => ({ ...link('word:' + w.id, w.gurmukhi, [w.roman, meaning(w.english)].filter(Boolean).join(' · '), '/learn'), names: [w.gurmukhi, w.roman, w.english] })),
       ],
       calendar: row(events, TEXT_OF.event, (e) => days.get('event:' + e.id)),
       gurdwaras: row(toHistoric(content.historic_gurdwaras), TEXT_OF.gurdwara, (g) => ({ ...link('gurdwara:' + g.id, g.name, `${g.place} · ${g.country}`, '/historic-gurdwaras'), gurmukhi: g.gurmukhi })),
@@ -155,7 +160,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
         ...(on('vyakhya') ? row(kathaRecordings(vyakhya), (it) => kathaText(it, (id) => NITNEM.find((n) => n.id === id)?.title ?? ''), (it) => link('katha:' + it.id, it.title, creditLine(it), '/katha')) : []),
       ],
     };
-  }, [content, sakhis, gurus, events, words, radioRows, katha, vyakhya, source]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [content, sakhis, gurus, events, words, radioRows, katha, vyakhya, source, say, meaning]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gurbani was what was looked for: the text names a bani, or a bani or a Gurbani line fits it well.
   const gurbani = useMemo(() => gurbaniFound([...local, ...lines], jump), [local, lines, jump]);
@@ -186,10 +191,10 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       const hits = belowJump(kept, jump);
       const total = trimmed ? hits.length : s.total - (s.hits.length - hits.length);
       return { ...s, hits, total, trimmed };
-    }).filter((s) => s.total || s.loading || s.failed);
+    }).filter((s) => s.total || s.loading || (s.failed && !(offline && scope === 'all')));
     // Everywhere: pages, people and days that the words name come before verses (H35), as in the plain list (groupRank).
     return scope === 'all' ? leadSections(found, query) : found;
-  }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani, offline]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seeAllOf = (s: Section) => {
     const { id, href } = s.scope;
@@ -221,7 +226,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
           </View>
         );
       })}
-      {!sections.length && !jump && !loading ? (onClear ? <NoResults lang={lang} onClear={onClear} /> : <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />) : null}
+      {!sections.length && !(jump && scope === 'all') && !loading ? (onClear ? <NoResults lang={lang} onClear={onClear} /> : <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />) : null}
       {scope !== 'all' && sections[0]?.total ? <Text style={[typo('small', resultCount(sections[0].total, lang)), { color: th.sub, marginTop: 8 }]}>{resultCount(sections[0].total, lang)}</Text> : null}
     </View>
   );

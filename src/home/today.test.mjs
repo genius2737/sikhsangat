@@ -79,3 +79,19 @@ test('H11: Next up shows the main days that wait for a granthi, never as confirm
   const s = readFileSync(new URL('./NextUp.tsx', import.meta.url), 'utf8');
   assert.match(s, /const when = !confirmed \? ct\('date to be confirmed'\) :/, 'no countdown to a day that may move');
 });
+test('Home page sections: a hidden part is hidden, also its card near the top (30 Dec 2026)', () => {
+  // "Listening and coming days" off still left Coming up, and "Nitnem for this time of day" off still left My Amritvela Nitnem.
+  const home = readFileSync(new URL('../../app/(tabs)/index.tsx', import.meta.url), 'utf8'), s = readFileSync(new URL('./TodayBlock.tsx', import.meta.url), 'utf8');
+  assert.match(home, /if \(routine && !display\.homeHidden\.includes\('nitnemNow'\)\) blocks\.splice\(1, 0, <RoutineCard/);
+  assert.match(home, /<TodayBlock key="today" coming=\{!display\.homeHidden\.includes\('listening'\)\}/);
+  assert.match(s, /\{coming \? <NextUp always \/> : null\}/);
+});
+test('an English page on a phone in Hindi or Punjabi writes its dates in English (Home said "बुधवार, 30 दिसंबर", and "M12 30, Wed" where the browser has no Punjabi dates)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const code = `import(${JSON.stringify(new URL('../chrome/dates.ts', import.meta.url).href)}).then((m) => console.log(JSON.stringify([m.localDate(new Date(2026, 11, 30), undefined, { weekday: 'long', day: 'numeric', month: 'long' }), m.dateIn({ y: 2026, m: 12, d: 30 }, undefined, { weekday: true })])))`;
+  for (const own of ['hi_IN', 'pa_IN', 'en_IN']) {
+    const r = spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', '-e', code], { encoding: 'utf8', env: { ...process.env, LC_ALL: own + '.UTF-8' } });
+    for (const s of JSON.parse(r.stdout)) assert.match(s, /^Wednesday,? 30 December$/, own);
+  }
+  assert.match(readFileSync(new URL('../chrome/useChrome.ts', import.meta.url), 'utf8'), /dateLocale = \(lang: string\) => pageLocale\(lang\)/, 'and the places that ask for the locale themselves');
+});

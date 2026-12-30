@@ -169,4 +169,35 @@ test('Banis with the regroup on: "See all in Banis" keeps its words and the fold
   assert.match(folder, /filterRows\(banisBox \? banisUnder\(tree, id\) : all, q, textOf\)/, 'every bani under the folder, not only its sub-folder names');
 });
 
+test('no internet: Search says so once, and its Try again asks every section again (30 Dec 2026)', () => {
+  // The line at the top, then "The search could not be done just now." with a button of its own under Kirtan and Library.
+  const sec = read('./SectionResults.tsx');
+  assert.match(sec, /s\.failed && !\(offline && scope === 'all'\)/);
+  assert.match(sec, /const attempt = again \+ retried;/);
+  assert.match(read('../../app/search.tsx'), /<SectionResults [^\n]*offline=\{online\.status === 'offline'\} retried=\{online\.attempt\}/);
+});
+
+test('a source picked before anything is typed asks for words, it does not say "No results" (30 Dec 2026)', () => {
+  const page = read('../../app/search.tsx');
+  assert.match(page, /sourceBanis\.length \? \([\s\S]{0,160}\) : <StateNote art=\{EmptySearch\} body=\{keertan \? undefined : tr\(S\.sourceHint, lang\)\}/);
+  assert.match(read('../../app/view.tsx'), /ct\(url \? LINK_TEXT\.notWeb : /, 'an empty address is not "another app"');
+});
+
+test('one part chosen and nothing found there: it says so, also when the best match (shown only under All) is elsewhere (30 Dec 2026)', () => {
+  // "guru" in Gurdwaras showed an empty page: The Gurus was the best match, drawn only under All.
+  assert.match(read('./SectionResults.tsx'), /!sections\.length && !\(jump && scope === 'all'\) && !loading \?/);
+});
+
+test('where a recording comes from is named on the Credits page only, not under each result (owner, 29 Dec 2026)', () => {
+  assert.match(read('./SectionResults.tsx'), /detail: e\.ragi,/);
+  assert.doesNotMatch(read('./SectionResults.tsx'), /e\.ragi, e\.source/);
+  assert.match(read('./logic.ts'), /detail: it\.speaker \|\| it\.source,/);
+});
+
+test('a lesson found in Search opens that lesson, not a list with it in (30 Dec 2026)', () => {
+  assert.match(read('./SectionResults.tsx'), /target: \{ pathname: '\/learn\/step', params: \{ n: String\(COURSE\.indexOf\(s\)\) \} \}/);
+  for (const t of ['say(s.title)', 'meaning(w.english)']) for (const f of ['./SectionResults.tsx', '../learn/LearnSearch.tsx']) assert.ok(read(f).includes(t), `${f}: found by its Punjabi and Hindi words too, so the counts agree`);
+  assert.match(read('../learn/StepPath.tsx'), /`\/learn\/step\?n=\$\{i\}`/, 'the number Learn itself uses');
+});
+
 console.log(`${passed} search scope tests passed`);

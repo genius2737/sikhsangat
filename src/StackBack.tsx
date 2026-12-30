@@ -8,7 +8,7 @@ import { useAppLang } from '@/onboarding/store';
 import { MIN_TOUCH, useTheme } from '@/ui';
 
 // Punjabi and Hindi: native reader check pending (job 109).
-const BACK = { en: 'Back', pa: 'ਪਿੱਛੇ', hi: 'वापस' };
+export const BACK = { en: 'Back', pa: 'ਪਿੱਛੇ', hi: 'वापस' };
 
 // `color`: for a header in colours of its own (the affirmations player: dark or navy while the app is light).
 export function StackBack({ onPress, color }: { onPress?: () => void; color?: string }) {

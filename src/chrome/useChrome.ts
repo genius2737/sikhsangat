@@ -5,6 +5,7 @@ import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { askedIn, chromeText, headerTitle, meaningIn, saidIn, wordsIn } from '@/words/words';
 import { ownVersion } from '@/words/own';
+import { pageLocale } from './dates';
 import type { Part } from './said';
 
 // The language the words are in now: English while the switch is off. For dates and for words from other tables.
@@ -16,8 +17,8 @@ export function useChromeLang() {
 // Changes when the owner's words do (dashboard, App words): part of what the functions below depend on, so a screen that
 // keeps finished text makes it again.
 const useOwn = () => { useContent(); return ownVersion(); };
-// Locale for dates: undefined keeps the phone's own, as before.
-export const dateLocale = (lang: string) => (lang === 'en' ? undefined : `${lang}-IN`);
+// Locale for dates: in English the phone's own way of writing them, unless the phone itself is in another language.
+export const dateLocale = (lang: string) => pageLocale(lang);
 
 export function useChrome() {
   const { on } = useContent();

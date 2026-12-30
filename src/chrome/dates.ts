@@ -20,19 +20,19 @@ const SHORT = {
 
 export type Parts = { weekday?: boolean; year?: boolean };
 // y, m (1 to 12) and d are read as a calendar date, never shifted by the phone's time zone. `locale`: "pa-IN", "hi-IN",
-// another locale, or undefined for the phone's own (src/chrome/useChrome.ts dateLocale).
+// another locale, or undefined for English (pageLocale below; src/chrome/useChrome.ts dateLocale).
 export function dateIn(d: { y: number; m: number; d: number }, locale: string | undefined, parts: Parts = {}): string {
   const at = new Date(Date.UTC(d.y, d.m - 1, d.d, 12));
   const names = NAMES[(locale ?? '').slice(0, 2) as 'pa' | 'hi'];
   if (names) return `${parts.weekday ? names.days[at.getUTCDay()] + ', ' : ''}${d.d} ${names.months[d.m - 1]}${parts.year ? ' ' + d.y : ''}`;
-  return at.toLocaleDateString(locale, { ...(parts.weekday ? { weekday: 'long' } : {}), day: 'numeric', month: 'long', ...(parts.year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+  return at.toLocaleDateString(locale ?? pageLocale('en'), { ...(parts.weekday ? { weekday: 'long' } : {}), day: 'numeric', month: 'long', ...(parts.year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 }
 
 // The same for a Date read in the phone's own time zone, with the options of toLocaleDateString: in Punjabi and Hindi always
 // the day before the month ("26 ਦਸੰਬਰ", as on the Seva page), never "ਦਸੰਬਰ 26" or English where the phone has no such dates.
 export function localDate(d: Date, locale: string | undefined, o: { weekday?: 'long' | 'short' | 'narrow'; day?: 'numeric'; month?: 'long' | 'short'; year?: 'numeric' } = { day: 'numeric', month: 'long' }): string {
   const lang = (locale ?? '').slice(0, 2) as 'pa' | 'hi', names = NAMES[lang];
-  if (!names) return d.toLocaleDateString(locale, o);
+  if (!names) return d.toLocaleDateString(locale ?? pageLocale('en'), o);
   const day = o.weekday === 'long' ? names.days[d.getDay()] : o.weekday ? SHORT[lang][o.weekday][d.getDay()] : '';
   return [day, [o.day && d.getDate(), o.month && names.months[d.getMonth()], o.year && d.getFullYear()].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }

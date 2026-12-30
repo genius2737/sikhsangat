@@ -12,7 +12,8 @@ import { useContent } from '@/content';
 import type { Provider, SocialCredential } from '@/accounts/logic';
 import { useSocial } from '@/accounts/social';
 import { SocialButton } from '@/accounts/SocialButtons';
-import { AccountError, socialSignIn } from '@/accounts/sync';
+import { goHome } from '@/page/WayOn';
+import { AccountError, errorText, socialSignIn } from '@/accounts/sync';
 import { accountWords } from '@/accounts/useAccountWords';
 
 export default function Welcome() {
@@ -26,8 +27,9 @@ export default function Welcome() {
   if (!flagOn) return null;
   // The full greeting, in two lines: the dashboard keeps it as one line with a comma between the halves.
   const greeting = t('welcome_title').replace(/[,،]\s*/, ',\n');
-  const guest = () => { welcomeDone(); router.replace('/'); };
-  const username = () => { welcomeDone(); router.replace('/'); router.push('/account'); };
+  // goHome closes what is under this page (Settings, when the tour was asked for again), so Back never opens it again.
+  const guest = () => { welcomeDone(); goHome(); };
+  const username = () => { welcomeDone(); goHome(); router.push('/account'); };
   // The account screen then shows who is signed in, and offers to add progress already on this phone.
   const signedIn = async (c: SocialCredential) => { await socialSignIn(c); username(); };
   // Only the ways in that the server has set up (social.start holds one only when it can really sign in).
@@ -42,7 +44,7 @@ export default function Welcome() {
         <Button title={t('welcome_username')} tone="ghost" icon="person" onPress={username} />
         {providers.map((p) => (
           <SocialButton key={p} provider={p} title={t(p === 'google' ? 'welcome_google' : 'welcome_apple')} start={social.start[p]!} onCredential={signedIn} onDone={social.refresh}
-            onError={(e) => setErr(e instanceof AccountError ? e.message : S.socialFailed)} />
+            onError={(e) => setErr(e instanceof AccountError ? errorText(S, e) : S.socialFailed)} />
         ))}
         {err ? <P style={{ textAlign: 'center' }}>{err}</P> : null}
         {providers.length ? <P muted style={{ fontSize: 13 }}>{S.socialNote}</P> : null}

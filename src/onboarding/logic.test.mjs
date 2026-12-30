@@ -150,6 +150,15 @@ test('the screens and switch: off by default, Skip on every step, Google only wh
   assert.match(welcome, /showApple\(Platform\.OS\)/);
   assert.doesNotMatch(welcome, /signInWithGoogle|GoogleSignin|auth\.google/);
   assert.match(read('../../app/settings.tsx'), /Repeat the welcome tour/);
+  // Home from Welcome closes what is under it: replace('/') left Settings there, and Back from Home opened it again.
+  assert.match(welcome, /const guest = \(\) => \{ welcomeDone\(\); goHome\(\); \};/);
+  assert.match(welcome, /const username = \(\) => \{ welcomeDone\(\); goHome\(\); router\.push\('\/account'\); \};/);
+  // A signed-in person who takes the tour again is not asked to sign in at its end.
+  assert.match(tour, /const end = \(\) => \{ finish\(!signedIn\); if \(signedIn\) goHome\(\); \};/);
+  assert.equal((tour.match(/end\(\)/g) ?? []).length, 2, 'Skip and Done both end that way');
+  // The phone's Back on the first step did nothing at all, on a first opening and on a tour asked for again.
+  assert.match(tour, /if \(before\) setStep\(before\); else if \(again\) \{ finish\(false\); goHome\(\); \} else return false; return true; \}\);/);
+  assert.match(read('./store.tsx'), /again: asked,/);
   assert.match(read('../notifications.ts'), /explainFirst\('notifications'\)/);
   assert.match(read('./explain.ts'), /Promise\.resolve\(true\)/); // off: yes at once
   assert.match(read('../harmonium/mic.ts'), /explainFirst\('microphone'\)/);

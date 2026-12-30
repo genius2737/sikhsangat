@@ -79,6 +79,8 @@ export const S = {
   language: { en: 'Language', pa: 'ਭਾਸ਼ਾ', hi: 'भाषा' },
   // Drafts for a native reader to check (docs/NATIVE-READER-LIST.md, 24 Dec 2026).
   clearFilter: { en: 'Clear filter', pa: 'ਫਿਲਟਰ ਹਟਾਓ', hi: 'फ़िल्टर हटाएँ' },
+  // A source with no list of banis here, before anything is typed. Draft, 30 Dec 2026.
+  sourceHint: { en: 'Type a few words of a line to look in these writings.', pa: 'ਇਨ੍ਹਾਂ ਲਿਖਤਾਂ ਵਿੱਚ ਖੋਜਣ ਲਈ ਕਿਸੇ ਪੰਗਤੀ ਦੇ ਕੁਝ ਸ਼ਬਦ ਲਿਖੋ।', hi: 'इन लिखतों में खोजने के लिए किसी पंक्ति के कुछ शब्द लिखें।' },
   sourceFilter: { en: 'Gurbani from', pa: 'ਗੁਰਬਾਣੀ ਸਰੋਤ', hi: 'गुरबाणी स्रोत' },
   credit: { en: 'Gurbani text from BaniDB.', pa: 'ਗੁਰਬਾਣੀ ਪਾਠ BaniDB ਤੋਂ।', hi: 'गुरबाणी पाठ BaniDB से।' },
   off: { en: 'Search is not switched on in this version of the app.', pa: 'ਇਸ ਐਪ ਵਿੱਚ ਖੋਜ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', hi: 'इस ऐप में खोज अभी चालू नहीं है।' },
@@ -185,28 +187,28 @@ export const DESTINATIONS: Dest[] = [
   // Granths and Banis (feat_sources): its list and each source's own entry, with BaniDB's source names.
   { id: 'granths', href: '/granths', flag: 'sources', label: { en: 'Granths and Banis', pa: 'ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ', hi: 'ग्रंथ और बाणियाँ' }, words: ['granths', 'granth', 'sources', 'ਗ੍ਰੰਥ', 'ग्रंथ'] },
   { id: 'banis', href: '/granths/banis', flag: 'sources', label: { en: 'Banis (all, in folders)', pa: 'ਬਾਣੀਆਂ (ਸਾਰੀਆਂ, ਫੋਲਡਰਾਂ ਵਿੱਚ)', hi: 'बाणियाँ (सभी, फ़ोल्डरों में)' }, words: ['banis', 'bani list', 'all banis', 'ਬਾਣੀਆਂ', 'बाणियाँ'] },
-  { id: 'bhaigurdas', href: '/granths/source', params: { src: 'B' }, flag: 'sources', label: { en: 'Bhai Gurdas Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ ਵਾਰਾਂ', hi: 'भाई गुरदास जी की वारां' }, words: ['bhai gurdas', 'bhai gurdas vaaran', 'vaaran bhai gurdas', 'ਭਾਈ ਗੁਰਦਾਸ', 'भाई गुरदास'] },
-  { id: 'bhaigurdassingh', href: '/granths/source', params: { src: 'S' }, flag: 'sources', label: { en: 'Bhai Gurdas Singh Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀਆਂ ਵਾਰਾਂ', hi: 'भाई गुरदास सिंह जी की वारां' }, words: ['bhai gurdas singh', 'gurdas singh', 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ', 'भाई गुरदास सिंह'] },
+  { id: 'bhaigurdas', href: '/granths/source', params: { src: 'B' }, flag: 'sources', label: { en: 'Bhai Gurdas Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ', hi: 'भाई गुरदास जी वारां' }, words: ['bhai gurdas', 'bhai gurdas vaaran', 'vaaran bhai gurdas', 'ਭਾਈ ਗੁਰਦਾਸ', 'भाई गुरदास'] },
+  { id: 'bhaigurdassingh', href: '/granths/source', params: { src: 'S' }, flag: 'sources', label: { en: 'Bhai Gurdas Singh Ji Vaaran', pa: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', hi: 'भाई गुरदास सिंह जी वारां' }, words: ['bhai gurdas singh', 'gurdas singh', 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ', 'भाई गुरदास सिंह'] },
   { id: 'nandlal', href: '/granths/source', params: { src: 'N' }, flag: 'sources', label: { en: 'Bhai Nand Lal Ji', pa: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ', hi: 'भाई नंद लाल जी' }, words: ['bhai nand lal', 'nand lal', 'ਭਾਈ ਨੰਦ ਲਾਲ', 'भाई नंद लाल'] },
   { id: 'amritkeertan', href: '/granths/keertan', flag: 'sources', label: { en: 'Amrit Keertan', pa: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', hi: 'अमृत कीर्तन' }, words: ['amrit kirtan', 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ', 'अमृत कीर्तन'] },
   { id: 'rehit', href: '/granths/source', params: { src: 'R' }, flag: 'sources', label: { en: 'Rehitnamas and Rehat Maryada', pa: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਰਹਿਤ ਮਰਯਾਦਾ', hi: 'रहितनामे और रहित मर्यादा' }, words: ['rehitnama', 'rehatnama', 'rehat maryada', 'rehit maryada', 'ਰਹਿਤਨਾਮਾ', 'ਰਹਿਤ ਮਰਯਾਦਾ', 'रहितनामा', 'रहित मर्यादा'] },
   { id: 'simran', href: '/simran', flag: 'simran', label: { en: 'Simran', pa: 'ਸਿਮਰਨ', hi: 'सिमरन' }, words: ['naam simran', 'naam jaap', 'counter', 'mala', 'jaap counter', 'ਨਾਮ ਸਿਮਰਨ', 'ਮਾਲਾ', 'नाम सिमरन', 'माला'] },
   { id: 'sakhis', href: '/sakhis', flag: 'sakhis', label: { en: 'Sakhis', pa: 'ਸਾਖੀਆਂ', hi: 'साखियाँ' }, words: ['sakhi', 'stories', 'story', 'saakhi', 'ਸਾਖੀ', 'ਕਹਾਣੀਆਂ', 'साखी', 'कहानियाँ'] },
-  { id: 'gurus', href: '/gurus', flag: 'gurus', label: { en: 'The Gurus', pa: 'ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'गुरु साहिबान' }, words: ['gurus', 'ten gurus', 'das guru', 'guru sahiban', 'ਦਸ ਗੁਰੂ', 'दस गुरु'] },
+  { id: 'gurus', href: '/gurus', flag: 'gurus', label: { en: 'The Ten Gurus', pa: 'ਦਸ ਗੁਰੂ ਸਾਹਿਬਾਨ', hi: 'दस गुरु साहिबान' }, words: ['the gurus', 'ਗੁਰੂ ਸਾਹਿਬਾਨ', 'गुरु साहिबान', 'gurus', 'ten gurus', 'das guru', 'guru sahiban', 'ਦਸ ਗੁਰੂ', 'दस गुरु'] },
   { id: 'calendar', href: '/calendar', flag: 'calendar', label: { en: 'Calendar', pa: 'ਕੈਲੰਡਰ', hi: 'कैलेंडर' }, words: ['gurpurab', 'gurpurabs', 'nanakshahi', 'jantri', 'sangrand', 'dates', 'ਜੰਤਰੀ', 'ਗੁਰਪੁਰਬ', 'ਨਾਨਕਸ਼ਾਹੀ', 'जंत्री', 'गुरपुरब'] },
   { id: 'radio', href: '/radio', flag: 'radio', label: { en: 'Radio', pa: 'ਰੇਡੀਓ', hi: 'रेडियो' }, words: ['live kirtan', 'sikhnet', 'live radio', 'ਲਾਈਵ ਕੀਰਤਨ', 'लाइव कीर्तन'] },
   { id: 'amritvela', href: '/amritvela', flag: 'amritvela', label: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' }, words: ['amritvela', 'amrit vela', 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ', 'अमृत वेला', 'अमृतवेला'] },
   { id: 'rakhya', href: '/rakhya', flag: 'rakhya', label: { en: 'Sankat Mochan Shabad', pa: 'ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ', hi: 'संकट मोचन शबद' }, words: ['sankat mochan', 'sankatmochan', 'gur shabad sidhi', 'shardha puran', 'sharda pooran', 'dukh bhanjani', 'vidhi', 'mahatam', 'rakhya', 'rakhiya', 'rakhia', 'rakhya de shabad', 'rakhiya ke shabad', 'raksha', 'protection', 'tati vao', 'taati vao', '108 times', 'ਸੰਕਟ ਮੋਚਨ', 'ਵਿਧੀ', 'ਰੱਖਿਆ', 'ਰਖਿਆ', 'संकट मोचन', 'विधि', 'रक्षा'] },
   { id: 'meditative', href: '/meditative', flag: 'meditative', label: { en: 'Meditative Gurbani', pa: 'ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ', hi: 'ध्यान के लिए गुरबाणी' }, words: ['meditative', 'meditation', 'meditate', 'dhyan', 'calm', 'peaceful', 'sleep', 'relax', 'waheguru simran', 'ਧਿਆਨ', 'ਸ਼ਾਂਤ', 'ध्यान', 'शांत'] },
   { id: 'names', href: '/names', flag: 'names', label: { en: 'Baby names', pa: 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', hi: 'बच्चों के नाम' }, words: ['names', 'naam karan', 'naamkaran', 'sikh names', 'punjabi names', 'ਨਾਮ', 'ਨਾਮਕਰਨ', 'नाम', 'नामकरण'] },
-  { id: 'learn', href: '/learn', flag: 'games', alsoFlag: 'gurmukhi', label: { en: 'Learn Gurmukhi / Punjabi', pa: 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ', hi: 'गुरमुखी / पंजाबी सीखें' }, words: ['learn', 'games', 'game', 'learn punjabi', 'learn gurmukhi', 'punjabi games', 'bubble games', 'sikho', 'gurmukhi', 'punjabi', 'painti', 'alphabet', 'letters', 'akhar', 'ਖੇਡਾਂ', 'ਸਿੱਖੋ', 'ਪੈਂਤੀ', 'ਗੁਰਮੁਖੀ', 'ਅੱਖਰ', 'खेल', 'सीखें', 'गुरमुखी', 'पैंती'] },
-  { id: 'harmonium', href: '/harmonium', flag: 'harmonium', label: { en: 'Harmonium', pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' }, words: ['learn harmonium', 'baaja', 'vaja', 'peti', 'harmonium keys', 'harmonium notes', 'sargam', 'ਵਾਜਾ', 'ਬਾਜਾ', 'बाजा', 'पेटी'] },
+  { id: 'learn', href: '/learn', flag: 'games', alsoFlag: 'gurmukhi', label: { en: 'Learn Gurmukhi / Punjabi', pa: 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ', hi: 'गुरमुखी / पंजाबी सीखें' }, words: ['learn', 'games', 'game', 'kids', 'children', 'bachche', 'ਬੱਚੇ', 'बच्चे', 'learn punjabi', 'learn gurmukhi', 'punjabi games', 'bubble games', 'sikho', 'gurmukhi', 'punjabi', 'painti', 'alphabet', 'letters', 'akhar', 'ਖੇਡਾਂ', 'ਸਿੱਖੋ', 'ਪੈਂਤੀ', 'ਗੁਰਮੁਖੀ', 'ਅੱਖਰ', 'खेल', 'सीखें', 'गुरमुखी', 'पैंती'] },
+  { id: 'harmonium', href: '/harmonium', flag: 'harmonium', label: { en: 'Learn Harmonium', pa: 'ਹਾਰਮੋਨੀਅਮ ਸਿੱਖੋ', hi: 'हारमोनियम सीखें' }, words: ['harmonium', 'ਹਾਰਮੋਨੀਅਮ', 'हारमोनियम', 'baaja', 'vaja', 'peti', 'harmonium keys', 'harmonium notes', 'sargam', 'ਵਾਜਾ', 'ਬਾਜਾ', 'बाजा', 'पेटी'] },
   { id: 'library', href: '/library', flag: 'library', server: true, label: { en: 'Library', pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' }, words: ['audio', 'albums', 'recordings', 'sikhlive', 'downloads', 'ਰਿਕਾਰਡਿੰਗ', 'रिकॉर्डिंग'] },
   { id: 'pothi', href: '/pothi', flag: 'pothi', label: { en: 'Kirtan Pothi', pa: 'ਕੀਰਤਨ ਪੋਥੀ', hi: 'कीर्तन पोथी' }, words: ['pothi', 'find a shabad', 'shabad', 'my gutka', 'ਪੋਥੀ', 'ਸ਼ਬਦ', 'पोथी', 'शबद'] },
   { id: 'vyakhya', href: '/vyakhya', flag: 'vyakhya', label: { en: 'Vyakhya', pa: 'ਵਿਆਖਿਆ', hi: 'व्याख्या' }, words: ['viakhia', 'vyakhia', 'katha of bani', 'explanation', 'arth', 'meanings', 'ਅਰਥ', 'अर्थ'] },
   { id: 'affirmations', href: '/affirmations', flag: 'affirmations', label: { en: 'Positive affirmations', pa: 'ਸਕਾਰਾਤਮਕ ਕਥਨ', hi: 'सकारात्मक कथन' }, words: ['affirmation', 'affirmations', 'subliminal', 'positive words', 'chardi kala', 'ਚੜ੍ਹਦੀ ਕਲਾ', 'चढ़दी कला'] },
-  { id: 'gurdwaras', href: '/gurdwaras', flag: 'gurdwaras', label: { en: 'Gurdwaras near me', pa: 'ਨੇੜੇ ਗੁਰਦੁਆਰੇ', hi: 'पास के गुरुद्वारे' }, words: ['gurdwaras', 'gurdwara', 'gurudwara', 'find gurdwara', 'ਗੁਰਦੁਆਰਾ', 'ਗੁਰਦੁਆਰੇ', 'गुरुद्वारा', 'गुरुद्वारे'] },
-  { id: 'familytree', href: '/familytree', flag: 'familytree', label: { en: 'Family tree', pa: 'ਪਰਿਵਾਰ ਦਾ ਰੁੱਖ', hi: 'वंश वृक्ष' }, words: ['family', 'vansh', 'ancestors', 'parivar', 'ਪਰਿਵਾਰ', 'ਵੰਸ਼', 'परिवार', 'वंश'] },
+  { id: 'gurdwaras', href: '/gurdwaras', flag: 'gurdwaras', label: { en: 'Gurdwaras', pa: 'ਗੁਰਦੁਆਰੇ', hi: 'गुरुद्वारे' }, words: ['gurdwaras near me', 'ਮੇਰੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ', 'मेरे पास के गुरुद्वारे', 'gurdwara', 'gurudwara', 'find gurdwara', 'ਗੁਰਦੁਆਰਾ', 'ਗੁਰਦੁਆਰੇ', 'गुरुद्वारा', 'गुरुद्वारे'] },
+  { id: 'familytree', href: '/familytree', flag: 'familytree', label: { en: 'Family tree', pa: 'ਪਰਿਵਾਰ ਦਾ ਰੁੱਖ', hi: 'परिवार का वृक्ष' }, words: ['family', 'vansh', 'ancestors', 'parivar', 'ਪਰਿਵਾਰ', 'ਵੰਸ਼', 'परिवार', 'वंश'] },
   { id: 'feedback', href: '/feedback', params: { from: 'search' }, flag: 'feedback', server: true, label: { en: 'Send feedback', pa: 'ਸੁਝਾਅ ਭੇਜੋ', hi: 'सुझाव भेजें' }, words: ['feedback', 'report a mistake', 'suggestion', 'mistake', 'ਸੁਝਾਅ', 'ਗਲਤੀ', 'सुझाव', 'गलती'] },
   { id: 'settings', href: '/settings', flag: null, label: { en: 'Settings', pa: 'ਸੈਟਿੰਗਾਂ', hi: 'सेटिंग्स' }, words: ['options', 'preferences', 'ਸੈਟਿੰਗ', 'सेटिंग'] },
   { id: 'listen', href: '/listen', flag: 'listen', label: { en: 'Listen', pa: 'ਸੁਣੋ', hi: 'सुनें' }, words: ['kirtan player', 'player', 'ਸੁਣੋ', 'सुनें'] },
@@ -232,19 +234,22 @@ export const DESTINATIONS: Dest[] = [
   { id: 'history', href: '/history', flag: 'history', label: { en: 'Sikh History', pa: 'ਸਿੱਖ ਇਤਿਹਾਸ', hi: 'सिख इतिहास' }, words: ['history', 'itihas', 'bhagats', 'gursikhs', 'sahibzade', 'ਇਤਿਹਾਸ', 'ਭਗਤ', 'इतिहास', 'भगत'] },
   { id: 'news', href: '/news', flag: 'news', server: true, label: { en: 'News', pa: 'ਖ਼ਬਰਾਂ', hi: 'समाचार' }, words: ['khabran', 'khabar', 'headlines', 'newspaper', 'akhbar', 'ਖਬਰਾਂ', 'ਅਖ਼ਬਾਰ', 'खबरें', 'ख़बरें', 'अख़बार'] },
   { id: 'kirat', href: '/kirat', flag: 'kirat', server: true, label: { en: 'Kirat Kamai', pa: 'ਕਿਰਤ ਕਮਾਈ', hi: 'किरत कमाई' }, words: ['kirat', 'kamai', 'jobs', 'job', 'work', 'business', 'businesses', 'services', 'kaam', 'naukri', 'ਕੰਮ', 'ਨੌਕਰੀ', 'ਕਾਰੋਬਾਰ', 'काम', 'नौकरी', 'कारोबार'] },
-  { id: 'professionals', href: '/professionals', flag: 'professionals', server: true, label: { en: 'Professionals', pa: 'ਪੇਸ਼ੇਵਰ', hi: 'पेशेवर' }, words: ['professionals', 'advocate', 'lawyer', 'doctor', 'accountant', 'vakil', 'ਵਕੀਲ', 'ਡਾਕਟਰ', 'ਪੇਸ਼ਾ', 'वकील', 'डॉक्टर', 'पेशा'] },
-  { id: 'seva', href: '/seva', flag: 'points', label: { en: 'Seva and streak', pa: 'ਸੇਵਾ ਅਤੇ ਲਗਾਤਾਰਤਾ', hi: 'सेवा और निरंतरता' }, words: ['seva', 'sewa', 'streak', 'diya', 'points', 'my days', 'ਸੇਵਾ', 'ਦੀਵਾ', 'सेवा', 'दीया'] },
+  { id: 'professionals', href: '/professionals', flag: 'professionals', server: true, label: { en: 'Punjabi and Sikh Professionals', pa: 'ਪੰਜਾਬੀ ਅਤੇ ਸਿੱਖ ਪੇਸ਼ੇਵਰ', hi: 'पंजाबी और सिख पेशेवर' }, words: ['ਪੇਸ਼ੇਵਰ', 'पेशेवर', 'professionals', 'advocate', 'lawyer', 'doctor', 'accountant', 'vakil', 'ਵਕੀਲ', 'ਡਾਕਟਰ', 'ਪੇਸ਼ਾ', 'वकील', 'डॉक्टर', 'पेशा'] },
+  { id: 'seva', href: '/seva', flag: 'points', label: { en: 'Seva and streak', pa: 'ਸੇਵਾ ਅਤੇ ਲੜੀ', hi: 'सेवा और सिलसिला' }, words: ['seva', 'sewa', 'streak', 'diya', 'points', 'my days', 'ਸੇਵਾ', 'ਦੀਵਾ', 'सेवा', 'दीया'] },
   { id: 'credits', href: '/credits', flag: 'credits_page', label: { en: 'Credits', pa: 'ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'आभार' }, words: ['sources of the app', 'licences', 'licenses', 'fonts', 'thanks', 'ਧੰਨਵਾਦ', 'धन्यवाद'] },
   // Pages inside Settings and other sections.
+  { id: 'privacy', href: '/privacy', flag: null, label: { en: 'Privacy policy', pa: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ', hi: 'गोपनीयता नीति' }, words: ['privacy', 'my data', 'policy', 'ਪਰਦੇਦਾਰੀ', 'गोपनीयता'] },
+  { id: 'speak', href: '/learn/speak', flag: 'speak', label: { en: 'Speak Punjabi', pa: 'ਪੰਜਾਬੀ ਬੋਲੋ', hi: 'पंजाबी बोलिए' }, words: ['speak', 'speaking', 'spoken punjabi', 'talk in punjabi', 'conversation', 'bolna', 'ਬੋਲਣਾ', 'ਬੋਲੋ', 'बोलना', 'बोलिए'] },
+  { id: 'mygurdwaras', href: '/my-gurdwaras', flag: 'gurdwara_follow', label: { en: 'My Gurdwaras', pa: 'ਮੇਰੇ ਗੁਰਦੁਆਰੇ', hi: 'मेरे गुरुद्वारे' }, words: ['followed gurdwaras', 'visited gurdwaras', 'saved gurdwaras'] },
   { id: 'alarm', href: '/settings', params: { page: 'reminders' }, flag: 'kirtan_alarm', label: { en: 'Gurbani alarm', pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ', hi: 'गुरबाणी अलार्म' }, words: ['alarm', 'alarm clock', 'wake up', 'wake me up', 'ਅਲਾਰਮ', 'अलार्म'] },
   { id: 'reminders', href: '/settings', params: { page: 'reminders' }, flag: null, label: { en: 'Reminders and alarm', pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਅਲਾਰਮ', hi: 'रिमाइंडर और अलार्म' }, words: ['reminders', 'reminder', 'notifications', 'notification', 'ਯਾਦ-ਦਹਾਨੀਆਂ', 'ਸੂਚਨਾਵਾਂ', 'रिमाइंडर', 'सूचनाएँ'] },
   { id: 'keyboard', href: '/settings', params: { page: 'language' }, flag: 'keyboard', label: { en: 'Language and typing', pa: 'ਭਾਸ਼ਾ ਅਤੇ ਟਾਈਪ ਕਰਨਾ', hi: 'भाषा और टाइप करना' }, words: ['keyboard', 'punjabi keyboard', 'gurmukhi keyboard', 'hindi keyboard', 'typing', 'language', 'app language', 'bhasha', 'ਕੀਬੋਰਡ', 'ਭਾਸ਼ਾ', 'कीबोर्ड', 'भाषा'] },
   { id: 'letters', href: '/settings', params: { page: 'reading' }, flag: null, label: { en: 'Letters and meanings', pa: 'ਅੱਖਰ ਅਤੇ ਅਰਥ', hi: 'अक्षर और अर्थ' }, words: ['english letters', 'hindi letters', 'roman', 'roman letters', 'transliteration', 'meaning', 'translation', 'ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ', 'ਹਿੰਦੀ ਅੱਖਰ', 'ਰੋਮਨ', 'अंग्रेज़ी अक्षर', 'हिंदी अक्षर', 'रोमन'] },
-  { id: 'display', href: '/settings', params: { page: 'display' }, flag: null, label: { en: 'Text size and appearance', pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ', hi: 'अक्षरों का आकार और रूप-रंग' }, words: ['text size', 'font size', 'bigger letters', 'dark mode', 'night mode', 'appearance', 'ਗੂੜ੍ਹਾ ਮੋਡ', 'ਵੱਡੇ ਅੱਖਰ', 'गहरा मोड', 'बड़े अक्षर'] },
+  { id: 'display', href: '/settings', params: { page: 'display' }, flag: null, label: { en: 'Text size and appearance', pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ', hi: 'अक्षरों का आकार और रूप-रंग' }, words: ['text size', 'font size', 'theme', 'colour', 'color', 'bigger letters', 'dark mode', 'night mode', 'appearance', 'ਗੂੜ੍ਹਾ ਮੋਡ', 'ਵੱਡੇ ਅੱਖਰ', 'गहरा मोड', 'बड़े अक्षर'] },
   { id: 'routine', href: '/amritvela-routine', flag: 'amritvela_routine', label: { en: 'Amritvela routine', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ', hi: 'अमृत वेले का नियम' }, words: ['morning routine', 'my morning nitnem', 'ਸਵੇਰ ਦਾ ਨਿਤਨੇਮ', 'सुबह का नितनेम'] },
   { id: 'sehajpaath', href: '/sehaj-paath', flag: 'sehaj', label: { en: 'Sehaj Paath', pa: 'ਸਹਿਜ ਪਾਠ', hi: 'सहज पाठ' }, words: ['sahaj paath', 'sehaj path', 'whole granth audio'] },
-  { id: 'terms', list: 'sikh_terms', href: '/terms', flag: 'sikh_terms', label: { en: 'Sikh terms', pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', hi: 'सिख शब्दावली' }, words: ['terms', 'glossary', 'dictionary', 'meaning of words', 'ਸ਼ਬਦਾਵਲੀ', 'शब्दावली'] },
-  { id: 'personalities', list: 'personalities', href: '/personalities', flag: 'personalities', label: { en: 'Personalities and martyrs', pa: 'ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'व्यक्तित्व और शहीद' }, words: ['martyrs', 'shaheed', 'shahid', 'great sikhs', 'personalities', 'ਸ਼ਹੀਦ', 'शहीद'] },
+  { id: 'terms', list: 'sikh_terms', href: '/terms', flag: 'sikh_terms', label: { en: 'Sikh terms and meanings', pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ', hi: 'सिख शब्दावली और अर्थ' }, words: ['terms', 'glossary', 'dictionary', 'meaning of words', 'ਸ਼ਬਦਾਵਲੀ', 'शब्दावली'] },
+  { id: 'personalities', list: 'personalities', href: '/personalities', flag: 'personalities', label: { en: 'Sikh personalities and martyrs', pa: 'ਸਿੱਖ ਸ਼ਖ਼ਸੀਅਤਾਂ ਅਤੇ ਸ਼ਹੀਦ', hi: 'सिख व्यक्तित्व और शहीद' }, words: ['martyrs', 'shaheed', 'shahid', 'great sikhs', 'personalities', 'ਸ਼ਹੀਦ', 'शहीद'] },
   { id: 'topics', list: 'topics', href: '/topics', flag: 'topics', label: { en: 'Know Sikhi', pa: 'ਸਿੱਖੀ ਨੂੰ ਜਾਣੋ', hi: 'सिखी को जानें' }, words: ['know sikhi', 'encyclopedia', 'bhagat', 'takht', 'beliefs', 'ਭਗਤ', 'भगत'] },
   { id: 'questions', list: 'questions', href: '/questions', flag: 'questions', label: { en: 'Common questions', pa: 'ਆਮ ਸਵਾਲ', hi: 'आम सवाल' }, words: ['questions', 'faq', 'answers', 'five ks', 'why turban', 'what is langar', 'ਸਵਾਲ', 'सवाल'] },
   { id: 'journeys', list: 'journeys', href: '/journeys', flag: 'journeys', label: { en: 'Journeys of Guru Nanak Dev Ji', pa: 'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਦੀਆਂ ਉਦਾਸੀਆਂ', hi: 'गुरु नानक देव जी की उदासियाँ' }, words: ['udasi', 'udasis', 'udasiyan', 'journeys', 'travels', 'ਉਦਾਸੀਆਂ', 'उदासियाँ'] },
@@ -369,13 +374,14 @@ export function vyakhyaItems(topics: { key: string; title: string; detail: strin
   for (const it of items) {
     const key = it.baniId != null ? `bani:${it.baniId}` : it.angFrom != null ? `ang:${it.angFrom}-${it.angTo ?? it.angFrom}` : '';
     if (!key || !it.title) continue;
-    out.push({ id: 'vyakhya-item:' + it.id, kind: 'vyakhya', title: it.title, detail: [it.speaker, it.source].filter(Boolean).join(' · '), target: { pathname: '/vyakhya/topic', params: { key } }, names: [it.title], extra: [it.speaker, it.source].filter(Boolean) });
+    out.push({ id: 'vyakhya-item:' + it.id, kind: 'vyakhya', title: it.title, detail: it.speaker || it.source, target: { pathname: '/vyakhya/topic', params: { key } }, names: [it.title], extra: [it.speaker, it.source].filter(Boolean) });
   }
   return out;
 }
 
-export const radioItems = (groups: { title: string; rows: { id: string; label: string }[] }[]): Item[] =>
-  groups.flatMap((g) => g.rows.map((r) => ({ id: 'radio:' + r.id, kind: 'radio' as const, title: r.label, detail: g.title, target: { pathname: '/radio' }, names: [r.label], extra: [g.title] })));
+// A station opens Radio with that station alone; the Amritvela row opens the Amritvela screen, as it says.
+export const radioItems = (groups: { title: string; rows: { id: string; label: string; target?: string }[] }[]): Item[] =>
+  groups.flatMap((g) => g.rows.map((r) => ({ id: 'radio:' + r.id, kind: 'radio' as const, title: r.label, detail: g.title, target: r.target === 'amritvela' ? { pathname: '/amritvela' } : { pathname: '/radio', params: { q: r.label } }, names: [r.label], extra: [g.title] })));
 
 export type TrackLike = { id: string; title: string; artist: string; artistId: string; album: string; heading: string };
 export const trackItems = (list: TrackLike[]): Item[] => list.filter((x) => x?.id && x?.title).map((x) => ({
@@ -705,6 +711,16 @@ export function describeRoute(
     if (x.href === pathname && !x.source && fits(x.params)) return { key: 'go:' + x.id, kind: 'go', title: x.label.en, label: x.label, pathname: x.href, ...(x.params ? { params: x.params } : {}), at: now };
   }
   return null;
+}
+
+// The name of a thing opened before, in the language of the page: a story by its own title there (`stories`: content.sakhis), a Guru by
+// the word tables (`say`), a bani as everywhere (`bani`); anything else by the title kept when it was opened.
+export function openedTitle(o: Opened, lang: Lang, look: { stories: unknown; say: (en: string) => string; bani: (id: string, title: string) => string }): string {
+  if (o.label) return t(o.label, lang);
+  const [, kind, id] = /^(bani|sakhi|guru):(.+)$/.exec(o.key) ?? [];
+  if (kind === 'bani') return look.bani(id, o.title);
+  const story = kind === 'sakhi' && lang !== 'en' ? sakhiItems(rows(look.stories).filter((s) => str(s?.id) === id))[0] : undefined;
+  return story ? titleOf(story, lang) : kind === 'guru' || o.kind === 'person' ? look.say(o.title) : o.title;
 }
 
 export const openedOf = (it: Item, now = Date.now()): Opened | null => {

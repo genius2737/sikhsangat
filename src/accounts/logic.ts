@@ -148,6 +148,8 @@ export const summaryNumbers = (s: Summary | null | undefined) => ({ harmonium: s
 export const endsSession = (status: number, body: { field?: unknown; expired?: unknown } | null) =>
   status === 401 && (body?.expired === true || body?.field === 'token' || !body?.field);
 
+// The name of a line the server sent, so that the screen can show it in the app language; undefined for a line this app does not know.
+export const keyOfLine = (line: string, words: typeof S): Message | undefined => (Object.keys(words) as Message[]).find((k) => words[k] === line);
 export function problem(status: number, body: { error?: unknown; expired?: unknown; off?: unknown } | null): Message | string {
   if (!status) return 'offline';
   if (body?.expired) return 'expired';

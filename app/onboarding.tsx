@@ -15,6 +15,8 @@ import { ReminderStep } from '@/onboarding/ReminderStep';
 import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
 import { EasySwitch } from '@/easy/EasySwitch';
 import { useOnboarding } from '@/onboarding/store';
+import { useAccount } from '@/accounts/sync';
+import { goHome } from '@/page/WayOn';
 import { ScrollTop } from '@/scrollTop';
 import { LangNote } from '@/onboarding/LangNote';
 import { LANGS, LANG_NAMES, STEPS, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
@@ -104,17 +106,21 @@ function TopOnStep({ step }: { step: Step }) {
 
 export default function Onboarding() {
   const th = useTheme();
-  const { t, flagOn, ready, finish } = useOnboarding();
+  const { t, flagOn, ready, again, finish } = useOnboarding();
   const [step, setStep] = useState<Step>('language');
   const before = prevStep(step), after = nextStep(step);
   const { height } = useWindowDimensions(), insets = useSafeAreaInsets();
   const big = useApp().state.settings.appText >= 1.5;
+  const { signedIn } = useAccount();
+  // Welcome offers ways to sign in: a person who is signed in and took the tour again goes straight to Home.
+  const end = () => { finish(!signedIn); if (signedIn) goHome(); };
   const back = () => { if (before) setStep(before); };
-  // The phone's Back button and the keyboard's Escape move one step back; on the first step they do nothing.
+  // The phone's Back button and the keyboard's Escape move one step back. On the first step they leave: a tour asked for again
+  // ends at Home, and a first opening is left to the phone, which closes the app as Back does on any first page.
   useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (before) { setStep(before); } return true; });
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (before) setStep(before); else if (again) { finish(false); goHome(); } else return false; return true; });
     return () => sub.remove();
-  }, [before]);
+  }, [before, again, finish]);
   useEffect(() => { if (ready && !flagOn) router.replace('/'); }, [ready, flagOn]);
   if (!flagOn) return null;
   const Picture = PICTURE[step];
@@ -139,7 +145,7 @@ export default function Onboarding() {
             </View>
           )}
           <Text accessibilityLiveRegion="polite" style={[typo('small', t('step', { n: stepIndex(step) + 1, total: STEPS.length })), { color: th.sub }]}>{t('step', { n: stepIndex(step) + 1, total: STEPS.length })}</Text>
-          <Pressable onPress={() => { if (step === 'respect') markNoteSeen(); finish(true); }} accessibilityRole="button" accessibilityLabel={t('skip')} style={[edge, { alignItems: 'flex-end' }]}>
+          <Pressable onPress={() => { if (step === 'respect') markNoteSeen(); end(); }} accessibilityRole="button" accessibilityLabel={t('skip')} style={[edge, { alignItems: 'flex-end' }]}>
             <Text style={[typo('label', t('skip')), { color: th.ink }]}>{t('skip')}</Text>
           </Pressable>
         </View>
@@ -149,7 +155,7 @@ export default function Onboarding() {
         {body ? <Text style={[typo('reading', body), { color: th.sub }]}>{body}</Text> : null}
         {step === 'language' ? <Language /> : step === 'size' ? <Size /> : step === 'reminders' ? <ReminderStep /> : step === 'respect' ? <Respect /> : null}
         {/* The word on respect is asked once: read here (Next, Done or Skip on this step), the Guru Granth Sahib screen does not ask again. */}
-        <Button title={t(after ? 'next' : 'done')} style={{ marginTop: 'auto' }} onPress={() => { if (step === 'respect') markNoteSeen(); if (after) setStep(after); else finish(true); }} />
+        <Button title={t(after ? 'next' : 'done')} style={{ marginTop: 'auto' }} onPress={() => { if (step === 'respect') markNoteSeen(); if (after) setStep(after); else end(); }} />
       </View>
     </Screen>
   );

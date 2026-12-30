@@ -17,13 +17,14 @@ import { useUndo } from '@/page/Undo';
 import { useContent } from '@/content';
 import { BANIS, useLocalIndex, useOnlineSearch, useSearchHistory } from '@/search/hooks';
 import {
-  GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, jumpOf, openedOf, searchIndex, t as tr, titleOf, fromSource, pickChip,
+  GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, jumpOf, openedOf, openedTitle, searchIndex, t as tr, titleOf, fromSource, pickChip,
   type Group, type Hit, type Item, type Lang, type Opened, type SourceFilter,
 } from '@/search/logic';
 import { ResultRow } from '@/search/ResultRow';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { ScrollRow } from '@/ScrollRow';
 import { baniIn } from '@/nitnem/baniIn';
+import { chromeText } from '@/words/words';
 import { Fold } from '@/reader/Fold';
 import { useScopesOn } from '@/search/Scoped';
 import { NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
@@ -36,7 +37,7 @@ const LOCAL_DEBOUNCE_MS = 120;
 
 export default function SearchScreen() {
   const th = useTheme();
-  const { on } = useContent();
+  const { on, content } = useContent();
   const params = useLocalSearchParams<{ source?: string; q?: string; scope?: string }>();
   const h = useSearchHistory();
   const lang = h.lang;
@@ -105,6 +106,7 @@ export default function SearchScreen() {
   // Amrit Keertan is not in BaniDB's word search: its own screen is the way in.
   const keertan = source === 'A' && on('sources');
   const cont = h.history.opened[0] ?? null;
+  const nameOf = (o: Opened) => openedTitle(o, lang, { stories: content.sakhis, say: (en) => chromeText(lang, en), bani: (id, title) => baniIn(lang, id, title) });
 
   return (
     <>
@@ -171,7 +173,7 @@ export default function SearchScreen() {
         </View>
 
         {query && scopes ? (
-          <SectionResults query={query} lang={lang} scope={scope} source={source} local={shownLocal} lines={lines} jump={jumpOf(shownLocal, query)} onOpen={go} onRecent={h.addRecent} busy={online.status === 'loading'} onClear={clearFilter} />
+          <SectionResults query={query} lang={lang} scope={scope} source={source} local={shownLocal} lines={lines} jump={jumpOf(shownLocal, query)} onOpen={go} onRecent={h.addRecent} busy={online.status === 'loading'} onClear={clearFilter} offline={online.status === 'offline'} retried={online.attempt} />
         ) : null}
 
         {query && !scopes ? groups.map((g) => (
@@ -183,18 +185,18 @@ export default function SearchScreen() {
             <SectionTitle title={tr(SOURCE_LABEL[source], lang)} />
             {sourceBanis.length ? (
               <ListGroup>{sourceBanis.map((it) => <ResultRow key={it.id} it={it} lang={lang} onOpen={go} />)}</ListGroup>
-            ) : <NoResults lang={lang} onClear={clearFilter} />}
+            ) : <StateNote art={EmptySearch} body={keertan ? undefined : tr(S.sourceHint, lang)} action={tr(S.clearFilter, lang)} onAction={clearFilter} />}
           </>
         ) : null}
 
         {!query && source === 'all' ? (
           <>
             {cont ? (
-              <Pressable onPress={() => reopen(cont)} accessibilityRole="button" accessibilityLabel={`${tr(S.continue, lang)}: ${openedTitle(cont, lang)}`}
+              <Pressable onPress={() => reopen(cont)} accessibilityRole="button" accessibilityLabel={`${tr(S.continue, lang)}: ${nameOf(cont)}`}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: 72, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.card, backgroundColor: th.sand, opacity: pressed ? 0.8 : 1 })}>
                 <View style={{ flex: 1 }}>
                   <Text style={[typo('small', tr(S.continue, lang)), { color: th.ink }]}>{tr(S.continue, lang)}</Text>
-                  <Text style={[typo('heading', openedTitle(cont, lang)), { color: th.ink }]}>{openedTitle(cont, lang)}</Text>
+                  <Text style={[typo('heading', nameOf(cont)), { color: th.ink }]}>{nameOf(cont)}</Text>
                 </View>
                 <Icon name="arrow-forward" size={22} color={th.ink} />
               </Pressable>
@@ -217,7 +219,7 @@ export default function SearchScreen() {
                 <SectionTitle title={tr(S.opened, lang)} />
                 <ListGroup>
                   {h.history.opened.map((o) => (
-                    <HistoryRow key={'o:' + o.key} label={openedTitle(o, lang)} detail={tr(GROUP[o.kind], lang)} lang={lang} onPress={() => reopen(o)} onRemove={() => h.removeOpened(o.key)} />
+                    <HistoryRow key={'o:' + o.key} label={nameOf(o)} detail={tr(GROUP[o.kind], lang)} lang={lang} onPress={() => reopen(o)} onRemove={() => h.removeOpened(o.key)} />
                   ))}
                 </ListGroup>
               </>
@@ -236,9 +238,6 @@ export default function SearchScreen() {
     </>
   );
 }
-
-// A bani goes by its name in the app language, as in the results.
-const openedTitle = (o: Opened, lang: Lang) => { const bani = /^bani:(\d+)$/.exec(o.key); return o.label ? tr(o.label, lang) : bani ? baniIn(lang, bani[1], o.title) : o.title; };
 
 function GroupBlock({ g, lang, jumpId, expanded, onToggle, onOpen }: { g: Group; lang: Lang; jumpId: string | null; expanded: boolean; onToggle: () => void; onOpen: (it: Item) => void }) {
   const shown = g.hits.slice(0, expanded ? MAX_SHOWN : FIRST);

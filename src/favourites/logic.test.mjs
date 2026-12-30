@@ -184,3 +184,34 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   for (const f of ['FavSheet.tsx', 'FavFolders.tsx', 'NitnemFolder.tsx']) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), 'utf8'), /from '\.\/(strings|nitnemStrings)'/, `${f} takes its words by language`);
   console.log('ok  : the Save panel and Saved follow the app language');
 }
+
+{ // The box for a kept copy asked for a "Folder name", and nothing said what the copy is.
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('./FavFolders.tsx', import.meta.url), 'utf8');
+  assert.match(src, /placeholder=\{ask\.multiline \? S\.importBox : S\.newFolderHint\}/);
+  assert.match(src, /const doExport = \(\) => \{ say\(S\.exportHelp\);/);
+  console.log('ok  : Keep a copy and Put back a copy say what they are for');
+}
+
+{ // A saved baby name opened the whole list of names.
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../../app/favorites.tsx', import.meta.url), 'utf8'), /pathname: '\/names', params: \{ open: v \}/);
+  assert.match(readFileSync(new URL('../../app/names.tsx', import.meta.url), 'utf8'), /setOpenId\] = useState<string \| null>\(linkId \|\| null\)/);
+  console.log('ok  : a saved baby name opens itself');
+}
+
+{ // Saved: a Granth item is named in the app language; the first bani cannot go up nor the last one down; a grey Play all says why.
+  const { granthTitle } = await import('./granthTitle.ts');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(granthTitle({ kind: 'page', src: 'B', n: 5 }, 'en'), 'Bhai Gurdas Ji Vaaran, Vaar 5');
+  assert.equal(granthTitle({ kind: 'page', src: 'B', n: 5 }, 'pa'), 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ, ਵਾਰ 5');
+  assert.equal(granthTitle({ kind: 'shabad', src: 'N', n: 7 }, 'hi'), 'भाई नंद लाल जी, शबद 7');
+  assert.equal(granthTitle({ kind: 'bani', n: 24, len: 's' }, 'pa', 'ਅਰਦਾਸ'), 'ਅਰਦਾਸ');
+  const { S: words } = await import('../sources/strings.ts');
+  for (const l of ['pa', 'hi']) assert.deepEqual([['B', 5], ['B', 0], ['D', 9]].map(([src, n]) => granthTitle({ kind: 'page', src, n }, l).split(', ')[1]), [words[l].vaarN(5), words[l].opening, words[l].pageN(9)], 'the words of the Granth reader');
+  const page = readFileSync(new URL('../../app/favorites.tsx', import.meta.url), 'utf8'), list = readFileSync(new URL('./FavFolders.tsx', import.meta.url), 'utf8');
+  assert.match(page, /granthTitle\(to, lang, to\.kind === 'bani' \? baniIn\(lang, to\.n\)/, 'Ardas, not Bani 24');
+  assert.match(list, /disabled=\{nitnemKeys\[0\] === i\.key\}/);
+  assert.match(list, /<NitnemPlayAll why=\{nitnemKeys\.length > 0\} \/>/);
+  console.log('ok  : Saved names Granth items in the app language, and no button does nothing');
+}

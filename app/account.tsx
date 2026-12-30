@@ -10,7 +10,7 @@ import { Button, Card, fonts, H, ListGroup, ListItem, MIN_TOUCH, P, radius, Scre
 import { Icon } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
 import { checkCode, checkPassword, checkUsername, PROVIDER_NAMES, summaryNumbers, when, type Message, type Provider, type SocialCredential } from '@/accounts/logic';
-import { accountInfo, AccountError, addPhoneProgress, deleteAccount, downloadMyData, linkSocial, recover, saveNow, signIn, signOut, signUp, socialSignIn, unlinkSocial, useAccount } from '@/accounts/sync';
+import { accountInfo, AccountError, addPhoneProgress, deleteAccount, downloadMyData, errorText, linkSocial, recover, saveNow, signIn, signOut, signUp, socialSignIn, unlinkSocial, useAccount } from '@/accounts/sync';
 import { useSocial } from '@/accounts/social';
 import { SocialButton } from '@/accounts/SocialButtons';
 import { PA } from '@/accounts/strings';
@@ -21,8 +21,6 @@ import type { Summary } from '../backend/progress.js';
 
 type Mode = 'start' | 'signup' | 'signin' | 'recover';
 const msg = (S: AccountWords, m: Message | '') => (m ? (S[m] as string) : '');
-// A line the app made is shown in the app language (its `key` names it in strings.ts); a line from the server stays as sent.
-const errText = (S: AccountWords, e: unknown) => (e instanceof AccountError ? ((e.key && typeof S[e.key as keyof AccountWords] === 'string' ? (S[e.key as keyof AccountWords] as string) : e.message)) : S.failed);
 const PROVIDERS = Object.keys(PROVIDER_NAMES) as Provider[];
 
 function Field({ label, help, value, onChange, error, secret, autoComplete, latin }: {
@@ -102,8 +100,10 @@ function CodeCard({ code, onDone }: { code: string; onDone: () => void }) {
     <>
       <H>{S.codeTitle}</H>
       <Card>
-        <Text selectable accessibilityLabel={`${S.codeTitle}: ${code.split('').join(' ')}`}
-          style={{ fontFamily: fonts.serif, fontSize: 26, letterSpacing: 2, color: t.ink, textAlign: 'center', marginVertical: 12 }}>{code}</Text>
+        {/* Two halves: on one line where it fits, else one under the other, never one group alone on a second line. */}
+        <View accessible accessibilityLabel={`${S.codeTitle}: ${code.split('').join(' ')}`} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginVertical: 12 }}>
+          {[code.slice(0, 10), code.slice(10)].map((half) => <Text key={half} selectable numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 21, letterSpacing: 1, color: t.ink }}>{half}</Text>)}
+        </View>
         <P>{S.codeOnce}</P>
         <Button title={copied ? S.codeCopied : S.codeCopy} tone="ghost" icon="copy-outline" style={{ marginTop: 10 }}
           onPress={() => { Clipboard.setStringAsync(code).then(() => setCopied(true)).catch(() => {}); }} />
@@ -133,14 +133,14 @@ function SignedIn() {
   const refreshInfo = useCallback(() => { accountInfo().then((i) => { if (i) { setSummary(i.summary); setMethods(i.methods ?? ['password']); } }).catch(() => {}); }, []);
   const run = async (what: string, fn: () => Promise<unknown>, done?: string) => {
     setBusy(what); setNote(''); setErr('');
-    try { await fn(); if (done) setNote(done); } catch (e) { setErr(errText(S, e)); } finally { setBusy(''); }
+    try { await fn(); if (done) setNote(done); } catch (e) { setErr(errorText(S, e)); } finally { setBusy(''); }
   };
   // Opening this screen saves straight away.
   useEffect(() => { if (live) run('save', saveNow).then(refreshInfo); else refreshInfo(); }, [live, refreshInfo]);
   if (!session) return null;
   const n = summaryNumbers(summary);
   const hasPassword = methods.includes('password');
-  const socialErr = (e: unknown) => setErr(e instanceof AccountError ? errText(S, e) : S.socialFailed);
+  const socialErr = (e: unknown) => setErr(e instanceof AccountError ? errorText(S, e) : S.socialFailed);
   const remove = (proof: Parameters<typeof deleteAccount>[0]) => run('delete', async () => { await deleteAccount(proof); tell(S.deleteTitle, S.deleted); });
   // Ending Apple's permission needs a fresh Apple sign-in; closing it still deletes the account.
   const removeWithPassword = async () => {
@@ -170,7 +170,7 @@ function SignedIn() {
           </Card>
         ) : null}
         <P muted style={{ marginTop: 4 }}>{session.syncedAt ? S.savedAt(whenIn(session.syncedAt, lang)) : S.neverSaved}</P>
-        {session.tooBig?.length ? <P style={{ marginTop: 6 }}>{S.tooBig(session.tooBig.map((x) => (x === 'saved' ? S.tooBigSaved : S.tooBigSimran)).join(' and '))}</P> : null}
+        {session.tooBig?.length ? <P style={{ marginTop: 6 }}>{S.tooBig(session.tooBig.map((x) => (x === 'saved' ? S.tooBigSaved : S.tooBigSimran)).join(S.tooBigAnd))}</P> : null}
         {summary ? <P muted style={{ fontSize: 14 }}>{S.whatSaved(n.harmonium, n.punjabi)}</P> : null}
         {paused ? null : live ? <Button title={busy === 'save' ? S.saving : S.saveNow} icon="cloud-upload-outline" disabled={!!busy} style={{ marginTop: 12 }}
           onPress={() => run('save', saveNow, S.saved).then(refreshInfo)} accessibilityLabel={S.saveNow} /> : <P style={{ marginTop: 8 }}>{S.off}</P>}
@@ -253,7 +253,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
     <View style={{ marginTop: 10, gap: 10 }}>
       {PROVIDERS.map((p) => (social.start[p] ? (
         <SocialButton key={p} provider={p} title={S.continueWith(PROVIDER_NAMES[p])} start={social.start[p]!} disabled={busy}
-          onCredential={socialSignIn} onError={(e) => setErrs({ social: e instanceof AccountError ? errText(S, e) : S.socialFailed })} onDone={social.refresh} />
+          onCredential={socialSignIn} onError={(e) => setErrs({ social: e instanceof AccountError ? errorText(S, e) : S.socialFailed })} onDone={social.refresh} />
       ) : null))}
       {errs.social ? <Text accessibilityLiveRegion="polite" style={[typo('body', errs.social), { color: t.danger }]}>{errs.social}</Text> : null}
       <P muted style={{ fontSize: 13 }}>{S.socialNote}</P>
@@ -272,7 +272,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
       if (mode === 'signup') onCode(await signUp(name, pw));
       else if (mode === 'recover') onCode(await recover(name, code, pw));
       else await signIn(name, pw);
-    } catch (x) { setErrs({ form: errText(S, x) }); } finally { setBusy(false); }
+    } catch (x) { setErrs({ form: errorText(S, x) }); } finally { setBusy(false); }
   };
   if (mode === 'start') {
     return (

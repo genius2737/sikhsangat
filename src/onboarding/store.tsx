@@ -25,7 +25,7 @@ const TEXTS_KEY = 'sangat-saathi:onboarding-texts:v1';
 AsyncStorage.getItem(KEY).then((raw) => (raw ? loadWords(cleanSaved(JSON.parse(raw)).lang) : undefined)).catch(() => {});
 
 type Ctx = {
-  ready: boolean; flagOn: boolean; saved: Saved; // saved.lang: the language shown, whose words are read in
+  ready: boolean; flagOn: boolean; again: boolean /* the tour was asked for again in Settings */; saved: Saved; // saved.lang: the language shown, whose words are read in
   waiting: Lang | null; late: boolean; // a chosen language whose words are on their way; `late`: they did not come yet (LangNote.tsx)
   t: (key: string, values?: Record<string, string | number>) => string;
   setLang: (l: Lang) => void;
@@ -34,7 +34,7 @@ type Ctx = {
   welcomeDone: () => void;
   explain: (p: Permission) => Promise<boolean>;
 };
-const C = createContext<Ctx>({ ready: false, flagOn: false, saved: DEFAULT_SAVED, waiting: null, late: false, t: (k) => k, setLang: () => {}, finish: () => {}, restart: () => {}, welcomeDone: () => {}, explain: async () => true });
+const C = createContext<Ctx>({ ready: false, flagOn: false, again: false, saved: DEFAULT_SAVED, waiting: null, late: false, t: (k) => k, setLang: () => {}, finish: () => {}, restart: () => {}, welcomeDone: () => {}, explain: async () => true });
 export const useOnboarding = () => useContext(C);
 // The one interface language of every screen: chosen in the welcome tour or Settings. Until then the phone's own language
 // where there is a tour to change it in (M49), else English. The
@@ -108,7 +108,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     resolver.current = null;
   };
 
-  const value = useMemo<Ctx>(() => ({ ready, flagOn, saved, waiting: saved.lang === chosen.lang ? null : chosen.lang, late, t, setLang, finish, restart, welcomeDone, explain }), [ready, flagOn, saved, chosen, late, t, setLang, finish, restart, welcomeDone, explain]);
+  const value = useMemo<Ctx>(() => ({ ready, flagOn, again: asked, saved, waiting: saved.lang === chosen.lang ? null : chosen.lang, late, t, setLang, finish, restart, welcomeDone, explain }), [ready, flagOn, asked, saved, chosen, late, t, setLang, finish, restart, welcomeDone, explain]);
   if (shown === null) return null; // the splash stays until the page can be drawn in its own language
   return (
     <C.Provider value={value}>

@@ -19,7 +19,8 @@ import { baniIn } from '@/nitnem/baniIn';
 // month are in the picture above (src/review/sangrand.ts). With the Amritvela routine on (feat_amritvela_routine), its card
 // takes the place of the plain list of morning banis here (Home shows it in the morning hours, src/amritvela/RoutineCard.tsx).
 // `hukamnamaAbove`: Home's own Today's Hukamnama button stands above, so the row here shows only when it has a line to read.
-export default function TodayBlock({ hukamnamaAbove = false }: { hukamnamaAbove?: boolean }) {
+// `coming`: false while the person has hidden Listening and coming days (Settings, Home page sections).
+export default function TodayBlock({ hukamnamaAbove = false, coming = true }: { hukamnamaAbove?: boolean; coming?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
   const { on } = useContent();
@@ -75,7 +76,7 @@ export default function TodayBlock({ hukamnamaAbove = false }: { hukamnamaAbove?
   return (
     <View style={{ marginTop: 24 }}>
       <HomeRows>
-      <NextUp always />
+      {coming ? <NextUp always /> : null}
       {on('hukamnama') && (line || !hukamnamaAbove) ? (
         <HomeRow icon="book" onPress={openHukamnama}
           accessibilityLabel={line ? `${hukamTitle}: ${line}` : hukamTitle}>

@@ -298,15 +298,17 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
   // Three keypads (feat_keypads), whatever keyboard types: Gurmukhi and Devanagari get their own font, and on the web
   // the box says which language it holds (spelling, screen readers).
   const three = on('keypads');
-  const script = three || enabled ? scriptOf(value) : '';
-  const langAttr = three && Platform.OS === 'web' && script ? ({ lang: script } as object) : null;
+  const typed = three || enabled ? scriptOf(value) : '';
+  // Empty, a box shows its hint: the app's own face has no Devanagari, so a Hindi hint gets the Hindi face too.
+  const script = typed || (!value && /[\u0900-\u097F]/.test(props.placeholder ?? '') ? 'hi' : '');
+  const langAttr = three && Platform.OS === 'web' && typed ? ({ lang: typed } as object) : null;
 
   const flat = (StyleSheet.flatten(props.style) || {}) as TextStyle & Record<string, unknown>;
   const room = Platform.OS === 'android' && !props.multiline ? oneLineRoom(flat, MIN_TOUCH) : null;
 
   if (!enabled) {
     const style = room ? [props.style, room] : props.style;
-    if (!three) return <TextInput ref={setRef} {...props} style={style} />;
+    if (!script) return <TextInput ref={setRef} {...props} style={style} />;
     return <TextInput ref={setRef} {...props} {...langAttr} style={script ? [style, { fontFamily: script === 'pa' ? fonts.gurmukhi : fonts.devanagari }] : style} />;
   }
 

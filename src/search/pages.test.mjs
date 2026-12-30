@@ -46,6 +46,10 @@ test("one Hukamnama page, one row: it answers to the names of both pages it was;
   for (const q of ["Today's Hukamnama", 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', 'आज का हुकमनामा', 'hukamnama audio', 'darbar sahib hukamnama']) assert.equal(run(q).groups[0].hits[0].item.id, 'go:hukamnama', q);
   for (const [q, id] of [['Status cards', 'go:statuscards'], ['The Gurus', 'go:gurus'], ['Vyakhya', 'go:vyakhya']]) assert.equal(run(q).groups[0].hits[0].item.id, id, `${q}: found though its tile is joined`);
 });
+test('the privacy policy, Speak Punjabi, My Gurdwaras and everyday words for Settings and Learn are found (30 Dec 2026)', () => {
+  const want = { privacy: 'go:privacy', 'ਪਰਦੇਦਾਰੀ': 'go:privacy', 'गोपनीयता': 'go:privacy', speak: 'go:speak', 'ਪੰਜਾਬੀ ਬੋਲੋ': 'go:speak', 'my gurdwaras': 'go:mygurdwaras', theme: 'go:display', kids: 'go:learn' };
+  for (const [q, id] of Object.entries(want)) assert.equal(run(q).jump?.item.id, id, q);
+});
 test('the everyday words of the critique open the right page', () => {
   const want = { alarm: 'go:alarm', 'ਅਲਾਰਮ': 'go:alarm', 'अलार्म': 'go:alarm', keyboard: 'go:keyboard', 'ਕੀਬੋਰਡ': 'go:keyboard', 'कीबोर्ड': 'go:keyboard',
     jobs: 'go:kirat', 'नौकरी': 'go:kirat', news: 'go:news', 'ਖ਼ਬਰਾਂ': 'go:news', katha: 'go:katha', kirtan: 'go:kirtanlibrary', karaoke: 'go:singkirtan', 'dark mode': 'go:display', reminders: 'go:reminders',

@@ -98,7 +98,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
     if (r.error) return r.error === 'big' ? S.importBig : S.importBad;
     updateFav((s) => importFavourites(s, v).slice); say(S.imported(r.added, r.folders)); return '';
   } });
-  const doExport = () => shareWords({ title: S.exportTitle, message: exportFavourites(slice, (k) => byKey.get(k)?.title ?? null) });
+  const doExport = () => { say(S.exportHelp); return shareWords({ title: S.exportTitle, message: exportFavourites(slice, (k) => byKey.get(k)?.title ?? null) }); };
 
   const row = (i: Shown) => (
     <View key={i.key} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line, minHeight: MIN_TOUCH + 8 }}>
@@ -112,8 +112,8 @@ export default function FavFolders({ items }: { items: Shown[] }) {
       </Pressable>
       {isNitnem && !q.trim() ? (
         <>
-          <IconBtn icon="arrow-up" label={N.up(i.title)} onPress={() => updateFav((s) => moveInNitnem(s, i.key, -1))} />
-          <IconBtn icon="arrow-down" label={N.down(i.title)} onPress={() => updateFav((s) => moveInNitnem(s, i.key, 1))} />
+          <IconBtn icon="arrow-up" label={N.up(i.title)} disabled={nitnemKeys[0] === i.key} onPress={() => updateFav((s) => moveInNitnem(s, i.key, -1))} />
+          <IconBtn icon="arrow-down" label={N.down(i.title)} disabled={nitnemKeys[nitnemKeys.length - 1] === i.key} onPress={() => updateFav((s) => moveInNitnem(s, i.key, 1))} />
         </>
       ) : null}
       <IconBtn icon="folder-open" label={`${S.move}: ${i.title}`} onPress={() => setMoving(i.key)} />
@@ -153,7 +153,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
           <Button title={S.delete} icon="trash" tone="ghost" onPress={() => delFolder(cur)} style={{ flex: 1 }} />
         </View>
       ) : null}
-      {isNitnem ? <NitnemPlayAll /> : null}
+      {isNitnem ? <NitnemPlayAll why={nitnemKeys.length > 0} /> : null}
       {items.length > FEW || q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it
         <>
           <TextBox value={q} onChangeText={setQ} placeholder={S.search} placeholderTextColor={t.sub} accessibilityLabel={S.search} maxLength={80}
@@ -190,10 +190,10 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   );
 }
 
-function IconBtn({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+function IconBtn({ icon, label, onPress, disabled }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} accessibilityLabel={label} style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}>
       <Icon name={icon} size={22} color={t.icon} />
     </Pressable>
   );
@@ -226,7 +226,7 @@ function AskBox({ ask, onClose }: { ask: NonNullable<Ask>; onClose: () => void }
     <Sheet title={ask.title} onClose={onClose}>
       {ask.help ? <Text style={[typo('small', ask.help), { color: t.sub }]}>{ask.help}</Text> : null}
       <TextBox value={v} onChangeText={(x: string) => { setV(x); setErr(''); }} onSubmitEditing={ask.multiline ? undefined : go} multiline={ask.multiline} maxLength={ask.multiline ? 600000 : 40}
-        placeholder={S.newFolderHint} placeholderTextColor={t.sub} accessibilityLabel={ask.title}
+        placeholder={ask.multiline ? S.importBox : S.newFolderHint} placeholderTextColor={t.sub} accessibilityLabel={ask.title}
         style={{ minHeight: ask.multiline ? 140 : MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16, textAlignVertical: ask.multiline ? 'top' : 'center' }} />
       {err ? <Text accessibilityLiveRegion="polite" style={[typo('small', err), { color: t.danger }]}>{err}</Text> : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>
