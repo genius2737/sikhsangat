@@ -287,7 +287,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       // reports playing as soon as play() is called, before a dead source fails, which once reset it on every track.
       if (s.playing && s.isLoaded && s.currentTime > 1) skipsRef.current = 0;
       if (s.playing !== wasPlaying.current) {
-        if (s.playing) { setWant(true); turn.starts(); } // also Play on the lock screen or a headset
+        // Also Play on the lock screen or a headset. Not a late report of a start that has been paused since: it would stop the
+        // sound that paused it.
+        if (s.playing) { setWant(true); if (!player.paused) turn.starts(); }
         // Inside the window after an app seek: held back and checked again when it ends (armGrace).
         else if (s.isLoaded && !s.isBuffering) {
           if (Date.now() > seekGrace.current) setWant(false);

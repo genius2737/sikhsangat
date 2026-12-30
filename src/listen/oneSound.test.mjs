@@ -42,7 +42,7 @@ const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8')
 {
   const s = read('src/listen/PlayerProvider.tsx');
   assert.match(s, /const playNow = useCallback\(\(\) => \{ turn\.starts\(\);/);
-  assert.match(s, /if \(s\.playing\) \{ setWant\(true\); turn\.starts\(\); \}/);
+  assert.match(s, /if \(s\.playing\) \{ setWant\(true\); if \(!player\.paused\) turn\.starts\(\); \}/);
   assert.match(s, /quiet\.current = \(\) => \{ if \(itemRef\.current\) pause\(\); \};/);
   assert.equal(s.match(/const it = item, tok = playToken\.current;/g).length, 2, 'both automatic tries remember the turn they belong to');
   assert.equal(s.match(/if \(playToken\.current !== tok\) \{ setRetrying\(false\); return; \}/g).length, 2);
