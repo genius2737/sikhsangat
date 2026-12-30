@@ -24,6 +24,11 @@ export const SEED_FOLDERS: Folder[] = [
 // The two folders the app makes itself are named in the app language until the person renames them.
 export const folderName = (f: Pick<Folder, 'id' | 'name'>, ct: (en: string) => string) => (SEED_FOLDERS.some((x) => x.id === f.id && x.name === f.name) ? ct(f.name) : f.name);
 
+// The folders shown above the list. One the app made itself shows only when something is in it: "Nitnem 0" beside three
+// saved Nitnem banis reads as a fault. A folder can still be chosen for an item (Move to a folder), and the open one stays.
+export const foldersShown = (s: Pick<FavSlice, 'favFolders'>, open?: string): Folder[] =>
+  s.favFolders.filter((f) => f.keys.length > 0 || f.id === open || !SEED_FOLDERS.some((x) => x.id === f.id && x.name === f.name));
+
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.normalize('NFC').trim().slice(0, max) : '');
 const isKey = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= LIMITS.key;
 

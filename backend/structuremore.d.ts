@@ -8,7 +8,7 @@ export declare const ID: {
 export declare const DASAM_STARTS: { key: string; en: string; pa: string; page: number }[];
 export declare const VAARAN: { B: { first: number; last: number }; S: { first: number; last: number } };
 export declare const RUNS: { N: [number, string][]; R: [number, string][] };
-export declare const OPENING: Names;
+
 export declare const MARYADAS: Names;
 export declare const GAMES: [string, string][];
 export declare const LEARN_TILES: { letters: string; course: string; progress: string; levels: string };

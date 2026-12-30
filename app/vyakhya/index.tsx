@@ -80,7 +80,7 @@ export default function Vyakhya() {
           {needsDropdown(names.length + 1) ? (
             <Dropdown label={ct(TEXT.speaker)} value={f.speaker} choices={[{ value: ALL, label: ct('All speakers') }, ...names.map((n) => ({ value: n, label: n }))]} onChange={setSpeaker} />
           ) : (
-            <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
+            <ScrollRow contentContainerStyle={{ gap: 8 }}>
               <Pill label={ct(ALL)} active={f.speaker === ALL} onPress={() => setSpeaker(ALL)} accessibilityLabel={ct('All speakers')} />
               {names.map((n) => <Pill key={n} label={n} active={f.speaker === n} onPress={() => setSpeaker(n)} accessibilityLabel={ct('Speaker: {name}', { name: n })} />)}
             </ScrollRow>

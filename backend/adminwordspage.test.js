@@ -32,4 +32,16 @@ for (const kept of ['', ' (12 KB), read between 3 Dec 2026 and 5 Dec 2026']) for
 }
 assert.equal(W.say('Day must be 01 to 28 for month 02 in 2027 (got 30)'), '2027 ਦੇ ਮਹੀਨੇ 02 ਲਈ ਦਿਨ 01 ਤੋਂ 28 ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ (ਲਿਖਿਆ 30)');
 ok('fillers that stand side by side keep their places');
+// What a preview says about a row, the Changes page, and lines whose value is "none".
+const LATIN = (en, own = []) => { const pa = W.say(en); assert.ok(pa, 'no Punjabi for: ' + en); let rest = pa.replace(/<[^>]*>/g, ''); for (const o of own) rest = rest.split(o).join(''); assert.ok(!/[A-Za-z]{2}/.test(rest), `English left in: ${pa}`); };
+const preview = fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8');
+const off = [...preview.matchAll(/hidden\('([^']+)'\)/g)].map((m) => m[1]), notes = [...preview.matchAll(/note\((?:'((?:[^'\\]|\\.)+)'|"([^"]+)")\)/g)].map((m) => (m[1] || m[2]).replace(/\\'/g, "'"));
+assert.ok(off.length > 6 && notes.length >= 2); for (const t of [...off, ...notes]) LATIN(t, ['YouTube']);
+for (const t of ["Plays in YouTube's official player after Watch is pressed. Nothing autoplays, and nothing is downloaded or stored.", 'Listen opens the official page: https://a.b/c', 'Dashboard only: https://a.b/c', 'The app plays it from https://a.b/c', "Opens the source's own page: https://a.b/c", 'Link check: ok on 2026-12-29', '12 line times: Follow along can use this recording\'s timing.', 'The app lights each line as it is sung (line timings grade A).', 'Shows "verify this date" in the app']) LATIN(t, ['YouTube', 'https://a.b/c', ' A)', 'A)', '"verify this date"']);
+const { describe, AREAS, ACTIONS } = require('./changelog'); let changes = 0;
+for (const area of Object.keys(AREAS)) for (const x of ['l01', 'recorders']) for (const act of ['', ...Object.keys(ACTIONS)]) {
+  const line = describe({ method: 'POST', parts: ['api', 'admin', area, x, act], body: {}, steps: [], labels: { rows: (c) => AREAS[c] || c } }); LATIN(line, ['l01', 'SikhLive', 'YouTube']); changes++;
+}
+for (const t of ['Library: an artist changed', 'From the CSV: none', 'Station check: Not checked. It has no address that plays inside the app, so the app does not list it.', 'Raag Gujri (Ang 489 to 526)', 'Raag Asa (Ang 347 to 488)']) LATIN(t, ['CSV']);
+ok(`notes of the previews and ${changes} lines of the Changes page`);
 console.log('\nadminwordspage: all tests passed');

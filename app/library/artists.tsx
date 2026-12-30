@@ -61,7 +61,7 @@ export default function Artists() {
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: pressed ? t.sand : undefined })}
               >
                 <View style={{ flex: 1 }}>
-                  <Text numberOfLines={lines(2)} style={[typo('bodyStrong', name), { color: t.ink }]}>{name}</Text>
+                  <Text style={[typo('bodyStrong', name), { color: t.ink }]}>{name}</Text>
                   {note ? <Text numberOfLines={lines(1)} style={[typo('small', note), { color: t.sub }]}>{note}</Text> : null}
                 </View>
                 <Text style={[typo('small', detailOf(a)), { color: t.sub, maxWidth: '40%', textAlign: 'right' }]}>{detailOf(a)}</Text>

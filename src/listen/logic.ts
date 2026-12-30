@@ -251,6 +251,25 @@ export function phaseOf(s: { hasItem: boolean; error: string | null; want: boole
   return 'paused';
 }
 
+// What the web's sound element is really doing, put into its report. expo-audio's web player says "playing" before anything has
+// loaded, and "not playing" at the very first moment of a sound that has just started (it asks for a position above 0): that
+// second report was read as a pause, so the button said Paused for most of a second while the sound was heard, and a press
+// on Pause in that time did nothing. ready is the element's readyState: 0 nothing yet, above 2 enough to be heard.
+export function webReport<S extends { playing: boolean; isLoaded: boolean; isBuffering: boolean; didJustFinish: boolean; error?: string | null }>(s: S, media: { paused: boolean; ended: boolean; readyState: number } | undefined): S {
+  if (!media || s.error || s.didJustFinish || media.paused || media.ended) return s;
+  if (media.readyState > 2) return s.playing && s.isLoaded ? s : { ...s, playing: true, isLoaded: true };
+  return media.readyState === 0 ? { ...s, isLoaded: false } : { ...s, isBuffering: true };
+}
+
+// A live station has no end. When its stream closes by itself it was cut off, and it used to stay silent on "Paused". One
+// that had played for a while is connected again at once; one that keeps closing early only STATION_RETRIES times in a row,
+// then the plain message shows.
+export const DROP_FRESH_S = 30;
+export function afterDrop(heard: number, before: number): { again: boolean; n: number } {
+  const n = heard >= DROP_FRESH_S ? 1 : before + 1;
+  return { again: n <= STATION_RETRIES, n };
+}
+
 export const phaseLabel: Record<Phase, string> = {
   idle: '',
   loading: 'Connecting…',
