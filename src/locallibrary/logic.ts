@@ -3,6 +3,8 @@
 // /api/admin/local-library, with the token he gets by signing in with the dashboard password. Nothing here is saved on the phone.
 // Pure, so it runs under plain Node tests (src/locallibrary/logic.test.mjs). The words are English only for now: this screen is the owner's.
 
+import { filterRows } from '../../backend/searchkey.js';
+
 export type LocalItem = { id: string; title: string; ragi: string; bytes: number; audio: string };
 export type LocalRagi = { name: string; count: number; items: LocalItem[] };
 export type LocalView = { total: number; unknown: string; ragis: LocalRagi[] };
@@ -60,6 +62,13 @@ export function cleanView(j: unknown): LocalView | null {
     if (items.length) ragis.push({ name, count: items.length, items });
   }
   return { total: ragis.reduce((n, g) => n + g.count, 0), unknown: s(o.unknown, 160) || 'Ragi not identified', ragis };
+}
+
+// The search box over his recordings: by the sound of the title or the ragi's name, in any script. A ragi's name keeps the whole list.
+export function findOwn(ragis: LocalRagi[], q: string): LocalRagi[] {
+  if (!q.trim()) return ragis;
+  const rows = filterRows(ragis.flatMap((g) => g.items), q, (x: LocalItem) => `${x.title} ${x.ragi}`), has = new Set(rows);
+  return ragis.map((g) => { const items = g.items.filter((x) => has.has(x)); return { ...g, items, count: items.length }; }).filter((g) => g.count);
 }
 
 // The Nitnem and paath list from the server, checked the same way (only a listed file's route is kept). null when it is not a list.

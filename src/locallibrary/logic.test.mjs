@@ -57,6 +57,15 @@ assert.equal(tokenOf({ token: T }), T);
 for (const x of [null, {}, { token: 5 }, { token: 'abc' }, { token: `1.${'a'.repeat(64)}` }]) assert.equal(tokenOf(x), '');
 console.log('ok  : the sign-in answer');
 
+{
+  const { findOwn } = await import('./logic.ts');
+  const list = [{ name: 'Bhai Harjinder Singh', count: 2, items: [{ title: 'Mera Baid Guru Govinda', ragi: 'Bhai Harjinder Singh' }, { title: 'Aape Gur Chela', ragi: 'Bhai Harjinder Singh' }] }, { name: 'Bhai Nirmal Singh', count: 1, items: [{ title: 'Tumri Kirpa Te', ragi: 'Bhai Nirmal Singh' }] }];
+  assert.equal(findOwn(list, ' '), list);
+  for (const q of ['baid', 'ਬੈਦ', 'बैद']) assert.deepEqual(findOwn(list, q).map((g) => [g.name, g.count, g.items[0].title]), [['Bhai Harjinder Singh', 1, 'Mera Baid Guru Govinda']], q);
+  assert.deepEqual(findOwn(list, 'ਨਿਰਮਲ').map((g) => g.count), [1]);
+  assert.deepEqual(findOwn(list, 'zzqq'), []);
+  console.log('ok  : his recordings are searched by title or ragi, by sound, in three scripts');
+}
 // 30 Dec 2026: a paused recording still showed Pause, paath was queued as kirtan, and signing out left a private one playing.
 {
   const page = (await import('node:fs')).readFileSync(new URL('../../app/my-library.tsx', import.meta.url), 'utf8');
