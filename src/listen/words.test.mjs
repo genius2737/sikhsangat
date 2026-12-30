@@ -112,6 +112,18 @@ console.log(`listen words: ${Object.keys(LISTEN_TEXT).length} drafts, ${FILES.le
   assert.equal(stationTitle({ kind: 'library', title: 'Live radio' }, 'pa', pa), 'Live radio');
 }
 
+// A Sehaj Paath recording reads in the app language in the player, as in its own list: not "Ang 1 to 13 · Sehaj Paath".
+{
+  const it = { kind: 'sehaj', title: 'Ang 1 to 13', artist: 'Giani Mehnga Singh', theme: 'Sehaj Paath' }, hi = (en, v) => chromeText('hi', en, v);
+  assert.equal(stationTitle(it, 'pa', pa), 'ਅੰਗ 1 ਤੋਂ 13');
+  assert.equal(stationTitle(it, 'hi', hi), 'अंग 1 से 13');
+  assert.equal(stationTitle(it, 'en'), 'Ang 1 to 13');
+  assert.equal(stationTitle({ ...it, title: 'Ang 7' }, 'pa', pa), 'ਅੰਗ 7');
+  assert.equal(subtitle(it, pa), 'Giani Mehnga Singh · ਸਹਿਜ ਪਾਠ');
+  // and the reader's Play button says the same to a screen reader
+  assert.match(readFileSync(new URL('../library/ReaderAudio.tsx', import.meta.url), 'utf8'), /const name = track \? `\$\{track\.sehaj \? ct\(\.\.\.angWords\(track\.sehaj\)\)/);
+}
+
 // The Volume button's word and number are written in one face chosen from both: "80%" alone chose a face without Hindi letters,
 // so "आवाज़" showed as boxes. And Back / Forward 10 sec stand on two lines in every language, the number beside its unit.
 const vol = readFileSync(new URL('./VolumeControl.tsx', import.meta.url), 'utf8');

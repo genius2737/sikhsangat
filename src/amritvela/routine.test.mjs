@@ -145,7 +145,7 @@ t('the alarm can open the routine; with no kirtan it rings only for the routine'
 
 t('the walk marks a bani read today in the Nitnem tab\'s store, in the same reader', () => {
   const walk = read('../../app/amritvela-routine/read.tsx');
-  assert.match(walk, /markFinished\(baniKey\(step\.id\)\)/);
+  assert.match(walk, /markFinished\(baniKey\(step\.id\), 'Morning'\)/, 'Ardas read here is the morning\'s, also before 4');
   assert.match(walk, /<BaniView /);
   assert.match(read('../../app/bani/[id].tsx'), /export function BaniView/);
   assert.match(walk, /if \(next === null\) stop\(\); else openStep\(next, true\)/, 'Next opens the following step, Finish goes back');

@@ -670,7 +670,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | I hear {name}, in tune. | ਮੈਨੂੰ {name} ਸੁਣਦਾ ਹੈ, ਸੁਰ ਵਿੱਚ। | मुझे {name} सुनाई देता है, सुर में। |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | I hear {name}, a little low. | ਮੈਨੂੰ {name} ਸੁਣਦਾ ਹੈ, ਥੋੜ੍ਹਾ ਨੀਵਾਂ। | मुझे {name} सुनाई देता है, थोड़ा नीचा। |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | I hear {name}, a little high. | ਮੈਨੂੰ {name} ਸੁਣਦਾ ਹੈ, ਥੋੜ੍ਹਾ ਉੱਚਾ। | मुझे {name} सुनाई देता है, थोड़ा ऊँचा। |
-| src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Listen to me (optional) | ਮੈਨੂੰ ਸੁਣੋ (ਆਪਣੀ ਮਰਜ਼ੀ) | मुझे सुनें (वैकल्पिक) |
+| src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Listen to me (optional) | ਮੈਨੂੰ ਸੁਣੋ (ਆਪਣੀ ਮਰਜ਼ੀ) | मुझे सुनें (ज़रूरी नहीं) |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Sing or play a real harmonium near the phone, and it tells you which note it hears. Press a key first to check that note. | ਫ਼ੋਨ ਦੇ ਨੇੜੇ ਗਾਓ ਜਾਂ ਅਸਲ ਹਾਰਮੋਨੀਅਮ ਵਜਾਓ, ਅਤੇ ਇਹ ਦੱਸੇਗਾ ਕਿ ਕਿਹੜਾ ਸੁਰ ਸੁਣਦਾ ਹੈ। ਕਿਸੇ ਸੁਰ ਦੀ ਜਾਂਚ ਲਈ ਪਹਿਲਾਂ ਉਸ ਦੀ ਕੁੰਜੀ ਦਬਾਓ। | फ़ोन के पास गाएँ या असली हारमोनियम बजाएँ, और यह बताएगा कि कौन सा सुर सुनाई देता है। किसी सुर की जाँच के लिए पहले उसकी कुंजी दबाएँ। |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Sing or play the note on a real harmonium near the phone, and it tells you if it is right. | ਫ਼ੋਨ ਦੇ ਨੇੜੇ ਇਹ ਸੁਰ ਗਾਓ ਜਾਂ ਅਸਲ ਹਾਰਮੋਨੀਅਮ ਉੱਤੇ ਵਜਾਓ, ਅਤੇ ਇਹ ਦੱਸੇਗਾ ਕਿ ਸਹੀ ਹੈ ਜਾਂ ਨਹੀਂ। | फ़ोन के पास यह सुर गाएँ या असली हारमोनियम पर बजाएँ, और यह बताएगा कि सही है या नहीं। |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Listen to me | ਮੈਨੂੰ ਸੁਣੋ | मुझे सुनें |
@@ -1357,8 +1357,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/data/seed/harmonium_melodies.json (Harmonium: melodies) (NEW DRAFT) | Chords of three keys, two beats each. | ਤਿੰਨ ਕੁੰਜੀਆਂ ਦੇ ਕੌਰਡ, ਹਰ ਇੱਕ ਦੋ ਮਾਤਰਾਂ ਦਾ। | तीन कुंजियों के कॉर्ड, हर एक दो मात्राओं का। |
 | app/settings.tsx, app/credits.tsx, app/account.tsx, app/privacy.tsx (Privacy policy) (NEW DRAFT) | Privacy policy | ਪਰਦੇਦਾਰੀ ਨੀਤੀ | गोपनीयता नीति |
 | app/settings.tsx, app/credits.tsx, app/account.tsx, app/privacy.tsx (Privacy policy) (NEW DRAFT) | What stays on your device, and what is sent | ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਕੀ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਕੀ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ | आपके डिवाइस में क्या रहता है, और क्या भेजा जाता है |
-| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {time} am | {time} ਪੂ.ਦੁ. | {time} पूर्वाह्न |
-| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {time} pm | {time} ਬਾ.ਦੁ. | {time} अपराह्न |
+| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {time} am | {time} ਏਐਮ | {time} एएम |
+| src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {time} pm | {time} ਪੀਐਮ | {time} पीएम |
 | src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {label} hour | {label}: ਘੰਟਾ | {label}: घंटा |
 | src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {label} minute | {label}: ਮਿੰਟ | {label}: मिनट |
 | src/TimePicker.tsx (the hour and minute dials of every reminder and alarm; the names are for screen readers) (NEW DRAFT) | {name}, later | {name}, ਅੱਗੇ | {name}, आगे |
@@ -2227,14 +2227,14 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | The gurdwara, hall or address where the satsang is held. | ਗੁਰਦੁਆਰਾ, ਹਾਲ ਜਾਂ ਪਤਾ ਜਿੱਥੇ ਸਤਸੰਗ ਹੋਵੇਗਾ। | गुरुद्वारा, हॉल या पता जहाँ सत्संग होगा। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Date | ਤਾਰੀਖ਼ | तारीख़ |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Year-month-day, for example 2027-01-15. | ਸਾਲ-ਮਹੀਨਾ-ਦਿਨ, ਜਿਵੇਂ 2027-01-15। | साल-महीना-दिन, जैसे 2027-01-15। |
-| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Time (optional) | ਸਮਾਂ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | समय (वैकल्पिक) |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Time (optional) | ਸਮਾਂ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | समय (ज़रूरी नहीं) |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | On a 24-hour clock, for example 18:30. | 24 ਘੰਟੇ ਵਾਲੀ ਘੜੀ ਅਨੁਸਾਰ, ਜਿਵੇਂ 18:30। | 24 घंटे वाली घड़ी के अनुसार, जैसे 18:30। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This post is shown until the day of the satsang has passed. | ਇਹ ਪੋਸਟ ਸਤਸੰਗ ਦਾ ਦਿਨ ਲੰਘਣ ਤੱਕ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ। | यह पोस्ट सत्संग का दिन बीतने तक दिखाई जाती है। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This post is shown for 45 days from its approval. | ਇਹ ਪੋਸਟ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ 45 ਦਿਨ ਤੱਕ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ। | यह पोस्ट मंज़ूर होने से 45 दिन तक दिखाई जाती है। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This post stays until you delete it in My posts, or until it is taken down. | ਇਹ ਪੋਸਟ ਓਦੋਂ ਤੱਕ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸ ਨੂੰ "ਮੇਰੀਆਂ ਪੋਸਟਾਂ" ਵਿੱਚੋਂ ਨਹੀਂ ਮਿਟਾਉਂਦੇ, ਜਾਂ ਇਸ ਨੂੰ ਹਟਾਇਆ ਨਹੀਂ ਜਾਂਦਾ। | यह पोस्ट तब तक रहती है जब तक आप इसे "मेरी पोस्ट" से नहीं मिटाते, या इसे हटाया नहीं जाता। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | How can people reach you? | ਲੋਕ ਤੁਹਾਡੇ ਨਾਲ ਕਿਵੇਂ ਸੰਪਰਕ ਕਰਨ? | लोग आपसे कैसे संपर्क करें? |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Give at least one. Anyone who opens your post can see these details. | ਘੱਟੋ-ਘੱਟ ਇੱਕ ਲਿਖੋ। ਤੁਹਾਡੀ ਪੋਸਟ ਖੋਲ੍ਹਣ ਵਾਲਾ ਹਰ ਕੋਈ ਇਹ ਵੇਰਵੇ ਵੇਖ ਸਕਦਾ ਹੈ। | कम से कम एक लिखें। आपकी पोस्ट खोलने वाला हर कोई ये विवरण देख सकता है। |
-| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your name (optional) | ਤੁਹਾਡਾ ਨਾਮ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | आपका नाम (वैकल्पिक) |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your name (optional) | ਤੁਹਾਡਾ ਨਾਮ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | आपका नाम (ज़रूरी नहीं) |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Phone number | ਫ਼ੋਨ ਨੰਬਰ | फ़ोन नंबर |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | WhatsApp number | WhatsApp ਨੰਬਰ | WhatsApp नंबर |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Email address | ਈਮੇਲ ਪਤਾ | ईमेल पता |
@@ -2256,7 +2256,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Send changes for approval | ਤਬਦੀਲੀਆਂ ਮਨਜ਼ੂਰੀ ਲਈ ਭੇਜੋ | बदलाव मंज़ूरी के लिए भेजें |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Changes sent | ਤਬਦੀਲੀਆਂ ਭੇਜੀਆਂ ਗਈਆਂ | बदलाव भेजे गए |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Your changes have been received. The post is hidden until it has been read and approved again. | ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਮਿਲ ਗਈਆਂ ਹਨ। ਪੋਸਟ ਦੁਬਾਰਾ ਪੜ੍ਹੇ ਅਤੇ ਮਨਜ਼ੂਰ ਹੋਣ ਤੱਕ ਲੁਕੀ ਰਹੇਗੀ। | आपके बदलाव मिल गए हैं। पोस्ट फिर पढ़े और मंज़ूर होने तक छिपी रहेगी। |
-| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Photos (optional) | ਤਸਵੀਰਾਂ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | तस्वीरें (वैकल्पिक) |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Photos (optional) | ਤਸਵੀਰਾਂ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | तस्वीरें (ज़रूरी नहीं) |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Up to 4 pictures (JPEG, PNG or WebP, at most 3 MB each). They are shown only once your post is approved. Where a picture was taken is removed. | 4 ਤਸਵੀਰਾਂ ਤੱਕ (JPEG, PNG ਜਾਂ WebP, ਹਰ ਇੱਕ ਵੱਧ ਤੋਂ ਵੱਧ 3 MB)। ਇਹ ਪੋਸਟ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਦਿਖਾਈਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਤਸਵੀਰ ਕਿੱਥੇ ਖਿੱਚੀ ਗਈ ਸੀ, ਇਹ ਜਾਣਕਾਰੀ ਹਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। | 4 तस्वीरें तक (JPEG, PNG या WebP, हर एक अधिक से अधिक 3 MB)। ये पोस्ट मंज़ूर होने के बाद ही दिखाई जाती हैं। तस्वीर कहाँ खींची गई थी, यह जानकारी हटा दी जाती है। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Add a photo | ਤਸਵੀਰ ਜੋੜੋ | तस्वीर जोड़ें |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Add another photo | ਇੱਕ ਹੋਰ ਤਸਵੀਰ ਜੋੜੋ | एक और तस्वीर जोड़ें |
@@ -2272,7 +2272,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | You can add at most {max} photos. | ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ {max} ਤਸਵੀਰਾਂ ਜੋੜ ਸਕਦੇ ਹੋ। | आप अधिक से अधिक {max} तस्वीरें जोड़ सकते हैं। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | You have added a lot of photos in a short time. Please try again a little later. | ਤੁਸੀਂ ਥੋੜ੍ਹੇ ਸਮੇਂ ਵਿੱਚ ਬਹੁਤ ਤਸਵੀਰਾਂ ਜੋੜੀਆਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | आपने थोड़े समय में बहुत तस्वीरें जोड़ी हैं। कृपया थोड़ी देर बाद फिर कोशिश करें। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | This photo is waiting for approval. | ਇਹ ਤਸਵੀਰ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ। | यह तस्वीर मंज़ूरी के इंतज़ार में है। |
-| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Video link (optional) | ਵੀਡੀਓ ਲਿੰਕ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | वीडियो लिंक (वैकल्पिक) |
+| app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Video link (optional) | ਵੀਡੀਓ ਲਿੰਕ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | वीडियो लिंक (ज़रूरी नहीं) |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | A YouTube or Vimeo link. It opens inside the app. | YouTube ਜਾਂ Vimeo ਦਾ ਲਿੰਕ। ਇਹ ਐਪ ਦੇ ਅੰਦਰ ਹੀ ਖੁੱਲ੍ਹਦਾ ਹੈ। | YouTube या Vimeo का लिंक। यह ऐप के अंदर ही खुलता है। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Choose what you want to post. | ਚੁਣੋ ਕਿ ਤੁਸੀਂ ਕੀ ਪੋਸਟ ਕਰਨਾ ਹੈ। | चुनें कि आपको क्या पोस्ट करना है। |
 | app/kirat/post.tsx (Kirat: the form to post or change a post) (NEW DRAFT) | Write at least 2 characters, for example Carpool. | ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰ ਲਿਖੋ, ਜਿਵੇਂ ਸਾਂਝੀ ਗੱਡੀ। | कम से कम 2 अक्षर लिखें, जैसे साझा गाड़ी। |
@@ -2350,7 +2350,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Shared from Kirat in Sangat Saathi | ਸੰਗਤ ਸਾਥੀ ਦੇ ਕਿਰਤ ਭਾਗ ਤੋਂ ਸਾਂਝਾ ਕੀਤਾ | संगत साथी के किरत भाग से साझा किया |
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Report this post | ਇਸ ਪੋਸਟ ਦੀ ਰਿਪੋਰਟ ਕਰੋ | इस पोस्ट की रिपोर्ट करें |
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Why are you reporting this post? | ਤੁਸੀਂ ਇਸ ਪੋਸਟ ਦੀ ਰਿਪੋਰਟ ਕਿਉਂ ਕਰ ਰਹੇ ਹੋ? | आप इस पोस्ट की रिपोर्ट क्यों कर रहे हैं? |
-| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Add a note (optional) | ਕੁਝ ਲਿਖੋ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | कुछ लिखें (वैकल्पिक) |
+| app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Add a note (optional) | ਕੁਝ ਲਿਖੋ (ਮਰਜ਼ੀ ਅਨੁਸਾਰ) | कुछ लिखें (ज़रूरी नहीं) |
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Send report | ਰਿਪੋਰਟ ਭੇਜੋ | रिपोर्ट भेजें |
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | Thank you. Your report has been sent and will be looked at. | ਧੰਨਵਾਦ। ਤੁਹਾਡੀ ਰਿਪੋਰਟ ਭੇਜ ਦਿੱਤੀ ਗਈ ਹੈ ਅਤੇ ਵੇਖੀ ਜਾਵੇਗੀ। | धन्यवाद। आपकी रिपोर्ट भेज दी गई है और देखी जाएगी। |
 | app/kirat/[id].tsx (Kirat: one post, its contact and Report) (NEW DRAFT) | The report could not be sent. Please check your connection and try again. | ਰਿਪੋਰਟ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | रिपोर्ट भेजी नहीं जा सकी। कृपया अपना कनेक्शन देखें और फिर कोशिश करें। |
@@ -2668,7 +2668,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watching a recent video | ਹਾਲ ਦੀ ਵੀਡੀਓ ਵੇਖ ਰਹੇ ਹੋ | हाल का वीडियो देख रहे हैं |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The channel is not live right now, so these are its latest videos. | ਚੈਨਲ ਇਸ ਵੇਲੇ ਲਾਈਵ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਉਸ ਦੀਆਂ ਸਭ ਤੋਂ ਨਵੀਆਂ ਵੀਡੀਓ ਹਨ। | चैनल इस समय लाइव नहीं है, इसलिए ये उसके सबसे नए वीडियो हैं। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The video could not be shown here | ਵੀਡੀਓ ਇੱਥੇ ਨਹੀਂ ਦਿਖਾਈ ਜਾ ਸਕੀ | वीडियो यहाँ नहीं दिखाया जा सका |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Check the connection and try again, or try "Latest videos" under More from the trust. | ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ "ਟਰੱਸਟ ਵੱਲੋਂ ਹੋਰ" ਹੇਠਾਂ "ਨਵੀਆਂ ਵੀਡੀਓ" ਵੇਖੋ। | कनेक्शन देखें और फिर कोशिश करें, या "ट्रस्ट की ओर से और" के नीचे "नए वीडियो" देखें। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Check the connection and try again, or try the YouTube rows under More from the trust. | ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ "ਟਰੱਸਟ ਵੱਲੋਂ ਹੋਰ" ਹੇਠਾਂ YouTube ਵਾਲੀਆਂ ਕਤਾਰਾਂ ਵੇਖੋ। | कनेक्शन देखें और फिर कोशिश करें, या "ट्रस्ट की ओर से और" के नीचे YouTube वाली पंक्तियाँ देखें। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Amritvela is provided by Amritvela Trust. Videos play from YouTube. We are not affiliated with them. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਵੱਲੋਂ ਹੈ। ਵੀਡੀਓ YouTube ਤੋਂ ਚੱਲਦੀਆਂ ਹਨ। ਸਾਡਾ ਉਨ੍ਹਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ ਹੈ। | अमृत वेला, अमृत वेला ट्रस्ट की ओर से है। वीडियो YouTube से चलते हैं। हमारा उनसे कोई संबंध नहीं है। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Amritvela Trust is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस रूप में अमृत वेला ट्रस्ट चालू नहीं है। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Listen: kirtan on SoundCloud | ਸੁਣੋ: SoundCloud ਉੱਤੇ ਕੀਰਤਨ | सुनें: SoundCloud पर कीर्तन |
@@ -2771,8 +2771,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/(tabs)/index.tsx, src/home, src/news, src/offline (Home, the topics of News, a text that did not load) (NEW DRAFT) | Diaspora | ਵਿਦੇਸ਼ਾਂ ਵਿੱਚ ਸਿੱਖ | विदेशों में सिख |
 | app/(tabs)/index.tsx, src/home, src/news, src/offline (Home, the topics of News, a text that did not load) (NEW DRAFT) | Events | ਸਮਾਗਮ | कार्यक्रम |
 | app/(tabs)/index.tsx, src/home, src/news, src/offline (Home, the topics of News, a text that did not load) (NEW DRAFT) | This text was not found. Go back and choose it from the list. | ਇਹ ਪਾਠ ਨਹੀਂ ਮਿਲਿਆ। ਵਾਪਸ ਜਾ ਕੇ ਸੂਚੀ ਵਿੱਚੋਂ ਚੁਣੋ ਜੀ। | यह पाठ नहीं मिला। वापस जाकर सूची से चुनें। |
-| app/(tabs)/index.tsx, src/home, src/news, src/offline (Home, the topics of News, a text that did not load) (NEW DRAFT) | This is taking too long. Check your connection, then tap Retry. | ਬਹੁਤ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ, ਫਿਰ "ਮੁੜ ਕੋਸ਼ਿਸ਼" ਦਬਾਓ। | बहुत समय लग रहा है। अपना इंटरनेट देखें, फिर "फिर कोशिश" दबाएँ। |
-| app/(tabs)/index.tsx, src/home, src/news, src/offline (Home, the topics of News, a text that did not load) (NEW DRAFT) | You are offline. Connect to the internet, then tap Retry. | ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ "ਮੁੜ ਕੋਸ਼ਿਸ਼" ਦਬਾਓ। | आप ऑफ़लाइन हैं। इंटरनेट से जुड़ें, फिर "फिर कोशिश" दबाएँ। |
+| app/(tabs)/index.tsx, src/home, src/news, src/offline (Home, the topics of News, a text that did not load) (NEW DRAFT) | This is taking too long. Check your connection, then tap Try again. | ਬਹੁਤ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ, ਫਿਰ "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ" ਦਬਾਓ। | बहुत समय लग रहा है। अपना इंटरनेट देखें, फिर "फिर कोशिश करें" दबाएँ। |
+| app/(tabs)/index.tsx, src/home, src/news, src/offline (Home, the topics of News, a text that did not load) (NEW DRAFT) | You are offline. Connect to the internet, then tap Try again. | ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ, ਫਿਰ "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ" ਦਬਾਓ। | आप ऑफ़लाइन हैं। इंटरनेट से जुड़ें, फिर "फिर कोशिश करें" दबाएँ। |
 | app/(tabs)/index.tsx, src/home, src/news, src/offline (Home, the topics of News, a text that did not load) (NEW DRAFT) | Could not load. Check your connection and try again. | ਖੁੱਲ੍ਹ ਨਹੀਂ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | खुल नहीं सका। अपना इंटरनेट देखें और फिर कोशिश करें। |
 | src/keyboard/logic.ts (the in-app keyboard: names of the keys for screen readers, the line above the keys, the hint under a box) (NEW DRAFT) | Typing in {language} | {language} ਵਿੱਚ ਲਿਖ ਰਹੇ ਹੋ | {language} में लिख रहे हैं |
 | src/keyboard/logic.ts (the in-app keyboard: names of the keys for screen readers, the line above the keys, the hint under a box) (NEW DRAFT) | Typing in {language} (Phonetic) | {language} (ਫ਼ੋਨੈਟਿਕ) ਵਿੱਚ ਲਿਖ ਰਹੇ ਹੋ | {language} (फ़ोनेटिक) में लिख रहे हैं |
@@ -3899,6 +3899,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/sing/[id].tsx (the result, when one line was sung) (NEW DRAFT) | On the ragi's tune {score}% of the time your voice was heard, over one line. | ਇੱਕ ਪੰਕਤੀ ਵਿੱਚ, {score}% ਸਮਾਂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਾਗੀ ਦੀ ਧੁਨ ਉੱਤੇ ਸੁਣੀ ਗਈ। | एक पंक्ति में, {score}% समय आपकी आवाज़ रागी की धुन पर सुनी गई। |
 | src/library/SyncedText.tsx (the player: the words of a paath, lit in time) (NEW DRAFT) | Gurbani, lit as it is read. | ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। | गुरबाणी, जैसे-जैसे पढ़ी जाती है रोशन होती है। |
 | src/ask/Pages.tsx (Ask: which page an answer comes from; the same words as that page's own name) (NEW DRAFT) | Sikh terms | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ | सिख शब्दावली |
+| src/listen/logic.ts (the line under a Sehaj Paath recording in the player; the same words as the page's own name) (NEW DRAFT) | Sehaj Paath | ਸਹਿਜ ਪਾਠ | सहज पाठ |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -4620,7 +4621,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Hikayatan | ਹਿਕਾਇਤਾਂ | हिकायतां |
 
-## Listening screens: drafts for a native reader (517)
+## Listening screens: drafts for a native reader (516)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -4765,7 +4766,6 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | {title}, {state}. Open player | {title}, {state}। ਪਲੇਅਰ ਖੋਲ੍ਹੋ | {title}, {state}। प्लेयर खोलें | draft, needs a native reader |
 | couldn't play, retry | ਚੱਲ ਨਹੀਂ ਸਕਿਆ, ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ | चल नहीं सका, फिर कोशिश करें | draft, needs a native reader |
 | paused | ਰੁਕਿਆ ਹੋਇਆ | रुका हुआ | draft, needs a native reader |
-| Retry | ਮੁੜ ਕੋਸ਼ਿਸ਼ | फिर कोशिश | draft, needs a native reader |
 | Play | ਚਲਾਓ | चलाएँ | draft, needs a native reader |
 | Shuffle off | ਮਿਲਾ ਕੇ ਚਲਾਓ ਬੰਦ | मिलाकर चलाएँ बंद | draft, needs a native reader |
 | Repeat this {what} on | ਇਹ {what} ਦੁਹਰਾਓ ਚਾਲੂ | यह {what} दोहराएँ चालू | draft, needs a native reader |
@@ -5999,9 +5999,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:291 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:299 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:61 | text | Promise |
-| src/library/components.tsx:118 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/library/components.tsx:119 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/listen/MiniPlayer.tsx:92 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:148 | accessibilityLabel | ${ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:148 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
 | src/listen/NowPlaying.tsx:277 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
 | src/listen/NowPlaying.tsx:335 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:28 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |

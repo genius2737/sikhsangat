@@ -141,7 +141,7 @@ teacher as well as a native reader.
 | 65 | All lessons, exercises and practice melodies were written for Sangat Saathi; none of them is a shabad. | ਸਾਰੇ ਸਬਕ, ਅਭਿਆਸ ਅਤੇ ਅਭਿਆਸ ਧੁਨਾਂ ਸੰਗਤ ਸਾਥੀ ਲਈ ਲਿਖੇ ਗਏ ਹਨ; ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਸ਼ਬਦ ਨਹੀਂ ਹੈ। | सभी पाठ, अभ्यास और अभ्यास धुनें संगत साथी के लिए लिखे गए हैं; इनमें से कोई भी शबद नहीं है। |
 | 66 | All lessons and tunes were written for Sangat Saathi. | ਸਾਰੇ ਸਬਕ ਅਤੇ ਧੁਨਾਂ ਸੰਗਤ ਸਾਥੀ ਲਈ ਲਿਖੀਆਂ ਗਈਆਂ ਹਨ। | सभी पाठ और धुनें संगत साथी के लिए लिखी गई हैं। |
 | 67 | The shabads are taught from real recordings in the Library. | ਸ਼ਬਦ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਅਸਲ ਰਿਕਾਰਡਿੰਗਾਂ ਤੋਂ ਸਿਖਾਏ ਜਾਂਦੇ ਹਨ। | शबद लाइब्रेरी की असली रिकॉर्डिंगों से सिखाए जाते हैं। |
-| 68 | Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything. | "ਮੈਨੂੰ ਸੁਣੋ" ਵਿਕਲਪਿਕ ਹੈ: ਇਹ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਿਰਫ਼ ਚਾਲੂ ਹੋਣ ਵੇਲੇ ਵਰਤਦਾ ਹੈ, ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਹੀ ਚੱਲਦਾ ਹੈ, ਅਤੇ ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਜਾਂ ਭੇਜਦਾ ਨਹੀਂ। | "मुझे सुनें" वैकल्पिक है: यह माइक्रोफ़ोन केवल चालू होने पर इस्तेमाल करता है, इसी फ़ोन पर चलता है, और कुछ भी रिकॉर्ड या भेजता नहीं। |
+| 68 | Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything. | "ਮੈਨੂੰ ਸੁਣੋ" ਤੁਹਾਡੀ ਮਰਜ਼ੀ ਹੈ: ਇਹ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਿਰਫ਼ ਚਾਲੂ ਹੋਣ ਵੇਲੇ ਵਰਤਦਾ ਹੈ, ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਹੀ ਚੱਲਦਾ ਹੈ, ਅਤੇ ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਜਾਂ ਭੇਜਦਾ ਨਹੀਂ। | "मुझे सुनें" आपकी मर्ज़ी है: यह माइक्रोफ़ोन केवल चालू होने पर इस्तेमाल करता है, इसी फ़ोन पर चलता है, और कुछ भी रिकॉर्ड या भेजता नहीं। |
 
 ### Home: More ways to practise (8)
 

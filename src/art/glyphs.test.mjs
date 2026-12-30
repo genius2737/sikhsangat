@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GLYPHS, glyphFor, hasGlyph } from './glyphs.ts';
+import { GLYPHS, cutOn, glyphFor, hasGlyph } from './glyphs.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 // The backend CI job installs no app packages; the name check then waits for a run with node_modules.
@@ -70,3 +70,12 @@ for (const f of ['app/(tabs)/more.tsx', 'app/settings.tsx', 'app/gutkas/index.ts
   }
 }
 console.log('ok  : on More, Settings, Gutkas, the granths and the account page one picture stands for one thing');
+
+// A tick inside a filled round stays a tick in dark mode, where the icon is cream or gold.
+const lum = (h) => { const f = (i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); };
+for (const c of ['#12303F', '#7A5600', '#566878', '#F5EFE4', '#F2B134', '#A9B8C2', '#EBE3D0', '#D9B766']) {
+  const [a, b] = [lum(c), lum(cutOn(c))].sort((x, y) => y - x);
+  assert.ok((a + 0.05) / (b + 0.05) >= 4.5, `the mark on ${c} is seen`);
+}
+assert.equal(cutOn(undefined), '#FFFDF8');
+console.log('ok  : the mark inside a filled icon is seen on every icon colour, light and dark');

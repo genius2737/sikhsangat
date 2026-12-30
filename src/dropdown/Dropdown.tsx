@@ -12,7 +12,7 @@ import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useAppLang } from '@/onboarding/store';
 import { MIN_TOUCH, radius, shadow, typo, useTheme } from '@/ui';
 import { useLines, useTextScale } from '@/display/lines';
-import { Choice, filterChoices, moveLit, needsSearch, placeList, rowHeight, shownLabel, startRow, WHOLE } from './logic';
+import { Choice, filterChoices, listWidth, moveLit, needsSearch, placeList, rowHeight, shownLabel, startRow, twoLines, WHOLE } from './logic';
 
 export type { Choice };
 
@@ -49,12 +49,15 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   const t = useTheme();
   const lines = useLines();
   const k = useTextScale();
-  const ROW_HEIGHT = rowHeight(k);
-  const rowLines = k < 1.3 ? 1 : 2;
   const lang = useAppLang();
   const win = useWindowDimensions();
   const box = useRef<View>(null);
   const [rect, setRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const boxWidth = rect?.width ?? 0;
+  const width = useMemo(() => listWidth(boxWidth, win.width, k, choices, bare ? 180 : 240), [boxWidth, win.width, k, choices, bare]);
+  const two = useMemo(() => twoLines(k, choices, width), [k, choices, width]);
+  const ROW_HEIGHT = rowHeight(two ? Math.max(k, 1.3) : k);
+  const rowLines = two ? 2 : 1;
   const [query, setQuery] = useState('');
   const [lit, setLit] = useState(-1);
   const [room, setRoom] = useState(0); // the height left over the app's own keyboard, once measured
@@ -119,7 +122,6 @@ export function Dropdown<V extends string | number>({ label, value, choices, onC
   useEffect(() => { if (open && query) list.current?.scrollToOffset({ offset: 0, animated: false }); }, [open, query]);
 
   const place = rect ? placeList(rect, room ? Math.min(room, win.height) : win.height, Math.max(1, shown.length) * ROW_HEIGHT, (withSearch ? SEARCH_BOX : 0) + (bar ? BAR : 0)) : null;
-  const width = rect ? Math.min(win.width - 24, Math.max(rect.width, bare ? 180 : 240)) : 0;
   const left = rect ? Math.max(12, Math.min(rect.x, win.width - 12 - width)) : 0;
   const boxProps: any = isWeb
     ? { 'aria-haspopup': 'listbox', onKeyDown: (e: any) => { const k = e.nativeEvent?.key; if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault?.(); show(); } } }

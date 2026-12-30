@@ -80,7 +80,7 @@ export default function MiniPlayer() {
         <Pressable
           onPress={toggle}
           accessibilityRole="button"
-          accessibilityLabel={ct(phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play')}
+          accessibilityLabel={ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}
           hitSlop={4}
           style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}
         >

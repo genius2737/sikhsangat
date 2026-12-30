@@ -1,5 +1,5 @@
 // Job 110 (feat_web_offline): in a real browser, at 390 and 1280 px, with our backend and BaniDB answered by this script.
-// On: the app opens again with no network, an offline banner shows, a blocked BaniDB says so in about 5 s with Retry.
+// On: the app opens again with no network, an offline banner shows, a blocked BaniDB says so in about 5 s with Try again.
 // Off: no worker is registered and nothing changes. Run: npm run test:offline-web (SMOKE_DIR picks the work folder; PLAYER_SKIP_BUILD=1 reuses the build)
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -81,12 +81,12 @@ for (const width of [390, 1280]) {
     await context.setOffline(false);
     await page.waitForFunction((b) => !document.body.innerText.includes(b), BANNER, { timeout: 10000 });
   });
-  await check('on: a blocked BaniDB says so in about 5 seconds, with Retry', { on: true, width, banidb: 'hang' }, async ({ page, see }) => {
+  await check('on: a blocked BaniDB says so in about 5 seconds, with Try again', { on: true, width, banidb: 'hang' }, async ({ page, see }) => {
     const t0 = Date.now();
     await page.goto(origin + '/hukamnama');
     await see('This is taking too long.', 9000);
     assert.ok(Date.now() - t0 < 9000);
-    await page.getByRole('button', { name: 'Retry' }).waitFor({ timeout: 3000 });
+    await page.getByRole('button', { name: 'Try again' }).waitFor({ timeout: 3000 });
     await page.screenshot({ path: join(SHOTS, `slow-${width}.png`) });
   });
   await check('off: no worker, no banner, as before', { on: false, width }, async ({ page, context, text, see }) => {

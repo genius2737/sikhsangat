@@ -34,4 +34,9 @@ export const CHECK15_GROUPS: DraftGroup[] = [
       'Sikh terms': { pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ', hi: 'सिख शब्दावली' },
     },
   },
+  {
+    where: 'src/listen/logic.ts (the line under a Sehaj Paath recording in the player; the same words as the page\'s own name)', text: {
+      'Sehaj Paath': { pa: 'ਸਹਿਜ ਪਾਠ', hi: 'सहज पाठ' },
+    },
+  },
 ];
