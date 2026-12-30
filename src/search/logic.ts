@@ -707,6 +707,16 @@ export function describeRoute(
   return null;
 }
 
+// The name of a thing opened before, in the language of the page: a story by its own title there (`stories`: content.sakhis), a Guru by
+// the word tables (`say`), a bani as everywhere (`bani`); anything else by the title kept when it was opened.
+export function openedTitle(o: Opened, lang: Lang, look: { stories: unknown; say: (en: string) => string; bani: (id: string, title: string) => string }): string {
+  if (o.label) return t(o.label, lang);
+  const [, kind, id] = /^(bani|sakhi|guru):(.+)$/.exec(o.key) ?? [];
+  if (kind === 'bani') return look.bani(id, o.title);
+  const story = kind === 'sakhi' && lang !== 'en' ? sakhiItems(rows(look.stories).filter((s) => str(s?.id) === id))[0] : undefined;
+  return story ? titleOf(story, lang) : kind === 'guru' || o.kind === 'person' ? look.say(o.title) : o.title;
+}
+
 export const openedOf = (it: Item, now = Date.now()): Opened | null => {
   if (!it.target || 'source' in it.target) return null;
   return { key: it.id.replace(/^vyakhya-item:/, 'vyakhya:'), kind: it.kind, title: it.title, ...(it.label ? { label: it.label } : {}), pathname: it.target.pathname, ...(it.target.params ? { params: it.target.params } : {}), at: now };

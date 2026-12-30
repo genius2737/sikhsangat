@@ -410,6 +410,15 @@ test('screen addresses are described, and the Search screen itself is not kept',
   assert.equal(L.describeRoute('/harmonium', {}, {}).key, 'go:harmonium');
   assert.equal(L.describeRoute('/sakhi/s1', {}, { sakhi: () => 'The True Bargain' }).title, 'The True Bargain');
   assert.equal(L.describeRoute('/search', {}, {}), null);
+  // Recently opened and Continue name a story, a Guru and a bani in the language of the page, not as they were in English.
+  const look = { stories: [{ id: 's1', title: 'The True Bargain', titlePa: 'ਸੱਚਾ ਸੌਦਾ', titleHi: '' }], say: (en) => `<${en}>`, bani: (id, title) => `${id}:${title}` };
+  const opened = (key, kind, title, more) => ({ key, kind, title, pathname: '/', at: 1, ...more });
+  assert.equal(L.openedTitle(opened('sakhi:s1', 'sakhi', 'The True Bargain'), 'pa', look), 'ਸੱਚਾ ਸੌਦਾ');
+  assert.equal(L.openedTitle(opened('sakhi:s1', 'sakhi', 'The True Bargain'), 'hi', look), 'The True Bargain', 'no Hindi title: the English one');
+  assert.equal(L.openedTitle(opened('sakhi:gone', 'sakhi', 'A story taken out'), 'pa', look), 'A story taken out');
+  assert.equal(L.openedTitle(opened('guru:g1', 'guru', 'Guru Nanak Dev Ji'), 'pa', look), '<Guru Nanak Dev Ji>');
+  assert.equal(L.openedTitle(opened('bani:2', 'bani', 'Japji Sahib'), 'pa', look), '2:Japji Sahib');
+  assert.equal(L.openedTitle(opened('go:x', 'go', 'Home', { label: { en: 'Home', pa: 'ਘਰ', hi: '' } }), 'pa', look), 'ਘਰ');
   assert.equal(L.describeRoute('/', {}, {}), null);
   assert.equal(L.describeRoute('/no-such-screen', {}, {}), null);
 });
