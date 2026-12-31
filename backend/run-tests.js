@@ -192,6 +192,8 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/names/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gurdwaras/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/links/embed.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/links/videoWords.test.mjs",
+  "node ../scripts/links/own-copies.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/links/webFrame.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/strings.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/chrome/said.test.mjs",

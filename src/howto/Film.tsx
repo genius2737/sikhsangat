@@ -48,7 +48,7 @@ export default function Film({ onClose }: { onClose: () => void }) {
             })}
           </View>
           {/* Another language is another film: a new player, so the one before stops. */}
-          <View style={{ flexShrink: 1 }}><EmbedView key={films[now]} url={films[now]} title={SEE[lang]} /></View>
+          <View style={{ flexShrink: 1 }}><EmbedView key={films[now]} url={films[now]} title={SEE[lang]} playNow room={height - insets.top - insets.bottom - 200} /></View>
         </View>
       </View>
     </Modal>

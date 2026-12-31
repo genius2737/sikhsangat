@@ -5,7 +5,7 @@ import { column, ListGroup, ListItem, MIN_TOUCH, P, raised, Screen, SectionTitle
 import { useContent } from '@/content';
 import { toPictures } from '@/discover/logic';
 import { FLAG } from '@/review/logic';
-import { audioShown, BANIDB_CREDIT, MEANINGS_CREDIT, VIDHI_CREDIT, namedSources, GOOGLE_MAP_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
+import { audioShown, BANIDB_CREDIT, MEANINGS_CREDIT, VIDHI_CREDIT, namedSources, GOOGLE_MAP_CREDIT, OSM_CREDIT, fontsShown, KHANDA_CREDIT, VIDEO_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
@@ -63,6 +63,8 @@ export default function Credits() {
       <SectionTitle title={ct('Kirtan, paath, katha and radio')} />
       <P muted>{ct('Played or linked from the people named here, and from our own collection. We are not affiliated with them.')}</P>
       {sources.map((s) => <P key={s} style={{ marginTop: 6 }}>{s}</P>)}
+      <SectionTitle title={ct('Videos')} />
+      <P muted>{ct(VIDEO_CREDIT)}</P>
       <SectionTitle title={ct('News')} />
       <P muted>{ct('Headlines and links from each paper, named beside each story. We do not copy or change their stories.')}</P>
       <SectionTitle title={ct('Maps')} />

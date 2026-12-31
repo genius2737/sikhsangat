@@ -194,7 +194,7 @@ export function evenNoteFor(l: LoudnessInfo, on: boolean, gain: number, full: bo
 }
 
 const EMBED_LIMIT: Record<EmbedWho, string> = {
-  YouTube: "On iPhone and iPad, YouTube's player ignores a volume level set by an app: use the phone's side buttons. The app's Mute works.",
+  YouTube: "On iPhone and iPad a video does not follow this volume: use the phone's side buttons. Mute works.",
   SoundCloud: "On iPhone and iPad, SoundCloud's player ignores volume set by an app: use its own controls or the phone's side buttons.",
 };
 
@@ -206,8 +206,9 @@ export function EmbedVolume({ who }: { who: EmbedWho }) {
   const { volumeSupport } = useListen();
   const [open, setOpen] = useState(false);
   const support = embedSupportOf(who, Platform.OS, volumeSupport);
-  // YouTube and SoundCloud are names: they stay as written inside the words.
-  const line = support === 'none' ? ct("{who}'s player has its own volume here.", { who }) : ct("Sets {who}'s own player volume.", { who });
+  // SoundCloud is a name: it stays as written inside the words.
+  const video = who === 'YouTube'; // the app's own words say "video" (owner, 31 Dec 2026)
+  const line = video ? ct('Sets the volume of this video.') : support === 'none' ? ct("{who}'s player has its own volume here.", { who }) : ct("Sets {who}'s own player volume.", { who });
   return (
     <View testID={`embed-volume-${who}`} style={{ marginTop: 10, padding: 8, borderRadius: radius.card, backgroundColor: t.navy }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -215,7 +216,7 @@ export function EmbedVolume({ who }: { who: EmbedWho }) {
         <Text style={[typo('small', line), { color: t.onNavySub, flex: 1 }]}>{line}</Text>
       </View>
       {open ? <VolumePanel showEven={false} support={support} limitText={EMBED_LIMIT[who]}
-        note={ct("Uses {who}'s own volume control. The volume inside {who}'s player can still be changed there. Not your phone's volume.", { who })} /> : null}
+        note={video ? ct("The volume can also be changed in the video itself. Not your phone's volume.") : ct("Uses {who}'s own volume control. The volume inside {who}'s player can still be changed there. Not your phone's volume.", { who })} /> : null}
     </View>
   );
 }

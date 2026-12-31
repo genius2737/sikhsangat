@@ -11,8 +11,9 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
 import { API_URL, useContent } from '@/content';
 import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
-import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionName, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
+import { plainName } from '@/links/videoWords';
 import { opensAsRecordings } from '@/pageaudio/logic';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
@@ -91,6 +92,12 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   if (!rows.length) return gatkaEmpty ? <StateNote body={ct(TEXT.reviewEmpty)} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={ct(heading)} /> : null}<P muted>{onPhone}</P></View> : null;
 
   const reading = list === 'history_links';
+  // The video after this one in its own folder, for the player's Next (none after the last).
+  const nextOf = (r: LinkRow) => {
+    const mine = groups.find((g) => g.rows.some((x) => x.id === r.id))?.rows.filter((x) => tapAction(x) === 'embed') ?? [];
+    const n = mine[mine.findIndex((x) => x.id === r.id) + 1];
+    return n && tapAction(r) === 'embed' ? { title: n.title, go: () => { tap(n); } } : undefined;
+  };
   const tap = async (r: LinkRow) => {
     setFailed('');
     if (tapAction(r) === 'play') {
@@ -99,7 +106,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       return;
     }
     // History rows are reading pages: they open as the page itself, never as a list of recordings.
-    if (!openLink(r.url, { title: nameOf(r), source: r.credit, asPage: reading })) setFailed(`${ct(TEXT.failed)} ${r.url}`);
+    if (!openLink(r.url, { title: nameOf(r), source: r.credit, asPage: reading, next: nextOf(r) })) setFailed(`${ct(TEXT.failed)} ${r.url}`);
   };
 
   // The names of the History pages are written in the three languages (src/chrome/pageStrings.ts); a row the owner adds keeps his own words.
@@ -128,7 +135,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       </Pressable>
     );
     if (reading) return <View key={r.id}>{pressable}</View>; // a page to read, not a recording
-    const save = plays ? saveListen(toPlayerItem(r, list), API_URL) : saveLink(r.url, name, r.group || r.site, { video: list === 'videos_links', server: API_URL });
+    const save = plays ? saveListen(toPlayerItem(r, list), API_URL) : saveLink(r.url, name, (tapAction(r) === 'embed' && plainName(r.credit)) || r.group || plainName(r.site), { video: list === 'videos_links', server: API_URL });
     return <WithSave key={r.id} item={save}>{pressable}</WithSave>;
   };
 
@@ -138,7 +145,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       {intro ? <P muted>{ct(intro)}</P> : null}
       {API_URL && !online && !reading ? <Text accessibilityLiveRegion="polite" style={[typo('small', LABELS[chromeLang].offline), { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginTop: 12 }]}>{LABELS[chromeLang].offline}</Text> : null}
       {sections.length > 1 && !q.trim() ? (
-        <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(ct(x), counts[x] || 0), a11y: ct('{name} section, {n}', { name: ct(x), n: counts[x] || 0 }) }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
+        <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(ct(sectionName(x)), counts[x] || 0), a11y: ct('{name} section, {n}', { name: ct(sectionName(x)), n: counts[x] || 0 }) }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}
       {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
       {scopes && list === 'katha_links' ? <View style={{ marginTop: 14 }}><ScopedBox scope="katha" query={find.query} setQuery={find.setQuery} count={found && !recordings.searching ? found.length + recordings.total : null} searching={recordings.searching} /></View>

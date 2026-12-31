@@ -60,9 +60,9 @@ for (const [page, folder, row] of [
   if (!r) { say(false, `${name}: a row to press`, list.map((n) => n.desc || n.text).filter(Boolean).join(' | ')); continue; }
   console.log('  pressed:', r.desc || r.text); sh(`input tap ${r.x} ${r.y}`); await wait(12000); shot(name.replace(/\W+/g, '-'));
   const here = pid(); say(!!here && here === was, `${name}: the row plays here and the app stays`, here === was ? nodes().map((n) => n.desc || n.text).filter(Boolean).join(' | ').slice(-300) : why());
-  if (here === was) { const said = words(); say(/YouTube player: |YouTube Video Player/.test(said) && !/Error 1\d\d|configuration error/.test(said), `${name}: YouTube's player shows no error`, said.slice(-260)); }
-  if (here === was) { // the official player's own Play, then away from the page while it is open
-    sh(`input tap ${W / 2} ${H * 0.72}`); await wait(6000); say(pid() === was, `${name}: its own Play, and the app stays`, pid() === was ? '' : why()); shot(`${name.replace(/\W+/g, '-')}-play`);
+  if (here === was) { const said = words(); say(/: video( |$)|YouTube Video Player/.test(said) && !/Error 1\d\d|configuration error/.test(said), `${name}: YouTube's player shows no error`, said.slice(-260)); }
+  if (here === was) { // it plays from the row's press; a tap in the player itself (its own Pause), then away from the page while it is open
+    sh(`input tap ${W / 2} ${H * 0.72}`); await wait(6000); say(pid() === was, `${name}: a tap in the player, and the app stays`, pid() === was ? '' : why()); shot(`${name.replace(/\W+/g, '-')}-play`);
     sh('input keyevent KEYCODE_BACK'); await wait(2500); say(pid() === was, `${name}: Back closes the player, and the app stays`, pid() === was ? '' : why());
     const again = await find(row, 5); if (again) { sh(`input tap ${again.x} ${again.y}`); await wait(5000); await open('more'); say(pid() === was, `${name}: another page while it is open, and the app stays`, pid() === was ? '' : why()); }
   }

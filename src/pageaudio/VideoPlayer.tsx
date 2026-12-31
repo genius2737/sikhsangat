@@ -19,7 +19,7 @@ export default function VideoPlayer({ url, label, onFailed }: { url: string; lab
       <WebView {...noWayOut}
         source={source} originWhitelist={['*']} onShouldStartLoadWithRequest={allow}
         onMessage={(e) => { if (e.nativeEvent.data === 'video-error') onFailed(); }}
-        onError={onFailed} allowsInlineMediaPlayback allowsFullscreenVideo mediaPlaybackRequiresUserAction
+        onError={onFailed} allowsInlineMediaPlayback allowsFullscreenVideo mediaPlaybackRequiresUserAction={false}
         setSupportMultipleWindows={false} javaScriptEnabled accessibilityLabel={label} style={{ flex: 1, backgroundColor: t.ink }}
       />
     </View>

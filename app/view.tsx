@@ -49,7 +49,8 @@ export default function View_() {
   const drawn = useRef(false);
   // The site's own known name or its address, never a name taken from the link (it could be made up).
   const source = linkKind(url) === 'web' ? siteName(url) : '';
-  const title = one(p.title) || source || tr('Page');
+  const film = linkKind(url) === 'web' && embedFor(url)?.kind === 'video';
+  const title = one(p.title) || (film ? ct('Video') : source || tr('Page'));
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const header = (
     <Stack.Screen options={{
@@ -80,10 +81,13 @@ export default function View_() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       {header}
+      {/* A video stands alone under its title: no address or site above it (owner, 31 Dec 2026). */}
+      {film ? null : (
       <View testID="link-viewer-source" style={{ paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderColor: t.line, backgroundColor: t.card, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="globe-outline" size={16} color={t.sub} />
         <Text numberOfLines={2} style={[typo('small', from), { color: t.sub, flex: 1 }]}>{from}</Text>
       </View>
+      )}
       {embed ? <OnePlayer url={url} title={title} /> : (
         <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}
           fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={say(LINK_TEXT.storyNote(one(p.source) || source))} /> : undefined} />

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rowPlay, noPlayerNote, playLabel, sheetHeight } from './logic.ts';
+import { rowPlay, noPlayerNote, playLabel, sheetHeight, videoRoom } from './logic.ts';
 import { openInPage, closeInPage, inPageNow, onInPage, setInPagePlay } from './store.ts';
 
 const SN = 'https://play.sikhnet.com/track/simran';
@@ -99,5 +99,6 @@ test('website dead ends (feat_web_hide_pages): only rows the website can neither
 
 test('the docked player leaves room for a whole video on a phone on its side', () => {
   assert.equal(sheetHeight(844), 506); assert.equal(sheetHeight(1200), 520);
+  assert.ok(videoRoom(800) >= 203 && videoRoom(900) === 540 && videoRoom(360) === 244 && videoRoom(300) === 200, 'a video: whole on a phone, six tenths of a computer, never under 200');
   assert.equal(sheetHeight(390), 334, 'not 234, where the small player covers all but a strip of the video');
 });

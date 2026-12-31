@@ -105,9 +105,15 @@ test('the player bar has a plain failure message for stations, and no button to 
   assert.doesNotMatch(mini, /openOnSite|openLink/);
   const provider = readFileSync(new URL('./PlayerProvider.tsx', import.meta.url), 'utf8');
   assert.match(provider, /reportFailure\(reportOf\(item\), error\)/, 'a failure in any of the app\'s lists is counted for the dashboard');
-  // Nothing plays by itself: the embed frame gets no autoplay, and the phone WebView waits for a tap.
-  assert.doesNotMatch(readFileSync(new URL('./OfficialEmbed.web.tsx', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''), /autoplay/i);
-  assert.match(readFileSync(new URL('./OfficialEmbed.tsx', import.meta.url), 'utf8'), /mediaPlaybackRequiresUserAction/);
+  // Nothing plays by itself: a frame may start only with playNow (the person has just pressed that video) and only YouTube's;
+  // the phone WebView waits for a tap otherwise. A video can fill the screen and none of YouTube's player is cut off.
+  const webEmbed = readFileSync(new URL('./OfficialEmbed.web.tsx', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''), phoneEmbed = readFileSync(new URL('./OfficialEmbed.tsx', import.meta.url), 'utf8');
+  assert.deepEqual(webEmbed.match(/.*autoplay.*/gi).map((l) => l.trim()), ["allow: `${playNow && video ? 'autoplay; ' : ''}encrypted-media; fullscreen; picture-in-picture`,"]);
+  assert.match(phoneEmbed, /now = !!playNow && video;/);
+  assert.match(phoneEmbed, /mediaPlaybackRequiresUserAction=\{!now\}/);
+  assert.match(phoneEmbed, /allowsFullscreenVideo/);
+  assert.match(webEmbed, /allowFullScreen: true/);
+  for (const f of [webEmbed, phoneEmbed]) assert.doesNotMatch(/style=\{video \? (.*?) : \{/.exec(f)[1], /borderRadius|overflow/);
   // The report sends the list, id and one word only, and only to our own server.
   const rep = readFileSync(new URL('./report.ts', import.meta.url), 'utf8');
   assert.match(rep, /\$\{API_URL\}\/api\/listen\/failed/);

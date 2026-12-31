@@ -35,6 +35,7 @@ export const isGoogleMapEmbed = R.isGoogleMapEmbed;
 export const googleMapMayLoad = R.googleMapMayLoad;
 export const embedMayLoad = R.embedMayLoad;
 export const playsOn = R.playsOn;
+export const { isYoutubeEmbed, playNow, YT_LISTEN, youtubeCannotPlay } = R;
 
 // Every media address goes through this: native-audio, native-video, official-embed or blocked.
 export function resolveMedia(url: string, opts: ResolveOpts = {}): Resolved {
@@ -49,9 +50,9 @@ export function embedFor(url: string, opts: { live?: boolean } = {}): Embed | nu
   return R.mapFor(url);
 }
 
-// How tall the player is: video 16:9 of the width (at most 480), audio and maps a fixed height.
+// How tall the player is: video 16:9 of the width (at most 720, never under YouTube's own least height of 200), audio and maps a fixed height.
 export function embedHeight(e: Embed, width: number): number {
-  if (e.kind === 'video') return Math.min(480, Math.round(Math.max(200, width) * 9 / 16));
+  if (e.kind === 'video') return Math.min(720, Math.max(200, Math.round(width * 9 / 16)));
   if (e.kind === 'map') return 360;
   if (e.provider === 'Spotify') return 352;
   return e.provider === 'Apple Music' ? 450 : 400;
@@ -61,6 +62,7 @@ export function embedHeight(e: Embed, width: number): number {
 // own play and time bar, at its bottom edge, are never cut off; it never gets lower than 200, where the page scrolls instead.
 export function embedFit(e: Embed, width: number, room: number): { width: number; height: number } {
   const height = embedHeight(e, width);
+  if (e.kind === 'video' && height === 720 && (!room || room >= 720)) return { width: Math.min(width, 1280), height };
   if (e.kind !== 'video' || !room || height <= room) return { width, height };
   const h = Math.min(height, Math.max(200, Math.floor(room)));
   return { width: Math.min(width, Math.round(h * 16 / 9)), height: h };

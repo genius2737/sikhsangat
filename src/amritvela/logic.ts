@@ -3,9 +3,10 @@
 // player only. The owner has Amritvela Trust's permission and wants no wording about it on the screens (24 Dec 2026).
 // We copy no text, photos, logo, video or audio from Amritvela, YouTube or the Play Store, and use no
 // stream address: YouTube's own player plays the video. Nothing is scraped, downloaded, stored or
-// proxied. Nothing loads until the person taps Watch, and nothing plays until they press YouTube's own
-// play button: the player never autoplays. Nothing on the screen opens another app or website (30 Nov 2026).
+// proxied. Nothing loads until the person taps Watch; that one press also starts it (owner, 31 Dec 2026: no second
+// press). Nothing on the screen opens another app or website (30 Nov 2026).
 // Plain TypeScript with no React Native imports, so `npm run test:amritvela` can load it in Node.
+import { playNow } from '../links/embed.ts';
 
 // ---------- the channel ----------
 // Found by opening https://www.youtube.com/@amritvelatrustlive in headless Chromium (Playwright, run
@@ -18,7 +19,8 @@ export const UPLOADS_ID = `UU${CHANNEL_ID.slice(2)}`;
 export const CHANNEL_URL = `https://www.youtube.com/@${CHANNEL_HANDLE}`;
 
 // YouTube's official embedded players, from the allowlist only (owner v5: youtube-nocookie.com/embed; the rule is in
-// backend/mediaresolve.js). autoplay=0: nothing starts until the person presses play.
+// backend/mediaresolve.js). autoplay=0 in the address itself; the player page, which is
+// made only after the press on Watch or on a station, asks for it playing (playNow).
 // playsinline=1 keeps it in the page on iPhone, rel=0 keeps suggestions to this channel.
 const EMBED = 'https://www.youtube-nocookie.com/embed';
 const COMMON = 'autoplay=0&playsinline=1&rel=0&enablejsapi=1';
@@ -39,8 +41,7 @@ export const TEXT = {
   about:
     'Sukhmani Sahib paath and live kirtan from the trust, every day. Watch it here in the app.',
   watch: 'Watch',
-  watchHint: 'Loads the YouTube player for the AMRITVELA TRUST LIVE channel. Nothing plays until you press play.',
-  watchNote: 'Then press play in the picture that opens.',
+  watchHint: 'Opens the video here and plays it.',
   loading: 'Opening the video',
   checking: 'One moment, looking whether it is live now.',
   live: 'Watching live',
@@ -48,7 +49,7 @@ export const TEXT = {
   recent: 'Watching a recent video',
   recentDetail: 'The channel is not live right now, so these are its latest videos.',
   failed: 'The video could not be shown here',
-  failedDetail: 'Check the connection and try again, or try the YouTube rows under More from the trust.',
+  failedDetail: 'Check the connection and try again, or try the rows under More from the trust.',
   retry: 'Try again',
   credit: 'Amritvela is provided by Amritvela Trust. Videos play from YouTube. We are not affiliated with them.',
   off: 'Amritvela Trust is not switched on in this version of the app.',
@@ -117,17 +118,18 @@ export function isPlayerAddress(url: string, baseUrl: string): boolean {
 // 3. If it does not, the embed reports an error, or nothing is ready after LIVE_WAIT_MS, it swaps to
 //    the uploads embed (the channel's latest videos) and reports "recent".
 // 4. If that fails too it reports "failed", and the screen offers Open on YouTube.
-// It never calls playVideo, so nothing starts until the person presses YouTube's play button.
+// It starts by itself, because the person has just pressed Watch or a station's row (YouTube's own autoplay=1, in sight
+// and with sound; where a browser does not allow that, YouTube's play button waits in it). It never calls playVideo.
 export const LIVE_WAIT_MS = 12000;
 // live: another official YouTube live embed (an allowed address, checked by the caller) with no recent videos behind it.
 // When YouTube says it is not live, or that the video is unavailable, that page reports "offair".
 export function playerHtml(live = ''): string {
-  const cfg = JSON.stringify({ live: live || LIVE_EMBED_URL, recent: live ? '' : UPLOADS_EMBED_URL, api: IFRAME_API_URL, source: MESSAGE_SOURCE, wait: LIVE_WAIT_MS });
+  const cfg = JSON.stringify({ live: playNow(live || LIVE_EMBED_URL), recent: live ? '' : playNow(UPLOADS_EMBED_URL), api: IFRAME_API_URL, source: MESSAGE_SOURCE, wait: LIVE_WAIT_MS });
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}</style>
 </head><body>
-<iframe id="yt" title="YouTube video player" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
+<iframe id="yt" title="Video player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
 <script>
 (function () {
   var C = ${cfg};
@@ -343,8 +345,8 @@ export type OutsideLink = { id: string; label: string; detail: string; url: stri
 // SoundCloud's automatic "artist station" (SOUNDCLOUD_STATION) is no longer listed: SoundCloud offers no player for it
 // (oEmbed 404), and the owner's rule of 30 Nov 2026 is that nothing may leave the app.
 export const OUTSIDE_LINKS: OutsideLink[] = [
-  { id: 'youtube-live', label: 'YouTube: AMRITVELA TRUST LIVE', detail: 'Their newest videos', url: CHANNEL_URL },
-  { id: 'youtube-tv', label: 'YouTube: Amritvela TV (24x7)', detail: 'Kirtan all day and night', url: 'https://www.youtube.com/channel/UC2AHnxSbmtaKrk74noBMv-Q' },
+  { id: 'youtube-live', label: 'AMRITVELA TRUST LIVE', detail: 'Their newest videos', url: CHANNEL_URL },
+  { id: 'youtube-tv', label: 'Amritvela TV (24x7)', detail: 'Kirtan all day and night', url: 'https://www.youtube.com/channel/UC2AHnxSbmtaKrk74noBMv-Q' },
   { id: 'soundcloud', label: 'SoundCloud: Amritvela Trust', detail: 'Their kirtan recordings', url: SOUNDCLOUD_PROFILE },
   { id: 'apple-music', label: 'Apple Music: Bhai Gurpreet Singh Rinku Veerji Amritvela Trust', detail: 'Albums (a short part of each, unless you use Apple Music)', url: 'https://music.apple.com/in/artist/bhai-saheb-gurpreet-singh-rinku-veerji-amritvela-trust/1731451338' },
 ];
@@ -360,8 +362,8 @@ export const RADIO_GROUP: { title: string; rows: RadioLinkRow[] } = {
       id: 'amritvela-live',
       label: 'Amritvela live kirtan',
       detail: 'Opens the Amritvela screen',
-      note: 'Plays from YouTube on the Amritvela screen in this app.',
-      accessibilityLabel: 'Amritvela live kirtan. Opens the Amritvela screen, where it plays from YouTube.',
+      note: 'Plays on the Amritvela screen in this app.',
+      accessibilityLabel: 'Amritvela live kirtan. Opens the Amritvela screen, where it plays.',
     },
   ],
 };

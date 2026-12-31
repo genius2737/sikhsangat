@@ -80,7 +80,7 @@ test('the channel is AMRITVELA TRUST LIVE, @amritvelatrustlive, with its UC id',
 test('the uploads playlist is the channel id with UU in place of UC', () => {
   assert.equal(UPLOADS_ID, 'UUsWEj3uf31iAF_STEvO3A2A');
 });
-test('only YouTube official embeds are used, and none autoplays', () => {
+test('only YouTube official embeds are used, and neither address autoplays by itself', () => {
   assert.ok(LIVE_EMBED_URL.startsWith(`https://www.youtube-nocookie.com/embed/live_stream?channel=${CHANNEL_ID}&`), LIVE_EMBED_URL);
   assert.ok(UPLOADS_EMBED_URL.startsWith(`https://www.youtube-nocookie.com/embed/videoseries?list=${UPLOADS_ID}&`), UPLOADS_EMBED_URL);
   for (const u of [LIVE_EMBED_URL, UPLOADS_EMBED_URL]) {
@@ -94,8 +94,12 @@ test('only YouTube official embeds are used, and none autoplays', () => {
 // ---------- the player page ----------
 const HTML = playerHtml();
 test('the player page loads the live embed first, then the uploads embed as the fallback', () => {
-  assert.ok(HTML.includes(JSON.stringify(LIVE_EMBED_URL).slice(1, -1)));
-  assert.ok(HTML.includes(JSON.stringify(UPLOADS_EMBED_URL).slice(1, -1)));
+  // Made only after the press on Watch or on a station, so both play from that press (owner, 31 Dec 2026); the rest of the address is the same.
+  const playing = (u) => JSON.stringify(u.replace('autoplay=0', 'autoplay=1')).slice(1, -1);
+  assert.ok(HTML.includes(playing(LIVE_EMBED_URL)));
+  assert.ok(HTML.includes(playing(UPLOADS_EMBED_URL)));
+  assert.match(HTML, /allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen/);
+  for (const f of ['./Player.tsx', './Player.web.tsx']) assert.match(read(f), /mediaPlaybackRequiresUserAction=\{false\}|allow: 'autoplay; /, f);
   assert.match(HTML, /show\(C\.live\)/);
   assert.match(HTML, /mode = 'recent'; show\(C\.recent\)/);
   assert.match(HTML, /onError: function \(\) \{ if \(mine === attempt\) notLive\(\); \}/);
@@ -104,11 +108,11 @@ test('the player page only reports live when YouTube says the video is live', ()
   assert.match(HTML, /d\.video_id && d\.isLive === true\) send\('live'\);/);
   assert.match(HTML, /else if \(C\.recent \|\| d\.isLive === false\) notLive\(\);/);
 });
-test('the player page never starts playback and holds no other address', () => {
+test('the player page starts nothing by script, never muted, and holds no other address', () => {
   // The one unmute allowed: taking back a mute the app's own Mute made (byApp), never one the person pressed.
   assert.equal((HTML.match(/unMute/g) || []).length, 1);
   assert.match(HTML, /if \(byApp\) \{ byApp = false; player\['unMute'\]\(\); \}/);
-  assert.doesNotMatch(HTML.replace("if (byApp) { byApp = false; player['unMute'](); }", ''), /playVideo|unMute|autoplay=1|\.m3u8|\.mp4|googlevideo|fetch\(|XMLHttpRequest|localStorage|indexedDB/);
+  assert.doesNotMatch(HTML.replace("if (byApp) { byApp = false; player['unMute'](); }", ''), /playVideo|unMute|mute=1|\.m3u8|\.mp4|googlevideo|fetch\(|XMLHttpRequest|localStorage|indexedDB/);
   const urls = HTML.match(/https?:\/\/[^\s'"`)\\]+/g) ?? [];
   assert.ok(urls.length > 0);
   assert.ok(urls.every((u) => u.startsWith('https://www.youtube-nocookie.com/embed/') || u === 'https://www.youtube-nocookie.com' || u === IFRAME_API_URL), urls.join());
@@ -146,7 +150,7 @@ test('not live: the old live player’s late error does not count against the re
   assert.deepEqual(sent, [], 'nothing has failed yet');
   assert.equal(players.length, 2);
   assert.notEqual(players[1].el, live.el, 'the recent videos get a frame of their own');
-  assert.ok(players[1].el.src.startsWith(UPLOADS_EMBED_URL));
+  assert.ok(players[1].el.src.startsWith(UPLOADS_EMBED_URL.replace('autoplay=0', 'autoplay=1')));
   players[1].events.onReady();
   assert.deepEqual(sent, ['recent']);
 });
@@ -247,7 +251,8 @@ test('the Radio group is named Amritvela, with one row that opens this screen', 
   const [row] = RADIO_GROUP.rows;
   assert.equal(row.label, 'Amritvela live kirtan');
   assert.equal(row.detail, 'Opens the Amritvela screen');
-  assert.match(row.note, /YouTube/);
+  assert.equal(row.note, 'Plays on the Amritvela screen in this app.');
+  assert.doesNotMatch(row.note + row.accessibilityLabel + OUTSIDE_LINKS.map((l) => l.label + l.detail).join(), /YouTube/, 'the channel is named, not YouTube');
   assert.ok(row.accessibilityLabel.includes(row.label));
 });
 
@@ -308,6 +313,7 @@ test('the screen shows a plain Watch button first and loads the player only afte
   assert.match(src, /mode === 'idle' \? \(/);
   assert.ok(src.indexOf('TEXT.watch}') < src.indexOf('<AmritvelaPlayer'), 'Watch comes before the player');
   assert.match(src, /\{showPlayer \? <AmritvelaPlayer/);
+  assert.match(src, /\{showPlayer \? <Button title=\{ct\('Close'\)\}[^\n]*setMode\('idle'\)/, 'and Close puts it away');
   assert.match(src, /const showPlayer = mode === 'loading' \|\| mode === 'live' \|\| mode === 'recent'/);
   assert.doesNotMatch(src, /useEffect/, 'nothing loads on its own when the screen opens');
 });
@@ -324,7 +330,7 @@ test('every button is big and named for screen readers', () => {
   assert.match(src, /minHeight: 44/, 'the More from the trust rows are 44 px targets');
   assert.match(src, /accessibilityLabel=\{`\$\{TEXT\.watch\}/);
   assert.match(read('./Player.tsx'), /accessibilityLabel=/);
-  assert.match(read('./Player.web.tsx'), /const named = label \|\| ct\('\{title\}: YouTube video player', \{ title: ct\(TEXT\.title\) \}\);[\s\S]*title: named,/);
+  assert.match(read('./Player.web.tsx'), /const named = label \|\| ct\('\{title\}: video', \{ title: ct\(TEXT\.title\) \}\);[\s\S]*title: named,/);
 });
 
 // ---------- the switch ----------

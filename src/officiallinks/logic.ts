@@ -4,6 +4,7 @@
 // row with an official https stream address plays in the app's player bar. Nothing is downloaded, stored or copied.
 // Plain TypeScript with no React Native imports, so `npm run test:official-links` can load it in Node.
 import { resolveMedia } from '../links/embed.ts';
+import { plainName } from '../links/videoWords.ts';
 // The one style for a person's name, as in the Kirtan library, the Library and Vyakhya.
 import { shownName } from '../../backend/ragidisplay.js';
 import { opensAsRecordings } from '../pageaudio/logic.ts';
@@ -125,6 +126,8 @@ export const sectionCounts = (rows: LinkRow[]): Record<string, number> => {
   for (const r of rows) out[r.section] = (out[r.section] || 0) + 1;
   return out;
 };
+// What a section is called on the page: the videos of the Amritvela list are "Videos" (the dashboard keeps the list's own name).
+export const sectionName = (s: string) => (s === 'YouTube' ? 'Videos' : s);
 export const sectionLabel = (s: string, n: number) => `${s} · ${n}`;
 
 // Every word of the search in the name, sub-section or site (case and accents ignored).
@@ -190,7 +193,7 @@ export function eventIn(event: string | undefined, ct: (en: string, v?: Record<s
     return writtenDate(p, lang) === p ? ct(p) : writtenDate(p, lang);
   }).join(', ');
 }
-export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
+export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration || '', r.group && r.group !== r.section ? r.group : '', plainName(r.site)].filter(Boolean).join(' · ');
 
 // The screen that shows each list, for Open player and Continue listening (src/listen/home.ts).
 export const HOME: Record<ListId, string> = {
@@ -208,7 +211,7 @@ export function toPlayerItem(r: LinkRow, list?: ListId) {
 
 // The credit line under a list: every source that has a row, named once.
 export function creditLine(rows: LinkRow[]): string {
-  const who = [...new Set(rows.map((r) => r.credit).filter(Boolean))];
+  const who = [...new Set(rows.map((r) => plainName(r.credit)).filter(Boolean))];
   if (!who.length) return '';
   const list = who.length > 1 ? `${who.slice(0, -1).join(', ')} and ${who[who.length - 1]}` : who[0];
   return `Links to ${list}. Each is shown inside the app, with credit. We are not affiliated with them.`;

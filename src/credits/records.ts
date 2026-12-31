@@ -49,6 +49,9 @@ export const BANIDB_CREDIT = 'Gurbani text and translations courtesy of BaniDB (
 // wherever its data is shown (openstreetmap.org/copyright).
 export const OSM_CREDIT = 'Maps and Gurdwara details © OpenStreetMap contributors, under the Open Database Licence (openstreetmap.org/copyright).';
 
+// The one place, with the Privacy policy, that says where the videos come from; the rows and players name only the channel.
+export const VIDEO_CREDIT = 'Videos play from their YouTube channels, in YouTube’s own player inside the app. Each channel is named beside its video. We are not affiliated with YouTube or the channels.';
+
 // Google's own map on the Gurdwara map screen (feat_gurdwara_google_map): Google's frame, with Google's own credit inside it.
 export const GOOGLE_MAP_CREDIT = 'The Google map is Google’s own, shown in Google’s frame with Google’s credit. Nothing from it is copied or kept in the app.';
 

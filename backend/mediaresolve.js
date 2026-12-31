@@ -6,7 +6,8 @@
 //   blocked         anything else: never opened, never framed, never handed to another app or tab
 // Allowed official embeds (nothing else): youtube-nocookie.com/embed, w.soundcloud.com/player, open.spotify.com/embed,
 // embed.music.apple.com. A youtube.com, youtu.be, soundcloud.com, open.spotify.com or music.apple.com address is turned
-// into that provider's allowed embed address; nothing is downloaded, proxied or copied, and nothing autoplays.
+// into that provider's allowed embed address; nothing is downloaded, proxied or copied. Its address never
+// plays by itself; playNow gives the address for the player that opens on the person's own press (owner, 31 Dec 2026).
 // A map (OpenStreetMap's own embeddable map, for Gurdwaras) is not media: mapFor gives it; it never plays anything.
 // Google's own map (feat_gurdwara_google_map) is framed only by the Gurdwara map screen, in the exact forms googleMap builds.
 // Zero dependencies. Used by server.js (Node), inlined into admin.html (browser: window.MediaResolve), and imported by
@@ -24,6 +25,7 @@
     module.exports.mapEmbed = M.mapEmbed; module.exports.mapPage = M.mapPage; module.exports.mapFor = M.mapFor;
     module.exports.GOOGLE_MAP_SRC = M.GOOGLE_MAP_SRC; module.exports.googleMap = M.googleMap; module.exports.isGoogleMapEmbed = M.isGoogleMapEmbed; module.exports.googleMapMayLoad = M.googleMapMayLoad;
     module.exports.youtubeLive = M.youtubeLive; module.exports.youtubeUploads = M.youtubeUploads; module.exports.youtubeVideo = M.youtubeVideo;
+    module.exports.isYoutubeEmbed = M.isYoutubeEmbed; module.exports.playNow = M.playNow; module.exports.YT_LISTEN = M.YT_LISTEN; module.exports.youtubeCannotPlay = M.youtubeCannotPlay;
   } else root.MediaResolve = factory();
 }(typeof self !== 'undefined' ? self : this, function () {
   // ---------- the allowlist (the same list is the frame-src of every Content-Security-Policy we send) ----------
@@ -74,14 +76,29 @@
   };
   const YT = 'https://www.youtube-nocookie.com/embed';
   // autoplay=0: nothing starts until the person presses play. playsinline keeps it in the page on iPhone; rel=0 keeps
-  // suggestions to the same channel.
-  const YT_COMMON = 'autoplay=0&playsinline=1&rel=0&modestbranding=1';
+  // suggestions to the same channel. YouTube's own logo and controls stay as YouTube shows them.
+  const YT_COMMON = 'autoplay=0&playsinline=1&rel=0';
   const ytId = (v) => (v && /^[A-Za-z0-9_-]{11}$/.test(v) ? v : '');
   const ytList = (v) => (v && /^[A-Za-z0-9_-]{10,64}$/.test(v) ? v : '');
   const ytChannel = (v) => (v && /^UC[A-Za-z0-9_-]{22}$/.test(v) ? v : '');
   const youtubeVideo = (id) => `${YT}/${id}?${YT_COMMON}`;
   const youtubeLive = (channelId) => `${YT}/live_stream?channel=${channelId}&${YT_COMMON}`;
   const youtubeUploads = (channelId) => `${YT}/videoseries?list=UU${channelId.slice(2)}&${YT_COMMON}`;
+  // A YouTube player's address, and nothing else.
+  const isYoutubeEmbed = (url) => s(url).startsWith(`${YT}/`);
+  // The player opened by the person's own press on a video: that press starts it, so no second press is needed (owner,
+  // 31 Dec 2026). Only YouTube's player; any other address comes back as it is. enablejsapi=1: the player tells the page
+  // around it when a video cannot be shown (youtubeCannotPlay).
+  const playNow = (url) => {
+    if (!isYoutubeEmbed(url)) return url;
+    const now = s(url).replace(/([?&])autoplay=0(?=&|$)/, '$1autoplay=1');
+    return /[?&]enablejsapi=1(&|$)/.test(now) ? now : `${now}&enablejsapi=1`;
+  };
+  // What YouTube's frame is asked, once it has loaded, to say its errors; and its answer. true: this video cannot be shown.
+  const YT_LISTEN = [{ event: 'listening', id: 1, channel: 'widget' }, { event: 'command', func: 'addEventListener', args: ['onError'], id: 1, channel: 'widget' }].map((m) => JSON.stringify(m));
+  const youtubeCannotPlay = (data) => {
+    try { const m = typeof data === 'string' ? JSON.parse(data) : data; return !!m && m.event === 'onError'; } catch (e) { return false; }
+  };
 
   function youtube(u, opts) {
     const host = u.hostname.toLowerCase().replace(/^(www\.|m\.|music\.)/, '');
@@ -309,6 +326,7 @@
   return {
     EMBED_ALLOWLIST, EMBED_ORIGINS, MAP_ORIGIN, REASON, YOUTUBE_CHANNELS, FRAME_SANDBOX, FRAME_REFERRER, CSP_FRAME_SRC, CSP_MEDIA_SRC,
     resolveMedia, officialEmbed, isAllowedEmbed, isMapEmbed, playsOn, embedMayLoad, mapEmbed, mapPage, mapFor, youtubeLive, youtubeUploads, youtubeVideo,
+    isYoutubeEmbed, playNow, YT_LISTEN, youtubeCannotPlay,
     GOOGLE_MAP_SRC, googleMap, isGoogleMapEmbed, googleMapMayLoad,
   };
 }));

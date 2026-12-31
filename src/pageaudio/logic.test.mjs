@@ -89,12 +89,12 @@ test('words: English, Punjabi and Hindi for every line; placeholders filled', ()
   assert.ok(!words('credit', 'pa', { s: 'SikhLive.com' }).includes('{s}'));
   assert.equal(words('retry', 'xx'), 'Try again', 'an unknown language falls back to English');
 });
-test('the phone video page: one video, the address escaped, no script that plays by itself', () => {
+test('the phone video page: one video, the address escaped, it starts from the press that opened it, by no script', () => {
   const h = videoPage('https://sikhlive.com/a b.mp4?x=1&y="2"<', '#172A3D');
   assert.ok(h.includes('background:#172A3D'), 'the theme colour, not a colour of its own');
   assert.ok(videoPage('https://sikhlive.com/a.mp4', 'red;}</style><script>').includes('background:black'), 'only a colour is taken');
   assert.equal((h.match(/<video\b/g) || []).length, 1);
-  assert.ok(!/autoplay/i.test(h) && !/\.play\(\)/.test(h));
+  assert.ok(/<video controls autoplay playsinline /.test(h) && !/muted/.test(h) && !/\.play\(\)/.test(h));
   assert.ok(h.includes('&amp;y=&quot;2&quot;&lt;'));
 });
 test('no way out: the Recordings screen opens nothing outside the app', () => {

@@ -6,6 +6,7 @@
 // Pure (no React, no storage), tested in recordings.test.mjs.
 import { embedFor, resolveMedia } from '../links/embed.ts';
 import { siteName } from '../links/logic.ts';
+import { plainName } from '../links/videoWords.ts';
 import { KINDS as LISTEN_KINDS, type ListenItem, type ListenKind } from '../listen/logic.ts';
 import { recordingsPage } from '../pageaudio/logic.ts';
 import { LIMITS, cleanAddress, cleanPlay, kindOf, type Meta, type Play } from './logic.ts';
@@ -54,7 +55,8 @@ export function saveLink(url: string, title: string, sub = '', opts: { video?: b
   const place = placeOf(url, opts.server), name = String(title || '').trim();
   if (!place || !name) return null;
   const at = sameAddress(place), key = addressKey(isVideo(at) || (opts.video && !embedFor(at)) ? 'video' : 'rec', at);
-  return { key, title: name, ...(sub ? { sub } : {}), ...(tooLong(key) ? { play: { url: at } } : {}) };
+  const who = plainName(sub); // the channel's or the folder's name, never the word YouTube
+  return { key, title: name, ...(who ? { sub: who } : {}), ...(tooLong(key) ? { play: { url: at } } : {}) };
 }
 
 // A recording of the app's own player. stationKey: the key a station's heart uses (src/radio/logic.ts stationFavKey).

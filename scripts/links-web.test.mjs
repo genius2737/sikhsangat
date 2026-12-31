@@ -192,6 +192,7 @@ async function main() {
         const f = page.locator('[data-testid="link-viewer-embed"] iframe').first();
         const src = String(await f.getAttribute('src'));
         assert(src.startsWith('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?') && /autoplay=0/.test(src), `frame address: ${src}`);
+        assert(await page.getByTestId('link-viewer-source').count() === 0, 'an address or a site is named above a video');
         const sb = (await f.getAttribute('sandbox')) || '';
         assert(sb === 'allow-scripts allow-same-origin allow-presentation', `the player frame's sandbox: ${sb}`);
         assert(await f.getAttribute('referrerpolicy'), 'the player frame has no referrer policy');

@@ -4,6 +4,8 @@
 // Titles of things the phone cannot look up (a track, a news item, a lesson) are kept in `favMeta`.
 // No React, no storage. Gurbani text is never kept here, only the title the person saw.
 
+import { plainName, stationName } from '../links/videoWords.ts';
+
 export type Kind =
   | 'bani' | 'hukamnama' | 'ang' | 'sakhi' | 'name' | 'src' // the kinds saved before folders existed
   | 'rec' // a recording that is not in the Library, by its address (./recordings.ts)
@@ -198,7 +200,7 @@ export const SORTS: Sort[] = ['recent', 'oldest', 'name', 'kind'];
 export function toItems(s: FavSlice, title: (key: string) => string | null): FavItem[] {
   return s.favorites.map((key) => {
     const meta = s.favMeta[key];
-    return { key, kind: kindOf(key), title: title(key) || meta?.title || key, sub: meta?.sub };
+    return { key, kind: kindOf(key), title: title(key) || stationName(meta?.title || '') || key, sub: plainName(meta?.sub) || undefined };
   });
 }
 export function sortItems(items: FavItem[], sort: Sort): FavItem[] {

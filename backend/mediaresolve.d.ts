@@ -40,6 +40,10 @@ export function mapFor(url: string): MapHit | null;
 export function youtubeLive(channelId: string): string;
 export function youtubeUploads(channelId: string): string;
 export function youtubeVideo(id: string): string;
+export function isYoutubeEmbed(url: string): boolean;
+export function playNow(url: string): string;
+export const YT_LISTEN: string[];
+export function youtubeCannotPlay(data: unknown): boolean;
 // Google's own map frame (feat_gurdwara_google_map): '' when a point or a name is missing.
 type MapPoint = { lat: number; lon: number };
 export const GOOGLE_MAP_SRC: string;
