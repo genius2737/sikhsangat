@@ -40,4 +40,4 @@ export function AppUpdate() {
 }
 
 // For Settings, About: which update this is; '' for the app as it was installed.
-export const updateNow = (): string => (Updates.isEnabled && !Updates.isEmbeddedLaunch && Updates.createdAt ? `${Updates.createdAt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}, ${(Updates.updateId || '').slice(0, 6)}` : '');
+export const updateNow = (): string => (Updates.isEnabled && !Updates.isEmbeddedLaunch && Updates.createdAt ? Updates.createdAt.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');

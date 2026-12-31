@@ -17,6 +17,10 @@ ok('the phone\'s own part is the one this runtime version was made for');
 assert.match(app.runtimeVersion, /^n\d+$/); assert.equal(app.updates.url, 'https://sangat-saathi.genius2737.workers.dev/api/updates'); assert.equal(app.updates.fallbackToCacheTimeout, 0);
 ok('the app opens at once, and looks for an update meanwhile, at our own address');
 
+const { versionRow } = await import('../../src/updates/state.ts'), quiet = { ready: false, checking: false, getting: false, asked: 'no' };
+assert.equal(versionRow(quiet).press, 'check'); assert.equal(versionRow({ ...quiet, checking: true }).press, null); assert.equal(versionRow({ ...quiet, getting: true, checking: true }).detail, 'A new version is coming. You can go on using the app.');
+assert.equal(versionRow({ ...quiet, asked: 'newest' }).detail, 'You have the newest version.'); assert.equal(versionRow({ ...quiet, asked: 'failed' }).press, 'check'); assert.equal(versionRow({ ...quiet, asked: 'failed', ready: true }).press, 'use');
+ok('Settings, About: the row for a new version says what is so');
 const tmp = mkdtempSync(join(tmpdir(), 'updates-')), out = join(tmp, 'out'), data = join(tmp, 'data'), dir = join(data, 'app-updates', 'n1');
 mkdirSync(join(out, 'assets'), { recursive: true }); mkdirSync(data);
 const make = (js) => { writeFileSync(join(out, 'index.hbc'), js); writeFileSync(join(out, 'assets/aa'), 'font'); writeFileSync(join(out, 'metadata.json'), JSON.stringify({ fileMetadata: { android: { bundle: 'index.hbc', assets: [{ path: 'assets/aa', ext: 'ttf' }] } } })); return manifestOf(out, { runtime: 'n1', base: 'BASE', config: { name: 'x' } }); };

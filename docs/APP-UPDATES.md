@@ -13,7 +13,7 @@ pages, words, buttons and fixes come to it by themselves.
 - **When a new APK is still needed.** Only when the phone's own part changes: a new native package, `modules/`, `plugins/`, a permission or
   the native settings in `app.json`. `scripts/updates/updates.test.mjs` fails then. Raise `runtimeVersion` in `app.json` (n1, n2, ...), run
   `node scripts/updates/native.mjs --write`, and give out a new APK. An older APK is never given an update made for another one.
-- **What is seen.** Settings, About: "Version 1.0.19, updated 30 Dec 2026, ab12cd".
+- **What is seen.** Settings, About the app, at the top: "App version" with the version and when it was updated, and "Check for a new version" (`src/updates/VersionRows.tsx`).
 - **Checked.** `node scripts/updates/updates.test.mjs`, and on emulators by `scripts/phone/players-check.mjs` (phone build, job players).
 - **Before Google Play.** Updates come over https from our own address and each file is checked against its sum, but the manifest has no
   signature of its own. Expo's code signing (`updates.codeSigningCertificate`) can be added with the next runtime version.

@@ -1564,7 +1564,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Reminders and alarm | ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਅਲਾਰਮ | रिमाइंडर और अलार्म |
 | app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Hukamnama, Amrit Vela, Nitnem | ਹੁਕਮਨਾਮਾ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਨਿਤਨੇਮ | हुकमनामा, अमृत वेला, नितनेम |
 | app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | About the app | ਐਪ ਬਾਰੇ | ऐप के बारे में |
-| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Privacy, credits, new content | ਪਰਦੇਦਾਰੀ, ਧੰਨਵਾਦ ਸੂਚੀ, ਨਵੀਂ ਸਮੱਗਰੀ | गोपनीयता, आभार, नई सामग्री |
+| app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Version, updates, privacy, credits | ਵਰਜਨ, ਅੱਪਡੇਟ, ਪਰਦੇਦਾਰੀ, ਧੰਨਵਾਦ ਸੂਚੀ | वर्शन, अपडेट, गोपनीयता, आभार सूची |
 | app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Check for new content | ਨਵੀਂ ਸਮੱਗਰੀ ਦੇਖੋ | नई सामग्री देखें |
 | app/settings.tsx (Settings: the five pages, and the row that checks for new content) (NEW DRAFT) | Updated just now | ਹੁਣੇ ਤਾਜ਼ਾ ਕੀਤਾ | अभी ताज़ा किया |
 | src/notifications.ts (the notifications themselves: daily Hukamnama, Amrit Vela, Nitnem, the test, affirmations) and Settings > Reminders when one was turned off (NEW DRAFT) | Daily Hukamnama | ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮਾ | रोज़ का हुकमनामा |
@@ -2983,9 +2983,18 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | Bhai Subeg Singh Shahbaz Singh | ਭਾਈ ਸੁਬੇਗ ਸਿੰਘ, ਸ਼ਾਹਬਾਜ਼ ਸਿੰਘ | भाई सुबेग सिंह, शाहबाज़ सिंह |
 | src/data/seed/history_links.json (Sikh History: the name of each page) (NEW DRAFT) | The Khalsa Women | ਖ਼ਾਲਸਾ ਔਰਤਾਂ | ख़ालसा महिलाएँ |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A newer Sangat Saathi is ready on your phone. | ਤੁਹਾਡੇ ਫ਼ੋਨ ਉੱਤੇ ਨਵੀਂ ਸੰਗਤ ਸਾਥੀ ਤਿਆਰ ਹੈ। | आपके फ़ोन पर नई संगत साथी तैयार है। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | App version | ਐਪ ਦਾ ਵਰਜਨ | ऐप का वर्शन |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | The website is always the newest. | ਵੈੱਬਸਾਈਟ ਹਮੇਸ਼ਾ ਸਭ ਤੋਂ ਨਵੀਂ ਹੁੰਦੀ ਹੈ। | वेबसाइट हमेशा सबसे नई होती है। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Use the new version now | ਨਵਾਂ ਵਰਜਨ ਹੁਣੇ ਵਰਤੋ | नया वर्शन अभी इस्तेमाल करें |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | It is on your phone. The app starts again, and what you saved stays. | ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ ਉੱਤੇ ਆ ਗਿਆ ਹੈ। ਐਪ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਹੋਵੇਗੀ, ਅਤੇ ਤੁਹਾਡਾ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ ਰਹੇਗਾ। | यह आपके फ़ोन पर आ गया है। ऐप फिर से शुरू होगा, और आपका सहेजा सब कुछ रहेगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Check for a new version | ਨਵਾਂ ਵਰਜਨ ਦੇਖੋ | नया वर्शन देखें |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A new version is coming. You can go on using the app. | ਨਵਾਂ ਵਰਜਨ ਆ ਰਿਹਾ ਹੈ। ਤੁਸੀਂ ਐਪ ਵਰਤਦੇ ਰਹਿ ਸਕਦੇ ਹੋ। | नया वर्शन आ रहा है। आप ऐप इस्तेमाल करते रह सकते हैं। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Looking for a new version… | ਨਵਾਂ ਵਰਜਨ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ… | नया वर्शन खोजा जा रहा है… |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | You have the newest version. | ਤੁਹਾਡੇ ਕੋਲ ਸਭ ਤੋਂ ਨਵਾਂ ਵਰਜਨ ਹੈ। | आपके पास सबसे नया वर्शन है। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | It could not be fetched. Check your internet and press again. | ਇਹ ਨਹੀਂ ਆ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਫਿਰ ਦਬਾਓ। | यह नहीं आ सका। अपना इंटरनेट देखें और फिर दबाएँ। |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Use it now | ਹੁਣੇ ਵਰਤੋ | अभी इस्तेमाल करें |
-| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v} | ਵਰਜਨ {v} | संस्करण {v} |
-| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v}, updated {d} | ਵਰਜਨ {v}, ਨਵਾਂ ਕੀਤਾ {d} | संस्करण {v}, अपडेट {d} |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v} | ਵਰਜਨ {v} | वर्शन {v} |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v}, updated {d} | ਵਰਜਨ {v}, ਨਵਾਂ ਕੀਤਾ {d} | वर्शन {v}, अपडेट {d} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | All together | ਸਾਰੇ ਇਕੱਠੇ | सभी एक साथ |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Chardikala Jatha | ਚੜ੍ਹਦੀ ਕਲਾ ਜਥਾ | चढ़दी कला जत्था |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Dashmesh Kirtani Jatha (Canada) | ਦਸਮੇਸ਼ ਕੀਰਤਨੀ ਜਥਾ (ਕੈਨੇਡਾ) | दशमेश कीर्तनी जत्था (कनाडा) |
@@ -6090,7 +6099,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/search.tsx:197 | accessibilityLabel | ${tr(S.continue, lang)}: ${nameOf(cont)} |
 | app/search.tsx:249 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:266 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:340 | text | Promise |
+| app/settings.tsx:339 | text | Promise |
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:43 | label | ${words[0]}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |

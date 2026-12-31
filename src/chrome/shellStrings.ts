@@ -278,7 +278,7 @@ export const SHELL_GROUPS: DraftGroup[] = [
       'Reminders and alarm': { pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਅਲਾਰਮ', hi: 'रिमाइंडर और अलार्म' },
       'Hukamnama, Amrit Vela, Nitnem': { pa: 'ਹੁਕਮਨਾਮਾ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਨਿਤਨੇਮ', hi: 'हुकमनामा, अमृत वेला, नितनेम' },
       'About the app': { pa: 'ਐਪ ਬਾਰੇ', hi: 'ऐप के बारे में' },
-      'Privacy, credits, new content': { pa: 'ਪਰਦੇਦਾਰੀ, ਧੰਨਵਾਦ ਸੂਚੀ, ਨਵੀਂ ਸਮੱਗਰੀ', hi: 'गोपनीयता, आभार, नई सामग्री' },
+      'Version, updates, privacy, credits': { pa: 'ਵਰਜਨ, ਅੱਪਡੇਟ, ਪਰਦੇਦਾਰੀ, ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'वर्शन, अपडेट, गोपनीयता, आभार सूची' },
       'Check for new content': { pa: 'ਨਵੀਂ ਸਮੱਗਰੀ ਦੇਖੋ', hi: 'नई सामग्री देखें' },
       'Updated just now': { pa: 'ਹੁਣੇ ਤਾਜ਼ਾ ਕੀਤਾ', hi: 'अभी ताज़ा किया' },
     },

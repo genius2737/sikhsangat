@@ -39,10 +39,12 @@ const use = await find(/^Use it now$/, 60, false, 0.97); shot('update-ready');
 say(!!use, 'the update is fetched, and the app says so', use ? '' : `${words()} ${adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /updates|ExpoUpdates/i.test(l)).slice(-25).join('\n')}`);
 if (use) {
   sh(`input tap ${use.x} ${use.y}`); await wait(12000); say(!!pid(), 'Use it now starts the app anew', pid() ? '' : why());
-  await open('settings?page=about'); const v = await find(/^Version .*, updated /); shot('updated');
+  await open('settings?page=about'); const v = await find(/Version .*, updated /); shot('updated');
   say(!!v, 'and it is the updated one, by Settings, About', v ? v.text || v.desc : words());
+  const ask = await find(/^Check for a new version/); if (ask) sh(`input tap ${ask.x} ${ask.y}`);
+  say(!!ask && !!(await find(/You have the newest version/, 15, false)), 'Check for a new version answers', words().slice(0, 300)); shot('newest');
   sh(`am force-stop ${PKG}`); await wait(1500); sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await wait(12000);
-  await open('settings?page=about'); say(!!(await find(/^Version .*, updated /)), 'closed and opened again, it is still the updated one'); say(!nodes().some((n) => /^Use it now$/.test(n.text || n.desc)), 'and the line is gone');
+  await open('settings?page=about'); say(!!(await find(/Version .*, updated /)), 'closed and opened again, it is still the updated one'); say(!nodes().some((n) => /^Use it now$/.test(n.text || n.desc)), 'and the line is gone');
 }
 // page, its folder or null, the row
 for (const [page, folder, row] of [

@@ -307,6 +307,10 @@ export default [
     'What the app does with your information, whose work it uses, and which version you have.',
     'ਐਪ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਨਾਲ ਕੀ ਕਰਦੀ ਹੈ, ਕਿਨ੍ਹਾਂ ਦਾ ਕੰਮ ਵਰਤਦੀ ਹੈ, ਅਤੇ ਤੁਹਾਡੇ ਕੋਲ ਕਿਹੜਾ ਵਰਜਨ ਹੈ।',
     'ऐप आपकी जानकारी के साथ क्या करता है, किनका काम इस्तेमाल करता है, और आपके पास कौन-सा वर्शन है।'), [
+    s('App version', { k: 'rows', items: ['App version'], icon: 'information-circle', right: 'none' }, w(
+      'This row shows which version you have. In the phone app, the row under it looks for a newer one.',
+      'ਇੱਥੇ ਲਿਖਿਆ ਹੈ ਕਿ ਤੁਹਾਡੇ ਕੋਲ ਕਿਹੜਾ ਵਰਜਨ ਹੈ। ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ, ਇਸਦੇ ਹੇਠਲੀ ਲਾਈਨ ਨਵਾਂ ਵਰਜਨ ਲੱਭਦੀ ਹੈ।',
+      'यहाँ लिखा है कि आपके पास कौन-सा वर्शन है। फ़ोन वाले ऐप में, इसके नीचे की लाइन नया वर्शन खोजती है।'), { at: 'top' }),
     s('Privacy policy', { k: 'rows', items: ['Privacy policy'], icon: 'lock-closed' }, w(
       'Press it to read what stays on your phone and what is sent.',
       'ਇਹ ਪੜ੍ਹਨ ਲਈ ਦਬਾਓ ਕਿ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਕੀ ਰਹਿੰਦਾ ਹੈ ਅਤੇ ਕੀ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ।',
@@ -316,9 +320,9 @@ export default [
       'ਇਹ ਵੇਖਣ ਲਈ ਦਬਾਓ ਕਿ ਪਾਠ, ਕੀਰਤਨ, ਤਸਵੀਰਾਂ ਅਤੇ ਫੌਂਟ ਕਿਨ੍ਹਾਂ ਤੋਂ ਹਨ।',
       'यह देखने के लिए दबाएँ कि पाठ, कीर्तन, तस्वीरें और फ़ॉन्ट किनके हैं।'), { at: 'top', on: ['credits_page'] }),
     s('Check for new content', { k: 'rows', items: ['Check for new content'], icon: 'refresh', right: 'none' }, w(
-      'Press it to get the newest content now. The version of your app stands under it.',
-      'ਨਵੀਆਂ ਚੀਜ਼ਾਂ ਹੁਣੇ ਲੈਣ ਲਈ ਇਹ ਦਬਾਓ। ਇਸਦੇ ਹੇਠਾਂ ਤੁਹਾਡੀ ਐਪ ਦਾ ਵਰਜਨ ਲਿਖਿਆ ਹੈ।',
-      'नई चीज़ें अभी लेने के लिए इसे दबाएँ। इसके नीचे आपके ऐप का वर्शन लिखा है।'), { at: 'middle' }),
+      'Press it to get the newest content now, such as new kirtan and news.',
+      'ਨਵੀਆਂ ਚੀਜ਼ਾਂ, ਜਿਵੇਂ ਨਵਾਂ ਕੀਰਤਨ ਅਤੇ ਖ਼ਬਰਾਂ, ਹੁਣੇ ਲੈਣ ਲਈ ਇਹ ਦਬਾਓ।',
+      'नई चीज़ें, जैसे नया कीर्तन और ख़बरें, अभी लेने के लिए इसे दबाएँ।'), { at: 'middle' }),
   ]),
 
   guide('account', 'Save my progress online', 'cloud-upload', w(

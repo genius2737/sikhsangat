@@ -112,7 +112,7 @@ export const SETTINGS_PAGES = [
   { id: 'reading', icon: 'book', title: 'Reading and Simran', detail: 'Meanings under the Gurbani, Larivaar, Simran goal' },
   { id: 'language', icon: 'language', title: 'Language and typing', detail: 'The words of the app, and its keyboard' },
   { id: 'reminders', icon: 'notifications', title: 'Reminders and alarm', detail: 'Hukamnama, Amrit Vela, Nitnem' },
-  { id: 'about', icon: 'information-circle', title: 'About the app', detail: 'Privacy, credits, new content' },
+  { id: 'about', icon: 'information-circle', title: 'About the app', detail: 'Version, updates, privacy, credits' },
 ] as const;
 export type SettingsPage = (typeof SETTINGS_PAGES)[number]['id'];
 
