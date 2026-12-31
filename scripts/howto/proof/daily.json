@@ -36,7 +36,7 @@
 {"page":"names","slide":"Meaning","at":"/names","act":"press:Ajit, Boy","see":"Ajit, Boy, Unconquerable","then":["Meaning","First letter","Close"]},
 {"page":"names","slide":"Save this name","at":"/names","do":["press:Ajit, Boy"],"see":"Save this name","act":"press:Save this name","then":"Take out of Saved names"},
 {"page":"names","slide":"Share","at":"/names","do":["press:Ajit, Boy"],"see":"Share","note":"opens the share sheet of the phone (src/names/NameDetail.tsx:83)"},
-{"page":"names","slide":"Show more names","at":"/names","see":["Showing 50 of 1018","Show more names"],"act":["press:Show more names","wait:900"],"then":"Showing 100 of 1017"},
+{"page":"names","slide":"Show more names","at":"/names","see":["Showing 50 of 1017","Show more names"],"act":["press:Show more names","wait:900"],"then":"Showing 100 of 1017"},
 {"page":"names","slide":"Saved names","at":"/names","do":["press:Save Ajit"],"act":["press:Saved names"],"see":"Saved names","then":"1 name kept"},
 {"page":"names","slide":"Share these names","at":"/names","do":["press:Save Ajit","press:Saved names"],"see":"Share these names","note":"opens the share sheet of the phone (app/names.tsx, shareList)"},
 {"page":"rakhya","slide":"App language","at":"/rakhya","see":"App language: English","act":["press:App language","press:ਪੰਜਾਬੀ"],"then":"ਸੰਕਟ ਮੋਚਨ"},

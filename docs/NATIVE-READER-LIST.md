@@ -6022,7 +6022,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/pothi/PlayAlong.tsx:112 | label | ${nameOf(x)}${x.attached ? '' : |
 | src/Reader.tsx:102 | text | Promise |
-| src/Reader.tsx:766 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:767 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:92 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:90 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
