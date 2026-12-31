@@ -47,13 +47,13 @@ test('the small player opens the player\'s own page for kirtan, Library and kath
   assert.equal(openPlayer(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), ON), '/hukamnama?date=2026-12-24');
   assert.equal(playerHome(it('library', 'library:1', '1'), { listen: true, library: false }), '/kirtan-library');
   assert.equal(playerHome(it('kirtan', 'kirtan:list:1', '1'), ON), '/kirtan-library');
-  assert.match(read('../../app/player.tsx'), /<NowPlaying page \/>/);
+  assert.match(read('../../app/player.tsx'), /<NowPlaying \/>/);
   assert.doesNotMatch(read('../library/components.tsx'), /NowPlaying/, 'it no longer sits on top of the Library');
   assert.match(read('./placement.ts'), /segments\[0\] !== 'player'/);
 });
 test('eight controls show; Shuffle and Repeat are in one place, under More (critique M16)', () => {
   const now = read('./NowPlaying.tsx');
-  const card = now.slice(now.indexOf('return (\n    <Card'), now.indexOf('{more ? (\n'));
+  const card = now.slice(now.indexOf('return (\n    <Card'), now.indexOf('{kirtan && more ? (\n'));
   // The 10-second pair is made once and stands in the row, or in a row of its own on the narrowest phones: never both.
   assert.equal((now.match(/seekBtn\(SEEK_TEXT\.(back|forward)/g) || []).length, 2);
   assert.match(card, /\{kirtan && !tight \? seekBack : null\}[\s\S]*\{kirtan && !tight \? seekOn : null\}[\s\S]*\{kirtan && tight \? <View[^>]*>\{seekBack\}\{seekOn\}<\/View> : null\}/);
@@ -61,6 +61,16 @@ test('eight controls show; Shuffle and Repeat are in one place, under More (crit
   for (const c of controls) assert.equal((card.match(c) || []).length, 1, String(c));
   assert.doesNotMatch(card, /RagiPicker|QueueList|modeBtn|textBtn|<Pill/, 'the rest is under More');
   assert.equal((now.match(/setEndMode\(/g) || []).length, 1, 'one place for Shuffle and Repeat');
+  assert.ok(now.includes('{kirtan && more ? (\n'), 'found the card');
+  assert.match(card, /\{kirtan \? <Pressable onPress=\{\(\) => setMore\(!more\)\}/, 'live radio has nothing under More, so it has no More options');
+});
+test('no button leads to the page a recording or a station came from (owner, 31 Dec 2026)', () => {
+  for (const f of ['./NowPlaying.tsx', './MiniPlayer.tsx', '../library/components.tsx', '../../app/player.tsx']) {
+    assert.doesNotMatch(read(f), /openLink|isDeadHere|siteLink|playerHome|open-outline|(item|track)\.page\b(?!;)/, f);
+  }
+  for (const f of ['./words.ts', './logic.ts', '../radio/logic.ts', '../howto/pages/listening.ts', '../../backend/app-words.json', '../../backend/admin.html', '../../backend/adminwordslong.js']) {
+    assert.doesNotMatch(read(f), /Open original page|Open the page it came from|\bOpen on site\b|opens the page it came from/, f);
+  }
 });
 test('Play and Pause stay on screen while the ragi list is open (critique L13)', () => {
   assert.match(read('./NowPlaying.tsx'), /<RagiPicker [^>]*bar=\{playBar\}/);

@@ -68,7 +68,8 @@ export const MEANINGS_CREDIT = 'Meanings: Prof. Sahib Singh, Bhai Manmohan Singh
 
 // Everyone the app plays, links to or reads from, named once here and no more on the pages themselves (owner, 29 Dec 2026).
 // Always there: the ones built into the app. The rest come from the lists the server sends, so a new source names itself.
-export const ALWAYS_NAMED = ['SikhLive.com', 'SikhNet Play and SikhNet Radio (play.sikhnet.com)', 'Shiromani Gurdwara Parbandhak Committee (SGPC): Hukamnama and live kirtan', 'Amritvela Trust (YouTube, SoundCloud)', 'GurmatVeechar.com: Sehaj Paath, Giani Mehnga Singh'];
+export const ALWAYS_NAMED = ['SikhLive.com', 'SikhNet Play and SikhNet Radio (play.sikhnet.com)', 'Shiromani Gurdwara Parbandhak Committee (SGPC): Hukamnama and live kirtan', 'Amritvela Trust (YouTube, SoundCloud)', 'GurmatVeechar.com: Sehaj Paath, Giani Mehnga Singh',
+  'Sikh-History.com: Sikh history', 'Meditative Mind (YouTube)', 'YouTube: Punjab De Hire, Jatha Har Sangat, Kanhaiya Ji, Sikh Parchar Worldwide, Sikh Farsi Adab, Giani Jass Singh, Sarbloh, Bhai Rajveer Singh Khalsa Ji'];
 const NAMED_LISTS = ['radio', 'kirtan', 'bani_audio', 'vyakhya', 'harmonium_melodies'] as const;
 const HAS = /sikhlive|sikhnet|amritvela|gurmatveechar\.com|\bsgpc\b/i; // said already in ALWAYS_NAMED
 export function namedSources(content: Record<string, unknown>): string[] {

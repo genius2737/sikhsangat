@@ -46,7 +46,7 @@ export function playerHome(item: Item, on: { listen: boolean; library: boolean }
 }
 
 // "Open player" on the small player (critique H39, M16). A page that shows the recording with its own words and controls
-// opens itself; everything else opens the player's own page, which leads on to where the recording came from.
+// opens itself; everything else opens the player's own page, whose Back goes to the page before.
 export function openPlayer(item: Item, on: { listen: boolean; library: boolean }): string {
   const kind = kindOfKey(item.kind, item.key);
   return kind === 'library' || kind === 'kirtan' ? '/player' : playerHome(item, on);

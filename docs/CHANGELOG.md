@@ -1,5 +1,11 @@
 # Changelog
 
+## No buttons to the page a recording came from (31 December 2026, `duet/easier-learning`)
+
+- **Taken out everywhere, at the owner's word:** "Open the page it came from" and "Open on site" in the player, the site sign on the small player, and "Open original page" under the Library's
+  recordings. Live radio has nothing left under More options, so that button is not there for a station. Every source is named on the Credits page, with Sikh-History.com, Meditative Mind
+  and the channels of the Granth recordings added.
+
 ## Positive affirmations in Punjabi and Hindi (31 December 2026, `duet/easier-learning`)
 
 - **All 100 ready lines are in Punjabi and Hindi**, and a Punjabi or Hindi page shows and speaks them in that language. A phone without such a voice says so and shows the line. Lines a person wrote are never changed.

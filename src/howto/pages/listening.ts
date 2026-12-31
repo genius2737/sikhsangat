@@ -165,9 +165,9 @@ export default [
       'ਇਹ ਉਦੋਂ ਹੁੰਦਾ ਹੈ ਜਦੋਂ ਰਿਕਾਰਡਿੰਗ ਦੇ ਬੋਲ ਹੋਣ। ਇਹ ਗਾਉਣ ਵਾਲਾ ਪੇਜ ਖੋਲ੍ਹਦਾ ਹੈ, ਬੋਲ ਤੁਹਾਡੇ ਸਾਹਮਣੇ ਹੁੰਦੇ ਹਨ।',
       'यह तब रहता है जब रिकॉर्डिंग के बोल हों। यह गाने का पेज खोलता है, बोल आपके सामने रहते हैं।'), { at: 'end', on: ['karaoke_library'] }),
     s(w('Add to my Nitnem recordings', 'ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਜੋੜੋ', 'मेरी नितनेम रिकॉर्डिंग में जोड़ें'), { k: 'icon', icon: 'folder', after: 'checkmark-circle' }, w(
-      'Puts this recording in your own Nitnem folder, under More, Saved. The button under it opens the page it came from.',
-      'ਇਹ ਰਿਕਾਰਡਿੰਗ ਤੁਹਾਡੇ ਨਿਤਨੇਮ ਫੋਲਡਰ ਵਿੱਚ ਜਾਂਦੀ ਹੈ, “ਹੋਰ” ਵਿੱਚ “ਸੰਭਾਲੇ ਹੋਏ” ਹੇਠਾਂ। ਉਸਦੇ ਹੇਠਲਾ ਬਟਨ ਉਹ ਪੇਜ ਖੋਲ੍ਹਦਾ ਹੈ ਜਿੱਥੋਂ ਇਹ ਚਲਾਈ ਸੀ।',
-      'यह रिकॉर्डिंग आपके नितनेम फ़ोल्डर में जाती है, “और” में “सहेजे गए” के नीचे। उसके नीचे का बटन वह पेज खोलता है जहाँ से यह चलाई थी।'), { at: 'end' }),
+      'Puts this recording in your own Nitnem folder, under More, Saved.',
+      'ਇਹ ਰਿਕਾਰਡਿੰਗ ਤੁਹਾਡੇ ਨਿਤਨੇਮ ਫੋਲਡਰ ਵਿੱਚ ਜਾਂਦੀ ਹੈ, “ਹੋਰ” ਵਿੱਚ “ਸੰਭਾਲੇ ਹੋਏ” ਹੇਠਾਂ।',
+      'यह रिकॉर्डिंग आपके नितनेम फ़ोल्डर में जाती है, “और” में “सहेजे गए” के नीचे।'), { at: 'end' }),
     s('Close', { k: 'player', title: REC1, press: 'close' }, w(
       'Close stops the sound and puts the player away. To keep listening while you read, press Back instead.',
       '“ਬੰਦ ਕਰੋ” ਆਵਾਜ਼ ਰੋਕ ਕੇ ਪਲੇਅਰ ਹਟਾ ਦਿੰਦਾ ਹੈ। ਸੁਣਦੇ ਹੋਏ ਕੁਝ ਹੋਰ ਵੇਖਣਾ ਹੋਵੇ ਤਾਂ “ਪਿੱਛੇ” ਦਬਾਓ।',
@@ -453,10 +453,6 @@ export default [
       'Under recordings that have their words. It plays the recording and opens the words, lit as they are sung.',
       'ਉਨ੍ਹਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਹੇਠਾਂ ਜਿਨ੍ਹਾਂ ਦੇ ਬੋਲ ਹਨ। ਇਹ ਰਿਕਾਰਡਿੰਗ ਚਲਾ ਕੇ ਬੋਲ ਖੋਲ੍ਹਦਾ ਹੈ, ਜੋ ਗਾਉਣ ਦੇ ਨਾਲ ਚਮਕਦੇ ਹਨ।',
       'उन रिकॉर्डिंग के नीचे जिनके बोल हैं। यह रिकॉर्डिंग चलाकर बोल खोलता है, जो गाने के साथ चमकते हैं।'), { at: 'middle' }),
-    s('Open original page', { k: 'rows', items: ['Open original page'], icon: 'globe' }, w(
-      'Some recordings have this line under them. It opens the page of the website the recording comes from.',
-      'ਕੁਝ ਰਿਕਾਰਡਿੰਗਾਂ ਹੇਠਾਂ ਇਹ ਲਿਖਿਆ ਹੁੰਦਾ ਹੈ। ਇਹ ਉਸ ਵੈੱਬਸਾਈਟ ਦਾ ਪੇਜ ਖੋਲ੍ਹਦਾ ਹੈ ਜਿੱਥੋਂ ਰਿਕਾਰਡਿੰਗ ਆਈ ਹੈ।',
-      'कुछ रिकॉर्डिंग के नीचे यह लिखा रहता है। यह उस वेबसाइट का पेज खोलता है जहाँ से रिकॉर्डिंग आई है।'), { at: 'middle' }),
     find(w(
       'Type a word from the title to find a recording in this album.',
       'ਇਸ ਐਲਬਮ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗ ਲੱਭਣ ਲਈ ਟਾਈਟਲ ਦਾ ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ।',

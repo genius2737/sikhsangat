@@ -4665,7 +4665,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Hikayatan | ਹਿਕਾਇਤਾਂ | हिकायतां |
 
-## Listening screens: drafts for a native reader (517)
+## Listening screens: drafts for a native reader (513)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -4677,7 +4677,6 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Less | ਘੱਟ | कम | draft, needs a native reader |
 | More player controls | ਪਲੇਅਰ ਦੇ ਹੋਰ ਕੰਟਰੋਲ | प्लेयर के और नियंत्रण | draft, needs a native reader |
 | Fewer player controls | ਪਲੇਅਰ ਦੇ ਘੱਟ ਕੰਟਰੋਲ | प्लेयर के कम नियंत्रण | draft, needs a native reader |
-| Open the page it came from | ਉਹ ਪੰਨਾ ਖੋਲ੍ਹੋ ਜਿੱਥੋਂ ਇਹ ਚਲਾਇਆ | वह पेज खोलें जहाँ से यह चलाया | draft, needs a native reader |
 | Couldn't play | ਚੱਲ ਨਹੀਂ ਸਕਿਆ | चल नहीं सका | draft, needs a native reader |
 | Connecting… | ਜੁੜ ਰਿਹਾ ਹੈ… | जुड़ रहा है… | draft, needs a native reader |
 | Playing | ਚੱਲ ਰਿਹਾ ਹੈ | चल रहा है | draft, needs a native reader |
@@ -4705,7 +4704,6 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Plays here | ਇੱਥੇ ਚੱਲਦਾ ਹੈ | यहीं चलता है | draft, needs a native reader |
 | Official player here | ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਇੱਥੇ | आधिकारिक प्लेयर यहीं | draft, needs a native reader |
 | Read the page here | ਪੰਨਾ ਇੱਥੇ ਪੜ੍ਹੋ | पेज यहीं पढ़ें | draft, needs a native reader |
-| Open on site | ਸਾਈਟ ਉੱਤੇ ਖੋਲ੍ਹੋ | साइट पर खोलें | draft, needs a native reader |
 | This is the station's own player. Press its play button to listen. | ਇਹ ਸਟੇਸ਼ਨ ਦਾ ਆਪਣਾ ਪਲੇਅਰ ਹੈ। ਸੁਣਨ ਲਈ ਇਸ ਦਾ ਚਲਾਓ ਬਟਨ ਦਬਾਓ। | यह स्टेशन का अपना प्लेयर है। सुनने के लिए इसका चलाएँ बटन दबाएँ। | draft, needs a native reader |
 | The station's player did not load here. Check the connection and try again. | ਸਟੇਸ਼ਨ ਦਾ ਪਲੇਅਰ ਇੱਥੇ ਲੋਡ ਨਹੀਂ ਹੋਇਆ। ਕਨੈਕਸ਼ਨ ਦੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | स्टेशन का प्लेयर यहाँ लोड नहीं हुआ। कनेक्शन देखें और फिर से कोशिश करें। | draft, needs a native reader |
 | This station is not playing right now. We tried again for you. It may be off air; try again in a little while. | ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਨਹੀਂ ਚੱਲ ਰਿਹਾ। ਅਸੀਂ ਤੁਹਾਡੇ ਲਈ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ। ਹੋ ਸਕਦਾ ਹੈ ਪ੍ਰਸਾਰਣ ਬੰਦ ਹੋਵੇ; ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | यह स्टेशन अभी नहीं चल रहा। हमने आपके लिए फिर कोशिश की। हो सकता है प्रसारण बंद हो; थोड़ी देर बाद फिर से कोशिश करें। | draft, needs a native reader |
@@ -4749,8 +4747,6 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | lines light up as they are sung | ਗਾਉਂਦੇ ਸਮੇਂ ਸਤਰਾਂ ਰੌਸ਼ਨ ਹੁੰਦੀਆਂ ਹਨ | गाते समय पंक्तियाँ रोशन होती हैं | draft, needs a native reader |
 | words light up as they are read | ਪੜ੍ਹਦੇ ਸਮੇਂ ਸ਼ਬਦ ਰੌਸ਼ਨ ਹੁੰਦੇ ਹਨ | पढ़ते समय शब्द रोशन होते हैं | draft, needs a native reader |
 | Sing karaoke | ਕਰਾਓਕੇ ਨਾਲ ਗਾਓ | कराओके के साथ गाएँ | draft, needs a native reader |
-| Open original page for {title} on SikhLive.com | SikhLive.com ਉੱਤੇ {title} ਦਾ ਅਸਲ ਪੰਨਾ ਖੋਲ੍ਹੋ | SikhLive.com पर {title} का मूल पेज खोलें | draft, needs a native reader |
-| Open original page | ਅਸਲ ਪੰਨਾ ਖੋਲ੍ਹੋ | मूल पेज खोलें | draft, needs a native reader |
 | Clear search | ਖੋਜ ਸਾਫ਼ ਕਰੋ | खोज साफ़ करें | draft, needs a native reader |
 | search results | ਖੋਜ ਦੇ ਨਤੀਜੇ | खोज के नतीजे | draft, needs a native reader |
 | the Library | ਲਾਇਬ੍ਰੇਰੀ | लाइब्रेरी | draft, needs a native reader |
@@ -5947,7 +5943,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (190)
+## B. English written straight into a screen, with no Punjabi or Hindi (188)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -6020,7 +6016,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/harmonium/pages/practice.tsx:23 | title | Singing and chords |
 | src/harmonium/pages/practice.tsx:40 | title | Practice melodies |
 
-### Listen, Library and Sing (32)
+### Listen, Library and Sing (30)
 
 | Where | Kind | English |
 |---|---|---|
@@ -6046,12 +6042,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:267 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
 | src/kirtanlibrary/KirtanLibraryView.tsx:296 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
 | src/kirtanlibrary/KirtanLibraryView.tsx:304 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
-| src/library/components.tsx:62 | text | Promise |
-| src/library/components.tsx:120 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:94 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:149 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:279 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:337 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/library/components.tsx:56 | text | Promise |
+| src/library/components.tsx:114 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/listen/NowPlaying.tsx:140 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:319 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:28 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:137 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:150 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
@@ -6061,13 +6055,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/index.tsx:41 | label | Nitnem |
-| app/(tabs)/index.tsx:41 | label | Guru Granth Sahib |
-| app/(tabs)/index.tsx:41 | label | Sankat Mochan Shabad |
-| app/(tabs)/index.tsx:41 | label | Gurdwaras |
-| app/(tabs)/index.tsx:42 | label | Simran |
-| app/(tabs)/index.tsx:42 | label | Calendar |
-| app/(tabs)/index.tsx:42 | label | Sakhis |
+| app/(tabs)/index.tsx:40 | label | Nitnem |
+| app/(tabs)/index.tsx:40 | label | Guru Granth Sahib |
+| app/(tabs)/index.tsx:40 | label | Sankat Mochan Shabad |
+| app/(tabs)/index.tsx:40 | label | Gurdwaras |
+| app/(tabs)/index.tsx:41 | label | Simran |
+| app/(tabs)/index.tsx:41 | label | Calendar |
+| app/(tabs)/index.tsx:41 | label | Sakhis |
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
 | app/(tabs)/nitnem.tsx:108 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:30 | title | Simran |

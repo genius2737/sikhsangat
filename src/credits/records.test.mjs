@@ -24,4 +24,13 @@ for (const [f, gone] of [
 ]) assert.doesNotMatch(read(f), gone, `${f} still shows a credit`);
 const named = namedSources({ radio: [{ credit: 'Desi Radio (desiradio.org.uk)' }, { credit: 'SikhNet Radio (play.sikhnet.com)' }, { credit: 'Source: desi radio (desiradio.org.uk).' }], kirtan: 'x', vyakhya: [{ source: 'Gurmat Veechar' }] });
 assert.deepEqual(named.slice(ALWAYS_NAMED.length).map((s) => s.toLowerCase()), ['desi radio (desiradio.org.uk)', 'gurmat veechar'], 'each named once, whatever list it comes from');
+// No button leads from a recording to its source (owner, 31 Dec 2026), so whoever the starter lists play from is named here.
+const seed = (f) => JSON.parse(read(`src/data/seed/${f}.json`)), rowsOf = (f) => { const j = seed(f); return Array.isArray(j) ? j : Object.values(j).filter(Array.isArray).flat(); };
+const page = namedSources(Object.fromEntries(['radio', 'kirtan', 'bani_audio', 'vyakhya', 'harmonium_melodies'].map((k) => [k, rowsOf(k)]))).join('\n').toLowerCase();
+const short = (c) => c.replace(/^YouTube( channel)?:? /, '').replace(/^Source: /i, '').split(/ \(|, | \| /)[0].trim().toLowerCase();
+for (const f of ['radio', 'kirtan', 'bani_audio', 'vyakhya', 'granth_audio', 'kirtan_links', 'katha_links', 'paath_links', 'rakhya_links', 'history_links', 'meditative_links']) {
+  const from = [...new Set(rowsOf(f).map((r) => r.credit || r.source || '').filter((c) => c && c !== 'Our own copy of this recording.'))];
+  assert.ok(from.length, `${f}: no sources read`);
+  for (const c of from) assert.ok(page.includes(short(c)), `${f}: ${c} is not named on Credits`);
+}
 console.log('ok  : credits rows');

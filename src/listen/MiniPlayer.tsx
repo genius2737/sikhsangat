@@ -7,7 +7,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, typo, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';
-import { PLAY_TEXT, phaseLabel, stationTitle, subtitle } from './logic';
+import { phaseLabel, stationTitle, subtitle } from './logic';
 import { openPlayer } from './home';
 import { useContent } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -16,10 +16,8 @@ import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
 import { GRID_WIDE } from '@/layout';
 import { useTextScale } from '@/display/lines';
-import { openLink } from '@/links/open';
 import { PlayingSave } from '@/favourites/PlayingSave';
 import SeekTen from './SeekTen';
-import { isDeadHere } from '@/links/useWebDead';
 
 export default function MiniPlayer() {
   const t = useTheme();
@@ -40,10 +38,8 @@ export default function MiniPlayer() {
   const bar = { backgroundColor: t.navy, borderRadius: radius.card, borderWidth: edge.line, borderColor: t.navy, borderBottomWidth: edge.width, borderBottomColor: t.accent };
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
-  // An official station stream (feat_radio): its Source credit, and Open on site beside Play.
+  // An official station stream (feat_radio) is live: no 10-second pair.
   const station = !!item.report && !!item.page;
-  // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
-  const siteLink = station && !isDeadHere(item.page);
   const line = phase === 'error' ? ct("Couldn't play · tap to retry") : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
   // On a phone the name and four plain buttons (Pause, Save, Volume, Close) are all there is room to read and press, so the
   // ornament goes, the 10-second pair is in the full player only, and while it plays (the pause sign says so) the name takes both lines.
@@ -90,11 +86,6 @@ export default function MiniPlayer() {
         {station || narrow ? null : <SeekTen />}
         <PlayingSave item={item} />
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
-        {siteLink && !narrow ? (
-          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${ct(PLAY_TEXT.openOnSite)}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="open-outline" size={20} color={t.onNavySub} />
-          </Pressable>
-        ) : null}
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel={ct('Stop and close player')} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="close" size={24} color={t.onNavy} />
         </Pressable>
