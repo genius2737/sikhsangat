@@ -36,6 +36,7 @@ const LISTS = [
   ['journeys', 'Journeys of Guru Nanak Dev Ji', both([['place', 'place'], ['story', 'story']])],
   ['topics', 'Know Sikhi', both([['name', 'name'], ['one', 'one'], ['glance', 'glance'], ['timeline', 'timeline'], ['parts', 'parts']])],
   ['pictures', 'Pictures: what each shows', both([['title', 'title']])],
+  ['affirm_lines', 'Positive affirmations: your own lines', { pa: [['pa', 'text']], hi: [['hi', 'text']] }],
   ['names', 'Baby names', { pa: [['gurmukhi', 'name']], hi: [] }],
 ];
 const FIRST = 3; // the parts that come before the welcome tour

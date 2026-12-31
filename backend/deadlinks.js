@@ -23,7 +23,12 @@ const DEAD = {
   speeches_links: ['shaheed-jaswant-singh-khalra-full-speech-part-1', 'shaheed-jaswant-singh-khalra-full-speech-part-2', 'shaheed-jaswant-singh-khalra-human-rights-activist',
     // Their players were YouTube videos that YouTube has taken away ("Video unavailable", 29 December 2026), and the menu page.
     'sikhlive-speeches', 'bharpur-singh-balbir-speech', 'dr-sukhpreet-singh-udoke-presentation-on-rss', 'harminder-singh-sandhu-interview', 'nihang-singh-video', 'sant-jarnail-singh-speech-1', 'sant-jarnail-singh-speech-2', 'sant-jarnail-singh-speech-3', 'sant-jarnail-singh-speech-4', 'sant-jarnail-singh-speech-5', 'sant-jarnail-singh-speech-6', 'dharam-yudh-morcha', 'ihro-interview-with-family-of-jathedar-gurdev-singh-kaunke', 'ihro-interview-with-family-of-sukhdarshan-singh'].map(id),
+  // Its recording stops at 23:47 of 51:39 (31 December 2026); the label's own copy on YouTube is whole.
+  dhadi_links: ['parsang-bibi-rajni'].map(id),
 };
+// A new row that takes the dead one's place, name and Shown choice, so the page keeps its order. No dead row (the owner
+// deleted it): no new one either.
+const IN_PLACE = { 'yt-kglek2xyvig': id('parsang-bibi-rajni') };
 const SIKHLIVE = /^https?:\/\/(www\.)?sikhlive\.com\//i;
 const isDead = (list, r) => !!r && (DEAD[list] || []).includes(String(r.id)) && SIKHLIVE.test(String(r.url || ''));
 const isNew = (r) => !!r && r.site === 'YouTube' && r.status === 'shown';
@@ -31,16 +36,24 @@ const isNew = (r) => !!r && r.site === 'YouTube' && r.status === 'shown';
 // Pure. stored: the server's rows; seed: the starter rows; applied: { id: fingerprint } of the seed record.
 function replaceDead(list, stored, seed, applied = {}) {
   const removed = stored.filter((r) => isDead(list, r));
-  const rows = stored.filter((r) => !isDead(list, r));
+  let rows = stored.filter((r) => !isDead(list, r));
   const done = { ...applied };
   const ids = new Set(rows.map((r) => r && String(r.id))), urls = new Set(rows.map((r) => urlKey(r && r.url)));
   const add = [];
+  let placed = 0;
   for (const s of seed) {
     if (!isNew(s) || done[s.id]) continue;
     done[s.id] = fingerprint(s);
-    if (!ids.has(s.id) && !urls.has(urlKey(s.url))) add.push({ ...s });
+    if (ids.has(s.id) || urls.has(urlKey(s.url))) continue;
+    if (!IN_PLACE[s.id]) { add.push({ ...s }); continue; }
+    const spot = stored.findIndex((r) => isDead(list, r) && r.id === IN_PLACE[s.id]);
+    if (spot < 0) continue;
+    const before = stored.slice(0, spot).filter((r) => rows.includes(r)).length;
+    const { id: rowId, site, url, credit, checked, checkedOn } = s;
+    rows = [...rows.slice(0, before), { ...stored[spot], id: rowId, site, url, credit, checked, checkedOn }, ...rows.slice(before)];
+    placed++;
   }
-  return { rows: [...add, ...rows], removed, added: add.length, applied: done };
+  return { rows: [...add, ...rows], removed, added: add.length + placed, applied: done };
 }
 
 function readJson(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw e; } }

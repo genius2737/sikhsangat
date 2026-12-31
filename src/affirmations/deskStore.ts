@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fonts } from '@/ui';
 import { clampOpacity, clampSize } from './everywhere';
+import { langOf } from './speak';
 import { cleanDeskPrefs, createDesk, type DeskFrame, type DeskOptions, type DeskPrefs } from './desk';
 
 type Pip = { requestWindow: (o: { width: number; height: number }) => Promise<Window> };
@@ -53,7 +54,8 @@ function dress(win: Window) {
     box.style.transition = state.still ? 'none' : `opacity ${opts.plan.fade}ms ease-in-out`;
     if (f.up && f.line) {
       en.textContent = f.line.text; pa.textContent = look.punjabi ? f.line.pa : '';
-      en.style.cssText = `font-size:${size}px;line-height:1.35`; pa.style.fontSize = `${Math.round(size * 0.75)}px`;
+      const g = langOf(f.line.text); // Gurmukhi and Devanagari have their own letters and need more room above and below
+      en.style.cssText = `font-size:${size}px;` + (g === 'pa' ? `font-family:${fonts.gurmukhi},${fonts.body},sans-serif;line-height:1.9` : g === 'hi' ? `font-family:${fonts.devanagari},${fonts.body},sans-serif;line-height:1.7` : 'line-height:1.35'); pa.style.fontSize = `${Math.round(size * 0.75)}px`;
     }
     box.style.opacity = String(f.up ? clampOpacity(opts.plan.peak) : 0);
   };

@@ -3,12 +3,12 @@ import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Button, MIN_TOUCH, P, radius, Row, Screen, type, typo, useTheme } from '@/ui';
+import { Button, Card, MIN_TOUCH, P, radius, Row, Screen, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { LIMITS, NO_SAVED, OTHER_CATEGORY, OTHER_KIND, TEXT as EN, TYPES, asTyped, buildPayload, categoriesOf, dayShown, draftError, draftFromPost, emptyDraft, endsNoteFor, isType, namesFor, ownerFailText, parseMineReply, parseSaved, parseSent, photoUrl, scopeOf, shapeOf, whenTyped, type Draft, type FieldName, type MineEntry, type OwnName, type SavedNames } from '@/kirat/logic';
+import { FORMS, LIMITS, NO_SAVED, OTHER_CATEGORY, OTHER_KIND, TEXT as EN, TYPES, asTyped, buildPayload, categoriesOf, dayShown, draftError, draftFromPost, emptyDraft, endsNoteFor, firstKind, formOf, isTab, isType, namesFor, ownerFailText, parseMineReply, parseSaved, parseSent, photoUrl, scopeOf, shapeOf, whenTyped, type Draft, type FieldName, type MineEntry, type OwnName, type SavedNames } from '@/kirat/logic';
 import { addMine, addOwnNameKept, loadMine, loadOwnNames, retitleMine } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
 import { Fold } from '@/reader/Fold';
@@ -18,6 +18,8 @@ import { useChromeLang, useHeaderTitle, useSaid, useWords } from '@/chrome/useCh
 
 // The Kirat post form (feat_kirat). Sends exactly the payload built in src/kirat/logic.ts. The server keeps the post
 // hidden until an admin approves it, and checks everything again; its messages are shown next to the field they name.
+// Without ?type= the page asks first which form: I am hiring, I am looking for work, or seva, satsang and ardas (FORMS). Each
+// answer opens its own form, with only its own kinds and its own words.
 // With ?edit=<id> it changes a post sent from this phone (My posts): the words load into the form, and the changed post
 // waits for approval again. The owner key for it is kept on this phone (src/kirat/mine.ts).
 export default function KiratPost() {
@@ -27,7 +29,7 @@ export default function KiratPost() {
   const say = useSaid();
   const w = { lang: useChromeLang(), say };
   const tr = useHeaderTitle();
-  const { type: startType, edit } = useLocalSearchParams<{ type?: string; edit?: string }>();
+  const { type: startType, tab, edit } = useLocalSearchParams<{ type?: string; tab?: string; edit?: string }>();
   const editId = typeof edit === 'string' && edit ? edit : '';
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(isType(startType) ? startType : 'hiring'));
   const [error, setError] = useState<{ field: string; msg: string } | null>(null);
@@ -36,7 +38,9 @@ export default function KiratPost() {
   const [editState, setEditState] = useState<'loading' | 'ready' | 'failed' | 'gone'>(editId ? 'loading' : 'ready');
   const [editFailText, setEditFailText] = useState<string>(EN.editFailed) /* English; say() turns it where it is shown */;
   const enabled = on('kirat') && !!API_URL;
-  const title = <Stack.Screen options={{ title: tr(editId ? EN.editTitle : EN.formTitle) }} />;
+  const choosing = !editId && !isType(startType);
+  const form = formOf(isType(startType) ? startType : 'hiring');
+  const title = <Stack.Screen options={{ title: tr(editId ? EN.editTitle : choosing ? EN.formTitle : form.title) }} />;
   // Names others typed under Other (from the server, once approved) and the ones this phone typed.
   const [saved, setSaved] = useState<SavedNames>(NO_SAVED);
   const [own, setOwn] = useState<OwnName[]>([]);
@@ -78,6 +82,26 @@ export default function KiratPost() {
   if (editState === 'failed') return <Screen>{title}<StateNote kind="error" art={EmptyOffline} body={say(editFailText)} action={TEXT.retry} onAction={loadEdit} /></Screen>;
   if (editState === 'gone') return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.editGone} action={TEXT.mine} onAction={toMine} /></Screen>;
 
+  if (choosing) {
+    return (
+      <Screen>
+        {title}
+        <Text accessibilityRole="header" style={[typo('heading', TEXT.kind), { color: t.ink }]}>{TEXT.kind}</Text>
+        {FORMS.map((f) => (
+          <Card key={f.id} onPress={() => router.push({ pathname: '/kirat/post', params: { type: firstKind(f.id, isTab(tab) ? tab : '') } } as never)} accessibilityLabel={`${say(f.title)}. ${say(f.line)}`} style={{ marginTop: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={[typo('heading', say(f.title)), { color: t.ink }]}>{say(f.title)}</Text>
+                <Text style={[typo('body', say(f.line)), { color: t.sub, marginTop: 4 }]}>{say(f.line)}</Text>
+              </View>
+              <Icon name="chevron-forward" size={20} color={t.icon} />
+            </View>
+          </Card>
+        ))}
+      </Screen>
+    );
+  }
+
   if (state === 'sent') {
     return (
       <Screen>
@@ -86,9 +110,9 @@ export default function KiratPost() {
         <P style={{ textAlign: 'center', marginTop: 8 }}>{editId ? TEXT.editedBody : TEXT.sentBody}</P>
         <Divider />
         <Row style={{ justifyContent: 'center' }}>
-          {editId ? null : <Button title={TEXT.another} tone="ghost" onPress={() => { setDraft(emptyDraft(draft.type)); setState('idle'); }} />}
+          {editId ? null : <Button title={TEXT.another} tone="ghost" onPress={() => { setDraft(emptyDraft(isType(draft.type) ? draft.type : form.kinds[0].id)); setState('idle'); }} />}
           <Button title={TEXT.mine} tone="ghost" icon="list-outline" onPress={toMine} />
-          <Button title={TEXT.done} onPress={() => (router.canGoBack() ? router.back() : router.replace('/kirat' as never))} />
+          <Button title={TEXT.done} onPress={() => router.dismissTo((editId ? '/kirat/mine' : '/kirat') as never)} />
         </Row>
       </Screen>
     );
@@ -96,6 +120,10 @@ export default function KiratPost() {
 
   const shape = shapeOf(draft.type);
   const day = whenTyped(draft, w);
+  // A new post chooses among its own form's kinds. A post being changed may become any kind, as before.
+  const kinds: readonly { id: string; label: string }[] = editId ? TYPES.map((x) => ({ id: x.id, label: x.pick })) : form.kinds;
+  const wanted = !editId && form.id !== 'sangat';
+  const hints = TEXT.workHints[draft.type] ?? { title: TEXT.titleHintFor(shape), description: TEXT.descriptionHintFor(shape) };
   const set = <K extends keyof Draft>(k: K) => (v: Draft[K]) => {
     // A new kind may have other categories: keep the chosen one only if the new kind has it.
     setDraft((d) => ({ ...d, [k]: v, ...(k === 'type' && !categoriesOf(String(v)).some((c) => c.id === d.category) ? { category: '', customCategory: '' } : {}) }));
@@ -178,27 +206,27 @@ export default function KiratPost() {
       {title}
       <P>{editId ? TEXT.editIntro : TEXT.formIntro}</P>
 
-      <Text accessibilityRole="header" style={[typo('label', TEXT.kind), { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{TEXT.kind}</Text>
+      <Text accessibilityRole="header" style={[typo('label', wanted ? TEXT.lookingFor : TEXT.kind), { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{wanted ? TEXT.lookingFor : TEXT.kind}</Text>
       <Picker
-        label={TEXT.kindLine} empty={TEXT.pickerChoose} invalid={bad('type') || bad('customType')}
-        value={draft.type === OTHER_KIND ? draft.customType : say(TYPES.find((x) => x.id === draft.type)?.pick ?? '')}
+        label={wanted ? TEXT.lookingForLine : TEXT.kindLine} empty={TEXT.pickerChoose} invalid={bad('type') || bad('customType')}
+        value={draft.type === OTHER_KIND ? draft.customType : say(kinds.find((x) => x.id === draft.type)?.label ?? '')}
         selected={draft.type === OTHER_KIND ? OWN + draft.customType : draft.type}
-        options={[...TYPES.map((x) => ({ id: x.id, label: say(x.pick) })), ...namesFor('type', '', saved, own).map((n) => ({ id: OWN + n, label: n }))]}
+        options={[...kinds.map((x) => ({ id: x.id, label: say(x.label) })), ...(form.id === 'hiring' && !editId ? [] : namesFor('type', '', saved, own).map((n) => ({ id: OWN + n, label: n })))]}
         onSelect={chooseKind}
-        other={{ title: TEXT.otherTypeKind, hint: TEXT.otherKindHint, onSave: saveKind }}
+        other={form.id === 'hiring' && !editId ? undefined : { title: TEXT.otherTypeKind, hint: TEXT.otherKindHint, onSave: saveKind }}
       />
       {fieldError('type')}
       {fieldError('customType')}
 
       {label(TEXT.titleLabel)}
       {/* Above the box, not in it: the examples are longer than one line on a phone and were cut. */}
-      <Text style={[typo('small', TEXT.titleHintFor(shape)), { color: t.sub, marginBottom: 6 }]}>{TEXT.titleHintFor(shape)}</Text>
-      <TextBox value={draft.title} onChangeText={set('title')} accessibilityLabel={TEXT.titleLabel} accessibilityHint={TEXT.titleHintFor(shape)} maxLength={LIMITS.title} style={input(bad('title'))} />
+      <Text style={[typo('small', hints.title), { color: t.sub, marginBottom: 6 }]}>{hints.title}</Text>
+      <TextBox value={draft.title} onChangeText={set('title')} accessibilityLabel={TEXT.titleLabel} accessibilityHint={hints.title} maxLength={LIMITS.title} style={input(bad('title'))} />
       {count(draft.title, LIMITS.title)}
       {fieldError('title')}
 
       {label(TEXT.descriptionLabel)}
-      <TextBox value={draft.description} onChangeText={set('description')} accessibilityLabel={TEXT.descriptionLabel} accessibilityHint={TEXT.descriptionHintFor(shape)} placeholder={TEXT.descriptionHintFor(shape)} placeholderTextColor={t.sub} multiline maxLength={LIMITS.description} textAlignVertical="top" style={[...input(bad('description')), { minHeight: 140 }]} />
+      <TextBox value={draft.description} onChangeText={set('description')} accessibilityLabel={TEXT.descriptionLabel} accessibilityHint={hints.description} placeholder={hints.description} placeholderTextColor={t.sub} multiline maxLength={LIMITS.description} textAlignVertical="top" style={[...input(bad('description')), { minHeight: 140 }]} />
       <LangHint />
       {count(draft.description, LIMITS.description)}
       {fieldError('description')}

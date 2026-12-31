@@ -180,6 +180,8 @@ const j = async (m, p, b, t, raw) => {
   r = await j('DELETE', `/api/admin/kirat/${target.id}`, null, t); ok(r.s === 200 && (await j('GET', `/api/kirat/posts/${target.id}`)).s === 404 && (await j('GET', '/api/admin/kirat?status=all', null, t)).j.items.every((x) => x.id !== target.id), 'admin: delete removes the post');
   r = await j('DELETE', '/api/admin/kirat/nope', null, t); ok(r.s === 404, 'deleting one that is not there: 404');
   r = await j('POST', `/api/admin/kirat/${p1.id}/explode`, null, t); ok(r.s === 404, 'an unknown admin action: 404');
+  { const all = (await j('GET', '/api/admin/kirat?status=all', null, t)).j, byForm = await Promise.all(all.forms.map(async (f) => (await j('GET', '/api/admin/kirat?status=all&form=' + f.id, null, t)).j.items));
+    ok(all.forms.every((f, i) => byForm[i].every((x) => f.kinds.some((k2) => k2.id === x.type))) && byForm.flat().length === all.items.length && (await j('GET', '/api/admin/kirat?status=all&form=junk', null, t)).j.items.length === 0, 'admin: the posts of one form of the app (I am hiring, I am looking for work) can be listed alone, and every post is in one'); }
   r = await j('GET', '/api/admin/kirat?status=weird', null, t); ok(r.s === 400, 'an unknown status filter is refused');
 
   // Expiry of job posts: age the stored post (server stopped, file edited, server started again)

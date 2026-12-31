@@ -183,9 +183,9 @@ function affirmList(x) {
   const name = text(x.name, 40);
   if (!name) return null;
   const seen = new Set();
-  const items = (Array.isArray(x.items) ? x.items : []).map((i) => (isObj(i) && AFFIRM_ID.test(i.id || '') ? { id: i.id, text: text(i.text, 140), off: i.off === true } : null))
+  const items = (Array.isArray(x.items) ? x.items : []).map((i) => (isObj(i) && AFFIRM_ID.test(i.id || '') ? { id: i.id, text: text(i.text, 140), off: i.off === true, own: i.own === true } : null))
     .filter((i) => i && i.text && !seen.has(i.id) && (seen.add(i.id), true)).slice(0, 100)
-    .map((i) => (i.off ? i : { id: i.id, text: i.text }));
+    .map((i) => ({ id: i.id, text: i.text, ...(i.off ? { off: true } : {}), ...(i.own ? { own: true } : {}) })); // own: src/affirmations/logic.ts MyItem
   const out = { id: x.id, name, items, at: stamp(x.at) };
   if (['en', 'pa', 'hi'].includes(x.lang)) out.lang = x.lang;
   if (THEMES.includes(x.base)) out.base = x.base;
