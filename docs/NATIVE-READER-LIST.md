@@ -6149,7 +6149,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:55 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
-| src/content.tsx:186 | text | Promise |
+| src/content.tsx:200 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
 | src/favourites/FavFolders.tsx:120 | accessibilityLabel | ${m ? m.label : i.title}${i.note ? ', ' + i.note : ''} |
