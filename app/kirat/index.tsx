@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Text, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useFocusEffect } from 'expo-router';
 import { Cols, Button, Card, GText, P, Row, Screen, radius, type, typo, useTheme } from '@/ui';
 import { useAcross } from '@/display/across';
 import { useLines } from '@/display/lines';
@@ -9,7 +9,7 @@ import { StateNote, SearchField } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { ownWord } from '@/words/own';
 import { NAME_GURMUKHI, NO_SAVED, TABS, TEXT as EN, categoriesOfTab, customFilter, CUSTOM_PREFIX, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId, emptyKind } from '@/kirat/logic';
-import { loadOwnNames } from '@/kirat/mine';
+import { loadOwnNames, mineChanges } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
 import { Fold } from '@/reader/Fold';
 import { HomeButton } from '@/page/WayOn';
@@ -106,6 +106,13 @@ export default function Kirat() {
   }, [tab, kind, category, city, q]);
 
   useEffect(() => { if (enabled) load(0); }, [enabled, load]);
+  // Back here after a post was sent, changed or deleted: the list, and the names typed under Other, are read again.
+  const seen = useRef(mineChanges());
+  useFocusEffect(useCallback(() => {
+    if (!enabled || seen.current === mineChanges()) return;
+    seen.current = mineChanges();
+    load(0); loadOwnNames().then(setOwn);
+  }, [enabled, load]));
 
   const title = <Stack.Screen options={{ title: tr('Kirat Kamai') }} />;
   if (!on('kirat')) return <Screen grid>{title}<StateNote art={EmptyOffline} body={TEXT.off}><HomeButton /></StateNote></Screen>;

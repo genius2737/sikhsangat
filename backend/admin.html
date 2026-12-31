@@ -1898,8 +1898,11 @@ function affirmationExtra(app) {
     $('#pvExtra').innerHTML = `<div class="pv-stage ${app}" aria-live="off"><span class="pv-word" id="pvWord"></span></div>
       <p class="pv-status" id="pvStatus">${lines.length ? `${lines.length} lines. ${esc(MT[modes[0]].detail)}` : 'No lines to show.'}</p>
       <p class="hint">As in the ${app === 'tv' ? 'TV' : 'phone'} app: soft fades, never more than 3 flashes a second, sound never above ${pct(cap)} of your computer's volume. The preview stops by itself after ${AV.PREVIEW_MAX_MS / 60000} minutes. Press Stop or Esc at any time.</p>`;
-    $('#pvMode').onchange = (e) => pvStatus(MT[e.target.value].detail);
     let run = null;
+    // A choice changed while the lines run takes effect at once: they start again with it.
+    const again = () => { if (run) $('#pvPlay').click(); };
+    $('#pvMode').onchange = (e) => { pvStatus(MT[e.target.value].detail); again(); };
+    for (const id of ['#pvSpeed', '#pvLang', '#pvVoice', '#pvVol']) { const el = $(id); if (el) el.onchange = again; }
     const stop = (why) => { if (!run) return; const s = run; run = null; s(why); };
     pv.stop = stop;
     $('#pvStop').onclick = () => stop('Stopped.');

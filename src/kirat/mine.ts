@@ -10,8 +10,12 @@ export async function loadMine(): Promise<MineEntry[]> {
 }
 // One change at a time, so two quick changes never overwrite each other.
 let queue: Promise<unknown> = Promise.resolve();
+// How many times a post of this phone was sent, changed or deleted: the board, which stays open underneath, reads its list again when
+// this moved (a deleted post was still listed there until the page was loaded again).
+let changes = 0;
+export const mineChanges = () => changes;
 function change(fn: (list: MineEntry[]) => MineEntry[]): Promise<MineEntry[]> {
-  const run = queue.then(async () => { const next = fn(await loadMine()); await AsyncStorage.setItem(KEY, JSON.stringify(next)); return next; });
+  const run = queue.then(async () => { const next = fn(await loadMine()); await AsyncStorage.setItem(KEY, JSON.stringify(next)); changes++; return next; });
   queue = run.catch(() => {});
   return run;
 }
