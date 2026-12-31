@@ -4,12 +4,13 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   AKHAR, PAGE, akharOf, appendPage, favKey, fetchNames, filterNames, idFromFavKey, initial, namesUrl, parsePage, queryNames,
-  romanKey, sections, shareShortlistText, shareText, shortlist, shortlistIds, toNames, NAME_AKHAR, hukamLetter, isHukamHeading,
+  romanKey, sections, shareShortlistText, shareText, shortlist, shortlistIds, toNames, meaningOf, NAME_AKHAR, hukamLetter, isHukamHeading,
   countText, activeFilters, nameRank, rankGroups, rowLetters,
 } from './logic.ts';
 import { isHeading } from '../dailyhukamnama/logic.ts';
 
 const backend = createRequire(import.meta.url)('../../backend/names.js');
+import { originIn } from './origin.ts';
 const seed = JSON.parse(readFileSync(new URL('../data/seed/names.json', import.meta.url), 'utf8'));
 const list = toNames(seed);
 let n = 0;
@@ -27,7 +28,7 @@ await test('sorted A to Z', () => {
 });
 await test('admin rows are cleaned; the first letter comes from the spelling when not stored', () => {
   const rows = [{ id: 'a', name: ' Bo ', gender: 'X' }, { id: 'a', name: 'dup' }, { name: 'no id' }, { id: 'b' }, null, 'x'];
-  assert.deepEqual(toNames(rows), [{ id: 'a', name: 'Bo', meaning: '', gender: 'U', gurmukhi: '', pronunciation: '', letter: '', origin: '', review: '' }]);
+  assert.deepEqual(toNames(rows), [{ id: 'a', name: 'Bo', meaning: '', meaningPa: '', meaningHi: '', gender: 'U', gurmukhi: '', pronunciation: '', letter: '', origin: '', review: '' }]);
   assert.deepEqual(toNames(undefined), []);
   assert.equal(toNames([{ id: 'c', name: 'Amrit', gurmukhi: 'ਅੰਮ੍ਰਿਤ' }])[0].letter, 'ਅ');
   assert.equal(toNames([{ id: 'c', name: 'Amrit', gurmukhi: 'ਅੰਮ੍ਰਿਤ', letter: 'Q' }])[0].letter, 'ਅ');
@@ -38,12 +39,25 @@ await test('the app and the server agree on first letters, spelling keys and que
     assert.equal(akharOf(x.gurmukhi), backend.akharOf(x.gurmukhi), x.name);
     assert.equal(romanKey(x.name), backend.romanKey(x.name), x.name);
   }
-  for (const o of [{}, { q: 'harjit' }, { q: 'lotus', gender: 'F' }, { letter: 'ਸ', gender: 'M' }, { q: 'ਸਿਮਰਨ' }, { q: 'sikh history', offset: 10 }, { gender: 'U', offset: 100 }]) {
+  for (const o of [{}, { q: 'harjit' }, { q: 'lotus', gender: 'F' }, { letter: 'ਸ', gender: 'M' }, { q: 'ਸਿਮਰਨ' }, { q: 'ਰੌਸ਼ਨੀ' }, { q: 'प्यार', gender: 'F' }, { q: 'sikh history', offset: 10 }, { gender: 'U', offset: 100 }]) {
     const a = queryNames(list, o), b = backend.queryNames(seed, o);
     assert.equal(a.total, b.total, JSON.stringify(o));
     assert.deepEqual(a.letters, b.letters, JSON.stringify(o));
     assert.deepEqual(a.names.map((x) => x.id), b.names.map((x) => x.id), JSON.stringify(o));
   }
+});
+await test('the meaning and the origin are said in the language of the app; one without words there stays in English', () => {
+  const g = list.find((x) => x.name === 'Gurpreet');
+  assert.deepEqual(['en', 'pa', 'hi'].map((l) => meaningOf(g, l)), ['Love for the Guru', 'ਗੁਰੂ ਨਾਲ ਪਿਆਰ', 'गुरु से प्यार']);
+  assert.equal(meaningOf({ meaning: 'Mine', meaningPa: '', meaningHi: '' }, 'pa'), 'Mine');
+  assert.ok(shareText(g, undefined, 'hi').includes('गुरु से प्यार') && shareShortlistText([g], undefined, 'pa').includes('ਗੁਰੂ ਨਾਲ ਪਿਆਰ'));
+  for (const x of list) if (x.origin) {
+    assert.match(originIn(x.origin, 'pa'), /^[\u0A00-\u0A7F\s,;:()+]+$/, `${x.name}: ${x.origin}`);
+    assert.match(originIn(x.origin, 'hi'), /^[\u0900-\u097F\s,;:()+]+$/, `${x.name}: ${x.origin}`);
+    assert.equal(originIn(x.origin, 'en'), x.origin);
+  }
+  assert.equal(originIn('Gurbani words: har (God) + jeet (victory)', 'pa'), 'ਗੁਰਬਾਣੀ ਦੇ ਸ਼ਬਦ: ਹਰ (ਰੱਬ) + ਜੀਤ (ਜਿੱਤ)');
+  for (const o of ['From my grandmother', 'Gurbani words: har (my word)', '']) assert.equal(originIn(o, 'pa'), o);
 });
 await test('gender filter: boys and girls include unisex, unisex is only unisex', () => {
   const boys = filterNames(list, '', 'M'), girls = filterNames(list, '', 'F'), uni = filterNames(list, '', 'U');

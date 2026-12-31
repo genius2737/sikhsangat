@@ -204,8 +204,17 @@ function sure(q, f, otherScript) {
   });
 }
 const MIN_ROW_SCORE = 0.42;
+// Text in Punjabi or Hindi that is searched only as it is written: what was typed is in that script too, and each of its
+// words begins a word there. For a meaning, whose many small words would match half a list by their sound alone.
+const plainText = (s) => String(s ?? '').normalize('NFC').toLowerCase();
+function asWritten(query, text) {
+  if (!hasGurmukhiText(query) && !hasDevanagari(query)) return false;
+  const words = plainText(query).split(/\s+/).filter(Boolean), there = plainText(text).split(/[\s,;.()|।॥-]+/);
+  return words.every((w) => there.some((t) => t.startsWith(w)));
+}
+// writtenOf: more words of the row, searched only as written (asWritten).
 // near: no row holds the words; these are only spelled like them.
-function findRows(rows, query, textOf) {
+function findRows(rows, query, textOf, writtenOf) {
   const q = keyOf(query);
   if (!q.key) return { rows, near: false };
   const raw = query.trim().toLowerCase(), otherScript = hasGurmukhiText(raw) || hasDevanagari(raw);
@@ -215,13 +224,13 @@ function findRows(rows, query, textOf) {
   const words = raw.split(/\s+/), plain = (t) => !digits && words.every((w) => t.includes(w));
   // Repeated letters fold into one ("zzzz" is "j"): such a stub only counts as it was typed.
   const stub = raw.length > 2 && q.key.replace(/ /g, '').length < 2;
-  const found = rows.filter((r, i) => plain(texts[i].toLowerCase()) || (!stub && sure(q, cachedKey(texts[i]), otherScript)));
+  const found = rows.filter((r, i) => plain(texts[i].toLowerCase()) || (!stub && sure(q, cachedKey(texts[i]), otherScript)) || (!!writtenOf && asWritten(raw, writtenOf(r))));
   // Typo forgiveness starts at four letters, as it does for one word (see allowed()).
   if (found.length || digits || q.key.replace(/ /g, '').length < 4) return { rows: found, near: false };
   const near = rows.filter((r, i) => matchScore(q, cachedKey(texts[i])) >= MIN_ROW_SCORE);
   return { rows: near, near: near.length > 0 };
 }
-const filterRows = (rows, query, textOf) => findRows(rows, query, textOf).rows;
+const filterRows = (rows, query, textOf, writtenOf) => findRows(rows, query, textOf, writtenOf).rows;
 
 // How well a text (a recording's title, a Shabad's first line) is what was typed, 0 to 1, for putting the best first: a
 // text that begins with the phrase by its sound comes before one that only holds its words somewhere.
@@ -238,4 +247,4 @@ function soundScore(query, text) {
   return best;
 }
 
-module.exports = { soundScore, devanagariToGurmukhi, hasGurmukhiText, hasDevanagari, gurmukhiToRoman, fold, phonetic, skeleton, keyOf, distance, matchScore, findRows, filterRows };
+module.exports = { asWritten, soundScore, devanagariToGurmukhi, hasGurmukhiText, hasDevanagari, gurmukhiToRoman, fold, phonetic, skeleton, keyOf, distance, matchScore, findRows, filterRows };

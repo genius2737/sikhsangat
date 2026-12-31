@@ -10,7 +10,8 @@ import { FactChip } from './Layout';
 import { Icon } from '@/art/Icon';
 import { ArchCrown, Divider } from '@/art';
 import { useApp } from '@/store';
-import { type BabyName, favKey, genderLabel, shareText } from './logic';
+import { type BabyName, favKey, genderLabel, meaningOf, shareText } from './logic';
+import { originIn } from './origin';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
@@ -31,6 +32,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
   const hideDev = useHideDevNotes();
   const ct = useChrome();
   const say = useSaid();
+  const lang = useChromeLang();
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { isFav, toggleFav } = useApp();
@@ -38,8 +40,9 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
   const [shown, setShown] = useState(name);
   useEffect(() => { if (name) setShown(name); }, [name]);
   const n = name ?? shown;
+  const meaning = (n && meaningOf(n, lang)) || ct('No meaning added yet.');
   const saved = n ? isFav(favKey(n.id)) : false;
-  const share = () => { if (n) shareWords({ title: n.name, message: shareText(n, say) }); };
+  const share = () => { if (n) shareWords({ title: n.name, message: shareText(n, say, lang) }); };
   const top = Platform.OS === 'ios' ? 8 : insets.top + 8;
   const { on } = useContent();
   if (on('names_layout')) {
@@ -60,7 +63,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
             </View>
             <Card tone="sand">
               <Text accessibilityRole="header" style={[typo('overline', ct('Meaning')), { color: t.sub, textTransform: 'uppercase' }]}>{ct('Meaning')}</Text>
-              <Text style={[typo('reading', n.meaning || ct('No meaning added yet.')), { color: t.ink, marginTop: 6 }]}>{n.meaning || ct('No meaning added yet.')}</Text>
+              <Text style={[typo('reading', meaning), { color: t.ink, marginTop: 6 }]}>{meaning}</Text>
               {(DEBUG && !hideDev) && n.review === 'needs review' ? (
                 <Text style={[typo('small', ct('The spelling and meaning are still to be checked by a Punjabi speaker.')), { color: t.sub, marginTop: 8 }]}>{ct('The spelling and meaning are still to be checked by a Punjabi speaker.')}</Text>
               ) : null}
@@ -71,7 +74,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
                 {n.origin ? (
                   <View>
                     <Text accessibilityRole="header" style={[typo('overline', ct('Where it comes from')), { color: t.sub, textTransform: 'uppercase' }]}>{ct('Where it comes from')}</Text>
-                    <P style={{ marginTop: 6 }}>{n.origin}</P>
+                    <P style={{ marginTop: 6 }}>{originIn(n.origin, lang)}</P>
                   </View>
                 ) : null}
                 {n.origin && n.pronunciation ? <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line, marginVertical: 16 }} /> : null}
@@ -114,7 +117,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
           <View style={{ paddingHorizontal: 20 }}>
             <Divider />
             <Text accessibilityRole="header" style={[typo('heading', ct('Meaning')), { color: t.ink }]}>{ct('Meaning')}</Text>
-            <P style={{ marginTop: 4, fontSize: 18, lineHeight: 30 }}>{n.meaning || ct('No meaning added yet.')}</P>
+            <P style={{ marginTop: 4, fontSize: 18, lineHeight: 30 }}>{meaning}</P>
             {(DEBUG && !hideDev) && n.review === 'needs review' ? (
               <Text style={[typo('small', ct('The spelling and meaning are still to be checked by a Punjabi speaker.')), { color: t.sub, marginTop: 8 }]}>{ct('The spelling and meaning are still to be checked by a Punjabi speaker.')}</Text>
             ) : null}
@@ -123,7 +126,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
             {n.origin ? (
               <View style={{ marginTop: 20 }}>
                 <Text accessibilityRole="header" style={[typo('heading', ct('Where it comes from')), { color: t.ink }]}>{ct('Where it comes from')}</Text>
-                <P style={{ marginTop: 4 }}>{n.origin}</P>
+                <P style={{ marginTop: 4 }}>{originIn(n.origin, lang)}</P>
               </View>
             ) : null}
             {n.letter ? (

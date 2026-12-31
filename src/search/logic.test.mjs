@@ -24,6 +24,18 @@ const run = (q, o) => L.arrange(L.searchIndex(idx, q, o), q);
 const jumpId = (q) => run(q).jump?.item.id ?? null;
 const target = (q) => run(q).jump?.item.target;
 
+// ---------- a name's Punjabi and Hindi meanings ----------
+test('a name is found by its Punjabi or Hindi meaning, and the row says it in the app language', () => {
+  const lions = (q) => L.searchIndex(idx, q).filter((h) => h.item.kind === 'name');
+  for (const [q, lang] of [['ਬਹਾਦਰ', 'pa'], ['बहादुर', 'hi']]) {
+    const hits = lions(q).filter((h) => h.item.detailOwn[lang].includes(q));
+    assert.ok(hits.length > 30, `${q}: ${hits.length}`);
+  }
+  // English letters are not matched to those meanings by their sound (ਲੀਨ is not "lion").
+  const plain = L.buildIndex(items.map(({ detailOwn, ...it }) => it));
+  for (const q of ['lion', 'man', 'dil', 'sun']) assert.equal(lions(q).length, L.searchIndex(plain, q).filter((h) => h.item.kind === 'name').length, q);
+});
+
 // ---------- job 218: banis first, no stray baby names, the top row is not repeated ----------
 test('a bani search lists banis first and drops look-alike baby names', () => {
   const r = run('japji');

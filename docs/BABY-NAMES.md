@@ -10,6 +10,7 @@ The Baby names screen (switch `feat_names`, on by default) now has **1018 Sikh a
 | `gurmukhi` | ਹਰਜੀਤ | Must be Gurmukhi (no English letters) |
 | `gender` | U | M boy, F girl, U unisex (most Sikh names are given to both) |
 | `meaning` | Victory through God | Short, written for this app |
+| `meaningPa`, `meaningHi` | ਰੱਬ ਦੀ ਮਿਹਰ ਨਾਲ ਜਿੱਤ / रब की मेहर से जीत | The same meaning in Punjabi and Hindi, on all 1018 names. Our own simple words; drafts until a native reader has checked them. Blank (a name the owner adds) shows the English. |
 | `pronunciation` | HAR-jeet | Rough English guide, capitals show the stressed part |
 | `letter` | ਹ | First Gurmukhi letter, for Naam Karan. Vowels count under their carrier (ਆ → ਅ, ਇ → ੲ, ਉ → ੳ) and dotted letters under the plain letter (ਸ਼ → ਸ, ਜ਼ → ਜ), because the Hukamnama has none. Left blank in the dashboard, it is filled in from the spelling; a letter that does not match the spelling is refused. |
 | `origin` | Gurbani words: har (God) + jeet (victory) | "Gurbani word(s)", "Sikh history" or "Punjabi tradition" |
@@ -26,6 +27,8 @@ The first 70 names are unchanged; they get their first letter from their spellin
 
 ## In the app
 
+- The list, the name page, what is shared and the Search page show the meaning in the app's language (`meaningOf`). "Where it comes from" is put into Punjabi and Hindi from its fixed word tables (`src/names/origin.ts`); an origin the owner wrote differently shows as written.
+- The Punjabi and Hindi meanings are searched as they are written: ਬਹਾਦਰ or बहादुर finds the brave names. Words in English letters are not matched to them by sound (`asWritten` in `backend/searchkey.js`), because "lion" would then find ਲੀਨ.
 - Search by name, meaning, Gurmukhi or origin; "harjit" also finds Harjeet. A search shows names that begin with the letters first, then names that hold them, then those found only by their meaning or origin (`nameRank`).
 - Gender filter (Boys and Girls include unisex names) and a **first-letter filter** with the Gurmukhi letters, for the letter given by the Hukamnama at Naam Karan. The row always shows every letter a name can begin with (ਙ, ਞ, ਣ and ੜ never begin a word, so they are left out); letters with no names for the current search are shown quieter with a dashed edge, and choosing one says that no names start with it yet and offers the other letters of the same row of the alphabet that have names (`rowLetters`; ਘ gives ਕ, ਖ and ਗ). That is only how the alphabet is written, and the page says so and points to the granthi: this project has no source for which letters families may use instead. **For a granthi:** if there is a custom to follow, tell us and the page can say it.
 - **Use today's Hukamnama letter** (`feat_names_hukam_letter`, on since 21 Dec 2026): takes the current Hukamnama (src/dailyhukamnama/current.ts), skips the raag and mahalla heading lines and the Mool Mantar opening, takes the first letter of the first Gurbani line (vowels under their carrier, as above), filters the names by it, and shows the line as BaniDB gives it with its Ang. An older copy (offline) says its date instead of "today".
@@ -42,7 +45,7 @@ The first 70 names are unchanged; they get their first letter from their spellin
 
 ## Dashboard
 
-Baby names now lists every row from `/api/admin/names`, 200 at a time, with **Review** (needs review, checked) and **Gender** filters next to the search, and Name, Gurmukhi, Gender and Review columns. The form has First letter, Origin and "Checked by a Punjabi speaker?" fields. The App settings page shows how many names still need review next to the Baby names switch.
+Baby names now lists every row from `/api/admin/names`, 200 at a time, with **Review** (needs review, checked) and **Gender** filters next to the search, and Name, Gurmukhi, Gender and Review columns. The form has Meaning in Punjabi, Meaning in Hindi, First letter, Origin and "Checked by a Punjabi speaker?" fields. The App settings page shows how many names still need review next to the Baby names switch.
 
 ## Adding the names to a running server
 
@@ -53,6 +56,8 @@ npm run seed:names        # or: node backend/scripts/seed-names.js [--dry]
 ```
 
 It adds only names the stored list does not have (same id, Gurmukhi or roman spelling counts as having it), never changes, reorders or deletes a stored name, and remembers what it added in `DATA_DIR/names-seed.json`, so running it again adds nothing and a name the owner deleted stays deleted. The first 70 are never offered again. It works with the server running (the app picks the change up on its next refresh).
+
+The Punjabi and Hindi meanings need no command: at its next start the server fills them once into names that have none and whose English meaning is still the shipped one (`backend/startersync.js`; record in `DATA_DIR/names-filled.json`). A meaning the owner changed or emptied stays as it is.
 
 ## Sources
 
