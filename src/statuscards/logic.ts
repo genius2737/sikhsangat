@@ -191,7 +191,7 @@ const LARGE = 56, SMALLEST = 44, BIGGEST = 116; // Gurmukhi sizes: at least LARG
 const LH = 1.95; // the Gurmukhi line height, always (docs/DESIGN-RULES.md: at least 1.9)
 const BETWEEN = 0.3; // the extra room between two lines of Gurbani, so a line that takes two rows is still seen as one
 const MARGIN = 96;
-const MEANING_SIZES = [42, 38, 34, 30, 28];
+const MEANING_SIZES = [42, 38, 34, 30, 28]; // under 34 only on the tall card: an elder should be able to read it on a phone
 
 type Area = { left: number; right: number; top: number; bottom: number };
 type Block = { size: number; gap: number; rows: { text: string; y: number }[]; h: number }; // y: from the top of the block to the row's baseline
@@ -227,7 +227,7 @@ const MEANING_GAP = 34;
 function withMeaning(lines: readonly string[], meaning: readonly string[], layout: LayoutId, photo: boolean, height: number, least: number): Page | null {
   const a = area(layout, photo, height), said = meaning.map(cardMeaning);
   const face = said.some((m) => /[\u0904-\u0939]/.test(m)) ? 'hindi' : 'plain', lead = said.some(isIndic) ? 1.9 : 1.6;
-  const all = MEANING_SIZES.flatMap((size) => {
+  const all = MEANING_SIZES.filter((size) => size >= 34 || height > CARD_H).flatMap((size) => {
     const m = block(said, roomFor(a, layout), size, lead, 0.25, face);
     const g = m && gurbaniFit(lines, layout, photo, height, least, m.h + MEANING_GAP);
     return m && g ? [{ height, area: a, gurbani: g, meaning: m }] : [];

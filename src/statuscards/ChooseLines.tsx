@@ -26,7 +26,7 @@ export function ChooseLines({ lines, chosen, lang, note, onChange, onBack, onClo
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
-        <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.lg, maxHeight: '88%', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+        <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.lg, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
           <Text accessibilityRole="header" style={[typo('title', tr('choose', lang)), { color: t.ink }]}>{tr('choose', lang)}</Text>
           <Text style={[typo('small', tr('chooseHow', lang)), { color: t.sub, marginBottom: space.sm }]}>{tr('chooseHow', lang)}</Text>
           <ScrollView ref={scroll} style={{ flexShrink: 1, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
