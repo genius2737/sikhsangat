@@ -6,10 +6,9 @@ import { useAcross } from '@/display/across';
 import { useLines } from '@/display/lines';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
-import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
 import { ownWord } from '@/words/own';
-import { NAME_GURMUKHI, NO_SAVED, TABS, TEXT as EN, categoriesOfTab, customFilter, CUSTOM_PREFIX, defaultType, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId, emptyKind } from '@/kirat/logic';
+import { NAME_GURMUKHI, NO_SAVED, TABS, TEXT as EN, categoriesOfTab, customFilter, CUSTOM_PREFIX, filterFromCategory, kindLabel, listPath, namesFor, parseListing, parseSaved, photoUrl, typesOf, whenText, whoText, type Listing, type OwnName, type Post, type SavedNames, type TabId, emptyKind } from '@/kirat/logic';
 import { loadOwnNames } from '@/kirat/mine';
 import { Picker } from '@/kirat/Picker';
 import { Fold } from '@/reader/Fold';
@@ -117,7 +116,7 @@ export default function Kirat() {
   const changeTab = (k: TabId) => { if (k === tab) return; clear(); setList(EMPTY); setTab(k); };
   const kinds = typesOf(tab);
   const categories = categoriesOfTab(tab);
-  const post = () => router.push({ pathname: '/kirat/post', params: { type: defaultType(tab) } } as never);
+  const post = () => router.push({ pathname: '/kirat/post', params: { tab } } as never);
 
   return (
     <Screen grid>
@@ -131,7 +130,9 @@ export default function Kirat() {
         <Button title={TEXT.mine} tone="ghost" icon="list-outline" onPress={() => router.push('/kirat/mine' as never)} />
       </Row>
 
-      <Tabs items={TABS.map((x) => ({ key: x.id, label: say(x.label) }))} value={tab} onChange={changeTab} style={{ marginTop: 20 }} />
+      {/* One drop-down, not a row of tabs wider than the screen (owner, 31 Dec 2026). */}
+      <View style={{ marginTop: 12, width: '100%', maxWidth: 560 }}><Picker label={TEXT.board} empty={TEXT.pickerChoose} value={say(TABS.find((x) => x.id === tab)?.label ?? '')} selected={tab}
+        options={TABS.map((x) => ({ id: x.id, label: say(x.label) }))} onSelect={(id) => changeTab(id as TabId)} /></View>
 
       <SearchField value={typed} onChangeText={setTyped} placeholder={TEXT.searchPlaceholder} accessibilityLabel={TEXT.searchPlaceholder} autoCapitalize="none" style={{ marginTop: 16 }} />
 

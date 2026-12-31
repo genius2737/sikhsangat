@@ -2125,7 +2125,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Hiring | ਕੰਮ ਤੇ ਰੱਖਣਾ | काम पर रखना |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am hiring | ਮੈਂ ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖਣਾ ਹੈ | मुझे किसी को काम पर रखना है |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Looking for work | ਕੰਮ ਦੀ ਭਾਲ | काम की तलाश |
-| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am looking for work | ਮੈਂ ਕੰਮ ਲੱਭ ਰਿਹਾ/ਰਹੀ ਹਾਂ | मैं काम ढूँढ रहा/रही हूँ |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am looking for work | ਮੈਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ | मुझे काम चाहिए |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Business | ਕਾਰੋਬਾਰ | कारोबार |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I run a business | ਮੇਰਾ ਕਾਰੋਬਾਰ ਹੈ | मेरा कारोबार है |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Service | ਕੰਮਕਾਜੀ ਸੇਵਾ | कामकाजी सेवा |
@@ -3919,6 +3919,28 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/library/SyncedText.tsx (the player: the words of a paath, lit in time) (NEW DRAFT) | Gurbani, lit as it is read. | ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। | गुरबाणी, जैसे-जैसे पढ़ी जाती है रोशन होती है। |
 | src/ask/Pages.tsx (Ask: which page an answer comes from; the same words as that page's own name) (NEW DRAFT) | Sikh terms | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ | सिख शब्दावली |
 | src/listen/logic.ts (the line under a Sehaj Paath recording in the player; the same words as the page's own name) (NEW DRAFT) | Sehaj Paath | ਸਹਿਜ ਪਾਠ | सहज पाठ |
+| app/kirat/index.tsx (Kirat: the drop-down at the top) (NEW DRAFT) | What to see | ਕੀ ਵੇਖਣਾ ਹੈ | क्या देखना है |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Seva, satsang or ardas | ਸੇਵਾ, ਸਤਸੰਗ ਜਾਂ ਅਰਦਾਸ | सेवा, सत्संग या अरदास |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | You need a worker, or someone to do a job for you. | ਤੁਹਾਨੂੰ ਕੰਮ ਕਰਨ ਵਾਲਾ ਚਾਹੀਦਾ ਹੈ, ਜਾਂ ਕਿਸੇ ਤੋਂ ਕੋਈ ਕੰਮ ਕਰਵਾਉਣਾ ਹੈ। | आपको काम करने वाला चाहिए, या किसी से कोई काम करवाना है। |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | You want a job, or customers for your service or business. | ਤੁਹਾਨੂੰ ਨੌਕਰੀ ਚਾਹੀਦੀ ਹੈ, ਜਾਂ ਆਪਣੇ ਕੰਮ ਜਾਂ ਕਾਰੋਬਾਰ ਲਈ ਗਾਹਕ। | आपको नौकरी चाहिए, या अपने काम या कारोबार के लिए ग्राहक। |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Offer or ask for seva, tell of a satsang, or ask for an ardas. | ਸੇਵਾ ਕਰੋ ਜਾਂ ਮੰਗੋ, ਸਤਸੰਗ ਬਾਰੇ ਦੱਸੋ, ਜਾਂ ਅਰਦਾਸ ਲਈ ਬੇਨਤੀ ਕਰੋ। | सेवा करें या माँगें, सत्संग के बारे में बताएँ, या अरदास के लिए विनती करें। |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | A worker for a job | ਨੌਕਰੀ ਲਈ ਕੰਮ ਕਰਨ ਵਾਲਾ | नौकरी के लिए काम करने वाला |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Someone to do a service for me | ਮੇਰਾ ਕੋਈ ਕੰਮ ਕਰ ਦੇਣ ਵਾਲਾ | मेरा कोई काम कर देने वाला |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | A job | ਨੌਕਰੀ | नौकरी |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Customers for my service | ਮੇਰੇ ਕੰਮ ਲਈ ਗਾਹਕ | मेरे काम के लिए ग्राहक |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Customers for my business | ਮੇਰੇ ਕਾਰੋਬਾਰ ਲਈ ਗਾਹਕ | मेरे कारोबार के लिए ग्राहक |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | What are you looking for? | ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ? | आपको क्या चाहिए? |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | I am looking for | ਮੈਨੂੰ ਚਾਹੀਦਾ ਹੈ | मुझे चाहिए |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Cook needed, Truck driver needed. | ਜਿਵੇਂ: ਰਸੋਈਏ ਦੀ ਲੋੜ ਹੈ, ਟਰੱਕ ਡਰਾਈਵਰ ਦੀ ਲੋੜ ਹੈ। | जैसे: रसोइए की ज़रूरत है, ट्रक ड्राइवर की ज़रूरत है। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What the work is, the hours, the pay, and what the person should know. | ਕੰਮ ਕੀ ਹੈ, ਕਿੰਨੇ ਵਜੇ ਤੋਂ ਕਿੰਨੇ ਵਜੇ ਤੱਕ, ਤਨਖ਼ਾਹ, ਅਤੇ ਕੀ-ਕੀ ਆਉਣਾ ਚਾਹੀਦਾ ਹੈ। | काम क्या है, कितने बजे से कितने बजे तक, तनख़्वाह, और क्या-क्या आना चाहिए। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Plumber needed, Suits to be stitched. | ਜਿਵੇਂ: ਪਲੰਬਰ ਚਾਹੀਦਾ ਹੈ, ਸੂਟ ਸਿਲਵਾਉਣੇ ਹਨ। | जैसे: प्लंबर चाहिए, सूट सिलवाने हैं। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What you need done, where, and by when. | ਕਿਹੜਾ ਕੰਮ ਕਰਵਾਉਣਾ ਹੈ, ਕਿੱਥੇ, ਅਤੇ ਕਦੋਂ ਤੱਕ। | कौन-सा काम करवाना है, कहाँ, और कब तक। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Cook looking for work, Truck driver looking for work. | ਜਿਵੇਂ: ਰਸੋਈਏ ਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ, ਟਰੱਕ ਡਰਾਈਵਰ ਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ। | जैसे: रसोइए को काम चाहिए, ट्रक ड्राइवर को काम चाहिए। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What work you can do, how long you have done it, and the hours you can work. | ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਕੰਮ ਆਉਂਦਾ ਹੈ, ਕਿੰਨੇ ਸਾਲਾਂ ਤੋਂ ਕਰਦੇ ਹੋ, ਅਤੇ ਕਿਸ ਸਮੇਂ ਕੰਮ ਕਰ ਸਕਦੇ ਹੋ। | आपको कौन-सा काम आता है, कितने साल से करते हैं, और किस समय काम कर सकते हैं। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Tailoring and alterations, Home tuition. | ਜਿਵੇਂ: ਕੱਪੜਿਆਂ ਦੀ ਸਿਲਾਈ, ਘਰ ਆ ਕੇ ਟਿਊਸ਼ਨ। | जैसे: कपड़ों की सिलाई, घर आकर ट्यूशन। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What you do, your charges if you like, and when people can reach you. | ਤੁਸੀਂ ਕੀ ਕੰਮ ਕਰਦੇ ਹੋ, ਚਾਹੋ ਤਾਂ ਕਿੰਨੇ ਪੈਸੇ ਲੈਂਦੇ ਹੋ, ਅਤੇ ਕਿਸ ਵੇਲੇ ਗੱਲ ਹੋ ਸਕਦੀ ਹੈ। | आप क्या काम करते हैं, चाहें तो कितने पैसे लेते हैं, और किस समय बात हो सकती है। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Tiffin service, Grocery shop. | ਜਿਵੇਂ: ਟਿਫ਼ਨ ਸਰਵਿਸ, ਕਰਿਆਨੇ ਦੀ ਦੁਕਾਨ। | जैसे: टिफ़िन सर्विस, किराने की दुकान। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What you sell or do, where you are, and when you are open. | ਤੁਸੀਂ ਕੀ ਵੇਚਦੇ ਜਾਂ ਕਰਦੇ ਹੋ, ਥਾਂ ਕਿੱਥੇ ਹੈ, ਅਤੇ ਕਦੋਂ ਖੁੱਲ੍ਹਾ ਹੁੰਦਾ ਹੈ। | आप क्या बेचते या करते हैं, जगह कहाँ है, और कब खुला रहता है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -6129,8 +6151,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/home/NextUp.tsx:46 | accessibilityLabel | ${head}: ${title}, ${category}, ${day}${spokenCaution} |
 | src/home/TodayBlock.tsx:94 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:60 | label | SoundCloud: ${shown} |
-| src/kirat/Picker.tsx:58 | accessibilityLabel | ${label}: ${value \|\| empty} |
-| src/kirat/Picker.tsx:114 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
+| src/kirat/Picker.tsx:59 | accessibilityLabel | ${label}: ${value \|\| empty} |
+| src/kirat/Picker.tsx:115 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/nitnem/PolishRows.tsx:44 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
 | src/officiallinks/KathaFound.tsx:61 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit} |

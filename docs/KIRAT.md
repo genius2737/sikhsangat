@@ -6,11 +6,17 @@ More, in "Sikh history and life". Code: `backend/kirat.js`, `src/kirat/logic.ts`
 
 ## What people see
 
-- Three tabs: **Jobs** (hiring, or looking for work), **Businesses and Services**, **Requests**.
+- One drop-down, **What to see** (owner, 31 Dec 2026; it was a row of tabs): **Jobs** (hiring, or looking for work), **Businesses and Services**, **Requests**, **Seva**, **Satsang**, **Ardas**.
 - Search, and filters for the kind of post, the category and the city. The city list shows only cities that have a live post.
 - A post opens to its detail screen: title, kind, category, place, when it was posted, when a job post ends, the description,
   the contact details, **Share** and **Report this post**.
-- **Post to Kirat**: kind, title, description, category, city, country, contact (name, phone, WhatsApp, email: at least one
+- **Post to Kirat** asks first which form (`FORMS` in `src/kirat/logic.ts` and `backend/kirat.js`, kept the same by a test):
+  - **I am hiring**: a worker for a job (`hiring`), or someone to do a service for me (`request`).
+  - **I am looking for work**: a job (`seeking`), customers for my service (`service`) or my business (`business`), or Other in the person's own words.
+  - **Seva, satsang or ardas**: `seva-offer`, `seva-request`, `satsang`, `ardas-request`, or Other.
+  Each opens at `/kirat/post?type=<kind>` with its own title, question and examples. Nothing about a stored post changed. A post being
+  changed can still become any kind. The dashboard groups the kinds under the same forms, and can show one whole form (`form=` in the admin list).
+- A form holds: kind, title, description, category, city, country, contact (name, phone, WhatsApp, email: at least one
   of the last three) and a **required** box agreeing that anyone using Kirat can see the contact details. Each field shows
   its own clear message.
 - A list with no posts says so and offers to post. There are no sample or made-up posts anywhere.
@@ -70,7 +76,7 @@ and again before it is sent out. Over-long text is refused, not cut. Unknown fie
 
 Public (404 while the switch is off):
 
-- `GET /api/kirat`: tabs, types, categories, report reasons and limits.
+- `GET /api/kirat`: tabs, types, forms, categories, report reasons and limits.
 - `GET /api/kirat/posts?tab=&type=&category=&city=&country=&q=&offset=&limit=`: `{ items, total, offset, limit, cities }` (20 a page, at most 50).
 - `GET /api/kirat/posts/:id` (with its contact; 429 after 120 an hour per address)
 - `POST /api/kirat/posts`: 201 `{ ok, message, id, ownerKey }`; 400 with `{ error, field }`; 409 for the same post twice; 429; 503 when full.
@@ -81,7 +87,7 @@ Public (404 while the switch is off):
 
 Admin (dashboard sign-in; the **Kirat** page in the People group):
 
-- `GET /api/admin/kirat?status=pending|reported|approved|expired|rejected|all&type=&q=`
+- `GET /api/admin/kirat?status=pending|reported|approved|expired|rejected|all&type=&form=&q=`
 - `POST /api/admin/kirat/:id/approve` and `/reject` `{ reason? }`, `POST .../clear-reports`
 - `PUT /api/admin/kirat/:id` edits any field with the same rules (status and times cannot be changed this way)
 - `DELETE /api/admin/kirat/:id`

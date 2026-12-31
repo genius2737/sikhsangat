@@ -666,7 +666,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Hiring': { pa: 'ਕੰਮ ਤੇ ਰੱਖਣਾ', hi: 'काम पर रखना' },
       'I am hiring': { pa: 'ਮੈਂ ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖਣਾ ਹੈ', hi: 'मुझे किसी को काम पर रखना है' },
       'Looking for work': { pa: 'ਕੰਮ ਦੀ ਭਾਲ', hi: 'काम की तलाश' },
-      'I am looking for work': { pa: 'ਮੈਂ ਕੰਮ ਲੱਭ ਰਿਹਾ/ਰਹੀ ਹਾਂ', hi: 'मैं काम ढूँढ रहा/रही हूँ' },
+      'I am looking for work': { pa: 'ਮੈਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ', hi: 'मुझे काम चाहिए' },
       'Business': { pa: 'ਕਾਰੋਬਾਰ', hi: 'कारोबार' },
       'I run a business': { pa: 'ਮੇਰਾ ਕਾਰੋਬਾਰ ਹੈ', hi: 'मेरा कारोबार है' },
       'Service': { pa: 'ਕੰਮਕਾਜੀ ਸੇਵਾ', hi: 'कामकाजी सेवा' },

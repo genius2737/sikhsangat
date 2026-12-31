@@ -15,6 +15,7 @@ import { CHECK10_GROUPS } from './check10.ts';
 import { CHECK11_GROUPS } from './check11.ts';
 import { CHECK14_GROUPS } from './check14.ts';
 import { CHECK15_GROUPS } from './check15.ts';
+import { KIRAT_GROUPS } from './kirat.ts';
 
-export const PLAIN_GROUPS: DraftGroup[] = [...NAV_GROUPS, ...PLACES_GROUPS, ...READING_GROUPS, ...LISTENING_GROUPS, ...LIFE_GROUPS, ...DISCOVER_GROUPS, ...CHECK2_GROUPS, ...CHECK4_GROUPS, ...CHECK6_GROUPS, ...CHECK7_GROUPS, ...CHECK10_GROUPS, ...CHECK11_GROUPS, ...CHECK14_GROUPS, ...CHECK15_GROUPS];
+export const PLAIN_GROUPS: DraftGroup[] = [...NAV_GROUPS, ...PLACES_GROUPS, ...READING_GROUPS, ...LISTENING_GROUPS, ...LIFE_GROUPS, ...DISCOVER_GROUPS, ...CHECK2_GROUPS, ...CHECK4_GROUPS, ...CHECK6_GROUPS, ...CHECK7_GROUPS, ...CHECK10_GROUPS, ...CHECK11_GROUPS, ...CHECK14_GROUPS, ...CHECK15_GROUPS, ...KIRAT_GROUPS];
 export const PLAIN_TEXT: DraftGroup['text'] = Object.assign({}, ...PLAIN_GROUPS.map((g) => g.text));
