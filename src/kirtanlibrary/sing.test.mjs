@@ -40,4 +40,11 @@ assert.match(more, /SING_TITLE/); assert.match(more, /href="\/kirtan-karaoke"/);
 assert.match(home, /SING_TITLE/);
 assert.match(screen, /whatYouCanDo\(/); assert.match(screen, /guide \? \{ tune: true \}/, 'with the tune guide on, only ready recordings are listed'); assert.match(screen, /router\.push\('\/kirtan-library'\)/);
 console.log('ok  : Sing Kirtan is on More and Home, and its screen lists the tools');
-console.log('4 sing kirtan tests passed');
+
+// "Only those to sing along" inside a ragi, a raga or the whole list was forgotten by a reload (job G, 31 Dec 2026).
+const view = readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
+assert.match(view, /useState\(given\(at\.list\) === 'sing' \|\| given\(at\.sing\) === '1'\)/);
+assert.match(view, /router\.setParams\(\{ sing: v \? '1' : undefined \}\)/);
+assert.match(view, /sing: narrowed && karaoke \? '1' : ''/, 'the player goes back to the same list');
+console.log('ok  : the sing-along choice is in the address');
+console.log('5 sing kirtan tests passed');

@@ -650,7 +650,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Sa drone off | ਸਾ ਡਰੋਨ ਬੰਦ | सा ड्रोन बंद |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Pa drone on | ਪਾ ਡਰੋਨ ਚਾਲੂ | प ड्रोन चालू |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Pa drone off | ਪਾ ਡਰੋਨ ਬੰਦ | प ड्रोन बंद |
-| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone softer | ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ | ड्रोन की आवाज़ कम करें |
+| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone softer | ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ | ड्रोन की आवाज़ घटाएँ |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone louder | ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਵਧਾਓ | ड्रोन की आवाज़ बढ़ाएँ |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone at {n}%. It stops when you leave the harmonium or the app. | ਡਰੋਨ {n}% ਉੱਤੇ। ਹਾਰਮੋਨੀਅਮ ਜਾਂ ਐਪ ਛੱਡਣ ਤੇ ਇਹ ਰੁਕ ਜਾਂਦਾ ਹੈ। | ड्रोन {n}% पर। हारमोनियम या ऐप छोड़ने पर यह रुक जाता है। |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | A held Sa (and Pa) to sing and play against. | ਨਾਲ ਗਾਉਣ ਅਤੇ ਵਜਾਉਣ ਲਈ ਟਿਕਿਆ ਸਾ (ਅਤੇ ਪਾ)। | साथ गाने और बजाने के लिए टिका हुआ सा (और प)। |
@@ -759,12 +759,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Don't record | ਰਿਕਾਰਡ ਨਾ ਕਰੋ | रिकॉर्ड न करें |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Do not record my singing | ਮੇਰਾ ਗਾਇਆ ਰਿਕਾਰਡ ਨਾ ਕਰੋ | मेरा गाना रिकॉर्ड न करें |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Music level under your voice | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹੇਠ ਸੰਗੀਤ ਦਾ ਪੱਧਰ | आपकी आवाज़ के नीचे संगीत का स्तर |
-| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Soft | ਹੌਲੀ | धीमा |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Soft | ਘੱਟ | कम |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Full | ਪੂਰਾ | पूरा |
-| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Music soft | ਸੰਗੀਤ ਹੌਲੀ | संगीत धीमा |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Music soft | ਸੰਗੀਤ ਘੱਟ | संगीत कम |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Music middle | ਸੰਗੀਤ ਵਿਚਕਾਰਲਾ | संगीत बीच का |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Music full | ਸੰਗੀਤ ਪੂਰਾ | संगीत पूरा |
-| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Your voice soft | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹੌਲੀ | आपकी आवाज़ धीमी |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Your voice soft | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਘੱਟ | आपकी आवाज़ कम |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Your voice middle | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਵਿਚਕਾਰਲੀ | आपकी आवाज़ बीच की |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Your voice full | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਪੂਰੀ | आपकी आवाज़ पूरी |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Speed | ਰਫ਼ਤਾਰ | रफ़्तार |
@@ -4875,8 +4875,8 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Hide volume controls | ਆਵਾਜ਼ ਕੰਟਰੋਲ ਲੁਕਾਓ | आवाज़ नियंत्रण छिपाएँ | draft, needs a native reader |
 | Show volume controls | ਆਵਾਜ਼ ਕੰਟਰੋਲ ਦਿਖਾਓ | आवाज़ नियंत्रण दिखाएँ | draft, needs a native reader |
 | Mute. On: press to hear it again at {level} | ਚੁੱਪ। ਚਾਲੂ: {level} ਤੇ ਫਿਰ ਸੁਣਨ ਲਈ ਦਬਾਓ | म्यूट। चालू: {level} पर फिर सुनने के लिए दबाएँ | draft, needs a native reader |
-| Quieter, now {level} | ਹੌਲੀ, ਹੁਣ {level} | धीमा, अभी {level} | draft, needs a native reader |
-| Louder, now {level} | ਉੱਚੀ, ਹੁਣ {level} | तेज़, अभी {level} | draft, needs a native reader |
+| Quieter, now {level} | ਆਵਾਜ਼ ਘਟਾਓ, ਹੁਣ {level} | आवाज़ घटाएँ, अभी {level} | draft, needs a native reader |
+| Louder, now {level} | ਆਵਾਜ਼ ਵਧਾਓ, ਹੁਣ {level} | आवाज़ बढ़ाएँ, अभी {level} | draft, needs a native reader |
 | Sets the recordings this app plays (Listen, Library, Paath, Katha, karaoke, Learn clips), not your phone's volume. The harmonium and Affirmations keep their own sound settings; spoken voices follow the phone's volume. | ਇਹ ਐਪ ਜੋ ਰਿਕਾਰਡਿੰਗਾਂ ਚਲਾਉਂਦੀ ਹੈ (ਸੁਣੋ, ਲਾਇਬ੍ਰੇਰੀ, ਪਾਠ, ਕਥਾ, ਕਰਾਓਕੇ, ਸਿੱਖਣ ਦੀਆਂ ਕਲਿੱਪਾਂ) ਉਨ੍ਹਾਂ ਦੀ ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ, ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਅਫ਼ਰਮੇਸ਼ਨਾਂ ਦੀਆਂ ਆਪਣੀਆਂ ਆਵਾਜ਼ ਸੈਟਿੰਗਾਂ ਹਨ; ਬੋਲੀਆਂ ਆਵਾਜ਼ਾਂ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਮੁਤਾਬਕ ਚੱਲਦੀਆਂ ਹਨ। | यह ऐप जो रिकॉर्डिंग चलाता है (सुनें, लाइब्रेरी, पाठ, कथा, कराओके, सीखने की क्लिप) उनकी आवाज़ तय करता है, आपके फ़ोन की आवाज़ नहीं। हारमोनियम और अफ़र्मेशन की अपनी आवाज़ सेटिंग हैं; बोली गई आवाज़ें फ़ोन की आवाज़ के अनुसार चलती हैं। | draft, needs a native reader |
 | On iPhone and iPad the browser uses only the phone's side buttons for volume, so this page cannot set a level. Mute works. | iPhone ਅਤੇ iPad ਉੱਤੇ ਬ੍ਰਾਊਜ਼ਰ ਆਵਾਜ਼ ਲਈ ਸਿਰਫ਼ ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਪੰਨਾ ਪੱਧਰ ਤੈਅ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਚੁੱਪ ਕੰਮ ਕਰਦਾ ਹੈ। | iPhone और iPad पर ब्राउज़र आवाज़ के लिए केवल फ़ोन के किनारे वाले बटन इस्तेमाल करता है, इसलिए यह पेज स्तर तय नहीं कर सकता। म्यूट काम करता है। | draft, needs a native reader |
 | On iPhone and iPad, YouTube's player ignores a volume level set by an app: use the phone's side buttons. The app's Mute works. | iPhone ਅਤੇ iPad ਉੱਤੇ YouTube ਦਾ ਪਲੇਅਰ ਕਿਸੇ ਐਪ ਵੱਲੋਂ ਤੈਅ ਆਵਾਜ਼ ਨਹੀਂ ਮੰਨਦਾ: ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤੋ। ਐਪ ਦਾ ਚੁੱਪ ਕੰਮ ਕਰਦਾ ਹੈ। | iPhone और iPad पर YouTube का प्लेयर किसी ऐप की तय की गई आवाज़ नहीं मानता: फ़ोन के किनारे वाले बटन इस्तेमाल करें। ऐप का म्यूट काम करता है। | draft, needs a native reader |
@@ -4923,11 +4923,11 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Sa lower, now {name} | ਸਾ ਨੀਵਾਂ, ਹੁਣ {name} | सा नीचा, अभी {name} | draft, needs a native reader |
 | Sa higher, now {name} | ਸਾ ਉੱਚਾ, ਹੁਣ {name} | सा ऊँचा, अभी {name} | draft, needs a native reader |
 | Harmonium: {level} | ਹਾਰਮੋਨੀਅਮ: {level} | हारमोनियम: {level} | draft, needs a native reader |
-| Quieter | ਹੌਲੀ | धीमा | draft, needs a native reader |
-| Louder | ਉੱਚੀ | तेज़ | draft, needs a native reader |
-| Harmonium quieter, now {level} | ਹਾਰਮੋਨੀਅਮ ਹੌਲੀ, ਹੁਣ {level} | हारमोनियम धीमा, अभी {level} | draft, needs a native reader |
-| Harmonium louder, now {level} | ਹਾਰਮੋਨੀਅਮ ਉੱਚਾ, ਹੁਣ {level} | हारमोनियम तेज़, अभी {level} | draft, needs a native reader |
-| The keys you play during a take are kept with it: in a browser, Export recording can mix them in cleanly. On a phone the export is your voice only, so the take holds the harmonium only if the microphone heard it. | ਟੇਕ ਦੌਰਾਨ ਤੁਸੀਂ ਜੋ ਸੁਰਾਂ ਵਜਾਉਂਦੇ ਹੋ ਉਹ ਟੇਕ ਨਾਲ ਸਾਂਭੀਆਂ ਜਾਂਦੀਆਂ ਹਨ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਉਨ੍ਹਾਂ ਨੂੰ ਸਾਫ਼ ਮਿਲਾ ਸਕਦਾ ਹੈ। ਫ਼ੋਨ ਉੱਤੇ ਐਕਸਪੋਰਟ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ ਟੇਕ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਤਾਂ ਹੀ ਹੁੰਦਾ ਹੈ ਜੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਉਸ ਨੂੰ ਸੁਣਿਆ ਹੋਵੇ। | टेक के दौरान आप जो सुर बजाते हैं वे टेक के साथ सहेजे जाते हैं: ब्राउज़र में रिकॉर्डिंग एक्सपोर्ट उन्हें साफ़ मिला सकता है। फ़ोन पर एक्सपोर्ट केवल आपकी आवाज़ होती है, इसलिए टेक में हारमोनियम तभी होता है जब माइक्रोफ़ोन ने उसे सुना हो। | draft, needs a native reader |
+| Quieter | ਘਟਾਓ | घटाएँ | draft, needs a native reader |
+| Louder | ਵਧਾਓ | बढ़ाएँ | draft, needs a native reader |
+| Harmonium quieter, now {level} | ਹਾਰਮੋਨੀਅਮ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ, ਹੁਣ {level} | हारमोनियम की आवाज़ घटाएँ, अभी {level} | draft, needs a native reader |
+| Harmonium louder, now {level} | ਹਾਰਮੋਨੀਅਮ ਦੀ ਆਵਾਜ਼ ਵਧਾਓ, ਹੁਣ {level} | हारमोनियम की आवाज़ बढ़ाएँ, अभी {level} | draft, needs a native reader |
+| The keys you play during a take are kept with it: in a browser, Export recording can mix them in cleanly. On a phone the export is your voice only, so the take holds the harmonium only if the microphone heard it. | ਟੇਕ ਦੌਰਾਨ ਤੁਸੀਂ ਜੋ ਸੁਰਾਂ ਵਜਾਉਂਦੇ ਹੋ ਉਹ ਟੇਕ ਨਾਲ ਸੰਭਾਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਉਨ੍ਹਾਂ ਨੂੰ ਸਾਫ਼ ਮਿਲਾ ਸਕਦਾ ਹੈ। ਫ਼ੋਨ ਉੱਤੇ ਐਕਸਪੋਰਟ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ ਟੇਕ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਤਾਂ ਹੀ ਹੁੰਦਾ ਹੈ ਜੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਉਸ ਨੂੰ ਸੁਣਿਆ ਹੋਵੇ। | टेक के दौरान आप जो सुर बजाते हैं वे टेक के साथ सहेजे जाते हैं: ब्राउज़र में रिकॉर्डिंग एक्सपोर्ट उन्हें साफ़ मिला सकता है। फ़ोन पर एक्सपोर्ट केवल आपकी आवाज़ होती है, इसलिए टेक में हारमोनियम तभी होता है जब माइक्रोफ़ोन ने उसे सुना हो। | draft, needs a native reader |
 | Your practice | ਤੁਹਾਡਾ ਅਭਿਆਸ | आपका अभ्यास | draft, needs a native reader |
 | Last 7 days, all recordings: {sessions} on {days}. | ਪਿਛਲੇ 7 ਦਿਨ, ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ: {days} ਵਿੱਚ {sessions}। | पिछले 7 दिन, सभी रिकॉर्डिंग: {days} में {sessions}। | draft, needs a native reader |
 | {n} session | {n} ਅਭਿਆਸ-ਸੈਸ਼ਨ | {n} अभ्यास सत्र | draft, needs a native reader |
@@ -4940,7 +4940,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | {when}, tune guide: too little heard to say over {lines} | {when}, ਸੁਰ ਗਾਈਡ: {lines} ਵਿੱਚ ਕਹਿਣ ਜੋਗਾ ਸੁਣਿਆ ਨਹੀਂ ਗਿਆ | {when}, सुर गाइड: {lines} में कहने लायक सुना नहीं गया | draft, needs a native reader |
 | {when}, sang after the ragi: {lines} | {when}, ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਗਾਇਆ: {lines} | {when}, रागी के पीछे गाया: {lines} | draft, needs a native reader |
 | No practice on this recording yet. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਤੇ ਅਜੇ ਕੋਈ ਅਭਿਆਸ ਨਹੀਂ। | इस रिकॉर्डिंग पर अभी कोई अभ्यास नहीं। | draft, needs a native reader |
-| Kept on this phone only. | ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਤੇ ਸਾਂਭਿਆ ਹੈ। | केवल इस फ़ोन पर सहेजा है। | draft, needs a native reader |
+| Kept on this phone only. | ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਤੇ ਸੰਭਾਲਿਆ ਹੈ। | केवल इस फ़ोन पर सहेजा है। | draft, needs a native reader |
 | Yes, clear the whole practice log | ਹਾਂ, ਪੂਰਾ ਅਭਿਆਸ ਲੌਗ ਸਾਫ਼ ਕਰੋ | हाँ, पूरा अभ्यास लॉग साफ़ करें | draft, needs a native reader |
 | Clear the practice log | ਅਭਿਆਸ ਲੌਗ ਸਾਫ਼ ਕਰੋ | अभ्यास लॉग साफ़ करें | draft, needs a native reader |
 | Yes, clear all | ਹਾਂ, ਸਭ ਸਾਫ਼ ਕਰੋ | हाँ, सब साफ़ करें | draft, needs a native reader |
@@ -5054,8 +5054,8 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | You sing over the ragi's own recording, their voice included: turn the Track down to hear yourself. There is no backing track without the voice, and the app does not separate voices. | ਤੁਸੀਂ ਰਾਗੀ ਦੀ ਆਪਣੀ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ ਗਾਉਂਦੇ ਹੋ, ਉਨ੍ਹਾਂ ਦੀ ਆਵਾਜ਼ ਸਮੇਤ: ਆਪਣੇ ਆਪ ਨੂੰ ਸੁਣਨ ਲਈ ਟਰੈਕ ਹੌਲੀ ਕਰੋ। ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ ਕੋਈ ਬੈਕਿੰਗ ਟਰੈਕ ਨਹੀਂ ਹੈ, ਅਤੇ ਐਪ ਆਵਾਜ਼ਾਂ ਨੂੰ ਵੱਖ ਨਹੀਂ ਕਰਦੀ। | आप रागी की अपनी रिकॉर्डिंग पर गाते हैं, उनकी आवाज़ समेत: खुद को सुनने के लिए ट्रैक धीमा करें। आवाज़ के बिना कोई बैकिंग ट्रैक नहीं है, और ऐप आवाज़ें अलग नहीं करता। | draft, needs a native reader |
 | Track | ਟਰੈਕ | ट्रैक | draft, needs a native reader |
 | My voice | ਮੇਰੀ ਆਵਾਜ਼ | मेरी आवाज़ | draft, needs a native reader |
-| {what} quieter, now {level} | {what} ਹੌਲੀ, ਹੁਣ {level} | {what} धीमा, अभी {level} | draft, needs a native reader |
-| {what} louder, now {level} | {what} ਉੱਚੀ, ਹੁਣ {level} | {what} तेज़, अभी {level} | draft, needs a native reader |
+| {what} quieter, now {level} | {what}: ਆਵਾਜ਼ ਘਟਾਓ, ਹੁਣ {level} | {what}: आवाज़ घटाएँ, अभी {level} | draft, needs a native reader |
+| {what} louder, now {level} | {what}: ਆਵਾਜ਼ ਵਧਾਓ, ਹੁਣ {level} | {what}: आवाज़ बढ़ाएँ, अभी {level} | draft, needs a native reader |
 | On iPhone and iPad browsers the Track and My voice levels cannot be changed: both play at full. Use headphones, or the app on the phone. | iPhone ਅਤੇ iPad ਦੇ ਬ੍ਰਾਊਜ਼ਰਾਂ ਵਿੱਚ ਟਰੈਕ ਅਤੇ ਮੇਰੀ ਆਵਾਜ਼ ਦੇ ਪੱਧਰ ਨਹੀਂ ਬਦਲੇ ਜਾ ਸਕਦੇ: ਦੋਵੇਂ ਪੂਰੀ ਆਵਾਜ਼ ਤੇ ਚੱਲਦੇ ਹਨ। ਹੈੱਡਫ਼ੋਨ ਵਰਤੋ, ਜਾਂ ਫ਼ੋਨ ਤੇ ਐਪ। | iPhone और iPad के ब्राउज़र में ट्रैक और मेरी आवाज़ के स्तर नहीं बदले जा सकते: दोनों पूरी आवाज़ पर चलते हैं। हेडफ़ोन इस्तेमाल करें, या फ़ोन पर ऐप। | draft, needs a native reader |
 | Stop recording | ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ | रिकॉर्डिंग रोकें | draft, needs a native reader |
 | Stop recording your voice | ਆਪਣੀ ਆਵਾਜ਼ ਦੀ ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ | अपनी आवाज़ की रिकॉर्डिंग रोकें | draft, needs a native reader |
@@ -5173,7 +5173,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Recently played | ਹਾਲ ਹੀ ਵਿੱਚ ਚਲਾਏ | हाल में चलाए गए | draft, needs a native reader |
 | Kind | ਕਿਸਮ | प्रकार | draft, needs a native reader |
 | No stations of this kind yet. | ਇਸ ਕਿਸਮ ਦਾ ਅਜੇ ਕੋਈ ਸਟੇਸ਼ਨ ਨਹੀਂ। | इस प्रकार का अभी कोई स्टेशन नहीं। | draft, needs a native reader |
-| Remove from Saved | ਸੰਭਾਲੇ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे गए में से हटाएँ | draft, needs a native reader |
+| Remove from Saved | ਸੰਭਾਲੇ ਹੋਏ ਵਿੱਚੋਂ ਹਟਾਓ | सहेजे गए में से हटाएँ | draft, needs a native reader |
 | India | ਭਾਰਤ | भारत | draft, needs a native reader |
 | Canada | ਕੈਨੇਡਾ | कनाडा | draft, needs a native reader |
 | UK | ਯੂ.ਕੇ. | यू.के. | draft, needs a native reader |
@@ -5947,7 +5947,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (189)
+## B. English written straight into a screen, with no Punjabi or Hindi (190)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5960,7 +5960,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/familytree/tree.tsx:105 | text | Promise |
 | src/familytree/SavedCopies.tsx:26 | text | Promise |
 
-### Gurbani reading (22)
+### Gurbani reading (23)
 
 | Where | Kind | English |
 |---|---|---|
@@ -5979,6 +5979,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/list.tsx:72 | label | ${S.moveDown}: ${r.first} |
 | app/sggs.tsx:52 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
+| src/pothi/PlayAlong.tsx:111 | label | ${nameOf(x)}${x.attached ? '' : |
 | src/Reader.tsx:101 | text | Promise |
 | src/Reader.tsx:743 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
@@ -6039,12 +6040,12 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sing/[id].tsx:61 | label | Soft |
 | app/sing/[id].tsx:61 | label | Middle |
 | app/sing/[id].tsx:61 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:201 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:227 | label | ${L.karaokeOnly}${fresh ? |
-| src/kirtanlibrary/KirtanLibraryView.tsx:228 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:266 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:295 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:303 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:202 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:228 | label | ${L.karaokeOnly}${fresh ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:229 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:267 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:296 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:304 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:62 | text | Promise |
 | src/library/components.tsx:120 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/listen/MiniPlayer.tsx:94 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
@@ -6173,5 +6174,5 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
 | src/search/SectionResults.tsx:76 | text | Promise |
 | src/store.tsx:33 | text | Partial |
-| src/ui.tsx:197 | label | Loading |
+| src/ui.tsx:200 | label | Loading |
 

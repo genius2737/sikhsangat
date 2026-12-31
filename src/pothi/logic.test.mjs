@@ -342,4 +342,15 @@ test('a sentence with two scripts is drawn each in its own letters', () => {
   assert.ok(!scriptRuns('हाँ।')[1].hi, 'the danda goes with the sentence');
 });
 
+test('the recordings of a Shabad: long names go in the drop-down, whole; the line above the page follows Night (job G, 31 Dec 2026)', () => {
+  const bar = readFileSync(new URL('./PlayAlong.tsx', import.meta.url), 'utf8');
+  assert.match(bar, /shortLabel\(nameOf\(x\)\) !== nameOf\(x\)/); assert.match(bar, /tracks\.length > 1 && inBox \?/);
+  assert.match(readFileSync(new URL('../../app/pothi/shabad.tsx', import.meta.url), 'utf8'), /usePageNight\(p\.night, t\.bg\)/);
+});
+test('a shared Shabad has its meanings as on the screen, without "~"', () => {
+  const s = { id: 1, ang: 1, raag: '', writer: '', lines: [{ gurmukhi: 'ਸਤਿ ਨਾਮੁ ॥', larivaar: '', roman: '', hindiLetters: '', punjabi: 'ਸੱਚ ~ ਨਾਮ', hindi: 'सच ~ नाम', english: '' }] };
+  const t = shareText(s, { larivaar: false, roman: false, english: false, punjabi: true, hindi: true });
+  assert.ok(!t.includes('~') && t.includes('सच, नाम') && t.startsWith('ਸਤਿ ਨਾਮੁ ॥'), t);
+});
+
 console.log(`\n${n} tests passed`);

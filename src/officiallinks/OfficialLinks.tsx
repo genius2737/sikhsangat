@@ -25,7 +25,7 @@ import { shownOn } from '@/links/logic';
 import { embedFor } from '@/links/embed';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
-import { filterRows } from '@/search/logic';
+import { closestFirst, filterRows } from '@/search/logic';
 import { WithSave } from '@/favourites/FavSheet';
 import { saveLink, saveListen } from '@/favourites/recordings';
 import { KathaFound, useKathaFound } from './KathaFound';
@@ -75,7 +75,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const [failed, setFailed] = useState('');
   // One section left with its own top (History's Gurus timeline on the website) is still shown as that section.
   const active = sections.includes(section) ? section : sections.length > 1 || (sections.length === 1 && !!sectionTop?.[sections[0]]) ? sections[0] : '';
-  const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
+  const found = useMemo(() => (scopes && q ? closestFirst(filterRows(rows, q, TEXT_OF.link), q, TEXT_OF.link) : null), [scopes, rows, q]);
   const recordings = useKathaFound(list === 'katha_links' && scopes ? q : ''); // the katha recordings themselves
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
   const folded = (groups.length > FOLD_FROM || list === 'meditative_links') && !q.trim() && list !== 'history_links'; // Meditative Gurbani is folders, however few

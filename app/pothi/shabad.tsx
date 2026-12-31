@@ -39,6 +39,7 @@ import { MINI_PLAYER_GAP, MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from '@/l
 import { ReaderAudioBar, useReaderAudio, useReaderPlay } from '@/library/ReaderAudio';
 import { Recordings } from '@/readaudio/Recordings';
 import { DarkContext, useDark } from '@/store';
+import { usePageNight } from '@/howto/Button';
 import { StackBack } from '@/StackBack';
 import { PageButtons } from '@/chrome/SettingsButton';
 
@@ -70,6 +71,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const reading = useReading(aids);
   const p = { ...st.prefs, gurmukhi: reading.letters.gurmukhi, roman: reading.letters.roman, letters: reading.letters.devanagari, english: reading.meanings.en, punjabi: reading.meanings.pa, hindi: reading.meanings.hi };
   const t = useReadingTheme(p.night), appDark = useDark();
+  usePageNight(p.night, t.bg); // the line above the page (How this works) goes dark with it
   const iconText = iconTextColor(useA11yPass(), t.icon); // the pothi's theme: night reading has its own
   const [fromPhone, setFromPhone] = useState(false);
   const [err, setErr] = useState<'' | 'load' | 'missing'>('');
@@ -246,7 +248,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
         </View>
       ) : null}
 
-      <KirtanBar pa={pa} t={t} onPlay={() => { userAt.current = 0; }} />
+      <DarkContext.Provider value={p.night || appDark}>{/* its box of recordings was white at night */}<KirtanBar pa={pa} t={t} onPlay={() => { userAt.current = 0; }} /></DarkContext.Provider>
       {!pa.track && pa.known && paath.track ? <ReaderAudioBar audio={paath} ctl={ctl} open={barOpen} max={260} scale={1} onOpen={setBarOpen} /> : null}
       {shabad && panel ? (
         <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[COLUMN, { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 }]}>

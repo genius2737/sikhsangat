@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { BANI_NAMES, filterRows, findRows } from './logic.ts';
+import { BANI_NAMES, closestFirst, filterRows, findRows } from './logic.ts';
 import { sureSections } from './sectionOrder.ts';
 import { SCOPES, TEXT_OF, scopeOfPath, seeAll } from './scopes.ts';
 import { COURSE } from '../data/course.ts';
@@ -219,6 +219,13 @@ test('a word in Gurmukhi letters finds the same word in English letters, not eve
   const rows = ['Jogi Andar', 'Jagat Guru', 'Jaag Pyari', 'ਜੋਗੀ ਅੰਦਰਿ'];
   assert.deepEqual(filterRows(rows, 'ਜੋਗੀ', id).sort(), ['Jogi Andar', 'ਜੋਗੀ ਅੰਦਰਿ'].sort());
   assert.deepEqual(filterRows(['Sakhi of Bhai Lehna', 'Sukh', 'Sikh history'], 'ਸਾਖੀ', id), ['Sakhi of Bhai Lehna']);
+});
+
+test('Dhadi: the name itself comes before the names that only sound like it, each part in its own order', () => {
+  const id = (x) => x, rows = ['Kavishr Joga Singh Bhagowal', 'Kavishr Joga Singh Jogi', 'Viyah Joge Da', 'Jogi Andar'];
+  for (const q of ['ਜੋਗੀ', 'jogi']) assert.deepEqual(closestFirst(rows, q, id), [rows[1], rows[3], rows[0], rows[2]]);
+  assert.equal(closestFirst(rows, 'wahe', id), rows);
+  assert.match(read('../officiallinks/OfficialLinks.tsx'), /closestFirst\(filterRows\(rows, q, TEXT_OF\.link\), q, TEXT_OF\.link\)/);
 });
 
 console.log(`${passed} search scope tests passed`);

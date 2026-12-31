@@ -54,7 +54,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const L = words(lang);
   // On its own page every ragi, raga, source or whole list is an address of its own (?ragi=, ?raga=, ?source=, ?list=): the browser's
   // Back and the phone's go one level up, the list left is where it was, and a reload keeps the place. In Listen it is state.
-  const at = useLocalSearchParams<{ ragi?: string; name?: string; raga?: string; source?: string; list?: string }>();
+  const at = useLocalSearchParams<{ ragi?: string; name?: string; raga?: string; source?: string; list?: string; sing?: string }>();
   const given = (v: unknown) => (!embedded && typeof v === 'string' ? v : '');
   const open = (params: Record<string, string>) => router.push({ pathname: '/kirtan-library', params });
   // An address opened on its own (or reloaded) has Home under it, not the library: its arrow still goes to the library.
@@ -69,7 +69,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const scopes = useScopesOn();
   const find = useScopeQuery('kirtan', 0); // useKirtanLibrary waits for the pause
   const q = scopes ? find.query : typed;
-  const [karaoke, setKaraoke] = useState(given(at.list) === 'sing');
+  const [karaoke, setKaraoke] = useState(given(at.list) === 'sing' || given(at.sing) === '1');
   const [sort, setSort] = useState<Order>('');
   const [failed, setFailed] = useState('');
   const { page, rowsAt, fresh, items, state, saved, retry, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke, sort: raga || ragi || source || q.trim() || karaoke || mode === 'all' ? sort : '' });
@@ -84,6 +84,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   // The Portals arrive with the unfiltered first page; keep the last ones seen while a filter is on.
   const [portals, setPortals] = useState<KirtanEntry[]>([]);
   React.useEffect(() => { if (page && page.portals.length) setPortals(page.portals); }, [page]);
+  const narrowed = !!(raga || ragi || source || mode === 'all');
   const picked = !!(raga || ragi || source || q.trim() || karaoke || mode === 'all');
   // The page opens with the first ten recordings (Portals left out: they have their own section) before the browse.
   // On the website, an entry that would open a page it cannot show is left out (owner, 20 Dec 2026; deadOnWeb).
@@ -101,7 +102,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const playable = src.filter((x) => tapAction(x) === 'play');
     const at = playable.findIndex((x) => x.id === e.id);
     // The page to go back to: this same list of the Kirtan library.
-    const home = pageAddress('/kirtan-library', { raga, ragi, name: ragi ? ragiShown : '', source, list: karaoke ? 'sing' : mode === 'all' ? 'all' : '' });
+    const home = pageAddress('/kirtan-library', { raga, ragi, name: ragi ? ragiShown : '', source, list: narrowed ? (mode === 'all' ? 'all' : '') : karaoke ? 'sing' : '', sing: narrowed && karaoke ? '1' : '' });
     const item = (x: KirtanEntry) => ({ ...toPlayerItem(x, lang), home });
     if (at < 0) { play(item(e)); return; }
     const more = page && fresh && items.length < page.total
@@ -133,11 +134,11 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const pickRagi = (names: string, shown: string) => { if (!embedded) return open({ ragi: names, name: shown }); setRagi(names); setRagiShown(shown); };
   const pickRaga = (id: string) => (embedded ? setRaga(id) : open({ raga: id }));
   const pickSource = (name: string) => (embedded ? setSource(name) : open({ source: name }));
-  // Inside a ragi or a raga the sing-along choice only narrows that list.
+  // Inside a ragi or a raga the sing-along choice only narrows that list. It is kept in the address (?sing=1), so a reload keeps it.
   const pickSing = (v: boolean) => {
-    if (!embedded && v && !(raga || ragi || source || mode === 'all')) open({ list: 'sing' });
+    if (!embedded && v && !narrowed) open({ list: 'sing' });
     else if (!embedded && !v && at.list === 'sing') up();
-    else setKaraoke(v);
+    else { setKaraoke(v); if (!embedded) router.setParams({ sing: v ? '1' : undefined }); }
   };
   const inside = !!(raga || ragi || source || karaoke || mode === 'all');
   const backRef = React.useRef(back);

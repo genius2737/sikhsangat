@@ -71,7 +71,9 @@ export function typo(variant: TypeVariant, text?: unknown, size?: number, latinL
   const heading = variant === 'display' || variant === 'title' || variant === 'heading';
   const fontSize = size ?? base.fontSize;
   if (hasGurmukhi(text)) {
-    const family = variant === 'bodyStrong' ? fonts.gurmukhiBold : fonts.gurmukhi;
+    const face = variant === 'bodyStrong' ? fonts.gurmukhiBold : fonts.gurmukhi;
+    // A line with Hindi letters too (a name in both): the Gurmukhi face has none, so the browser is told where they are. A phone finds them itself.
+    const family = Platform.OS === 'web' && typeof text === 'string' && DEVANAGARI.test(text) ? `${face}, ${fonts.devanagari}` : face;
     return { ...base, fontFamily: family, fontSize, lineHeight: GURMUKHI_LINE(fontSize) };
   }
   if (typeof text === 'string' && DEVANAGARI.test(text)) {
@@ -106,6 +108,7 @@ export function Screen({ children, padded = true, top, bg, style, wide, grid, on
     <ScrollView
       ref={scroll}
       onLayout={onLayout}
+      keyboardShouldPersistTaps="handled" // a button works at the first tap while the phone's keyboard is open
       style={{ flex: 1, backgroundColor: bg ?? t.bg }}
       contentContainerStyle={[wide ? undefined : grid ? gridColumn : column, padded ? { padding: 20, paddingTop: 8, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
     >

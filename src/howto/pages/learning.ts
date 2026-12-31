@@ -22,7 +22,7 @@ const saPicker: Slide = s('Sa (scale)', { k: 'stepper', from: 'C', to: 'D' }, w(
 const drone: Slide = s('Drone', { k: 'pills', items: [w('Drone off', 'ਡਰੋਨ ਬੰਦ', 'ड्रोन बंद'), SA, w('Pa', 'ਪਾ', 'पा')], pick: 1 }, w(
   'Press Sa, or Pa too, and that note goes on sounding while you play. The two speaker buttons beside them make it softer or louder.',
   'ਸਾ ਦਬਾਓ, ਚਾਹੋ ਤਾਂ ਪਾ ਵੀ। ਉਹ ਸੁਰ ਵਜਾਉਂਦੇ ਸਮੇਂ ਲਗਾਤਾਰ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ। ਨਾਲ ਦੇ ਦੋ ਬਟਨ ਉਸ ਦੀ ਆਵਾਜ਼ ਘਟਾਉਂਦੇ ਜਾਂ ਵਧਾਉਂਦੇ ਹਨ।',
-  'सा दबाएँ, चाहें तो पा भी। वह सुर बजाते समय लगातार चलता रहता है। पास के दो बटन उसकी आवाज़ कम या ज़्यादा करते हैं।'), { at: 'middle' });
+  'सा दबाएँ, चाहें तो पा भी। वह सुर बजाते समय लगातार चलता रहता है। पास के दो बटन उसकी आवाज़ घटाते या बढ़ाते हैं।'), { at: 'middle' });
 const keyOptions: Slide = s(w('Key names on the keyboard', 'ਕੁੰਜੀਆਂ ਉੱਤੇ ਨਾਮ', 'कुंजियों पर नाम'), { k: 'pills', items: [w('One name', 'ਇੱਕ ਨਾਮ', 'एक नाम'), w('Sargam and Western', 'ਸਰਗਮ ਅਤੇ ਪੱਛਮੀ', 'सरगम और पश्चिमी')], pick: 1 }, w(
   'Show one name on each key, or sargam with the Western note under it. On a wide screen “Fit all keys” shows every key at once.',
   'ਹਰ ਕੁੰਜੀ ’ਤੇ ਇੱਕ ਨਾਮ ਵੇਖੋ, ਜਾਂ ਸਰਗਮ ਹੇਠਾਂ ਵੈਸਟਰਨ ਸੁਰ ਵੀ। ਚੌੜੀ ਸਕ੍ਰੀਨ ’ਤੇ “ਸਾਰੀਆਂ ਕੁੰਜੀਆਂ ਇੱਕ ਵਾਰ ਵਿੱਚ” ਸਭ ਕੁੰਜੀਆਂ ਵਿਖਾਉਂਦਾ ਹੈ।',
@@ -815,7 +815,7 @@ export default [
     s('Drone volume', { k: 'stepper', from: '40%', to: '50%' }, w(
       'Make the drone softer or louder, so that you still hear your own voice.',
       'ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ ਜਾਂ ਵਧਾਓ, ਤਾਂ ਜੋ ਆਪਣੀ ਆਵਾਜ਼ ਵੀ ਸੁਣਦੀ ਰਹੇ।',
-      'ड्रोन की आवाज़ कम या ज़्यादा करें, ताकि अपनी आवाज़ भी सुनाई देती रहे।'), { at: 'top', on: ['harm_drone'] }),
+      'ड्रोन की आवाज़ घटाएँ या बढ़ाएँ, ताकि अपनी आवाज़ भी सुनाई देती रहे।'), { at: 'top', on: ['harm_drone'] }),
     s('Pattern', { k: 'dropdown', label: 'Pattern', items: ['Three notes', w('Another pattern', 'ਇੱਕ ਹੋਰ ਪੈਟਰਨ', 'एक और पैटर्न')] }, w(
       'Choose a pattern of notes and whether it goes up, down or both. Plus and minus set how fast it is.',
       'ਸੁਰਾਂ ਦਾ ਪੈਟਰਨ ਚੁਣੋ, ਅਤੇ ਇਹ ਉੱਪਰ ਜਾਵੇ, ਹੇਠਾਂ ਜਾਂ ਦੋਵੇਂ। ਪਲੱਸ-ਮਾਈਨਸ ਸਪੀਡ ਬਦਲਦੇ ਹਨ।',
