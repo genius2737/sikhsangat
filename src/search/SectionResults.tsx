@@ -32,9 +32,9 @@ import { parseTracks, tracksQuery } from '@/library/logic';
 import { cleanPage, pageUrl, toPlayerItem } from '@/kirtanlibrary/logic';
 import { BANIS, baniText } from './hooks';
 import {
-  baniItems, eventItems, filterRows, guruItems, nameItems, radioItems, rankFound, sakhiItems, trackItems,
+  baniItems, eventItems, findRows, guruItems, nameItems, radioItems, rankFound, sakhiItems, trackItems,
   S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter, belowJump, dedupe, gurbaniFound, withoutStrayNames } from './logic';
-import { leadSections } from './sectionOrder';
+import { leadSections, sureSections } from './sectionOrder';
 import { ResultRow } from './ResultRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
@@ -70,10 +70,10 @@ export function ScopeChips({ scope, lang, onPick }: { scope: ScopeId | 'all'; la
   );
 }
 
-type Remote = { query: string; total: number; items: Item[]; failed: boolean } | null;
+type Remote = { query: string; total: number; items: Item[]; failed: boolean; near?: boolean } | null;
 
 // The two big lists live on our server: only a count and the first rows come to the phone.
-function useRemote(query: string, wanted: boolean, load: (q: string) => Promise<{ total: number; items: Item[] }>, attempt: number): Remote {
+function useRemote(query: string, wanted: boolean, load: (q: string) => Promise<{ total: number; items: Item[]; near?: boolean }>, attempt: number): Remote {
   const [state, setState] = useState<Remote>(null);
   useEffect(() => {
     if (!wanted || query.length < 2) { setState(null); return; }
@@ -88,7 +88,7 @@ function useRemote(query: string, wanted: boolean, load: (q: string) => Promise<
 
 // trimmed: rows were left out here (look-alike baby names on a Gurbani search), so "See all" gives no count that the
 // section's own list would not match.
-type Section = { scope: Scope; total: number; hits: Hit[]; loading?: boolean; failed?: boolean; open?: boolean; trimmed?: boolean };
+type Section = { scope: Scope; total: number; hits: Hit[]; loading?: boolean; failed?: boolean; open?: boolean; trimmed?: boolean; near?: boolean };
 
 type Props = {
   query: string; lang: Lang; scope: ScopeId | 'all'; source: SourceFilter;
@@ -120,10 +120,10 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
 
   const kirtan = useRemote(query, on('kirtan_library') && !!API_URL && source === 'all', async (q) => {
     const r = await fetch(pageUrl(API_URL!, { q }, content.version, Platform.OS === 'web'));
-    const page = r.ok ? cleanPage(await r.json(), API_URL || '') : null;
+    const j = r.ok ? await r.json() : null, page = j ? cleanPage(j, API_URL || '') : null;
     if (!page) throw new Error(String(r.status));
     return {
-      total: page.total,
+      total: page.total, near: j.near === true, // only spelled like the words (backend/searchkey.js, findRows)
       items: page.items.slice(0, MAX_SHOWN).map((e): Item => ({
         id: 'kirtan:' + toPlayerItem(e).key, kind: 'track', title: e.title, gurmukhi: e.gurmukhi, detail: e.ragi, // where it comes from is on the Credits page (owner, 29 Dec 2026)
         target: { pathname: '/kirtan-library', params: { q: e.title } }, names: [e.title],
@@ -133,7 +133,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const library = useRemote(query, on('library') && !!API_URL && source === 'all', async (q) => {
     const j = await getJson(`tracks?${tracksQuery({ q, offset: 0, limit: MAX_SHOWN })}`);
     const r = parseTracks(j);
-    return { total: r.total, items: trackItems(r.tracks) };
+    return { total: r.total, near: (j as { near?: boolean } | null)?.near === true, items: trackItems(r.tracks) };
   }, attempt);
 
   // Every list the phone holds, as (item, the words its own screen searches).
@@ -166,21 +166,22 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const gurbani = useMemo(() => gurbaniFound([...local, ...lines], jump), [local, lines, jump]);
   const sections = useMemo(() => {
     const ranked = (items: Item[]) => rankFound(query, items);
-    const found = sectionsFor(shownScopes, scope, source).map((s): Section => {
+    const all = sectionsFor(shownScopes, scope, source).map((s): Section => {
       if (s.id === 'granths') return { scope: s, total: lines.length, hits: lines, open: true };
       if (s.id === 'kirtan' || s.id === 'library') {
         const r = s.id === 'kirtan' ? kirtan : library;
         const wanted = !!API_URL && query.length >= 2;
-        return { scope: s, total: r?.total ?? 0, hits: ranked(r?.items ?? []), loading: wanted && !r, failed: r?.failed };
+        return { scope: s, total: r?.total ?? 0, hits: ranked(r?.items ?? []), loading: wanted && !r, failed: r?.failed, near: r?.near };
       }
-      if (s.id === 'names') return { scope: s, total: names.total, hits: ranked(nameItems(names.names.slice(0, MAX_SHOWN))), loading: names.loading };
+      if (s.id === 'names') return { scope: s, total: names.total, hits: ranked(nameItems(names.names.slice(0, MAX_SHOWN))), loading: names.loading, near: findRows(names.names, query, TEXT_OF.name).near };
       if (s.id === 'other') {
         const hits = local.filter((x) => (x.item.kind === 'go' || x.item.kind === 'person' || x.item.kind === 'vyakhya') && x.item.id !== jump?.item.id);
         return { scope: s, total: hits.length, hits };
       }
-      const found = filterRows(lists[s.id], query, (x) => x.text);
-      return { scope: s, total: found.length, hits: ranked(found.map((x) => x.it)) };
-    }).map((s): Section => {
+      const { rows: found, near } = findRows(lists[s.id], query, (x) => x.text);
+      return { scope: s, total: found.length, hits: ranked(found.map((x) => x.it)), near };
+    });
+    const found = (scope === 'all' ? sureSections(all, query, !!jump) : all).map((s): Section => {
       // In "everywhere", the jump row is already on top, a thing is listed once, and when Gurbani was found baby names
       // stay only on a real name match.
       if (scope !== 'all') return s;

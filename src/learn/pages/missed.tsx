@@ -77,7 +77,7 @@ function Missed() {
             <ScrollTop.Provider value={toTop}>
             <Round
               key={round}
-              name={ct('Practice what I missed')}
+              name="Practice what I missed"
               questions={questions}
               x={x}
               speech={speech}

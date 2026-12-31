@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const artists = require('./artists');
 const adminplay = require('./adminplay');
-const { filterRows, keyOf, soundScore } = require('./searchkey.js');
+const { findRows, keyOf, soundScore } = require('./searchkey.js');
 const { isRemovedTrack } = require('./removed');
 const { mend } = require('./librarymended');
 
@@ -409,7 +409,8 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
       const phrase = squash(q).toLowerCase(); const words = phrase ? phrase.split(' ') : [];
       let hits = shown.filter((t) => (!heading || t.heading === heading) && (!artist || matchArtist(artist)(t)) && (album == null || t.album === album) && (scoped || words.every((w) => t.hay.includes(w))));
       // scoped: across scripts, so a Gurmukhi or Hindi query finds a roman title and the other way round.
-      if (scoped && words.length) hits = filterRows(hits, q, (t) => `${t.hay} ${t.artistGurmukhi || ''}`);
+      let near = false; // as in kirtanlibrary.js
+      if (scoped && words.length) ({ rows: hits, near } = findRows(hits, q, (t) => `${t.hay} ${t.artistGurmukhi || ''}`));
       if (words.length) {
         const starts = words.map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
         const score = (title) => (title.includes(phrase) ? words.length + 1 : 0) + starts.filter((re) => re.test(title)).length;
@@ -419,7 +420,7 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
         hits = hits.map((t, i) => ({ t, s: score(t.title.toLowerCase()) + sound(t.title), i })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.t);
       }
       const lim = Math.max(1, Math.min(MAX_PAGE, limit | 0 || MAX_PAGE)); const off = Math.max(0, offset | 0);
-      return { total: hits.length, offset: off, limit: lim, tracks: hits.slice(off, off + lim).map(pub) };
+      return { total: hits.length, offset: off, limit: lim, tracks: hits.slice(off, off + lim).map(pub), ...(near ? { near } : {}) };
     },
     track(id) { const t = byId.get(id); return t ? pub(t) : null; },
     // Every track, shown or not: its name before and after the dashboard's ragi moves and merges.

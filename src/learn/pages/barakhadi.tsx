@@ -7,7 +7,8 @@ import { useContent } from '@/content';
 import { ScrollRow } from '@/ScrollRow';
 import { isQuick } from '@/learn/adapt';
 import { useAdapt } from '@/learn/adaptStore';
-import { useExperience, useLearn } from '@/learn/hooks';
+import { saveRound, useExperience, useLearn } from '@/learn/hooks';
+import { trackLabel } from '@/learn/logic';
 import { Fold } from '@/learn/home';
 import { Icon } from '@/art/Icon';
 import { LETTERS } from '@/data/gurmukhi';
@@ -54,7 +55,10 @@ export default function Barakhadi() {
     if (ok) setScore((s) => s + 1);
     record(barakhadiTrack(row!), [{ key: q.key, correct: ok }], ok, isQuick(age, Date.now() - shownAt.current));
   };
-  const next = () => { sound.stop(); shownAt.current = Date.now(); setChosen(null); setAt((a) => a + 1); };
+  const next = () => {
+    if (at + 1 === round.length) saveRound(trackLabel(barakhadiTrack(row!)), score, round.length); // My progress lists it
+    sound.stop(); shownAt.current = Date.now(); setChosen(null); setAt((a) => a + 1);
+  };
   const detail = useMemo(() => (picked ? parseKey(picked) : null), [picked]);
 
   if (!on('barakhadi')) return <Screen><Stack.Screen options={{ title: ct('Painti Akhri') }} /><Card><P>{ct('Painti Akhri is not switched on yet.')}</P><HomeButton /></Card></Screen>;

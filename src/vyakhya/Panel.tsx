@@ -1,5 +1,5 @@
 // The Vyakhya panel: on each Nitnem bani, in the Guru Granth Sahib reader (above the text) and on the Vyakhya screen.
-// In the readers it starts with the choice Path only / Path with vyakhya. With vyakhya:
+// In the readers it starts with the choice Paath only / Paath with vyakhya. With vyakhya:
 //   - Listen to vyakhya: the biggest button. One tap plays the path's recording (when one is listed) and then the katha,
 //     back to back, in the app's one shared player. A speaker picker, the next recordings, resume and a sleep timer.
 //   - More recordings: those on a source's page; each row says how it plays (in the app's player where it can).

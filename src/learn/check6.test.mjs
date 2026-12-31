@@ -30,7 +30,8 @@ test('the sixteen word topics are one box, not a wall of chips', () => {
   assert.match(level, /<Dropdown [^\n]*label=\{ct\('Word topic'\)\}/); assert.doesNotMatch(level, /<Pill/);
 });
 test('a round of the sound quiz is kept in My progress, and claims no best score of its own', () => {
-  assert.match(read('src/learn/pages/letters.tsx'), /<Practice onFinish=\{\(n\) => saveRound\(ct\('Sound quiz'\), n, ROUND_LENGTH\)\}/);
+  assert.match(read('src/learn/pages/letters.tsx'), /<Practice onFinish=\{\(n\) => saveRound\('Sound quiz', n, ROUND_LENGTH\)\}/);
+  assert.match(read('src/learn/pages/barakhadi.tsx'), /if \(at \+ 1 === round\.length\) saveRound\(trackLabel\(barakhadiTrack\(row!\)\), score, round\.length\)/, 'and a finished row of Painti Akhri');
   assert.match(read('src/gurmukhi/Practice.tsx'), /best === undefined \? null/);
 });
 test('the day of a finished round is written as a date of the page, not 2026-12-30', () => {

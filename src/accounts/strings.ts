@@ -60,6 +60,7 @@ export const S = {
   hideShort: 'Hide',
   sevaLabel: 'Seva and streak',
   sevaDetail: 'Your diya, points and the sangat board',
+  sevaDiary: 'Your diya and your days', // with the private diary on there are no points and no board
   agree: 'I have read this',
   signUp: 'Make my account',
   signIn: 'Sign in',

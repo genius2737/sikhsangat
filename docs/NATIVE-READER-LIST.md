@@ -443,12 +443,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Press any key to play. Everything here is extra: use it when you want it. | ਵਜਾਉਣ ਲਈ ਕੋਈ ਵੀ ਕੁੰਜੀ ਦਬਾਓ। ਇੱਥੇ ਬਾਕੀ ਸਭ ਵਾਧੂ ਹੈ: ਜਦੋਂ ਚਾਹੋ ਵਰਤੋ। | बजाने के लिए कोई भी कुंजी दबाएँ। यहाँ बाकी सब ज़रूरी नहीं है: जब चाहें इस्तेमाल करें। |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Harmonium | ਹਾਰਮੋਨੀਅਮ | हारमोनियम |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Record (on this phone only) | ਰਿਕਾਰਡ ਕਰੋ (ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ) | रिकॉर्ड करें (केवल इसी फ़ोन में) |
-| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time. | ਇਹ ਤੁਹਾਡੀਆਂ ਦਬਾਈਆਂ ਕੁੰਜੀਆਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ। ਜੇ ਤੁਸੀਂ ਇਹ ਪੰਨਾ ਛੱਡੋ, ਤਾਂ ਜੋ ਵਜਾਇਆ ਹੈ ਉਹ ਸਾਂਭਿਆ ਜਾਂਦਾ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਇਨ੍ਹਾਂ ਨੂੰ ਕਦੇ ਵੀ ਮਿਟਾ ਸਕਦੇ ਹੋ। | यह आपकी दबाई कुंजियाँ और उनका समय रिकॉर्ड करता है, माइक्रोफ़ोन नहीं। अगर आप यह पन्ना छोड़ें, तो जो बजाया है वह सहेजा जाता है। रिकॉर्डिंग इसी फ़ोन में रहती हैं और कभी अपलोड नहीं होतीं। इन्हें कभी भी मिटा सकते हैं। |
+| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Records the keys you press and their timing, not the microphone. If you leave this page, what you have played is saved. Recordings stay on this phone and are never uploaded. Delete them any time. | ਇਹ ਤੁਹਾਡੀਆਂ ਦਬਾਈਆਂ ਕੁੰਜੀਆਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਸਮਾਂ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ, ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ। ਜੇ ਤੁਸੀਂ ਇਹ ਪੰਨਾ ਛੱਡੋ, ਤਾਂ ਜੋ ਵਜਾਇਆ ਹੈ ਉਹ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਇਨ੍ਹਾਂ ਨੂੰ ਕਦੇ ਵੀ ਮਿਟਾ ਸਕਦੇ ਹੋ। | यह आपकी दबाई कुंजियाँ और उनका समय रिकॉर्ड करता है, माइक्रोफ़ोन नहीं। अगर आप यह पन्ना छोड़ें, तो जो बजाया है वह सहेजा जाता है। रिकॉर्डिंग इसी फ़ोन में रहती हैं और कभी अपलोड नहीं होतीं। इन्हें कभी भी मिटा सकते हैं। |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Recording {time} (up to {n} minutes) | ਰਿਕਾਰਡਿੰਗ {time} ({n} ਮਿੰਟ ਤੱਕ) | रिकॉर्डिंग {time} ({n} मिनट तक) |
-| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Nothing was played, so nothing was saved. | ਕੁਝ ਨਹੀਂ ਵਜਾਇਆ ਗਿਆ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਸਾਂਭਿਆ ਗਿਆ। | कुछ नहीं बजाया गया, इसलिए कुछ नहीं सहेजा गया। |
-| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Saved: {name} | ਸਾਂਭਿਆ ਗਿਆ: {name} | सहेजा गया: {name} |
-| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Stop and save | ਰੋਕੋ ਅਤੇ ਸਾਂਭੋ | रोकें और सहेजें |
-| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Full: {n} saved, delete one first | ਭਰ ਗਿਆ: {n} ਸਾਂਭੀਆਂ ਹਨ, ਪਹਿਲਾਂ ਇੱਕ ਮਿਟਾਓ | भर गया: {n} सहेजी हैं, पहले एक मिटाएँ |
+| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Nothing was played, so nothing was saved. | ਕੁਝ ਨਹੀਂ ਵਜਾਇਆ ਗਿਆ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ ਗਿਆ। | कुछ नहीं बजाया गया, इसलिए कुछ नहीं सहेजा गया। |
+| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Saved: {name} | ਸੰਭਾਲਿਆ ਗਿਆ: {name} | सहेजा गया: {name} |
+| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Stop and save | ਰੋਕੋ ਅਤੇ ਸੰਭਾਲੋ | रोकें और सहेजें |
+| app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Full: {n} saved, delete one first | ਭਰ ਗਿਆ: {n} ਸੰਭਾਲੀਆਂ ਹਨ, ਪਹਿਲਾਂ ਇੱਕ ਮਿਟਾਓ | भर गया: {n} सहेजी हैं, पहले एक मिटाएँ |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Start recording | ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਕਰੋ | रिकॉर्डिंग शुरू करें |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | Practice {n} ({date}) | ਅਭਿਆਸ {n} ({date}) | अभ्यास {n} ({date}) |
 | app/harmonium/instrument.tsx (Play freely and record) (NEW DRAFT) | {time} · {n} notes | {time} · {n} ਸੁਰ | {time} · {n} सुर |
@@ -470,7 +470,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Sa + Ga + Pa (bright, home) | ਸਾ + ਗਾ + ਪਾ (ਚਮਕਦਾਰ, ਘਰ) | सा + ग + प (उजला, घर) |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Ma + Dha + high Sa (moving away) | ਮਾ + ਧਾ + ਉੱਚਾ ਸਾ (ਦੂਰ ਜਾਂਦਾ) | म + ध + ऊँचा सा (दूर जाता) |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Pa + Ni + high Re (leaning back towards Sa) | ਪਾ + ਨੀ + ਉੱਚਾ ਰੇ (ਵਾਪਸ ਸਾ ਵੱਲ ਝੁਕਦਾ) | प + नि + ऊँचा रे (वापस सा की ओर झुकता) |
-| app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Open the notation key | ਸੁਰਲਿਪੀ ਦੀ ਕੁੰਜੀ ਖੋਲ੍ਹੋ | स्वरलिपि की कुंजी खोलें |
+| app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Open the notation key | ਸੰਕੇਤਾਂ ਦੀ ਕੁੰਜੀ ਖੋਲ੍ਹੋ | संकेतों की कुंजी खोलें |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Play freely and record | ਖੁੱਲ੍ਹ ਕੇ ਵਜਾਓ ਅਤੇ ਰਿਕਾਰਡ ਕਰੋ | खुलकर बजाएँ और रिकॉर्ड करें |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | Practice pieces ({done} of {total} played through) | ਅਭਿਆਸ ਦੀਆਂ ਰਚਨਾਵਾਂ ({total} ਵਿੱਚੋਂ {done} ਪੂਰੀਆਂ ਵਜਾਈਆਂ) | अभ्यास की रचनाएँ ({total} में से {done} पूरी बजाईं) |
 | app/harmonium/lesson.tsx (a chapter's practice) (NEW DRAFT) | To finish this lesson ({done} of {total}) | ਇਹ ਸਬਕ ਪੂਰਾ ਕਰਨ ਲਈ ({total} ਵਿੱਚੋਂ {done}) | यह पाठ पूरा करने के लिए ({total} में से {done}) |
@@ -518,8 +518,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | {a} of {b} notes near the beat. | {b} ਵਿੱਚੋਂ {a} ਸੁਰ ਤਾਲ ਦੇ ਨੇੜੇ। | {b} में से {a} सुर ताल के पास। |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | Play again | ਦੁਬਾਰਾ ਵਜਾਓ | फिर से बजाएँ |
 | app/harmonium/play.tsx (one piece) (NEW DRAFT) | {a} of {b} notes played | {b} ਵਿੱਚੋਂ {a} ਸੁਰ ਵਜਾਏ | {b} में से {a} सुर बजाए |
-| app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Practice what I missed | ਜੋ ਰਹਿ ਗਿਆ ਉਸ ਦਾ ਅਭਿਆਸ | जो छूट गया उसका अभ्यास |
-| app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list. | ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਜਿਨ੍ਹਾਂ ਸੁਰਾਂ ਨੂੰ ਸੰਕੇਤ ਦੀ ਲੋੜ ਪਈ, ਉਹ ਇੱਥੇ ਸਾਂਭੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਫ਼ੋਨ ਵਿੱਚ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ। ਹਰ ਇੱਕ ਨੂੰ ਸਹੀ ਵਜਾਓ ਤਾਂ ਉਹ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟ ਜਾਂਦਾ ਹੈ। | यहाँ से शुरू करें में जिन सुरों को संकेत की ज़रूरत पड़ी, वे यहाँ सहेजे जाते हैं, इसी फ़ोन में, जब तक आप ऑनलाइन न सहेजें। हर एक को सही बजाएँ तो वह सूची से हट जाता है। |
+| app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Practice what I missed | ਜੋ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ | जो छूटा उसका अभ्यास |
+| app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Notes that needed a hint in Start here are saved here, on this phone unless you save online. Play each one right and it comes off the list. | ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਜਿਨ੍ਹਾਂ ਸੁਰਾਂ ਨੂੰ ਸੰਕੇਤ ਦੀ ਲੋੜ ਪਈ, ਉਹ ਇੱਥੇ ਸੰਭਾਲੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਫ਼ੋਨ ਵਿੱਚ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਆਨਲਾਈਨ ਨਾ ਸੰਭਾਲੋ। ਹਰ ਇੱਕ ਨੂੰ ਸਹੀ ਵਜਾਓ ਤਾਂ ਉਹ ਸੂਚੀ ਵਿੱਚੋਂ ਹਟ ਜਾਂਦਾ ਹੈ। | यहाँ से शुरू करें में जिन सुरों को संकेत की ज़रूरत पड़ी, वे यहाँ सहेजे जाते हैं, इसी फ़ोन में, जब तक आप ऑनलाइन न सहेजें। हर एक को सही बजाएँ तो वह सूची से हट जाता है। |
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Notes | ਸੁਰ | सुर |
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Practise these notes | ਇਨ੍ਹਾਂ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ ਕਰੋ | इन सुरों का अभ्यास करें |
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Steps to try again | ਦੁਬਾਰਾ ਅਜ਼ਮਾਉਣ ਵਾਲੇ ਕਦਮ | फिर से आज़माने वाले कदम |
@@ -531,7 +531,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Keep it | ਰੱਖੋ | रखें |
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Clear this list | ਇਹ ਸੂਚੀ ਖ਼ਾਲੀ ਕਰੋ | यह सूची खाली करें |
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Nothing to practise right now. | ਇਸ ਵੇਲੇ ਅਭਿਆਸ ਲਈ ਕੁਝ ਨਹੀਂ। | अभी अभ्यास के लिए कुछ नहीं। |
-| app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | When a note needs a hint in Start here, it is saved here so you can come back to it. | ਜਦੋਂ ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਕਿਸੇ ਸੁਰ ਨੂੰ ਸੰਕੇਤ ਦੀ ਲੋੜ ਪੈਂਦੀ ਹੈ, ਉਹ ਇੱਥੇ ਸਾਂਭਿਆ ਜਾਂਦਾ ਹੈ ਤਾਂ ਜੋ ਤੁਸੀਂ ਉਸ ਕੋਲ ਵਾਪਸ ਆ ਸਕੋ। | जब यहाँ से शुरू करें में किसी सुर को संकेत की ज़रूरत पड़ती है, वह यहाँ सहेजा जाता है ताकि आप उस पर वापस आ सकें। |
+| app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | When a note needs a hint in Start here, it is saved here so you can come back to it. | ਜਦੋਂ ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ ਵਿੱਚ ਕਿਸੇ ਸੁਰ ਨੂੰ ਸੰਕੇਤ ਦੀ ਲੋੜ ਪੈਂਦੀ ਹੈ, ਉਹ ਇੱਥੇ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ ਤਾਂ ਜੋ ਤੁਸੀਂ ਉਸ ਕੋਲ ਵਾਪਸ ਆ ਸਕੋ। | जब यहाँ से शुरू करें में किसी सुर को संकेत की ज़रूरत पड़ती है, वह यहाँ सहेजा जाता है ताकि आप उस पर वापस आ सकें। |
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Practise again | ਦੁਬਾਰਾ ਅਭਿਆਸ ਕਰੋ | फिर से अभ्यास करें |
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Note {n} of {total} | {total} ਵਿੱਚੋਂ ਸੁਰ {n} | {total} में से सुर {n} |
 | app/harmonium/missed.tsx (Practice what I missed) (NEW DRAFT) | Play {name}: the glowing key | {name} ਵਜਾਓ: ਚਮਕਦੀ ਕੁੰਜੀ | {name} बजाएँ: चमकती कुंजी |
@@ -571,7 +571,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | No shabad has notes yet. They are worked out from Library recordings that have a tune guide, and appear here by themselves. | ਹਾਲੇ ਕਿਸੇ ਸ਼ਬਦ ਦੇ ਸੁਰ ਨਹੀਂ ਹਨ। ਇਹ ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਉਨ੍ਹਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਤੋਂ ਕੱਢੇ ਜਾਂਦੇ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਧੁਨ ਦੀ ਸੇਧ ਹੈ, ਅਤੇ ਆਪਣੇ-ਆਪ ਇੱਥੇ ਆ ਜਾਂਦੇ ਹਨ। | अभी किसी शबद के सुर नहीं हैं। ये लाइब्रेरी की उन रिकॉर्डिंग से निकाले जाते हैं जिनमें धुन की गाइड है, और अपने-आप यहाँ आ जाते हैं। |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Each shabad is taught from one real recording in the Library. Hear the ragi sing a line, then play the same notes on the keys. | ਹਰ ਸ਼ਬਦ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਇੱਕ ਅਸਲ ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਸਿਖਾਇਆ ਜਾਂਦਾ ਹੈ। ਰਾਗੀ ਨੂੰ ਇੱਕ ਤੁਕ ਗਾਉਂਦਿਆਂ ਸੁਣੋ, ਫਿਰ ਕੁੰਜੀਆਂ ਉੱਤੇ ਉਹੀ ਸੁਰ ਵਜਾਓ। | हर शबद लाइब्रेरी की एक असली रिकॉर्डिंग से सिखाया जाता है। रागी को एक पंक्ति गाते सुनें, फिर कुंजियों पर वही सुर बजाएँ। |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | The app worked these notes out from the ragi's singing. A shabad stays marked "to be checked by a teacher" until a teacher has checked it. | ਐਪ ਨੇ ਇਹ ਸੁਰ ਰਾਗੀ ਦੇ ਗਾਇਨ ਤੋਂ ਕੱਢੇ ਹਨ। ਜਦੋਂ ਤੱਕ ਕੋਈ ਉਸਤਾਦ ਜਾਂਚ ਨਾ ਲਵੇ, ਸ਼ਬਦ ਉੱਤੇ "ਉਸਤਾਦ ਵੱਲੋਂ ਜਾਂਚ ਬਾਕੀ" ਲਿਖਿਆ ਰਹਿੰਦਾ ਹੈ। | ऐप ने ये सुर रागी के गायन से निकाले हैं। जब तक कोई उस्ताद जाँच न ले, शबद पर "उस्ताद द्वारा जाँच बाकी" लिखा रहता है। |
-| app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Offline: showing the shabads saved on this phone. Hearing the ragi needs the internet. | ਆਫ਼ਲਾਈਨ: ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸਾਂਭੇ ਸ਼ਬਦ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ। ਰਾਗੀ ਨੂੰ ਸੁਣਨ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। | ऑफ़लाइन: इस फ़ोन में सहेजे शबद दिखाए जा रहे हैं। रागी को सुनने के लिए इंटरनेट चाहिए। |
+| app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | Offline: showing the shabads saved on this phone. Hearing the ragi needs the internet. | ਆਫ਼ਲਾਈਨ: ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸੰਭਾਲੇ ਸ਼ਬਦ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ। ਰਾਗੀ ਨੂੰ ਸੁਣਨ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ। | ऑफ़लाइन: इस फ़ोन में सहेजे शबद दिखाए जा रहे हैं। रागी को सुनने के लिए इंटरनेट चाहिए। |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | {n} shabad | {n} ਸ਼ਬਦ | {n} शबद |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | {n} shabads | {n} ਸ਼ਬਦ | {n} शबद |
 | app/harmonium/shabads.tsx and shabad.tsx (Shabads with notes) (NEW DRAFT) | {n} line with notes | ਸੁਰਾਂ ਵਾਲੀ {n} ਤੁਕ | सुरों वाली {n} पंक्ति |
@@ -640,8 +640,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Sa drone off | ਸਾ ਡਰੋਨ ਬੰਦ | सा ड्रोन बंद |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Pa drone on | ਪਾ ਡਰੋਨ ਚਾਲੂ | प ड्रोन चालू |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Pa drone off | ਪਾ ਡਰੋਨ ਬੰਦ | प ड्रोन बंद |
-| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone softer | ਡਰੋਨ ਹੌਲੀ | ड्रोन धीमा |
-| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone louder | ਡਰੋਨ ਉੱਚਾ | ड्रोन तेज़ |
+| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone softer | ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ | ड्रोन की आवाज़ कम करें |
+| src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone louder | ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਵਧਾਓ | ड्रोन की आवाज़ बढ़ाएँ |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Drone at {n}%. It stops when you leave the harmonium or the app. | ਡਰੋਨ {n}% ਉੱਤੇ। ਹਾਰਮੋਨੀਅਮ ਜਾਂ ਐਪ ਛੱਡਣ ਤੇ ਇਹ ਰੁਕ ਜਾਂਦਾ ਹੈ। | ड्रोन {n}% पर। हारमोनियम या ऐप छोड़ने पर यह रुक जाता है। |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | A held Sa (and Pa) to sing and play against. | ਨਾਲ ਗਾਉਣ ਅਤੇ ਵਜਾਉਣ ਲਈ ਟਿਕਿਆ ਸਾ (ਅਤੇ ਪਾ)। | साथ गाने और बजाने के लिए टिका हुआ सा (और प)। |
 | src/harmonium/components.tsx (key names, Sa, bellows, drone, metronome, taal, notation) (NEW DRAFT) | Metronome | ਮੈਟਰੋਨੋਮ | मेट्रोनोम |
@@ -674,7 +674,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Sing or play a real harmonium near the phone, and it tells you which note it hears. Press a key first to check that note. | ਫ਼ੋਨ ਦੇ ਨੇੜੇ ਗਾਓ ਜਾਂ ਅਸਲ ਹਾਰਮੋਨੀਅਮ ਵਜਾਓ, ਅਤੇ ਇਹ ਦੱਸੇਗਾ ਕਿ ਕਿਹੜਾ ਸੁਰ ਸੁਣਦਾ ਹੈ। ਕਿਸੇ ਸੁਰ ਦੀ ਜਾਂਚ ਲਈ ਪਹਿਲਾਂ ਉਸ ਦੀ ਕੁੰਜੀ ਦਬਾਓ। | फ़ोन के पास गाएँ या असली हारमोनियम बजाएँ, और यह बताएगा कि कौन सा सुर सुनाई देता है। किसी सुर की जाँच के लिए पहले उसकी कुंजी दबाएँ। |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Sing or play the note on a real harmonium near the phone, and it tells you if it is right. | ਫ਼ੋਨ ਦੇ ਨੇੜੇ ਇਹ ਸੁਰ ਗਾਓ ਜਾਂ ਅਸਲ ਹਾਰਮੋਨੀਅਮ ਉੱਤੇ ਵਜਾਓ, ਅਤੇ ਇਹ ਦੱਸੇਗਾ ਕਿ ਸਹੀ ਹੈ ਜਾਂ ਨਹੀਂ। | फ़ोन के पास यह सुर गाएँ या असली हारमोनियम पर बजाएँ, और यह बताएगा कि सही है या नहीं। |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Listen to me | ਮੈਨੂੰ ਸੁਣੋ | मुझे सुनें |
-| src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | This uses the phone's microphone to hear the note you sing or play. It listens only while Listen to me is on. Everything happens on this phone: nothing is recorded, saved or sent anywhere. | ਇਹ ਤੁਹਾਡੇ ਗਾਏ ਜਾਂ ਵਜਾਏ ਸੁਰ ਨੂੰ ਸੁਣਨ ਲਈ ਫ਼ੋਨ ਦਾ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਰਤਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਉਦੋਂ ਸੁਣਦਾ ਹੈ ਜਦੋਂ ਮੈਨੂੰ ਸੁਣੋ ਚਾਲੂ ਹੋਵੇ। ਸਭ ਕੁਝ ਇਸੇ ਫ਼ੋਨ ਉੱਤੇ ਹੁੰਦਾ ਹੈ: ਕੁਝ ਵੀ ਰਿਕਾਰਡ, ਸਾਂਭਿਆ ਜਾਂ ਕਿਤੇ ਭੇਜਿਆ ਨਹੀਂ ਜਾਂਦਾ। | यह आपके गाए या बजाए सुर को सुनने के लिए फ़ोन का माइक्रोफ़ोन इस्तेमाल करता है। यह केवल तभी सुनता है जब मुझे सुनें चालू हो। सब कुछ इसी फ़ोन पर होता है: कुछ भी रिकॉर्ड, सहेजा या कहीं भेजा नहीं जाता। |
+| src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | This uses the phone's microphone to hear the note you sing or play. It listens only while Listen to me is on. Everything happens on this phone: nothing is recorded, saved or sent anywhere. | ਇਹ ਤੁਹਾਡੇ ਗਾਏ ਜਾਂ ਵਜਾਏ ਸੁਰ ਨੂੰ ਸੁਣਨ ਲਈ ਫ਼ੋਨ ਦਾ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਰਤਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਉਦੋਂ ਸੁਣਦਾ ਹੈ ਜਦੋਂ ਮੈਨੂੰ ਸੁਣੋ ਚਾਲੂ ਹੋਵੇ। ਸਭ ਕੁਝ ਇਸੇ ਫ਼ੋਨ ਉੱਤੇ ਹੁੰਦਾ ਹੈ: ਕੁਝ ਵੀ ਰਿਕਾਰਡ, ਸੰਭਾਲਿਆ ਜਾਂ ਕਿਤੇ ਭੇਜਿਆ ਨਹੀਂ ਜਾਂਦਾ। | यह आपके गाए या बजाए सुर को सुनने के लिए फ़ोन का माइक्रोफ़ोन इस्तेमाल करता है। यह केवल तभी सुनता है जब मुझे सुनें चालू हो। सब कुछ इसी फ़ोन पर होता है: कुछ भी रिकॉर्ड, सहेजा या कहीं भेजा नहीं जाता। |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Allow the microphone | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ | माइक्रोफ़ोन की अनुमति दें |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Not now | ਹੁਣ ਨਹੀਂ | अभी नहीं |
 | src/harmonium/coachUi.tsx (Listen to me, the coach line) (NEW DRAFT) | Asking for the microphone... | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਮੰਗ ਰਹੇ ਹਾਂ... | माइक्रोफ़ोन की अनुमति माँग रहे हैं... |
@@ -791,9 +791,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Move my voice later against the music | ਮੇਰੀ ਆਵਾਜ਼ ਨੂੰ ਸੰਗੀਤ ਤੋਂ ਬਾਅਦ ਵਿੱਚ ਕਰੋ | मेरी आवाज़ को संगीत से बाद में करें |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Put my voice back where it was recorded | ਮੇਰੀ ਆਵਾਜ਼ ਨੂੰ ਉੱਥੇ ਵਾਪਸ ਰੱਖੋ ਜਿੱਥੇ ਉਹ ਰਿਕਾਰਡ ਹੋਈ ਸੀ | मेरी आवाज़ को वहीं वापस रखें जहाँ वह रिकॉर्ड हुई थी |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | If your voice sounds behind the music, move it earlier while it plays. | ਜੇ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਸੰਗੀਤ ਤੋਂ ਪਿੱਛੇ ਲੱਗੇ, ਤਾਂ ਚੱਲਦਿਆਂ ਇਸ ਨੂੰ ਪਹਿਲਾਂ ਕਰੋ। | अगर आपकी आवाज़ संगीत से पीछे लगे, तो चलते समय इसे पहले करें। |
-| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Save my recording | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸਾਂਭੋ | मेरी रिकॉर्डिंग सहेजें |
-| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Your voice is saved on its own: the kirtan's music is the artist's, so it is not put in the file. | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਕੱਲੀ ਸਾਂਭੀ ਜਾਂਦੀ ਹੈ: ਕੀਰਤਨ ਦਾ ਸੰਗੀਤ ਕਲਾਕਾਰ ਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਫ਼ਾਈਲ ਵਿੱਚ ਨਹੀਂ ਪਾਇਆ ਜਾਂਦਾ। | आपकी आवाज़ अकेली सहेजी जाती है: कीर्तन का संगीत कलाकार का है, इसलिए वह फ़ाइल में नहीं डाला जाता। |
-| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The recording could not be saved on this device. | ਰਿਕਾਰਡਿੰਗ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਸਾਂਭੀ ਨਹੀਂ ਜਾ ਸਕੀ। | रिकॉर्डिंग इस डिवाइस पर सहेजी नहीं जा सकी। |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Save my recording | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸੰਭਾਲੋ | मेरी रिकॉर्डिंग सहेजें |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Your voice is saved on its own: the kirtan's music is the artist's, so it is not put in the file. | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਕੱਲੀ ਸੰਭਾਲੀ ਜਾਂਦੀ ਹੈ: ਕੀਰਤਨ ਦਾ ਸੰਗੀਤ ਕਲਾਕਾਰ ਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਫ਼ਾਈਲ ਵਿੱਚ ਨਹੀਂ ਪਾਇਆ ਜਾਂਦਾ। | आपकी आवाज़ अकेली सहेजी जाती है: कीर्तन का संगीत कलाकार का है, इसलिए वह फ़ाइल में नहीं डाला जाता। |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The recording could not be saved on this device. | ਰਿਕਾਰਡਿੰਗ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾ ਸਕੀ। | रिकॉर्डिंग इस डिवाइस पर सहेजी नहीं जा सकी। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Line by line | ਪੰਕਤੀ ਦਰ ਪੰਕਤੀ | पंक्ति दर पंक्ति |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Not heard | ਸੁਣਿਆ ਨਹੀਂ ਗਿਆ | सुनाई नहीं दिया |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Perfect | ਬਿਲਕੁਲ ਸਹੀ | बिल्कुल सही |
@@ -1460,12 +1460,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Historical Gurdwaras | ਇਤਿਹਾਸਕ ਗੁਰਦੁਆਰੇ | ऐतिहासिक गुरुद्वारे |
 | Home, Nitnem, Settings, the reader, Gurdwara cards and Baby names (the drafts of docs/NATIVE-CHECK-217.csv, still not checked) (NEW DRAFT) | Black keys here: {names} | ਇੱਥੇ ਕਾਲੀਆਂ ਕੁੰਜੀਆਂ: {names} | यहाँ काली कुंजियाँ: {names} |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Katha that explains each bani and each part of Guru Granth Sahib, shared by its sources. Choose a bani or an Ang range. | ਹਰ ਬਾਣੀ ਅਤੇ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਹਰ ਹਿੱਸੇ ਦੀ ਕਥਾ, ਇਸ ਦੇ ਸਰੋਤਾਂ ਵੱਲੋਂ ਸਾਂਝੀ ਕੀਤੀ ਹੋਈ। ਕੋਈ ਬਾਣੀ ਜਾਂ ਅੰਗ ਚੁਣੋ। | हर बाणी और गुरु ग्रंथ साहिब के हर भाग की कथा, इसके स्रोतों द्वारा साझा की हुई। कोई बाणी या अंग चुनें। |
-| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Path only | ਸਿਰਫ਼ ਪਾਠ | केवल पाठ |
-| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Path with vyakhya | ਪਾਠ ਨਾਲ ਵਿਆਖਿਆ | पाठ के साथ व्याख्या |
+| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Paath only | ਸਿਰਫ਼ ਪਾਠ | केवल पाठ |
+| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Paath with vyakhya | ਪਾਠ ਨਾਲ ਵਿਆਖਿਆ | पाठ के साथ व्याख्या |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Hear the bani, then its katha, one after the other. | ਪਹਿਲਾਂ ਬਾਣੀ ਸੁਣੋ, ਫਿਰ ਉਸ ਦੀ ਕਥਾ, ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ। | पहले बाणी सुनें, फिर उसकी कथा, एक के बाद एक। |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Listen to vyakhya | ਵਿਆਖਿਆ ਸੁਣੋ | व्याख्या सुनें |
-| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Listen: path, then vyakhya | ਸੁਣੋ: ਪਾਠ, ਫਿਰ ਵਿਆਖਿਆ | सुनें: पाठ, फिर व्याख्या |
-| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | No recording of this path is listed, so the katha plays on its own. You can read the path above first. | ਇਸ ਪਾਠ ਦੀ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ, ਇਸ ਲਈ ਸਿਰਫ਼ ਕਥਾ ਚੱਲਦੀ ਹੈ। ਤੁਸੀਂ ਪਹਿਲਾਂ ਉੱਪਰ ਪਾਠ ਪੜ੍ਹ ਸਕਦੇ ਹੋ। | इस पाठ की कोई रिकॉर्डिंग सूची में नहीं है, इसलिए केवल कथा चलती है। आप पहले ऊपर पाठ पढ़ सकते हैं। |
+| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Listen: paath, then vyakhya | ਸੁਣੋ: ਪਾਠ, ਫਿਰ ਵਿਆਖਿਆ | सुनें: पाठ, फिर व्याख्या |
+| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | No recording of this paath is listed, so the katha plays on its own. You can read the paath above first. | ਇਸ ਪਾਠ ਦੀ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ, ਇਸ ਲਈ ਸਿਰਫ਼ ਕਥਾ ਚੱਲਦੀ ਹੈ। ਤੁਸੀਂ ਪਹਿਲਾਂ ਉੱਪਰ ਪਾਠ ਪੜ੍ਹ ਸਕਦੇ ਹੋ। | इस पाठ की कोई रिकॉर्डिंग सूची में नहीं है, इसलिए केवल कथा चलती है। आप पहले ऊपर पाठ पढ़ सकते हैं। |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Opens in the source's own player | ਸਰੋਤ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ | स्रोत के अपने प्लेयर में खुलता है |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Read the written vyakhya | ਲਿਖੀ ਹੋਈ ਵਿਆਖਿਆ ਪੜ੍ਹੋ | लिखी हुई व्याख्या पढ़ें |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | No vyakhya is listed for this yet. The list grows as sources are added and checked. | ਇਸ ਲਈ ਅਜੇ ਕੋਈ ਵਿਆਖਿਆ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ। ਜਿਵੇਂ ਸਰੋਤ ਜੋੜੇ ਅਤੇ ਪਰਖੇ ਜਾਂਦੇ ਹਨ, ਸੂਚੀ ਵਧਦੀ ਹੈ। | इसके लिए अभी कोई व्याख्या सूची में नहीं है। जैसे-जैसे स्रोत जोड़े और जाँचे जाते हैं, सूची बढ़ती है। |
@@ -1492,7 +1492,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Speaker: {name}, from {source} | ਕਥਾਵਾਚਕ: {name}, ਸਰੋਤ {source} | कथावाचक: {name}, स्रोत {source} |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Choose a bani or an Ang range from the Vyakhya list. | ਵਿਆਖਿਆ ਦੀ ਸੂਚੀ ਵਿੱਚੋਂ ਕੋਈ ਬਾਣੀ ਜਾਂ ਅੰਗ ਚੁਣੋ। | व्याख्या की सूची में से कोई बाणी या अंग चुनें। |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | See all vyakhya | ਸਾਰੀ ਵਿਆਖਿਆ ਵੇਖੋ | सारी व्याख्या देखें |
-| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Read the path | ਪਾਠ ਪੜ੍ਹੋ | पाठ पढ़ें |
+| app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Read the paath | ਪਾਠ ਪੜ੍ਹੋ | पाठ पढ़ें |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Read from Ang {n} | ਅੰਗ {n} ਤੋਂ ਪੜ੍ਹੋ | अंग {n} से पढ़ें |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Pause vyakhya | ਵਿਆਖਿਆ ਰੋਕੋ | व्याख्या रोकें |
 | app/vyakhya/index.tsx, app/vyakhya/topic.tsx, src/vyakhya/Panel.tsx (Vyakhya: the list, one topic, and the panel on a bani and an Ang) (NEW DRAFT) | Play vyakhya | ਵਿਆਖਿਆ ਚਲਾਓ | व्याख्या चलाएँ |
@@ -2404,7 +2404,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | See and change | ਵੇਖੋ ਅਤੇ ਬਦਲੋ | देखें और बदलें |
 | src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Change the words | ਸ਼ਬਦ ਬਦਲੋ | शब्द बदलें |
 | src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Sound and look | ਆਵਾਜ਼ ਅਤੇ ਦਿੱਖ | आवाज़ और रूप |
-| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Daily reminder | ਰੋਜ਼ ਯਾਦ ਕਰਾਓ | रोज़ याद दिलाएँ |
+| src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Daily reminder | ਰੋਜ਼ ਯਾਦ ਦਿਵਾਓ | रोज़ याद दिलाएँ |
 | src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Voice | ਆਵਾਜ਼ | आवाज़ |
 | src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Voice volume | ਆਵਾਜ਼ ਦੀ ਉੱਚਾਈ | आवाज़ की ऊँचाई |
 | src/affirmations/strings.ts (Positive affirmations: themes, voice, sound and look) (NEW DRAFT) | Background sound | ਪਿਛੋਕੜ ਦੀ ਧੁਨ | पृष्ठभूमि की ध्वनि |
@@ -2526,7 +2526,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | A round of the level before it, which you already passed, settles the fingers before you try again. | ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲੇ ਪੱਧਰ ਦਾ ਇੱਕ ਗੇੜ, ਜੋ ਤੁਸੀਂ ਪਾਸ ਕਰ ਚੁੱਕੇ ਹੋ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਤੋਂ ਪਹਿਲਾਂ ਉਂਗਲਾਂ ਨੂੰ ਟਿਕਾ ਦਿੰਦਾ ਹੈ। | इससे पहले वाले स्तर का एक दौर, जो आप पास कर चुके हैं, फिर प्रयास से पहले उँगलियों को सधा देता है। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Practise my weak notes first | ਪਹਿਲਾਂ ਮੇਰੇ ਕਮਜ਼ੋਰ ਸੁਰਾਂ ਦਾ ਅਭਿਆਸ | पहले मेरे कमज़ोर सुरों का अभ्यास |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | A short round of only the notes you miss most: {surs}, each between steady neighbours. | ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਸੁਰਾਂ ਦਾ ਛੋਟਾ ਗੇੜ ਜੋ ਸਭ ਤੋਂ ਵੱਧ ਖੁੰਝਦੇ ਹਨ: {surs}, ਹਰ ਇੱਕ ਪੱਕੇ ਗੁਆਂਢੀ ਸੁਰਾਂ ਵਿਚਕਾਰ। | केवल उन सुरों का छोटा दौर जो सबसे अधिक छूटते हैं: {surs}, हर एक जाने-पहचाने पड़ोसी सुरों के बीच। |
-| src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Your saved marks show {surs}. | ਤੁਹਾਡੇ ਸਾਂਭੇ ਅੰਕ ਦੱਸਦੇ ਹਨ: {surs}। | आपके सहेजे अंक बताते हैं: {surs}। |
+| src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Your saved marks show {surs}. | ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਅੰਕ ਦੱਸਦੇ ਹਨ: {surs}। | आपके सहेजे अंक बताते हैं: {surs}। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | A few minutes on just those notes makes every level easier straight after. | ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਸੁਰਾਂ ਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਹਰ ਪੱਧਰ ਤੁਰੰਤ ਸੌਖਾ ਹੋ ਜਾਂਦਾ ਹੈ। | केवल उन सुरों पर कुछ मिनट देने से हर स्तर तुरंत आसान हो जाता है। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | A few minutes on just those notes makes level {n} easier straight after. | ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਸੁਰਾਂ ਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਪੱਧਰ {n} ਤੁਰੰਤ ਸੌਖਾ ਹੋ ਜਾਂਦਾ ਹੈ। | केवल उन सुरों पर कुछ मिनट देने से स्तर {n} तुरंत आसान हो जाता है। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Press the key that glows. Look at it before you press, not after. | ਜੋ ਕੁੰਜੀ ਚਮਕਦੀ ਹੈ ਉਹ ਦਬਾਓ। ਦਬਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਵੇਖੋ, ਬਾਅਦ ਵਿੱਚ ਨਹੀਂ। | जो कुंजी चमकती है उसे दबाएँ। दबाने से पहले देखें, बाद में नहीं। |
@@ -2559,7 +2559,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | You played {n} notes through to the end. | ਤੁਸੀਂ {n} ਸੁਰ ਅੰਤ ਤੱਕ ਵਜਾਏ। | आपने {n} सुर अंत तक बजाए। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | You started the round. | ਤੁਸੀਂ ਗੇੜ ਸ਼ੁਰੂ ਕੀਤਾ। | आपने दौर शुरू किया। |
 | src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Nothing to fix. Keep the same calm pace. | ਕੁਝ ਠੀਕ ਕਰਨ ਵਾਲਾ ਨਹੀਂ। ਇਹੀ ਸ਼ਾਂਤ ਰਫ਼ਤਾਰ ਰੱਖੋ। | कुछ ठीक करने को नहीं। यही शांत गति रखें। |
-| src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Your teacher guide: this round is {surs}, the notes your saved marks show you miss most. | ਤੁਹਾਡਾ ਸਹਾਇਕ: ਇਸ ਗੇੜ ਵਿੱਚ {surs} ਹਨ, ਜੋ ਤੁਹਾਡੇ ਸਾਂਭੇ ਅੰਕਾਂ ਅਨੁਸਾਰ ਸਭ ਤੋਂ ਵੱਧ ਖੁੰਝਦੇ ਹਨ। | आपका सहायक: इस दौर में {surs} हैं, जो आपके सहेजे अंकों के अनुसार सबसे अधिक छूटते हैं। |
+| src/harmonium/tutor/teacher.ts (Harmonium tutor: Your teacher guide) (NEW DRAFT) | Your teacher guide: this round is {surs}, the notes your saved marks show you miss most. | ਤੁਹਾਡਾ ਸਹਾਇਕ: ਇਸ ਗੇੜ ਵਿੱਚ {surs} ਹਨ, ਜੋ ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਅੰਕਾਂ ਅਨੁਸਾਰ ਸਭ ਤੋਂ ਵੱਧ ਖੁੰਝਦੇ ਹਨ। | आपका सहायक: इस दौर में {surs} हैं, जो आपके सहेजे अंकों के अनुसार सबसे अधिक छूटते हैं। |
 | src/harmonium/tutor/screens.tsx (Harmonium tutor: headings of Your teacher guide) (NEW DRAFT) | Your teacher guide | ਤੁਹਾਡਾ ਸਹਾਇਕ | आपका सहायक |
 | src/harmonium/tutor/screens.tsx (Harmonium tutor: headings of Your teacher guide) (NEW DRAFT) | Your teacher guide: {text} | ਤੁਹਾਡਾ ਸਹਾਇਕ: {text} | आपका सहायक: {text} |
 | src/harmonium/tutor/screens.tsx (Harmonium tutor: headings of Your teacher guide) (NEW DRAFT) | Next: {text} | ਅੱਗੇ: {text} | आगे: {text} |
@@ -2587,7 +2587,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | {sur}: right. Well done. | {sur}: ਸਹੀ। ਸ਼ਾਬਾਸ਼। | {sur}: सही। शाबाश। |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | Every note right, first time. Wonderful! | ਹਰ ਸੁਰ ਪਹਿਲੀ ਵਾਰ ਵਿੱਚ ਸਹੀ। ਬਹੁਤ ਵਧੀਆ! | हर सुर पहली बार में सही। बहुत बढ़िया! |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | Well done. Only a few slips, and you fixed every one. | ਸ਼ਾਬਾਸ਼। ਸਿਰਫ਼ ਕੁਝ ਭੁੱਲਾਂ, ਅਤੇ ਤੁਸੀਂ ਹਰ ਇੱਕ ਠੀਕ ਕਰ ਲਈ। | शाबाश। केवल कुछ चूकें, और आपने हर एक ठीक कर ली। |
-| src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | You got there, and that is how everyone learns. The notes you missed are saved in Practice what I missed. | ਤੁਸੀਂ ਕਰ ਲਿਆ, ਅਤੇ ਸਾਰੇ ਇੰਝ ਹੀ ਸਿੱਖਦੇ ਹਨ। ਜਿਹੜੇ ਸੁਰ ਖੁੰਝੇ, ਉਹ "ਜੋ ਮੈਥੋਂ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ" ਵਿੱਚ ਸਾਂਭੇ ਹੋਏ ਹਨ। | आपने कर लिया, और सब ऐसे ही सीखते हैं। जो सुर छूटे, वे "जो मुझसे छूटा उसका अभ्यास" में सहेजे गए हैं। |
+| src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | You got there, and that is how everyone learns. The notes you missed are saved in Practice what I missed. | ਤੁਸੀਂ ਕਰ ਲਿਆ, ਅਤੇ ਸਾਰੇ ਇੰਝ ਹੀ ਸਿੱਖਦੇ ਹਨ। ਜਿਹੜੇ ਸੁਰ ਖੁੰਝੇ, ਉਹ "ਜੋ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ" ਵਿੱਚ ਸੰਭਾਲੇ ਹੋਏ ਹਨ। | आपने कर लिया, और सब ऐसे ही सीखते हैं। जो सुर छूटे, वे "जो छूटा उसका अभ्यास" में सहेजे गए हैं। |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | No notes played yet. | ਹਾਲੇ ਕੋਈ ਸੁਰ ਨਹੀਂ ਵਜਾਇਆ। | अभी कोई सुर नहीं बजाया। |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | Harmonium score: {percent} / 100 ({n} note, {m} slip). Your playing only; singing is scored on its own. | ਹਾਰਮੋਨੀਅਮ ਦੇ ਅੰਕ: {percent} / 100 ({n} ਸੁਰ, {m} ਭੁੱਲ)। ਸਿਰਫ਼ ਤੁਹਾਡਾ ਵਜਾਉਣਾ; ਗਾਉਣ ਦੇ ਅੰਕ ਵੱਖਰੇ ਹਨ। | हारमोनियम के अंक: {percent} / 100 ({n} सुर, {m} चूक)। केवल आपका बजाना; गाने के अंक अलग हैं। |
 | src/harmonium/coach.ts, logic.ts (Learn Harmonium: Listen to me, hints and the end of a step) (NEW DRAFT) | Harmonium score: {percent} / 100 ({n} note, {m} slips). Your playing only; singing is scored on its own. | ਹਾਰਮੋਨੀਅਮ ਦੇ ਅੰਕ: {percent} / 100 ({n} ਸੁਰ, {m} ਭੁੱਲਾਂ)। ਸਿਰਫ਼ ਤੁਹਾਡਾ ਵਜਾਉਣਾ; ਗਾਉਣ ਦੇ ਅੰਕ ਵੱਖਰੇ ਹਨ। | हारमोनियम के अंक: {percent} / 100 ({n} सुर, {m} चूकें)। केवल आपका बजाना; गाने के अंक अलग हैं। |
@@ -2657,7 +2657,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | done | ਹੋ ਗਿਆ | हो गया |
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | All the words, in plain English | ਸਾਰੇ ਸ਼ਬਦਾਂ ਦੇ ਅਰਥ, ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ | सभी शब्दों के अर्थ, सरल भाषा में |
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | next | ਅਗਲੀ | अगली |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The trust streams every day on its YouTube channel, with Sukhmani Sahib path and live kirtan. Watch it here, with nothing to install. | ਟਰੱਸਟ ਹਰ ਰੋਜ਼ ਆਪਣੇ YouTube ਚੈਨਲ ਤੇ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੇ ਪਾਠ ਅਤੇ ਲਾਈਵ ਕੀਰਤਨ ਦਾ ਪ੍ਰਸਾਰਣ ਕਰਦਾ ਹੈ। ਇੱਥੇ ਹੀ ਵੇਖੋ, ਕੁਝ ਇੰਸਟਾਲ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ। | ट्रस्ट हर रोज़ अपने YouTube चैनल पर सुखमनी साहिब के पाठ और लाइव कीर्तन का प्रसारण करता है। यहीं देखें, कुछ इंस्टॉल करने की ज़रूरत नहीं। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The trust streams every day on its YouTube channel, with Sukhmani Sahib paath and live kirtan. Watch it here, with nothing to install. | ਟਰੱਸਟ ਹਰ ਰੋਜ਼ ਆਪਣੇ YouTube ਚੈਨਲ ਤੇ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੇ ਪਾਠ ਅਤੇ ਲਾਈਵ ਕੀਰਤਨ ਦਾ ਪ੍ਰਸਾਰਣ ਕਰਦਾ ਹੈ। ਇੱਥੇ ਹੀ ਵੇਖੋ, ਕੁਝ ਇੰਸਟਾਲ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ। | ट्रस्ट हर रोज़ अपने YouTube चैनल पर सुखमनी साहिब के पाठ और लाइव कीर्तन का प्रसारण करता है। यहीं देखें, कुछ इंस्टॉल करने की ज़रूरत नहीं। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watch | ਵੇਖੋ | देखें |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loads the YouTube player for the AMRITVELA TRUST LIVE channel. Nothing plays until you press play. | AMRITVELA TRUST LIVE ਚੈਨਲ ਦਾ YouTube ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | AMRITVELA TRUST LIVE चैनल का YouTube प्लेयर खोलता है। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The player loads when you tap Watch. Nothing plays until you press play. | "ਵੇਖੋ" ਦਬਾਉਣ ਤੇ ਪਲੇਅਰ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | "देखें" दबाने पर प्लेयर खुलता है। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
@@ -3576,7 +3576,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/voice.tsx (Hear your lessons) (NEW DRAFT) | It is your phone's own voice. It is free, and nothing is recorded or sent. | ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ। ਇਹ ਮੁਫ਼ਤ ਹੈ, ਅਤੇ ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਜਾਂ ਭੇਜਿਆ ਨਹੀਂ ਜਾਂਦਾ। | यह आपके फ़ोन की अपनी आवाज़ है। यह मुफ़्त है, और कुछ भी रिकॉर्ड या भेजा नहीं जाता। |
 | app/voice.tsx (Hear your lessons) (NEW DRAFT) | It says letter names and Sa Re Ga Ma nearly right, not exactly. Learn their exact sound from a Punjabi speaker or a teacher. | ਇਹ ਅੱਖਰਾਂ ਦੇ ਨਾਂ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਲਗਭਗ ਠੀਕ ਬੋਲਦੀ ਹੈ, ਬਿਲਕੁਲ ਨਹੀਂ। ਸਹੀ ਆਵਾਜ਼ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਜਾਂ ਅਧਿਆਪਕ ਤੋਂ ਸਿੱਖੋ। | यह अक्षरों के नाम और सा रे गा मा लगभग सही बोलती है, बिल्कुल नहीं। सही आवाज़ पंजाबी बोलने वाले या शिक्षक से सीखें। |
 | src/vyakhya/logic.ts, app/vyakhya/index.tsx (Vyakhya) (NEW DRAFT) | Every bani and every part of Guru Granth Sahib, explained. Choose one to listen or read. | ਹਰ ਬਾਣੀ ਅਤੇ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਹਰ ਹਿੱਸੇ ਦੀ ਵਿਆਖਿਆ। ਸੁਣਨ ਜਾਂ ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਚੁਣੋ। | हर बाणी और गुरु ग्रंथ साहिब के हर हिस्से की व्याख्या। सुनने या पढ़ने के लिए कोई चुनें। |
-| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Sukhmani Sahib path and live kirtan from the trust, every day. Watch it here in the app. | ਟਰੱਸਟ ਵੱਲੋਂ ਹਰ ਰੋਜ਼ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ ਅਤੇ ਸਿੱਧਾ ਕੀਰਤਨ। ਇੱਥੇ ਐਪ ਵਿੱਚ ਹੀ ਦੇਖੋ। | ट्रस्ट की ओर से हर रोज़ सुखमनी साहिब का पाठ और सीधा कीर्तन। यहीं ऐप में देखें। |
+| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Sukhmani Sahib paath and live kirtan from the trust, every day. Watch it here in the app. | ਟਰੱਸਟ ਵੱਲੋਂ ਹਰ ਰੋਜ਼ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ ਅਤੇ ਸਿੱਧਾ ਕੀਰਤਨ। ਇੱਥੇ ਐਪ ਵਿੱਚ ਹੀ ਦੇਖੋ। | ट्रस्ट की ओर से हर रोज़ सुखमनी साहिब का पाठ और सीधा कीर्तन। यहीं ऐप में देखें। |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Then press play in the picture that opens. | ਫਿਰ ਖੁੱਲ੍ਹੀ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ। | फिर खुली तस्वीर में चलाने वाला बटन दबाएँ। |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Opening the video | ਵੀਡੀਓ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | वीडियो खुल रहा है |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | One moment, looking whether it is live now. | ਇੱਕ ਪਲ, ਦੇਖ ਰਹੇ ਹਾਂ ਕਿ ਇਹ ਹੁਣ ਸਿੱਧਾ ਚੱਲ ਰਿਹਾ ਹੈ ਜਾਂ ਨਹੀਂ। | एक पल, देख रहे हैं कि यह अभी सीधा चल रहा है या नहीं। |
@@ -5205,13 +5205,13 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/index.tsx | Learner and game settings | ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ | सीखने वाला और खेल की सेटिंग्स |
 | app/learn/index.tsx | Learner and game settings. Learner: {age}. Open | ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ। ਸਿੱਖਣ ਵਾਲਾ: {age}। ਖੋਲ੍ਹੋ | सीखने वाला और खेल की सेटिंग्स। सीखने वाला: {age}। खोलें |
 | app/learn/index.tsx | Learner and game settings. Learner: {age}. Close | ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ। ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬੰਦ ਕਰੋ | सीखने वाला और खेल की सेटिंग्स। सीखने वाला: {age}। बंद करें |
-| app/learn/index.tsx | {age} · Easy mode on | {age} · ਸੌਖਾ ਢੰਗ ਚਾਲੂ | {age} · आसान मोड चालू |
-| app/learn/index.tsx | {age} · Easy mode off | {age} · ਸੌਖਾ ਢੰਗ ਬੰਦ | {age} · आसान मोड बंद |
+| app/learn/index.tsx | {age} · Easy mode on | {age} · ਸੌਖਾ ਮੋਡ ਚਾਲੂ | {age} · आसान मोड चालू |
+| app/learn/index.tsx | {age} · Easy mode off | {age} · ਸੌਖਾ ਮੋਡ ਬੰਦ | {age} · आसान मोड बंद |
 | app/learn/index.tsx | Learner: {age}. Close | ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬੰਦ ਕਰੋ | सीखने वाला: {age}। बंद करें |
 | app/learn/index.tsx | Learner: {age}. Change | ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬਦਲੋ | सीखने वाला: {age}। बदलें |
 | app/learn/index.tsx | Learner | ਸਿੱਖਣ ਵਾਲਾ | सीखने वाला |
 | app/learn/index.tsx | Change | ਬਦਲੋ | बदलें |
-| app/learn/index.tsx | Easy mode | ਸੌਖਾ ਢੰਗ | आसान मोड |
+| app/learn/index.tsx | Easy mode | ਸੌਖਾ ਮੋਡ | आसान मोड |
 | app/learn/index.tsx | Fewer bubbles, and a hint after the first try | ਘੱਟ ਬੁਲਬੁਲੇ, ਅਤੇ ਪਹਿਲੀ ਕੋਸ਼ਿਸ਼ ਤੋਂ ਬਾਅਦ ਇੱਕ ਸੰਕੇਤ | कम बुलबुले, और पहली कोशिश के बाद एक संकेत |
 | app/learn/index.tsx | Calm motion | ਸ਼ਾਂਤ ਹਿਲਜੁਲ | शांत हलचल |
 | app/learn/index.tsx | Bubbles stay still (also on when your phone asks for reduced motion) | ਬੁਲਬੁਲੇ ਟਿਕੇ ਰਹਿੰਦੇ ਹਨ (ਜਦੋਂ ਤੁਹਾਡਾ ਫ਼ੋਨ ਘੱਟ ਹਿਲਜੁਲ ਮੰਗੇ ਤਾਂ ਵੀ ਚਾਲੂ) | बुलबुले स्थिर रहते हैं (जब आपका फ़ोन कम हलचल माँगे तब भी चालू) |
@@ -5374,7 +5374,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | app/learn/course.tsx | Look for this | ਇਹ ਲੱਭੋ | यह ढूँढें |
 | app/learn/course.tsx | You picked | ਤੁਸੀਂ ਚੁਣਿਆ | आपने चुना |
 | app/learn/course.tsx | Show me | ਮੈਨੂੰ ਵਿਖਾਓ | मुझे दिखाएँ |
-| app/learn/course.tsx | Practice what I missed | ਜੋ ਮੈਥੋਂ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ | जो मुझसे छूटा उसका अभ्यास |
+| app/learn/course.tsx | Practice what I missed | ਜੋ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ | जो छूटा उसका अभ्यास |
 | app/learn/course.tsx | One letter or sign tripped you up. A few minutes on them now makes them stick. | ਇੱਕ ਅੱਖਰ ਜਾਂ ਚਿੰਨ੍ਹ ਨੇ ਤੁਹਾਨੂੰ ਉਲਝਾਇਆ। ਹੁਣ ਇਸ ਉੱਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਇਹ ਪੱਕਾ ਹੋ ਜਾਂਦਾ ਹੈ। | एक अक्षर या चिह्न ने आपको उलझाया। अभी इस पर कुछ मिनट लगाने से यह पक्का हो जाता है। |
 | app/learn/course.tsx | {n} letters and signs tripped you up. A few minutes on them now makes them stick. | {n} ਅੱਖਰਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਨੇ ਤੁਹਾਨੂੰ ਉਲਝਾਇਆ। ਹੁਣ ਇਹਨਾਂ ਉੱਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਇਹ ਪੱਕੇ ਹੋ ਜਾਂਦੇ ਹਨ। | {n} अक्षरों और चिह्नों ने आपको उलझाया। अभी इन पर कुछ मिनट लगाने से ये पक्के हो जाते हैं। |
 | app/learn/course.tsx | Practise them | ਇਹਨਾਂ ਦਾ ਅਭਿਆਸ ਕਰੋ | इनका अभ्यास करें |
@@ -5914,7 +5914,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (186)
+## B. English written straight into a screen, with no Punjabi or Hindi (187)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5962,11 +5962,12 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/voice.tsx:54 | label | ${plusLabel}: ${label} |
 | app/affirmations/voice.tsx:199 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 
-### Learn Gurmukhi / Punjabi (2)
+### Learn Gurmukhi / Punjabi (3)
 
 | Where | Kind | English |
 |---|---|---|
-| src/learn/pages/progress.tsx:119 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
+| src/learn/pages/play.tsx:147 | title | Game |
+| src/learn/pages/progress.tsx:125 | accessibilityLabel | ${ct(played ? 'Play' : 'Start')}: ${title} |
 | src/learn/pages/record.tsx:131 | accessibilityLabel | ${i.name ? say(i.name) : i.text}. ${say(statusLabel(i))} |
 
 ### Learn Harmonium (another worker's part: listed only) (11)
