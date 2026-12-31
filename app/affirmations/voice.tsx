@@ -27,6 +27,7 @@ import { A } from '@/affirmations/allDayText';
 import { CAN_SILENT_LINE } from '@/silent/make';
 import { useSilentTest } from '@/silent/useSilentTest';
 import { SoundBars } from '@/silent/Bars';
+import { AboutSilent, useSilentWarning } from '@/silent/Warning';
 import { ASK_BATTERY, native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
@@ -82,6 +83,7 @@ export default function BackgroundVoiceSettings() {
   const [search, setSearch] = useState('');
   const [testing, setTesting] = useState(false);
   const test = useSilentTest();
+  const warn = useSilentWarning('line');
   const [perms, setPerms] = useState<PermState | null>(null);
 
   const enabled = on('bg_voice') && on('affirm_everywhere');
@@ -242,9 +244,10 @@ export default function BackgroundVoiceSettings() {
           <>
             <Toggle label={L(V.enableVoice)} value={vp.voiceOn} onChange={(v) => setBgVoice({ voiceOn: v })} />
             <Label>{L(V.loud)}</Label>
-            <Choice label={L(V.loud)} value={vp.loud} options={LOUDS.filter((x) => x !== 'silent' || CAN_SILENT_LINE).map((x) => [x, L(V.louds[x])])} onChange={(x) => setBgVoice(x === 'heard' ? { loud: x } : { loud: x, voiceOn: true })} />
+            <Choice label={L(V.loud)} value={vp.loud} options={LOUDS.filter((x) => x !== 'silent' || CAN_SILENT_LINE).map((x) => [x, L(V.louds[x])])} onChange={(x) => { const go = () => setBgVoice(x === 'heard' ? { loud: x } : { loud: x, voiceOn: true }); if (x === 'silent') warn.before(go); else go(); }} />
             {isBehind(vp) ? <Help>{L(V.behindNote)}</Help> : null}
-            {vp.loud === 'silent' ? <Help>{L(V.silentWhat)}</Help> : null}
+            {vp.loud === 'silent' ? <><Help>{L(V.silentWhat)}</Help><AboutSilent onPress={warn.read} /></> : null}
+            {warn.sheet}
             <Label>{L(V.voiceSource)}</Label>
             <Choice label={L(V.voiceSource)} value={vp.source} options={[['device', L(V.sources.device)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
             <Help>{vp.source === 'device' ? L(V.computerVoiceNote) : `${L(V.mineNote)} ${ownCount}/${pool.length}`}</Help>

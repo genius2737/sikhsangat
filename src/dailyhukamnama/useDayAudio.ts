@@ -14,6 +14,7 @@ import { indiaDate, karaokeMode, lineIndex, recordingTitle, timingsId, type Huka
 export type Kind = 'hukamnama' | 'katha';
 export type DayAudio = {
   play: (kind: Kind) => void; sounding: (kind: Kind) => boolean; // that recording is playing now
+  mine: boolean; // one of the two is in the player
   busy: boolean; failed: boolean; kathaReady: boolean; kathaNo: boolean; mode: Mode;
   lead: { id: string; lit: boolean } | null; // the line the recording has reached, by its BaniDB id
 };
@@ -75,6 +76,6 @@ export function useDayAudio(day: HukamDay | null, lang: Lang): DayAudio {
   const lead = useMemo(() => (id ? { id, lit } : null), [id, lit]);
   return {
     play, sounding: (kind) => playing(kind) && listen.phase === 'playing', busy: mine && (listen.phase === 'loading' || listen.phase === 'buffering'),
-    failed, kathaReady, kathaNo, mode, lead,
+    mine, failed: failed && listen.silent.step !== 'failed', kathaReady, kathaNo, mode, lead,
   };
 }

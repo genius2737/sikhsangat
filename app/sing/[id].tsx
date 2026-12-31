@@ -171,7 +171,7 @@ export default function Sing() {
     const it = toPlayerItem(entry, lang);
     const url = !guide && backing && music ? music : it.url;
     asked.current = Date.now();
-    if (live.current.mine && live.current.url === url && live.current.phase !== 'error') listen.playFrom(at); else listen.playAs(it, url);
+    if (live.current.mine && live.current.url === url && live.current.phase !== 'error' && !listen.silent.step) listen.playFrom(at); else listen.playAs(it, url);
     setStage('singing');
   };
   // Once the music plays, jump to the session's start, then open the microphone there so the take lines up.

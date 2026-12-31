@@ -110,6 +110,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/rakhya/kirtan.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/rakhya/silent.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/silent/shift.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/silent/choice.test.mjs",
   "node linkcheck.test.js",
   "node listenfail.test.js",
   "node radiocheck.test.js",

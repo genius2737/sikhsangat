@@ -161,6 +161,7 @@ const DEFAULT_CONFIG: Config = {
   feat_affirm_small_window: 'on', // Affirmations on a computer: one Start on the website, in a small always-on-top window (Chrome, Edge) or in the page (src/affirmations/ComputerCard.tsx)
   feat_affirm_windows: 'on', // Affirmations program for Windows: its download on Positive affirmations (backend/affirmwindows.js)
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
+  feat_silent_sound: 'on', // Normal sound or Silent for every recording of the player (docs/SILENT-SOUND.md)
   feat_howto: 'on', // "How this works" on every page: slides that move by themselves and show what each button does (src/howto)
   feat_more_used: 'on', // "You open most" at the top of More: the tiles this person opens most, counted on the device only (src/more/used.ts)
   feat_status_cards: 'off', // Status cards: one Gurbani line with its Ang as a picture (today, Gurpurab, Shaheedi, Shukrana, Sukh, Dukh Bhanjan), with the person's name and photo, shared or saved (src/statuscards)

@@ -59,7 +59,7 @@ export default function AlarmScreen() {
     if (!on('kirtan_alarm') || !item || started.current) return;
     started.current = true;
     cancelSnooze();
-    listen.play(item);
+    listen.playAloud(item); // a silent alarm would wake nobody
   }, [item, on, listen]);
 
   if (!on('kirtan_alarm')) return <Screen><P muted>{at('This feature is not switched on.')}</P><HomeButton /></Screen>;
@@ -114,7 +114,7 @@ export default function AlarmScreen() {
       </Card>
       <View style={{ gap: 10, marginTop: 12 }}>
         {plan?.routine === 'button' ? <Button title={at('Open my Amritvela routine')} tone="accent" icon="sunny" onPress={() => { cancelSnooze(); router.replace(ROUTINE_HREF); }} /> : null}
-        {item && !playing ? <Button title={at('Play')} icon="play" onPress={() => listen.play(item)} /> : null}
+        {item && !playing ? <Button title={at('Play')} icon="play" onPress={() => listen.playAloud(item)} /> : null}
         <Button title={at('Snooze {n} minutes', { n: alarm?.snooze ?? 10 })} tone={plan?.routine === 'button' ? 'ghost' : 'accent'} icon="alarm-outline" onPress={snooze} disabled={!alarm?.track} />
         <Button title={at('Stop')} tone="ghost" icon="stop" onPress={stop} />
       </View>

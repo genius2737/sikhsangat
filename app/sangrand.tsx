@@ -12,6 +12,7 @@ import { SaveButton } from '@/favourites/FavSheet';
 import { saveLink, saveListen } from '@/favourites/recordings';
 import type { ListenItem } from '@/listen/logic';
 import { useListen } from '@/listen/PlayerProvider';
+import SilentChoice from '@/listen/SilentChoice';
 import { useToday } from '@/simran/hooks';
 import { useEmbedTurn } from '@/inpage/hooks';
 import OfficialEmbed from '@/listen/OfficialEmbed';
@@ -104,7 +105,8 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
       />
       <SaveButton item={saveListen(item, API_URL)} />
       </View>
-      {mine && listen.phase === 'error' ? <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 6 }]}>{ct(SANGRAND_TEXT.failed)}</Text> : null}
+      {mine ? <SilentChoice style={{ marginTop: 12 }} /> : null}
+      {mine && listen.phase === 'error' && listen.silent.step !== 'failed' ? <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 6 }]}>{ct(SANGRAND_TEXT.failed)}</Text> : null}
     </View>
   );
 }
