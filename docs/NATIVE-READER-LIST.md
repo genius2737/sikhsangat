@@ -6061,13 +6061,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/index.tsx:41 | label | Nitnem |
-| app/(tabs)/index.tsx:41 | label | Guru Granth Sahib |
-| app/(tabs)/index.tsx:41 | label | Sankat Mochan Shabad |
-| app/(tabs)/index.tsx:41 | label | Gurdwaras |
-| app/(tabs)/index.tsx:42 | label | Simran |
-| app/(tabs)/index.tsx:42 | label | Calendar |
-| app/(tabs)/index.tsx:42 | label | Sakhis |
+| app/(tabs)/index.tsx:40 | label | Nitnem |
+| app/(tabs)/index.tsx:40 | label | Guru Granth Sahib |
+| app/(tabs)/index.tsx:40 | label | Sankat Mochan Shabad |
+| app/(tabs)/index.tsx:40 | label | Gurdwaras |
+| app/(tabs)/index.tsx:41 | label | Simran |
+| app/(tabs)/index.tsx:41 | label | Calendar |
+| app/(tabs)/index.tsx:41 | label | Sakhis |
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
 | app/(tabs)/nitnem.tsx:108 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:30 | title | Simran |
