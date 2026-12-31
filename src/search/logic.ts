@@ -134,7 +134,7 @@ export const isSource = (v: unknown): v is SourceId => typeof v === 'string' && 
 // The matcher itself lives in backend/searchkey.js, the one copy the app and the server share.
 import { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton } from '../../backend/searchkey.js';
 import type { Key } from '../../backend/searchkey.js';
-export { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton, filterRows } from '../../backend/searchkey.js';
+export { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton, findRows, filterRows } from '../../backend/searchkey.js';
 export type { Key } from '../../backend/searchkey.js';
 // English bani names and the plain form of BaniDB's transliteration: no title shows "aradhaas" or "baa(n)Te".
 import { otherAids, type AidLine } from '../reading/choice.ts';
@@ -240,13 +240,13 @@ export const DESTINATIONS: Dest[] = [
   { id: 'credits', href: '/credits', flag: 'credits_page', label: { en: 'Credits', pa: 'ਧੰਨਵਾਦ ਸੂਚੀ', hi: 'आभार' }, words: ['sources of the app', 'licences', 'licenses', 'fonts', 'thanks', 'ਧੰਨਵਾਦ', 'धन्यवाद'] },
   // Pages inside Settings and other sections.
   { id: 'privacy', href: '/privacy', flag: null, label: { en: 'Privacy policy', pa: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ', hi: 'गोपनीयता नीति' }, words: ['privacy', 'my data', 'policy', 'ਪਰਦੇਦਾਰੀ', 'गोपनीयता'] },
-  { id: 'speak', href: '/learn/speak', flag: 'speak', label: { en: 'Speak Punjabi', pa: 'ਪੰਜਾਬੀ ਬੋਲੋ', hi: 'पंजाबी बोलिए' }, words: ['speak', 'speaking', 'spoken punjabi', 'talk in punjabi', 'conversation', 'bolna', 'ਬੋਲਣਾ', 'ਬੋਲੋ', 'बोलना', 'बोलिए'] },
+  { id: 'speak', href: '/learn/speak', flag: 'speak', label: { en: 'Speak Punjabi', pa: 'ਪੰਜਾਬੀ ਬੋਲੋ', hi: 'पंजाबी बोलिए' }, words: ['speak', 'speaking', 'spoken punjabi', 'talk in punjabi', 'conversation', 'bolna', 'ਬੋਲਣਾ', 'ਬੋਲੋ', 'बोलना', 'बोलिए', 'पंजाबी बोलें'] },
   { id: 'mygurdwaras', href: '/my-gurdwaras', flag: 'gurdwara_follow', label: { en: 'My Gurdwaras', pa: 'ਮੇਰੇ ਗੁਰਦੁਆਰੇ', hi: 'मेरे गुरुद्वारे' }, words: ['followed gurdwaras', 'visited gurdwaras', 'saved gurdwaras'] },
   { id: 'alarm', href: '/settings', params: { page: 'reminders' }, flag: 'kirtan_alarm', label: { en: 'Gurbani alarm', pa: 'ਗੁਰਬਾਣੀ ਅਲਾਰਮ', hi: 'गुरबाणी अलार्म' }, words: ['alarm', 'alarm clock', 'wake up', 'wake me up', 'ਅਲਾਰਮ', 'अलार्म'] },
   { id: 'reminders', href: '/settings', params: { page: 'reminders' }, flag: null, label: { en: 'Reminders and alarm', pa: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਅਲਾਰਮ', hi: 'रिमाइंडर और अलार्म' }, words: ['reminders', 'reminder', 'notifications', 'notification', 'ਯਾਦ-ਦਹਾਨੀਆਂ', 'ਸੂਚਨਾਵਾਂ', 'रिमाइंडर', 'सूचनाएँ'] },
   { id: 'keyboard', href: '/settings', params: { page: 'language' }, flag: 'keyboard', label: { en: 'Language and typing', pa: 'ਭਾਸ਼ਾ ਅਤੇ ਟਾਈਪ ਕਰਨਾ', hi: 'भाषा और टाइप करना' }, words: ['keyboard', 'punjabi keyboard', 'gurmukhi keyboard', 'hindi keyboard', 'typing', 'language', 'app language', 'bhasha', 'ਕੀਬੋਰਡ', 'ਭਾਸ਼ਾ', 'कीबोर्ड', 'भाषा'] },
   { id: 'letters', href: '/settings', params: { page: 'reading' }, flag: null, label: { en: 'Letters and meanings', pa: 'ਅੱਖਰ ਅਤੇ ਅਰਥ', hi: 'अक्षर और अर्थ' }, words: ['english letters', 'hindi letters', 'roman', 'roman letters', 'transliteration', 'meaning', 'translation', 'ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ', 'ਹਿੰਦੀ ਅੱਖਰ', 'ਰੋਮਨ', 'अंग्रेज़ी अक्षर', 'हिंदी अक्षर', 'रोमन'] },
-  { id: 'display', href: '/settings', params: { page: 'display' }, flag: null, label: { en: 'Text size and appearance', pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ', hi: 'अक्षरों का आकार और रूप-रंग' }, words: ['text size', 'font size', 'theme', 'colour', 'color', 'bigger letters', 'dark mode', 'night mode', 'appearance', 'ਗੂੜ੍ਹਾ ਮੋਡ', 'ਵੱਡੇ ਅੱਖਰ', 'गहरा मोड', 'बड़े अक्षर'] },
+  { id: 'display', href: '/settings', params: { page: 'display' }, flag: null, label: { en: 'Text size and appearance', pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ', hi: 'अक्षरों का आकार और रूप-रंग' }, words: ['text size', 'font size', 'theme', 'colour', 'color', 'bigger letters', 'dark mode', 'night mode', 'appearance', 'ਗੂੜ੍ਹਾ ਮੋਡ', 'ਵੱਡੇ ਅੱਖਰ', 'गहरा मोड', 'बड़े अक्षर', 'थीम', 'ਥੀਮ'] },
   { id: 'routine', href: '/amritvela-routine', flag: 'amritvela_routine', label: { en: 'Amritvela routine', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦਾ ਨੇਮ', hi: 'अमृत वेले का नियम' }, words: ['morning routine', 'my morning nitnem', 'ਸਵੇਰ ਦਾ ਨਿਤਨੇਮ', 'सुबह का नितनेम'] },
   { id: 'sehajpaath', href: '/sehaj-paath', flag: 'sehaj', label: { en: 'Sehaj Paath', pa: 'ਸਹਿਜ ਪਾਠ', hi: 'सहज पाठ' }, words: ['sahaj paath', 'sehaj path', 'whole granth audio'] },
   { id: 'terms', list: 'sikh_terms', href: '/terms', flag: 'sikh_terms', label: { en: 'Sikh terms and meanings', pa: 'ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਅਰਥ', hi: 'सिख शब्दावली और अर्थ' }, words: ['terms', 'glossary', 'dictionary', 'meaning of words', 'ਸ਼ਬਦਾਵਲੀ', 'शब्दावली'] },

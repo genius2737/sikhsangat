@@ -51,11 +51,11 @@ export default function Letters() {
       <Tabs role="button" fill items={[{ key: 'letters', label: ct('Letters') }, { key: 'practice', label: ct('Practice') }, ...(sound.enabled ? [{ key: 'sound', label: ct('Sound quiz') }] : [])]} value={mode} onChange={(k) => setMode(k as typeof mode)} style={{ marginBottom: 14 }} />
 
       {mode === 'sound' ? (
-        soundPool(sound).length >= 4 ? <Practice onFinish={(n) => saveRound(ct('Sound quiz'), n, ROUND_LENGTH)} onExit={() => setMode('letters')} sound={sound} /> : (
+        soundPool(sound).length >= 4 ? <Practice onFinish={(n) => saveRound('Sound quiz', n, ROUND_LENGTH)} onExit={() => setMode('letters')} sound={sound} /> : (
           <View><P muted>{ct(sound.state === 'loading' ? SOUND.loading : SOUND.quizNone)}</P><Button title={ct('Back to letters')} tone="ghost" onPress={() => setMode('letters')} style={{ marginTop: 10 }} /></View>
         )
       ) : mode === 'practice' ? (
-        <Practice best={progress.best} beginner={!progress.rounds} onFinish={(n) => { recordScore(n); saveRound(ct('Letter practice'), n, ROUND_LENGTH); }} onExit={() => setMode('letters')} />
+        <Practice best={progress.best} beginner={!progress.rounds} onFinish={(n) => { recordScore(n); saveRound('Letter practice', n, ROUND_LENGTH); }} onExit={() => setMode('letters')} />
       ) : (
         <>
           {/* The letters first: one short line, then the grid. A tap plays the letter where there is a sound and opens it large. */}

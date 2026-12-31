@@ -1,13 +1,13 @@
 // The way to a page's slides. At first a line of its own at the top of the page, "How this works", so that nobody has to look for
 // it; once the slides of that page were opened, or the line was closed, the question mark in the top bar beside Search is the same
 // button and the page has its room back (docs/HOW-THIS-WORKS.md). Only on pages that have slides (./routes.ts).
-import React from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, useWindowDimensions, View, type ColorValue } from 'react-native';
 import { useGlobalSearchParams, useSegments } from 'expo-router';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { useChromeLang } from '@/chrome/useChrome';
-import { useApp } from '@/store';
+import { DarkContext, useApp, useDark } from '@/store';
 import { column, MIN_TOUCH, radius, typo, useTheme } from '@/ui';
 import { findKey, HOWTO_FLAG, LIST_OF, pageKey, showsRows, showStrip } from './logic';
 import { HOWTO_PAGES } from './routes';
@@ -61,9 +61,17 @@ export function HowStrip({ page, params, inside }: { page: string; params?: Reco
   );
 }
 
+const PageNight = createContext<(on: boolean) => void>(() => {});
+/** For a page with a Night switch of its own (Kirtan Pothi): the line above the page follows it, or it is a cream strip over a dark page. */
+export function usePageNight(night: boolean) {
+  const tell = useContext(PageNight);
+  useEffect(() => { tell(night); return () => tell(false); }, [tell, night]);
+}
+
 /** Around every screen of the stack and the tabs (screenLayout): the line above a page that has slides. A page without any is handed on as it is. */
 export function HowFrame({ route, params, children }: { route: string; params?: object; children: React.ReactNode }) {
+  const [night, setNight] = useState(false), appDark = useDark();
   const page = pageKey(route);
   if (page === 'home' || !HOWTO_PAGES.some((k) => k.split('?')[0] === page)) return <>{children}</>;
-  return <View style={{ flex: 1, ...(Platform.OS === 'web' ? { minHeight: 0 } : null) }}><HowStrip page={page} params={params as Record<string, unknown> | undefined} />{children}</View>;
+  return <View style={{ flex: 1, ...(Platform.OS === 'web' ? { minHeight: 0 } : null) }}><DarkContext.Provider value={night || appDark}><HowStrip page={page} params={params as Record<string, unknown> | undefined} /></DarkContext.Provider><PageNight.Provider value={setNight}>{children}</PageNight.Provider></View>;
 }

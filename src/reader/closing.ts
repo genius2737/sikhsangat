@@ -27,10 +27,14 @@ export const larivaarLine = (line: string) => keepMark(line.trim().replace(/\s+(
 
 // A Punjabi or Hindi meaning as it is shown (job 214). BaniDB's Hindi text has "~" where a comma belongs and no space
 // after a danda, and a few meanings lack their last closing bracket. Its Punjabi text has the ਟਿੱਪੀ or ਅੱਧਕ typed before the ਔਂਕੜ
-// it stands with (ਹੰੁਦਾ), which a screen draws as a dotted ring: the two signs change places. Display only: the stored and copied text is untouched.
+// it stands with (ਹੰੁਦਾ), which a screen draws as a dotted ring: the two signs change places. Display only: the stored text is untouched.
 export function tidyMeaning(text: string) {
   let s = String(text).replace(/([ੰੱਂ])([ੁੂ])/g, '$2$1').replace(/\s*~\s*/g, ', ').replace(/([।॥])(?=[ऀ-ॣ॰-ॿਁ-੥ੰ-੶(])/g, '$1 ').trimEnd();
   const open = (s.match(/\(/g)?.length ?? 0) - (s.match(/\)/g)?.length ?? 0);
   if (open > 0) s = s.replace(/\s*((?:[।॥][੦-੯0-9]*)*)$/, (_, end) => ')'.repeat(open) + (end ? ' ' + end : ''));
   return joinClosingMarks(s);
 }
+
+// The same meaning as it is copied or shared: written as on the screen ("~" was still in every copied Hindi meaning), with
+// ordinary spaces. For meanings only: a line of Gurbani is always copied exactly as BaniDB gives it.
+export const copyMeaning = (text: string) => tidyMeaning(text).replace(/\u00a0/g, ' ');
