@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4509), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4510), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -87,6 +87,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | How this works at the top of a page opens slides that move by themselves, one for each button of the page | ਪੰਨੇ ਦੇ ਉੱਪਰ “ਇਹ ਕਿਵੇਂ ਚੱਲਦਾ ਹੈ” ਆਪੇ ਚੱਲਣ ਵਾਲੀਆਂ ਸਲਾਈਡਾਂ ਖੋਲ੍ਹਦਾ ਹੈ, ਪੰਨੇ ਦੇ ਹਰ ਬਟਨ ਲਈ ਇੱਕ |
 | Stop, back, next and See it again work; after the slides were opened once, the question mark in the top bar opens the same | ਰੋਕੋ, ਪਿੱਛੇ, ਅੱਗੇ ਅਤੇ ਫਿਰ ਵੇਖੋ ਕੰਮ ਕਰਦੇ ਹਨ; ਸਲਾਈਡਾਂ ਇੱਕ ਵਾਰ ਖੁੱਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਉੱਪਰਲੀ ਪੱਟੀ ਦਾ ਸਵਾਲ ਦਾ ਨਿਸ਼ਾਨ ਇਹੀ ਖੋਲ੍ਹਦਾ ਹੈ |
 | Drawn by the app in English, Punjabi and Hindi, so there are no picture files | ਐਪ ਆਪ ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਬਣਾਉਂਦੀ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਤਸਵੀਰ ਫ਼ਾਈਲ ਨਹੀਂ |
+| Silent sound (in the player of every recording, two choices: Normal sound, or Silent, the same recording moved up above what most grown-ups hear; not for live radio, YouTube or recordings over 20 minutes) | ਚੁੱਪ ਆਵਾਜ਼ (ਹਰ ਰਿਕਾਰਡਿੰਗ ਦੇ ਪਲੇਅਰ ਵਿੱਚ ਦੋ ਚੋਣਾਂ: ਆਮ ਆਵਾਜ਼, ਜਾਂ ਚੁੱਪ, ਯਾਨੀ ਉਹੀ ਰਿਕਾਰਡਿੰਗ ਇੰਨੀ ਬਰੀਕ ਆਵਾਜ਼ ਵਿੱਚ ਕਿ ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਾ ਸੁਣੇ; ਲਾਈਵ ਰੇਡੀਓ, YouTube ਜਾਂ 20 ਮਿੰਟ ਤੋਂ ਲੰਮੀ ਰਿਕਾਰਡਿੰਗ ਲਈ ਨਹੀਂ) |
 | How this works (a button on every page; slides that move by themselves show what each button of the page does, in English, Punjabi and Hindi) | ਇਹ ਕਿਵੇਂ ਚੱਲਦਾ ਹੈ (ਹਰ ਪੰਨੇ ਉੱਤੇ ਇੱਕ ਬਟਨ; ਆਪੇ ਚੱਲਣ ਵਾਲੀਆਂ ਸਲਾਈਡਾਂ ਦਿਖਾਉਂਦੀਆਂ ਹਨ ਕਿ ਪੰਨੇ ਦਾ ਹਰ ਬਟਨ ਕੀ ਕਰਦਾ ਹੈ, ਅੰਗਰੇਜ਼ੀ, ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ) |
 | Meditative Gurbani (calm simran and shabads in folders, played inside the app; the list is Meditative Gurbani: recordings, and your own recordings in it play as plain sound) | ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ (ਫੋਲਡਰਾਂ ਵਿੱਚ ਸ਼ਾਂਤ ਸਿਮਰਨ ਅਤੇ ਸ਼ਬਦ, ਜੋ ਐਪ ਦੇ ਅੰਦਰ ਚੱਲਦੇ ਹਨ; ਸੂਚੀ "ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ: ਰਿਕਾਰਡਿੰਗਾਂ" ਹੈ ਅਤੇ ਇਸ ਵਿੱਚ ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਸਿਰਫ਼ ਆਵਾਜ਼ ਵਜੋਂ ਚੱਲਦੀਆਂ ਹਨ) |
 | Meditative Gurbani in More and on Listen: folders of calm simran, Mool Mantar, Japji Sahib by pauri and shabads, each with its length | ਹੋਰ ਅਤੇ ਸੁਣੋ ਵਿੱਚ ਧਿਆਨ ਲਈ ਗੁਰਬਾਣੀ: ਸ਼ਾਂਤ ਸਿਮਰਨ, ਮੂਲ ਮੰਤਰ, ਪਉੜੀ ਅਨੁਸਾਰ ਜਪੁਜੀ ਸਾਹਿਬ ਅਤੇ ਸ਼ਬਦਾਂ ਦੇ ਫੋਲਡਰ, ਹਰ ਇੱਕ ਦੀ ਲੰਬਾਈ ਸਮੇਤ |

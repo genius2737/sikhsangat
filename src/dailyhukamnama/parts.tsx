@@ -6,6 +6,7 @@ import { Button, MIN_TOUCH, Pill, SectionTitle, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
+import SilentChoice from '@/listen/SilentChoice';
 import { pageLocale } from '@/chrome/dates';
 import { chromeText } from '@/words/words';
 import { archiveRows, dayLabel, indiaDate, tr, type ArchiveItem, type HukamDay, type Lang } from './logic';
@@ -26,6 +27,7 @@ export function DayAudioRow({ day, audio, lang }: { day: HukamDay; audio: DayAud
         </View>
       ) : null}
       {audio.busy ? note(tr('loadingAudio', lang)) : null}
+      {audio.mine ? <SilentChoice style={{ marginTop: 12 }} /> : null}
       {audio.failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.danger, textAlign: 'center', marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
       {audio.mode === 'follow' ? null : (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: MIN_TOUCH }}>

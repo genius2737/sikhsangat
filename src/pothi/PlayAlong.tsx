@@ -13,6 +13,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
 import { BoundedVolumePanel, VolumeButton } from '@/listen/VolumeControl';
 import SeekBar from '@/listen/SeekBar';
+import SilentChoice from '@/listen/SilentChoice';
 import { useWords } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
 import { useChrome } from '@/chrome/useChrome';
@@ -80,7 +81,7 @@ export function usePlayAlong(shabad: PothiShabad | null): PlayAlong {
 const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 
 export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay: () => void }) {
-  const { phase, duration, currentTime, toggle, play, seekTo } = useListen();
+  const { phase, duration, currentTime, toggle, play, seekTo, silent } = useListen();
   const off = useOffline();
   const ct = useChrome();
   const { S, lang } = usePothiWords();
@@ -148,9 +149,10 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
           )}
         </View>
         <SaveButton onNavy item={saveListen(toListenItem(asLibrary(track)), API_URL)} />
-        <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
+        {mine && silent.step ? null : <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />}
       </View>
-      {showVolume ? <BoundedVolumePanel /> : null}
+      {showVolume && !(mine && silent.step) ? <BoundedVolumePanel /> : null}
+      {mine ? <SilentChoice navy style={{ marginVertical: 6 }} /> : null}
       <Text style={[typo('small', S.listen), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
         {track.attached ? '' : `${S.suggestedHelp} `}{singer(track.artist)}{mine ? ` · ${track.title}` : ''}{pa.synced ? ` · ${S.follows}` : ''}
       </Text>

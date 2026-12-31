@@ -25,6 +25,9 @@ import {
   DEFAULT_END, END_OF_LIST, effectiveMode, joined, MAX_SKIPS, nearEnd, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes, type QueueMore,
 } from './queue';
+import { isSilentError, offered, playsSilent, possible, SILENT_KEY, SILENT_TEXT, whyOf, type Why } from '@/silent/choice';
+import { CAN_SILENT, KEEPS_PITCH, canRead, trackEnv } from '@/silent/trackEnv';
+import { silentTracks } from '@/silent/tracks';
 import { afterLines, afterPiece, bounds, changed, cleanSpeed, ofRounds, placedAt, roundsWait, wordSpeed, type Piece, type Rounds } from './rounds';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
@@ -107,7 +110,21 @@ type Listen = {
   loudness: { state: 'measured'; lufs: number; target: number } | { state: 'not-measured' | 'asking' | 'unavailable' | 'n/a' };
   playFrom: (seconds: number) => void; // seek there and play (sing along, hear a take back)
   setTab: (tab: ListenKind) => void;
+  // Normal sound or Silent (feat_silent_sound, src/silent/choice.ts, docs/SILENT-SOUND.md). step is null while the recording
+  // plays with its normal sound; everything else of this player goes by the recording itself, never by the made file.
+  silent: {
+    offered: boolean; // the choice is there for this recording
+    step: null | 'making' | 'on' | 'failed';
+    why?: Why; // of 'failed'
+    levels: string; // of the bars
+    at: () => number; // seconds into the recording while it sounds, else -1
+    set: (on: boolean) => void; // the same place, playing or paused as it was
+  };
+  playAloud: (it: ListenItem) => void; // always heard, whatever is chosen (the alarm)
 };
+
+// One for the whole app, so that what was made stays while the pages change.
+const tracks = silentTracks(trackEnv);
 
 const C = createContext<Listen | null>(null);
 
@@ -195,6 +212,19 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const hold = useMemo(() => soundHold(player, Platform.OS === 'android'), [player]);
   // One sound at a time (./oneSound): this player pauses when any other sound of the app starts, and stops them when it does.
   const quiet = useRef(() => {});
+  // Silent. chosenRef is the person's choice, kept on the phone; silentSound what it comes to for the recording that is loaded.
+  const silentOn = useContent().on('silent_sound');
+  const chosenRef = useRef<boolean | null>(null); // null: nothing chosen since the app opened
+  const canSilent = useRef(false);
+  canSilent.current = silentOn && CAN_SILENT;
+  const aloudKey = useRef(''); // the recording that was started to be heard: singing with it, the alarm
+  type SilentSound = { step: 'making' | 'on' | 'failed'; why?: Why; levels: string; seconds: number };
+  const [silentSound, setSilentSound] = useState<SilentSound | null>(null);
+  // While the silent sound is being made, or could not be, the player still holds what was there before: it is mute, and
+  // nothing it reports counts. Never the normal sound in its place, not even for a moment.
+  const held = useRef<'' | 'making' | 'failed'>('');
+  const making = useRef(0); // the newest wish: what was asked for before it is not played any more
+  const ahead = useRef<{ from: string; mode: EndMode; it: ListenItem } | null>(null); // the next of the list, made ahead of its time
   const [turn] = useState(() => sound(() => quiet.current()));
   useEffect(() => turn.off, [turn]);
   // Made quiet since the last start. A failure that is reported only after that (a station that was still loading) neither tries
@@ -288,6 +318,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const sub = player.addListener('playbackStatusUpdate', (told: AudioStatus) => {
       const s = Platform.OS === 'web' ? webReport(told, (player as { media?: HTMLMediaElement }).media) : told;
+      if (held.current) { if (s.playing) player.pause(); checkSleep(); return; } // Play on the lock screen meanwhile, too
       setStatus(s);
       lastStatus.current = s;
       if (itemRef.current) hold.heard(s);
@@ -357,7 +388,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // Anything of the app's own lists that failed to play here is counted once per attempt, for the dashboard (report.ts).
   const reported = useRef(0);
   useEffect(() => {
-    if (phase !== 'error' || !item || reported.current === attempt || roundsTries.current > 0) return; // a repeat that keeps trying is told once
+    if (phase !== 'error' || !item || reported.current === attempt || roundsTries.current > 0 || isSilentError(error) || silentSound) return; // a repeat that keeps trying is told once
     reported.current = attempt;
     reportFailure(reportOf(item), error);
   }, [phase, item, error, attempt]);
@@ -398,6 +429,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   // Watchdog: a stream that never starts is an error; a long stall offers a retry.
   useEffect(() => {
+    if (silentSound?.step === 'making') { setStalled(false); return; } // making it takes as long as it takes (it has limits of its own)
     if (phase !== 'loading' && phase !== 'buffering') { setStalled(false); return; }
     const id = setTimeout(() => {
       if (phase === 'loading') {
@@ -407,7 +439,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       } else setStalled(true);
     }, phase === 'loading' ? LOAD_TIMEOUT_MS : STALL_MS);
     return () => clearTimeout(id);
-  }, [phase, attempt, player]);
+  }, [phase, attempt, player, silentSound?.step]);
 
   // Second watchdog, on the position itself (C-2 tester): expo-audio's web player reports playing and loaded as soon as
   // play() is called, so a link that is accepted and never answers sat on "Playing" for good. If the position has not
@@ -470,7 +502,50 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     saveResume(r);
   }, [resumeOn, item, phase, status?.isLoaded, status?.currentTime, status?.duration]);
 
-  const start = useCallback((given: ListenItem, auto = false) => {
+  // Loads this recording into the player, in the sound that is chosen. go: play it (else it waits, paused). seconds: its length,
+  // when it is known. first: it is a new one, so the lock screen gets its title.
+  const put = useCallback((it: ListenItem, go: boolean, seconds: number, first: boolean) => {
+    const tok = ++making.current;
+    const begin = (uri: string) => {
+      const still = held.current === 'making';
+      held.current = '';
+      wasPlaying.current = false;
+      // Paused first: on the web expo-audio's replace() would otherwise start the new element itself, at volume 1 and
+      // unmuted, before the next line sets its level (tester finding, 29 Nov). playNow() below starts it at the right level.
+      try { player.pause(); } catch {}
+      player.replace({ uri, name: it.title });
+      // The silent sound has its level in itself (src/rakhya/silent.ts LEVEL).
+      try { player.volume = still ? 1 : gainRef.current; player.muted = still ? false : mutedRef.current; } catch {}
+      if (first) lock.show(it, lockButtons(it));
+      if (go) { playNow(); setWant(true); } else setWant(false);
+    };
+    const silent = playsSilent({ on: canSilent.current, can: CAN_SILENT, recording: isRecording(it.kind), rounds: !!roundsRef.current, chosen: !!chosenRef.current, aloud: aloudKey.current === it.key });
+    if (!silent) { held.current = ''; tracks.need([]); setSilentSound(null); begin(it.url); return; }
+    held.current = 'making';
+    try { player.pause(); player.volume = 0; player.muted = true; } catch {}
+    hushed.current = !go;
+    setWant(go);
+    setSilentSound({ step: 'making', levels: '', seconds });
+    tracks.need([it.url]);
+    tracks.get(it.url, seconds).then((s) => {
+      if (tok !== making.current) return;
+      go = !hushed.current; // paused or played meanwhile
+      setStatus(null);
+      setSilentSound({ step: 'on', levels: s.levels, seconds: s.seconds });
+      setAttempt((a) => a + 1);
+      try { begin(s.uri); } catch (e) { setWant(false); setError(String(e)); }
+    }, (e) => {
+      if (tok !== making.current) return;
+      const why = whyOf(e);
+      held.current = 'failed';
+      setSilentSound({ step: 'failed', why, levels: '', seconds });
+      setWant(false);
+      setError(`silent:${why}`);
+    });
+  }, [player, lock, playNow]); // lockButtons reads refs only
+
+  const start = useCallback((given: ListenItem, auto = false, aloud = false) => {
+    aloudKey.current = aloud ? given.key : '';
     const chosen = sources.current.get(given.key);
     const it = chosen && chosen.original === given.url ? { ...given, url: chosen.url } : given;
     setSwapAt(null);
@@ -490,16 +565,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setStalled(false);
     setSleptAt(null);
     setStatus(null);
+    lastStatus.current = null;
     setAttempt((a) => a + 1);
     try {
-      // Paused first: on the web expo-audio's replace() would otherwise start the new element itself, at volume 1 and
-      // unmuted, before the next line sets its level (tester finding, 29 Nov). play() below starts it at the right level.
-      try { player.pause(); } catch {}
-      player.replace({ uri: it.url, name: it.title });
-      try { player.volume = gainRef.current; player.muted = mutedRef.current; } catch {}
-      lock.show(it, lockButtons(it));
-      playNow();
-      setWant(true);
+      put(it, true, 0, true);
     } catch (e) {
       setWant(false);
       setError(String((e as { message?: unknown } | null)?.message || e || 'error'));
@@ -511,7 +580,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       askedNotify.current = true;
       requestNotificationPermissionsAsync().catch(() => {});
     }
-  }, [player, lock, gate, playNow]); // lockButtons reads refs only
+  }, [gate, put]);
   startRef.current = start;
 
   const play = useCallback((it: ListenItem) => {
@@ -521,6 +590,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       queueRef.current = []; setQueue([]); moreRef.current = null;
       collectionRef.current = 'other'; setCollection('other');
     }
+    // Play while it is still being made silent: it starts as soon as it is ready.
+    if (cur && cur.key === it.key && held.current === 'making') { hushed.current = false; setSleptAt(null); turn.starts(); setWant(true); return; }
     // Resume a paused recording where it was. Radio always reconnects, so it plays live and not stale buffer.
     const chosen = sources.current.get(it.key);
     const sameSource = !!cur && (cur.url === it.url || (!!chosen && chosen.original === it.url && cur.url === chosen.url));
@@ -532,7 +603,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     start(it);
-  }, [playNow, lock, start, error, status?.isLoaded]);
+  }, [playNow, lock, start, error, status?.isLoaded, turn]);
 
   useEffect(() => onResumeCleared(() => { resumeRef.current = null; pendingFrom.current = 0; setResume(null); }), []);
   const playResume = useCallback((it: ListenItem) => {
@@ -550,18 +621,27 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (url && url !== it.url) sources.current.set(it.key, { original: it.url, url }); else sources.current.delete(it.key);
     queueRef.current = [it]; setQueue([it]); moreRef.current = null;
     collectionRef.current = 'kirtan'; setCollection('kirtan');
-    start(it);
+    start(it, false, true); // to sing with it, it is always heard
   }, [start]);
 
   const swapSource = useCallback((url: string) => {
     const it = itemRef.current;
     if (!it || !url || it.url === url || !isRecording(it.kind)) return;
-    const pos = lastStatus.current && lastStatus.current.isLoaded ? lastStatus.current.currentTime || 0 : 0;
-    const keepPlaying = want;
     const was = sources.current.get(it.key);
     const original = was ? was.original : it.url;
     if (url === original) sources.current.delete(it.key); else sources.current.set(it.key, { original, url });
-    const next = { ...it, url };
+    reload.current({ ...it, url }, want);
+  }, [want]);
+
+  // The same recording from another file (music only, or made silent, or back), at the same moment, playing or paused as it was.
+  const reload = useRef<(next: ListenItem, go: boolean) => void>(() => {});
+  reload.current = (next, go) => {
+    const last = lastStatus.current;
+    // Not loaded yet (or still being made silent): the place it was about to go to.
+    const waiting = pendingFrom.current > 0 && pendingKey.current === next.key;
+    const pos = waiting ? pendingFrom.current : last?.isLoaded && !held.current ? last.currentTime || 0 : 0;
+    autoRef.current = false; // the person's own choice: a failure is shown, not skipped
+    const seconds = silentSound?.seconds || (status?.isLoaded ? status.duration : 0) || 0;
     itemRef.current = next;
     // As start() does: the old source's pause must not read as the listener pausing, and the load is watched afresh.
     wasPlaying.current = false;
@@ -570,24 +650,51 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     setStalled(false);
     setStatus(null);
+    lastStatus.current = null;
     setSwapAt(pos > 0 ? pos : null);
     setAttempt((a) => a + 1);
     playToken.current++;
     // The same moment once the new address has loaded (the jump that a resume uses), then play only if it was playing.
-    if (pos > 0) { pendingFrom.current = pos; pendingKey.current = it.key; }
-    try {
-      try { player.pause(); } catch {}
-      player.replace({ uri: url, name: it.title });
-      try { player.volume = gainRef.current; player.muted = mutedRef.current; } catch {}
-      if (keepPlaying) { playNow(); setWant(true); } else setWant(false);
-    } catch (e) {
+    pendingFrom.current = pos; pendingKey.current = next.key;
+    try { put(next, go, seconds, false); } catch (e) {
       setWant(false);
       setError(String((e as { message?: unknown } | null)?.message || e || 'error'));
     }
-  }, [player, want, armGrace, playNow]);
+  };
+
+  const chooseSilent = useCallback((yes: boolean) => {
+    chosenRef.current = yes;
+    AsyncStorage.setItem(SILENT_KEY, yes ? 'on' : 'off').catch(() => {});
+    failedRef.current = new Set(); // what could not be silent can be heard, and the other way round
+    ahead.current = null;
+    aloudKey.current = '';
+    const it = itemRef.current;
+    if (!it || !isRecording(it.kind) || roundsRef.current) return;
+    // A press on either after a failure plays it; else it stays as it was.
+    reload.current(it, want || !!error);
+  }, [want, error]);
+  useEffect(() => { AsyncStorage.getItem(SILENT_KEY).then((v) => { 
+    if (v !== 'on' || chosenRef.current !== null) return;
+    chosenRef.current = true;
+    if (itemRef.current && isRecording(itemRef.current.kind) && !roundsRef.current) reload.current(itemRef.current, !hushed.current); // it had started already
+  }).catch(() => {}); }, []);
+  // The switch went off in the dashboard while it was playing silently.
+  useEffect(() => { if (!silentOn && silentSound && itemRef.current) reload.current(itemRef.current, false); }, [silentOn]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const playAloud = useCallback((it: ListenItem) => {
+    if (itemRef.current?.key === it.key && !silentSound) { play(it); return; }
+    queueRef.current = []; setQueue([]); moreRef.current = null;
+    collectionRef.current = 'other'; setCollection('other');
+    start(it, false, true);
+  }, [play, start, silentSound]);
 
   const stop = useCallback(() => {
     playToken.current++;
+    making.current++;
+    held.current = '';
+    ahead.current = null;
+    tracks.need([]);
+    setSilentSound(null);
     setSwapAt(null);
     player.pause();
     lock.clear();
@@ -609,17 +716,26 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setSleptAt(null);
   }, [player, lock]);
 
-  const retry = useCallback(() => { stationTries.current = { key: '', n: 0 }; if (itemRef.current) start(itemRef.current); }, [start]);
+  const retry = useCallback(() => { stationTries.current = { key: '', n: 0 }; if (itemRef.current) start(itemRef.current, false, aloudKey.current === itemRef.current.key); }, [start]);
 
   const toggle = useCallback(() => {
     const it = itemRef.current;
     if (!it) return;
-    if (phase === 'error') return start(it);
+    if (phase === 'error') return start(it, false, aloudKey.current === it.key);
     if (want || status?.playing) pause();
     else play(it);
   }, [phase, want, status?.playing, start, pause, play]);
 
+  // Moved along while it is still being made silent: it begins there.
+  const moveHeld = useRef((_s: number, _by: boolean) => {});
+  moveHeld.current = (s, by) => {
+    const it = itemRef.current, all = silentSound?.seconds || 0;
+    if (!it || !all) return;
+    const to = seekTarget((by && pendingKey.current === it.key ? pendingFrom.current : 0) + s, all);
+    pendingFrom.current = to; pendingKey.current = it.key; setSwapAt(to);
+  };
   const seekBy = useCallback((seconds: number) => {
+    if (held.current) { moveHeld.current(seconds, true); return; }
     if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
     armGrace();
     roundsMoved.current = Date.now() + 1500;
@@ -627,6 +743,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   }, [player, status?.isLoaded, status?.duration, status?.currentTime]);
 
   const seekTo = useCallback((seconds: number) => {
+    if (held.current) { moveHeld.current(seconds, false); return; }
     if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
     armGrace();
     roundsMoved.current = Date.now() + 1500;
@@ -723,6 +840,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const modeNow = () => effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
   const pickArgs = () => ({ queue: queueRef.current, current: itemRef.current, history: historyRef.current, failed: failedRef.current });
 
+  // In Shuffle the next one is picked early, so that it can be made silent ahead of its time: then that one follows.
+  const readied = () => {
+    const a = ahead.current;
+    return a && modeNow() === 'shuffle' && a.mode === 'shuffle' && a.from === itemRef.current?.key && queueRef.current.some((x) => x.key === a.it.key) ? a.it : null;
+  };
+
   const setEndMode = useCallback((m: EndMode) => {
     const nextModes = { ...modesRef.current, [collectionRef.current]: m };
     modesRef.current = nextModes;
@@ -739,7 +862,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   // Next is the listener's own choice: it always moves (in shuffle a random pick), whatever happens at the end.
   const next = useCallback(() => {
-    const it = nextOf(modeNow(), pickArgs());
+    const it = readied() ?? nextOf(modeNow(), pickArgs());
     if (it) start(it);
     else setNote(END_OF_LIST);
   }, [start]);
@@ -766,7 +889,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   onFinish.current = () => {
     const cur = itemRef.current;
     const mode = modeNow();
-    const it = onEnd(mode, pickArgs());
+    const it = readied() ?? onEnd(mode, pickArgs());
     if (it && cur && it.key === cur.key) {
       autoRef.current = true;
       setWant(true);
@@ -793,12 +916,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       const it = onEnd(mode === 'shuffle' ? 'shuffle' : 'next', pickArgs());
       if (it && it.key !== item.key) {
         skipsRef.current += 1;
-        setNote(skipNote(skipsRef.current));
+        setNote(isSilentError(error) ? SILENT_TEXT.skipped : skipNote(skipsRef.current));
         start(it, true);
         return;
       }
       // Nothing left in the list that has not failed: say so, after the skips.
-      if (skipsRef.current > 0) { setNote(`${skipNote(skipsRef.current)} ${END_OF_LIST}`); return; }
+      if (skipsRef.current > 0) { setNote(isSilentError(error) ? END_OF_LIST : `${skipNote(skipsRef.current)} ${END_OF_LIST}`); return; }
     }
     if (autoRef.current && skipsRef.current >= MAX_SKIPS) setNote(STOP_AFTER_SKIPS);
   }, [phase, item, attempt, start]);
@@ -823,6 +946,20 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     }, () => { if (asking.current === more) asking.current = null; });
   }, [item, endMode, attempt, queue]);
 
+  // The next of the list is made silent while this one plays, so that the list goes on by itself, also with the screen off.
+  const readyNow = silentSound?.step === 'on' && phase === 'playing';
+  useEffect(() => {
+    const cur = itemRef.current;
+    if (!readyNow || !cur) return;
+    const mode = modeNow();
+    const it = ahead.current && ahead.current.from === cur.key && ahead.current.mode === mode && mode === 'shuffle' ? ahead.current.it : onEnd(mode, pickArgs());
+    if (!it || it.key === cur.key || !isRecording(it.kind)) { ahead.current = null; tracks.need([cur.url]); return; }
+    ahead.current = { from: cur.key, mode, it };
+    const own = sources.current.get(it.key), url = own && own.original === it.url ? own.url : it.url;
+    tracks.need([cur.url, url]);
+    tracks.get(url, 0, silentSound!.seconds).catch(() => {}); // what cannot be made is said when its turn comes
+  }, [readyNow, item, queue, endMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const setSleep = useCallback((minutes: number | null) => {
     const at = minutes ? Date.now() + minutes * 60000 : null;
     sleepRef.current = at;
@@ -841,7 +978,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // normal speed from its first moment, with no in-between render at the old speed.
   const [speedFor, setSpeedFor] = useState<{ v: number; key: string | null }>({ v: 1, key: null });
   const chosenSpeed = speedFor.key != null && speedFor.key === (item?.key ?? null) ? speedFor.v : 1;
-  const speed = rounds ? wordSpeed(rounds.pieces[rounds.at], rounds.speed) : chosenSpeed; // the count of a shabad has its own speed (src/listen/rounds.ts)
+  const wordsSpeed = rounds ? wordSpeed(rounds.pieces[rounds.at], rounds.speed) : chosenSpeed; // the count of a shabad has its own speed (src/listen/rounds.ts)
+  const speed = silentSound && !KEEPS_PITCH ? 1 : wordsSpeed; // slowed down with its pitch, the silent sound would be heard
   const setSpeed = useCallback((v: number) => setSpeedFor({ v: v >= 0.5 && v <= 1 ? v : 1, key: itemRef.current?.key ?? null }), []);
   // The listener's Volume, Mute and Even volume, saved between sessions (src/listen/volume.ts).
   const [vol, setVol] = useState<VolumeSetting>(DEFAULT_VOLUME);
@@ -935,15 +1073,17 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // Held silent while the even-volume numbers are awaited (at most ASK_HOLD_MS), only where a level can be set.
   // Not while an Android phone has the app in the background (Next on the lock screen, or a track that ends there): the
   // timer that ends the hold stops with the screen off, so a slow answer would leave the track silent.
-  const holding = vol.even && volumeSupport === 'full' && loudness.state === 'asking' && !(Platform.OS === 'android' && AppState.currentState !== 'active');
+  const holding = !silentSound && vol.even && volumeSupport === 'full' && loudness.state === 'asking' && !(Platform.OS === 'android' && AppState.currentState !== 'active');
   const mutedNow = vol.muted || !volReady || holding;
   gainRef.current = gain;
   mutedRef.current = mutedNow;
   // Each new source is a new media element on the web (expo-audio replace), so this runs on every item and attempt.
   useEffect(() => {
-    try { player.volume = gain; } catch {}
-    try { player.muted = mutedNow; } catch {}
-  }, [item, attempt, player, gain, mutedNow]);
+    // Silent has its own level, whatever the Volume and Mute of the normal sound are; while it is being made nothing sounds.
+    const own = silentSound && (silentSound.step === 'on' ? { v: 1, m: false } : { v: 0, m: true });
+    try { player.volume = own ? own.v : gain; } catch {}
+    try { player.muted = own ? own.m : mutedNow; } catch {}
+  }, [item, attempt, player, gain, mutedNow, silentSound?.step]);
   // Practice speed: a new track starts at normal speed. The player is only touched once a speed other than normal has
   // been chosen, so nothing changes for anyone who never uses it.
   const speedUsed = useRef(false);
@@ -956,9 +1096,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const canBoost = boostAvailable(volumeSupport);
   useEffect(() => {
     let live = true;
-    applyBoost(player, canBoost && vol.boost && !!item).then((s) => { if (live) setBoostState(s); });
+    applyBoost(player, canBoost && vol.boost && !!item && !silentSound).then((s) => { if (live) setBoostState(s); });
     return () => { live = false; };
-  }, [item, attempt, player, vol.boost, canBoost]);
+  }, [item, attempt, player, vol.boost, canBoost, !silentSound]);
   // When the silent hold ends near the start, go back to the very start, so the opening words heard while silent are
   // not lost (review of 8181f90).
   const wasHolding = useRef<string | null>(null);
@@ -1026,17 +1166,35 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     player.seekTo(Math.max(RESTART_AT, seconds)).then(go, go);
   }, [player, armGrace, playNow]);
 
+  // Is the choice there? Asked of the file's site only when the length is right (the website; on the phone it is always yes).
+  const ask = { on: silentOn, can: CAN_SILENT, recording: !!item && isRecording(item.kind), rounds: !!rounds };
+  const seconds = status?.isLoaded && status.duration > 0 ? status.duration : 0;
+  const askUrl = possible(ask) && !silentSound && seconds > 0 && seconds <= trackEnv.most ? item!.url : '';
+  const [readable, setReadable] = useState({ url: '', ok: false });
+  useEffect(() => {
+    if (!askUrl) return;
+    let live = true;
+    canRead(askUrl).then((ok) => { if (live) setReadable({ url: askUrl, ok }); });
+    return () => { live = false; };
+  }, [askUrl]);
+  const silentShown = offered({ ...ask, silentNow: !!silentSound, seconds, most: trackEnv.most, readable: readable.url && readable.url === item?.url ? readable.ok : null });
+  const silent = useMemo<Listen['silent']>(() => ({
+    offered: silentShown, step: silentSound?.step ?? null, why: silentSound?.why, levels: silentSound?.levels ?? '', set: chooseSilent,
+    at: () => { try { return !held.current && player.playing && player.isLoaded ? player.currentTime : -1; } catch { return -1; } },
+  }), [silentShown, silentSound, chooseSilent, player]);
+
   const value = useMemo<Listen>(() => ({
+    silent, playAloud,
     item, phase, error, stalled, retrying,
     currentTime: swapAt ?? status?.currentTime ?? 0,
-    duration: status?.duration ?? 0,
+    duration: status?.duration || silentSound?.seconds || 0,
     sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
     seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, changeRounds, next, prev,
     volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, changeRounds, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs, retrying]);
+  }), [silent, playAloud, silentSound, vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, rounds, playRounds, changeRounds, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

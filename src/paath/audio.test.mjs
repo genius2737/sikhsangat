@@ -79,7 +79,7 @@ test('failing politely: a file that will not play says so and the same button tr
   assert.match(bar, /icon: \(failed \|\| slow \? 'refresh'/);
   assert.match(bar, /if \(slow\) retry\(\); else if \(mine\) toggle\(\)/, 'a start that never came is started again by the tap');
   const player = read('../listen/PlayerProvider.tsx');
-  assert.match(player, /if \(phase === 'error'\) return start\(it\);/, 'a tap after an error starts the file again');
+  assert.match(player, /if \(phase === 'error'\) return start\(it, false, aloudKey\.current === it\.key\);/, 'a tap after an error starts the file again');
 });
 
 test('failing politely: no internet or a bad answer is said plainly with Try again; empty only once both places answered', () => {

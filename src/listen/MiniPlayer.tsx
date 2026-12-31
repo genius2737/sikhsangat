@@ -18,11 +18,12 @@ import { GRID_WIDE } from '@/layout';
 import { useTextScale } from '@/display/lines';
 import { PlayingSave } from '@/favourites/PlayingSave';
 import SeekTen from './SeekTen';
+import { SILENT_TEXT } from '@/silent/choice';
 
 export default function MiniPlayer() {
   const t = useTheme();
   const ct = useChrome(), lang = useChromeLang();
-  const { item, phase, toggle, stop, retry } = useListen();
+  const { item, phase, toggle, stop, retry, silent } = useListen();
   const { visible, bottom } = useMiniPlayerPlacement();
   const { on: featureOn } = useContent();
   const { tt, flag } = useTitles();
@@ -40,16 +41,18 @@ export default function MiniPlayer() {
   const on = phase === 'playing' || busy;
   // An official station stream (feat_radio) is live: no 10-second pair.
   const station = !!item.report && !!item.page;
-  const line = phase === 'error' ? ct("Couldn't play · tap to retry") : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
+  // Silent: said in words as long as it is on, or a person thinks that the app is broken. The full player has the choice.
+  const unsilent = silent.step === 'failed';
+  const line = unsilent ? ct(SILENT_TEXT.miniFailed) : silent.step === 'making' ? ct(SILENT_TEXT.making) : silent.step && phase === 'playing' ? ct(SILENT_TEXT.miniPlaying) : phase === 'error' ? ct("Couldn't play · tap to retry") : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
   // On a phone the name and four plain buttons (Pause, Save, Volume, Close) are all there is room to read and press, so the
   // ornament goes, the 10-second pair is in the full player only, and while it plays (the pause sign says so) the name takes both lines.
   const narrow = width < 480 || scale > 1.3;
-  const nameOnly = narrow && phase === 'playing';
+  const nameOnly = narrow && phase === 'playing' && !silent.step;
   const home = openPlayer(item, { listen: featureOn('listen'), library: featureOn('library') }); // each kind goes back to its own page (src/listen/home.ts)
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom }}>
       {/* The volume panel opens above the bar, on the same navy, and stays until Volume is tapped again. */}
-      {showVolume ? (
+      {showVolume && !silent.step ? (
         // On a short screen (a phone on its side) it scrolls inside the room above the bar instead of running off the top.
         <View style={[bar, { marginBottom: 8, maxWidth: 520, width: '100%', alignSelf: 'center' }]}>
           <View style={{ paddingHorizontal: 4 }}>
@@ -60,9 +63,9 @@ export default function MiniPlayer() {
       {/* At least this tall: a Gurmukhi title or large app text makes it grow instead of being cut. */}
       <View style={[bar, { width: '100%', maxWidth: GRID_WIDE, alignSelf: 'center', minHeight: MINI_PLAYER_HEIGHT, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }]}>
         <Pressable
-          onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
+          onPress={phase === 'error' && !unsilent ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"
-          accessibilityLabel={phase === 'error' ? `${shown}, ${ct("couldn't play, retry")}` : ct('{title}, {state}. Open player', { title: shown, state: ct(phaseLabel[phase] || 'paused') })}
+          accessibilityLabel={silent.step ? `${shown}, ${line}. ${ct('Open player')}` : phase === 'error' ? `${shown}, ${ct("couldn't play, retry")}` : ct('{title}, {state}. Open player', { title: shown, state: ct(phaseLabel[phase] || 'paused') })}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}
         >
           {narrow ? null : <View style={{ width: 40, height: 40, borderRadius: radius.chip, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
@@ -74,7 +77,7 @@ export default function MiniPlayer() {
             {nameOnly ? null : <Text numberOfLines={1} style={[typo('small', line), { color: phase === 'error' ? t.accent : t.onNavySub }]}>{line}</Text>}
           </View>
         </Pressable>
-        <Pressable
+        {unsilent ? null : <Pressable
           onPress={toggle}
           accessibilityRole="button"
           accessibilityLabel={ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}
@@ -82,10 +85,10 @@ export default function MiniPlayer() {
           style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}
         >
           {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onAccent} />}
-        </Pressable>
+        </Pressable>}
         {station || narrow ? null : <SeekTen />}
         <PlayingSave item={item} />
-        <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
+        {silent.step ? null : <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />}
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel={ct('Stop and close player')} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="close" size={24} color={t.onNavy} />
         </Pressable>

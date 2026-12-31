@@ -9,6 +9,7 @@ import { API_URL, useContent } from '@/content';
 import { WithSave } from '@/favourites/FavSheet';
 import { saveListen } from '@/favourites/recordings';
 import { useListen } from '@/listen/PlayerProvider';
+import SilentChoice from '@/listen/SilentChoice';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { plainFileTitle } from '@/devnotes/logic';
 import { useWords } from '@/chrome/useChrome';
@@ -18,7 +19,7 @@ export function LocalRecordings() {
   const t = useTheme();
   const L = useWords(LOCAL_TEXT);
   const { on, online } = useContent();
-  const { item, phase, playList, toggle } = useListen();
+  const { item, phase, playList, toggle, silent } = useListen();
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [tracks, setTracks] = useState<LocalTrack[]>([]);
   const [q, setQ] = useState('');
@@ -73,7 +74,8 @@ export function LocalRecordings() {
             })}
           </ListGroup>
           {q && !shown.length ? note(L.none, true) : null}
-          {failed ? note(L.failed, true) : null}
+          {item?.kind === 'amritvela' ? <SilentChoice style={{ marginTop: 12 }} /> : null}
+          {failed && silent.step !== 'failed' ? note(L.failed, true) : null}
         </>
       ) : null}
     </View>

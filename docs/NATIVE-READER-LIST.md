@@ -4665,12 +4665,40 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Hikayatan | ਹਿਕਾਇਤਾਂ | हिकायतां |
 
-## Listening screens: drafts for a native reader (513)
+## Listening screens: drafts for a native reader (541)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
 | English | Punjabi draft | Hindi draft | Status |
 |---|---|---|---|
+| Which sound | ਕਿਹੜੀ ਆਵਾਜ਼ | कौन-सी आवाज़ | draft, needs a native reader |
+| Normal sound | ਆਮ ਆਵਾਜ਼ | सामान्य आवाज़ | draft, needs a native reader |
+| Silent | ਚੁੱਪ | मौन | draft, needs a native reader |
+| Making it silent… | ਚੁੱਪ ਆਵਾਜ਼ ਬਣ ਰਹੀ ਹੈ… | मौन आवाज़ बन रही है… | draft, needs a native reader |
+| This can take up to a minute. It then starts by itself. | ਇਸ ਵਿੱਚ ਇੱਕ ਮਿੰਟ ਤੱਕ ਲੱਗ ਸਕਦਾ ਹੈ। ਫਿਰ ਇਹ ਆਪੇ ਚੱਲ ਪਵੇਗੀ। | इसमें एक मिनट तक लग सकता है। फिर यह अपने आप चल पड़ेगी। | draft, needs a native reader |
+| When it is ready, press Play. | ਜਦੋਂ ਤਿਆਰ ਹੋ ਜਾਵੇ, “ਚਲਾਓ” ਦਬਾਓ। | जब तैयार हो जाए, “चलाएँ” दबाएँ। | draft, needs a native reader |
+| It is ready. Press Play. | ਇਹ ਤਿਆਰ ਹੈ। “ਚਲਾਓ” ਦਬਾਓ। | यह तैयार है। “चलाएँ” दबाएँ। | draft, needs a native reader |
+| It is playing silently. The bars show the sound. | ਇਹ ਚੁੱਪ ਚਾਪ ਚੱਲ ਰਹੀ ਹੈ। ਪੱਟੀਆਂ ਆਵਾਜ਼ ਦਿਖਾਉਂਦੀਆਂ ਹਨ। | यह मौन चल रही है। पट्टियाँ आवाज़ दिखाती हैं। | draft, needs a native reader |
+| The sound that is playing now, as moving bars | ਹੁਣ ਚੱਲ ਰਹੀ ਆਵਾਜ਼, ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੇ ਰੂਪ ਵਿੱਚ | अभी चल रही आवाज़, हिलती पट्टियों के रूप में | draft, needs a native reader |
+| Keep the volume at about half. Use the speaker of the phone or computer: many Bluetooth speakers leave this sound out. | ਆਵਾਜ਼ ਅੱਧੀ ਕੁ ਰੱਖੋ। ਫ਼ੋਨ ਜਾਂ ਕੰਪਿਊਟਰ ਦਾ ਆਪਣਾ ਸਪੀਕਰ ਵਰਤੋ: ਕਈ ਬਲੂਟੁੱਥ ਸਪੀਕਰ ਇਹ ਆਵਾਜ਼ ਛੱਡ ਦਿੰਦੇ ਹਨ। | आवाज़ लगभग आधी रखें। फ़ोन या कंप्यूटर का अपना स्पीकर इस्तेमाल करें: कई ब्लूटूथ स्पीकर यह आवाज़ छोड़ देते हैं। | draft, needs a native reader |
+| About this sound | ਇਸ ਆਵਾਜ਼ ਬਾਰੇ | इस आवाज़ के बारे में | draft, needs a native reader |
+| Play with normal sound | ਆਮ ਆਵਾਜ਼ ਵਿੱਚ ਚਲਾਓ | सामान्य आवाज़ में चलाएँ | draft, needs a native reader |
+| It is not playing: it could not be made silent. | ਇਹ ਨਹੀਂ ਚੱਲ ਰਹੀ: ਇਸਨੂੰ ਚੁੱਪ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। | यह नहीं चल रही: इसे मौन नहीं किया जा सका। | draft, needs a native reader |
+| Not silent · tap to choose | ਚੁੱਪ ਨਹੀਂ ਹੋ ਸਕੀ · ਚੁਣਨ ਲਈ ਛੋਹੋ | मौन नहीं हो सकी · चुनने के लिए छुएँ | draft, needs a native reader |
+| Silent · playing | ਚੁੱਪ · ਚੱਲ ਰਹੀ ਹੈ | मौन · चल रही है | draft, needs a native reader |
+| Skipped a recording that cannot be silent. | ਇੱਕ ਰਿਕਾਰਡਿੰਗ ਛੱਡ ਦਿੱਤੀ, ਜੋ ਚੁੱਪ ਨਹੀਂ ਹੋ ਸਕਦੀ। | एक रिकॉर्डिंग छोड़ दी, जो मौन नहीं हो सकती। | draft, needs a native reader |
+| This recording is too long to be silent. The longest is {n} minutes. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਚੁੱਪ ਕਰਨ ਲਈ ਬਹੁਤ ਲੰਮੀ ਹੈ। ਵੱਧ ਤੋਂ ਵੱਧ {n} ਮਿੰਟ ਦੀ ਹੋ ਸਕਦੀ ਹੈ। | यह रिकॉर्डिंग मौन करने के लिए बहुत लंबी है। ज़्यादा से ज़्यादा {n} मिनट की हो सकती है। | draft, needs a native reader |
+| This recording cannot be made silent on the website. | ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਇਹ ਰਿਕਾਰਡਿੰਗ ਚੁੱਪ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ। | वेबसाइट पर यह रिकॉर्डिंग मौन नहीं की जा सकती। | draft, needs a native reader |
+| The recording could not be fetched. Check your internet and try again. | ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਆ ਸਕੀ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | रिकॉर्डिंग नहीं आ सकी। अपना इंटरनेट देखें और फिर से कोशिश करें। | draft, needs a native reader |
+| This recording could not be made silent. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਚੁੱਪ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ। | यह रिकॉर्डिंग मौन नहीं की जा सकी। | draft, needs a native reader |
+| Very high sound (most adults do not hear it) | ਬਹੁਤ ਬਰੀਕ ਆਵਾਜ਼ (ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਹੀਂ ਸੁਣਦੀ) | बहुत बारीक आवाज़ (ज़्यादातर बड़ों को सुनाई नहीं देती) | draft, needs a native reader |
+| The same recording plays, moved up to a very high pitch. | ਉਹੀ ਰਿਕਾਰਡਿੰਗ ਬਹੁਤ ਬਰੀਕ ਆਵਾਜ਼ (high pitch) ਵਿੱਚ ਚੱਲਦੀ ਹੈ। | वही रिकॉर्डिंग बहुत बारीक आवाज़ (high pitch) में चलती है। | draft, needs a native reader |
+| The same paath plays, moved up to a very high pitch. | ਉਹੀ ਪਾਠ ਬਹੁਤ ਬਰੀਕ ਆਵਾਜ਼ (high pitch) ਵਿੱਚ ਚੱਲਦਾ ਹੈ। | वही पाठ बहुत बारीक आवाज़ (high pitch) में चलता है। | draft, needs a native reader |
+| The same line plays, moved up to a very high pitch. | ਉਹੀ ਵਾਕ ਬਹੁਤ ਬਰੀਕ ਆਵਾਜ਼ (high pitch) ਵਿੱਚ ਚੱਲਦਾ ਹੈ। | वही वाक्य बहुत बारीक आवाज़ (high pitch) में चलता है। | draft, needs a native reader |
+| No study has shown that a voice nobody hears helps. Reading or listening with attention is the paath itself. | ਕਿਸੇ ਖੋਜ ਨੇ ਇਹ ਨਹੀਂ ਦਿਖਾਇਆ ਕਿ ਨਾ ਸੁਣਨ ਵਾਲੀ ਆਵਾਜ਼ ਨਾਲ ਫ਼ਾਇਦਾ ਹੁੰਦਾ ਹੈ। ਧਿਆਨ ਨਾਲ ਪੜ੍ਹਨਾ ਜਾਂ ਸੁਣਨਾ ਹੀ ਪਾਠ ਹੈ। | किसी रिसर्च ने यह नहीं दिखाया कि न सुनाई देने वाली आवाज़ से फ़ायदा होता है। ध्यान से पढ़ना या सुनना ही पाठ है। | draft, needs a native reader |
+| Children, young people, dogs and cats may hear it, and pets often hear it clearly. Keep the phone at least 1 metre away from everyone, 2 metres at night, and never under a pillow. Do not play it near a baby, or where a pet cannot leave the room. | ਬੱਚੇ, ਨੌਜਵਾਨ, ਕੁੱਤੇ ਅਤੇ ਬਿੱਲੀਆਂ ਇਸ ਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ, ਅਤੇ ਪਾਲਤੂ ਜਾਨਵਰਾਂ ਨੂੰ ਇਹ ਅਕਸਰ ਸਾਫ਼ ਸੁਣਦੀ ਹੈ। ਫ਼ੋਨ ਸਭ ਤੋਂ ਘੱਟੋ-ਘੱਟ 1 ਮੀਟਰ ਦੂਰ ਰੱਖੋ, ਰਾਤ ਨੂੰ 2 ਮੀਟਰ, ਅਤੇ ਸਿਰਹਾਣੇ ਹੇਠਾਂ ਕਦੇ ਨਾ ਰੱਖੋ। ਛੋਟੇ ਬੱਚੇ ਦੇ ਕੋਲ ਨਾ ਚਲਾਓ, ਅਤੇ ਉੱਥੇ ਵੀ ਨਹੀਂ ਜਿੱਥੋਂ ਪਾਲਤੂ ਜਾਨਵਰ ਬਾਹਰ ਨਾ ਜਾ ਸਕੇ। | बच्चे, युवा, कुत्ते और बिल्लियाँ इसे सुन सकते हैं, और पालतू जानवरों को यह अक्सर साफ़ सुनाई देती है। फ़ोन सबसे कम से कम 1 मीटर दूर रखें, रात को 2 मीटर, और तकिए के नीचे कभी न रखें। छोटे बच्चे के पास न चलाएँ, और वहाँ भी नहीं जहाँ से पालतू जानवर बाहर न जा सके। | draft, needs a native reader |
+| Stop if anyone hears it, gets a headache or ringing in the ears, or if a pet becomes restless. | ਜੇ ਕਿਸੇ ਨੂੰ ਇਹ ਸੁਣੇ, ਸਿਰ ਦਰਦ ਹੋਵੇ, ਕੰਨਾਂ ਵਿੱਚ ਘੰਟੀ ਵੱਜੇ, ਜਾਂ ਜਾਨਵਰ ਬੇਚੈਨ ਹੋਵੇ, ਤਾਂ ਬੰਦ ਕਰ ਦਿਓ। | अगर किसी को यह सुनाई दे, सिर दर्द हो, कानों में घंटी बजे, या जानवर बेचैन हो, तो बंद कर दें। | draft, needs a native reader |
+| This is not a treatment. In illness, see a doctor. | ਇਹ ਇਲਾਜ ਨਹੀਂ ਹੈ। ਬਿਮਾਰੀ ਵਿੱਚ ਡਾਕਟਰ ਨੂੰ ਮਿਲੋ। | यह इलाज नहीं है। बीमारी में डॉक्टर को दिखाएँ। | draft, needs a native reader |
 | its own page | ਇਸ ਦਾ ਆਪਣਾ ਪੰਨਾ | इसका अपना पेज | draft, needs a native reader |
 | Not available now | ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ | अभी उपलब्ध नहीं | draft, needs a native reader |
 | This station is not live right now. It is offered again in an hour. | ਇਹ ਸਟੇਸ਼ਨ ਇਸ ਵੇਲੇ ਲਾਈਵ ਨਹੀਂ ਹੈ। ਇੱਕ ਘੰਟੇ ਬਾਅਦ ਇਹ ਫਿਰ ਦਿਖਾਇਆ ਜਾਵੇਗਾ। | यह स्टेशन अभी लाइव नहीं है। एक घंटे बाद यह फिर दिखाया जाएगा। | draft, needs a native reader |
@@ -5975,7 +6003,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/list.tsx:72 | label | ${S.moveDown}: ${r.first} |
 | app/sggs.tsx:52 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
-| src/pothi/PlayAlong.tsx:111 | label | ${nameOf(x)}${x.attached ? '' : |
+| src/pothi/PlayAlong.tsx:112 | label | ${nameOf(x)}${x.attached ? '' : |
 | src/Reader.tsx:101 | text | Promise |
 | src/Reader.tsx:743 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
@@ -5988,9 +6016,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/affirmations/voice.tsx:61 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:63 | label | ${plusLabel}: ${label} |
-| app/affirmations/voice.tsx:214 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
+| app/affirmations/voice.tsx:62 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:64 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:216 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 
 ### Learn Gurmukhi / Punjabi (3)
 
@@ -6044,8 +6072,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirtanlibrary/KirtanLibraryView.tsx:304 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:56 | text | Promise |
 | src/library/components.tsx:114 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/NowPlaying.tsx:140 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:319 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/NowPlaying.tsx:143 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:325 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:28 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:137 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:150 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
@@ -6077,7 +6105,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
 | app/affirmations/play.tsx:158 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:246 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
-| app/affirmations/settings.tsx:155 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/settings.tsx:158 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
@@ -6122,7 +6150,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:233 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:236 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:74 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
@@ -6140,7 +6168,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:55 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
-| src/content.tsx:185 | text | Promise |
+| src/content.tsx:186 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
 | src/favourites/FavFolders.tsx:120 | accessibilityLabel | ${m ? m.label : i.title}${i.note ? ', ' + i.note : ''} |

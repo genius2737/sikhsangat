@@ -14,6 +14,8 @@ import { useInlinePlayer } from '@/listen/placement';
 import { BoundedVolumePanel, VolumeButton } from '@/listen/VolumeControl';
 import SeekBar from '@/listen/SeekBar';
 import SeekTen from '@/listen/SeekTen';
+import SilentChoice from '@/listen/SilentChoice';
+import { SILENT_TEXT } from '@/silent/choice';
 import type { Verse } from '@/api/banidb';
 import { barText, waitingLong } from '@/reader/layout';
 import { useBaniTracks, useWordsState } from './hooks';
@@ -144,7 +146,7 @@ const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${M
 // `gutka`: the bani is one of a list, so the recordings of the banis after it follow.
 export function useReaderPlay(audio: ReaderAudio, onPlay: () => void, gutka?: Gutka) {
   const ct = useChrome();
-  const { phase, currentTime, toggle, play, playList, retry } = useListen();
+  const { phase, currentTime, toggle, play, playList, retry, silent } = useListen();
   const off = useOffline();
   const { track, mine } = audio;
   // While this reader is open its own player stands in for the floating mini player, also while it is folded away.
@@ -153,7 +155,7 @@ export function useReaderPlay(audio: ReaderAudio, onPlay: () => void, gutka?: Gu
   // A browser that blocks the sound, or a recording that never answers, left the button turning for ever: after
   // SLOW_START_MS it says so, and a tap starts the recording again. Only before the first sound: a pause for the network
   // in the middle of a recording keeps its place.
-  const starting = mine && (busy || phase === 'playing') && currentTime < 0.5;
+  const starting = mine && silent.step !== 'making' && (busy || phase === 'playing') && currentTime < 0.5;
   const since = useRef(0);
   const [, tick] = useState(0);
   useEffect(() => {
@@ -178,7 +180,8 @@ export function useReaderPlay(audio: ReaderAudio, onPlay: () => void, gutka?: Gu
     if (!on) onPlay();
     if (slow) retry(); else if (mine) toggle(); else start();
   };
-  const trouble = failed ? ct("Couldn't play. Tap to try again.") : slow ? ct('Tap again to play') : '';
+  const making = mine && silent.step === 'making';
+  const trouble = failed && silent.step === 'failed' ? ct(SILENT_TEXT.failedShort) : making ? ct(SILENT_TEXT.making) : failed ? ct("Couldn't play. Tap to try again.") : slow ? ct('Tap again to play') : '';
   const status = trouble || (busy ? ct('Loading…') : mine && !on ? ct('Paused at {time}', { time: clock(currentTime) }) : mine ? clock(currentTime) : ct('Listen along'));
   return {
     press, on, failed: failed || slow, busy: busy && !slow, status,
@@ -193,7 +196,7 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
   const hideDev = useHideDevNotes();
   const t = useTheme();
   const ct = useChrome();
-  const { duration, currentTime, seekTo } = useListen();
+  const { duration, currentTime, seekTo, silent } = useListen();
   const { track, tracks, mine } = audio;
   const lang = useAppLang();
   // This bar stands in for the mini player here, so it carries the Volume button too (request A).
@@ -294,10 +297,11 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
         </View>
         {mine ? <SeekTen /> : null}
         <SaveButton onNavy item={saveListen(track.item ?? toListenItem(track), API_URL)} />
-        <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
+        {mine && silent.step ? null : <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />}
         {fold}
       </View>
-      {showVolume ? <BoundedVolumePanel /> : null}
+      {showVolume && !(mine && silent.step) ? <BoundedVolumePanel /> : null}
+      {mine ? <SilentChoice navy style={{ marginVertical: 6 }} /> : null}
       <Text style={[typo('small', credits), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{credits}</Text>
       {track.timed === false || audio.part ? <Text style={[typo('small', timedNote), { color: t.onNavySub }]}>{timedNote}</Text> : null}
       {(DEBUG && !hideDev) && audio.tier ? <Text style={[typo('small', TIER_NOTE[audio.tier]), { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}

@@ -21,6 +21,8 @@ import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
+import SilentChoice from './SilentChoice';
+import { SILENT_TEXT, canTryAgain } from '@/silent/choice';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
 import { lazyPiece } from '@/page/LazyPage';
@@ -40,7 +42,7 @@ export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; w
   const ct = useChrome(), lang = useChromeLang();
   const tr = useHeaderTitle();
   const { tt, flag } = useTitles();
-  const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
+  const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection, silent } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
   const [showVolume, setShowVolume] = React.useState(false);
@@ -61,6 +63,7 @@ export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; w
   const sleepLeft = sleepEndsAt != null ? sleepEndsAt - now : 0;
   const queued = queue.length > 1;
   const pos = queue.findIndex((q) => q.key === item.key);
+  const unsilent = silent.step === 'failed'; // Silent was chosen and this one cannot be: SilentChoice says why and what to do
   const small = queued ? MIN_TOUCH : MIN_TOUCH + 4;
   // A station's official stream (Radio stations, Kirtan library rows on feat_radio): it has its own words when it fails.
   const station = !!item.report && !!item.page;
@@ -172,7 +175,7 @@ export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; w
       ) : null}
 
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12, alignItems: 'center' }}>
-        {phase === 'error' ? (
+        {unsilent ? <Text style={[typo('bodyStrong', ct(SILENT_TEXT.failedShort)), { color: t.accent, textAlign: 'center' }]}>{ct(SILENT_TEXT.failedShort)}</Text> : phase === 'error' ? (
           <View style={{ gap: 6 }}>
             <Text style={[typo('bodyStrong', ct(phaseLabel.error)), { color: t.accent }]}>{ct(phaseLabel.error)}</Text>
             <Text style={[typo('body', ct(PLAY_TEXT.failed)), { color: t.onNavy }]}>{ct(station ? (retrying ? PLAY_TEXT.retrying : PLAY_TEXT.failed) : friendlyError(error, item.kind))}</Text>
@@ -180,7 +183,7 @@ export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; w
           </View>
         ) : (
           <Text style={[typo('label', ct(phaseLabel[phase])), { color: t.onNavySub, textAlign: 'center' }]}>
-            {ct(sleptAt ? 'Paused by the sleep timer' : phaseLabel[phase])}
+            {ct(sleptAt ? 'Paused by the sleep timer' : silent.step === 'making' && phase !== 'paused' ? SILENT_TEXT.making : phaseLabel[phase])}
             {stalled ? ` · ${ct('this is taking a while. A slow connection or a busy stream.')}` : ''}
           </Text>
         )}
@@ -192,7 +195,7 @@ export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; w
       {/* Row 2: Back −10 s, Previous Shabad, Play / Pause (largest, centre), Next Shabad, Forward +10 s. Skipping to
           another track is kept apart from seeking inside this one, and is not there without a list to skip in. The lock screen shows
           seek back / forward only (expo-audio), never ragi. A recording that failed has Try again in words instead. */}
-      {phase === 'error' ? <Button title={ct('Try again')} tone="accent" icon="refresh" onPress={retry} style={{ marginTop: 16, minHeight: 56 }} /> : <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: kirtan && !tight ? 'space-between' : 'center', gap: tight ? 12 : 4, marginTop: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+      {phase === 'error' ? unsilent && !canTryAgain(silent.why) ? null : <Button title={ct('Try again')} tone="accent" icon="refresh" onPress={retry} style={{ marginTop: 16, minHeight: 56 }} /> : <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: kirtan && !tight ? 'space-between' : 'center', gap: tight ? 12 : 4, marginTop: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
         {kirtan && !tight ? seekBack : null}
         {queued ? round('play-skip-back', ct(`Previous ${skip.one}`), prev, false, !hasPrev && currentTime <= 3) : null}
         {round(on ? 'pause' : 'play', ct(on ? 'Pause' : 'Play'), toggle, true)}
@@ -200,6 +203,8 @@ export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; w
         {kirtan && !tight ? seekOn : null}
       </View>}
       {kirtan && tight ? <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 8 }}>{seekBack}{seekOn}</View> : null}
+
+      <SilentChoice navy again={false} style={{ marginTop: 14 }} />
 
       {/* What is on, in words, while its control is under More. */}
       {kirtan && ((endMode === 'shuffle' && queued) || endMode === 'repeat') ? (
@@ -209,10 +214,11 @@ export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; w
       {note ? <Text accessibilityLiveRegion="polite" style={[typo('small', trNote(ct, note)), { color: t.onNavySub, marginTop: 10, textAlign: 'center' }]}>{trNote(ct, note)}</Text> : null}
       {/* Volume and the sleep timer, the two people use every day: one press each, their panel right under them. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 }}>
-        <VolumeButton open={showVolume} onPress={() => { setShowVolume(!showVolume); setShowSleep(false); }} />
+        {/* Silent has its level in itself: the app's Volume would change nothing there. */}
+        {silent.step ? null : <VolumeButton open={showVolume} onPress={() => { setShowVolume(!showVolume); setShowSleep(false); }} />}
         {sleepButton}
       </View>
-      {showVolume ? <VolumePanel /> : null}
+      {showVolume && !silent.step ? <VolumePanel /> : null}
       {showSleep ? sleepPanel : null}
       {phase !== 'error' && stalled ? <Button title={ct('Try again')} tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title={ct('Play the next recording')} tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}

@@ -15,6 +15,7 @@ import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { AffOff, BgPicker, Choice, Help, Label, Toggle, Volume, useBgAvailable } from '@/affirmations/components';
 import { S as EN } from '@/affirmations/strings';
 import { CAN_SILENT_LINE } from '@/silent/make';
+import { AboutSilent, useSilentWarning } from '@/silent/Warning';
 import { useAffText } from '@/affirmations/useText';
 import { useLineLang } from '@/affirmations/useLineLang';
 import { VoiceNote } from '@/affirmations/VoiceNote';
@@ -37,6 +38,7 @@ export default function AffirmationSettings() {
   const say = useLineLang();
   const avail = useBgAvailable();
   const [picker, setPicker] = useState(false);
+  const warn = useSilentWarning('line');
   const [askSilent, setAskSilent] = useState(false);
   const [perm, setPerm] = useState<Permission>('granted');
   if (!on('affirmations')) return <AffOff />;
@@ -54,7 +56,7 @@ export default function AffirmationSettings() {
     const total = (prefs.reminder.hour * 60 + prefs.reminder.minute + mins + 1440) % 1440;
     setReminder({ ...prefs.reminder, hour: Math.floor(total / 60), minute: total % 60 });
   };
-  const pickMode = (m: Mode) => setPrefs({ mode: m });
+  const pickMode = (m: Mode) => { if (m === 'still') warn.before(() => setPrefs({ mode: m })); else setPrefs({ mode: m }); };
 
   return (
     <>
@@ -86,6 +88,7 @@ export default function AffirmationSettings() {
 
         <AffSection title={S.mode}>
         <Choice<Mode> label={S.mode} value={prefs.mode} options={MODES.filter((m) => (m === 'still' ? CAN_SILENT_LINE : m !== 'silent' || prefs.silentUnlocked)).map((m) => [m, MODE_TEXT[m].label])} onChange={pickMode} />
+        {warn.sheet}{mode === 'still' ? <AboutSilent onPress={warn.read} /> : null}
         <Help>{MODE_TEXT[prefs.mode].detail}</Help>
         {mode === 'silent' && !prefs.bg ? <Help>{S.silentNoiseBed}</Help> : null}
         {prefs.silentUnlocked || prefs.mode === 'silent' ? <Text style={[typo('small', S.silentLabel), { color: t.ink, marginTop: 6 }]}>{S.silentLabel}</Text> : null}

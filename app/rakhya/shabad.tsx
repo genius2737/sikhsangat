@@ -14,6 +14,7 @@ import { BatteryNote } from '@/rakhya/BatteryNote';
 import { LOUDS, type Loud } from '@/rakhya/silent';
 import { CAN_SILENT } from '@/silent/make';
 import { SoundBars } from '@/silent/Bars';
+import { AboutSilent, useSilentWarning } from '@/silent/Warning';
 import { useListen } from '@/listen/PlayerProvider';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { secondsFor, newRounds, NON_STOP, totalFor, voiceOf, wordSpeed, speedsFor, type Piece } from '@/listen/rounds';
@@ -58,6 +59,7 @@ export default function RakhyaShabad() {
   const { rows } = useOfficialLinks('rakhya_links');
   const { rounds, playRounds, changeRounds, stop, volumeSupport, currentTime, phase } = useListen();
   const silent = useSilent();
+  const warn = useSilentWarning('paath');
   const [choseLoud, setChoseLoud] = useState<Loud>('aloud');
   const [text, setText] = useState<PothiShabad | 'failed' | null>(null);
   const [perm, setPerm] = useState<Permission>('granted');
@@ -141,7 +143,8 @@ export default function RakhyaShabad() {
   const start = () => run(loud, nonStop ? NON_STOP : todo);
   const place = () => (hush ? silent.where() : currentTime), rest = () => (on_ ? Math.max(1, on_.total - on_.done) : todo);
   // Whatever is chosen while it plays, it goes on playing: with what is left, at the same place when it is the same recording.
-  const setLoud = (how: Loud) => {
+  const setLoud = (how: Loud) => { if (how === 'silent' && how !== loud) warn.before(() => putLoud(how)); else putLoud(how); };
+  const putLoud = (how: Loud) => {
     setChoseLoud(how);
     if (!on_ || how === loud) return;
     if (how === 'silent' && withKirtan && whole.length) { setVoice('paath'); run(how, rest(), whole, paathSpeed(p, r)); return; }
@@ -273,7 +276,8 @@ export default function RakhyaShabad() {
         {mine && phase === 'error' ? <P>{ct(TEXT.cannotPlay)}</P> : null}
         {nonStop && loud === 'aloud' ? small(ct(TEXT.nonStopNote)) : null}
         {loud !== 'aloud' ? small(ct(loud === 'silent' ? (Platform.OS === 'web' ? TEXT.mutedWeb : TEXT.mutedNote) : Platform.OS === 'web' ? TEXT.silentWeb : TEXT.silentNote)) : null}
-        {loud === 'silent' ? small(ct(TEXT.silentWhat)) : null}
+        {loud === 'silent' ? <>{small(ct(TEXT.silentWhat))}<AboutSilent onPress={warn.read} /></> : null}
+        {warn.sheet}
         {loud === 'whisper' || loud === 'silent' ? small(ct(TEXT.silentHonest)) : null}
         {nonStop || loud !== 'aloud' || todo > 500 ? <BatteryNote /> : null}
       </View>

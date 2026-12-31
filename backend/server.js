@@ -803,6 +803,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_audio_clean', label: 'Feature: Audio clean (this dashboard: listen before and after, Approve or Reject cleaned copies)', type: 'select', options: ['on', 'off'] },
   // Ask Sangat Saathi (backend/ask.js): also hidden in the app while ASK_AI_KEY is not set on the server.
   // The free way needs no key and no server: the app finds the answer in its own approved lists (src/ask/find.ts). With feat_ask_ai on and a key set, that one is used.
+  { key: 'feat_silent_sound', label: 'Feature: Silent sound (in the player of every recording, two choices: Normal sound, or Silent, the same recording moved up above what most grown-ups hear; not for live radio, YouTube or recordings over 20 minutes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_howto', label: 'Feature: How this works (a button on every page; slides that move by themselves show what each button of the page does, in English, Punjabi and Hindi)', type: 'select', options: ['on', 'off'] },
   // The film of the whole app, one link for each language (src/howto/video.ts): Home shows its row only once all three are here.
   { key: 'how_video_en', label: 'Video "See how the app works" in English (YouTube link; Home shows the video once all three languages have a link)', type: 'text', default: '', check: filmLink },
@@ -915,6 +916,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_ask_pages',
   // On since 2026-12-30 (owner: "on each page what that function does ... auto slider", "you can directly add it").
   'feat_howto',
+  // On since 2026-12-31 (owner: "wherever there is audio, add a silent subliminal; two options only").
+  'feat_silent_sound',
   // On since 2026-12-22: Follow and Mark visited on Gurdwaras, with My Gurdwaras (phone only, no account).
   'feat_gurdwara_follow',
   // On since 2026-12-26 (owner, 25 Dec 2026: "you have to activate with Google links so that all options should work").
