@@ -19,7 +19,7 @@
 {"page":"player","slide":"Repeat all","at":"/kirtan-library","do":["press:Play: Test track 9 ","press:Open player","press:More options"],"see":"Repeat all","act":"press:When this ends: Repeat all","then":"After the last one the list starts again"},
 {"page":"player","slide":"Show lines","at":"/kirtan-library","do":["press:Play: Test track 9 ","press:Open player","press:More options"],"see":["Show lines","Text size","Practice speed","Practise a part"]},
 {"page":"player","slide":"Sing along with the words","at":"/kirtan-library","do":["press:Play: Test track 9 ","press:Open player","press:More options"],"see":"Sing along with the words","act":"press:Sing along with the words","to":"/library/karaoke"},
-{"page":"player","slide":"Add to my Nitnem recordings","at":"/kirtan-library","do":["press:Play: Test track 9 ","press:Open player","press:More options"],"see":["Add to my Nitnem recordings","Open the page it came from"],"act":"press:Add to my Nitnem recordings","then":"In my Nitnem recordings"},
+{"page":"player","slide":"Add to my Nitnem recordings","at":"/kirtan-library","do":["press:Play: Test track 9 ","press:Open player","press:More options"],"see":["Add to my Nitnem recordings"],"act":"press:Add to my Nitnem recordings","then":"In my Nitnem recordings"},
 {"page":"player","slide":"Close","at":"/kirtan-library","do":["press:Play: Test track 9 ","press:Open player"],"see":"Close","act":"press:Stop and close player","to":"/kirtan-library","gone":"Open player"},
 {"page":"amritvela","slide":"My Amritvela Nitnem","at":"/amritvela","see":["My Amritvela Nitnem","of 5 done today"],"act":"press:Start: Japji Sahib","to":"/amritvela-routine/read"},
 {"page":"amritvela","slide":"Change the routine","at":"/amritvela","see":"Change the routine","act":"press:Change the routine","to":"/amritvela-routine"},
@@ -150,6 +150,5 @@
 {"page":"paath/mynitnem","slide":"Listen","at":"/paath/mynitnem","see":[],"note":"Shows once a reading was added, and none can be added here: app/paath/mynitnem.tsx:46"},
 {"page":"paath/mynitnem","slide":"Read","at":"/paath/mynitnem","see":[],"note":"Shows once a reading was added, and none can be added here: app/paath/mynitnem.tsx:38"},
 {"page":"paath/mynitnem","slide":"Remove from my Nitnem recordings","at":"/paath/mynitnem","see":[],"note":"Shows once a reading was added, and none can be added here: app/paath/mynitnem.tsx:46 and src/paath/components.tsx:49"},
-{"page":"paath/mynitnem","slide":"Language of this page","at":"/paath/mynitnem","see":"Language of this page","act":["press:Language of this page","press:ਪੰਜਾਬੀ"],"then":"ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ"},
-{"page":"library/album","slide":"Open original page","at":"/library/album?artist=bhai-testa-singh&name=Bhai%20TestA%20Singh&album=Test%20album&heading=","see":"Open original page","act":"press:Open original page for Test track 7","to":"/view"}
+{"page":"paath/mynitnem","slide":"Language of this page","at":"/paath/mynitnem","see":"Language of this page","act":["press:Language of this page","press:ਪੰਜਾਬੀ"],"then":"ਮੇਰੀਆਂ ਨਿਤਨੇਮ ਰਿਕਾਰਡਿੰਗਾਂ"}
 ]

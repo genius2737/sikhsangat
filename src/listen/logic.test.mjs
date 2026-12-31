@@ -95,14 +95,14 @@ test('a failure is reported as one plain word', () => {
   assert.equal(failReason('SSL certificate problem'), 'network');
   assert.equal(failReason(''), 'other');
 });
-test('the player bar shows the Source credit, Open on site, and a plain failure message for stations', () => {
+test('the player bar has a plain failure message for stations, and no button to their site (owner, 31 Dec 2026)', () => {
   const now = readFileSync(new URL('./NowPlaying.tsx', import.meta.url), 'utf8');
   assert.match(now, /const station = !!item\.report && !!item\.page;/);
-  assert.match(now, /PLAY_TEXT\.openOnSite/);
+  assert.ok(!('openOnSite' in PLAY_TEXT));
   assert.match(now, /station \? \(retrying \? PLAY_TEXT\.retrying : PLAY_TEXT\.failed\)/);
-  assert.doesNotMatch(now, /Open original page/);
+  assert.doesNotMatch(now, /Open original page|openOnSite|openLink/);
   const mini = readFileSync(new URL('./MiniPlayer.tsx', import.meta.url), 'utf8');
-  assert.match(mini, /PLAY_TEXT\.openOnSite/);
+  assert.doesNotMatch(mini, /openOnSite|openLink/);
   const provider = readFileSync(new URL('./PlayerProvider.tsx', import.meta.url), 'utf8');
   assert.match(provider, /reportFailure\(reportOf\(item\), error\)/, 'a failure in any of the app\'s lists is counted for the dashboard');
   // Nothing plays by itself: the embed frame gets no autoplay, and the phone WebView waits for a tap.

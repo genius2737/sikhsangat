@@ -1,7 +1,7 @@
 // The player card: the player's own page (app/player.tsx), the top of the Listen tab, and the screens of one recording
 // (karaoke, Sehaj Paath, Vyakhya, a radio station). The daily controls show, Volume and Sleep timer among them; the list,
 // the ragi, what happens at the end, the lit words and their tools are under More options (critique M16). `words`: a screen that is about the words
-// (karaoke, Sehaj Paath) shows them without More. `page`: the player's own page, with the way back to the recording's list.
+// (karaoke, Sehaj Paath) shows them without More.
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Button, Card, GURMUKHI_LINE, MIN_TOUCH, Row, fonts, hasGurmukhi, type, typo, useTheme, radius } from '@/ui';
@@ -20,8 +20,6 @@ import { useLines, useTextScale } from '@/display/lines';
 import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
-import { router } from 'expo-router';
-import { playerHome } from './home';
 import SeekBar from './SeekBar';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
@@ -31,15 +29,13 @@ import OpenKaraoke from '@/library/OpenKaraoke';
 import { PlayingSave } from '@/favourites/PlayingSave';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, stationTitle, subtitle } from './logic';
-import { openLink } from '@/links/open';
 import { pressedState } from '@/a11y';
-import { isDeadHere } from '@/links/useWebDead';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 
 // The kirtan lines bring the practice tools and the harmonium with them, so on the website they load with the first recording.
 const KirtanLines = lazyPiece(() => sing((m) => m.KirtanLines), true);
 
-export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiPage; words?: boolean; page?: boolean } = {}) {
+export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; words?: boolean } = {}) {
   const t = useTheme();
   const ct = useChrome(), lang = useChromeLang();
   const tr = useHeaderTitle();
@@ -50,7 +46,6 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   const [showVolume, setShowVolume] = React.useState(false);
   const [showSleep, setShowSleep] = React.useState(false);
   const [more, setMore] = React.useState(false);
-  const { on: feature } = useContent();
   const hideDev = useHideDevNotes(); // the raw words of an error are for the people who build the app
   // The narrowest phones, and large app text: five buttons do not fit in one row, so the 10-second pair has its own.
   const lines = useLines(); // at large app text a title is never cut
@@ -67,12 +62,8 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
   const queued = queue.length > 1;
   const pos = queue.findIndex((q) => q.key === item.key);
   const small = queued ? MIN_TOUCH : MIN_TOUCH + 4;
-  // A station's official stream (Radio stations, Kirtan library rows on feat_radio): credit line and Open on site.
+  // A station's official stream (Radio stations, Kirtan library rows on feat_radio): it has its own words when it fails.
   const station = !!item.report && !!item.page;
-  // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
-  const siteLink = station && !isDeadHere(item.page);
-
-  const home = page ? playerHome(item, { listen: feature('listen'), library: feature('library') }) : '';
 
   const round = (icon: IconName, label: string, onPress: () => void, big?: boolean, disabled?: boolean) => (
     <Pressable
@@ -229,13 +220,13 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       {words ? texts : null}
 
       {/* Everything else sits under More options, so the card shows ten controls: Save, Close, Back, Previous, Play, Next, Forward,
-          Volume, Sleep timer and More options (critique M16). */}
-      <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityLabel={ct(more ? 'Fewer options' : 'More options')} accessibilityState={{ expanded: more }} aria-expanded={more}
+          Volume, Sleep timer and More options (critique M16). Live radio has nothing more to choose, so no More options. */}
+      {kirtan ? <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityLabel={ct(more ? 'Fewer options' : 'More options')} accessibilityState={{ expanded: more }} aria-expanded={more}
         style={({ pressed }) => [{ minHeight: MIN_TOUCH, marginTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderTopWidth: 1, borderTopColor: t.onNavySub }, pressed && { opacity: 0.85 }]}>
         <Text style={[typo('label', ct(more ? 'Fewer options' : 'More options')), { color: t.onNavy }]}>{ct(more ? 'Fewer options' : 'More options')}</Text>
         <Icon name={more ? 'chevron-up' : 'chevron-down'} size={18} color={t.onNavy} />
-      </Pressable>
-      {more ? (
+      </Pressable> : null}
+      {kirtan && more ? (
         <>
           {/* The list this one is in: open it to pick another. */}
           {kirtan && queued ? (
@@ -274,15 +265,6 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
 
           {words ? null : texts}
           {item.kind === 'library' ? <View style={{ alignItems: 'center', marginTop: 12 }}><NitnemAddButton navy track={{ id: item.id, title: item.title, artist: item.artist }} /></View> : null}
-          {siteLink ? (
-            // The station's own site (small, beside nothing else: its credit is on the card above).
-            <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${ct(PLAY_TEXT.openOnSite)}: ${shown}`}
-              style={{ minHeight: MIN_TOUCH, marginTop: 12, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub }}>
-              <Icon name="open-outline" size={16} color={t.onNavy} />
-              <Text style={[typo('label', ct(PLAY_TEXT.openOnSite)), { color: t.onNavy }]}>{ct(PLAY_TEXT.openOnSite)}</Text>
-            </Pressable>
-          ) : null}
-          {home ? <Button title={ct('Open the page it came from')} tone="ghost" icon="chevron-forward" onPress={() => router.navigate(home as never)} style={{ marginTop: 12 }} /> : null}
         </>
       ) : null}
     </Card>

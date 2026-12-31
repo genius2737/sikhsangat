@@ -30,7 +30,6 @@ export const TEXT = {
   kathaLater: { pa: 'ਅੱਜ ਦੀ ਕਥਾ ਆਮ ਤੌਰ ’ਤੇ ਬਾਅਦ ਵਿੱਚ ਆਉਂਦੀ ਹੈ।', en: 'Today’s katha usually comes later.', hi: 'आज की कथा आम तौर पर बाद में आती है।' },
   kathaMissing: { pa: 'ਇਸ ਦਿਨ ਦੀ ਕਥਾ ਨਹੀਂ ਮਿਲੀ।', en: 'The katha of this day was not found.', hi: 'इस दिन की कथा नहीं मिली।' },
   credit: { pa: 'ਆਡੀਓ: ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ (SGPC), ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ', en: 'Audio: SGPC, Sri Harmandir Sahib', hi: 'ऑडियो: एसजीपीसी, श्री हरिमंदर साहिब' },
-  openSgpc: { pa: 'SGPC ਦਾ ਪੰਨਾ ਖੋਲ੍ਹੋ', en: 'Open the SGPC page', hi: 'एसजीपीसी का पेज खोलें' },
   karaoke: { pa: 'ਆਡੀਓ ਨਾਲ ਪੰਕਤੀਆਂ ਜਗਦੀਆਂ ਹਨ', en: 'Lines light with the audio', hi: 'ऑडियो के साथ पंक्तियाँ जगती हैं' },
   follow: { pa: 'ਨਾਲ ਪੜ੍ਹੋ', en: 'Follow along', hi: 'साथ पढ़ें' },
   followHint: { pa: 'ਪੜ੍ਹਨ ਦੀ ਰਫ਼ਤਾਰ, ਆਡੀਓ ਨਾਲ ਜੁੜੀ ਨਹੀਂ', en: 'Reading pace, not linked to the audio', hi: 'पढ़ने की गति, ऑडियो से जुड़ी नहीं' },

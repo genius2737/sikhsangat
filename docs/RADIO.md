@@ -31,8 +31,8 @@ The starter list has **62 stations**: 46 from before and 16 new ones under More 
 
 It is the same shared player as Listen (`src/listen/PlayerProvider.tsx`), so it **keeps playing while the listener moves between screens**, with lock-screen controls.
 
-- **Full player** (Listen tab, and the top of the Radio screen while a station plays): LIVE RADIO, the station name, its note, Play / Pause, **Source: \<credit\>** and a small **Open on site** button (it opens the station's page in the in-app viewer, never the browser). The sleep timer works as before.
-- **Mini player** (other screens): name, state or Source line, Play / Pause, an **Open on site** icon and Close. Tapping it opens the Listen tab, or the Radio screen when Listen is off.
+- **Full player** (Listen tab, and the top of the Radio screen while a station plays): LIVE RADIO, the station name, its note, Play / Pause, Volume and the sleep timer. No button leads to the station's site (owner, 31 Dec 2026); who provides it is on the Credits page, and there is no More options, as live radio has nothing more to choose. The sleep timer works as before.
+- **Mini player** (other screens): name, state, Play / Pause, Save, Volume and Close. Tapping it opens the Listen tab, or the Radio screen when Listen is off.
 - **If the stream fails** (blocked, offline, refused, or no start within 20 s), the bar says plainly: *This station is not playing here right now. It may be off air, or the connection was blocked. Try again in a little while.* It offers **Try again**. An embed frame that does not load in 20 s shows the same kind of message.
 
 ## Failure count (dashboard)
@@ -70,12 +70,12 @@ Playing an official stream in the app still uses the broadcaster's audio. Every 
 
 ## Files
 
-- `app/radio.tsx`: the screen. Streams play through `useListen`, embeds show in `EmbedCard` (no Open on site button there any more).
+- `app/radio.tsx`: the screen. Streams play through `useListen`, embeds show in `EmbedCard` (no button to the station's site).
 - `src/radio/logic.ts`: names, words, groups, `rowAction`, `stationItem`, `playsHere` (`openRow` was removed). Plain TypeScript with no runtime imports.
-- `src/listen/logic.ts`: `linkPlay`, `linkToItem`, `PLAY_TEXT`, `failReason`. `src/listen/hooks.ts`: `useRadioRows`. `src/listen/NowPlaying.tsx` and `MiniPlayer.tsx`: Source line and Open on site. `src/listen/EmbedCard.tsx`, `OfficialEmbed.tsx` (WebView), `OfficialEmbed.web.tsx` (iframe). `src/listen/report.ts`.
+- `src/listen/logic.ts`: `linkPlay`, `linkToItem`, `PLAY_TEXT`, `failReason`. `src/listen/hooks.ts`: `useRadioRows`. `src/listen/NowPlaying.tsx` and `MiniPlayer.tsx`: the player bar. `src/listen/EmbedCard.tsx`, `OfficialEmbed.tsx` (WebView), `OfficialEmbed.web.tsx` (iframe). `src/listen/report.ts`.
 - `backend/listenseed.js`: fields (`stream`, `streamFrom`, `embed`, `embedFrom`), what the app may read, and the starter checks. `backend/listenfail.js`: the failure count. `backend/server.js`: `/api/radio`, `/api/listen/failed` and `/api/admin/listen-failures`. `backend/admin.html`: the In the app line, Clear, and the switch description.
 
-Tests: `npm run test:radio-inapp`, which runs `backend/listenfail.test.js` (also in `npm test --prefix backend`), `npm run test:radio` (25) and `npm run test:listen` (11). They cover the groups, the in-app rule (stream, embed, site, Amritvela, https only, off when Radio is off), the same key and words on both screens, the starter counts, no address typed into the code, no autoplay, the player bar's Source line and Open on site, the failure report and count (Radio off, rows that do not play, the 10-minute limit, no addresses kept, Clear), and `/api/content` without Radio stations.
+Tests: `npm run test:radio-inapp`, which runs `backend/listenfail.test.js` (also in `npm test --prefix backend`), `npm run test:radio` (25) and `npm run test:listen` (11). They cover the groups, the in-app rule (stream, embed, site, Amritvela, https only, off when Radio is off), the same key and words on both screens, the starter counts, no address typed into the code, no autoplay, the player bar with no button to the station's site, the failure report and count (Radio off, rows that do not play, the 10-minute limit, no addresses kept, Clear), and `/api/content` without Radio stations.
 
 ## Every station tested (1 December 2026)
 

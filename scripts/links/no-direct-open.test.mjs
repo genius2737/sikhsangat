@@ -164,7 +164,7 @@ ok(/embedMayLoad\(url, req\.url, req\.isTopFrame\)/.test(read(path.join(ROOT, 's
 ok(/isAllowedEmbed\(url\)/.test(read(path.join(ROOT, 'src/listen/OfficialEmbed.tsx'))) && /isAllowedEmbed\(url\)/.test(read(path.join(ROOT, 'src/listen/OfficialEmbed.web.tsx'))), 'both embed components refuse an address off the allowlist');
 ok(/googleMapMayLoad\(r\.url\)/.test(read(path.join(ROOT, 'src/gurdwaras/GoogleMap.tsx'))) && ['', '.web'].every((x) => /isGoogleMapEmbed\(url\)/.test(read(path.join(ROOT, `src/gurdwaras/GoogleMap${x}.tsx`)))), 'Google\'s map: only its own exact addresses are framed, and the phone\'s WebView may load nothing else');
 // 4. No media control falls back to opening a page when something does not play.
-ok(!/Open original page/.test(code(read(path.join(ROOT, 'src/listen/NowPlaying.tsx')))), 'the player offers no page to open when a track fails');
+ok(['src/listen/NowPlaying.tsx', 'src/listen/MiniPlayer.tsx', 'src/library/components.tsx'].every((f) => !/Open original page|Open the page it came from|Open on site|openLink/.test(code(read(path.join(ROOT, f))))), 'the players and the recording rows offer no source page to open');
 // 5. The website, the dashboard and /tv carry the frame allowlist as their CSP.
 ok(/installCsp\(\);/.test(read(path.join(ROOT, 'app/_layout.tsx'))) && read(path.join(ROOT, 'src/links/csp.web.ts')).includes('webCsp(') && /CSP_FRAME_SRC.*CSP_MEDIA_SRC/.test(read(path.join(ROOT, 'src/links/embed.ts'))), 'the website sets the frame and media CSP at start-up');
 ok(/media\.CSP_FRAME_SRC/.test(read(path.join(ROOT, 'backend/server.js'))) && /media\.CSP_FRAME_SRC/.test(read(path.join(ROOT, 'backend/tvgate.js'))), 'the dashboard and /tv send the same frame allowlist');

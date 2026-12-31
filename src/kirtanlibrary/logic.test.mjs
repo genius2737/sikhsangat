@@ -110,7 +110,7 @@ test('karaoke: the badge only on Library tracks graded A or B; it plays the trac
   const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   assert.match(screen, /hasKaraoke\(e\)/); assert.match(screen, /router\.navigate\(KARAOKE_ROUTE\)/); assert.match(screen, /karaokeOnly/);
   const own = readFileSync(new URL('../../app/player.tsx', import.meta.url), 'utf8');
-  assert.match(own, /<NowPlaying page \/>/, 'the player has its own page, with the kirtan lines under More');
+  assert.match(own, /<NowPlaying \/>/, 'the player has its own page, with the kirtan lines under More');
 });
 
 test('Play only where an official direct audio address exists; otherwise the button says Opens official player', () => {

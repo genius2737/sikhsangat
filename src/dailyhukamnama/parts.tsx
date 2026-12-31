@@ -6,8 +6,6 @@ import { Button, MIN_TOUCH, Pill, SectionTitle, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
-import { openLink } from '@/links/open';
-import { isDeadHere } from '@/links/useWebDead';
 import { pageLocale } from '@/chrome/dates';
 import { chromeText } from '@/words/words';
 import { archiveRows, dayLabel, indiaDate, tr, type ArchiveItem, type HukamDay, type Lang } from './logic';

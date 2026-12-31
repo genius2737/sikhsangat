@@ -23,7 +23,7 @@ export type ListenItem = {
   gurmukhi?: string; // a radio station's name in Gurmukhi, when the owner gave one
   url: string;
   license: string;
-  page?: string; // library: the track's page on SikhLive.com, offered when the link is dead (vyakhya: the source's site)
+  page?: string; // the source's own page, kept to know where it is from; no button opens it (owner, 31 Dec 2026)
   credit?: string; // library: "Source: SikhLive.com" (vyakhya: the speaker and source)
   artistGurmukhi?: string; // library: the Gurmukhi spelling of the artist, when the owner added one
   author?: string; // library: whose bani it is (single Shabads only)
@@ -160,7 +160,6 @@ export const PLAY_TEXT = {
   playsHere: 'Plays here',
   embedHere: 'Official player here',
   opensSite: 'Read the page here',
-  openOnSite: 'Open on site',
   embedNote: 'Press play in the picture below.',
   embedFailed: 'This station did not open. Check your internet and try again.',
   failed: 'This station is not playing right now. We tried again for you. Choose another station, or try this one again in a little while.',
@@ -169,7 +168,7 @@ export const PLAY_TEXT = {
 // "Source: SikhNet Radio (play.sikhnet.com)": the credit line under the station name in the player.
 export const sourceLine = (credit: string) => (credit ? `Source: ${credit}` : '');
 // A link with an official stream, as an item for the shared player. Its key differs from the link's own key, so the
-// two never mix; page is the official site (Open on site), and report names the row for the failure count.
+// two never mix; page is the official site (kept, never a button), and report names the row for the failure count.
 // "(128 kbps on the SGPC website)" at the end of a station's note says nothing to a listener.
 export const plainNote = (note: string) => note.replace(/\s*\([^()]*\bkbps\b[^()]*\)\s*$/i, '');
 // The station that plays kirtan live from Sri Harmandir Sahib by its own stream: the first card of Listen and Radio.

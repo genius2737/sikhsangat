@@ -29,10 +29,8 @@ import { useUnavailable } from '@/listen/useUnavailable';
 import { UNAVAILABLE_TEXT } from '@/listen/unavailable';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
-import { openLink } from '@/links/open';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
-import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
 import { useRowColumns } from '@/display/across';
 
@@ -44,10 +42,6 @@ export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
   };
 }
 
-const openPage = (url: string) => { if (url) openLink(url); };
-// On the website, an original page it cannot show gets no link (owner, 20 Dec 2026).
-const pageShown = (url: string) => !!url && !isDeadHere(url);
-
 function IconButton({ icon, label, onPress, color, busy, mark }: { icon: IconName; label: string; onPress: () => void; color: string; busy?: boolean; mark?: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy: !!busy }}
@@ -57,7 +51,7 @@ function IconButton({ icon, label, onPress, color, busy, mark }: { icon: IconNam
   );
 }
 
-// Title, artist, the grey source line with "Open original page", play/pause and Save for offline.
+// Title, artist, play/pause and Save for offline, with Sing along under it when its words are timed. Sources: app/credits.tsx.
 // `queue` is the album (or saved list) the track belongs to, for next/previous; leave it out for single tracks.
 export type TracksAt = (offset: number) => Promise<{ items: LibraryTrack[]; count: number; total: number }>;
 // after: the tracks of the list that are not loaded yet, when there are any.
@@ -139,22 +133,16 @@ export function TrackRow({ track, queue, after, index, first, last, showArtist =
         ) : null}
         <IconButton icon={active ? 'pause' : 'play'} label={ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
-        {track.karaoke ? (
+      {track.karaoke ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
           <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`${ct('Sing along: {title}', { title: shownTitle })}, ${ct(karaokeDetail(track.karaoke))}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
             <Icon name="mic-outline" size={16} color={t.icon} />
             <Text style={[typo('small', ct('Sing along')), { color: t.ink, textDecorationLine: 'underline' }]}>{ct('Sing along')}</Text>
           </Pressable>
-        ) : null}
-        {(DEBUG && !hideDev) && track.karaoke && on('karaoke_library') ? <Text style={[typo('small', timingLabel(track.karaoke, false)), { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
-        {pageShown(track.page) ? (
-          <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={ct('Open original page for {title} on SikhLive.com', { title: shownTitle })}
-            style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>
-            <Text style={[typo('small', ct('Open original page')), { color: t.ink, textDecorationLine: 'underline' }]}>{ct('Open original page')}</Text>
-          </Pressable>
-        ) : null}
-      </View>
+          {(DEBUG && !hideDev) && on('karaoke_library') ? <Text style={[typo('small', timingLabel(track.karaoke, false)), { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
+        </View>
+      ) : null}
     </View>
   );
 }

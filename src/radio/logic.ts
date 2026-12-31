@@ -340,7 +340,7 @@ export function rowAction(row: RadioRow, a: AmritvelaParts): { screen: string } 
 }
 
 // A row with an official stream, as an item for the shared player (same key as the Listen tab's, so the two screens
-// show the same station as playing). page: the station's own site, for Open on site; report: for the failure count.
+// show the same station as playing). page: the station's own site, never a button; report: for the failure count.
 export function stationItem(row: RadioRow): ListenItem | null {
   if (!row.stream || !isHttps(row.stream) || !row.url) return null;
   return {

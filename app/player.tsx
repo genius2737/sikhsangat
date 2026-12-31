@@ -21,7 +21,7 @@ export default function PlayerPage() {
   React.useEffect(() => { if (item) had.current = true; else if (had.current && navigation.isFocused() && router.canGoBack()) router.back(); }, [item, navigation]);
   return (
     <Screen>
-      {item ? <NowPlaying page /> : (
+      {item ? <NowPlaying /> : (
         <StateNote art={EmptyListen} title={ct('Nothing playing')} body={ct('Choose a recording or a station in Listen and it plays here.')}>
           {on('listen') ? <Button title={ct('Open Listen')} icon="musical-notes" onPress={() => router.navigate('/listen')} /> : <HomeButton />}
         </StateNote>
