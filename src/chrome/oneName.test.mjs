@@ -35,7 +35,7 @@ for (const f of [...files('../'), ...files('../../app/')]) {
   const s = fs.readFileSync(new URL(f, import.meta.url), 'utf8').normalize('NFD').replace(/ਦੁਬਾਰਾ|फिर से/g, '#');
   assert.doesNotMatch(s, /(ਮੁੜ|ਫਿਰ) ਕੋਸ਼ਿਸ਼ ਕਰੋ|(फिर|दोबारा) (कोशिश|प्रयास) करें/u, `${f}: another word for Try again`);
 }
-assert.match(fs.readFileSync(new URL('../../app/view.tsx', import.meta.url), 'utf8'), /const backWord = BACK\[useAppLang\(\)\]/, 'the viewer');
+assert.match(fs.readFileSync(new URL('../../app/view.tsx', import.meta.url), 'utf8'), /headerLeft: [^\n]*<StackBack onPress=\{back\} \/>/, 'the viewer');
 // The top bar's first name for a page (app/_layout.tsx, shown while it loads) is the one the page then gives itself, and Search says it too.
 const layout = fs.readFileSync(new URL('../../app/_layout.tsx', import.meta.url), 'utf8');
 let same = 0;
