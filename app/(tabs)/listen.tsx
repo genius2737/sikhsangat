@@ -10,6 +10,10 @@ import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { API_URL, useContent } from '@/content';
 import { SING_TITLE } from '@/kirtanlibrary/singTitle';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink, saveListen } from '@/favourites/recordings';
+import { useApp } from '@/store';
+import { stationSaveKey } from '@/radio/logic';
 import { LiveKirtan } from '@/radio/LiveKirtan';
 import { QualityChoice } from '@/radio/QualityChoice';
 import { useQualities } from '@/radio/quality';
@@ -81,6 +85,7 @@ function Listen() {
   const unavailable = useUnavailable();
   const qualities = useQualities(); // a station's name -> the sound quality chosen for it
   const [allStations, setAllStations] = useState(false);
+  const { favorites } = useApp().state;
   const openLink = async (l: ListenLink) => {
     setLinkFailed(null);
     const how = linkPlay(l, radioOn);
@@ -115,8 +120,8 @@ function Listen() {
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
     const state = isCurrent ? ct(phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
     return (
+      <WithSave key={it.key} item={saveListen(it, API_URL)}>
       <ListItem
-        key={it.key}
         label={it.title}
         detail={state ? `${state} · ${subtitle(it, ct)}` : subtitle(it, ct)}
         // Kirtan rows play into the list shown, so playback goes on to another Shabad (src/listen/queue.ts); radio is live.
@@ -124,6 +129,7 @@ function Listen() {
           ? playList(shown, shown.findIndex((x) => x.key === it.key), { collection: 'kirtan' }) : play(it))}
         right={<PlayMark playing={active} current={isCurrent} />}
       />
+      </WithSave>
     );
   };
 
@@ -184,9 +190,11 @@ function Listen() {
     const here = rowPlayOf && how !== 'stream' && how !== 'amritvela' ? rowPlayOf(how === 'embed' ? l.embed || l.url : l.url, name) : null;
     // A radio row says what it is and where from; the play mark says the rest, and who provides it is at the end of the list.
     const about = station.kind === 'radio' ? [state, plainNote(l.detail) ? ct(plainNote(l.detail)) : ''] : null;
+    // One heart for a station, whichever of its sound qualities is chosen (as on the Radio page).
+    const save = station.kind === 'radio' ? { key: stationSaveKey(station, favorites), title: name } : it ? saveListen(it, API_URL) : saveLink(l.embed || l.url, name, l.detail);
     const row = (
+      <WithSave key={station.key} item={save}>
       <ListItem
-        key={station.key}
         label={name}
         detail={about ? about.filter(Boolean).join(' · ') : [state, lang === 'hi' ? '' : l.gurmukhi, here ? [l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn, ct)].filter(Boolean).join(' · ')}
         a11y={here?.name ?? (it ? ct(active ? 'Pause {title}' : 'Play {title}', { title: name }) : undefined)}
@@ -195,6 +203,7 @@ function Listen() {
           : how === 'stream' ? <PlayMark playing={active} current={isCurrent} />
           : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} accessibilityLabel={ct(how === 'embed' ? PLAY_TEXT.embedHere : "Opens the source's own page")} /></View>}
       />
+      </WithSave>
     );
     if (!station.qualities) return row;
     return (

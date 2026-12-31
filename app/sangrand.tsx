@@ -7,7 +7,10 @@ import { Button, column, GText, Screen, type, typo, useTheme } from '@/ui';
 import { dateLocale, useChrome, useChromeLang, useHeaderTitle } from '@/chrome/useChrome';
 import { dateIn } from '@/chrome/dates';
 import { ArchCrown } from '@/art/ornament';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
+import { SaveButton } from '@/favourites/FavSheet';
+import { saveLink, saveListen } from '@/favourites/recordings';
+import type { ListenItem } from '@/listen/logic';
 import { useListen } from '@/listen/PlayerProvider';
 import { useToday } from '@/simran/hooks';
 import { useEmbedTurn } from '@/inpage/hooks';
@@ -85,18 +88,22 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
   const title = String(content.config.sangrand_audio_title || '') || ct('Sangrand reading');
   if (!url) return null;
   if (failed) return <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 10 }]}>{ct(SANGRAND_TEXT.failed)}</Text>;
-  if (isAllowedEmbed(url)) return <View style={{ marginTop: 12, alignSelf: 'stretch' }}><OfficialEmbed key={round} onPressed={pressed} url={url} title={title} onFailed={() => setFailed(true)} /></View>;
+  if (isAllowedEmbed(url)) return <View style={{ marginTop: 12, alignSelf: 'stretch' }}><View style={{ alignSelf: 'flex-end' }}><SaveButton item={saveLink(url, title)} /></View><OfficialEmbed key={round} onPressed={pressed} url={url} title={title} onFailed={() => setFailed(true)} /></View>;
   if (!/^https:\/\//i.test(url)) return null;
   const key = `vyakhya:sangrand-${monthKey}`;
   const mine = listen.item?.key === key;
   const playing = mine && listen.phase !== 'paused' && listen.phase !== 'error';
+  const item: ListenItem = { key, id: `sangrand-${monthKey}`, kind: 'sangrand', url, title, artist: '', theme: '', note: '', license: '', credit: title };
   return (
     <View style={{ marginTop: 12, alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Button
         title={playing ? ct('Pause') : ct('Listen to the reading')}
         icon={playing ? 'pause' : 'play'}
-        onPress={() => (mine ? listen.toggle() : listen.play({ key, id: `sangrand-${monthKey}`, kind: 'sangrand', url, title, artist: '', theme: '', note: '', license: '', credit: title }))}
+        onPress={() => (mine ? listen.toggle() : listen.play(item))}
       />
+      <SaveButton item={saveListen(item, API_URL)} />
+      </View>
       {mine && listen.phase === 'error' ? <Text style={[typo('small', ct(SANGRAND_TEXT.failed)), { color: t.sub, marginTop: 6 }]}>{ct(SANGRAND_TEXT.failed)}</Text> : null}
     </View>
   );
