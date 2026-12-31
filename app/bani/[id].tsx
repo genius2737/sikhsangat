@@ -25,7 +25,7 @@ import { baniKey } from '@/gutkas/logic';
 // below (`after`). `id` is the BaniDB bani id as a string, as in the route. `readerId` and `load` are for a bani that is
 // not one of the seven (Ardas in the routine): it keeps the key and the text of the reader the Nitnem tab opens it in.
 export function BaniView({ id, top, after, readerId, load, part }: { id: string; part?: React.ComponentProps<typeof Reader>['part']; top?: React.ReactNode; after?: React.ReactNode; readerId?: string; load?: () => Promise<Verse[]> }) {
-  // Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya above the text of each Nitnem bani.
+  // Vyakhya (feat_vyakhya, off by default): Paath only / Paath with vyakhya above the text of each Nitnem bani.
   const bani = NITNEM.find((b) => b.id === Number(id));
   const { on } = useContent();
   const lang = useAppLang();

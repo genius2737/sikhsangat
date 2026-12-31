@@ -850,6 +850,17 @@ export function parseRounds(raw: string | null | undefined): FinishedRound[] {
     .slice(0, ROUNDS_KEPT);
 }
 
+// A round is written down by its English name. Those of before 31 Dec 2026 were kept in the app language of their day: `turn` says an
+// English name in the other languages, and the name that comes out the same is the one it was.
+export function roundNames(steps: number): string[] {
+  const games = GAMES.map((g) => g.title);
+  return ['Sound quiz', 'Letter practice', 'Placement check', 'Practice what I missed', 'Review', ...games, ...LEVELS.map((l) => `Level ${l.n}: ${l.title}`),
+    ...Array.from({ length: steps }, (_, i) => [`Step ${i + 1} quick check`, ...games.map((g) => `Step ${i + 1}: ${g}`)]).flat()];
+}
+export function englishRound(name: string, steps: number, turn: ((en: string) => string)[]): string {
+  return /[\u0900-\u0A7F]/.test(name) && !name.startsWith('Painti Akhri') ? roundNames(steps).find((en) => turn.some((t) => t(en) === name)) ?? name : name;
+}
+
 // ---------- placement check ----------
 // Two questions from each of levels 1 to 6. Start at the first level with a miss; all six right starts at level 7.
 export const PLACEMENT_LEVELS = [1, 2, 3, 4, 5, 6];

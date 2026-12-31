@@ -1,7 +1,7 @@
 // The closing mark never wraps alone (job 71). Run: node src/reader/closing.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isClosingMark, joinClosingMarks, keepMark, larivaarLine, spaceBefore, tidyMeaning } from './closing.ts';
+import { copyMeaning, isClosingMark, joinClosingMarks, keepMark, larivaarLine, spaceBefore, tidyMeaning } from './closing.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -70,5 +70,13 @@ test('Hindi in the reader is drawn in the Hindi font: Mukta Mahee has no Hindi l
   assert.match(reader, /script\(hindiTranslit, v\.hindiTranslit, GURMUKHI_LINE\(sub\), fonts\.devanagari\)/);
   assert.match(reader, /key: 'meaningHi' as const[^\n]*font: fonts\.devanagari/);
   assert.match(pane, /style=\{\[typo\('body', s, size - 2\), common/); assert.match(pane, /typo\('label', L\.title\), \{ flex: 1, color: t\.ink \}/);
+});
+test('a copied or shared meaning reads as on the screen (no "~"), with ordinary spaces; Gurbani is copied as BaniDB gives it', () => {
+  assert.equal(copyMeaning('हे भाई! ~ उस का नाम ~जप ॥१॥'), 'हे भाई!, उस का नाम, जप ॥१॥');
+  assert.equal(copyMeaning(''), '');
+  const reader = readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8');
+  const of = reader.slice(reader.indexOf('const wordsOf'), reader.indexOf('const copy = async'));
+  assert.match(of, /copyMeaning\(v\.punjabi/); assert.match(of, /copyMeaning\(v\.hindi \?\?/);
+  assert.doesNotMatch(of, /copyMeaning\(v\.gurmukhi|copyMeaning\(v\.hindiTranslit/);
 });
 console.log(`${n} closing mark tests passed`);
