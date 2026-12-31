@@ -450,6 +450,8 @@ const SCHEMA = {
     fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'meaning', label: 'Meaning', type: 'text' },
+    { key: 'meaningPa', label: 'Meaning in Punjabi (blank = the app shows the English)', type: 'text' },
+    { key: 'meaningHi', label: 'Meaning in Hindi (blank = the app shows the English)', type: 'text' },
     { key: 'gender', label: 'Gender (M boy, F girl, U unisex)', type: 'select', options: ['M', 'F', 'U'] },
     { key: 'gurmukhi', label: 'Gurmukhi spelling (optional)', type: 'text', check: babyNames.checkGurmukhi },
     { key: 'pronunciation', label: 'Pronunciation note (optional, e.g. HAR-preet)', type: 'text' },
@@ -549,7 +551,7 @@ const SCHEMA = {
       ? { field: 'license', msg: 'Gatka and Turban tying videos need a permission or licence note (who allows it, and how) before they can be shown. Set Status to needs review until then.' } : null) } : {}) }])),
   // Positive affirmations (feat_affirm_everywhere): the owner's own short lines, shown faintly behind every screen.
   // Never Gurbani: verse marks and the Ik Onkar sign are refused here, and the app drops them again on its side.
-  affirm_lines: { label: 'Positive affirmations', howto: true, notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Give each line in Punjabi and Hindi too, and people see and hear it in the language of their page. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
+  affirm_lines: { label: 'Positive affirmations', howto: true, columns: ['text', 'category', 'active'], notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Give each line in Punjabi and Hindi too, and people see and hear it in the language of their page. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
     { key: 'text', label: 'Line', type: 'text', required: true, check: affirmLine },
     // Shown and spoken on the Punjabi and Hindi pages (src/affirmations/everywhere.ts cleanRows). Empty: the line above is used.
     { key: 'pa', label: 'The same line in Punjabi (for the Punjabi pages; empty = the line above is shown)', type: 'text',

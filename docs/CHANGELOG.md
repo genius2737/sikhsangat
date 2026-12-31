@@ -1,5 +1,15 @@
 # Changelog
 
+## Positive affirmations in Punjabi and Hindi (31 December 2026, `duet/easier-learning`)
+
+- **All 100 ready lines are in Punjabi and Hindi**, and a Punjabi or Hindi page shows and speaks them in that language. A phone without such a voice says so and shows the line. Lines a person wrote are never changed.
+  In the dashboard: App words has every line, the owner's own lines have a Punjabi and a Hindi box, and the preview has a language choice. The Windows program has Hindi too. Drafts until a native reader has checked them.
+
+## Baby names: meanings in Punjabi and Hindi (31 December 2026, `duet/easier-learning`)
+
+- **All 1,018 names have a short meaning in Punjabi and in Hindi.** The list, the name page, sharing and Search show it in the app's language, with where the name comes from, and a search for ਬਹਾਦਰ or
+  बहादुर finds the names that mean it. In the dashboard each name has both meanings to edit. A running server fills them in by itself at its next start. Drafts until a native reader has checked them.
+
 ## How this works, on every page (30 December 2026, `duet/easier-learning`)
 
 - **One press on "How this works"** at the top of a page opens slides that move by themselves: each shows one button of the page, a finger that presses it, and what happens, in English, Punjabi

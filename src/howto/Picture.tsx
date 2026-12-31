@@ -116,10 +116,10 @@ function Drawing({ pic, title, say, beat }: { pic: Pic; title: Say; say: Tell; b
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, width: '100%' }}>
         {pic.items.map(([icon, label], i) => {
           const hit = i === (pic.pick ?? 0), tile = (
-            <View style={[card, { borderTopLeftRadius: radius.tile, borderTopRightRadius: radius.tile, minHeight: 88, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 7, gap: 4 }, hit && after && { backgroundColor: t.sand }]}>
-              <Seat icon={icon} size={36} /><Words size={13} center lines={3}>{say(label)}</Words>
+            <View style={[card, row, { minHeight: 52, paddingHorizontal: 9, paddingVertical: 5, gap: 7 }, hit && after && { backgroundColor: t.sand }]}>
+              <Icon name={icon as IconName} size={20} color={t.icon} /><View style={{ flex: 1 }}><Words size={13} lines={3}>{say(label)}</Words></View>
             </View>);
-          return <View key={i} style={{ width: '30.5%' }}>{hit ? <Aim beat={beat} round={radius.sheet}>{tile}</Aim> : <View style={{ padding: 4 }}>{tile}</View>}</View>;
+          return <View key={i} style={{ width: '47%' }}>{hit ? <Aim beat={beat} round={radius.tileBase}>{tile}</Aim> : <View style={{ padding: 4 }}>{tile}</View>}</View>;
         })}
       </View>
     );

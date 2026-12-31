@@ -8,7 +8,7 @@ import { useDark } from './store';
 import { ScrollTop } from './scrollTop';
 import { useContent } from './content';
 import { useDisplay } from './display/context';
-import { tileColumns } from './display/logic';
+import { flatColumns, tileColumns } from './display/logic';
 import { useMiniPlayerSpace } from './listen/placement';
 import { A11Y_FLAG, REDUCED_MOTION_FLAG, decorative, gurmukhiLang, iconTextColor, motionOff, pillLabel } from './a11y';
 import { useReducedMotion } from './simran/hooks';
@@ -233,31 +233,23 @@ export function IconChip({ icon, tone = 'sand', size = 44 }: { icon: IconName; t
 }
 
 // ---------- Entry tiles (job 70) ----------
-// Every entry to a place in the app is one ArchTile in an ArchGrid: a gurdwara-arch top, a soft base, a round icon seat
-// in the gold wash and the label under it. Three columns on a phone; the arch grows with the tile. A narrow tile shows its
-// detail only when it is a word or two ("31 shabads"); a screen reader always hears it.
+// Every entry to a place in the app is one ArchTile in an ArchGrid. On a phone it is a flat button, the icon beside the name,
+// two in a row (flatColumns). On a tablet or a computer: a gurdwara-arch top, a soft base, a round icon seat in the gold wash
+// and the label under it. A flat button shows its detail only when it is a word or two ("31 shabads"); a screen reader always hears it.
 const TILE_GAP = 8;
 const scaled = (s: TextStyle, k: number): TextStyle => (k === 1 ? s : { ...s, fontSize: (s.fontSize ?? 16) * k, lineHeight: (s.lineHeight ?? 24) * k });
 const SHORT_DETAIL = 14;
 const ArchContext = createContext({ cols: 2, arch: radius.tile, narrow: false, flat: false });
-// Long words make a narrow tile tall (owner, 30 Dec 2026: "where there is more matter, a horizontal flat button takes less space").
-// On a phone a grid with such words is laid flat: two in a row, the icon beside the words. Short words keep the arches.
-const LONG_LABEL = 18;
-type TileProps = { label?: string; gurmukhi?: string; footer?: React.ReactNode; icon?: IconName };
-const wordy = (tiles: React.ReactNode[]) => {
-  const p = tiles.map((x) => (React.isValidElement<TileProps>(x) ? x.props : {}));
-  return p.every((x) => x.icon && x.label && !x.gurmukhi && !x.footer) && p.filter((x) => x.label!.length > LONG_LABEL).length * 3 >= p.length;
-};
 
-// `flat`: a page whose names are long by nature; its tiles all have an icon.
-export function ArchGrid({ children, flat: chosen }: { children: React.ReactNode; flat?: boolean }) {
+// `scale`: how much more room the names need: a learner's text size (Learn), or a figure at the end of each row (SikhNet Play).
+export function ArchGrid({ children, scale = 1 }: { children: React.ReactNode; scale?: number }) {
   const win = useWindowDimensions().width;
   const [measured, setMeasured] = useState(0);
   const avail = measured || Math.min(win - 40, column.maxWidth);
-  const text = useDisplay().appText, room = tileColumns(avail, text);
+  const text = useDisplay().appText;
   const tiles = React.Children.toArray(children).filter(Boolean);
   if (!tiles.length) return null;
-  const flat = avail / room < 150 && (chosen || wordy(tiles)), cols = flat ? (room >= 3 ? 2 : 1) : room;
+  const cols = flatColumns(avail, text * scale) || tileColumns(avail, text), flat = !!flatColumns(avail, text * scale);
   const arch = tileArch(avail / cols - TILE_GAP);
   return (
     <ArchContext.Provider value={{ cols, arch, narrow: avail / cols < 150, flat }}>
@@ -276,17 +268,20 @@ export function ArchTile({ icon, label, gurmukhi, detail, short, mark, href, onP
   // `short`: the detail in a word or two, for a narrow tile whose detail is too long for it.
   const more = detail && (!narrow || !label || detail.length <= SHORT_DETAIL) ? detail : short ?? '';
   const go = onPress ?? (href ? () => router.push(href) : undefined);
-  if (flat && icon) {
+  if (flat) {
     // `mark`: the detail as one figure (31 for "31 shabads"), which stands at the end of the row and needs no line of its own.
     const under = mark ? '' : detail && detail.length <= SHORT_DETAIL ? detail : short ?? '';
     return (
       <View style={{ width: `${100 / cols}%`, padding: TILE_GAP / 2 }}>
         <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? (detail ? `${label}, ${detail}` : label)}
           style={({ pressed }) => ({ flexGrow: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.tileBase, borderWidth: 1, borderColor: t.line, borderBottomColor: t.edge, backgroundColor: pressed ? t.sand : t.card })}>
-          <Icon name={icon} size={22} color={t.icon} />
+          {icon ? <Icon name={icon} size={22} color={t.icon} /> : null}
           <View style={{ flex: 1 }}>
-            <Text style={[scaled(typo('label', label), 0.92 * scale), { color: t.ink }]}>{label}</Text>
+            {gurmukhi && !icon ? <GText size={18 * scale}>{gurmukhi}</GText> : null}
+            {label ? <Text style={[scaled(typo(gurmukhi && !icon ? 'small' : 'label', label), 0.92 * scale), { color: gurmukhi && !icon ? t.sub : t.ink }]}>{label}</Text> : null}
+            {gurmukhi && icon ? <Text style={[scaled(typo('small', gurmukhi), 0.92 * scale), { color: t.sub }]}>{gurmukhi}</Text> : null}
             {under ? <Text style={[scaled(typo('small', under), 0.92 * scale), { color: t.sub }]}>{under}</Text> : null}
+            {footer ? <View style={{ marginTop: 4 }}>{footer}</View> : null}
           </View>
           {mark ? <Text style={[typo('small', mark), { color: t.sub }]}>{mark}</Text> : null}
         </Pressable>

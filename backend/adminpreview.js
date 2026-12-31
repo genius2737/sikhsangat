@@ -414,7 +414,7 @@
       case 'names':
         return `<div class="pv-body pv-center"><div class="pv-avatar">${esc(s(r.name).charAt(0).toUpperCase())}</div><h2 class="pv-display ink">${esc(r.name)}</h2>
           ${r.gurmukhi ? `<div class="pv-gur">${esc(r.gurmukhi)}</div>` : ''}<p class="pv-meta">${esc(genderLabel(r.gender))}${r.pronunciation ? ` · say ${esc(r.pronunciation)}` : ''}</p>
-          ${r.meaning ? `<p class="pv-lede ink">${esc(r.meaning)}</p>` : ''}${r.origin ? `<p class="pv-mute">${esc(r.origin)}</p>` : ''}
+          ${r.meaning ? `<p class="pv-lede ink">${esc(r.meaning)}</p>` : ''}${s(r.meaningPa) ? `<p class="pv-lede ink" lang="pa">${esc(r.meaningPa)}</p>` : ''}${s(r.meaningHi) ? `<p class="pv-lede ink" lang="hi">${esc(r.meaningHi)}</p>` : ''}${r.origin ? `<p class="pv-mute">${esc(r.origin)}</p>` : ''}
           ${r.letter || r.gurmukhi ? `<p class="pv-mute">Naam Karan letter: <span class="pv-gur sm">${esc(r.letter || s(r.gurmukhi).charAt(0))}</span></p>` : ''}${review(r)}</div>`;
       case 'learn_words':
         return `<div class="pv-body pv-center"><div class="pv-gur xl">${esc(r.gurmukhi)}</div>

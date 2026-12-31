@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { GText, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { useApp } from '@/store';
-import { type BabyName, favKey, genderLabel } from './logic';
+import { type BabyName, favKey, genderLabel, meaningOf } from './logic';
 import { pressedState } from '@/a11y';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { useLines } from '@/display/lines';
@@ -29,15 +29,17 @@ export function NameRow({ n, onOpen, onRemoved }: { n: BabyName; onOpen: () => v
   const { isFav, toggleFav } = useApp();
   const ct = useChrome();
   const saved = isFav(favKey(n.id));
-  const own = useChromeLang() === 'pa' && !!n.gurmukhi; // a Punjabi reader reads the Gurmukhi first
+  const lang = useChromeLang();
+  const meaning = meaningOf(n, lang);
+  const own = lang === 'pa' && !!n.gurmukhi; // a Punjabi reader reads the Gurmukhi first
   const gender = ct(genderLabel(n.gender));
-  const detail = gender + (n.meaning ? ` · ${n.meaning}` : '');
+  const detail = gender + (meaning ? ` · ${meaning}` : '');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${own ? `${n.gurmukhi}, ` : ''}${n.name}, ${gender}${n.meaning ? ', ' + n.meaning : ''}`}
+        accessibilityLabel={`${own ? `${n.gurmukhi}, ` : ''}${n.name}, ${gender}${meaning ? ', ' + meaning : ''}`}
         accessibilityHint={ct('Shows the meaning and how to say it')}
         style={({ pressed }) => [{ flex: 1, minHeight: 64, paddingVertical: 10, paddingLeft: 4, borderRadius: radius.chip, justifyContent: 'center' }, pressed && { backgroundColor: t.sand }]}
       >

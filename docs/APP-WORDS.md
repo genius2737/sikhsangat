@@ -34,7 +34,7 @@ same pack without a server: `npm run words:reader-pack` (docs/native-reader-pack
 - The rows of the dashboard's own lists (Sakhis, Gurus, Calendar, Radio, Learn, Kirtan library, official links): change
   them in their list. The app's name and its line are in App settings. The welcome tour is in Welcome texts.
 - Names BaniDB sends (writers, headings of Amrit Keertan): rename a heading in the Structure editor.
-- The 100 ready affirmation lines, the TV app, the desktop program and the phone's own permission boxes.
+- The TV app, the desktop program and the phone's own permission boxes.
 - The note over the Punjabi and Hindi privacy page that says the translation is a draft.
 - Text a screen already holds when the words arrive can keep the old word until that screen is opened again.
 
