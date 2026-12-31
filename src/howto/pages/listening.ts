@@ -22,11 +22,11 @@ const pageLanguage = () => s('Language of this page', { k: 'dropdown', items: [w
   'ਪੇਜ ਦੇ ਅਖ਼ੀਰ ਵਿੱਚ ਤੁਸੀਂ ਇੱਥੋਂ ਦੇ ਸ਼ਬਦ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਚੁਣ ਸਕਦੇ ਹੋ।',
   'पेज के अंत में आप यहाँ के शब्द पंजाबी, हिंदी या अंग्रेज़ी में चुन सकते हैं।'), { at: 'end' });
 
-/** The heart beside a recording. */
-const heart = () => s('Save', { k: 'icon', icon: 'heart-outline', after: 'heart' }, w(
-  'Press the heart beside a recording to keep it among your saved things, under More, Saved.',
-  'ਰਿਕਾਰਡਿੰਗ ਨਾਲ ਵਾਲਾ ਦਿਲ ਦਬਾਓ। ਉਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲੇ ਹੋਏ” ਵਿੱਚ ਰਹੇਗੀ।',
-  'रिकॉर्डिंग के पास का दिल दबाएँ। वह “और” पेज पर “सहेजे गए” में रहेगी।'), { at: 'middle' });
+/** The heart beside a recording: one press saves, and the small bar that comes leads to the folders (src/favourites/FavSheet.tsx). */
+const heart = (at: When['at'] = 'middle') => s('Save', { k: 'icon', icon: 'heart-outline', after: 'heart' }, w(
+  'One press on the heart saves it under More, Saved. In the small bar that comes, Add to folder puts it in a folder of yours.',
+  'ਦਿਲ ਇੱਕ ਵਾਰ ਦਬਾਓ, ਇਹ “ਹੋਰ” ਪੇਜ ’ਤੇ “ਸੰਭਾਲੇ ਹੋਏ” ਵਿੱਚ ਆ ਜਾਂਦੀ ਹੈ। ਫਿਰ ਆਉਂਦੀ ਛੋਟੀ ਪੱਟੀ ਵਿੱਚ “ਫੋਲਡਰ ਵਿੱਚ ਪਾਓ” ਦਬਾ ਕੇ ਆਪਣਾ ਫੋਲਡਰ ਚੁਣੋ।',
+  'दिल एक बार दबाएँ, यह “और” पेज पर “सहेजे गए” में आ जाती है। फिर आने वाली छोटी पट्टी में “फ़ोल्डर में रखें” दबाकर अपना फ़ोल्डर चुनें।'), { at, on: ['fav_folders'] });
 
 /** The arrow that saves a recording on the phone. */
 const keepOffline = () => s(w('Keep it on the phone', 'ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੋ', 'फ़ोन में रखें'), { k: 'icon', icon: 'arrow-down-circle', after: 'trash', then: w('It plays without internet', 'ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਚੱਲਦੀ ਹੈ', 'बिना इंटरनेट चलती है') }, w(
@@ -98,6 +98,7 @@ export default [
       'Press a station to play it, and again to pause. A station with a video opens large on this page and plays.',
       'ਸਟੇਸ਼ਨ ਚਲਾਉਣ ਲਈ ਦਬਾਓ, ਰੋਕਣ ਲਈ ਫਿਰ ਦਬਾਓ। ਵੀਡੀਓ ਵਾਲਾ ਸਟੇਸ਼ਨ ਇਸੇ ਪੇਜ ’ਤੇ ਵੱਡਾ ਖੁੱਲ੍ਹ ਕੇ ਚੱਲਦਾ ਹੈ।',
       'स्टेशन चलाने के लिए दबाएँ, रोकने के लिए फिर दबाएँ। वीडियो वाला स्टेशन इसी पेज पर बड़ा खुलकर चलता है।'), { at: 'middle', on: ['radio'] }),
+    heart(),
     s(w('Show all stations', 'ਸਾਰੇ ਸਟੇਸ਼ਨ ਦਿਖਾਓ', 'सभी स्टेशन दिखाएँ'), { k: 'button', tone: 'ghost' }, w(
       'Only the first stations are listed. This button under them opens the whole list, and Show less makes it short again.',
       'ਪਹਿਲਾਂ ਥੋੜ੍ਹੇ ਸਟੇਸ਼ਨ ਦਿਸਦੇ ਹਨ। ਹੇਠਲਾ ਬਟਨ ਪੂਰੀ ਲਿਸਟ ਖੋਲ੍ਹਦਾ ਹੈ, ਅਤੇ “ਘੱਟ ਦਿਖਾਓ” ਉਸਨੂੰ ਫਿਰ ਛੋਟਾ ਕਰਦਾ ਹੈ।',
@@ -124,14 +125,10 @@ export default [
       'The buttons beside it go to the next recording in the list, or back. In the middle of a recording, back starts it again first.',
       'ਨਾਲ ਵਾਲੇ ਬਟਨ ਲਿਸਟ ਦੀ ਅਗਲੀ ਜਾਂ ਪਿਛਲੀ ਰਿਕਾਰਡਿੰਗ ’ਤੇ ਲੈ ਜਾਂਦੇ ਹਨ। ਵਿਚਕਾਰੋਂ ਪਿੱਛੇ ਦਬਾਓ ਤਾਂ ਪਹਿਲਾਂ ਇਹੀ ਸ਼ੁਰੂ ਤੋਂ ਚੱਲਦੀ ਹੈ।',
       'पास के बटन लिस्ट की अगली या पिछली रिकॉर्डिंग पर ले जाते हैं। बीच में पीछे दबाएँ तो पहले यही शुरू से चलती है।'), { at: 'middle' }),
-    s(w('10 seconds back or forward', '10 ਸਕਿੰਟ ਪਿੱਛੇ ਜਾਂ ਅੱਗੇ', '10 सेकंड पीछे या आगे'), { k: 'pills', items: ['Back 10 sec', 'Forward 10 sec'] }, w(
-      'Missed a word? Back 10 sec plays the last ten seconds again. Forward 10 sec jumps ahead.',
-      'ਕੋਈ ਸ਼ਬਦ ਰਹਿ ਗਿਆ? “ਪਿੱਛੇ 10 ਸਕਿੰਟ” ਪਿਛਲੇ ਦਸ ਸਕਿੰਟ ਫਿਰ ਸੁਣਾਉਂਦਾ ਹੈ। “ਅੱਗੇ 10 ਸਕਿੰਟ” ਅੱਗੇ ਲੈ ਜਾਂਦਾ ਹੈ।',
-      'कोई शब्द छूट गया? “पीछे 10 सेकंड” पिछले दस सेकंड फिर सुनाता है। “आगे 10 सेकंड” आगे ले जाता है।'), { at: 'middle' }),
     s(w('Move the bar', 'ਪੱਟੀ ਖਿਸਕਾਓ', 'पट्टी खिसकाएँ'), { k: 'player', title: REC1, press: 'bar' }, w(
-      'The bar shows how far the recording has gone. Slide it to any place and it plays from there.',
-      'ਪੱਟੀ ਦੱਸਦੀ ਹੈ ਕਿ ਰਿਕਾਰਡਿੰਗ ਕਿੰਨੀ ਚੱਲ ਚੁੱਕੀ ਹੈ। ਇਸਨੂੰ ਖਿਸਕਾਓ, ਉਹ ਉੱਥੋਂ ਚੱਲੇਗੀ।',
-      'पट्टी बताती है कि रिकॉर्डिंग कितनी चल चुकी है। इसे खिसकाएँ, वह वहीं से चलेगी।'), { at: 'middle' }),
+      'Slide the bar to any place and it plays from there. Missed a word? Back 10 sec plays the last ten seconds again. Forward 10 sec jumps ahead.',
+      'ਪੱਟੀ ਨੂੰ ਕਿਤੇ ਵੀ ਖਿਸਕਾਓ, ਉਹ ਉੱਥੋਂ ਚੱਲੇਗੀ। ਕੋਈ ਸ਼ਬਦ ਰਹਿ ਗਿਆ? “ਪਿੱਛੇ 10 ਸਕਿੰਟ” ਪਿਛਲੇ ਦਸ ਸਕਿੰਟ ਫਿਰ ਸੁਣਾਉਂਦਾ ਹੈ। “ਅੱਗੇ 10 ਸਕਿੰਟ” ਅੱਗੇ ਲੈ ਜਾਂਦਾ ਹੈ।',
+      'पट्टी को कहीं भी खिसकाएँ, वह वहीं से चलेगी। कोई शब्द छूट गया? “पीछे 10 सेकंड” पिछले दस सेकंड फिर सुनाता है। “आगे 10 सेकंड” आगे ले जाता है।'), { at: 'middle' }),
     s('Volume', { k: 'slider', icon: 'volume-high', label: 'Volume', from: 0.4, to: 0.8 }, w(
       'Press Volume, then make it louder or quieter, or mute it. More sound settings can keep all recordings equally loud, or add extra loudness.',
       '“ਆਵਾਜ਼” ਦਬਾਓ, ਫਿਰ ਆਵਾਜ਼ ਵਧਾਓ, ਘਟਾਓ ਜਾਂ ਬੰਦ ਕਰੋ। “ਆਵਾਜ਼ ਦੀਆਂ ਹੋਰ ਸੈਟਿੰਗਾਂ” ਵਿੱਚ ਸਭ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਆਵਾਜ਼ ਇੱਕੋ ਜਿਹੀ, ਜਾਂ ਹੋਰ ਉੱਚੀ ਕਰੋ।',
@@ -140,6 +137,7 @@ export default [
       'Silent plays the same recording so high that most grown-ups do not hear it. Moving bars show it is on. Not for radio, or recordings over 20 minutes.',
       '“ਚੁੱਪ” ਉਹੀ ਰਿਕਾਰਡਿੰਗ ਇੰਨੀ ਬਰੀਕ ਆਵਾਜ਼ ਵਿੱਚ ਚਲਾਉਂਦੀ ਹੈ ਕਿ ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਹੀਂ ਸੁਣਦੀ। ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਰੇਡੀਓ ਜਾਂ 20 ਮਿੰਟ ਤੋਂ ਲੰਮੀ ਲਈ ਨਹੀਂ।',
       '“मौन” वही रिकॉर्डिंग इतनी बारीक आवाज़ में चलाता है कि ज़्यादातर बड़ों को सुनाई नहीं देती। हिलती पट्टियाँ बताती हैं कि यह चल रही है। रेडियो या 20 मिनट से लंबी के लिए नहीं।'), { at: 'middle', on: ['silent_sound'] }),
+    heart('top'),
     s('Sleep timer', { k: 'pills', items: ['Off', w('15 min', '15 ਮਿੰਟ', '15 मिनट'), w('30 min', '30 ਮਿੰਟ', '30 मिनट'), w('60 min', '60 ਮਿੰਟ', '60 मिनट')], pick: 2 }, w(
       'Listening in bed? Choose 15, 30 or 60 minutes and it stops by itself after that time.',
       'ਸੌਣ ਵੇਲੇ ਸੁਣ ਰਹੇ ਹੋ? 15, 30 ਜਾਂ 60 ਮਿੰਟ ਚੁਣੋ, ਉਸ ਤੋਂ ਬਾਅਦ ਇਹ ਆਪੇ ਰੁਕ ਜਾਵੇਗਾ।',
@@ -206,6 +204,7 @@ export default [
       'Their other channels: newest videos, kirtan all day and night, and albums. Each one plays on this page.',
       'ਉਨ੍ਹਾਂ ਦੇ ਹੋਰ ਚੈਨਲ: ਨਵੀਆਂ ਵੀਡੀਓ, ਦਿਨ ਰਾਤ ਕੀਰਤਨ ਅਤੇ ਐਲਬਮਾਂ। ਹਰ ਇੱਕ ਇਸੇ ਪੇਜ ’ਤੇ ਚੱਲਦਾ ਹੈ।',
       'उनके और चैनल: नए वीडियो, दिन-रात कीर्तन और एल्बम। हर एक इसी पेज पर चलता है।'), { at: 'middle' }),
+    heart(),
     s('Recordings', { k: 'rows', items: ['Recordings', 'Simran', 'Kirtan'], right: 'chevron-down' }, w(
       'Hundreds more by section. Choose a section, press a folder to open it, then press a name to hear it.',
       'ਹੋਰ ਸੈਂਕੜੇ ਰਿਕਾਰਡਿੰਗਾਂ ਭਾਗਾਂ ਵਿੱਚ ਹਨ। ਭਾਗ ਚੁਣੋ, ਫੋਲਡਰ ਖੋਲ੍ਹੋ, ਫਿਰ ਸੁਣਨ ਲਈ ਨਾਂ ਦਬਾਓ।',
@@ -228,6 +227,7 @@ export default [
       'Press a name to play it. The line under it says how long it is.',
       'ਚਲਾਉਣ ਲਈ ਨਾਂ ਦਬਾਓ। ਉਸਦੇ ਹੇਠਾਂ ਲਿਖਿਆ ਹੈ ਕਿ ਉਹ ਕਿੰਨੀ ਲੰਮੀ ਹੈ।',
       'चलाने के लिए नाम दबाएँ। उसके नीचे लिखा है कि वह कितनी लंबी है।'), { at: 'middle' }),
+    heart(),
     s(w('Close the video', 'ਵੀਡੀਓ ਬੰਦ ਕਰੋ', 'वीडियो बंद करें'), { k: 'player', title: REC1, press: 'close' }, w(
       'A recording with a video plays large at the bottom of the page. Press Close on it to stop.',
       'ਵੀਡੀਓ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਪੇਜ ਦੇ ਹੇਠਾਂ ਵੱਡੀ ਚੱਲਦੀ ਹੈ। ਰੋਕਣ ਲਈ ਉਸ ਉੱਤੇ “ਬੰਦ ਕਰੋ” ਦਬਾਓ।',
@@ -266,6 +266,7 @@ export default [
       'Press a name to play it, and again to pause. The next one in the list follows by itself.',
       'ਚਲਾਉਣ ਲਈ ਨਾਂ ਦਬਾਓ, ਰੋਕਣ ਲਈ ਫਿਰ ਦਬਾਓ। ਲਿਸਟ ਦੀ ਅਗਲੀ ਆਪੇ ਚੱਲ ਪੈਂਦੀ ਹੈ।',
       'चलाने के लिए नाम दबाएँ, रोकने के लिए फिर दबाएँ। लिस्ट की अगली अपने आप चल पड़ती है।'), { at: 'middle' }),
+    heart(),
     s('Sing along', { k: 'button', icon: 'mic', tone: 'ghost', then: w('The words open', 'ਬੋਲ ਖੁੱਲ੍ਹਦੇ ਹਨ', 'बोल खुलते हैं') }, w(
       'Under some recordings. It plays the shabad and opens its words, each line lit as it is sung.',
       'ਕੁਝ ਰਿਕਾਰਡਿੰਗਾਂ ਹੇਠਾਂ ਹੁੰਦਾ ਹੈ। ਇਹ ਸ਼ਬਦ ਚਲਾ ਕੇ ਉਸਦੇ ਬੋਲ ਖੋਲ੍ਹਦਾ ਹੈ, ਹਰ ਪੰਗਤੀ ਗਾਉਣ ਦੇ ਨਾਲ ਚਮਕਦੀ ਹੈ।',
@@ -536,6 +537,7 @@ export default [
       'Their recordings open inside the app, and you play them there. Show all opens the rest of a long list.',
       'ਉਨ੍ਹਾਂ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਐਪ ਵਿੱਚ ਹੀ ਖੁੱਲ੍ਹਦੀਆਂ ਅਤੇ ਚੱਲਦੀਆਂ ਹਨ। “ਸਭ ਦਿਖਾਓ” ਲੰਮੀ ਲਿਸਟ ਪੂਰੀ ਖੋਲ੍ਹਦਾ ਹੈ।',
       'उनकी रिकॉर्डिंग ऐप में ही खुलती और चलती हैं। “सब दिखाएँ” लंबी लिस्ट पूरी खोलता है।'), { at: 'middle' }),
+    heart(),
   ]),
 
   guide('videos', 'Videos', 'videocam', w(
@@ -546,6 +548,7 @@ export default [
       'Press a name and the video plays at once, large, at the bottom of this page. Close stops it. Next plays the one after it.',
       'ਨਾਂ ਦਬਾਓ, ਵੀਡੀਓ ਇਸੇ ਪੇਜ ਦੇ ਹੇਠਾਂ ਵੱਡੀ ਹੋ ਕੇ ਉਸੇ ਵੇਲੇ ਚੱਲਦੀ ਹੈ। “ਬੰਦ ਕਰੋ” ਰੋਕਦਾ ਹੈ। “ਅੱਗੇ” ਅਗਲੀ ਵੀਡੀਓ ਚਲਾਉਂਦਾ ਹੈ।',
       'नाम दबाएँ, वीडियो इसी पेज के नीचे बड़ा होकर तुरंत चलता है। “बंद करें” रोकता है। “आगे” अगला वीडियो चलाता है।'), { at: 'middle' }),
+    heart(),
     find(w(
       'Type a name or a word and only those videos stay on the page.',
       'ਨਾਂ ਜਾਂ ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ, ਪੇਜ ’ਤੇ ਸਿਰਫ਼ ਉਹੀ ਵੀਡੀਓ ਰਹਿਣਗੀਆਂ।',
@@ -572,6 +575,7 @@ export default [
       'Press a jatha to open its list, then press a name to hear its recordings.',
       'ਜਥਾ ਦਬਾ ਕੇ ਉਸਦੀ ਲਿਸਟ ਖੋਲ੍ਹੋ, ਫਿਰ ਰਿਕਾਰਡਿੰਗਾਂ ਸੁਣਨ ਲਈ ਨਾਂ ਦਬਾਓ।',
       'जत्था दबाकर उसकी लिस्ट खोलें, फिर रिकॉर्डिंग सुनने के लिए नाम दबाएँ।'), { at: 'middle' }),
+    heart(),
   ]),
 
   guide('speeches', 'Speeches', 'megaphone', w(
@@ -590,6 +594,7 @@ export default [
       'Type a name or a word to find a speech.',
       'ਭਾਸ਼ਣ ਲੱਭਣ ਲਈ ਨਾਂ ਜਾਂ ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ।',
       'भाषण खोजने के लिए नाम या कोई शब्द लिखें।'), 'Khalra', [w('Speech 1', 'ਭਾਸ਼ਣ 1', 'भाषण 1')]),
+    heart(),
   ]),
 
   guide('my-library', 'My private library', 'lock-closed', w(

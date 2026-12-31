@@ -25,5 +25,6 @@
 {"page":"bani/[id]","slide":"Find in this text","at":"/bani/2","do":["press:More options"],"see":"Find in this text"},
 {"page":"bani/[id]","slide":"Follow along","at":"/bani/2","do":["press:More options"],"see":"Follow along","act":"press:Follow along"},
 {"page":"bani/[id]","slide":"Vyakhya","at":"/bani/2","see":"Vyakhya","act":"press:=Vyakhya","then":["Paath only","Paath with vyakhya"]},
-{"page":"bani/[id]","slide":"Copy a line","at":"/bani/2","do":["press:More options"],"see":"Press and hold a line to copy it"}
+{"page":"bani/[id]","slide":"Copy a line","at":"/bani/2","do":["press:More options"],"see":"Press and hold a line to copy it"},
+{"page":"bani/[id]","slide":"Make a picture","at":"/bani/2","do":["press:More options"],"see":["Make a picture","Press and hold a line to copy it or make a picture of it"],"act":"press:Make a picture","then":"Choose lines"}
 ]

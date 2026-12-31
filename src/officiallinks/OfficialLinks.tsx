@@ -11,7 +11,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
 import { API_URL, useContent } from '@/content';
 import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
-import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionName, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionName, sectionsOf, plan, rowName, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
 import { plainName } from '@/links/videoWords';
 import { opensAsRecordings } from '@/pageaudio/logic';
@@ -110,14 +110,14 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   };
 
   // The names of the History pages are written in the three languages (src/chrome/pageStrings.ts); a row the owner adds keeps his own words.
-  const nameOf = (r: LinkRow) => (reading ? ct(r.title) : r.title);
+  const nameOf = (r: LinkRow) => (reading ? ct(r.title) : rowName(r.title, ct));
   const linkRow = (r: LinkRow) => {
     const name = nameOf(r);
     const plays = tapAction(r) === 'play';
     const mine = plays && !!current && current.key === toPlayerItem(r).key;
     const playing = mine && phase !== 'paused' && phase !== 'error'; // as the player has it, so a paused one shows Play again
     const detail = detailOf({ ...r, group: '', site: reading ? r.site : '', event: eventIn(r.event, ct, chromeLang) }); // the group is the heading above the row, and every site is named at the end of the list
-    const here = rowPlayOf && !plays && list !== 'history_links' ? rowPlayOf(r.url, r.title) : null;
+    const here = rowPlayOf && !plays && list !== 'history_links' ? rowPlayOf(r.url, name) : null;
     const words = here ? here.words : ct(buttonText(r, reading));
     const listens = !reading && !plays && !here?.play && opensAsRecordings(r.url); // opens the recordings of this name
     const under = [detail, reading || (!plays && !here?.play && !listens) ? words : ''].filter(Boolean).join(' · '); // the mark says the rest

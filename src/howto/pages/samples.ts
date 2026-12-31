@@ -92,6 +92,10 @@ export default [
       'Press a line and keep your finger on it. It is copied, ready to send to someone.',
       'ਪੰਗਤੀ ਦਬਾ ਕੇ ਉਂਗਲ ਰੱਖੀ ਰੱਖੋ। ਉਹ ਕਾਪੀ ਹੋ ਜਾਂਦੀ ਹੈ, ਕਿਸੇ ਨੂੰ ਭੇਜਣ ਲਈ ਤਿਆਰ।',
       'लाइन दबाकर उँगली रखे रहें। वह कॉपी हो जाती है, किसी को भेजने के लिए तैयार।'), { at: 'middle' }),
+    s('Make a picture', { k: 'button', icon: 'image', tone: 'ghost' }, w(
+      'Under More, for a picture of the line at the top of the screen. Or keep your finger on a line, then press Make a picture. You can choose other lines there.',
+      '“ਹੋਰ” ਹੇਠਾਂ: ਸਕਰੀਨ ਦੀ ਸਭ ਤੋਂ ਉੱਪਰਲੀ ਪੰਗਤੀ ਦੀ ਤਸਵੀਰ। ਜਾਂ ਕਿਸੇ ਪੰਗਤੀ ’ਤੇ ਉਂਗਲ ਰੱਖੀ ਰੱਖੋ, ਫਿਰ “ਤਸਵੀਰ ਬਣਾਓ” ਦਬਾਓ। ਉੱਥੇ ਹੋਰ ਪੰਗਤੀਆਂ ਵੀ ਚੁਣ ਸਕਦੇ ਹੋ।',
+      '“और” के नीचे: स्क्रीन की सबसे ऊपर वाली पंक्ति की तस्वीर। या किसी पंक्ति पर उँगली रखे रहें, फिर “तस्वीर बनाएँ” दबाएँ। वहाँ और पंक्तियाँ भी चुन सकते हैं।'), { at: 'foot', on: ['status_cards'] }),
   ]),
 
   guide('radio', 'Radio', 'radio', w(
