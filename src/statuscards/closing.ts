@@ -2,8 +2,16 @@
 // chooses. Whole BaniDB lines only, in their own order: nothing here cuts, joins or changes a line. docs/STATUS-CARDS.md says
 // where the rule comes from. Pure functions: closing.test.mjs runs them on the BaniDB texts saved in the repo.
 
+import { headingFrom } from '../dailyhukamnama/logic.ts';
+
 export const MAX_LINES = 4;
 export type TextLine = { gurmukhi: string; heading: boolean };
+export type CardLine = TextLine & { ang: number | null; english: string; punjabi: string; hindi: string };
+export type BaniLine = { gurmukhi: string; ang?: number; line?: number; header?: number; english?: string; punjabi?: string; hindi?: string };
+// Here and not in logic.ts: the reader needs it to hand its lines over (handoff.ts), and reads in nothing more (docs/WEB-START.md).
+export const fromVerses = (lines: readonly BaniLine[]): CardLine[] => lines.map((l) => ({
+  gurmukhi: l.gurmukhi, heading: headingFrom({ ...l, meant: l.punjabi ? true : null }), ang: l.ang ?? null, english: l.english ?? '', punjabi: l.punjabi ?? '', hindi: l.hindi ?? '',
+}));
 
 // A verse ends at its number (॥੪॥, ॥੪॥੨॥੯॥), which may have one to three words after it (ਰਹਾਉ, ਰਹਾਉ ਦੂਜਾ, ਸੁਧੁ ਕੀਚੇ).
 const NUMBER = /॥\s*[੦-੯0-9]+\s*॥/g;

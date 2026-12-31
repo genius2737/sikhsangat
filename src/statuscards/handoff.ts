@@ -3,8 +3,7 @@
 // Gurbani would then stand on a card as Gurbani. Kept until the next time, so the card is still there after a reload.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Verse } from '@/api/banidb';
-import { cleanChosen, nearLines } from './closing';
-import { fromVerses, type CardLine } from './logic';
+import { cleanChosen, fromVerses, nearLines, type CardLine } from './closing';
 
 const KEY = 'sangat-saathi:status-cards-line:v1';
 export type Hand = { id: string; title: string; lines: CardLine[]; chosen: number[] }; // title: the page the lines are from, in the app language

@@ -10,7 +10,8 @@ import { esc, cardFont, cardMeaning, GURBANI_FONT, isIndic, APP_NAME, CARD_W, CA
 import { rowsFor } from '../sharecard/measure.ts';
 import { joinClosingMarks } from '../reader/closing.ts';
 import { headingFrom, hukamOf, isLang, type Lang, type HukamLine } from '../dailyhukamnama/logic.ts';
-import { closingLines, type TextLine } from './closing.ts';
+import { closingLines, type BaniLine, type CardLine } from './closing.ts';
+export { fromVerses, type BaniLine, type CardLine } from './closing.ts';
 import { pageLocale } from '../chrome/dates.ts';
 import { NO_RULE, aloneLines, heldBack, type Rule } from '../dailyquote/alone.ts';
 import { type CalEvent, type Category, eventTitle, upcoming } from '../calendar/logic.ts';
@@ -86,12 +87,8 @@ export function occasions(events: CalEvent[], now: Date, windowDays = EVENT_WIND
 // ---------- the lines ----------
 
 // The whole text a card's lines are from, as the "Choose lines" list shows it. Every line is BaniDB's, unchanged.
-export type CardLine = TextLine & { ang: number | null; english: string; punjabi: string; hindi: string };
 export const fromHukam = (lines: readonly HukamLine[], ang: number | null): CardLine[] =>
   lines.map((l) => ({ gurmukhi: l.gurmukhi, heading: l.heading, ang: l.ang ?? ang, english: l.english, punjabi: l.punjabi, hindi: l.hindi }));
-export const fromVerses = (lines: readonly BaniLine[]): CardLine[] => lines.map((l) => ({
-  gurmukhi: l.gurmukhi, heading: headingFrom({ ...l, meant: l.punjabi ? true : null }), ang: l.ang ?? null, english: l.english ?? '', punjabi: l.punjabi ?? '', hindi: l.hindi ?? '',
-}));
 
 // What today's card starts with: the closing lines (closing.ts). Lines too long for one picture even so: the last two, then
 // the last one. A line is never cut, and the page's list always has the others.
@@ -101,7 +98,6 @@ export function firstChoice(lines: readonly CardLine[]): number[] {
 }
 
 export const MAX_GURMUKHI = 110; // a longer line is not chosen by the app to stand on a card alone
-export type BaniLine = { gurmukhi: string; ang?: number; line?: number; header?: number; english?: string; punjabi?: string; hindi?: string };
 export type Picked = { at: number; gurmukhi: string; ang: number | null; of: number }; // at: its place in the text; of: how many lines there are to choose from
 
 const seedOf = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
