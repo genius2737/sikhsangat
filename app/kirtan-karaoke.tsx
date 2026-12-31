@@ -1,12 +1,14 @@
 import React from 'react';
 import { router, Stack } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import { Button, ListGroup, ListItem, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
 import { Opener } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useAwakeWhileFocused } from '@/safeKeepAwake';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { karaokeGrade } from '@/devnotes/logic';
 import { useListen } from '@/listen/PlayerProvider';
@@ -83,9 +85,11 @@ export default function KirtanKaraoke() {
           {tracks.map((e) => {
             const cur = item?.key === toPlayerItem(e).key;
             return (
-              <ListItem key={e.id} icon="mic-outline" label={e.title} a11y={ct('Sing {title}, {ragi}', { title: e.title, ragi: e.ragi })}
+              <WithSave key={e.id} item={saveListen(toPlayerItem(e), API_URL)}>
+              <ListItem icon="mic-outline" label={e.title} a11y={ct('Sing {title}, {ragi}', { title: e.title, ragi: e.ragi })}
                 detail={[cur ? ct('Playing now') : '', e.ragi, e.backing && on('sing_backing') ? ct('Music only ready') : '', karaokeGrade(String(e.karaoke), hideDev)].filter(Boolean).join(' · ')}
                 onPress={() => sing(e)} />
+              </WithSave>
             );
           })}
         </ListGroup>

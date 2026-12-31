@@ -11,7 +11,7 @@ import { useContent } from '@/content';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { trDetail, trSpoken } from '@/listen/say';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
-import { aboutStation, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationFavKey, stationGroups, stationIds, stationItem, TEXT, WORLDWIDE, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
+import { aboutStation, FAV_PREFIX, favouriteRows, KINDS, loadedQuality, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, favIdsOf, stationFavKey, stationGroups, stationIds, stationItem, TEXT, WORLDWIDE, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
 import { useRecentStations } from '@/radio/hooks';
 import { LiveKirtan } from '@/radio/LiveKirtan';
 import { QualityChoice } from '@/radio/QualityChoice';
@@ -69,7 +69,7 @@ export default function Radio() {
   if (!on('radio')) return <Screen grid><Stack.Screen options={{ title: ct(TEXT.title) }} /><StateNote art={EmptyListen} body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
 
 
-  const favIds = state.favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
+  const favIds = favIdsOf(state.favorites);
   // The quality that plays: the one playing, else the one chosen before, else the best.
   const chosenOf = (st: RadioRow, playingQ?: string) => pickedQuality(st, playingQ ?? qualities[st.label]);
   // The station's name in the app language, the same as on Listen and in the player.
@@ -115,7 +115,7 @@ export default function Radio() {
         if (regionsOn && row.target !== 'amritvela') recent.add(st.id);
         if ('screen' in act) router.push(act.screen as never);
         else if ('play' in act) { setEmbedFor(null); if (current?.key === act.play.key) toggle(); else play(act.play); }
-        else if ('embed' in act) { setEmbedFor({ list: 'radio', id: row.id, title: stName, credit: row.credit || '', embed: act.embed, url: row.url || '' }); }
+        else if ('embed' in act) { setEmbedFor({ list: 'radio', id: row.id, title: stName, credit: row.credit || '', embed: act.embed, url: row.url || '', saveKey: stationFavKey(st, favIds) }); }
       }}
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}

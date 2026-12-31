@@ -6,6 +6,8 @@ import { Icon } from '@/art/Icon';
 import { TextBox } from '@/keyboard/Keyboard';
 import { ListGroup, MIN_TOUCH, radius, SectionTitle, type, typo, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import { useListen } from '@/listen/PlayerProvider';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { plainFileTitle } from '@/devnotes/logic';
@@ -54,7 +56,8 @@ export function LocalRecordings() {
               const playing = mine && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
               const detail = [x.artist || L.artist, x.date, clock(x.durationSec)].filter(Boolean).join(' · ');
               return (
-                <Pressable key={x.id} onPress={() => { if (mine && phase !== 'error') toggle(); else playList(items, index); }} disabled={index < 0}
+                <WithSave key={x.id} item={index >= 0 ? saveListen(items[index], API_URL) : null}>
+                <Pressable onPress={() => { if (mine && phase !== 'error') toggle(); else playList(items, index); }} disabled={index < 0}
                   accessibilityRole="button" accessibilityLabel={`${playing ? L.pause : L.play}: ${x.title}. ${detail}`}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 16, paddingVertical: 8, opacity: pressed ? 0.7 : 1 })}>
                   <View style={{ flex: 1 }}>
@@ -65,6 +68,7 @@ export function LocalRecordings() {
                     <Icon name={playing ? 'pause-circle-outline' : 'play-circle-outline'} size={32} color={t.icon} />
                   </View>
                 </Pressable>
+                </WithSave>
               );
             })}
           </ListGroup>

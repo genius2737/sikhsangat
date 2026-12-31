@@ -6,6 +6,8 @@ import { API_URL, useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { useListen } from '@/listen/PlayerProvider';
 import { NITNEM } from '@/data/nitnem';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import { TrackRow } from '@/library/components';
 import { useTracks } from '@/library/hooks';
 import { filterRows } from '@/search/logic';
@@ -43,8 +45,8 @@ export function KathaFound({ found }: { found: ReturnType<typeof useKathaFound> 
   if (!found.total) return null;
   // Our own recordings first, then the Vyakhya list; each plays on in its own list.
   const rows = [
-    ...own.map((it, i) => ({ key: it.key, title: it.title, credit: it.artist, start: () => playList(own, i, { collection: COLLECTION.katha }) })),
-    ...listed.map((it: VyakhyaItem, i) => ({ key: playKey(it), title: it.title, credit: creditLine(it), start: () => playList(listed.map(toListenItem), i) })),
+    ...own.map((it, i) => ({ key: it.key, title: it.title, credit: it.artist, item: it, start: () => playList(own, i, { collection: COLLECTION.katha }) })),
+    ...listed.map((it: VyakhyaItem, i) => ({ key: playKey(it), title: it.title, credit: creditLine(it), item: toListenItem(it), start: () => playList(listed.map(toListenItem), i) })),
   ];
   const shown = allOf === found.q ? rows : rows.slice(0, SHOWN);
   return (
@@ -55,7 +57,8 @@ export function KathaFound({ found }: { found: ReturnType<typeof useKathaFound> 
           {shown.map((it) => {
             const mine = current?.key === it.key, playing = mine && phase !== 'paused' && phase !== 'error';
             return (
-              <Pressable key={it.key} onPress={() => (mine && phase !== 'error' ? toggle() : it.start())} accessibilityRole="button" accessibilityLabel={`${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit}`}
+              <WithSave key={it.key} item={saveListen(it.item, API_URL)}>
+              <Pressable onPress={() => (mine && phase !== 'error' ? toggle() : it.start())} accessibilityRole="button" accessibilityLabel={`${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit}`}
                 style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
                 <View style={{ flex: 1 }}>
                   <Text style={[typo('label', it.title, 16), { color: th.ink }]}>{it.title}</Text>
@@ -63,6 +66,7 @@ export function KathaFound({ found }: { found: ReturnType<typeof useKathaFound> 
                 </View>
                 <PlayMark playing={playing} current={mine} />
               </Pressable>
+              </WithSave>
             );
           })}
         </ListGroup>

@@ -6,11 +6,14 @@
 
 export type Kind =
   | 'bani' | 'hukamnama' | 'ang' | 'sakhi' | 'name' | 'src' // the kinds saved before folders existed
-  | 'shabad' | 'track' | 'news' | 'lesson' | 'radio' | 'video' | 'pothi' | 'gutka' | 'other';
-export const KINDS: Kind[] = ['bani', 'hukamnama', 'ang', 'sakhi', 'name', 'src', 'shabad', 'track', 'news', 'lesson', 'radio', 'video', 'pothi', 'gutka', 'other'];
+  | 'rec' // a recording that is not in the Library, by its address (./recordings.ts)
+  | 'shabad' | 'rakhya' | 'track' | 'news' | 'lesson' | 'radio' | 'video' | 'pothi' | 'gutka' | 'other';
+export const KINDS: Kind[] = ['bani', 'hukamnama', 'ang', 'sakhi', 'name', 'src', 'shabad', 'rakhya', 'track', 'rec', 'news', 'lesson', 'radio', 'video', 'pothi', 'gutka', 'other'];
 
 export type Folder = { id: string; name: string; keys: string[] };
-export type Meta = { title: string; sub?: string };
+// How a saved recording plays again (./recordings.ts). Its address is in its key too, so one that lost this still plays.
+export type Play = { url?: string; key?: string; id?: string; kind?: string; page?: string; home?: string; credit?: string };
+export type Meta = { title: string; sub?: string; play?: Play };
 export type FavState = { favorites: string[]; favFolders: Folder[]; favMeta: Record<string, Meta>; favSeeded: boolean };
 export type FavItem = { key: string; kind: Kind; title: string; sub?: string };
 export type FavSlice = Pick<FavState, 'favorites' | 'favFolders' | 'favMeta' | 'favSeeded'>;
@@ -56,15 +59,33 @@ export function cleanFolders(raw: unknown): Folder[] {
   }
   return out;
 }
+// An address the player may load: a web address, or one on the app's own server ("/api/..."). Never one with a sign-in in it.
+export const cleanAddress = (v: unknown): string => {
+  const a = str(v, 2000);
+  return (/^https?:\/\/[^\s]+$/i.test(a) || /^\/api\/[^\s\\]+$/.test(a)) && !/[?&]token=/i.test(a) ? a : '';
+};
+// The same rule as playOf in backend/progress.js (src/favourites/recordings.test.mjs checks they agree).
+export function cleanPlay(raw: unknown): Play | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const r = raw as Record<string, unknown>, out: Play = {};
+  const url = cleanAddress(r.url), page = cleanAddress(r.page), home = str(r.home, 2000);
+  if (url) out.url = url;
+  for (const k of ['key', 'id', 'kind', 'credit'] as const) { const v = str(r[k], k === 'kind' ? 20 : k === 'credit' ? 200 : 2000); if (v) out[k] = v; }
+  if (page) out.page = page;
+  if (/^\/(?![/\\])\S*$/.test(home)) out.home = home;
+  return Object.keys(out).length ? out : undefined;
+}
+const metaOf = (v: { title?: unknown; sub?: unknown; play?: unknown }): Meta | null => {
+  const title = str(v.title, LIMITS.title), sub = str(v.sub, LIMITS.title), play = cleanPlay(v.play);
+  return title ? { title, ...(sub ? { sub } : {}), ...(play ? { play } : {}) } : null;
+};
 export function cleanMeta(raw: unknown): Record<string, Meta> {
   const out: Record<string, Meta> = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, LIMITS.items)) {
     if (!isKey(k) || !v || typeof v !== 'object') continue;
-    const title = str((v as Meta).title, LIMITS.title);
-    if (!title) continue;
-    const sub = str((v as Meta).sub, LIMITS.title);
-    out[k] = sub ? { title, sub } : { title };
+    const m = metaOf(v as Meta);
+    if (m) out[k] = m;
   }
   return out;
 }
@@ -84,15 +105,15 @@ const clone = (s: FavSlice): FavSlice => ({ favorites: [...s.favorites], favFold
 
 // The one way anything is saved: the key joins the list (once), its title is kept, and it sits in exactly the folders
 // given (none = saved but not in a folder). Passing no folder list leaves the folders as they are.
-export function addToFavourites(s: FavSlice, item: { key: string; title: string; sub?: string }, folderIds?: string[]): FavSlice {
+export function addToFavourites(s: FavSlice, item: { key: string } & Meta, folderIds?: string[]): FavSlice {
   if (!isKey(item.key)) return s;
   const out = clone(s);
   if (!out.favorites.includes(item.key)) {
     if (out.favorites.length >= LIMITS.items) return s;
     out.favorites.push(item.key);
   }
-  const title = str(item.title, LIMITS.title);
-  if (title) { const sub = str(item.sub, LIMITS.title); out.favMeta[item.key] = sub ? { title, sub } : { title }; }
+  const meta = metaOf(item);
+  if (meta) out.favMeta[item.key] = meta;
   if (folderIds) for (const f of out.favFolders) {
     const want = folderIds.includes(f.id), has = f.keys.includes(item.key);
     if (want && !has && f.keys.length < LIMITS.keysPerFolder) f.keys.push(item.key);
@@ -115,7 +136,7 @@ export function removeFromFolder(s: FavSlice, folderId: string, key: string): Fa
 export function moveItem(s: FavSlice, key: string, fromId: string | null, toId: string | null): FavSlice {
   if (!s.favorites.includes(key) || fromId === toId) return s;
   let out = fromId ? removeFromFolder(s, fromId, key) : clone(s);
-  if (toId) out = addToFavourites(out, { key, title: s.favMeta[key]?.title ?? '' }, [...out.favFolders.filter((f) => f.keys.includes(key)).map((f) => f.id), toId]);
+  if (toId) out = addToFavourites(out, { ...(s.favMeta[key] ?? { title: '' }), key }, [...out.favFolders.filter((f) => f.keys.includes(key)).map((f) => f.id), toId]);
   return out;
 }
 
@@ -152,7 +173,7 @@ export function renameFolder(s: FavSlice, id: string, name: string): { slice: Fa
 // The folder name typed in the save sheet, kept when the sheet closes without Create being pressed, so nothing typed is
 // lost: a new name makes the folder with the item in it; the name of a folder already there puts the item in that one.
 // An empty box changes nothing; a name that cannot be used (too long, too many folders) comes back as its error.
-export function keepTypedFolder(s: FavSlice, item: { key: string; title: string; sub?: string }, name: string, now = Date.now()): { slice: FavSlice; error: NameCheck } {
+export function keepTypedFolder(s: FavSlice, item: { key: string } & Meta, name: string, now = Date.now()): { slice: FavSlice; error: NameCheck } {
   const n = name.normalize('NFC').trim();
   if (!n) return { slice: s, error: '' };
   const c = createFolder(s, n, now);
@@ -200,7 +221,7 @@ export const itemsIn = (s: FavSlice, items: FavItem[], folderId: string | null):
 // ---------- export / import (a plain file the person keeps; nothing leaves the phone by itself) ----------
 const FORMAT = 'sangat-saathi-favourites';
 export function exportFavourites(s: FavSlice, title: (key: string) => string | null = () => null): string {
-  const items = toItems(s, title).map((i) => ({ key: i.key, title: i.title, ...(i.sub ? { sub: i.sub } : {}) }));
+  const items = toItems(s, title).map((i) => ({ key: i.key, title: i.title, ...(i.sub ? { sub: i.sub } : {}), ...(s.favMeta[i.key]?.play ? { play: s.favMeta[i.key].play } : {}) }));
   return JSON.stringify({ format: FORMAT, version: 1, folders: s.favFolders, items }, null, 2);
 }
 export type ImportResult = { slice: FavSlice; added: number; folders: number; error: '' | 'big' | 'bad' };
@@ -212,10 +233,10 @@ export function importFavourites(s: FavSlice, text: string): ImportResult {
   try { raw = JSON.parse(text); } catch { return fail('bad'); }
   if (!raw || raw.format !== FORMAT || !Array.isArray(raw.items)) return fail('bad');
   let out = clone(s), added = 0, folders = 0;
-  const meta = cleanMeta(Object.fromEntries(raw.items.filter((i: any) => i && isKey(i.key)).map((i: any) => [i.key, { title: i.title, sub: i.sub }])));
+  const meta = cleanMeta(Object.fromEntries(raw.items.filter((i: any) => i && isKey(i.key)).map((i: any) => [i.key, { title: i.title, sub: i.sub, play: i.play }])));
   for (const i of raw.items) {
     if (!i || !isKey(i.key) || out.favorites.includes(i.key)) continue;
-    const next = addToFavourites(out, { key: i.key, title: meta[i.key]?.title ?? i.key, sub: meta[i.key]?.sub });
+    const next = addToFavourites(out, { ...(meta[i.key] ?? { title: i.key }), key: i.key });
     if (next !== out) { out = next; added++; }
   }
   for (const f of cleanFolders(raw.folders)) {
@@ -243,7 +264,7 @@ export function restoreFolder(s: FavSlice, folder: Folder, index: number): FavSl
 // Puts a removed item back in the list, its title and the folders it was in (those that still exist).
 export function restoreItem(s: FavSlice, item: { key: string; meta?: Meta; folderIds: string[] }): FavSlice {
   if (s.favorites.includes(item.key)) return s;
-  return addToFavourites(s, { key: item.key, title: item.meta?.title ?? '', sub: item.meta?.sub }, item.folderIds.filter((id) => s.favFolders.some((f) => f.id === id)));
+  return addToFavourites(s, { ...(item.meta ?? { title: '' }), key: item.key }, item.folderIds.filter((id) => s.favFolders.some((f) => f.id === id)));
 }
 export const foldersOf = (s: FavSlice, key: string): string[] => s.favFolders.filter((f) => f.keys.includes(key)).map((f) => f.id);
 
@@ -256,6 +277,7 @@ export function routeFor(key: string): { pathname: string; params?: Record<strin
   const v = key.slice(key.indexOf(':') + 1);
   switch (kindOf(key)) {
     case 'shabad': return /^\d{1,6}$/.test(v) ? { pathname: '/pothi/shabad', params: { id: v } } : null;
+    case 'rakhya': return /^[a-z]\d{1,4}$/.test(v) ? { pathname: '/rakhya/shabad', params: { id: v } } : null;
     case 'news': return v ? { pathname: '/news-item', params: { id: v } } : null;
     // The recording itself, in its album (app/library/album.tsx asks which). One of our own ("local:") has no page there: Paath.
     case 'track': return !v || v.startsWith('local:') ? { pathname: v ? '/paath' : '/library' } : { pathname: '/library/album', params: { track: v } };

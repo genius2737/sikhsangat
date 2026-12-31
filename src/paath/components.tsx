@@ -11,11 +11,13 @@ import { needsDropdown } from '@/dropdown/logic';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, findReciters, missingNitnem, nitnemCount, partText, partsText, reciterSets, tr, versionsText, type Lang, type PaathItem } from './logic';
 import { partRows } from './parts';
 import { useListen } from '@/listen/PlayerProvider';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useApp } from '@/store';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { inNitnem, trackKey } from '@/favourites/nitnem';
 import { useMyNitnem, type FollowAlong } from './hooks';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink } from '@/favourites/recordings';
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { playLabel, playsDirect } from '@/inpage/logic';
@@ -78,6 +80,7 @@ export function SourceRow({ item, lang, notes }: { item: { title: string; artist
   const direct = !!here && playsDirect(item.url);
   const about = [creditLine(item), notes].filter(Boolean).join('. ');
   return (
+    <WithSave item={saveLink(item.url, item.title, item.artist, { server: API_URL })}>
     <Pressable
       onPress={() => open(item)}
       accessibilityRole={here?.play || direct ? 'button' : 'link'}
@@ -95,6 +98,7 @@ export function SourceRow({ item, lang, notes }: { item: { title: string; artist
       </View>
       {here?.play || direct ? <InPageMark current={direct ? playing?.url === item.url : inPage?.url === item.url} /> : <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>}
     </Pressable>
+    </WithSave>
   );
 }
 
