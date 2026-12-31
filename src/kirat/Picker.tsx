@@ -39,6 +39,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
   const [own, setOwn] = useState('');
   const [problem, setProblem] = useState('');
   const shown = useMemo(() => pickMatches(options, q), [options, q]);
+  const short = options.length <= 8 && !other; // a few choices are all on the screen: no search box, and the sheet is only as tall as they are
   const close = () => { setOpen(false); setQ(''); setStep('list'); setOwn(''); setProblem(''); };
   const choose = (id: string) => { onSelect(id); close(); };
   const typed = q.trim();
@@ -70,7 +71,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
         <KeyboardArea>
           <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
             <Pressable accessibilityLabel={TEXT.pickerClose} onPress={close} style={{ flex: 1 }} />
-            <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.lg, maxHeight: '85%', minHeight: '55%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.sm }}>
+            <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.lg, maxHeight: '85%', minHeight: short ? undefined : '55%', width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text accessibilityRole="header" style={[typo('heading', label), { color: t.ink, flex: 1 }]}>{label}</Text>
                 <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={TEXT.pickerClose} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
@@ -80,7 +81,7 @@ export function Picker({ label, value, empty, options, selected, onSelect, other
 
               {step === 'list' ? (
                 <>
-                  <SearchField value={q} onChangeText={setQ} placeholder={TEXT.pickerSearch} accessibilityLabel={TEXT.pickerSearch} autoCapitalize="none" />
+                  {short ? null : <SearchField value={q} onChangeText={setQ} placeholder={TEXT.pickerSearch} accessibilityLabel={TEXT.pickerSearch} autoCapitalize="none" />}
                   <FlatList
                     data={shown}
                     keyExtractor={(o) => o.id}

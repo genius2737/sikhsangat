@@ -20,6 +20,9 @@ import { TEXT, t3 } from './everywhereText';
 import { THEMES, linesFor, looksLikeGurbani, type Source } from './logic';
 import { setPrefs, update, useAffirmations } from './storage';
 import { useAffText } from './useText';
+import { useLineLang } from './useLineLang';
+import { lineFace } from './face';
+import { ownVersion } from '@/words/own';
 import { WORDS } from './words';
 
 export const COMPUTER_FROM = 760; // a window this wide is a computer (or a tablet, which gets the words in the page)
@@ -56,7 +59,8 @@ function Desk() {
   const L = (x: Parameters<typeof t3>[0], n?: number) => t3(x, lang).replace('{n}', String(n ?? ''));
   const floats = canFloat();
 
-  const lines = useMemo<DeskLine[]>(() => linesFor(st.source, WORDS, st.lists).filter((l) => !looksLikeGurbani(l.text)).map((l) => ({ id: l.id, text: l.text, pa: l.pa ?? '' })), [st.source, st.lists]);
+  const say = useLineLang();
+  const lines = useMemo<DeskLine[]>(() => linesFor(st.source, WORDS, st.lists, say).filter((l) => !looksLikeGurbani(l.text)).map((l) => ({ id: l.id, text: l.text, pa: l.pa ?? '' })), [st.source, st.lists, say, ownVersion()]);
   const plan = useMemo(() => deskPlan(speed, strength), [speed, strength]);
   const look: DeskLook = { dark, size: 28, punjabi: st.prefs.showPunjabi, labels: { title: S.title, stop: L(COMPUTER.stop), resting: L(COMPUTER.resting) } };
   useEffect(() => { changeDesk({ lines, plan }, look); }, [lines, plan, dark, st.prefs.showPunjabi, lang]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -95,7 +99,7 @@ function Desk() {
         // Faint on purpose, like every other layer of these words; the full list is one tap away (See the words).
         <View style={{ minHeight: 150, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <View {...({ 'aria-hidden': true } as object)} testID="desk-words" style={{ alignItems: 'center', opacity: desk.frame.up ? clampOpacity(plan.peak) : 0, ...(desk.still ? null : ({ transitionProperty: 'opacity', transitionDuration: `${plan.fade}ms`, transitionTimingFunction: 'ease-in-out' } as object)) }}>
-            <Text style={{ fontFamily: fonts.body, fontSize: 28, lineHeight: 42, color: t.ink, textAlign: 'center' }}>{words?.text ?? ''}</Text>
+            <Text style={{ ...lineFace(words?.text ?? '', 28, { face: fonts.body, line: 1.5 }), color: t.ink, textAlign: 'center' }}>{words?.text ?? ''}</Text>
             {st.prefs.showPunjabi && words?.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 21, lineHeight: GURMUKHI_LINE(21), color: t.ink, textAlign: 'center' }}>{words.pa}</Text> : null}
           </View>
           {desk.frame.resting ? <Text style={[typo('small', L(COMPUTER.resting)), { color: t.sub }]}>{L(COMPUTER.resting)}</Text> : null}

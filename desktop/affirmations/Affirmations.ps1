@@ -78,7 +78,7 @@ $themes = @($builtIn.PSObject.Properties.Name)
 function Looks-Gurbani([string]$t) { $t -match '[\u0965\u0A74]|\u0A35\u0A3E\u0A39\u0A3F\u0A17\u0A41\u0A30\u0A42|\u0A38\u0A24\u0A3F \u0A28\u0A3E\u0A2E\u0A41|\|\||\u0964\u0964' }
 function Get-Lines($s) {
   $mine = @(($s.MyLines -split "`r?`n") | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not (Looks-Gurbani $_) })
-  if ($s.Theme -eq 'mine') { $items = @($mine | ForEach-Object { [pscustomobject]@{ en = $_; pa = '' } }) }
+  if ($s.Theme -eq 'mine') { $items = @($mine | ForEach-Object { [pscustomobject]@{ en = $_; pa = ''; hi = '' } }) }
   elseif ($s.Theme -eq 'all') { $items = @($themes | ForEach-Object { $builtIn.$_ }) }
   else { $items = @($builtIn.($s.Theme)) }
   if (-not $items.Count) { $items = @($builtIn.calm) }
@@ -86,9 +86,12 @@ function Get-Lines($s) {
 }
 function Text-For($item, [string]$lang) {
   if ($lang -eq 'pa' -and $item.pa) { return $item.pa }
+  if ($lang -eq 'hi' -and $item.hi) { return $item.hi }
   if ($lang -eq 'both' -and $item.pa) { return ($item.en + "`n" + $item.pa) }
   $item.en
 }
+# What is read aloud: the line in the language that is shown (of two languages, the English one).
+function Spoken-For($item, [string]$lang) { if ($lang -eq 'both') { $item.en } else { Text-For $item $lang } }
 $inks = @{ Cream = [Drawing.Color]::FromArgb(245, 239, 228); Navy = [Drawing.Color]::FromArgb(18, 48, 63); Gold = [Drawing.Color]::FromArgb(227, 192, 110); White = [Drawing.Color]::White }
 $panels = @{ None = $null; Dark = [Drawing.Color]::FromArgb(18, 48, 63); Cream = [Drawing.Color]::FromArgb(245, 239, 228) }
 
@@ -128,7 +131,7 @@ function Next-Item {
 function Say-It($item) {
   if ($S.Loud -eq 'none') { return }
   [SSReader]::Name = [string]$S.VoiceName
-  $voice.Say($reads, [string]$item.en, [string]$S.Loud, [double]$S.VoiceVolume)
+  $voice.Say($reads, [string](Spoken-For $item $S.Language), [string]$S.Loud, [double]$S.VoiceVolume)
 }
 $timer = New-Object Windows.Forms.Timer; $timer.Interval = 50
 $script:cur = $null
@@ -178,6 +181,13 @@ function Run-Shots {
     Must $seen ('voice ' + $how + ': the line is played and the bars move ' + $voice.Problem); Shot ('2-' + $how)
   }
   Must ($overlay.Words.Length -gt 0) 'the words are on the screen'
+  # Punjabi and Hindi: the line is in that language, and is read by such a voice, or the window says that there is none.
+  foreach ($l in @(@(1, 'pa', '[\u0A05-\u0A74]', 'Punjabi'), @(2, 'hi', '[\u0904-\u0939]', 'Hindi'))) {
+    $cLoud.SelectedIndex = 1; $cLang.SelectedIndex = $l[0]; $script:cur = $null; $none = 'this computer has no ' + $l[3] + ' voice'; $seen = $false
+    for ($k = 0; $k -lt 80 -and -not $seen; $k++) { Pause-Ui 0.25; $seen = ($script:cur -and ($voice.At() -ge 0.5 -or $now.Text.Contains($none))) }
+    Must ($overlay.Words -match $l[2]) ($l[3] + ': the line is in ' + $l[3])
+    Must ($seen -and ($now.Text.Contains($none) -eq ($null -eq [SSReader]::VoiceFor($l[1])))) ($l[3] + ': read by its own voice, or it says there is none: ' + $voice.Problem); Shot ('2-' + $l[1])
+  }
   foreach ($c in $cTheme, $cLang, $cGap, $cOp, $cPos, $cFont, $cCol, $cPanel, $cVoice) { for ($i = 0; $i -lt $c.Items.Count; $i++) { $c.SelectedIndex = $i; Pause-Ui 0.03 } }
   Must ($more.Visible) 'My own lines opens its box'; $eMine.Text = 'I am kind to myself.'; Collect
   foreach ($c in $nSize, $tHold, $tFade, $tVV, $tSV) { $c.Value = $c.Maximum; $c.Value = $c.Minimum }
@@ -198,6 +208,13 @@ if ($SelfTest) {
   Save-Settings $S; $c = Load-Settings
   if ($c.Opacity -gt 40 -or $c.Hold -lt 3 -or $c.Fade -lt 1 -or $c.Gap -lt 4 -or $c.VoiceVolume -gt 60 -or $c.Loud -ne 'silent') { $bad += 'limits are not kept' }
   if (@(Get-Lines $c).Count -lt 10) { $bad += 'too few lines' }
+  foreach ($l in 'pa', 'hi') {
+    $one = @(Get-Lines $c)[0]; $said = [string](Spoken-For $one $l)
+    if ($said -ne $one.$l -or [SSReader]::Lang($said) -ne $l) { $bad += ('the ' + $l + ' line is not shown and read') }
+    $by = [SSReader]::VoiceFor($l); $n = 0; try { $n = $reads.Invoke($said).Length } catch { $n = 0 }
+    if (($null -ne $by) -ne ($n -gt 0)) { $bad += ('the ' + $l + ' line is read by a wrong voice, or by none') }
+    Write-Host ($l + ' voice: ' + $(if ($by) { $by } else { 'none, words only' }))
+  }
   if (-not (Looks-Gurbani ([string][char]0x0965))) { $bad += 'Gurbani mark not refused' }
   $probe = Get-Lines ([pscustomobject]@{ Theme = "mine"; MyLines = ("Be kind to myself." + [Environment]::NewLine + [char]0x0A74 + " x") }); if (@($probe).Count -ne 1) { $bad += "own lines not filtered" }
   Set-Content -LiteralPath $settingsFile -Value '{"Opacity":"x","Gap":null,"Hold":"","Fade":-1,"Size":"big","Loud":"loudest"}' -Encoding UTF8
@@ -240,8 +257,12 @@ $now.Text = $OFF
 function Tell-State([double]$el) {
   $t = $now.Text
   if ($script:state -eq 'wait') { $left = [Math]::Max(1, [Math]::Ceiling([double]$S.Gap - $el)); $t = 'On. The next line comes in ' + $left + $(if ($left -eq 1) { ' second.' } else { ' seconds.' }) }
-  elseif ($script:cur) { $t = [string]$script:cur.en }
-  if ($S.Loud -ne 'none' -and $voice.Problem) { $t = 'The words are on, but this computer has no voice that can read them.' }
+  elseif ($script:cur) { $t = [string](Spoken-For $script:cur $S.Language) }
+  if ($S.Loud -ne 'none' -and $voice.Problem) {
+    $t = 'The words are on, but this computer has no voice that can read them.'
+    if ($voice.Problem -eq 'no voice: pa') { $t = 'The words are on, but this computer has no Punjabi voice, so they are only shown.' }
+    if ($voice.Problem -eq 'no voice: hi') { $t = 'The words are on, but this computer has no Hindi voice, so they are only shown.' }
+  }
   if ($now.Text -ne $t) { $now.Text = $t }
 }
 
@@ -275,8 +296,8 @@ $changed = { if (-not $script:building) { Collect } }
 # The five that matter.
 $themeNames = [ordered]@{ all = 'All of them' }; foreach ($n in $themes) { $themeNames[$n] = $n.Substring(0, 1).ToUpper() + $n.Substring(1) }; $themeNames['mine'] = 'My own lines'
 $cTheme = Combo $themeNames $S.Theme; Row 'Which words' $cTheme
-$cLang = Combo ([ordered]@{ en = 'English'; pa = 'Punjabi'; both = 'English and Punjabi' }) $S.Language; Row 'Language' $cLang
-$cLoud = Combo ([ordered]@{ none = 'Words only, no voice'; heard = 'A voice you can hear'; soft = 'Very soft'; whisper = 'Whisper'; silent = 'Completely silent' }) $S.Loud; Row 'Voice (English)' $cLoud
+$cLang = Combo ([ordered]@{ en = 'English'; pa = 'Punjabi'; hi = 'Hindi'; both = 'English and Punjabi' }) $S.Language; Row 'Language' $cLang
+$cLoud = Combo ([ordered]@{ none = 'Words only, no voice'; heard = 'A voice you can hear'; soft = 'Very soft'; whisper = 'Whisper'; silent = 'Completely silent' }) $S.Loud; Row 'Voice' $cLoud
 $loudNote = New-Object Windows.Forms.Label; $loudNote.ForeColor = $soft; $loudNote.Font = New-Object Drawing.Font('Segoe UI', 9); $loudNote.SetBounds(20, $script:y - 4, 520, 0); $form.Controls.Add($loudNote)
 $loudWords = @{
   soft = 'Barely heard, behind everything else. Whether a voice that is hardly heard helps is not proven.'
@@ -323,7 +344,7 @@ function Fit {
   if ($form.Visible) { $wa = [Windows.Forms.Screen]::FromControl($form).WorkingArea; if ($form.Bottom -gt $wa.Bottom) { $form.Top = [Math]::Max($wa.Top, $wa.Bottom - $form.Height) } }
 }
 function Collect {
-  $was = [bool]$S.StartWithWindows; $wasLoud = [string]$S.Loud
+  $was = [bool]$S.StartWithWindows; $wasLoud = [string]$S.Loud; $wasLang = [string]$S.Language
   $S.Theme = Picked $cTheme; $S.Language = Picked $cLang; $S.Position = Picked $cPos; $S.Font = Picked $cFont
   $S.Size = $nSize.Value; $S.Colour = Picked $cCol; $S.Opacity = [int](Picked $cOp); $S.Gap = [int](Picked $cGap); $S.Hold = $tHold.Value; $S.Fade = $tFade.Value
   $S.Panel = Picked $cPanel; $S.Loud = Picked $cLoud; $S.VoiceName = Picked $cVoice; $S.VoiceVolume = $tVV.Value; $S.SoundVolume = $tSV.Value; $S.StartWithWindows = $kStart.Checked; $S.MyLines = $eMine.Text
@@ -331,7 +352,7 @@ function Collect {
   Save-Settings $S; if ($was -ne [bool]$S.StartWithWindows) { Set-Startup ([bool]$S.StartWithWindows) }
   # Used at once: how clear and how loud now, the words from the next line.
   $script:peak = [double]$S.Opacity / 100.0; $script:order = @(); $script:next = 0
-  if ($wasLoud -ne $S.Loud) { $voice.Stop() }
+  if ($wasLoud -ne $S.Loud -or $wasLang -ne $S.Language) { $voice.Stop(); $voice.Problem = '' }
   if ($media) { $media.Volume = [double]$S.SoundVolume / 100.0 }
   if ($S.Theme -eq 'mine' -and -not $more.Visible) { $more.Visible = $true }
   Fit

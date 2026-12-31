@@ -32,6 +32,19 @@ export const TYPES = [
 ] as const;
 export type TypeId = (typeof TYPES)[number]['id'];
 
+// The forms of Post to Kirat (owner, 31 Dec 2026): someone who gives work, someone who wants work, and the sangat's own posts.
+// Each has its own page, question and kinds; every kind is in exactly one form.
+export const FORMS = [
+  { id: 'hiring', title: 'I am hiring', line: 'You need a worker, or someone to do a job for you.', kinds: [{ id: 'hiring', label: 'A worker for a job' }, { id: 'request', label: 'Someone to do a service for me' }] },
+  { id: 'work', title: 'I am looking for work', line: 'You want a job, or customers for your service or business.', kinds: [{ id: 'seeking', label: 'A job' }, { id: 'service', label: 'Customers for my service' }, { id: 'business', label: 'Customers for my business' }] },
+  { id: 'sangat', title: 'Seva, satsang or ardas', line: 'Offer or ask for seva, tell of a satsang, or ask for an ardas.', kinds: [{ id: 'seva-offer', label: 'I can offer seva' }, { id: 'seva-request', label: 'I need help with seva' }, { id: 'satsang', label: 'I am announcing a satsang' }, { id: 'ardas-request', label: 'I would like an ardas said' }] },
+] as const;
+export type FormId = (typeof FORMS)[number]['id'];
+// The form a kind of post is written in. A kind the person named themselves is a service, so it is with the work they offer.
+export const formOf = (type: string) => FORMS.find((f) => f.kinds.some((k) => k.id === type)) ?? FORMS[1];
+// The kind a form opens with: the one that belongs to the tab the person came from, else the form's first.
+export const firstKind = (form: FormId, tab = ''): TypeId => { const kinds = (FORMS.find((f) => f.id === form) ?? FORMS[0]).kinds; return (kinds.find((k) => tabOf(k.id) === tab) ?? kinds[0]).id; };
+
 export const CATEGORIES = [
   { id: 'food', label: 'Food and catering' },
   { id: 'retail', label: 'Shops and retail' },
@@ -94,8 +107,6 @@ export const categoryText = (p: { category: string; type: string; customCategory
 export const kindLabel = (p: { type: string; customType?: string }, say = (s: string) => s) => p.customType || say(typeLabel(p.type));
 export const hasPlace = (type: string) => shapeOf(type) !== 'ardas';
 export const typesOf = (tab: string) => TYPES.filter((x) => x.tab === tab);
-// The kind a tab's Post button starts with.
-export const defaultType = (tab: string): TypeId => (typesOf(tab)[0]?.id ?? 'hiring') as TypeId;
 export const isType = (v: unknown): v is TypeId => TYPES.some((x) => x.id === v);
 export const isTab = (v: unknown): v is TabId => TABS.some((x) => x.id === v);
 
@@ -579,6 +590,7 @@ export const TEXT = {
   allKinds: 'All',
   city: 'City',
   category: 'Category',
+  board: 'What to see',
   narrow: 'Choose the city or kind',
   narrowCity: 'Choose the city',
   kindShown: 'Show',
@@ -596,6 +608,14 @@ export const TEXT = {
     : tab === 'ardas' ? 'No ardas requests yet. If you would like the sangat to join in an ardas for you or your family, you can ask here.'
     : 'No requests yet. If you need a service, ask for it here.',
   titleHintFor: (shape: string) => shape === 'seva' ? 'For example: Lifts to the gurdwara on Sundays, Help needed with langar.' : shape === 'satsang' ? 'For example: Weekly satsang, Akhand path, Kirtan darbar.' : shape === 'ardas' ? 'For example: Ardas for my mother’s health.' : 'For example: Cook needed, Truck driver looking for work, Tailoring and alterations.',
+  // What each kind of work post is asked for: someone who gives work and someone who wants it write different things.
+  workHints: {
+    hiring: { title: 'For example: Cook needed, Truck driver needed.', description: 'What the work is, the hours, the pay, and what the person should know.' },
+    request: { title: 'For example: Plumber needed, Suits to be stitched.', description: 'What you need done, where, and by when.' },
+    seeking: { title: 'For example: Cook looking for work, Truck driver looking for work.', description: 'What work you can do, how long you have done it, and the hours you can work.' },
+    service: { title: 'For example: Tailoring and alterations, Home tuition.', description: 'What you do, your charges if you like, and when people can reach you.' },
+    business: { title: 'For example: Tiffin service, Grocery shop.', description: 'What you sell or do, where you are, and when you are open.' },
+  } as Record<string, { title: string; description: string }>,
   descriptionHintFor: (shape: string) => shape === 'seva' ? 'What help is offered or needed, when, and where. Seva is free: no payment.' : shape === 'satsang' ? 'What is happening, who is welcome, and anything people should know.' : shape === 'ardas' ? 'What you would like the sangat to join in an ardas for. Keep it short and kind.' : 'What the work or service is, hours, pay if you like, and anything people should know.',
   sevaNote: 'Seva is given freely. Kirat is not a place to ask for or send money.',
   satsangNote: 'Sangat Saathi does not book places or take payments. Contact the host to ask about the gathering.',
@@ -652,6 +672,8 @@ export const TEXT = {
   formTitle: 'Post to Kirat',
   formIntro: 'Your post is read by a person before it is shown, usually within a few days. Do not send money to anyone you do not know.',
   kind: 'What do you want to post?',
+  lookingFor: 'What are you looking for?',
+  lookingForLine: 'I am looking for',
   titleLabel: 'Title',
   titleHint: 'For example: Cook needed, Truck driver looking for work, Tailoring and alterations.',
   descriptionLabel: 'Description',

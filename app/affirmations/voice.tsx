@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { Button, Card, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Button, Card, Screen, SectionTitle, fonts, type, typo, useTheme } from '@/ui';
 import { radius } from '@/theme';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
@@ -30,6 +30,15 @@ import { SoundBars } from '@/silent/Bars';
 import { ASK_BATTERY, native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
 import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
+import { recordingId } from '@/affirmations/logic';
+import { langOf, speaks, voiceForText } from '@/affirmations/speak';
+import { useVoices } from '@/affirmations/voices';
+import { VoiceNote } from '@/affirmations/VoiceNote';
+import { useLineLang } from '@/affirmations/useLineLang';
+import { lineFace } from '@/affirmations/face';
+import { THEME_TEXT } from '@/affirmations/strings';
+import type { ThemeId } from '@/affirmations/logic';
+import { useChrome } from '@/chrome/useChrome';
 import { useDark } from '@/store';
 import OverOtherApps from '@/affirmations/OverOtherApps';
 import OnOffSwitch from '@/affirmations/OnOffSwitch';
@@ -71,24 +80,22 @@ export default function BackgroundVoiceSettings() {
   const wide = useWindowDimensions().width >= WIDE;
   const [open, setOpen] = useState<SectionId | null>(null);
   const [search, setSearch] = useState('');
-  const [voices, setVoices] = useState<{ identifier: string; name: string; language: string }[] | null>(null);
   const [testing, setTesting] = useState(false);
   const test = useSilentTest();
   const [perms, setPerms] = useState<PermState | null>(null);
 
   const enabled = on('bg_voice') && on('affirm_everywhere');
+  const voices = useVoices(enabled);
+  const say = useLineLang();
+  const ct = useChrome();
   const caps = capsFor(os, !!native);
   const { own, lines, listed, pool, lists } = useBackgroundLines(ev);
   const gapSec = ev.intervalSec ?? clampInterval(10);
-  const ownCount = pool.filter((l) => recordings[l.id]).length;
+  const ownCount = pool.filter((l) => recordings[recordingId(l)]).length;
   const section: SectionId = open ?? 'start';
   const refreshPerms = useCallback(() => setPerms(readPermissions()), []);
 
   useEffect(() => { refreshPerms(); }, [refreshPerms, open]);
-  useEffect(() => {
-    if (!enabled) return;
-    Speech.getAvailableVoicesAsync().then((v) => setVoices(v.map((x) => ({ identifier: x.identifier, name: x.name, language: x.language })))).catch(() => setVoices([]));
-  }, [enabled]);
   useEffect(() => () => { Speech.stop().catch(() => {}); }, []);
 
   if (!enabled) {
@@ -100,23 +107,30 @@ export default function BackgroundVoiceSettings() {
     );
   }
 
+  // The test line is said by the voice that would read the lines of this page.
+  const sample = V.sampleLine[say], by = voiceForText(sample, voices, vp.voiceId);
   const testVoice = () => {
+    if (!by) return;
     Speech.stop().catch(() => {});
     setTesting(true);
     if (vp.loud === 'silent') {
       // The silent sound itself, with its bars; never the voice aloud.
-      test.say(L(V.sampleLine), vp.voiceId, RATE[vp.speed], () => setTesting(false));
+      test.say(sample, by.voice, RATE[vp.speed], () => setTesting(false));
       return;
     }
-    Speech.speak(L(V.sampleLine), {
-      volume: effectiveVolume(vp), rate: RATE[vp.speed], voice: vp.voiceId || undefined,
+    Speech.speak(sample, {
+      volume: effectiveVolume(vp), rate: RATE[vp.speed], voice: by.voice || undefined, language: by.language,
       onDone: () => setTesting(false), onStopped: () => setTesting(false), onError: () => setTesting(false),
     });
   };
 
   const shownMs = shownForMs(gapSec);
   const shownText = `${(shownMs / 1000).toFixed(1)} s`;
-  const voiceList = (voices ?? []).filter((v) => v.language.toLowerCase().startsWith(lang) || !voices?.some((x) => x.language.toLowerCase().startsWith(lang))).slice(0, 30);
+  // Only voices that can read these lines. For English lines on a phone without an English voice: all of them, as before.
+  const langs = Array.from(new Set(pool.length ? pool.map((l) => langOf(l.text)) : [say]));
+  const fits = (voices ?? []).filter((v) => langs.some((g) => speaks(v, g)));
+  const voiceList = (fits.length || langs.some((g) => g !== 'en') ? fits : voices ?? []).slice(0, 30);
+  const toRead = pool.filter((l) => vp.source !== 'mine' || !recordings[recordingId(l)]).map((l) => l.text);
   const shownLines = listed.filter((l) => !search.trim() || l.text.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 100);
 
   // What is running, and when it is paused why, with Play. Off is the switch above it.
@@ -126,6 +140,7 @@ export default function BackgroundVoiceSettings() {
     <View style={{ gap: 8 }}>
       <Text accessibilityLiveRegion="polite" style={[typo('bodyStrong', running), { color: t.ink }]}>{running}</Text>
       {session.running && vp.voiceOn && vp.loud === 'silent' ? <SoundBars levels={silentNow?.levels ?? ''} at={() => silentAt(silentNow)} label={L(V.bars)} /> : null}
+      {vp.voiceOn && toRead.length ? <VoiceNote texts={toRead} /> : null}
       {session.paused ? (
         <>
           <Text accessibilityLiveRegion="polite" style={[typo('body', why), { color: t.ink }]}>{why}</Text>
@@ -162,7 +177,7 @@ export default function BackgroundVoiceSettings() {
               </>
             ) : null}
             {!own && cats.length > 1 ? (
-              <Choice label={L(TEXT.list)} value={ev.category} options={[['all', L(TEXT.all)], ...cats.map((c) => [c, c] as [string, string])]} onChange={(c) => setEverywhere({ category: c })} />
+              <Choice label={L(TEXT.list)} value={ev.category} options={[['all', L(TEXT.all)], ...cats.map((c) => [c, c in THEME_TEXT ? ct(THEME_TEXT[c as ThemeId].label) : c] as [string, string])]} onChange={(c) => setEverywhere({ category: c })} />
             ) : null}
             {!lines.length ? <Help>{L(V.noLines)}</Help> : (
               <>
@@ -197,7 +212,7 @@ export default function BackgroundVoiceSettings() {
           <>
             <Label>{L(V.preview)}</Label>
             <View accessible accessibilityLabel={`${L(V.preview)}: ${L(V.sampleLine)}`} style={{ padding: 20, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
-              <Text style={{ color: colourFor(ev.colour, dark), opacity: Math.max(op, 0.6), fontSize: sz, lineHeight: sz * 1.9 }}>{L(V.sampleLine)}</Text>
+              <Text style={{ color: colourFor(ev.colour, dark), opacity: Math.max(op, 0.6), ...lineFace(L(V.sampleLine), sz, { face: fonts.body, line: 1.9 }) }}>{L(V.sampleLine)}</Text>
             </View>
             <Label>{L(V.size)}</Label>
             <Stepper label={L(V.size)} text={`${sz}`} minusLabel={L(V.smaller)} plusLabel={L(V.bigger)} atMin={sz <= SIZE_RANGE.min} atMax={sz >= SIZE_RANGE.max}
@@ -234,17 +249,18 @@ export default function BackgroundVoiceSettings() {
             <Choice label={L(V.voiceSource)} value={vp.source} options={[['device', L(V.sources.device)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
             <Help>{vp.source === 'device' ? L(V.computerVoiceNote) : `${L(V.mineNote)} ${ownCount}/${pool.length}`}</Help>
             {vp.source === 'device' ? (
-              voices && !voices.length ? <Help>{L(V.noSpeech)}</Help> : (
+              voices && !voices.length ? <Help>{L(V.noSpeech)}</Help> : !voiceList.length ? null : (
                 <>
                   <Label>{L(V.chooseVoice)}</Label>
-                  <Choice label={L(V.chooseVoice)} value={vp.voiceId} options={[['', L(V.defaultVoice)], ...voiceList.map((v) => [v.identifier, `${v.name} (${v.language})`] as [string, string])]} onChange={(id) => setBgVoice({ voiceId: id })} />
+                  <Choice label={L(V.chooseVoice)} value={voiceList.some((v) => v.identifier === vp.voiceId) ? vp.voiceId : ''} options={[['', L(V.defaultVoice)], ...voiceList.map((v) => [v.identifier, `${v.name} (${v.language})`] as [string, string])]} onChange={(id) => setBgVoice({ voiceId: id })} />
                 </>
               )
             ) : null}
+            {vp.voiceOn && toRead.length && voices?.length ? <VoiceNote texts={toRead} /> : null}
             <Label>{L(V.voiceSpeed)}</Label>
             <Choice label={L(V.voiceSpeed)} value={vp.speed} options={VOICE_SPEEDS.map((s) => [s, L(V.speeds[s])])} onChange={(s) => setBgVoice({ speed: s })} />
             {testing && vp.loud === 'silent' ? <SoundBars levels={test.levels} at={test.at} label={L(V.bars)} /> : null}
-            <Button title={testing ? L(V.testing) : L(V.testVoice)} tone="ghost" onPress={testVoice} disabled={testing || (voices !== null && !voices.length)} />
+            <Button title={testing ? L(V.testing) : L(V.testVoice)} tone="ghost" onPress={testVoice} disabled={testing || !by || (voices !== null && !voices.length)} />
           </>
         );
       case 'mixer': {

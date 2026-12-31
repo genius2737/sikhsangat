@@ -241,6 +241,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/alarm/schedule.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/affirmations/pages.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/affirmations/gurbani.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/affirmations/languages.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/affirmations/desk.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/reading/choice.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON affirmwindows.test.js",

@@ -9,26 +9,30 @@
 // from its own link. The modes only change volumes (mix), and every volume is capped.
 
 import { readsLikeGurbani } from './gurbani.ts';
+import { firstWords } from '../words/own.ts';
 
 export const THEMES = ['calm', 'confidence', 'gratitude', 'health', 'focus', 'sleep', 'courage'] as const;
 export type ThemeId = (typeof THEMES)[number];
 export const isTheme = (v: unknown): v is ThemeId => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
 
-// A built-in line. pa is our own Punjabi version, waiting for a Punjabi speaker to check it.
-export type Affirmation = { id: string; theme: ThemeId; en: string; pa: string; paStatus: 'needs-review' | 'reviewed' };
+// A built-in line in the three languages. pa and hi are our own, waiting for a native reader to check them.
+type Review = 'needs-review' | 'reviewed';
+export type Affirmation = { id: string; theme: ThemeId; en: string; pa: string; hi: string; paStatus: Review; hiStatus: Review };
 // A line the person wrote, in one of their lists.
 // off: the line is kept but not shown or played. lang: the language the list is written in. base: set on a ready list the
 // person has changed (its id is readyId(theme)); reset removes it and the original comes back. at: when it last changed
 // (stamped by the store, used to merge two copies of an account).
-export type MyItem = { id: string; text: string; off?: boolean };
+// own: in a changed ready list, a line the person wrote themselves that happens to be the built-in English.
+export type MyItem = { id: string; text: string; off?: boolean; own?: boolean };
 export const LANGS = ['en', 'pa', 'hi'] as const;
 export type ListLang = (typeof LANGS)[number];
 export const isLang = (v: unknown): v is ListLang => typeof v === 'string' && (LANGS as readonly string[]).includes(v);
 export type MyList = { id: string; name: string; items: MyItem[]; lang?: ListLang; base?: ThemeId; at?: number };
 // What is playing: one theme, or one of the person's lists.
 export type Source = { kind: 'theme'; theme: ThemeId } | { kind: 'list'; id: string };
-// One line as the player sees it.
-export type Line = { id: string; text: string; pa: string };
+// One line as the player sees it. pa: its Punjabi, for "Show Punjabi too" (empty when the line itself is in Punjabi, and for a
+// line the person wrote). rec: where its recording is kept, when that is not under its id (recordingId).
+export type Line = { id: string; text: string; pa: string; rec?: string };
 
 export const SPEEDS = { slow: 10000, normal: 7000, quick: 4500 } as const;
 export type Speed = keyof typeof SPEEDS;
@@ -275,21 +279,41 @@ export function checkText(v: unknown): TextCheck {
 // A ready list the person has changed (feat_affirm_edit) plays their version; otherwise the original.
 export const readyId = (theme: ThemeId) => `r-${theme}`;
 export const changedReady = (lists: MyList[], theme: ThemeId) => lists.find((l) => l.base === theme) ?? null;
-export function linesFor(source: Source, words: Affirmation[], lists: MyList[]): Line[] {
+// A ready line is shown in the language of the page. A line the person wrote is never changed, whatever the page's language.
+export function linesFor(source: Source, words: Affirmation[], lists: MyList[], lang: ListLang = 'en'): Line[] {
   if (source.kind === 'theme') {
     const mine = changedReady(lists, source.theme);
-    if (mine) return playable(mine, words);
-    return words.filter((w) => w.theme === source.theme).map((w) => ({ id: w.id, text: w.en, pa: w.pa }));
+    if (mine) return playable(mine, words, lang);
+    return words.filter((w) => w.theme === source.theme).map((w) => readyLine(w, lang)).filter((l) => !looksLikeGurbani(l.text));
   }
   const l = lists.find((x) => x.id === source.id);
-  return l ? playable(l, words) : [];
+  return l ? playable(l, words, lang) : [];
 }
-// The lines of a list that are switched on. A changed ready list keeps a line's Punjabi only while its English is untouched.
-const playable = (l: MyList, words: Affirmation[]): Line[] =>
-  l.items.filter((i) => !i.off && !looksLikeGurbani(i.text)).map((i) => {
-    const w = l.base ? words.find((x) => x.id === i.id) : undefined;
-    return { id: i.id, text: i.text, pa: w && w.en === i.text ? w.pa : '' };
+const readyLine = (w: Affirmation, lang: ListLang): Line => ({ id: w.id, text: w[lang], pa: lang === 'pa' ? '' : w.pa, ...(lang === 'en' ? {} : { rec: `${w.id}-${lang}` }) });
+// The built-in line behind an item of a changed ready list, while the person has not changed its words. The list keeps the
+// app's own English for it (the first of firstWords: the owner may have reworded it in App words since).
+const untouched = (l: MyList | undefined | null, i: MyItem, words: Affirmation[]): Affirmation | null => {
+  const w = l?.base ? words.find((x) => x.theme === l.base && x.id === i.id) : undefined;
+  return w && !i.own && (i.text === firstWords(w)[0] || i.text === w.en) ? w : null;
+};
+// Every line of a list as it is shown, switched off ones too.
+export const shownLines = (l: MyList, words: Affirmation[], lang: ListLang = 'en'): (Line & { off?: boolean })[] =>
+  l.items.map((i) => {
+    const w = untouched(l, i, words);
+    return { ...(w ? readyLine(w, lang) : { id: i.id, text: i.text, pa: '' }), ...(i.off ? { off: true } : {}) };
   });
+// The lines of a list that are switched on.
+const playable = (l: MyList, words: Affirmation[], lang: ListLang): Line[] =>
+  shownLines(l, words, lang).filter((i) => !i.off && !looksLikeGurbani(i.text));
+// The person's recording of a line is of the words they read, so each language of a ready line has its own.
+export const recordingId = (l: { id: string; rec?: string }) => l.rec ?? l.id;
+export const recordingIds = (id: string) => [id, `${id}-pa`, `${id}-hi`];
+// The Punjabi or Hindi of an English line the app itself has (the starter lines of the owner's list, or a ready line).
+export function lineIn(en: string, lang: ListLang, known: { en: string; pa: string; hi: string }[]): string {
+  if (lang === 'en') return '';
+  const plain = (s: string) => s.toLowerCase().replace(/[.\s]+/g, ' ').trim(), want = plain(en);
+  return known.find((k) => plain(k.en) === want || plain(firstWords(k)[0]) === want)?.[lang] ?? '';
+}
 export const countByTheme = (words: Affirmation[]) =>
   Object.fromEntries(THEMES.map((t) => [t, words.filter((w) => w.theme === t).length])) as Record<ThemeId, number>;
 
@@ -396,7 +420,7 @@ function cleanList(v: any): MyList | null {
   // Only a line with a sure sign is removed from a saved list. One that only reads like Gurbani stays in the list, where the
   // person can change it, and is not shown or spoken (playable).
   const items = (Array.isArray(v.items) ? v.items : [])
-    .map((i: any) => ({ id: safeId(i?.id), text: cleanText(i?.text), ...(i?.off === true ? { off: true } : {}) }))
+    .map((i: any) => ({ id: safeId(i?.id), text: cleanText(i?.text), ...(i?.off === true ? { off: true } : {}), ...(i?.own === true ? { own: true } : {}) }))
     .filter((i: MyItem) => i.id && i.text && !hasGurbaniMarks(i.text) && !seen.has(i.id) && (seen.add(i.id), true))
     .slice(0, MAX_ITEMS);
   const base = isTheme(v?.base) ? v.base : undefined;
@@ -482,7 +506,7 @@ export const renameList = (s: State, id: string, name: string) => {
 };
 export function deleteList(s: State, id: string): State | null {
   if (!s.lists.some((l) => l.id === id)) return null;
-  const gone = new Set(s.lists.find((l) => l.id === id)!.items.map((i) => i.id));
+  const gone = new Set(s.lists.find((l) => l.id === id)!.items.flatMap((i) => recordingIds(i.id)));
   const recordings = Object.fromEntries(Object.entries(s.recordings).filter(([k]) => !gone.has(k)));
   const source: Source = s.source.kind === 'list' && s.source.id === id ? EMPTY.source : s.source;
   return { ...s, lists: s.lists.filter((l) => l.id !== id), recordings, source };
@@ -496,16 +520,23 @@ export function addItem(s: State, listId: string, text: string, id: string): Sta
   if (!c.ok) return null;
   return withList(s, listId, (l) => (l.items.length >= MAX_ITEMS || l.items.some((i) => i.id === id) ? null : { ...l, items: [...l.items, { id, text: c.text }] }));
 }
-export function editItem(s: State, listId: string, id: string, text: string): State | null {
+// `words` and `lang` (a ready list): the built-in words in the page's language written back are the original line again, and
+// the built-in English written on a Punjabi or Hindi page is the person's own line, to be shown as it was written.
+export function editItem(s: State, listId: string, id: string, text: string, words: Affirmation[] = [], lang: ListLang = 'en'): State | null {
   const c = checkText(text);
   if (!c.ok) return null;
-  return withList(s, listId, (l) => (l.items.some((i) => i.id === id) ? { ...l, items: l.items.map((i) => (i.id === id ? { ...i, text: c.text } : i)) } : null));
+  return withList(s, listId, (l) => {
+    if (!l.items.some((i) => i.id === id)) return null;
+    const w = l.base ? words.find((x) => x.theme === l.base && x.id === id) : undefined;
+    const back = !!w && c.text === w[lang], own = !!w && !back && untouched(l, { id, text: c.text }, words) !== null;
+    return { ...l, items: l.items.map((i) => (i.id === id ? { id: i.id, text: back ? firstWords(w!)[0] : c.text, ...(i.off ? { off: true } : {}), ...(own ? { own: true } : {}) } : i)) };
+  });
 }
 export function removeItem(s: State, listId: string, id: string): State | null {
   const next = withList(s, listId, (l) => (l.items.some((i) => i.id === id) ? { ...l, items: l.items.filter((i) => i.id !== id) } : null));
   if (!next) return null;
-  const { [id]: _drop, ...recordings } = next.recordings;
-  return { ...next, recordings };
+  const gone = recordingIds(id);
+  return { ...next, recordings: Object.fromEntries(Object.entries(next.recordings).filter(([k]) => !gone.includes(k))) };
 }
 // A removed line put back at its old place (Undo). Its recording is not: the file goes with the line.
 export const putItemBack = (s: State, listId: string, item: MyItem, at: number): State | null =>
@@ -518,7 +549,7 @@ export const moveItem = (s: State, listId: string, from: number, to: number) =>
 // words are never touched: reset removes this version and they come back.
 export function ensureReady(s: State, theme: ThemeId, words: Affirmation[], name: string): State {
   if (changedReady(s.lists, theme)) return s;
-  const items = words.filter((w) => w.theme === theme).map((w) => ({ id: w.id, text: w.en }));
+  const items = words.filter((w) => w.theme === theme).map((w) => ({ id: w.id, text: firstWords(w)[0] }));
   return { ...s, lists: [...s.lists, { id: readyId(theme), name: cleanText(name, MAX_NAME) || theme, items, base: theme, lang: 'en' }] };
 }
 export function resetReady(s: State, theme: ThemeId): State | null {
@@ -526,30 +557,35 @@ export function resetReady(s: State, theme: ThemeId): State | null {
   // Recordings of the original lines are kept: the same line ids come back with the original words.
   return mine ? { ...s, lists: s.lists.filter((l) => l.id !== mine.id) } : null;
 }
-// A copy with new ids, written under a new name. Recordings are not copied.
-export function duplicateList(s: State, listId: string, name: string, now: number): State | null {
+// A copy with new ids, written under a new name. Recordings are not copied. A copy is the person's own list: of a ready list
+// it takes the words as the page shows them (`lang`), and from then on they stay as they are.
+export function duplicateList(s: State, listId: string, name: string, now: number, words: Affirmation[] = [], lang: ListLang = 'en'): State | null {
   const l = s.lists.find((x) => x.id === listId);
   if (!l) return null;
   const id = newId('l', s, now);
-  const copy = createList(s, name, id, l.items.map((i, n) => ({ id: `${id}-${n}`, text: i.text, ...(i.off ? { off: true } : {}) })));
-  return copy ? { ...copy, lists: copy.lists.map((x) => (x.id === id && l.lang ? { ...x, lang: l.lang } : x)) } : null;
+  const copy = createList(s, name, id, shownLines(l, words, lang).map((i, n) => ({ id: `${id}-${n}`, text: i.text, ...(i.off ? { off: true } : {}) })));
+  const of = l.base ? lang : l.lang;
+  return copy ? { ...copy, lists: copy.lists.map((x) => (x.id === id && of ? { ...x, lang: of } : x)) } : null;
 }
 export const setListLang = (s: State, id: string, lang: ListLang) => withList(s, id, (l) => (l.lang === lang ? null : { ...l, lang }));
 export const toggleItem = (s: State, listId: string, id: string) =>
-  withList(s, listId, (l) => (l.items.some((i) => i.id === id) ? { ...l, items: l.items.map((i) => (i.id === id ? (i.off ? { id: i.id, text: i.text } : { ...i, off: true }) : i)) } : null));
-// The built-in words of one line of a changed ready list (null for a line the person added, or for their own list).
-export function originalText(list: MyList | undefined | null, itemId: string, words: Affirmation[]): string | null {
+  withList(s, listId, (l) => (l.items.some((i) => i.id === id) ? { ...l, items: l.items.map((i) => (i.id === id ? (i.off ? { id: i.id, text: i.text, ...(i.own ? { own: true } : {}) } : { ...i, off: true }) : i)) } : null));
+// The built-in words, in the page's language, of one line of a changed ready list that the person has changed. null for a line
+// as it was, a line the person added, and their own lists.
+export function changedFrom(list: MyList | undefined | null, itemId: string, words: Affirmation[], lang: ListLang = 'en'): string | null {
+  const i = list?.items.find((x) => x.id === itemId), was = originalText(list, itemId, words, lang);
+  return i && was !== null && !untouched(list, i, words) ? was : null;
+}
+export function originalText(list: MyList | undefined | null, itemId: string, words: Affirmation[], lang: ListLang = 'en'): string | null {
   if (!list?.base) return null;
-  return words.find((w) => w.theme === list.base && w.id === itemId)?.en ?? null;
+  return words.find((w) => w.theme === list.base && w.id === itemId)?.[lang] ?? null;
 }
 // Puts one line of a ready list back to its built-in words. Nothing changes (null) when it is already the original.
 export function restoreItem(s: State, listId: string, id: string, words: Affirmation[]): State | null {
   const l = s.lists.find((x) => x.id === listId);
-  const was = originalText(l, id, words);
-  if (was == null) return null;
-  const item = l!.items.find((i) => i.id === id);
-  if (!item || item.text === was) return null;
-  return withList(s, listId, (x) => ({ ...x, items: x.items.map((i) => (i.id === id ? { ...i, text: was } : i)) }));
+  if (changedFrom(l, id, words) === null) return null;
+  const was = firstWords(words.find((w) => w.theme === l!.base && w.id === id)!)[0];
+  return withList(s, listId, (x) => ({ ...x, items: x.items.map((i) => (i.id === id ? { id: i.id, text: was, ...(i.off ? { off: true } : {}) } : i)) }));
 }
 // Several lines at once (typed with semicolons or on new lines): the ones that fit are added, the rest are counted.
 export function addMany(s: State, listId: string, raw: string, now: number): { state: State | null; added: number; skipped: number } {
@@ -573,10 +609,11 @@ export function stamp(before: State, after: State, now: number): State {
 }
 
 // Copy a theme into a new list the person can change. Ids are new, so their recordings start empty.
-export function copyTheme(s: State, theme: ThemeId, words: Affirmation[], name: string, now: number): State | null {
+export function copyTheme(s: State, theme: ThemeId, words: Affirmation[], name: string, now: number, lang: ListLang = 'en'): State | null {
   const listId = newId('l', s, now);
-  const items = words.filter((w) => w.theme === theme).map((w, i) => ({ id: `${listId}-${i}`, text: w.en }));
-  return createList(s, name, listId, items);
+  const items = words.filter((w) => w.theme === theme).map((w, i) => ({ id: `${listId}-${i}`, text: w[lang] }));
+  const next = createList(s, name, listId, items);
+  return next && lang !== 'en' ? { ...next, lists: next.lists.map((l) => (l.id === listId ? { ...l, lang } : l)) } : next;
 }
 
 // Recordings: the person's own voice for one line, a file in the app's private storage.
