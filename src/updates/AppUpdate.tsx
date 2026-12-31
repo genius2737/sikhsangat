@@ -8,6 +8,7 @@ import * as Updates from 'expo-updates';
 import { Button, P, radius, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useMiniPlayerPlacement } from '@/listen/placement';
+import { useUpdateReady } from './ready';
 import { UPDATE } from './words';
 
 const HOUR = 3600000;
@@ -15,7 +16,7 @@ const HOUR = 3600000;
 export function AppUpdate() {
   const t = useTheme(), ct = useChrome();
   const { visible: playing, bottom } = useMiniPlayerPlacement();
-  const { isUpdatePending } = Updates.useUpdates();
+  const ready = useUpdateReady();
   const [later, setLater] = useState(false);
   const last = useRef(Date.now());
   useEffect(() => {
@@ -27,7 +28,7 @@ export function AppUpdate() {
     });
     return () => sub.remove();
   }, []);
-  if (!isUpdatePending || later || playing) return null;
+  if (!ready || later || playing) return null;
   return (
     <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 12, right: 12, bottom, padding: 12, gap: 8, borderWidth: 1, borderRadius: radius.card, borderColor: t.line, backgroundColor: t.card }}>
       <P>{ct(UPDATE.ready)}</P>
