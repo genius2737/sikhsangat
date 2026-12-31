@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4499), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4501), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -2372,6 +2372,8 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Do calendars differ on this day? | ਕੀ ਇਸ ਦਿਨ ਬਾਰੇ ਕੈਲੰਡਰਾਂ ਵਿੱਚ ਫ਼ਰਕ ਹੈ? |
 | "needs review" shows a note in the app that the day should be confirmed with a granthi. Set it to checked once a granthi has confirmed the day (and set the date checked to yes). | "ਜਾਂਚ ਬਾਕੀ" ਹੋਵੇ ਤਾਂ ਐਪ ਵਿੱਚ ਨੋਟ ਦਿਸਦਾ ਹੈ ਕਿ ਦਿਨ ਗ੍ਰੰਥੀ ਜੀ ਤੋਂ ਪੱਕਾ ਕਰੋ। ਗ੍ਰੰਥੀ ਜੀ ਵੱਲੋਂ ਦਿਨ ਪੱਕਾ ਕਰਨ ਤੋਂ ਬਾਅਦ ਇਸ ਨੂੰ ਜਾਂਚਿਆ ਕਰੋ (ਅਤੇ ਤਾਰੀਖ਼ ਜਾਂਚੀ ਨੂੰ ਹਾਂ)। |
 | Gender (M boy, F girl, U unisex) | ਲਿੰਗ (M ਮੁੰਡਾ, F ਕੁੜੀ, U ਦੋਵੇਂ) |
+| Meaning in Punjabi (blank = the app shows the English) | ਪੰਜਾਬੀ ਵਿੱਚ ਅਰਥ (ਖ਼ਾਲੀ = ਐਪ ਅੰਗਰੇਜ਼ੀ ਦਿਖਾਉਂਦੀ ਹੈ) |
+| Meaning in Hindi (blank = the app shows the English) | ਹਿੰਦੀ ਵਿੱਚ ਅਰਥ (ਖ਼ਾਲੀ = ਐਪ ਅੰਗਰੇਜ਼ੀ ਦਿਖਾਉਂਦੀ ਹੈ) |
 | Pronunciation note (optional, e.g. HAR-preet) | ਉਚਾਰਨ ਦਾ ਨੋਟ (ਜ਼ਰੂਰੀ ਨਹੀਂ, ਜਿਵੇਂ HAR-preet) |
 | First Gurmukhi letter, for Naam Karan (blank = from the Gurmukhi spelling) | ਨਾਮ ਕਰਨ ਲਈ ਪਹਿਲਾ ਗੁਰਮੁਖੀ ਅੱਖਰ (ਖ਼ਾਲੀ = ਗੁਰਮੁਖੀ ਸ਼ਬਦ-ਜੋੜ ਤੋਂ) |
 | Origin (e.g. Gurbani word, Sikh history, Punjabi tradition) | ਮੂਲ (ਜਿਵੇਂ ਗੁਰਬਾਣੀ ਦਾ ਸ਼ਬਦ, ਸਿੱਖ ਇਤਿਹਾਸ, ਪੰਜਾਬੀ ਰਵਾਇਤ) |

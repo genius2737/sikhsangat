@@ -52,7 +52,7 @@ function nameRank(row, q) {
 }
 const byRank = (rows, q) => (String(q || '').trim() ? [0, 1, 2].flatMap((n) => rows.filter((r) => nameRank(r, q) === n)) : rows);
 
-// GET /api/names. Every word of q must appear in the name, meaning, Gurmukhi or origin; the roman spelling also matches
+// GET /api/names. Every word of q must appear in the name, meaning (English, Punjabi or Hindi), Gurmukhi or origin; the roman spelling also matches
 // by its key, so "harjit" finds Harjeet. letters counts names per first letter for the current search and gender, so
 // the app can grey out letters with none. ids (comma separated, at most 100) returns just those names, for the shortlist.
 function queryNames(rows, opts = {}) {
@@ -67,13 +67,14 @@ function queryNames(rows, opts = {}) {
   const keys = words.map(romanKey);
   const hit = (r) => {
     if (!words.length) return true;
-    const hay = fold([r.name, r.meaning, r.gurmukhi, r.origin].join(' '));
+    const hay = fold([r.name, r.meaning, r.gurmukhi, r.origin, r.meaningPa, r.meaningHi].join(' '));
     const rk = romanKey(r.name);
     return words.every((w, i) => hay.includes(w) || (keys[i].length >= 3 && rk.includes(keys[i])));
   };
   // feat_search_scopes: across scripts (searchkey.js), so Hindi and Gurmukhi spellings find a roman name.
   const inSearch = opts.scoped && words.length
-    ? filterRows(sorted.filter((r) => genderMatch(r, opts.gender)), opts.q, (r) => [r.name, r.gurmukhi, r.meaning, r.origin].join(' '))
+    ? filterRows(sorted.filter((r) => genderMatch(r, opts.gender)), opts.q, (r) => [r.name, r.gurmukhi, r.meaning, r.origin].filter(Boolean).join(' '),
+      (r) => [r.meaningPa, r.meaningHi].filter(Boolean).join(' ')) // the meanings only as they are written: by sound, short words match everywhere
     : sorted.filter((r) => genderMatch(r, opts.gender) && hit(r));
   const letters = {};
   for (const r of inSearch) { const l = r.letter || akharOf(r.gurmukhi); if (l) letters[l] = (letters[l] || 0) + 1; }

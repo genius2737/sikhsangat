@@ -1,5 +1,10 @@
 # Changelog
 
+## Baby names: meanings in Punjabi and Hindi (31 December 2026, `duet/easier-learning`)
+
+- **All 1,018 names have a short meaning in Punjabi and in Hindi.** The list, the name page, sharing and Search show it in the app's language, with where the name comes from, and a search for ਬਹਾਦਰ or
+  बहादुर finds the names that mean it. In the dashboard each name has both meanings to edit. A running server fills them in by itself at its next start. Drafts until a native reader has checked them.
+
 ## How this works, on every page (30 December 2026, `duet/easier-learning`)
 
 - **One press on "How this works"** at the top of a page opens slides that move by themselves: each shows one button of the page, a finger that presses it, and what happens, in English, Punjabi
