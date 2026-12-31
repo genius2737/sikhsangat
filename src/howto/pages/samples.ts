@@ -35,9 +35,9 @@ export default [
       'ਕੁਝ ਲੱਭ ਰਹੇ ਹੋ? ਉੱਪਰ ਖੋਜ ਦਬਾਓ ਅਤੇ ਨਾਂ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਲਿਖੋ।',
       'कुछ ढूँढ रहे हैं? ऊपर खोज दबाएँ और नाम पंजाबी, हिंदी या अंग्रेज़ी में लिखें।'), { at: 'bar', on: ['search'] }),
     s('Settings', { k: 'icon', icon: 'settings', bar: 'Home' }, w(
-      'The wheel at the top changes the language, the size of the letters, dark mode and your reminders.',
-      'ਉੱਪਰਲਾ ਪਹੀਆ ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਸਾਈਜ਼, ਡਾਰਕ ਮੋਡ ਅਤੇ ਰਿਮਾਈਂਡਰ ਬਦਲਦਾ ਹੈ।',
-      'ऊपर का पहिया भाषा, अक्षरों का साइज़, डार्क मोड और रिमाइंडर बदलता है।'), { at: 'bar' }),
+      'The wheel is at the top of every page. It changes the language, the size of the letters, dark mode and your reminders.',
+      'ਇਹ ਪਹੀਆ ਹਰ ਪੇਜ ਦੇ ਉੱਪਰ ਹੈ। ਇਹ ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਸਾਈਜ਼, ਡਾਰਕ ਮੋਡ ਅਤੇ ਰਿਮਾਈਂਡਰ ਬਦਲਦਾ ਹੈ।',
+      'यह पहिया हर पेज के ऊपर है। यह भाषा, अक्षरों का साइज़, डार्क मोड और रिमाइंडर बदलता है।'), { at: 'bar' }),
     s(w('The five buttons at the bottom', 'ਹੇਠਲੇ ਪੰਜ ਬਟਨ', 'नीचे के पाँच बटन'), { k: 'tiles', items: [['home', 'Home'], ['book', 'Nitnem'], ['musical-notes', 'Listen'], ['mala', 'Simran'], ['grid', 'More']], pick: 4 }, w(
       'They are always there. Home brings you back here, and More opens every page of the app.',
       'ਇਹ ਹਮੇਸ਼ਾ ਹੇਠਾਂ ਰਹਿੰਦੇ ਹਨ। “ਮੁੱਖ” ਤੁਹਾਨੂੰ ਇੱਥੇ ਵਾਪਸ ਲਿਆਉਂਦਾ ਹੈ, ਅਤੇ “ਹੋਰ” ਵਿੱਚ ਐਪ ਦਾ ਹਰ ਪੇਜ ਹੈ।',

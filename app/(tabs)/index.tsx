@@ -26,7 +26,6 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
 import { HowStrip } from '@/howto/Button';
 import { FilmRow } from '@/howto/FilmRow';
-import { SettingsButton } from '@/chrome/SettingsButton';
 import { SevaLink } from '@/points/SevaLink';
 import { useNewsReady } from '@/news/feed';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -283,9 +282,8 @@ function FullHome() {
           <Text accessibilityRole="header" style={[typo('heading', ct(c.appName)), { color: t.ink }]}>{ct(c.appName)}</Text>
           <Text style={[typo('small', ct(c.tagline)), { color: t.sub }]}>{ct(c.tagline)}</Text>
         </View>
-        {/* Search (feat_search): renders nothing while it is off. */}
+        {/* Search (feat_search: nothing while it is off) and Settings. */}
         <SearchButton />
-        <SettingsButton />
       </View>
       <HowStrip page="home" inside />
       <FilmRow at="top" />

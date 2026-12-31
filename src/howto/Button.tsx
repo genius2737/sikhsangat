@@ -27,6 +27,9 @@ export function useHowKey(page: string, params: Record<string, unknown> = {}): s
 const useLine = () => { const { width, height } = useWindowDimensions(), { kept, ready } = useHowto(); return { ready, line: (key: string) => showStrip(kept, key, width, height) }; };
 const useHere = () => useHowKey(pageKey(useSegments().join('/')), useGlobalSearchParams());
 
+/** The question mark stands in the top bar now. */
+export function useHowShown() { const key = useHere(), { ready, line } = useLine(); return !!key && ready && !line(key); }
+
 /** The question mark in the top bar; nothing while the line is on the page. */
 export function HowButton({ color, style }: { color?: ColorValue; style?: object }) {
   const t = useTheme(), lang = useChromeLang(), key = useHere(), { ready, line } = useLine();

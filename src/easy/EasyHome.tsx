@@ -13,6 +13,7 @@ import { useAppLang } from '@/onboarding/store';
 import { CapText } from '@/display/Text';
 import { HomeRow } from '@/home/HomeRow';
 import { HowStrip } from '@/howto/Button';
+import { PageButtons } from '@/chrome/SettingsButton';
 import { FilmRow } from '@/howto/FilmRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { EASY_CHOICE, easyItems, easyText, greetingFor } from './logic';
@@ -44,7 +45,10 @@ export default function EasyHome() {
 
   return (
     <Screen top style={column}>
-      <Text accessibilityRole="header" style={[typo('heading', ct(content.config.appName)), { color: t.ink }]}>{ct(content.config.appName)}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text accessibilityRole="header" style={[typo('heading', ct(content.config.appName)), { flex: 1, color: t.ink }]}>{ct(content.config.appName)}</Text>
+        <PageButtons />
+      </View>
       <HowStrip page="home" inside />
       <Text style={[type.display, { fontFamily: fonts.serifItalic }, greeting === greetingEn ? null : typo('display', greeting), { color: t.ink, marginTop: 16 }]}>{greeting}</Text>
       <Text style={[typo('body', date), { color: t.ink }]}>{date}</Text>

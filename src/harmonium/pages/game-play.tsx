@@ -12,6 +12,7 @@ import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
+import { SettingsButton } from '@/chrome/SettingsButton';
 import * as audio from '@/harmonium/audio';
 import { HarmoniumGate } from '@/harmonium/components';
 import { useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
@@ -194,6 +195,8 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
         <Text accessibilityLabel={ct('Score {score}, combo {combo}', { score: run.score, combo: run.combo })} style={[typo('label', ct('Score {score}', { score: run.score }), 15 * s), { color: t.ink }]}>{ct('Score {score}', { score: run.score })}{run.combo > 1 ? `  ·  ${ct('Combo {combo}', { combo: run.combo })}` : ''}</Text>
       ) : null}
       {phase === 'play' ? <Pill label={ct('Stop')} active={false} accessibilityLabel={ct('Stop and choose again')} onPress={toReady} /> : null}
+      {/* A running game stops first: its notes would go on falling behind Settings. */}
+      <SettingsButton before={phase === 'play' ? toReady : undefined} />
     </View>
   );
 
@@ -201,6 +204,7 @@ function Game({ source, first }: { source: GameSource; first: Speed }) {
     return (
       <View accessibilityViewIsModal style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
         <Stack.Screen options={{ title: ct('Falling notes'), headerShown: false }} />
+        <SettingsButton style={{ position: 'absolute', top: insets.top + GUTTER, right: insets.right + GUTTER }} />
         <Icon name="phone-landscape-outline" size={40} color={t.icon} />
         <Text accessibilityRole="header" style={[typo('title', ct('Turn your phone sideways'), 24 * s), { color: t.ink, textAlign: 'center' }]}>{ct('Turn your phone sideways')}</Text>
         <Text style={[typo('body', ct('The falling notes need the whole width for the keys. If it does not turn, check that rotation is not locked on your phone.'), 16 * s, 23 * s), { color: t.sub, textAlign: 'center', maxWidth: 420 }]}>{ct('The falling notes need the whole width for the keys. If it does not turn, check that rotation is not locked on your phone.')}</Text>

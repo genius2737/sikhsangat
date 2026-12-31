@@ -4,13 +4,15 @@
 // something the app plays opens in its player, and on the website a page that is neither is plain text.
 // Opened by openLink (src/links/open.ts) and by /view for an address that has a saved copy.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Platform, Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, MIN_TOUCH, column, fonts, hasGurmukhi, radius, type, typo, useTheme } from '@/ui';
 import { API_URL } from '@/content';
-import { HowButton } from '@/howto/Button';
+import { StackBack } from '@/StackBack';
+import { BarTitle } from '@/chrome/BarTitle';
+import { PageButtons } from '@/chrome/SettingsButton';
 import { useAppLang } from '@/onboarding/store';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { chromeText } from '@/words/words';
@@ -31,7 +33,6 @@ export default function SavedPageScreen() {
   const { view, retry } = useSavedPage(url);
   const { has } = useSavedPages();
   const extra = useMiniPlayerSpace();
-  const { width } = useWindowDimensions();
   const [step, setStep] = useState(0);
   useEffect(() => { AsyncStorage.getItem(SIZE_KEY).then((v) => { if (v != null) setStep(clampStep(Number(v))); }).catch(() => {}); }, []);
   const changeSize = useCallback((d: number) => setStep((s) => { const n = clampStep(s + d); AsyncStorage.setItem(SIZE_KEY, String(n)).catch(() => {}); return n; }), []);
@@ -63,21 +64,16 @@ export default function SavedPageScreen() {
   const header = (
     <Stack.Screen options={{
       title,
-      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, 22), { color: t.ink, maxWidth: Math.max(120, width - 240) }]}>{title}</Text>,
-      headerLeft: () => (
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={word('back', lang)} hitSlop={6}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12, paddingRight: 8 }}>
-          <Icon name="chevron-back" size={22} color={t.ink} />
-          <Text style={[typo('label', word('back', lang)), { color: t.ink }]}>{word('back', lang)}</Text>
-        </Pressable>
-      ),
+      headerTitle: ({ children }) => <BarTitle more={page ? 96 : 0}>{children}</BarTitle>,
+      headerLeft: () => <StackBack onPress={back} />,
       headerRight: () => (page ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center' }} accessibilityLabel={word('textSize', lang)}>
-          <HowButton />
-          <SizeButton label="A-" a11y={word('smaller', lang)} disabled={step <= -2} onPress={() => changeSize(-1)} />
-          <SizeButton label="A+" a11y={word('larger', lang)} disabled={step >= 3} onPress={() => changeSize(1)} />
-        </View>
-      ) : null),
+        <PageButtons>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }} accessibilityLabel={word('textSize', lang)}>
+            <SizeButton label="A-" a11y={word('smaller', lang)} disabled={step <= -2} onPress={() => changeSize(-1)} />
+            <SizeButton label="A+" a11y={word('larger', lang)} disabled={step >= 3} onPress={() => changeSize(1)} />
+          </View>
+        </PageButtons>
+      ) : <PageButtons />),
     }} />
   );
 

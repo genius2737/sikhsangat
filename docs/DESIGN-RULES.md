@@ -76,6 +76,9 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 
 - A choice of more than three goes in a `Dropdown` with its caption in the box; two or three such boxes stand side by side.
 - A number is typed in one box, with the usual numbers in a `Dropdown` beside it, never as a row of number buttons.
+- Settings (the wheel) stands at the right end of the top bar of every page (owner, 31 December 2026), but not on Settings itself, the tour and
+  Welcome. A page with a bar of its own uses `PageButtons` (`src/chrome/SettingsButton.tsx`) or `SearchButton`, and `BarTitle` for its
+  name: on a phone a long name gets smaller or takes two lines, never runs under the buttons (`npm run test:settings-button`).
 - The language of the app stands in the top bar beside Search (`src/page/AppLanguage.tsx`); on a phone narrower than 400 px, or
   with larger text, at the top of the page. The language of one page is a `Dropdown` at its end.
 - A title that already stands in the top bar is not written again on the page. A word like "Open" on a row that has an arrow is left out.

@@ -22,6 +22,7 @@ import { tutorLine } from './coach';
 import { useHarmSay } from './useSay';
 import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
+import { SettingsButton } from '@/chrome/SettingsButton';
 import { midiOf } from './logic';
 import { keyWidth } from './guided';
 import { useGuided } from './guidedStore';
@@ -145,6 +146,7 @@ export function PlayingScreen({ title: given, sideTitle, children, dock, page, l
         <Text accessibilityRole="header" numberOfLines={1} style={[typo('heading', barTitle), { flex: 1, color: t.ink, fontSize: 17 * s, lineHeight: hasGurmukhi(barTitle) ? GURMUKHI_LINE(17 * s) : type.heading.lineHeight }]}>{barTitle}</Text>
         {tutorAvailable ? barBtn('school-outline', ct('Tutor'), tutor ? ct('Turn tutor off') : ct('Turn tutor on'), () => { setTutor((v) => !v); setLastKey(null); }, tutor) : null}
         {barBtn('options-outline', ct('Settings'), panel ? ct('Hide settings and lesson') : ct('Show settings and lesson'), () => setPanel((p) => !p), panel)}
+        <SettingsButton />
       </View>
       {panel ? (
         <ScrollView key={page} style={{ height: L.panelH - (dockBelow ? DOCK_H : 0), flexGrow: 0 }} contentContainerStyle={[width >= WIDE_MIN_WIDTH ? column : undefined, { paddingVertical: 4, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }]}>
