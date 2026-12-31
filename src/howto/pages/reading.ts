@@ -56,8 +56,8 @@ const sections = (): Slide => s(w('Sections', 'ਭਾਗ', 'भाग'), { k: 'r
   'A long bani has this button. Its parts open in a list: press one to go straight to it.',
   'ਲੰਮੀ ਬਾਣੀ ਵਿੱਚ ਇਹ ਬਟਨ ਹੁੰਦਾ ਹੈ। ਉਸਦੇ ਭਾਗਾਂ ਦੀ ਲਿਸਟ ਖੁੱਲ੍ਹਦੀ ਹੈ: ਕਿਸੇ ਨੂੰ ਦਬਾ ਕੇ ਸਿੱਧਾ ਉੱਥੇ ਜਾਓ।',
   'लंबी बाणी में यह बटन होता है। उसके भागों की लिस्ट खुलती है: किसी को दबाकर सीधे वहाँ जाएँ।'), { at: 'foot', on: ['path_side_pane'] });
-const vyakhya = (): Slide => s('Vyakhya', { k: 'pills', items: ['Path only', 'Path with vyakhya'], pick: 1 }, w(
-  'Above the text. Press Vyakhya, then Path with vyakhya, and the recordings and writings that explain this text open there.',
+const vyakhya = (): Slide => s('Vyakhya', { k: 'pills', items: ['Paath only', 'Paath with vyakhya'], pick: 1 }, w(
+  'Above the text. Press Vyakhya, then Paath with vyakhya, and the recordings and writings that explain this text open there.',
   'ਪਾਠ ਦੇ ਉੱਪਰ। “ਵਿਆਖਿਆ” ਦਬਾਓ, ਫਿਰ “ਪਾਠ ਨਾਲ ਵਿਆਖਿਆ”। ਇਸ ਪਾਠ ਨੂੰ ਸਮਝਾਉਣ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਲਿਖਤਾਂ ਉੱਥੇ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ।',
   'पाठ के ऊपर। “व्याख्या” दबाएँ, फिर “पाठ के साथ व्याख्या”। इस पाठ को समझाने वाली रिकॉर्डिंग और लेख वहीं खुलते हैं।'), { at: 'top', on: ['vyakhya'] });
 const player = (): Slide => s(w('The player', 'ਪਲੇਅਰ', 'प्लेयर'), { k: 'player', title: 'Vyakhya', press: 'back' }, w(
@@ -662,7 +662,7 @@ export default [
       'If you like to read, press here for the written vyakhya of Prof. Sahib Singh.',
       'ਜੇ ਤੁਸੀਂ ਪੜ੍ਹਨਾ ਚਾਹੁੰਦੇ ਹੋ, ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ ਦੀ ਲਿਖੀ ਹੋਈ ਵਿਆਖਿਆ ਲਈ ਇੱਥੇ ਦਬਾਓ।',
       'अगर आप पढ़ना चाहते हैं, प्रो. साहिब सिंह की लिखी हुई व्याख्या के लिए यहाँ दबाएँ।'), { at: 'end' }),
-    s('Read the path', { k: 'button', icon: 'book', tone: 'ghost' }, w(
+    s('Read the paath', { k: 'button', icon: 'book', tone: 'ghost' }, w(
       'It opens the bani itself, or the first Ang of this part, to read.',
       'ਇਹ ਪੜ੍ਹਨ ਲਈ ਬਾਣੀ ਆਪ, ਜਾਂ ਇਸ ਹਿੱਸੇ ਦਾ ਪਹਿਲਾ ਅੰਗ ਖੋਲ੍ਹਦਾ ਹੈ।',
       'यह पढ़ने के लिए बाणी ही, या इस हिस्से का पहला अंग खोलता है।'), { at: 'end' }),

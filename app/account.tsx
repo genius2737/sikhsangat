@@ -201,7 +201,7 @@ function SignedIn() {
         </Card>
       ) : null}
       <ListGroup>
-        {on('points') ? <ListItem icon="diya" label={S.sevaLabel} detail={S.sevaDetail} href="/seva" /> : null}
+        {on('points') ? <ListItem icon="diya" label={S.sevaLabel} detail={on('seva_private_diary') ? S.sevaDiary : S.sevaDetail} href="/seva" /> : null}
         <ListItem icon="download" label={S.download} detail={S.downloadHelp} onPress={() => run('download', downloadMyData)} />
         <ListItem icon="arrow-forward" label={S.signOut} detail={S.signOutHelp} onPress={() => run('out', signOut)} />
         {deleting ? null : <ListItem icon="trash-outline" label={S.deleteTitle} detail={S.deleteHelp} onPress={() => { setDeleting(true); setLinking(null); setPw(''); setErr(''); }} />}

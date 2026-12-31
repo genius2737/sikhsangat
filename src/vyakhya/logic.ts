@@ -82,12 +82,12 @@ export const NITNEM_ANGS: Record<number, [number, number]> = { 2: [1, 8], 10: [9
 export const TEXT = {
   screenTitle: 'Vyakhya',
   intro: 'Every bani and every part of Guru Granth Sahib, explained. Choose one to listen or read.',
-  modePath: 'Path only',
-  modeVyakhya: 'Path with vyakhya',
+  modePath: 'Paath only',
+  modeVyakhya: 'Paath with vyakhya',
   modeHint: 'Hear the bani, then its katha, one after the other.',
   listen: 'Listen to vyakhya',
-  listenPathFirst: 'Listen: path, then vyakhya',
-  pathNone: 'No recording of this path is listed, so the katha plays on its own. You can read the path above first.',
+  listenPathFirst: 'Listen: paath, then vyakhya',
+  pathNone: 'No recording of this paath is listed, so the katha plays on its own. You can read the paath above first.',
   opensSource: 'Opens in the source\'s own player',
   readWritten: 'Read the written vyakhya',
   noneHere: 'No vyakhya is listed for this yet. The list grows as sources are added and checked.',
@@ -271,7 +271,7 @@ export const toListenItem = (it: VyakhyaItem): ListenItem => ({
   url: it.url, license: '', page: it.sourceUrl || undefined, credit: `Katha by ${it.speaker}. Source: ${it.source}${it.sourceUrl ? ` (${it.sourceUrl.replace(/^https:\/\//, '')})` : ''}.`,
 });
 
-// Path with vyakhya: the path's recording first (when one is listed), then the chosen series from `start` on.
+// Paath with vyakhya: the path's recording first (when one is listed), then the chosen series from `start` on.
 export function queueFor(series: Series, start = 0, path?: ListenItem | null): ListenItem[] {
   const rest = series.items.slice(Math.max(0, start)).map(toListenItem);
   return path ? [path, ...rest] : rest;

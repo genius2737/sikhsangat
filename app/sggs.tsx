@@ -157,7 +157,7 @@ function Sggs() {
               <Text style={[typo('small', where), { color: t.sub, textAlign: 'center', marginBottom: 16 }]}>{where}</Text>
               {on('vyakhya') ? (
                 <Fold key={ang} label={ct('Vyakhya')} startOpen={vy.mode === 'vyakhya'}>
-                  {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
+                  {/* Vyakhya (feat_vyakhya, off by default): Paath only / Paath with vyakhya for this Ang. */}
                   <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
                 </Fold>
               ) : null}
