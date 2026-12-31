@@ -58,6 +58,11 @@ test('seed: every name has a Punjabi and a Hindi meaning, each in its own script
     const was = one.get(r.meaning); if (was) assert.deepEqual([r.meaningPa, r.meaningHi], was, r.id); else one.set(r.meaning, [r.meaningPa, r.meaningHi]);
   }
 });
+test('a meaning is found also when the dot under a letter is left out, or the other sign for "o" is written', () => {
+  const list = require('../src/data/seed/names.json'), total = (q) => N.queryNames(list, { q, scoped: true }).total;
+  for (const [typed, full] of [['ਜਿੰਦਗੀ', 'ਜ਼ਿੰਦਗੀ'], ['जिंदगी', 'ज़िंदगी'], ['ਖੁਸ਼ੀ', 'ਖ਼ੁਸ਼ੀ'], ['ਰੋਸ਼ਨੀ', 'ਰੌਸ਼ਨੀ'], ['इज्जत', 'इज़्ज़त']]) { assert.ok(total(full) > 3, full); assert.ok(total(typed) >= total(full) - 3, `${typed}: ${total(typed)} of ${total(full)}`); }
+});
+
 test('the Punjabi and Hindi meanings are searched as they are written: words in English letters find no more names than before', () => {
   const before = seed.map(({ meaningPa, meaningHi, ...r }) => r);
   for (const scoped of [false, true]) for (const q of ['lion', 'man', 'sun', 'har', 'dil', 'star', 'veer', 'raj', 'jot']) {

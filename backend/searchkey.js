@@ -208,7 +208,9 @@ function sure(q, f, otherScript) {
 const MIN_ROW_SCORE = 0.42;
 // Text in Punjabi or Hindi that is searched only as it is written: what was typed is in that script too, and each of its
 // words begins a word there. For a meaning, whose many small words would match half a list by their sound alone.
-const plainText = (s) => String(s ?? '').normalize('NFC').toLowerCase();
+// The dot under a letter is left out as often as it is written (ਜਿੰਦਗੀ, जिंदगी), as are the two signs for a nasal sound and for
+// "o" (माँ, मां; ਰੌਸ਼ਨੀ, ਰੋਸ਼ਨੀ): these are the same word.
+const plainText = (s) => String(s ?? '').normalize('NFD').replace(/[\u0a3c\u093c]/g, '').replace(/\u0901/g, '\u0902').replace(/\u0a4c/g, '\u0a4b').replace(/\u094c/g, '\u094b').normalize('NFC').toLowerCase();
 function asWritten(query, text) {
   if (!hasGurmukhiText(query) && !hasDevanagari(query)) return false;
   const words = plainText(query).split(/\s+/).filter(Boolean), there = plainText(text).split(/[\s,;.()|।॥-]+/);

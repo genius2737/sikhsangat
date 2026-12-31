@@ -23,7 +23,7 @@ rang ਰੰਗ रंग|ras ਰਸ रस|ratan ਰਤਨ रतन|rav ਰਵ 
 sukh ਸੁਖ सुख|sukhman ਸੁਖਮਨ सुखमन|sundar ਸੁੰਦਰ सुंदर|sur ਸੁਰ सुर|taran ਤਰਨ तरन|tej ਤੇਜ तेज|tek ਟੇਕ टेक|ujjal ਉੱਜਲ उज्जल|uttam ਉੱਤਮ उत्तम|veer ਵੀਰ वीर|want ਵੰਤ वंत|winder ਵਿੰਦਰ विंदर|kirat-honest ਕਿਰਤ किरत|kirat-praise ਕੀਰਤ कीरत`; // "kirat" is two words: honest work and praise
 
 // What the part means: English = Punjabi = Hindi.
-const GLOSSES = `unconquered=ਜਿਸ ਨੂੰ ਕੋਈ ਜਿੱਤ ਨਾ ਸਕੇ=जिसे कोई जीत न सके|calm=ਸ਼ਾਂਤੀ=शांति|undying=ਜੋ ਕਦੇ ਨਾ ਮਰੇ=जो कभी न मरे|nectar=ਅੰਮ੍ਰਿਤ=अमृत|bliss=ਡੂੰਘੀ ਖ਼ੁਸ਼ੀ=गहरी खुशी|priceless=ਜਿਸ ਦਾ ਮੁੱਲ ਨਹੀਂ=जिसका कोई मोल नहीं|matchless=ਬੇਮਿਸਾਲ=बेमिसाल|inner self=ਅੰਦਰਲਾ ਮਨ=अंतर्मन
+const GLOSSES = `unconquered=ਜਿਸ ਨੂੰ ਕੋਈ ਜਿੱਤ ਨਾ ਸਕੇ=जिसे कोई जीत न सके|calm=ਸ਼ਾਂਤੀ=शांति|undying=ਜੋ ਕਦੇ ਨਾ ਮਰੇ=जो कभी न मरे|nectar=ਅੰਮ੍ਰਿਤ=अमृत|bliss=ਡੂੰਘੀ ਖ਼ੁਸ਼ੀ=गहरी खुशी|priceless=ਜਿਸ ਦਾ ਮੁੱਲ ਨਾ ਪੈ ਸਕੇ=जिसका मोल न लग सके|matchless=ਬੇਮਿਸਾਲ=बेमिसाल|inner self=ਅੰਦਰਲਾ ਮਨ=अंतर्मन
 the heavens=ਅਸਮਾਨ=आसमान|soul=ਆਤਮਾ=आत्मा|word=ਬੋਲ=बोल|strength=ਤਾਕਤ=ताकत|family=ਪਰਿਵਾਰ=परिवार|devotee=ਭਗਤੀ ਕਰਨ ਵਾਲਾ=भक्त|hymn=ਰੱਬ ਦੀ ਸਿਫ਼ਤ ਦਾ ਗੀਤ=रब की महिमा का गीत|devotion=ਭਗਤੀ=भक्ति|brave=ਬਹਾਦਰ=बहादुर|feet=ਪੈਰ=चरण|the Guru's feet=ਗੁਰੂ ਦੇ ਚਰਨ=गुरु के चरण
 army=ਫ਼ੌਜ=फ़ौज|self-control=ਸੰਜਮ=संयम|blessed sight=ਪਵਿੱਤਰ ਝਲਕ=पवित्र झलक|servant=ਸੇਵਾ ਕਰਨ ਵਾਲਾ=सेवा करने वाला|compassion=ਰਹਿਮ=रहम|lamp=ਦੀਵਾ=दीपक|divine one=ਰੱਬੀ=दिव्य|righteousness=ਧਰਮ=धर्म|meditation=ਮਨ ਟਿਕਾਉਣਾ=मन टिकाना|kind=ਦਇਆ ਕਰਨ ਵਾਲਾ=दया करने वाला
 heart=ਦਿਲ=दिल|given=ਦਿੱਤਾ ਹੋਇਆ=दिया हुआ|the One=ਇੱਕੋ ਰੱਬ=एक ही रब|victory=ਜਿੱਤ=जीत|sky=ਅਸਮਾਨ=आसमान|song=ਗੀਤ=गीत|wisdom=ਸਮਝ=समझ|virtue=ਚੰਗਾ ਗੁਣ=अच्छा गुण|Guru=ਗੁਰੂ=गुरु|God=ਰੱਬ=रब|a heart set on God=ਰੱਬ ਵਿੱਚ ਲੱਗਾ ਮਨ=रब में लगा मन|joy=ਖ਼ੁਸ਼ੀ=खुशी
@@ -56,7 +56,7 @@ export function originIn(origin: string, lang: string): string {
     const m = /^(\w+) \((.+)\)$/.exec(bit);
     const part = m && parts.get(m[1] === 'kirat' ? `kirat-${m[2].split(' ')[0]}` : m[1]), gloss = m && glosses.get(m[2]);
     if (!part || !gloss) return origin;
-    out.push(`${part[lang]} (${gloss[lang]})`);
+    out.push(part[lang] === gloss[lang] ? part[lang] : `${part[lang]} (${gloss[lang]})`); // the same word twice says nothing
   }
   return `${label}: ${out.join(' + ')}`;
 }

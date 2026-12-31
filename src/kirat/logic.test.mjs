@@ -336,6 +336,8 @@ test('the screens: My posts, the form\'s edit mode, and list errors that never s
   const store = read('src/kirat/mine.ts');
   assert.ok(/AsyncStorage/.test(store) && !/fetch\(/.test(store), 'the keys stay on the phone: the store sends nothing');
   const index = read('app/kirat/index.tsx');
+  // A post sent, changed or deleted in My posts: the board underneath reads its list again.
+  assert.match(store, /changes\+\+/); assert.match(index, /useFocusEffect\([^]*?seen\.current === mineChanges\(\)[^]*?load\(0\)/);
   assert.ok(/setList\(EMPTY\); setState\('failed'\)/.test(index) && /setMoreFailed\(true\)/.test(index) && /TEXT\.moreFailed/.test(index), 'a failed first page clears old posts; a failed next page says so');
   assert.ok(/\/kirat\/mine/.test(index), 'Kirat links to My posts');
   assert.ok(/status === 429/.test(read('app/kirat/[id].tsx')) && /viewsLimited/.test(read('app/kirat/[id].tsx')), 'the post screen explains the view limit');

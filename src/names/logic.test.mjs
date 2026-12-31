@@ -55,8 +55,10 @@ await test('the meaning and the origin are said in the language of the app; one 
     assert.match(originIn(x.origin, 'pa'), /^[\u0A00-\u0A7F\s,;:()+]+$/, `${x.name}: ${x.origin}`);
     assert.match(originIn(x.origin, 'hi'), /^[\u0900-\u097F\s,;:()+]+$/, `${x.name}: ${x.origin}`);
     assert.equal(originIn(x.origin, 'en'), x.origin);
+    for (const l of ['pa', 'hi']) for (const m of originIn(x.origin, l).matchAll(/(\S+) \(([^)]+)\)/g)) assert.notEqual(m[1], m[2], `${x.name}: the same word is not said twice`);
   }
   assert.equal(originIn('Gurbani words: har (God) + jeet (victory)', 'pa'), 'ਗੁਰਬਾਣੀ ਦੇ ਸ਼ਬਦ: ਹਰ (ਰੱਬ) + ਜੀਤ (ਜਿੱਤ)');
+  assert.equal(originIn('Gurbani words: amrit (nectar) + jot (light)', 'hi'), 'गुरबाणी के शब्द: अमृत + जोत (रोशनी)');
   for (const o of ['From my grandmother', 'Gurbani words: har (my word)', '']) assert.equal(originIn(o, 'pa'), o);
 });
 await test('gender filter: boys and girls include unisex, unisex is only unisex', () => {
