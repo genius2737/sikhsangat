@@ -13,13 +13,14 @@ Sankat Mochan Shabad and Positive affirmations keep their own five steps.
 | How they are made: phone, browser | `src/silent/trackEnv.ts`, `src/silent/trackEnv.web.ts` |
 | The warning before the first time, and "About this sound" | `src/silent/Warning.tsx` |
 | The two buttons, the bars, what is said when it fails | `src/listen/SilentChoice.tsx` |
-| The player | `src/listen/PlayerProvider.tsx` (`put`, `reload`, `chooseSilent`) |
+| The player | `src/listen/PlayerProvider.tsx` (`put`, `reload`, `chooseSilent`, `setLive`) |
+| Over 20 minutes, Android: made while it plays | `modules/sangat-bgvoice`: `ShiftLive.kt`, `SilentProcessor.kt`; `plugins/withSilentProcessor.js` |
 
 **Where a person finds it**: under Play in the full player; in the bars of the readers and of Pothi; under the recording on
 Hukamnama, Sangrand and Amritvela. The small player says "Silent" while it is on.
 
-**Not offered**: live radio, YouTube, SoundCloud; recordings over 20 minutes (the phone's limit, `MOST_SECONDS` in SilentVoice.kt;
-10 minutes in the browser of a phone with less than 4 GB); an iPhone and an older build; the alarm, singing with a recording and
+**Not offered**: live radio, YouTube, SoundCloud; recordings over 20 minutes on the website and in an APK before 1.0.20
+(10 minutes in the browser of a phone with less than 4 GB); an iPhone and an older build; the alarm, singing with a recording and
 the repeat of Sankat Mochan are always heard (`playAloud`, `playAs`, rounds). On the website a recording of another site has the
 choice only when that site lets the page read its files (Access-Control-Allow-Origin): the app asks each site once. There is no
 proxy on our server for it.
@@ -35,3 +36,23 @@ proxy on our server for it.
 - In Silent the player's level is 1 (as in Sankat Mochan), and Volume, Mute, Even volume and Louder do not act: the sound has its
   level in itself, and Louder would bring it down to where it is heard. The phone's own volume should be at about half.
 - Slower speeds keep the pitch, so the sound stays where it is. A browser that cannot keep the pitch plays it at normal speed.
+
+## Over 20 minutes, on Android (1.0.20, runtime n2)
+
+Up to 20 minutes nothing changed: the sound is made ahead, as a file. A longer recording keeps its own address in the player, and the phone
+moves its sound up on the way to the speaker. No wait, no download, no limit; place, jumps, counts and lock screen are the recording's own.
+
+- **The step.** `SilentProcessor.kt` is an AudioProcessor of Media3, inside expo-audio's player, before Media3's own step for slower speeds.
+  In: decoded sound at any rate. Out: one channel at 48,000. While Silent is off Media3 leaves it out, so normal sound is as before.
+- **The maths** (`ShiftLive.kt`) is that of `Shift.kt`, piece by piece. The whole is not known beforehand, so how loud the recording is comes
+  from what was heard so far, and the strength is fixed, with a limit that eases in and out before the move up. A hard limit there
+  left 30 dB more sound under 15 kHz.
+- **Never suddenly loud.** The player is mute until `silentLive` has answered yes. That call also stops what was loaded, so that the
+  player sets up its sound anew. When the answer is no: "could not be made silent", and it waits. Nothing undecoded may go to the
+  speaker while Silent is on, for that would pass the step by.
+- **expo-audio is compiled from its source** (`package.json`, `expo.autolinking.android.buildFromSource`): its ready-made library has no way
+  in. The plugin changes one line of its `AudioPlayer.kt` and one of its `build.gradle` at prebuild, and stops the build when they
+  read otherwise. After an update of expo-audio run `node src/silent/live.test.mjs`: it also compares the Media3 versions.
+- **Checked.** `node scripts/phone/shift-check.mjs` (needs `kotlinc`) compares the Kotlin with `shift.ts` at seven rates.
+  `scripts/phone/silent-long.mjs` plays a 25-minute recording on an emulator (phone build, branch `duet/vaar-audio`). An emulator has no sound, so
+  the step itself says how strong its sound is under 15 and over 18 kHz; only after `adb shell setprop log.tag.SangatSilent DEBUG`.
