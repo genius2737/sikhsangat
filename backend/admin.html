@@ -4195,9 +4195,9 @@ function searchWhileTyping(sel, was, run) {
 // from the app show under each post. Everything shown is plain text from the server and escaped again here.
 const kiView = { status: 'pending', type: '', q: '' };
 const kiQuery = () => new URLSearchParams(Object.entries(kiView).filter(([, v]) => v).map(([k, v]) => (k === 'type' && v.startsWith('form:') ? ['form', v.slice(5)] : [k, v]))).toString();
-// The kinds of post under the form of the app each is written in (Post to Kirat asks first: I am hiring, or I am looking for work). `whole` adds a choice for all of a form.
-const kiKinds = (d, value, whole) => d.forms.map((f) => `<optgroup label="${esc(f.title)}">${[...(whole ? [{ id: 'form:' + f.id, label: 'All of: ' + f.title }] : []), ...f.kinds].map((k) => `<option value="${esc(k.id)}" ${k.id === value ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</optgroup>`).join('');
-const kiKindName = (d, type) => { const f = d.forms.find((x) => x.kinds.some((k) => k.id === type)); return f ? `${f.title} · ${f.kinds.find((k) => k.id === type).label}` : type; };
+// The kinds of post under the form of the app each is written in (Post to Kirat asks first: I am hiring, or I am looking for work). `whole` adds the form itself as a choice: every post of it.
+const kiKinds = (d, value, whole) => d.forms.map((f) => `<optgroup label="${esc(f.title)}">${[...(whole ? [{ id: 'form:' + f.id, label: f.title }] : []), ...f.kinds].map((k) => `<option value="${esc(k.id)}" ${k.id === value ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</optgroup>`).join('');
+const kiKindName = (d, type) => { const f = d.forms.find((x) => x.kinds.some((k) => k.id === type)); return f ? [f.title, f.kinds.find((k) => k.id === type).label] : [type]; };
 const KI_STATUSES = [['pending', 'Waiting for approval'], ['reported', 'Reported'], ['approved', 'Public'], ['expired', 'Ended'], ['rejected', 'Rejected'], ['all', 'All']];
 // Makes public what is on the screen, never words the person changed meanwhile: then the page is drawn again to be read.
 async function approveSeen(path, x, reload) {
@@ -4213,7 +4213,7 @@ async function showKirat() {
   const c = d.counts;
   const stateTag = (x) => x.status === 'pending' ? 'Waiting for approval' : x.status === 'rejected' ? 'Rejected' : x.expired ? 'Ended' : 'Public';
   const item = (x) => `<div class="fb-item ${x.status === 'pending' ? 'is-new' : ''}" data-id="${esc(x.id)}">
-      <div class="fb-meta"><span class="fb-tag ${x.status === 'pending' ? 'new' : ''}">${esc(stateTag(x))}</span><b style="color:var(--ink)">${esc(x.customType ? x.customType + ' (a kind the author typed)' : kiKindName(d, x.type))}</b>
+      <div class="fb-meta"><span class="fb-tag ${x.status === 'pending' ? 'new' : ''}">${esc(stateTag(x))}</span>${x.customType ? `<b style="color:var(--ink)">${esc(x.customType + ' (a kind the author typed)')}</b>` : kiKindName(d, x.type).map((n) => `<b style="color:var(--ink)">${esc(n)}</b>`).join('<span>·</span>')}
         ${x.type === 'ardas-request' ? '' : `${x.category ? `<span>${esc(x.customCategory ? x.customCategory + ' (typed by the author under Other)' : label(x.type.startsWith('seva') ? d.sevaCategories : d.categories, x.category))}</span>` : ''}<span>· ${esc(x.city)}, ${esc(x.country)}</span>`}<span>· sent ${esc(when(x.createdAt))}</span>
         ${x.status === 'approved' && x.expiresAt ? `<span>· ${x.expired ? 'ended' : 'ends'} ${esc(when(x.expiresAt))}</span>` : ''}</div>
       <div class="fb-text"><b>${esc(x.title)}</b>\n${esc(x.description)}</div>
