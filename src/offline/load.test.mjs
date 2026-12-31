@@ -159,6 +159,21 @@ await test('a search of the official links draws one budget of rows, never all 1
   assert.deepEqual(quiet.map((d) => [d.shown.length, d.more]), [[FIRST_ROWS, 10 - FIRST_ROWS], [2, 0]]);
 });
 
+await test('what can wait goes after the first page, or after its own time when no page is drawn', async () => {
+  const { firstPage, firstPageDrawn } = await import('./firstPage.ts');
+  const from = Date.now(); await firstPage(40); assert.ok(Date.now() - from >= 35);
+  let done = false; const w = firstPage(60_000).then(() => { done = true; });
+  await new Promise((r) => setTimeout(r, 10)); assert.equal(done, false); firstPageDrawn(); await w; await firstPage(60_000);
+});
+
+await test('a slow line gets more time only when the server is known to answer, once, and still not for ever', async () => {
+  const slow = (ms) => (_u, { signal }) => new Promise((ok, no) => { const t = setTimeout(() => ok({ ok: true, status: 200, json: async () => ({ v: 1 }) }), ms); signal.addEventListener('abort', () => { clearTimeout(t); no(new Error('stopped')); }); });
+  const ask = (ms, longer) => fetchJsonWithin('x', { timeoutMs: 30, fetchFn: slow(ms), longer });
+  await assert.rejects(ask(120), { name: 'AbortError' }); await assert.rejects(ask(120, () => 0), { name: 'AbortError' });
+  let asked = 0; assert.deepEqual(await ask(120, () => { asked++; return 1000; }), { v: 1 }); assert.equal(asked, 1);
+  await assert.rejects(ask(400, () => 40), { name: 'AbortError' });
+});
+
 // The places that use these rules really do (a copy of the rule in a screen would drift).
 await test('the content provider uses one time limit, newest-only answers and the foreground refresh', () => {
   const src = read('../content.tsx');

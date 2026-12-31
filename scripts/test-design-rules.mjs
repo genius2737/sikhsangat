@@ -135,8 +135,23 @@ ok(() => {
 ok(() => {
   const page = readFileSync(join(ROOT, 'public', 'index.html'), 'utf8');
   const fonts = [...page.matchAll(/\/assets\/assets\/fonts\/(\w+)\.([0-9a-f]{32})\.ttf/g)];
-  assert.ok(fonts.length >= 4, 'the web page preloads its first fonts');
+  assert.ok(fonts.length >= 8, 'the web page names every font');
   for (const [, name, hash] of fonts) assert.equal(createHash('md5').update(readFileSync(join(ROOT, 'assets', 'fonts', name + '.ttf'))).digest('hex'), hash, `public/index.html has an old address for ${name}`);
   assert.ok(page.indexOf('id="splash"') > 0 && page.indexOf('id="splash"') < page.indexOf('id="root"'), 'the splash is in the page before any script');
 }, 'web splash: preloaded fonts exist at the written address');
+
+// The website's pressed copies of the fonts (scripts/fonts/web-fonts.py). A face the app names but the page does not would be asked for
+// before the app draws, with all the others: 850 KB (docs/WEB-START.md).
+ok(() => {
+  const page = readFileSync(join(ROOT, 'public', 'index.html'), 'utf8'), again = 'run python3 scripts/fonts/web-fonts.py again';
+  const style = page.match(/<style id="expo-generated-fonts">([\s\S]*?)<\/style>/)[1];
+  const files = [...page.matchAll(/\/assets\/web-fonts\/([\w-]+)\.([0-9a-f]{32})\.woff2/g)];
+  for (const [at, name, hash] of files) assert.equal(createHash('md5').update(readFileSync(join(ROOT, 'public', at))).digest('hex'), hash, `${name}: ${again}`);
+  const faces = [...readFileSync(join(ROOT, 'src', 'ui.tsx'), 'utf8').split('export const appFonts')[1].split('};')[0].matchAll(/^ {2}(\w+): require/gm)].map((m) => m[1]);
+  assert.ok(faces.length >= 8);
+  for (const f of [...faces, 'ionicons']) assert.ok(style.includes(`font-family:"${f}"`), `${f} is not named in public/index.html: ${again}`);
+  const icons = style.match(/Ionicons\.([0-9a-f]{32})\.ttf/)[1];
+  assert.equal(createHash('md5').update(readFileSync(join(ROOT, 'node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf'))).digest('hex'), icons, `the icon set changed: ${again}`);
+  assert.equal(new Set(files.map((m) => m[0])).size, readdirSync(join(ROOT, 'public', 'assets', 'web-fonts')).length, `a file nobody asks for: ${again}`);
+}, 'web fonts: every face is named in the page, pressed, and asked for only when it is used');
 console.log(`\n${n} design rule tests passed`);

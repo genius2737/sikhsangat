@@ -56,6 +56,7 @@ import BackgroundVoice from '@/affirmations/BackgroundVoice';
 import OverlayDriver from '@/affirmations/OverlayDriver';
 import { OfflineHost } from '@/offline/web';
 import { SaveNitnem } from '@/offline/SaveNitnem';
+import { firstPageDrawn } from '@/offline/firstPage';
 import { keepRoom } from '@/offline/room';
 import { OnboardingProvider } from '@/onboarding/store';
 
@@ -276,6 +277,7 @@ function Shell() {
 // answer from the server (src/offline/lazy.ts firstWaitMs).
 function HideSplash() {
   useEffect(() => {
+    firstPageDrawn(); // the long lists are asked for now (src/content.tsx)
     SplashScreen.hideAsync().catch(() => {});
     // The web page's own splash (public/index.html).
     if (Platform.OS === 'web') document.getElementById('splash')?.remove();

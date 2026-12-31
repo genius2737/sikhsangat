@@ -1,14 +1,15 @@
 // Loads admin-managed content from the backend, caches it, and falls back to bundled seed data.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { apiBase } from './apiBase';
-import { CONTENT_REFRESH_MS, CONTENT_TIMEOUT_MS, dueForRefresh, fetchJsonWithin, newestOnly, retryDelay } from './offline/load';
+import { CONTENT_REFRESH_MS, CONTENT_SLOW_LINE_MS, CONTENT_TIMEOUT_MS, dueForRefresh, fetchJsonWithin, newestOnly, retryDelay } from './offline/load';
 import events from './data/seed/events.json';
 import radio from './data/seed/radio.json';
 import kirtan from './data/seed/kirtan.json';
 import { mergeContent, needsStarter } from './contentMerge';
 import { firstWaitMs, isHome, lazy } from './offline/lazy';
+import { firstPage } from './offline/firstPage';
 import { phoneLang } from './onboarding/logic';
 import { phoneLanguages } from './onboarding/phoneLang';
 import type { Word } from './page/waitRules';
@@ -180,6 +181,19 @@ const withStarter = (): Promise<Content> => starter.get().then((s) => ({ ...BUND
 // An answer or a saved copy, over the starter lists only where it lacks one (an older server).
 const read = async (raw: unknown): Promise<Content> => mergeContent(needsStarter(raw, SENT) ? await withStarter() : BUNDLED, raw);
 const CACHE_KEY = 'sangat-saathi:content:v1';
+const START_ALONE_MS = 400;
+// What is switched on as the app itself carries it, whatever the server has said since (src/page/FirstWait.tsx).
+export const starterOn = (f: string): boolean => ALWAYS_ON.includes(`feat_${f}`) || (DEFAULT_CONFIG['feat_' + f] ?? 'on') !== 'off';
+
+// The short first answer (/api/content/start: the settings, the owner's words, the notes on Home; about 3 KB), so that a first
+// opening draws with the right rows without waiting for the lists. The website's page asks for it itself, before this script
+// has come (public/index.html). null: no such answer; the whole one, or the wait, decides as before.
+async function askStart(): Promise<Record<string, unknown> | null> {
+  const page = typeof window === 'undefined' ? undefined : (window as unknown as { __ssStart?: Promise<unknown>; location?: Location });
+  const early = page?.location?.origin === API_URL ? page.__ssStart : undefined;
+  const good = (v: unknown) => (v && typeof v === 'object' && typeof (v as { config?: unknown }).config === 'object' && (v as { config?: unknown }).config ? (v as Record<string, unknown>) : null);
+  return good(await early?.catch(() => null)) ?? good(await fetchJsonWithin(`${API_URL}/api/content/start`, { timeoutMs: CONTENT_TIMEOUT_MS }).catch(() => null));
+}
 
 // `word`: whether what is switched on is known yet; `lists`: whether the starter lists are read in (src/page/waitRules.ts).
 type Ctx = { content: Content; refresh: () => Promise<void>; online: boolean; on: (feature: string) => boolean; word: Word; lists: Word };
@@ -196,6 +210,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
   const [word, setWord] = useState<Word>(API_URL ? 'asking' : 'in');
   const [lists, setLists] = useState<Word>('asking');
   const answered = useRef(false); // the server has answered since the app was opened
+  const begun = useRef<Record<string, unknown> | null>(null); // the short first answer, while the whole one is on its way
   const failed = useRef(0);
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const asks = useRef(newestOnly()).current;
@@ -208,7 +223,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
     const me = asks.ask();
     lastAsk.current = Date.now();
     try {
-      const data = await fetchJsonWithin(`${API_URL}/api/content`, { timeoutMs: CONTENT_TIMEOUT_MS });
+      const data = await fetchJsonWithin(`${API_URL}/api/content`, { timeoutMs: CONTENT_TIMEOUT_MS, longer: () => (begun.current ? CONTENT_SLOW_LINE_MS : 0) });
       if (!asks.isLatest(me)) return; // a newer ask was made meanwhile: its answer (or the next one) wins
       const next = await read(data);
       if (!asks.isLatest(me)) return;
@@ -236,18 +251,26 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       const saved = await AsyncStorage.getItem(CACHE_KEY).then((s) => (s ? read(JSON.parse(s)) : null)).catch(() => null);
       if (!live) return;
       if (saved) { setContent(saved); setWord('in'); setLists('in'); setKnown(true); }
-      const ask = refresh();
-      if (saved) return;
+      if (saved) { refresh(); return; }
       // A first opening: the server's answer, or after the wait the starter content, which the answer then replaces.
       const path = typeof window !== 'undefined' ? window.location?.pathname : null;
       let timer: ReturnType<typeof setTimeout> | undefined;
-      if (API_URL) await Promise.race([ask, new Promise((r) => { timer = setTimeout(r, firstWaitMs(path, CONTENT_TIMEOUT_MS, phoneLang(phoneLanguages()) !== 'en')); })]);
+      // The settings alone are enough to draw with; the lists follow. Late, they are still taken in, unless the whole answer was sooner.
+      // Once they are here the lists wait for the first page, so its words and letters have the line to themselves. No settings
+      // within START_ALONE_MS: the whole answer is asked for as well, and whichever is first is drawn with.
+      let begin: (() => void) | undefined;
+      const start = new Promise<void>((r) => { begin = r; });
+      const settings = API_URL ? askStart().then((s) => { if (!live || !s || answered.current) return false; begun.current = s; setContent((c) => mergeContent(c, s)); begin?.(); return true; }) : Promise.resolve(false);
+      const ask = Promise.race([settings, new Promise<boolean>((r) => setTimeout(() => r(false), START_ALONE_MS))]).then((short) => (short ? firstPage(CONTENT_TIMEOUT_MS) : undefined)).then(refresh);
+      if (API_URL) await Promise.race([ask, start, new Promise((r) => { timer = setTimeout(r, firstWaitMs(path, CONTENT_TIMEOUT_MS, phoneLang(phoneLanguages()) !== 'en')); })]);
       clearTimeout(timer);
       if (!answered.current) {
         // On a phone the starter lists are there at once; Home on the website (and every page of a build with no
         // server) draws after half a second even if they are still coming. A page that needs them waits for them itself (src/page/FirstWait.tsx), so no other page is kept.
-        const own = withStarter().then((c) => { if (live && !answered.current) { setContent(c); setLists((l) => (l === 'in' || starter.now() ? 'in' : 'none')); } });
-        if (isHome(path) || !API_URL) await Promise.race([own, new Promise((r) => { timer = setTimeout(r, 500); })]);
+        // With the settings here the website waits for the server's own lists, on their way already, and reads the starter ones only when those do not come.
+        const lists = begun.current && Platform.OS === 'web' ? ask.then(() => (answered.current ? BUNDLED : withStarter())) : withStarter();
+        const own = lists.then((c) => { if (live && !answered.current) { setContent(begun.current ? mergeContent(c, begun.current) : c); setLists((l) => (l === 'in' || starter.now() ? 'in' : 'none')); } });
+        if (!begun.current && (isHome(path) || !API_URL)) await Promise.race([own, new Promise((r) => { timer = setTimeout(r, 500); })]);
         clearTimeout(timer);
       }
       if (live) setKnown(true);

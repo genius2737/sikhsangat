@@ -583,6 +583,7 @@ const ORDERABLE = ['speak_lines', 'gurus', 'radio', 'kirtan', 'harmonium_exercis
 // the recorded collection, comes from /api/kirtan, and by raga and ragi from /api/kirtan-library; Radio stations, with
 // their official stream and embed player addresses, come from /api/radio, so /api/content stays under 150 KB).
 const NOT_IN_CONTENT = ['speak_lines', 'tv_lists', 'names', 'events', 'kirtan', 'radio', 'granth_audio', ...officialLinks.NAMES]; // official links: /api/links/:list
+const START_LISTS = ['announcements', 'sources', 'pangti_lines']; // the short lists Home and its cards read: in /api/content/start
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', guru_facts: 'feat_guru_facts', pictures: 'feat_pictures', questions: 'feat_questions', journeys: 'feat_journeys', topics: 'feat_topics', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games', speak_lines: 'feat_speak',
@@ -2515,6 +2516,9 @@ const server = http.createServer(guard.listener(async (req, res) => {
     // public
     if (req.method === 'GET' && parts[1] === 'version') return send(res, 200, { version: version() });
     if (req.method === 'GET' && parts[1] === 'content') {
+      // /api/content/start: what a first opening needs before it draws (the settings, the owner's words, the notes on Home), about
+      // 3 KB; the lists (some 230 KB) come after with the whole answer (src/content.tsx, docs/WEB-START.md).
+      const start = parts[2] === 'start';
       // no-cache: a browser asks every time and gets a short "not changed" (304) while it has the newest.
       return sendBuilt(req, res, () => {
       // Ask Sangat Saathi stays hidden in the app while the server has no ASK_AI_KEY, even with its switch on.
@@ -2523,9 +2527,9 @@ const server = http.createServer(guard.listener(async (req, res) => {
       if (config.feat_preview_stamp === 'on' && process.env.PREVIEW_BUILD_INFO) out.config.preview_build = process.env.PREVIEW_BUILD_INFO;
       if (config.feat_granths_regroup === 'on') { const t = part('structure', () => tree.data(), null); if (t) out.structure = t; }
       const own = part('words', () => appWords.publicWords(), undefined); if (own) out.words = own;
-      for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = part(c, () => publicRows(c), []);
+      for (const c of start ? START_LISTS : Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = part(c, () => publicRows(c), []);
       return out;
-      }, { key: 'content', cache: 'no-cache' });
+      }, { key: start ? 'content-start' : 'content', cache: 'no-cache' });
     }
     // Amritvela Trust local recordings (feat_amritvela_local): approved rows only, never the whole folder.
     if (parts[1] === 'amritvela' && (parts[2] === 'local' || parts[2] === 'audio')) {

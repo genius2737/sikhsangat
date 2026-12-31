@@ -4,7 +4,7 @@
 // Sent to the server: that anonymous address, the choice, the time zone and the language. Everything off deletes it there.
 import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
-import * as Notifications from 'expo-notifications';
+import * as Notifications from '@/phoneNotifications';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiBase } from '@/apiBase';

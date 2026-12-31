@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { Screen } from '@/ui';
-import { useContent } from '@/content';
+import { starterOn, useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { SAY_LOADING_MS } from './LazyPage';
 import { StateNote } from './parts';
@@ -14,7 +14,8 @@ import { firstView, ruleOf } from './waitRules';
 export function FirstWait({ route, id, children }: { route: string; id?: unknown; children: React.ReactNode }) {
   const { on, word, lists, content } = useContent();
   const rule = ruleOf(route);
-  const view = firstView(rule, { word, lists, on, row: !!rule?.row && content[rule.row].some((r) => r?.id === id) });
+  // The short first answer says what is on before the page's own rows are here: until they are, a page goes by the starter settings.
+  const view = firstView(rule, { word, lists, on: word === 'in' ? on : starterOn, row: !!rule?.row && content[rule.row].some((r) => r?.id === id) });
   if (view === 'draw') return <>{children}</>;
   return <Waiting title={rule?.title} failed={view === 'failed'} />;
 }

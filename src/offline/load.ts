@@ -5,6 +5,7 @@
 // The admin content: asked at start, every five minutes while the app is open, and when it comes back to the front
 // after five minutes or more away. A failed ask is tried again after 3, 10 and 30 seconds (a restarting backend).
 export const CONTENT_TIMEOUT_MS = 8_000;
+export const CONTENT_SLOW_LINE_MS = 32_000; // more, once /api/content/start was answered: 230 KB on a weak signal
 export const CONTENT_REFRESH_MS = 5 * 60 * 1000;
 export const CONTENT_RETRY_MS = [3_000, 10_000, 30_000];
 
@@ -24,14 +25,17 @@ type FetchFn = (url: string, init: { signal: AbortSignal }) => Promise<{ ok: boo
 // One GET for JSON where a single time limit covers both the answer and its body. A limit that is cleared once the
 // headers arrive lets a stalled body hang for ever: the content provider then never finished its first load, and the
 // splash screen stayed up. A time out is an error with name 'AbortError' (as fetch's own).
-export async function fetchJsonWithin(url: string, opts: { timeoutMs: number; fetchFn?: FetchFn }): Promise<unknown> {
+// `longer`: asked once, when the time is up: how much more to give, when it is known by then that the server does answer and
+// only the line is slow. Giving up then would throw away what has come and ask for all of it again.
+export async function fetchJsonWithin(url: string, opts: { timeoutMs: number; fetchFn?: FetchFn; longer?: () => number }): Promise<unknown> {
   const fetchFn: FetchFn = opts.fetchFn ?? (fetch as unknown as FetchFn);
   const ctl = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, reject) => {
+    const stop = () => { ctl.abort(); reject(Object.assign(new Error('timed out'), { name: 'AbortError' })); };
     timer = setTimeout(() => {
-      ctl.abort();
-      reject(Object.assign(new Error('timed out'), { name: 'AbortError' }));
+      const more = opts.longer?.() ?? 0;
+      if (more > 0) timer = setTimeout(stop, more); else stop();
     }, opts.timeoutMs);
   });
   try {

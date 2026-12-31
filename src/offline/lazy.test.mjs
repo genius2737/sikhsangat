@@ -36,8 +36,8 @@ await test('L12: a first opening waits 2 seconds on Home, 1 on a page opened by 
   assert.equal(firstWaitMs('/bani/2', 8000, true), 2000);
   assert.equal(firstWaitMs('/bani/2', 500), 500, 'never longer than the ask itself');
   const src = read('src/content.tsx');
-  assert.match(src, /Promise\.race\(\[ask, new Promise\(\(r\) => \{ timer = setTimeout\(r, firstWaitMs\(path, CONTENT_TIMEOUT_MS, phoneLang\(phoneLanguages\(\)\) !== 'en'\)\)/);
-  assert.match(src, /if \(saved\) \{ setContent\(saved\); setWord\('in'\); setLists\('in'\); setKnown\(true\); \}\n\s*const ask = refresh\(\);/, 'a saved copy is drawn before the server is asked, and no page of it waits');
+  assert.match(src, /Promise\.race\(\[ask, start, new Promise\(\(r\) => \{ timer = setTimeout\(r, firstWaitMs\(path, CONTENT_TIMEOUT_MS, phoneLang\(phoneLanguages\(\)\) !== 'en'\)\)/);
+  assert.match(src, /if \(saved\) \{ setContent\(saved\); setWord\('in'\); setLists\('in'\); setKnown\(true\); \}\n(?:\s*\/\/.*\n)*\s*if \(saved\) \{ refresh\(\); return; \}/, 'a saved copy is drawn before the server is asked, and no page of it waits');
   const layout = read('app/_layout.tsx');
   assert.match(layout, /<ContentProvider>\s*\{ready \? \(/, 'the server is asked while the fonts load, not after them');
 });
@@ -135,6 +135,24 @@ await test('SENT is exactly the starter lists of src/data/starter.ts, each start
   const server = read('backend/server.js');
   const out = server.match(/const NOT_IN_CONTENT = \[([^\]]*)\]/)[1];
   for (const k of sent) { assert.ok(!out.includes(`'${k}'`), `${k} comes with /api/content`); assert.match(server, new RegExp(`^  ${k}: \\{`, 'm'), `${k} is a list of the server`); }
+});
+
+await test('the short first answer: asked for by the page itself, drawn with at once, and no page takes it for the lists', () => {
+  const html = read('public/index.html'), first = read('src/page/FirstWait.tsx');
+  const key = src.match(/const CACHE_KEY = '([^']+)'/)[1];
+  assert.ok(html.includes(`if (!localStorage.getItem('${key}')) window.__ssStart = fetch('/api/content/start')`), 'only while this browser has no saved copy');
+  assert.ok(html.indexOf('__ssStart') < html.indexOf('id="root"'), 'before the script');
+  assert.match(src, /location\?\.origin === API_URL \? page\.__ssStart : undefined/, 'only from the server this app was built for');
+  assert.match(src, /if \(!live \|\| !s \|\| answered\.current\) return false; begun\.current = s; setContent\(\(c\) => mergeContent\(c, s\)\); begin\?\.\(\); return true;/, 'never over the whole answer');
+  const taken = src.split('askStart().then(')[1].split('\n')[0];
+  assert.doesNotMatch(taken, /setWord|setLists/, 'the rows of the other pages are not here yet');
+  assert.match(first, /on: word === 'in' \? on : starterOn/, 'so a page whose rows come with the whole answer still waits for it');
+  assert.match(src, /\(short \? firstPage\(CONTENT_TIMEOUT_MS\) : undefined\)\)\.then\(refresh\)/, 'the lists come after the first page, and are asked for without it when there is no short answer');
+  assert.match(read('app/_layout.tsx'), /function HideSplash\(\) \{\s*useEffect\(\(\) => \{\s*firstPageDrawn\(\);/);
+  assert.match(src, /longer: \(\) => \(begun\.current \? CONTENT_SLOW_LINE_MS : 0\)/);
+  // What Home reads of the content must be in the short answer, or be there from the start.
+  const short = [...read('backend/server.js').match(/const START_LISTS = \[([^\]]*)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  for (const m of read('app/(tabs)/index.tsx').matchAll(/content\.([a-z_]+)/g)) assert.ok(['config', ...short].includes(m[1]), `Home reads ${m[1]}: add it to START_LISTS in backend/server.js`);
 });
 
 // ---------- what the first script holds ----------
@@ -275,6 +293,29 @@ await test('a page that is not opened every day, and what only it uses, is not i
   assert.deepEqual(back, [], 'read in at the start again: see which file imports it, and docs/WEB-START.md');
   const barrel = [...walk(join(ROOT, 'app')), ...walk(join(ROOT, 'src'))].filter((f) => /^import (?!type\b).*from '@expo\/vector-icons'/m.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f));
   assert.deepEqual(barrel, [], "import Ionicons from '@expo/vector-icons/Ionicons': the other form brings the maps of 18 more icon sets");
+});
+
+await test('phone notifications: every name the app uses has its answer on the website, where the package itself is not loaded', () => {
+  const web = read('src/phoneNotifications.web.ts'), users = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'app'))].filter((f) => /\.tsx?$/.test(f));
+  const plain = users.filter((f) => /^import (?!type\b).*'expo-notifications'/m.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f));
+  assert.deepEqual(plain, [], "import * as Notifications from '@/phoneNotifications'");
+  let n = 0;
+  for (const f of users) {
+    const code = readFileSync(f, 'utf8');
+    if (!/from '@\/phoneNotifications'/.test(code)) continue;
+    for (const [, name, member] of code.replace(/^\s*\/\/.*$/gm, '').matchAll(/\bNotifications\.(\w+)(?:\.([A-Z_]+))?/g)) {
+      if (/^(NotificationPermissionsStatus|NotificationResponse)$/.test(name)) continue; // types
+      const line = web.match(new RegExp(`export const ${name} = .*`)); n++;
+      assert.ok(line, `${relative(ROOT, f)} uses ${name}: add it to src/phoneNotifications.web.ts`);
+      if (member) assert.match(line[0], new RegExp(`\\b${member}:`), `${name}.${member}`);
+    }
+  }
+  assert.ok(n > 15, String(n));
+});
+
+await test('the list of Sankat Mochan Shabad (150 KB) loads with its pages; the player only counts', () => {
+  for (const f of ['src/data/sankat_mochan.json', 'src/rakhya/storage.ts']) assert.ok(!first.has(f), `${f}, by ${first.get(f)}`);
+  assert.ok(first.has('src/rakhya/practice.ts'));
 });
 
 await test('what two parts share comes back to the start (__common), so it stays small', () => {

@@ -1,26 +1,21 @@
-// The shabads saved in Sankat Mochan Shabad, on the Saved page too. They are kept with their counts (./storage), so taking one off is
+// The shabads saved in Sankat Mochan Shabad, on the Saved page too. They are kept with their counts (./practice), so taking one off is
 // done on its own page. Draws nothing while off or empty.
 import React from 'react';
-import { ListGroup, SectionTitle } from '@/ui';
-import { useChrome } from '@/chrome/useChrome';
 import { useContent } from '@/content';
-import type { Entry } from './collection';
-import { HOME_TITLE } from './logic';
-import { EntryLine } from './Row';
-import { C, usePractice } from './storage';
+import { pothi } from '@/page/areas';
+import { lazyPiece } from '@/page/LazyPage';
+import { usePractice } from './practice';
 
-export function useSavedShabads(): Entry[] {
+const NONE: string[] = [];
+const SavedList = lazyPiece<{ ids: string[] }>(() => pothi((m) => m.rakhyaSaved));
+
+/** Their ids: for a count, without the shabads themselves. */
+export function useSavedShabads(): string[] {
   const { on } = useContent();
   const p = usePractice();
-  return on('rakhya') ? p.saved.map((id) => C.byId.get(id)).filter((r): r is Entry => !!r) : [];
+  return on('rakhya') ? p.saved : NONE;
 }
 export function SavedShabads() {
-  const ct = useChrome(), list = useSavedShabads();
-  if (!list.length) return null;
-  return (
-    <>
-      <SectionTitle title={`${ct(HOME_TITLE)} · ${list.length}`} />
-      <ListGroup>{list.map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup>
-    </>
-  );
+  const ids = useSavedShabads();
+  return ids.length ? <SavedList ids={ids} /> : null;
 }

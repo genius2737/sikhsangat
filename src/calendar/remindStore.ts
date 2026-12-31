@@ -8,7 +8,7 @@
 // the app is added to the Home Screen), the page's own clock is all there is, and the screen says so.
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import * as Notifications from 'expo-notifications';
+import * as Notifications from '@/phoneNotifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CHANNEL_ID, cancel, ensurePermission, scheduleOnce, showWeb, type Permission } from '@/notifications';
 import { apiBase } from '@/apiBase';

@@ -1,6 +1,6 @@
 // Local reminders. (News and Hukamnama alerts are pushed by the server; see src/alerts/store.ts. Their taps are handled here too.)
 // Owns its own saved prefs so reminders can be rescheduled at app start without the store.
-import * as Notifications from 'expo-notifications';
+import * as Notifications from '@/phoneNotifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';

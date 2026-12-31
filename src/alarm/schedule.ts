@@ -1,6 +1,6 @@
 // Gurbani alarm (feat_kirtan_alarm): schedules one weekly notification per chosen day. A tap opens /alarm, which starts the kirtan.
 // Extends the reminder code in src/notifications.ts (same permission, queue and tap handling).
-import * as Notifications from 'expo-notifications';
+import * as Notifications from '@/phoneNotifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { KIND, askForPermission, ensurePermission, serial, cancel, type Permission } from '@/notifications';
