@@ -18,6 +18,6 @@ export function barFit(name: string, room: number, scale = 1): { size: number; l
   const fits = Math.floor(room / Math.max(1, letters(name) * PER_LETTER[kind]));
   if (fits >= LEAST) return { size: Math.min(BIG * k, fits), lines: 1 };
   // On the narrowest phones (320) a long English name is a little smaller, so that its two lines hold it.
-  const size = kind === 'latin' ? Math.max(14, Math.min(TWO.latin.size, Math.floor(room / (letters(name) * PER_LETTER.latin * 0.57)))) : TWO[kind].size;
+  const size = kind === 'latin' ? Math.max(14, Math.min(TWO.latin.size, Math.floor(room / (letters(name) * PER_LETTER.latin * 0.66)))) : TWO[kind].size;
   return { ...TWO[kind], size, lines: 2 };
 }
