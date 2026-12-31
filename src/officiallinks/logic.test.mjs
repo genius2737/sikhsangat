@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { personTitle, PAGE_NAMES, LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem } from './logic.ts';
+import { personTitle, rowName, PAGE_NAMES, LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem } from './logic.ts';
 import { PLAY_TEXT } from '../listen/logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -192,6 +192,13 @@ test('without the internet the page says that playing needs it, as SikhNet Play 
 test('the number after a name never stands alone on the next line', () => {
   const page = read('./OfficialLinks.tsx');
   assert.equal(page.split('\\u00a0·\\u00a0${g.rows.length}').length, 3); assert.doesNotMatch(page, /· \$\{g\.rows\.length\}/);
+});
+
+test('a row of plain words is said in the app language, a name stays as it is written', () => {
+  const ct = (en, v = {}) => `<${en.replace(/\{(\w+)\}/g, (_, k) => v[k])}>`;
+  assert.equal(rowName('Katha artists: B', ct), '<Katha artists: B>'); assert.equal(rowName('Podcasts', ct), '<Podcasts>');
+  for (const name of ['Bhai Pinderpal Singh (Ludhiana)', 'SikhLive Katha (all artists)', 'Kirtan Fi']) assert.equal(rowName(name, ct), name);
+  assert.match(read('./OfficialLinks.tsx'), /const nameOf = [^\n]*rowName\(r\.title, ct\)/);
 });
 
 let n = 0;

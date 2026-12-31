@@ -37,7 +37,9 @@ import { needsDropdown } from '@/dropdown/logic';
 import { SaveButton } from '@/favourites/FavSheet';
 import { saveListen } from '@/favourites/recordings';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
-import { findReciters } from '@/paath/logic';
+import { baniName, findReciters } from '@/paath/logic';
+import { baniIn } from '@/nitnem/baniIn';
+import { useTitles } from '@/titles/useTitles';
 import { DEBUG } from '@/debug';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
 import { useChrome } from '@/chrome/useChrome';
@@ -49,6 +51,7 @@ export const ROUGH_NOTE = 'The text moves along with this recording by its lengt
 export const PLAY_ONLY_NOTE = 'This recording is a part of the bani or a sung one, so the text does not move with it: scroll yourself, or turn Auto-scroll on.';
 
 export type ReaderAudio = {
+  titleOf: (x: ReaderTrack) => string; // its name in the app language
   tracks: ReaderTrack[];
   track: ReaderTrack | null; // the one the bar plays
   pick: (id: string) => void;
@@ -136,7 +139,10 @@ export function useReaderAudio(place: Place, verses: Verse[] | null): ReaderAudi
   const rough = mine && untimed && !!starts && duration > 0;
   const roughFocus = rough ? roughLine(starts!, currentTime, duration) : -1;
   const timeOf = (verse: number) => (mine && tm && match ? timeOfVerse(tm, match, verse) : rough ? roughTime(starts!, verse, duration) : null);
-  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: rough ? roughFocus : lit.focus, line: lit.line, tier: tm?.tier ?? null, timeOf, rough, part: !!place.part, known, pageAt: times ? times[0] : null, unplaced: isSehaj && mine && (none || (!!all && !!verses?.length && !times)), away, startHere, reading };
+  const ct = useChrome(), lang = useAppLang(), { tt } = useTitles();
+  // The Angs in the app language, and the bani's own name for a recording that is called just that (it said "Japji Sahib" on a Punjabi page).
+  const titleOf = (x: ReaderTrack) => (x.sehaj ? ct(...angWords(x.sehaj)) : baniId != null && x.title === baniName(baniId) ? baniIn(lang, baniId, x.title) : tt('track', x.id, x.title));
+  return { titleOf, tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: rough ? roughFocus : lit.focus, line: lit.line, tier: tm?.tier ?? null, timeOf, rough, part: !!place.part, known, pageAt: times ? times[0] : null, unplaced: isSehaj && mine && (none || (!!all && !!verses?.length && !times)), away, startHere, reading };
 }
 
 const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -148,7 +154,7 @@ export function useReaderPlay(audio: ReaderAudio, onPlay: () => void, gutka?: Gu
   const ct = useChrome();
   const { phase, currentTime, toggle, play, playList, retry, silent } = useListen();
   const off = useOffline();
-  const { track, mine } = audio;
+  const { titleOf, track, mine } = audio;
   // While this reader is open its own player stands in for the floating mini player, also while it is folded away.
   useInlinePlayer(mine && track ? trackKey(track) : null);
   const busy = mine && (phase === 'loading' || phase === 'buffering');
@@ -167,7 +173,7 @@ export function useReaderPlay(audio: ReaderAudio, onPlay: () => void, gutka?: Gu
   const slow = starting && waitingLong(since.current, Date.now());
   const on = mine && !slow && (phase === 'playing' || busy);
   const failed = mine && phase === 'error';
-  const name = track ? `${track.sehaj ? ct(...angWords(track.sehaj)) : track.title}, ${artistSpoken(track.artist, ct)}` : '';
+  const name = track ? `${titleOf(track)}, ${artistSpoken(track.artist, ct)}` : '';
   const start = () => {
     if (!track) return;
     if (track.item) { audio.startHere(); playList(audio.reading, Math.max(0, audio.reading.findIndex((x) => x.key === track.item!.key)), { collection: 'paath' }); return; }
@@ -197,7 +203,7 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
   const t = useTheme();
   const ct = useChrome();
   const { duration, currentTime, seekTo, silent } = useListen();
-  const { track, tracks, mine } = audio;
+  const { titleOf, track, tracks, mine } = audio;
   const lang = useAppLang();
   // This bar stands in for the mini player here, so it carries the Volume button too (request A).
   const [showVolume, setShowVolume] = React.useState(false);
@@ -227,7 +233,6 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
       <Ionicons name={open ? 'chevron-down' : 'chevron-up'} size={22} color={t.onNavy} />
     </Pressable>
   );
-  const titleOf = (x: ReaderTrack) => (x.sehaj ? ct(...angWords(x.sehaj)) : x.title); // the Angs in the app language
   // In the list: the reciter first, as each reads the same bani; a Sehaj Paath one its Angs first, as one person reads them all.
   const nameIn = (x: ReaderTrack) => (x.sehaj ? `${titleOf(x)} · ${artistName(x.artist)}` : `${artistName(x.artist)} · ${titleOf(x)}`);
   // A Gurmukhi title, singer or credit takes the 1.9 line height (typo), so one-line rows never cut its vowel signs.

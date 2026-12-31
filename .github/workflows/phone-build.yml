@@ -6,7 +6,7 @@ name: Phone build
 on:
   workflow_dispatch:
   push:
-    branches: ['ci/phone-*', 'duet/apk', 'duet/vaar-audio']
+    branches: ['ci/phone-*', 'duet/apk', 'duet/easier-learning', 'duet/vaar-audio']
 concurrency:
   group: phone-build-${{ github.ref }}
   cancel-in-progress: true
@@ -18,7 +18,7 @@ env:
   # The address inside the APK that is kept as this run's file (the same one as in eas.json, preview).
   PUBLIC_API: https://sangat-saathi.genius2737.workers.dev
 jobs:
-  # A branch ending in -android or -ios builds only that phone; duet/apk and duet/vaar-audio build only Android.
+  # A branch ending in -android or -ios builds only that phone; the duet branches build only Android.
   android:
     if: ${{ !endsWith(github.ref, '-ios') }}
     runs-on: ubuntu-latest
@@ -68,7 +68,7 @@ jobs:
       # The kept APK is for phones, new (arm64) and older (armeabi-v7a); the emulator's copy is for the emulator (x86_64).
       - name: The APK for phones
         if: steps.apk.outputs.cache-hit != 'true'
-        timeout-minutes: 30
+        timeout-minutes: 55
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"; cd android
           EXPO_PUBLIC_API_URL="$PUBLIC_API" ./gradlew :app:assembleRelease --build-cache --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
@@ -192,7 +192,7 @@ jobs:
 
   # The official players inside the app, and an update of the app taken in (duet/apk only): scripts/phone/players-check.mjs.
   players:
-    if: ${{ github.ref == 'refs/heads/duet/apk' }}
+    if: ${{ github.ref == 'refs/heads/duet/apk' || github.ref == 'refs/heads/duet/easier-learning' }}
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -232,7 +232,7 @@ jobs:
 
   # Every page of the app opened once (duet/apk only): scripts/phone/screens-check.mjs.
   screens:
-    if: ${{ github.ref == 'refs/heads/duet/apk' }}
+    if: ${{ github.ref == 'refs/heads/duet/apk' || github.ref == 'refs/heads/duet/easier-learning' }}
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 90

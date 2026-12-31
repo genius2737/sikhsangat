@@ -2803,6 +2803,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhSong | ਸਿੱਖ ਗੀਤ | सिख गीत |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Turban tying | ਦਸਤਾਰ ਸਜਾਉਣੀ | दस्तार सजाना |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Browse by orator | ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ | कथावाचक अनुसार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | English Katha | ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਕਥਾ | अंग्रेज़ी में कथा |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Podcasts | ਪੋਡਕਾਸਟ | पॉडकास्ट |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Audio Books | ਸੁਣਨ ਵਾਲੀਆਂ ਕਿਤਾਬਾਂ | सुनने वाली किताबें |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Single Tracks | ਇਕੱਲੇ ਗੀਤ | अकेले गीत |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Remix Albums | ਰੀਮਿਕਸ ਐਲਬਮਾਂ | रीमिक्स एल्बम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Katha artists: {l} | ਕਥਾਵਾਚਕ: {l} | कथावाचक: {l} |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Browse by artist | ਕਲਾਕਾਰ ਅਨੁਸਾਰ | कलाकार अनुसार |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Kirtan with katha | ਕਥਾ ਸਮੇਤ ਕੀਰਤਨ | कथा सहित कीर्तन |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Other sites | ਹੋਰ ਸਾਈਟਾਂ | अन्य साइटें |
@@ -6016,7 +6022,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/pothi/PlayAlong.tsx:112 | label | ${nameOf(x)}${x.attached ? '' : |
 | src/Reader.tsx:102 | text | Promise |
-| src/Reader.tsx:766 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:767 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:92 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:90 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |

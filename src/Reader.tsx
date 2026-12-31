@@ -492,6 +492,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     const card = await import('./statuscards/handoff').catch(() => null);
     if (!card) return tell(ct('Could not make the picture.'));
     if (verses && card.giveLines(verses, i, from, heading)) router.push({ pathname: '/status-cards', params: { own: '1' } });
+    else tell(ct('Could not make the picture.')); // no line of Gurbani on the page to take: say so, the press never does nothing
   };
   const pick = async (v: Verse) => {
     if (makes || !on('share_card')) return copy(v);

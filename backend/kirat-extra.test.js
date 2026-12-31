@@ -130,7 +130,8 @@ const j = async (m, p, b, t) => {
   ok(r.s === 200 && r.j.expiresAt === Date.UTC(y, m - 1, d) + 36 * HOUR, 'approve satsang: it ends after its date');
 
   // Without the two times: a clock can hold the 555 of the phone number looked for here (29 December 2026, 14:36 UTC, did).
-  const noTimes = (text) => text.replace(/"(postedAt|expiresAt)":\d+/g, '');
+  // And without the id, which is random letters and numbers: one in some thirty runs held 555 too (31 December 2026).
+  const noTimes = (text) => text.replace(/"(postedAt|expiresAt)":\d+/g, '').replace(/"id":"[0-9a-f-]+"/g, '');
   r = await j('GET', '/api/kirat/posts?tab=ardas');
   ok(r.j.total === 2 && r.j.items.every((x) => Object.keys(x).sort().join() === 'anonymous,description,expiresAt,firstName,id,postedAt,tab,title,type'), 'public ardas: only the published fields');
   ok(r.j.items.find((x) => x.anonymous).firstName === '' && r.j.items.find((x) => !x.anonymous).firstName === 'Harpreet' && !/<|>|555|Surrey|Singh/.test(noTimes(r.text)) && !r.text.includes('alert(1)<'), 'public ardas: first name or none, no markup, nothing else about the person');

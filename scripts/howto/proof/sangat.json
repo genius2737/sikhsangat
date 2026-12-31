@@ -1,4 +1,5 @@
 [
+{"page":"more","slide":"You open most","at":"/more","storage":{"sangat-saathi:more-used:v1":{"tiles":{"/radio":{"n":9,"at":4102444800000}},"order":["/radio"]}},"see":["You open most","Radio"],"act":"press:=Radio","to":"/radio"},
 {"page":"more","slide":"Gurbani and reading","at":"/more","see":["Gurbani and reading","Hukamnama","Gutkas and Pothi Sahib","Sankat Mochan Shabad","Granths","Paath audio","Nitnem and Paths","Status cards"],"act":"press:Status cards","to":"/status-cards"},
 {"page":"more","slide":"Listen","at":"/more","see":["Radio","Amritvela Trust","Meditative Gurbani","Kirtan library","Sing Kirtan"],"act":"press:Kirtan library","to":"/kirtan-library"},
 {"page":"more","slide":"Katha and videos","at":"/more","see":["Katha","Videos","Dhadi Vaar and SikhSong","Speeches"],"act":"press:Speeches","to":"/speeches"},
@@ -35,6 +36,7 @@
 {"page":"settings?page=display","slide":"Layout","at":"/settings?page=display","w":900,"do":["press:More options"],"see":["Layout: Phone layout","Layout: Wide layout","Reading width"]},
 {"page":"settings?page=display","slide":"Home page sections","at":"/settings?page=display","act":"press:Home page sections","then":["Move News up","Move News down","Story of the day"]},
 {"page":"settings?page=display","slide":"Reset to default","at":"/settings?page=display","do":["press:Larger text, now 24"],"see":["Reset to default","Larger text, now 26"],"note":"The question is the browser's own box; code: src/display/DisplaySection.tsx confirmAction"},
+{"page":"settings?page=display","slide":"Put More back in its usual order","at":"/settings?page=display","storage":{"sangat-saathi:more-used:v1":{"tiles":{"/radio":{"n":9,"at":4102444800000}},"order":["/radio"]}},"see":["Put More back in its usual order","Forgets what you open most"],"note":"The browser asks first in a box of its own: app/settings.tsx MostRow"},
 {"page":"settings?page=reading","slide":"Read the Gurbani in","at":"/settings?page=reading","see":["Gurmukhi","Hindi letters","English letters"],"act":"press:Hindi letters"},
 {"page":"settings?page=reading","slide":"Meaning under each line","at":"/settings?page=reading","see":["Meaning under each line: Punjabi","Meaning under each line: Hindi","Meaning under each line: English"],"act":"press:Meaning under each line: Punjabi"},
 {"page":"settings?page=reading","slide":"Larivaar","at":"/settings?page=reading","see":"The words of a line written together, with no space between them","act":"press:Larivaar"},
@@ -58,6 +60,7 @@
 {"page":"settings?page=reminders","slide":"Send test notification","at":"/settings?page=reminders","see":"Send test notification","note":"The answer is the browser's own box, and the notice itself needs a phone; code: app/settings.tsx ReminderSettings, test"},
 {"page":"settings?page=reminders","slide":"When something new comes","at":"/settings?page=reminders","see":["When something new comes","Tell me when today's Hukamnama comes","News alerts"],"act":"press:News alerts","to":"/news?alerts=1"},
 {"page":"settings?page=reminders","slide":"Quiet at night","at":"/settings?page=reminders","see":"When something new comes","note":"Needs an alert that is on, so allowed notifications; code: src/alerts/SettingsAlerts.tsx anyOn, NewsAlerts.tsx:75"},
+{"page":"settings?page=about","slide":"App version","at":"/settings?page=about","see":["App version","Version 1.0"]},
 {"page":"settings?page=about","slide":"Privacy policy","at":"/settings?page=about","see":"What stays on your device, and what is sent","act":"press:Privacy policy","to":"/privacy"},
 {"page":"settings?page=about","slide":"Credits","at":"/settings?page=about","see":"Pictures, fonts, text and audio sources","act":"press:Credits","to":"/credits"},
 {"page":"settings?page=about","slide":"Check for new content","at":"/settings?page=about","see":["Check for new content","Version 1.0"],"act":"press:Check for new content","then":"Check for new content"},

@@ -454,9 +454,9 @@ export default [
       'ਪੰਜ ਤੋਂ ਵੱਧ ਚੀਜ਼ਾਂ ਹੋਣ ਤਾਂ ਨਾਮ ਨਾਲ ਲੱਭਣ ਲਈ ਡੱਬਾ ਆਉਂਦਾ ਹੈ। ਹੇਠਾਂ ਤਰਤੀਬ ਚੁਣੋ: ਨਵੇਂ, ਪੁਰਾਣੇ, ਨਾਮ ਜਾਂ ਕਿਸਮ।',
       'पाँच से ज़्यादा चीज़ें हों तो नाम से खोजने का डिब्बा आता है। नीचे क्रम चुनें: नए, पुराने, नाम या टाइप।'), { at: 'top', on: ['fav_folders'] }),
     s(w('Open what you saved', 'ਸੇਵ ਕੀਤੀ ਚੀਜ਼ ਖੋਲ੍ਹੋ', 'सेव की हुई चीज़ खोलें'), { k: 'rows', items: [JAPJI, 'Radio', 'News'], icon: 'heart' }, w(
-      'Press a row and it opens. If nothing is saved yet, press the heart on any bani, story or station first.',
-      'ਕਤਾਰ ਦਬਾਓ, ਉਹ ਖੁੱਲ੍ਹ ਜਾਵੇਗੀ। ਜੇ ਅਜੇ ਕੁਝ ਨਹੀਂ ਸੇਵ ਕੀਤਾ, ਤਾਂ ਪਹਿਲਾਂ ਕਿਸੇ ਬਾਣੀ, ਸਾਖੀ ਜਾਂ ਸਟੇਸ਼ਨ ’ਤੇ ਦਿਲ ਦਬਾਓ।',
-      'लाइन दबाएँ, वह खुल जाएगी। अगर अभी कुछ नहीं सेव किया, तो पहले किसी बाणी, साखी या स्टेशन पर दिल दबाएँ।'), { at: 'middle' }),
+      'Press a row and it opens. A recording, a video or a station plays right here. If nothing is saved yet, press the heart on any of them first.',
+      'ਕਤਾਰ ਦਬਾਓ, ਉਹ ਖੁੱਲ੍ਹ ਜਾਵੇਗੀ। ਰਿਕਾਰਡਿੰਗ, ਵੀਡੀਓ ਜਾਂ ਸਟੇਸ਼ਨ ਇੱਥੇ ਹੀ ਚੱਲਦੇ ਹਨ। ਜੇ ਅਜੇ ਕੁਝ ਨਹੀਂ ਸੇਵ ਕੀਤਾ, ਤਾਂ ਪਹਿਲਾਂ ਕਿਸੇ ਉੱਤੇ ਦਿਲ ਦਬਾਓ।',
+      'लाइन दबाएँ, वह खुल जाएगी। रिकॉर्डिंग, वीडियो या स्टेशन यहीं चलते हैं। अगर अभी कुछ नहीं सेव किया, तो पहले किसी पर दिल दबाएँ।'), { at: 'middle' }),
     s(w('Move to a folder', 'ਕਿਸੇ ਫੋਲਡਰ ਵਿੱਚ ਰੱਖੋ', 'किसी फ़ोल्डर में रखें'), { k: 'icon', icon: 'folder-open', then: w('Choose the folder', 'ਫੋਲਡਰ ਚੁਣੋ', 'फ़ोल्डर चुनें') }, w(
       'Press the small folder beside a saved thing, then press the folder it should go to.',
       'ਸੇਵ ਕੀਤੀ ਚੀਜ਼ ਨਾਲ ਵਾਲਾ ਛੋਟਾ ਫੋਲਡਰ ਦਬਾਓ, ਫਿਰ ਉਹ ਫੋਲਡਰ ਦਬਾਓ ਜਿੱਥੇ ਰੱਖਣਾ ਹੈ।',
@@ -650,9 +650,9 @@ export default [
     'ਸੰਗਤ ਦਾ ਨੋਟਿਸ ਬੋਰਡ: ਕੰਮ, ਸਰਵਿਸ, ਸੇਵਾ, ਸਤਸੰਗ ਅਤੇ ਅਰਦਾਸ। ਇਸ ਵਿੱਚ ਪੈਸੇ ਦਾ ਕੋਈ ਲੈਣ-ਦੇਣ ਨਹੀਂ।',
     'संगत का नोटिस बोर्ड: काम, सर्विस, सेवा, सत्संग और अरदास। इसमें पैसे का कोई लेन-देन नहीं।'), [
     s('Post to Kirat', { k: 'button', icon: 'add' }, w(
-      'Press it to write your own post. There is one form if you are hiring, and another if you are looking for work.',
-      'ਆਪਣੀ ਪੋਸਟ ਲਿਖਣ ਲਈ ਦਬਾਓ। ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖਣਾ ਹੈ ਤਾਂ ਇੱਕ ਫ਼ਾਰਮ ਹੈ, ਕੰਮ ਚਾਹੀਦਾ ਹੈ ਤਾਂ ਦੂਜਾ।',
-      'अपनी पोस्ट लिखने के लिए दबाएँ। किसी को काम पर रखना है तो एक फ़ॉर्म है, काम चाहिए तो दूसरा।'), { at: 'top' }),
+      'Press it to write your own post. There is one form if you are hiring, one if you are looking for work, and one for seva, satsang or ardas.',
+      'ਆਪਣੀ ਪੋਸਟ ਲਿਖਣ ਲਈ ਦਬਾਓ। ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖਣਾ ਹੈ ਤਾਂ ਇੱਕ ਫ਼ਾਰਮ ਹੈ, ਕੰਮ ਚਾਹੀਦਾ ਹੈ ਤਾਂ ਦੂਜਾ, ਅਤੇ ਸੇਵਾ, ਸਤਸੰਗ ਜਾਂ ਅਰਦਾਸ ਲਈ ਤੀਜਾ।',
+      'अपनी पोस्ट लिखने के लिए दबाएँ। किसी को काम पर रखना है तो एक फ़ॉर्म है, काम चाहिए तो दूसरा, और सेवा, सत्संग या अरदास के लिए तीसरा।'), { at: 'top' }),
     s('My posts', { k: 'button', icon: 'list', tone: 'ghost' }, w(
       'It shows the posts you sent from this phone. There you can change or delete them.',
       'ਇਹ ਇਸ ਫ਼ੋਨ ਤੋਂ ਭੇਜੀਆਂ ਤੁਹਾਡੀਆਂ ਪੋਸਟਾਂ ਵਿਖਾਉਂਦਾ ਹੈ। ਉੱਥੇ ਤੁਸੀਂ ਉਹਨਾਂ ਨੂੰ ਬਦਲ ਜਾਂ ਮਿਟਾ ਸਕਦੇ ਹੋ।',

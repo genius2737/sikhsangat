@@ -100,6 +100,18 @@ async function look(what, pages = 8) {
   return n;
 }
 const press = (n) => sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
+// "Very high sound": what a person has to know about the silent sound stands before it the first time it is chosen, anywhere in the app,
+// and never again after "I understand" (src/silent/Warning.tsx, 31 December 2026). Silent is chosen only once that is pressed, so a
+// check that went on without it listened to the ordinary voice. Gives the button of that first time.
+let warned = false;
+async function silentWarning(where) {
+  const yes = await seen(/^I understand$/, warned ? 2500 : 10000);
+  if (warned) { say(!yes, `${where}: what to know about the silent sound is not asked again`); if (yes) { press(yes); await wait(1500); } return undefined; }
+  const l = nodes();
+  say(!!yes && !!find(/^Very high sound/, l) && !!find(/^Cancel$/, l), `${where}: the first time, it says what to know, with I understand and Cancel`, l.map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 280));
+  shot('silent-warning'); warned = !!yes;
+  return yes;
+}
 async function tap(what, pages = 8) {
   const n = await look(what, pages);
   if (!n) { say(false, `there is ${what} to press`, nodes().map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 280)); shot('not-found'); const l = nodes().filter((x) => x.text || x.desc); tell('the screen', l.map((x) => `${x.text} | ${x.desc} | ${x.b}`).join('\n')); console.log(`scr   ${l.map((x) => `${x.text || x.desc}@${x.b[1]}`).join(' | ').slice(0, 1800)}`); return false; }
@@ -361,7 +373,10 @@ await part('Sankat Mochan', async () => {
     if (!(await tap(new RegExp(`^${box}: `)))) return false;
     const n = await seen(row, 10000);
     if (!n) { say(false, `${name}: the list has it`, words()); sh('input keyevent KEYCODE_BACK'); await wait(1000); return false; }
-    const s = sounding(n), good = say(s.good, `${name}: it goes on sounding, one player at a time`, s.said);
+    // Silent, the first time: the row brings the words to read, and "I understand" is what chooses it.
+    let at = n;
+    if (row === LOUD.Silent && !warned) { press(n); at = await silentWarning(name); if (!at) return false; }
+    const s = sounding(at), good = say(s.good, `${name}: it goes on sounding, one player at a time`, s.said);
     if (!good) { note('its log', sh(`logcat -d --pid=${alive()} -t 300`).split('\n').filter((l) => /ReactNativeJS|Exo|AudioTrack|MediaSession|expo|Exception/i.test(l)).slice(-20).map((l) => l.slice(6)).join(' / ')); note('the sessions', sessions().map((x) => `${x.name.split(' ')[0]} ${show(x)}`).join('; ')); }
     say(!!(await look(STOP)), `${name}: the page still shows Stop`, words());
     return good;
@@ -440,6 +455,8 @@ await part('The completely silent affirmation', async () => {
   const n = await seen(/^Completely silent/, 10000);
   if (!say(!!n, 'the choice is there', nodes().map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 280))) return;
   press(n); await wait(1500);
+  const yes = await silentWarning('Completely silent'); if (yes) { press(yes); await wait(1500); }
+  if (!say(!!(await seen(/^How loud: Completely silent/, 10000)), 'and it is chosen', nodes().map((x) => x.text || x.desc).filter(Boolean).join(' | ').slice(0, 280))) return;
   const b = await look(/^Test voice$/);
   if (!say(!!b, 'there is Test voice')) return;
   const l = hear(12, b); shot('silent-line');
@@ -486,7 +503,7 @@ await part('The background voice', async () => {
   await open('kirtan-library'); await tap(/^See all recordings/, 20); await tap(/^(Play|Pause): Test tone 1$/);
   if (!(await until(() => kirtan()?.playing, 8000))) await tap(/^(Play|Pause): Test tone 1$/);
   say(!!(await until(() => { const v = voice(); return plays() && !!v && !v.playing; }, 12000)), 'it stops when kirtan starts', `${show(kirtan())}; voice ${show(voice())}`);
-  key('pause'); await wait(5000);
+  key('pause'); say(!!(await until(quiet, 8000)), 'Pause of a headset reaches the kirtan, not the voice', show(kirtan())); await wait(5000);
   say(((v) => !!v && !v.playing)(voice()), 'and does not start again by itself', show(voice()));
   await open('affirmations/voice'); shot('voice-paused');
   await tap(/^Play$/);

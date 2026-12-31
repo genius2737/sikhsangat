@@ -39,9 +39,12 @@ const top = async () => { for (let i = 0; i < 5; i++) sh(`input swipe ${W / 2} $
 async function look(re, pages = 9) {
   for (const again of [false, true]) {
     if (again) await top();
+    let still = null;
     for (let i = 0; i < pages; i++) {
       const n = find(re);
-      if (n && n.y > H * 0.12 && n.y < H * 0.8) return n;
+      // One that a pull of the page did not move stands still on the screen, like the small player at the very bottom.
+      if (n && ((n.y > H * 0.12 && n.y < H * 0.8) || (still !== null && Math.abs(n.y - still) < 4))) return n;
+      still = n ? n.y : null;
       sh(n && n.y <= H * 0.12 ? `input swipe ${W / 2} ${H * 0.4} ${W / 2} ${H * 0.6} 400` : `input swipe ${W / 2} ${H * 0.68} ${W / 2} ${H * 0.4} 500`);
       await wait(900);
     }
