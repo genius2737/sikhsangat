@@ -19,7 +19,6 @@ import type { Gutka } from './readaudio/useGutka';
 import type { MeaningChoice, MeaningPrefs } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
-import { giveLines } from './statuscards/handoff';
 import { baniIn } from './nitnem/baniIn';
 import { confirmAction, tell } from './ask';
 import { useDisplay } from './display/context';
@@ -487,9 +486,12 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // With Status cards on, the picture is made there: a long press copies the line and offers it, and More has it too. The page
   // opens with that line and those around it (src/statuscards/handoff.ts).
   const makes = on('status_cards');
-  const toCard = (i: number) => {
+  const toCard = async (i: number) => {
     const from = pictureOf ?? (baniId ? baniIn(lang, baniId) : place.granth === 'G' ? ct('Guru Granth Sahib') : '');
-    if (verses && giveLines(verses, i, from, heading)) router.push({ pathname: '/status-cards', params: { own: '1' } });
+    // Read in on the first press: the reader is in the first script, the status card is not (docs/WEB-START.md).
+    const card = await import('./statuscards/handoff').catch(() => null);
+    if (!card) return tell(ct('Could not make the picture.'));
+    if (verses && card.giveLines(verses, i, from, heading)) router.push({ pathname: '/status-cards', params: { own: '1' } });
   };
   const pick = async (v: Verse) => {
     if (makes || !on('share_card')) return copy(v);
