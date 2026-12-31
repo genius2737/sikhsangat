@@ -9,7 +9,7 @@
 //   act    steps that do what the slide says; then: what must be on the page after them; gone: what must not be there any more
 //   note   why something is not pressed here (it needs a phone, a sign-in, the internet); then `see` alone is the proof, or code: "file:line"
 import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
-const A = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('='))), files = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const A = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split(/=(.*)/s, 2))), files = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const { kit } = await import(pathToFileURL((process.env.KIT || '/home/user/kit') + '/kit.mjs').href);
 const rows = files.flatMap((f) => JSON.parse(fs.readFileSync(f, 'utf8'))).filter((r) => !A.only || A.only.split(',').includes(r.page));
 const k = await kit(); const bad = []; let ok = 0;

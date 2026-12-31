@@ -47,7 +47,7 @@
 {"page": "status-cards", "slide": "Colour", "at": "/status-cards", "see": "Colour: Paper", "act": ["press:Colour: Paper", "press:Night"], "then": "Colour: Night"},
 {"page": "status-cards", "slide": "Layout", "at": "/status-cards", "see": "Layout: Centred", "act": ["press:Layout: Centred", "press:Frame"], "then": "Layout: Frame"},
 {"page": "status-cards", "slide": "Language", "at": "/status-cards", "see": "Language: English", "act": "press:Language: English", "then": "हिंदी"},
-{"page": "status-cards", "slide": "Meaning", "at": "/status-cards", "see": "Meaning: None", "act": ["press:Meaning: None", "press:English"], "then": "Meaning: English"},
+{"page": "status-cards", "slide": "Meaning", "at": "/status-cards", "see": "Meaning: None", "act": ["press:Meaning: None", "press:=English"], "then": "Meaning: English"},
 {"page": "status-cards", "slide": "Your name", "at": "/status-cards", "see": "Your name (optional)", "act": "type:Your name=Asha", "then": "Asha"},
 {"page": "status-cards", "slide": "Choose a photo", "at": "/status-cards", "see": "Choose a photo", "note": "Opens the photos of the device"},
 {"page": "gutkas", "slide": "Search by name", "at": "/gutkas", "see": "Search by name", "act": "type:Search by name=sukhmani", "then": "Read Sukhmani Sahib", "gone": "Read Aarti"},

@@ -58,7 +58,7 @@ export function EmbedView({ url, title, onPressed, playNow, room, next }: { url:
         <Pressable testID="next-video" onPress={next.go} accessibilityRole="button" accessibilityLabel={ct('Next: {title}', { title: next.title })}
           style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 4, backgroundColor: pressed ? t.sand : 'transparent' })}>
           <Icon name="play-skip-forward" size={20} color={t.icon} />
-          <Text numberOfLines={1} style={[typo('label', ct('Next: {title}', { title: next.title })), { color: t.ink, flex: 1 }]}>{ct('Next: {title}', { title: next.title })}</Text>
+          <Text numberOfLines={2} style={[typo('label', ct('Next: {title}', { title: next.title })), { color: t.ink, flex: 1 }]}>{ct('Next: {title}', { title: next.title })}</Text>
         </Pressable>
       ) : null}
     </ScrollView>
