@@ -810,7 +810,7 @@ const FEATURE_INFO = {
   feat_search_scopes: 'Search in two ways: everywhere (results by section with See all) and only in this section (a search box in Kirtan, Katha, Banis, Sakhis, Gurus, Learn, Radio, names, Gurdwaras, Calendar and more). Gurmukhi, English and Hindi spellings all match. Off: search looks as before.',
   feat_share_card: 'Share as a picture: long-press a verse in the reader, then Share picture, or use the button on Learn Gurmukhi. The web downloads a PNG; phones open the share sheet with the card. The verse is exactly as BaniDB gives it, with the app name.',
   feat_pothi: 'Kirtan Pothi: find a Shabad (first letters, words, Ang or raag), read it with translations from BaniDB, and play along with Library tracks attached under Kirtan Pothi tracks. Personal lists stay on the phone. Needs the Library on for the kirtan bar.',
-  feat_affirmations: 'Positive affirmations (called Subliminal Affirmation before; Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. The Punjabi lines are drafts: they show only when a person turns "Show Punjabi too" on.',
+  feat_affirmations: 'Positive affirmations (called Subliminal Affirmation before; Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. On a Punjabi or Hindi page the lines show and are spoken in that language (a phone without such a voice says so and only shows them). Every line can be changed in App words, in all three languages.',
   feat_social_login: 'Sign in with Google (and Apple on iPhone) as another way into the same account. Only the account number Google or Apple gives is kept: no name, email or photo. The buttons work once the keys are in (docs/LOGIN-SETUP.md); making new accounts this way also needs Save my progress online.',
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Hear your lessons (called Voice Tutor before): reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
@@ -1887,12 +1887,12 @@ function harmoniumStart(plan, volume, { onNote, onEnd } = {}) {
 // ---------- Subliminal Affirmation: the app's flash player, phone or TV ----------
 function affirmationExtra(app) {
   return (row, seq) => {
-    const lines = app === 'tv' ? AV.tvLines(row).map((t) => ({ text: t })) : (row.lines || []).map((l) => ({ text: l.en, pa: l.pa }));
+    const lines = app === 'tv' ? AV.tvLines(row).map((t) => ({ text: t })) : (row.lines || []).map((l) => ({ text: l.en, pa: l.pa, hi: l.hi }));
     const modes = AV.affirmationModes(app), MT = AV.MODE_TEXT[app], cap = app === 'tv' ? AV.TV.SAFE_MAX : AV.PHONE.SAFE_MAX;
     const speeds = Object.keys(app === 'tv' ? AV.TV.SPEEDS : AV.PHONE.SPEEDS);
     $('#pvTools').innerHTML = `<select id="pvMode" aria-label="Mode">${modes.map((m) => `<option value="${m}">${esc(MT[m].label)}</option>`).join('')}</select>
       <select id="pvSpeed" aria-label="Speed">${speeds.map((x) => `<option value="${x}" ${x === 'normal' ? 'selected' : ''}>${esc(x[0].toUpperCase() + x.slice(1))}</option>`).join('')}</select>
-      ${app === 'phone' ? '<label><input type="checkbox" id="pvVoice" checked> Phone voice</label>' : ''}
+      ${app === 'phone' ? '<select id="pvLang" aria-label="Language of the lines"><option value="text">English</option><option value="pa">Punjabi</option><option value="hi">Hindi</option></select><label><input type="checkbox" id="pvVoice" checked> Phone voice</label>' : ''}
       <label>Volume <input type="range" id="pvVol" min="0" max="1" step="0.05" value="1" aria-label="Preview volume (the app's caps still apply)"></label>
       <button type="button" class="primary" id="pvPlay" ${lines.length ? '' : 'disabled'}><span class="i i-play" aria-hidden="true"></span> Start</button><button type="button" class="stop" id="pvStop"><span class="i i-stop" aria-hidden="true"></span> Stop</button>`;
     $('#pvExtra').innerHTML = `<div class="pv-stage ${app}" aria-live="off"><span class="pv-word" id="pvWord"></span></div>
@@ -1907,7 +1907,7 @@ function affirmationExtra(app) {
       stop();
       if (!(await affirmationWarn(app)) || !pvLive(seq)) return;
       pausePlayer();
-      run = affirmationStart({ app, texts: lines.map((l) => l.text), mode: $('#pvMode').value, speed: $('#pvSpeed').value, volume: Number($('#pvVol').value),
+      run = affirmationStart({ app, texts: lines.map((l) => (app === 'phone' && l[$('#pvLang').value]) || l.text), mode: $('#pvMode').value, speed: $('#pvSpeed').value, volume: Number($('#pvVol').value),
         voiceOn: app === 'phone' && $('#pvVoice').checked, word: () => $('#pvWord'), status: pvStatus, live: () => pvLive(seq) });
     };
   };
@@ -1942,8 +1942,10 @@ function affirmationStart({ app, texts, mode, speed, volume, voiceOn, word, stat
       r.noise = { ctx, src, g };
     }
   }
-  const canSpeak = voice > 0 && 'speechSynthesis' in window;
-  const speak = (text) => { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.volume = voice; u.lang = 'en-IN'; speechSynthesis.speak(u); } catch {} };
+  // As in the app: a line is read only by a voice of its own language (src/affirmations/speak.ts), never misread by another.
+  const voiceOf = (text) => { const l = /[\u0A05-\u0A74]/.test(text) ? 'pa' : /[\u0904-\u0939]/.test(text) ? 'hi' : ''; return l ? { voice: speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(l)), needed: true } : {}; };
+  const speaks = (text) => { if (!(voice > 0 && 'speechSynthesis' in window)) return false; const v = voiceOf(text); return !v.needed || !!v.voice; };
+  const speak = (text) => { try { speechSynthesis.cancel(); if (!speaks(text)) return; const { voice: by } = voiceOf(text), u = new SpeechSynthesisUtterance(text); u.volume = voice; u.lang = by ? by.lang : 'en-IN'; if (by) u.voice = by; speechSynthesis.speak(u); } catch {} };
   const still = app === 'phone' && reducedMotion();
   let running = true;
   const stop = (why) => {
@@ -1966,7 +1968,7 @@ function affirmationStart({ app, texts, mode, speed, volume, voiceOn, word, stat
       const w = word();
       if (w) w.textContent = r.shown ? texts[f.index] : '';
       if (r.shown) speak(texts[f.index]);
-      status(`Line ${f.index + 1} of ${texts.length} · ${MT[mode].label}${canSpeak ? ` · voice ${pct(voice)}` : voice > 0 ? ' · this browser has no voice' : ''}${r.noise ? ` · noise ${pct(noiseLevel)}` : ''}`);
+      status(`Line ${f.index + 1} of ${texts.length} · ${MT[mode].label}${speaks(texts[f.index]) ? ` · voice ${pct(voice)}` : voice > 0 ? ' · this browser has no voice for this language, so the line is only shown' : ''}${r.noise ? ` · noise ${pct(noiseLevel)}` : ''}`);
     }
     const w = word(); if (w) w.style.opacity = String(r.shown ? f.opacity : 0);
     r.raf = requestAnimationFrame(tick);

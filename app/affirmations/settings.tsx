@@ -8,7 +8,7 @@ import { useContent } from '@/content';
 import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import {
-  MODES, SCHEME_IDS, SLEEP_OPTIONS, SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, VOICES, colours, effectiveMode,
+  MODES, SCHEME_IDS, SLEEP_OPTIONS, SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, VOICES, colours, effectiveMode, linesFor, recordingId, voiceIn,
   type Mode, type Reminder, type Speed, type Voice,
 } from '@/affirmations/logic';
 import { setPrefs, useAffirmations } from '@/affirmations/storage';
@@ -16,6 +16,9 @@ import { AffOff, BgPicker, Choice, Help, Label, Toggle, Volume, useBgAvailable }
 import { S as EN } from '@/affirmations/strings';
 import { CAN_SILENT_LINE } from '@/silent/make';
 import { useAffText } from '@/affirmations/useText';
+import { useLineLang } from '@/affirmations/useLineLang';
+import { VoiceNote } from '@/affirmations/VoiceNote';
+import { WORDS } from '@/affirmations/words';
 import { pressedState } from '@/a11y';
 import { AffSection } from '@/affirmations/layout';
 import { useHideDevNotes } from '@/devnotes/useHideDevNotes';
@@ -30,13 +33,16 @@ export default function AffirmationSettings() {
   const { on } = useContent();
   const ct = useChrome(); // the notification is in the app language
   const hideDev = useHideDevNotes(); // no native speaker review note on release
-  const { prefs } = useAffirmations();
+  const { prefs, source, lists, recordings } = useAffirmations();
+  const say = useLineLang();
   const avail = useBgAvailable();
   const [picker, setPicker] = useState(false);
   const [askSilent, setAskSilent] = useState(false);
   const [perm, setPerm] = useState<Permission>('granted');
   if (!on('affirmations')) return <AffOff />;
-  const mode = effectiveMode(prefs);
+  const mode = effectiveMode(prefs), voice = voiceIn(mode, prefs.voice);
+  // The lines the phone's voice would read, for the note when it has no Punjabi or Hindi voice.
+  const toRead = voice === 'off' ? [] : linesFor(source, WORDS, lists, say).filter((l) => voice !== 'mine' || !recordings[recordingId(l)]).map((l) => l.text);
 
   const setReminder = async (r: Reminder) => {
     setPrefs({ reminder: r });
@@ -58,6 +64,7 @@ export default function AffirmationSettings() {
         <AffSection title={S.voice}>
         <Choice<Voice> label={S.voice} value={prefs.voice} options={VOICES.map((v) => [v, VOICE_TEXT[v].label])} onChange={(v) => setPrefs({ voice: v })} />
         <Help>{VOICE_TEXT[prefs.voice].detail}</Help>
+        {toRead.length ? <VoiceNote texts={toRead} /> : null}
         <Label>{S.voiceVolume}</Label>
         <Volume label={S.voiceVolume} value={prefs.voiceVolume} onChange={(v) => setPrefs({ voiceVolume: v })} disabled={prefs.voice === 'off'} reason={S.needVoice} />
         </AffSection>
@@ -135,7 +142,8 @@ export default function AffirmationSettings() {
           <Text style={[typo('bodyStrong', prefs.textSize), { color: t.ink, minWidth: 40, textAlign: 'center' }]}>{prefs.textSize}</Text>
           <Button title="A+" tone="ghost" accessibilityLabel={S.bigger} disabled={prefs.textSize >= TEXT_MAX} onPress={() => setPrefs({ textSize: prefs.textSize + TEXT_STEP })} />
         </View>
-        <Toggle label={S.showPunjabi} value={prefs.showPunjabi} onChange={(v) => setPrefs({ showPunjabi: v })} detail={hideDev ? undefined : S.punjabiNote} />
+        {/* On a Punjabi page the lines are in Punjabi already. */}
+        {say === 'pa' ? null : <Toggle label={S.showPunjabi} value={prefs.showPunjabi} onChange={(v) => setPrefs({ showPunjabi: v })} detail={hideDev ? undefined : S.punjabiNote} />}
         </AffSection>
 
         {/* ---------- reminder ---------- */}

@@ -23,6 +23,9 @@ import { CAN_SILENT_LINE, silentLine, silentOf } from '@/silent/make';
 import { RATE, allDayMayRun, effectiveVolume, isBehind, lineForSlot, loudHere } from './bgvoice';
 import { getSession, setSilentNow, stopSession, useSession, voiceEvent, waitSession, useBgVoice } from './bgvoiceStore';
 import { native, readBattery, type ServiceAction } from './bgvoiceNative';
+import { recordingId } from './logic';
+import { voiceForText } from './speak';
+import { useVoices, voicesNow } from './voices';
 import { VOICE_NOTICE, notificationWords, t3 } from './notice';
 
 // Sound settings for the voice: it mixes with other apps (never stops them), plays with the screen off, and still plays
@@ -57,6 +60,7 @@ export default function BackgroundVoice() {
   const featureNow = useRef(feature);
   featureNow.current = feature;
   const { pool } = useBackgroundLines(ev);
+  useVoices(live && vp.voiceOn);
   const plan = planFor(ev.speed, ev.intervalSec);
 
   // The latest values, read by timers without restarting them.
@@ -193,12 +197,15 @@ export default function BackgroundVoice() {
       if (sound === 'other' && !isBehind(c.vp) && !bg.playing && !voice.playing && !speaking.current) return;
       const vol = effectiveVolume(c.vp);
       Speech.stop().catch(() => {});
-      const mine = c.vp.source === 'mine' ? c.recordings[line.id] : '';
+      const mine = c.vp.source === 'mine' ? c.recordings[recordingId(line)] : '';
+      // A Punjabi or Hindi line is read only by a voice of its language; with none on the phone it is only shown.
+      const by = mine ? null : voiceForText(line.text, voicesNow(), c.vp.voiceId);
+      if (!mine && !by) { turn.current++; setSilentNow(null); return; }
       if (c.vp.loud === 'silent') {
         // Never the ordinary voice in its place: a line that cannot be made is left out.
         const my = ++turn.current;
         try { voice.pause(); } catch {}
-        Promise.all([mine ? silentOf(mine) : silentLine(line.text, c.vp.voiceId, RATE[c.vp.speed]), setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {})]).then(([s]) => {
+        Promise.all([mine ? silentOf(mine) : silentLine(line.text, by!.voice, RATE[c.vp.speed]), setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {})]).then(([s]) => {
           if (my !== turn.current || now.current.quiet || now.current.vp.loud !== 'silent' || !getSession().running) return;
           voice.replace({ uri: s.uri }); voice.volume = vol; voice.play();
           setSilentNow({ levels: s.levels, startedAt: Date.now(), seconds: s.seconds });
@@ -216,7 +223,7 @@ export default function BackgroundVoice() {
         const id = ++lineNo.current;
         const over = () => { if (speaking.current === id) speaking.current = 0; };
         speaking.current = id;
-        Speech.speak(line.text, { volume: vol, rate: RATE[c.vp.speed], voice: c.vp.voiceId || undefined, onDone: over, onStopped: over, onError: over });
+        Speech.speak(line.text, { volume: vol, rate: RATE[c.vp.speed], voice: by!.voice || undefined, language: by!.language, onDone: over, onStopped: over, onError: over });
       }
     };
     const off = onBeat(speak);
