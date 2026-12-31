@@ -52,8 +52,8 @@ export const FAV_PA: typeof S = {
   nameLong: 'ਇਹ ਨਾਮ ਬਹੁਤ ਲੰਮਾ ਹੈ।',
   nameSame: 'ਇਸ ਨਾਮ ਦਾ ਫੋਲਡਰ ਪਹਿਲਾਂ ਹੀ ਹੈ।',
   nameFull: 'ਤੁਹਾਡੇ ਕੋਲ ਵੱਧ ਤੋਂ ਵੱਧ ਫੋਲਡਰ ਹੋ ਗਏ ਹਨ।',
-  parts: { recordings: 'ਰਿਕਾਰਡਿੰਗਾਂ', videos: 'ਵੀਡੀਓ', radio: 'ਰੇਡੀਓ ਸਟੇਸ਼ਨ', rest: 'ਬਾਣੀਆਂ, ਸਾਖੀਆਂ ਅਤੇ ਹੋਰ' },
-  kinds: { bani: 'ਨਿਤਨੇਮ', hukamnama: 'ਹੁਕਮਨਾਮਾ', ang: 'ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ', sakhi: 'ਸਾਖੀਆਂ', name: 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', src: 'ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ', shabad: 'ਸ਼ਬਦ', track: 'ਰਿਕਾਰਡਿੰਗਾਂ', rec: 'ਰਿਕਾਰਡਿੰਗਾਂ', news: 'ਖ਼ਬਰਾਂ', lesson: 'ਪਾਠ', radio: 'ਰੇਡੀਓ', video: 'ਵੀਡੀਓ', pothi: 'ਪੋਥੀ', gutka: 'ਗੁਟਕੇ', other: 'ਹੋਰ' },
+  parts: { sankat: 'ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ', recordings: 'ਰਿਕਾਰਡਿੰਗਾਂ', videos: 'ਵੀਡੀਓ', radio: 'ਰੇਡੀਓ ਸਟੇਸ਼ਨ', rest: 'ਬਾਣੀਆਂ, ਸਾਖੀਆਂ ਅਤੇ ਹੋਰ' },
+  kinds: { bani: 'ਨਿਤਨੇਮ', hukamnama: 'ਹੁਕਮਨਾਮਾ', ang: 'ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ', sakhi: 'ਸਾਖੀਆਂ', name: 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', src: 'ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ', shabad: 'ਸ਼ਬਦ', rakhya: 'ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ', track: 'ਰਿਕਾਰਡਿੰਗਾਂ', rec: 'ਰਿਕਾਰਡਿੰਗਾਂ', news: 'ਖ਼ਬਰਾਂ', lesson: 'ਪਾਠ', radio: 'ਰੇਡੀਓ', video: 'ਵੀਡੀਓ', pothi: 'ਪੋਥੀ', gutka: 'ਗੁਟਕੇ', other: 'ਹੋਰ' },
 };
 
 export const FAV_HI: typeof S = {
@@ -104,8 +104,8 @@ export const FAV_HI: typeof S = {
   nameLong: 'यह नाम बहुत लंबा है।',
   nameSame: 'इस नाम का फ़ोल्डर पहले से है।',
   nameFull: 'आपके पास अधिकतम फ़ोल्डर हो गए हैं।',
-  parts: { recordings: 'रिकॉर्डिंग', videos: 'वीडियो', radio: 'रेडियो स्टेशन', rest: 'बाणियाँ, साखियाँ और अन्य' },
-  kinds: { bani: 'नितनेम', hukamnama: 'हुकमनामा', ang: 'गुरु ग्रंथ साहिब', sakhi: 'साखियाँ', name: 'बच्चों के नाम', src: 'ग्रंथ और बाणियाँ', shabad: 'शबद', track: 'रिकॉर्डिंग', rec: 'रिकॉर्डिंग', news: 'समाचार', lesson: 'पाठ', radio: 'रेडियो', video: 'वीडियो', pothi: 'पोथी', gutka: 'गुटके', other: 'अन्य' },
+  parts: { sankat: 'संकट मोचन शबद', recordings: 'रिकॉर्डिंग', videos: 'वीडियो', radio: 'रेडियो स्टेशन', rest: 'बाणियाँ, साखियाँ और अन्य' },
+  kinds: { bani: 'नितनेम', hukamnama: 'हुकमनामा', ang: 'गुरु ग्रंथ साहिब', sakhi: 'साखियाँ', name: 'बच्चों के नाम', src: 'ग्रंथ और बाणियाँ', shabad: 'शबद', rakhya: 'संकट मोचन शबद', track: 'रिकॉर्डिंग', rec: 'रिकॉर्डिंग', news: 'समाचार', lesson: 'पाठ', radio: 'रेडियो', video: 'वीडियो', pothi: 'पोथी', gutka: 'गुटके', other: 'अन्य' },
 };
 
 export const NITNEM_PA: typeof N = {

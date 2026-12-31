@@ -33,12 +33,13 @@ import { useContent } from '@/content';
 import { SavedQuotes } from '@/dailyquote/SavedQuotes';
 import { useSavedQuotes } from '@/dailyquote/savedStore';
 import { HOME_TITLE } from '@/rakhya/logic';
-import { SavedShabads, useSavedShabads } from '@/rakhya/SavedShabads';
+import { useAboutShabad, useSavedShabads } from '@/rakhya/saved';
+import { C as RAKHYA } from '@/rakhya/storage';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { baniIn } from '@/nitnem/baniIn';
 
-type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; legacy?: boolean; icon: IconName; open?: () => void; removable?: boolean };
+type Saved = { key: string; kind: string; title: string; note?: string; line?: string; gone?: boolean; legacy?: boolean; icon: IconName; open?: () => void; removable?: boolean };
 
 // "2026-10-22" -> "22 Oct 2026"
 function dayLabel(v: string, lang: string) {
@@ -59,6 +60,7 @@ const KINDS: { kind: string; label: string }[] = [
   { kind: 'sakhi', label: 'Stories' },
   { kind: 'name', label: 'Baby names' },
   { kind: 'src', label: 'Granths and Banis' }, // shown as Granths while feat_granths_regroup is on
+  { kind: 'rakhya', label: HOME_TITLE },
   { kind: 'other', label: 'Other' },
 ];
 
@@ -107,8 +109,9 @@ export default function Favorites() {
   const { on } = useContent();
   const quotes = useSavedQuotes();
   const hasQuotes = on('saved_quotes') && quotes.list.length > 0;
-  const shabads = useSavedShabads().length; // saved in Sankat Mochan Shabad
-  const more = hasQuotes || shabads > 0;
+  useSavedShabads(); // puts what an older version kept apart (Sankat Mochan Shabad) into this list
+  const aboutShabad = useAboutShabad();
+  const more = hasQuotes;
   const media = usePlaySaved();
   const [pick, setPick] = useState<Pick>('all'); // the filter pill chosen (feat_design_saved)
 
@@ -156,6 +159,10 @@ export default function Favorites() {
         const title = kind === 'shabad' && /\(n\)|[a-z][A-Z]|\|/.test(kept) ? plainRoman(kept) || kept : kept;
         return { key, kind, title: title || (kind === 'rec' ? ct('Recording') : key), note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
+      case 'rakhya': {
+        const r = RAKHYA.byId.get(v), to = routeFor(key), about = r ? aboutShabad(r) : state.favMeta[key];
+        return { key, kind, title: about?.title || ct(HOME_TITLE), line: r?.line, note: about?.sub, icon: 'heart-outline', open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
+      }
       default:
         return { key, kind: 'other', title: key, icon: 'heart-outline' };
     }
@@ -163,7 +170,7 @@ export default function Favorites() {
 
   // The old Hukamnama's note is put in the app language here, once (its English stays LEGACY_NOTE in savedHukam.ts).
   const items = state.favorites.map(toItem).map((x) => (x.legacy && x.note ? { ...x, note: ct(x.note) } : x));
-  if (folders) return <Screen grid><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} more={more} /><SavedShabads /><SavedQuotes /></Screen>;
+  if (folders) return <Screen grid><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} more={more} moreCount={hasQuotes ? quotes.list.length : 0}><SavedQuotes /></FavFolders></Screen>;
   const groups = KINDS.map((g) => {
     // A kind saved while feat_fav_folders was on (a news item, a lesson) still shows, under Other.
     const list = items.filter((x) => x.kind === g.kind || (g.kind === 'rec' && x.kind === 'track') || (g.kind === 'other' && x.kind !== 'track' && !KINDS.some((k) => k.kind === x.kind)));
@@ -198,10 +205,10 @@ export default function Favorites() {
     const nQuotes = hasQuotes ? quotes.list.length : 0;
     const chosen = currentPick(pick, groups, nQuotes);
     // The labels of the groups are already in the app language; "All" and "Saved quotes" come from the layout in English.
-    const total = groups.reduce((a, g) => a + g.list.length, 0) + nQuotes + shabads;
+    const total = groups.reduce((a, g) => a + g.list.length, 0) + nQuotes;
     const head = {
       headline: ct(total === 1 ? '{n} saved item' : '{n} saved items', { n: total }),
-      parts: [...groups.map((g) => `${g.label} ${g.list.length}`), ...(shabads ? [`${ct(HOME_TITLE)} ${shabads}`] : []), ...(nQuotes ? [`${ct('Saved quotes')} ${nQuotes}`] : [])].join(' · '),
+      parts: [...groups.map((g) => `${g.label} ${g.list.length}`), ...(nQuotes ? [`${ct('Saved quotes')} ${nQuotes}`] : [])].join(' · '),
     };
     const choices = pills(groups, nQuotes).map((c) => (c.id === 'all' || c.id === QUOTES ? { ...c, label: ct(c.label) } : c));
     return (
@@ -236,7 +243,6 @@ export default function Favorites() {
             <ListGroup>{g.list.map(rowIn(g.list))}</ListGroup>
           </React.Fragment>
         ))}
-        {chosen === 'all' ? <SavedShabads /> : null}
         {quotesShown(chosen) ? <SavedQuotes /> : null}
       </Screen>
     );
@@ -254,7 +260,6 @@ export default function Favorites() {
           {g.list.map(rowIn(g.list))}
         </Group>
       ))}
-      <SavedShabads />
       <SavedQuotes />
     </Screen>
   );

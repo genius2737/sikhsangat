@@ -48,6 +48,6 @@ export const S = {
   nameLong: 'That name is too long.',
   nameSame: 'A folder with that name is already here.',
   nameFull: 'You have the most folders allowed.',
-  parts: { recordings: 'Recordings', videos: 'Videos', radio: 'Radio stations', rest: 'Banis, stories and more' } as Record<'recordings' | 'videos' | 'radio' | 'rest', string>,
-  kinds: { bani: 'Nitnem', hukamnama: 'Hukamnama', ang: 'Guru Granth Sahib', sakhi: 'Stories', name: 'Baby names', src: 'Granths and Banis', shabad: 'Shabads', track: 'Recordings', rec: 'Recordings', news: 'News', lesson: 'Lessons', radio: 'Radio', video: 'Videos', pothi: 'Pothi', gutka: 'Gutkas', other: 'Other' } as Record<string, string>,
+  parts: { sankat: 'Sankat Mochan Shabad', recordings: 'Recordings', videos: 'Videos', radio: 'Radio stations', rest: 'Banis, stories and more' } as Record<'sankat' | 'recordings' | 'videos' | 'radio' | 'rest', string>,
+  kinds: { bani: 'Nitnem', hukamnama: 'Hukamnama', ang: 'Guru Granth Sahib', sakhi: 'Stories', name: 'Baby names', src: 'Granths and Banis', shabad: 'Shabads', rakhya: 'Sankat Mochan Shabad', track: 'Recordings', rec: 'Recordings', news: 'News', lesson: 'Lessons', radio: 'Radio', video: 'Videos', pothi: 'Pothi', gutka: 'Gutkas', other: 'Other' } as Record<string, string>,
 };

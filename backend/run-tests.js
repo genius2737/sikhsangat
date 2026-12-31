@@ -105,6 +105,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/home/today.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/home/places.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/sggs/subjects.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/rakhya/savedKey.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/rakhya/kirtan.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/rakhya/silent.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/silent/shift.test.mjs",

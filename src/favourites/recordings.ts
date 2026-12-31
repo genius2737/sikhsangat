@@ -111,9 +111,9 @@ export function playOf(key: string, meta: Meta | undefined, server = ''): SavedP
 }
 
 // The headings of the Saved list, in order. Everything that is not heard or watched is under the last one.
-export const PARTS = ['recordings', 'videos', 'radio', 'rest'] as const;
+export const PARTS = ['sankat', 'recordings', 'videos', 'radio', 'rest'] as const;
 export type Part = (typeof PARTS)[number];
-export const partOf = (key: string): Part => { const k = kindOf(key); return k === 'rec' || k === 'track' ? 'recordings' : k === 'video' ? 'videos' : k === 'radio' ? 'radio' : 'rest'; };
+export const partOf = (key: string): Part => { const k = kindOf(key); return k === 'rec' || k === 'track' ? 'recordings' : k === 'video' ? 'videos' : k === 'radio' ? 'radio' : k === 'rakhya' ? 'sankat' : 'rest'; };
 // Lists with nothing to hear or watch in them stay as they were, one list with no heading.
 export function partsOf<T extends { key: string }>(list: T[]): { part: Part; list: T[] }[] {
   const out = PARTS.map((part) => ({ part, list: list.filter((x) => partOf(x.key) === part) })).filter((p) => p.list.length);

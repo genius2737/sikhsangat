@@ -7,8 +7,8 @@
 export type Kind =
   | 'bani' | 'hukamnama' | 'ang' | 'sakhi' | 'name' | 'src' // the kinds saved before folders existed
   | 'rec' // a recording that is not in the Library, by its address (./recordings.ts)
-  | 'shabad' | 'track' | 'news' | 'lesson' | 'radio' | 'video' | 'pothi' | 'gutka' | 'other';
-export const KINDS: Kind[] = ['bani', 'hukamnama', 'ang', 'sakhi', 'name', 'src', 'shabad', 'track', 'rec', 'news', 'lesson', 'radio', 'video', 'pothi', 'gutka', 'other'];
+  | 'shabad' | 'rakhya' | 'track' | 'news' | 'lesson' | 'radio' | 'video' | 'pothi' | 'gutka' | 'other';
+export const KINDS: Kind[] = ['bani', 'hukamnama', 'ang', 'sakhi', 'name', 'src', 'shabad', 'rakhya', 'track', 'rec', 'news', 'lesson', 'radio', 'video', 'pothi', 'gutka', 'other'];
 
 export type Folder = { id: string; name: string; keys: string[] };
 // How a saved recording plays again (./recordings.ts). Its address is in its key too, so one that lost this still plays.
@@ -277,6 +277,7 @@ export function routeFor(key: string): { pathname: string; params?: Record<strin
   const v = key.slice(key.indexOf(':') + 1);
   switch (kindOf(key)) {
     case 'shabad': return /^\d{1,6}$/.test(v) ? { pathname: '/pothi/shabad', params: { id: v } } : null;
+    case 'rakhya': return /^[a-z]\d{1,4}$/.test(v) ? { pathname: '/rakhya/shabad', params: { id: v } } : null;
     case 'news': return v ? { pathname: '/news-item', params: { id: v } } : null;
     // The recording itself, in its album (app/library/album.tsx asks which). One of our own ("local:") has no page there: Paath.
     case 'track': return !v || v.startsWith('local:') ? { pathname: v ? '/paath' : '/library' } : { pathname: '/library/album', params: { track: v } };
