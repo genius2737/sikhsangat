@@ -117,7 +117,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
             return (
               <Pill
                 key={x.id}
-                label={nameOf(x)} // the name of the recording first: two by one singer read alike
+                label={`${x.title} · ${singer(x.artist)}`} // the name of the recording first: two by one singer read alike
                 tail={x.attached ? '' : ` · ${S.suggested}`}
                 active={sel}
                 onPress={() => pa.pick(x.id)}
