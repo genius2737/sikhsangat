@@ -6,6 +6,8 @@ export const S = {
   saved: 'Saved',
   pick: 'Saved',
   pickHelp: 'Choose folders if you like. Each choice is kept at once, on this phone.',
+  savedIn: 'Saved. It is in More, under Saved.',
+  putInFolder: 'Add to folder',
   done: 'Done',
   newFolder: 'New folder',
   newFolderHint: 'Folder name',

@@ -48,4 +48,30 @@ test('app and dashboard: the new address, its source by name, and Maskeen Ji und
   assert.equal(by.bbbbbbbbbbbb.source, 'SikhLive.com');
 });
 
+// The six with nothing to mend: hidden by themselves, only while the link is still the one they were imported with.
+const { HIDDEN } = require('./librarymended');
+const BAD = [...'123456'].map((x) => `https://sikhlive.com/dead-${x}.mp3`);
+test('exactly the six ids of job H are hidden by themselves, and none of them is one that was mended', () => {
+  assert.deepEqual(Object.keys(HIDDEN).sort(), ['282f8ad5ca26', '92508a50599d', 'b6b6c10023a0', 'c383ce1e7be6', 'cc69c3f8decf', 'dd6e47ca9e98']);
+  for (const id of Object.keys(HIDDEN)) assert.ok(!IDS.includes(id));
+});
+test('hidden by itself, brought back with Show, hidden again; a changed link is not hidden', () => {
+  // The bad links are not in git, only their ids; so the rule is tried with a stand-in whose id is made from its link in the same way.
+  const id = 'c383ce1e7be6', real = require('crypto').createHash, fake = BAD[0];
+  require('crypto').createHash = (a) => { const h = real(a); const u = h.update.bind(h); h.update = (s) => { if (s === fake) return { digest: () => `${id}0000` }; u(s); return h; }; return h; };
+  try {
+    const at = (url, st = L.EMPTY_SETTINGS) => L.buildIndex(lib(row(id, url), row('aaaaaaaaaaaa', 'https://sikhlive.com/x.mp3')), st);
+    const dead = at(fake), of = (x) => x.adminTracks({}).tracks.find((t) => t.id === id);
+    assert.equal(dead.track(id), null); assert.equal(dead.count, 1); assert.deepEqual(dead.hiddenByTrack().map((t) => t.id), [id]);
+    assert.deepEqual([of(dead).shown, of(dead).hidden, of(dead).badLink], [false, true, true]);
+    assert.deepEqual(dead.adminTracks({ shown: 'hidden' }).tracks.map((t) => t.id), [id]); assert.equal(dead.adminTracks({}).hiddenOne, 1);
+    const show = L.applySetting(L.EMPTY_SETTINGS, { kind: 'track', name: id, value: null });
+    assert.deepEqual(show.tracks, { [id]: true }); assert.deepEqual(L.cleanSettings(JSON.parse(JSON.stringify(show))).tracks, { [id]: true }, 'kept in the file');
+    assert.ok(at(fake, show).track(id)); assert.equal(of(at(fake, show)).hidden, false);
+    assert.equal(at(fake, L.applySetting(show, { kind: 'track', name: id, value: false })).track(id), null);
+    assert.ok(at('https://sikhlive.com/new.mp3').track(id), 'a link changed since is shown');
+    assert.deepEqual(L.applySetting(L.EMPTY_SETTINGS, { kind: 'track', name: 'aaaaaaaaaaaa', value: null }).tracks, {}, 'other tracks keep no mark');
+  } finally { require('crypto').createHash = real; }
+});
+
 console.log(`${n} checks passed`);

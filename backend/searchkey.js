@@ -190,6 +190,8 @@ function acrossScripts(w, qs, t, typed, row) {
   if (typed && row) return qs.length >= 3 ? distance(w, t, allowed(w.length)) <= allowed(w.length) : w.startsWith(t) && w.length - t.length === 1;
   return (typed || (row && w.length >= 3)) && (qs.length >= 3 || distance(w, t, 1) <= 1);
 }
+// Inside a word, but not over BaniDB's own ending for the Mahalla ("thitim5" is Thiti, Mahalla 5, and has no "theme" in it).
+const inside = (t, w) => t.replace(/m\d+$/, '').includes(w);
 function sure(q, f, otherScript) {
   // Words run together ("sodar" for "so dar"): only in a short name, never across the sentences of a story.
   if (q.key.length >= 4 && f.key.length < 200 && f.key.replace(/ /g, '').includes(q.key.replace(/ /g, ''))) return true;
@@ -198,7 +200,7 @@ function sure(q, f, otherScript) {
   if (q.skel.length >= PHRASE && q.tokens.length > 1 && f.key.length < 200 && f.skel.includes(q.skel)) return true;
   return q.tokens.every((w, i) => {
     const last = i === q.tokens.length - 1, qs = q.skels[i], number = /^\d+$/.test(w);
-    return f.tokens.some((t, j) => t === w || (!number && ((t.startsWith(w) && (w.length >= 2 || last)) || (w.length >= 3 && t.includes(w)) || (qs.length >= 2 && qs === f.skels[j] && acrossScripts(w, qs, t, otherScript, f.other[j]))
+    return f.tokens.some((t, j) => t === w || (!number && ((t.startsWith(w) && (w.length >= 2 || last)) || (w.length >= 3 && inside(t, w)) || (qs.length >= 2 && qs === f.skels[j] && acrossScripts(w, qs, t, otherScript, f.other[j]))
       // Two roman spellings of one word: the same consonants and at most a letter or two apart ("mitar", "mitter").
       || (qs.length >= 3 && qs === f.skels[j] && distance(w, t, allowed(w.length)) <= allowed(w.length)))));
   });

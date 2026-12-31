@@ -25,16 +25,19 @@ export const keepMark = (text: string) => text.replace(/([॥।])(?=[੦-੯०
 // width), never inside one, and the closing mark goes with the last word.
 export const larivaarLine = (line: string) => keepMark(line.trim().replace(/\s+(?=[॥।])/g, '\u2060').replace(/\s+/g, '\u200b'));
 
-// A Punjabi or Hindi meaning as it is shown (job 214). BaniDB's Hindi text has "~" where a comma belongs and no space
+// A meaning as it is shown (job 214). BaniDB's Hindi text has "~" where a comma belongs and no space
 // after a danda, and a few meanings lack their last closing bracket. Its Punjabi text has the ਟਿੱਪੀ or ਅੱਧਕ typed before the ਔਂਕੜ
 // it stands with (ਹੰੁਦਾ), which a screen draws as a dotted ring: the two signs change places. Display only: the stored text is untouched.
+// BaniDB's English has the same "~" ("By Guru's Grace ~"): at an end it goes, after a stop or a colon it is a space, else a comma.
 export function tidyMeaning(text: string) {
-  let s = String(text).replace(/([ੰੱਂ])([ੁੂ])/g, '$2$1').replace(/\s*~\s*/g, ', ').replace(/([।॥])(?=[ऀ-ॣ॰-ॿਁ-੥ੰ-੶(])/g, '$1 ').trimEnd();
+  const bare = String(text).replace(/^\s*~\s*|\s*~\s*$/g, '');
+  if (!/[\u0900-\u0a7f]/.test(bare)) return bare.replace(/([.,:;!?])\s*~\s*/g, '$1 ').replace(/\s*~\s*/g, ', ');
+  let s = bare.replace(/([ੰੱਂ])([ੁੂ])/g, '$2$1').replace(/\s*~\s*/g, ', ').replace(/([।॥])(?=[ऀ-ॣ॰-ॿਁ-੥ੰ-੶(])/g, '$1 ').trimEnd();
   const open = (s.match(/\(/g)?.length ?? 0) - (s.match(/\)/g)?.length ?? 0);
   if (open > 0) s = s.replace(/\s*((?:[।॥][੦-੯0-9]*)*)$/, (_, end) => ')'.repeat(open) + (end ? ' ' + end : ''));
   return joinClosingMarks(s);
 }
 
-// The same meaning as it is copied or shared: written as on the screen ("~" was still in every copied Hindi meaning), with
+// The same meaning as it is copied or shared: written as on the screen ("~" was still in every copied meaning), with
 // ordinary spaces. For meanings only: a line of Gurbani is always copied exactly as BaniDB gives it.
 export const copyMeaning = (text: string) => tidyMeaning(text).replace(/\u00a0/g, ' ');

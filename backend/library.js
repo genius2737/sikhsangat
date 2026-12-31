@@ -1,13 +1,12 @@
 // Audio library (SikhLive.com). Text only: title, artist, album and an https link that the app streams.
 // No audio is stored here, in the app package or in git. Used by server.js and scripts/import-library.js. Zero dependencies.
-const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const artists = require('./artists');
 const adminplay = require('./adminplay');
 const { findRows, keyOf, soundScore } = require('./searchkey.js');
 const { isRemovedTrack } = require('./removed');
-const { mend } = require('./librarymended');
+const { mend, inHidden, hiddenByItself, trackId } = require('./librarymended');
 
 const FORMAT = 'sangat-saathi-library';
 // The order headings are shown in the app. Unknown headings go after these, sorted.
@@ -146,7 +145,6 @@ function reciterFromUrl(url) {
 const fixCategoryArtist = (t) => (CATEGORY_ARTISTS.has(looseKey(t.artist)) ? { ...t, artist: reciterFromUrl(t.url) || t.artist } : t);
 
 // Track ids come from the link, so saved tracks and settings survive a re-import.
-const trackId = (url) => crypto.createHash('sha1').update(url).digest('hex').slice(0, 12);
 
 // Title from the file name when the CSV has none: ".../01 - Artist - Title - SikhLive.Com.mp3" -> "Title".
 function titleFromUrl(url) {
@@ -295,7 +293,8 @@ function baniIdOf(text) {
 //   artists:  { "Some Artist": false }    switch one artist on or off (wins over the heading)
 //   licences: { "Source: SikhLive.com": "Written permission, 2026-10" }   licence note per source (the Credit value)
 //   words:    { "<track id>": false }     hide one track's word timings (the track itself still plays)
-//   tracks:   { "<track id>": false }     hide one track from the app (feat_admin_parity)
+//   tracks:   { "<track id>": false }     hide one track from the app (feat_admin_parity); true: show one that is hidden
+//                                         by itself (backend/librarymended.js)
 const EMPTY_SETTINGS = { headings: {}, artists: {}, licences: {}, words: {}, tracks: {} };
 function cleanSettings(input) {
   const s = input && typeof input === 'object' ? input : {};
@@ -306,7 +305,7 @@ function cleanSettings(input) {
     artists: map(s.artists, (x) => typeof x === 'boolean'),
     licences: Object.fromEntries(Object.entries(map(s.licences, (x) => typeof x === 'string')).map(([k, v]) => [k, v.trim().slice(0, 300)]).filter(([, v]) => v)),
     words: Object.fromEntries(Object.entries(map(s.words, (x) => x === false)).filter(([k]) => /^[0-9a-f]{12}$/.test(k))),
-    tracks: Object.fromEntries(Object.entries(map(s.tracks, (x) => x === false)).filter(([k]) => /^[0-9a-f]{12}$/.test(k))),
+    tracks: Object.fromEntries(Object.entries(map(s.tracks, (x) => typeof x === 'boolean')).filter(([k, x]) => /^[0-9a-f]{12}$/.test(k) && (!x || inHidden(k)))),
   };
 }
 // One dashboard change. kind: heading | artist | licence | words. value: true/false/null (null = back to the import
@@ -331,7 +330,7 @@ function applySetting(settings, { kind, name, value } = {}) {
     if (!/^[0-9a-f]{12}$/.test(n)) throw fieldError('name', 'Name must be a track id');
     if (value !== true && value !== false && value !== null) throw fieldError('value', 'Value must be true, false or null');
     const m = s[kind === 'words' ? 'words' : 'tracks'];
-    if (value === false) m[n] = false; else delete m[n];
+    if (value === false) m[n] = false; else if (kind === 'track' && inHidden(n)) m[n] = true; else delete m[n];
     return s;
   }
   throw fieldError('kind', 'Kind must be heading, artist, licence, words or track');
@@ -353,6 +352,7 @@ const hasLicence = (s) => !NO_LICENCE.test(String(s || ''));
 const NO_RENAME = { nameOf: (id, name) => name, moved: () => false, canon: (name) => name };
 function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RENAME) {
   const st = cleanSettings(settings);
+  const hidden = (t) => (st.tracks[t.id] ?? !hiddenByItself(t)) === false; // hidden one by one
   const ids = new Map(); const used = new Set([artists.UNKNOWN_ID]);
   const artistId = (name) => {
     if (!name) return artists.UNKNOWN_ID;
@@ -364,7 +364,7 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
     const c = resolved[i];
     const license = st.licences[t.credit] || t.license;
     const id = `library:${t.id}`, artist = rename.nameOf(id, c.artist);
-    const on = !!((artist ? st.artists[artist] : undefined) ?? (c.artist ? st.artists[c.artist] : undefined) ?? st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved) && hasLicence(license) && st.tracks[t.id] !== false;
+    const on = !!((artist ? st.artists[artist] : undefined) ?? (c.artist ? st.artists[c.artist] : undefined) ?? st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved) && hasLicence(license) && !hidden(t);
     const title = titleShown(t);
     return { ...t, title, listedAs: t.artist, base: c.artist, artist, artistGurmukhi: rename.moved(id, c.artist) ? '' : c.artistGurmukhi, artistSource: c.artistSource, author: c.author, edited: c.edited,
       artistId: artistId(artist), license, noLicence: !hasLicence(license), on, hay: `${title} ${artist} ${c.artist} ${t.artist} ${t.album} ${c.author}`.toLowerCase() };
@@ -428,7 +428,7 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
     // Every track shown in the app (the Kirtan library by raga and ragi reads its kirtan tracks from here).
     all() { return shown.map(pub); },
     // Tracks the owner hid one by one: the Kirtan library page lists them so they can be shown again.
-    hiddenByTrack() { return all.filter((t) => st.tracks[t.id] === false).map(pub); },
+    hiddenByTrack() { return all.filter(hidden).map(pub); },
     // Admin search (backend/adminsearch.js): every track, shown or not, for the server to search. Never sent whole.
     everyTrack() { return all.map((t) => ({ ...pub(t), listedAs: t.listedAs, shown: !!t.on })); },
     // Everything the dashboard shows: every heading and artist with total and shown counts, the switches and the licence notes.
@@ -454,7 +454,8 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
     // q: every word must appear (title, artist, listing name, album, id); noAudio: only tracks with nothing to play.
     // grades: Map of track id -> kirtan line timings grade (A, B or C), from the timings files.
     // secure: the dashboard is on https, where plain http audio cannot play (counted as not playable, as the browser sees it).
-    // shown: 'yes' only tracks the app shows, 'no' only switched-off ones, anything else every track.
+    // shown: 'yes' only tracks the app shows, 'no' only switched-off ones, 'hidden' only those hidden one by one, anything
+    // else every track. Each row says if it is hidden one by one (Show brings it back) and if that was done by itself.
     // noLicence: the "No licence note" filter (owner v5, part 2.4): tracks that cannot be shown until a note is recorded.
     adminTracks({ q = '', heading = '', noAudio = false, noLicence = false, secure = false, shown: only = '', offset = 0, limit = MAX_PAGE, grades = new Map() } = {}) {
       // Where Play goes: 'bar' (plays here), 'official' (opens the source, e.g. http on https) or 'none' (no link).
@@ -469,12 +470,12 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RE
       const words = squash(q).toLowerCase().split(' ').filter(Boolean);
       // noAudio: the "No audio link" filter, only tracks with no usable link at all.
       const hits = all.filter((t) => (!heading || t.heading === heading) && (!noAudio || where(t) === 'none') && (!noLicence || t.noLicence)
-        && (only !== 'yes' || t.on) && (only !== 'no' || !t.on)
+        && (only !== 'yes' || t.on) && (only !== 'no' || !t.on) && (only !== 'hidden' || hidden(t))
         && words.every((w) => t.hay.includes(w) || t.id === w));
       const lim = Math.max(1, Math.min(MAX_PAGE, limit | 0 || MAX_PAGE)); const off = Math.max(0, offset | 0);
-      return { total: all.length, shown: shown.length, noLicence: all.filter((t) => t.noLicence).length, ...playCount[key], matches: hits.length, offset: off, limit: lim, headings: [...new Set(all.map((t) => t.heading))].sort((a, b) => hi(a) - hi(b) || a.localeCompare(b)),
+      return { total: all.length, shown: shown.length, hiddenOne: all.filter(hidden).length, noLicence: all.filter((t) => t.noLicence).length, ...playCount[key], matches: hits.length, offset: off, limit: lim, headings: [...new Set(all.map((t) => t.heading))].sort((a, b) => hi(a) - hi(b) || a.localeCompare(b)),
         tracks: hits.slice(off, off + lim).map((t) => ({ id: t.id, title: t.title, artist: t.artist, listedAs: t.listedAs, album: t.album, heading: t.heading,
-          url: t.url, page: t.page, credit: t.credit, license: t.license, noLicence: t.noLicence, shown: t.on, lines: grades.get(t.id) || '' })) };
+          url: t.url, page: t.page, credit: t.credit, license: t.license, noLicence: t.noLicence, shown: t.on, hidden: hidden(t), badLink: hiddenByItself(t), lines: grades.get(t.id) || '' })) };
     },
     // Dashboard, Artists card: every track with the artist the app shows, where it came from and the listing name.
     credits() {

@@ -314,7 +314,7 @@ const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, gurmukhi, 
       {(letters || (hindi && !l.hindi)) && l.hindiLetters ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.devanagari, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{l.hindiLetters}</Text> : null}
       {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{tidyMeaning(l.punjabi)}</Text> : null}
       {hindi && l.hindi ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.devanagari, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{tidyMeaning(l.hindi)}</Text> : null}
-      {english && l.english ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 4 }}>{l.english}</Text> : null}
+      {english && l.english ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 4 }}>{tidyMeaning(l.english)}</Text> : null}
     </Pressable>
   );
 });

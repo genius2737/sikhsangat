@@ -26,7 +26,7 @@ import { ownVersion } from '@/words/own';
 import { WORDS } from './words';
 
 export const COMPUTER_FROM = 760; // a window this wide is a computer (or a tablet, which gets the words in the page)
-const LANG_NAME = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिन्दी' } as const;
+const LANG_NAME = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' } as const;
 type Lang = keyof typeof LANG_NAME;
 
 export default function ComputerCard() {

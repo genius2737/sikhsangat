@@ -246,7 +246,7 @@ export default function BackgroundVoiceSettings() {
             {isBehind(vp) ? <Help>{L(V.behindNote)}</Help> : null}
             {vp.loud === 'silent' ? <Help>{L(V.silentWhat)}</Help> : null}
             <Label>{L(V.voiceSource)}</Label>
-            <Choice label={L(V.voiceSource)} value={vp.source} options={[['device', L(V.sources.device)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
+            <Choice label={L(V.voiceSource)} value={vp.source} options={[['device', L(wide ? V.sources.device : V.sources.phone)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
             <Help>{vp.source === 'device' ? L(V.computerVoiceNote) : `${L(V.mineNote)} ${ownCount}/${pool.length}`}</Help>
             {vp.source === 'device' ? (
               voices && !voices.length ? <Help>{L(V.noSpeech)}</Help> : !voiceList.length ? null : (

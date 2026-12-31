@@ -495,7 +495,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // A line with the letters and meanings that are on, as Copy and Share pass it on.
   const wordsOf = (v: Verse) => {
     const words = [letters.roman ? v.translit : '', letters.devanagari ? v.hindiTranslit ?? '' : ''];
-    const pa = mp.pa ? copyMeaning(v.punjabi ?? '') : '', en = mp.en ? v.english : '', hi = mp.hi ? copyMeaning(v.hindi ?? '') : '';
+    const pa = mp.pa ? copyMeaning(v.punjabi ?? '') : '', en = mp.en ? copyMeaning(v.english ?? '') : '', hi = mp.hi ? copyMeaning(v.hindi ?? '') : '';
     return [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
       ...(on('meanings_punjabi') ? [pa, hi, en, ...words] : [...words, pa, en, hi])].filter(Boolean).join('\n');
   };
@@ -831,7 +831,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, wash, hea
   // line (M8), its language is said once above the text. The first one chosen reads at full strength, the others softer.
   const meanings = [
     { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && tidyMeaning(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
-    { key: 'meaningEn' as const, on: english, words: v.english, font: fonts.body, line: Math.ceil(sub * 1.65) },
+    { key: 'meaningEn' as const, on: english, words: v.english && tidyMeaning(v.english), font: fonts.body, line: Math.ceil(sub * 1.65) },
     { key: 'meaningHi' as const, on: !!hindi, words: v.hindi && tidyMeaning(v.hindi), font: fonts.devanagari, line: GURMUKHI_LINE(sub) },
   ];
   if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English

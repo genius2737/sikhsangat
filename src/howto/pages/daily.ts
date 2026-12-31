@@ -709,10 +709,10 @@ export default [
       'Set after how many seconds the next line comes. The page tells you how many that makes in an hour.',
       'ਚੁਣੋ ਕਿ ਕਿੰਨੇ ਸਕਿੰਟਾਂ ਬਾਅਦ ਅਗਲੀ ਲਾਈਨ ਆਵੇ। ਪੇਜ ਦੱਸਦਾ ਹੈ ਕਿ ਇੱਕ ਘੰਟੇ ਵਿੱਚ ਕਿੰਨੀਆਂ ਹੋਣਗੀਆਂ।',
       'चुनें कि कितने सेकंड बाद अगली लाइन आए। पेज बताता है कि एक घंटे में कितनी होंगी।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'] }),
-    s('Voice', { k: 'dropdown', label: 'Voice', items: [w('Computer voice', 'ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼', 'कंप्यूटर की आवाज़'), w('My own recordings', 'ਮੇਰੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', 'मेरी अपनी रिकॉर्डिंग')], pick: 0 }, w(
-      'Turn the voice on and choose the computer voice or your own recordings. Set its speed, and press “Test voice” to hear it.',
-      'ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ ਅਤੇ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਜਾਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਚੁਣੋ। ਸਪੀਡ ਚੁਣੋ, ਅਤੇ ਸੁਣਨ ਲਈ “ਆਵਾਜ਼ ਪਰਖੋ” ਦਬਾਓ।',
-      'आवाज़ चालू करें और कंप्यूटर की आवाज़ या अपनी रिकॉर्डिंग चुनें। स्पीड चुनें, और सुनने के लिए “आवाज़ जाँचें” दबाएँ।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'] }),
+    s('Voice', { k: 'dropdown', label: 'Voice', items: ["Phone's voice", w('My own recordings', 'ਮੇਰੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', 'मेरी अपनी रिकॉर्डिंग')], pick: 0 }, w(
+      'Turn the voice on and choose the voice of your phone or computer, or your own recordings. Set its speed, and press “Test voice” to hear it.',
+      'ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ ਅਤੇ ਫ਼ੋਨ ਜਾਂ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼, ਜਾਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਚੁਣੋ। ਸਪੀਡ ਚੁਣੋ, ਅਤੇ ਸੁਣਨ ਲਈ “ਆਵਾਜ਼ ਪਰਖੋ” ਦਬਾਓ।',
+      'आवाज़ चालू करें और फ़ोन या कंप्यूटर की आवाज़, या अपनी रिकॉर्डिंग चुनें। स्पीड चुनें, और सुनने के लिए “आवाज़ जाँचें” दबाएँ।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'] }),
     s('How loud', { k: 'dropdown', label: 'How loud', items: [w('Heard, as set', 'ਸੁਣਾਈ ਦਿੰਦੀ, ਜਿਵੇਂ ਚੁਣੀ', 'सुनाई देती, जैसी चुनी'), 'Softly', 'Very soft', 'Whisper'], pick: 2 }, w(
       'Under Voice. Choose from heard, softly, very soft and whisper. The two softest go on behind kirtan and other pages.',
       '“ਆਵਾਜ਼” ਹੇਠਾਂ। ਸੁਣਾਈ ਦਿੰਦੀ, ਹੌਲੀ, ਬਹੁਤ ਹੌਲੀ ਜਾਂ ਫੁਸਫੁਸਾਹਟ ਵਿੱਚੋਂ ਚੁਣੋ। ਆਖ਼ਰੀ ਦੋ ਕੀਰਤਨ ਅਤੇ ਹੋਰ ਪੇਜਾਂ ਪਿੱਛੇ ਵੀ ਚੱਲਦੀਆਂ ਹਨ।',
@@ -722,9 +722,9 @@ export default [
       'ਪੰਜਵਾਂ ਲੈਵਲ, ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ। ਆਵਾਜ਼ ਉੱਥੇ ਚੱਲਦੀ ਹੈ ਜਿੱਥੇ ਕੰਨ ਨਹੀਂ ਸੁਣ ਸਕਦੇ, ਅਤੇ ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਬੱਚਿਆਂ ਅਤੇ ਪਾਲਤੂ ਜਾਨਵਰਾਂ ਤੋਂ ਦੂਰ ਰੱਖੋ।',
       'पाँचवाँ लेवल, फ़ोन वाले ऐप में। आवाज़ वहाँ चलती है जहाँ कान नहीं सुन सकते, और हिलती पट्टियाँ बताती हैं कि यह चल रही है। बच्चों और पालतू जानवरों से दूर रखें।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'], only: 'phone' }),
     s('Voice volume', { k: 'stepper', label: 'Voice volume', from: '20%', to: '25%' }, w(
-      'In the part named “How loud”. Minus and plus set the voice, your own recordings and the background sound, each by itself.',
-      '“ਆਵਾਜ਼ ਕਿੰਨੀ ਉੱਚੀ” ਵਾਲੇ ਭਾਗ ਵਿੱਚ। ਮਾਈਨਸ ਅਤੇ ਪਲੱਸ ਦੇ ਬਟਨ ਆਵਾਜ਼, ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਪਿੱਛੇ ਦੀ ਧੁਨ ਵੱਖ-ਵੱਖ ਬਦਲਦੇ ਹਨ।',
-      '“आवाज़ कितनी तेज़” वाले हिस्से में। माइनस और प्लस के बटन आवाज़, आपकी रिकॉर्डिंग और पीछे का साउंड अलग-अलग बदलते हैं।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'] }),
+      'In the part named “Volume of each sound”. Minus and plus set the voice, your own recordings and the background sound, each by itself.',
+      '“ਹਰ ਆਵਾਜ਼ ਦੀ ਉੱਚਾਈ” ਵਾਲੇ ਭਾਗ ਵਿੱਚ। ਮਾਈਨਸ ਅਤੇ ਪਲੱਸ ਦੇ ਬਟਨ ਆਵਾਜ਼, ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਪਿੱਛੇ ਦੀ ਧੁਨ ਵੱਖ-ਵੱਖ ਬਦਲਦੇ ਹਨ।',
+      '“हर आवाज़ की ऊँचाई” वाले हिस्से में। माइनस और प्लस के बटन आवाज़, आपकी रिकॉर्डिंग और पीछे का साउंड अलग-अलग बदलते हैं।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'] }),
     s(w('Help', 'ਮਦਦ', 'मदद'), { k: 'rows', items: [w('Help', 'ਮਦਦ', 'मदद')], icon: 'help-circle' }, w(
       'Answers in plain words about what this does and how to stop it.',
       'ਇਹ ਕੀ ਕਰਦਾ ਹੈ ਅਤੇ ਕਿਵੇਂ ਬੰਦ ਕਰਨਾ ਹੈ, ਸੌਖੇ ਸ਼ਬਦਾਂ ਵਿੱਚ।',

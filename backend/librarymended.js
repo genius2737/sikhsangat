@@ -7,6 +7,8 @@
 // How each was proved the same recording: handover/31dec/parts/job-H.md in the notes. The two SikhNet files were compared
 // with the piece SikhLive still has: the same sound at the same second, and they play to the end. SikhNet's play address
 // answers with the audio file, as the paath rows already use it (src/data/seed/bani_audio.json). Zero dependencies.
+const crypto = require('crypto');
+
 const LIVE = 'https://sikhlive.com/';
 const SIKHNET = { credit: 'Source: SikhNet Play (play.sikhnet.com)' };
 const MASKEEN = `${LIVE}sant%20maskeen%20ji/MP3--2045-BRAHM%20DA%20GYAN%20%5BGIANI%20SANT%20SINGH%20MASKIN%5D/`;
@@ -30,6 +32,22 @@ const MENDED = Object.freeze({
   },
 });
 
+// Six more that stay out of the app by themselves (owner, 31 December 2026: replace the dead and cut ones, hide the rest).
+// The same recording is already there under another row, or (Bibi Rajni) whole on the page Dhadi Vaar.
+// An id is made from the link it was imported with, so a row whose link has been changed since is not hidden.
+// "Show" in the dashboard brings one back: library-settings.json then holds { tracks: { "<id>": true } }.
+const HIDDEN = Object.freeze({
+  c383ce1e7be6: 'Brahm Da Gyan Part-02: dead link, a copy of 6a0404379e3d',
+  cc69c3f8decf: 'Brahm Da Gyan Part-02: dead link, a copy of 6a0404379e3d',
+  dd6e47ca9e98: 'Brahm Da Gyan Part-02: dead link, a copy of 6a0404379e3d',
+  '282f8ad5ca26': 'Anand Sahib Viakhya Part 11: dead link, the working one is 94b53aa0a116',
+  '92508a50599d': 'Baajigar Dank Bajayee: dead link, the working one is db34a4b12c47',
+  b6b6c10023a0: 'Parsang Bibi Rajni: stops at 23:47 of 51:39, whole on the page Dhadi Vaar',
+});
+const trackId = (url) => crypto.createHash('sha1').update(url).digest('hex').slice(0, 12);
+const inHidden = (id) => Object.hasOwn(HIDDEN, id);
+const hiddenByItself = (t) => inHidden(t.id) && trackId(t.url) === t.id;
+
 const mend = (t) => { const m = t && Object.hasOwn(MENDED, t.id) ? MENDED[t.id] : null; return m && t.url === m.was ? { ...t, ...m.now } : t; };
 
-module.exports = { MENDED, mend };
+module.exports = { MENDED, mend, HIDDEN, inHidden, hiddenByItself, trackId };

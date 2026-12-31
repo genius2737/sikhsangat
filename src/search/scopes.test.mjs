@@ -228,4 +228,11 @@ test('Dhadi: the name itself comes before the names that only sound like it, eac
   assert.match(read('../officiallinks/OfficialLinks.tsx'), /closestFirst\(filterRows\(rows, q, TEXT_OF\.link\), q, TEXT_OF\.link\)/);
 });
 
+test('the page for a theme is not followed by banis whose code only holds its letters (थीम, 31 Dec 2026)', () => {
+  const id = (x) => x, banis = ['ਥਿਤੀ ਮਹਲਾ ੫ thitim5', 'ਰੁਤੀ rutim5'];
+  for (const q of ['थीम', 'ਥੀਮ']) assert.deepEqual(filterRows(banis, q, id), []);
+  assert.deepEqual(filterRows(banis, 'थिती', id), [banis[0]]);
+  assert.deepEqual(filterRows(banis, 'thitim5', id), [banis[0]]);
+});
+
 console.log(`${passed} search scope tests passed`);

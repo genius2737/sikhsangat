@@ -97,6 +97,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Saved | ਸੰਭਾਲਿਆ ਹੋਇਆ | सहेजा हुआ |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Saved | ਸੰਭਾਲਿਆ ਗਿਆ | सहेजा गया |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Choose folders if you like. Each choice is kept at once, on this phone. | ਚਾਹੋ ਤਾਂ ਫੋਲਡਰ ਚੁਣੋ। ਹਰ ਚੋਣ ਉਸੇ ਵੇਲੇ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। | चाहें तो फ़ोल्डर चुनें। हर चुनाव तुरंत इसी फ़ोन में रखा जाता है। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Saved. It is in More, under Saved. | ਸੰਭਾਲ ਲਿਆ। ਇਹ “ਹੋਰ” ਵਿੱਚ “ਸੰਭਾਲੇ ਹੋਏ” ਹੇਠਾਂ ਹੈ। | सहेज लिया। यह “और” में “सहेजे गए” के नीचे है। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Add to folder | ਫੋਲਡਰ ਵਿੱਚ ਪਾਓ | फ़ोल्डर में रखें |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Done | ਹੋ ਗਿਆ | हो गया |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | New folder | ਨਵਾਂ ਫੋਲਡਰ | नया फ़ोल्डर |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Folder name | ਫੋਲਡਰ ਦਾ ਨਾਮ | फ़ोल्डर का नाम |
@@ -6061,13 +6063,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/index.tsx:41 | label | Nitnem |
-| app/(tabs)/index.tsx:41 | label | Guru Granth Sahib |
-| app/(tabs)/index.tsx:41 | label | Sankat Mochan Shabad |
-| app/(tabs)/index.tsx:41 | label | Gurdwaras |
-| app/(tabs)/index.tsx:42 | label | Simran |
-| app/(tabs)/index.tsx:42 | label | Calendar |
-| app/(tabs)/index.tsx:42 | label | Sakhis |
+| app/(tabs)/index.tsx:40 | label | Nitnem |
+| app/(tabs)/index.tsx:40 | label | Guru Granth Sahib |
+| app/(tabs)/index.tsx:40 | label | Sankat Mochan Shabad |
+| app/(tabs)/index.tsx:40 | label | Gurdwaras |
+| app/(tabs)/index.tsx:41 | label | Simran |
+| app/(tabs)/index.tsx:41 | label | Calendar |
+| app/(tabs)/index.tsx:41 | label | Sakhis |
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
 | app/(tabs)/nitnem.tsx:108 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:30 | title | Simran |
