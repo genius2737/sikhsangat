@@ -16,7 +16,7 @@
 // No audio is downloaded, stored or proxied: each entry carries the source's own link, and Library tracks keep their
 // own https link on sikhlive.com, which the phone streams directly. Credit is on every entry.
 
-const { filterRows, keyOf, soundScore } = require('./searchkey.js');
+const { findRows, keyOf, soundScore } = require('./searchkey.js');
 const Media = require('./mediaresolve.js');
 const pageAudio = require('./pageaudio.js');
 
@@ -318,7 +318,9 @@ function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', 
   const order = (e) => (e.raga ? RAGA_BY_ID.get(e.raga).n : 99);
   let hits = entries.filter((e) => (!raga || (raga === UNKNOWN ? !e.raga : e.raga === raga)) && (!ragi || e.ragi === ragi || ragiSet.has(e.ragi)) && (!from || e.from === from)
     && (!source || e.source === source) && (!play || e.play === play) && (!karaoke || !!e.karaoke) && (!tune || (!!e.karaoke && !!e.tune)) && (!grade || e.karaoke === grade));
-  if (words.length) hits = scoped ? filterRows(hits, q, hay) : hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
+  let near = false; // only spelled like what was typed: the Search screen leaves them out when another section has the words themselves
+  if (words.length && scoped) ({ rows: hits, near } = findRows(hits, q, hay));
+  else if (words.length) hits = hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
   const isList = (e) => (e.from === 'list' ? 0 : 1);
   hits = hits.map((e, i) => ({ e, i })).sort((a, b) => order(a.e) - order(b.e) || isList(a.e) - isList(b.e)
     || (isList(a.e) === 0 ? a.i - b.i : 0)
@@ -334,7 +336,7 @@ function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', 
   }
   const lim = Math.max(1, Math.min(maxLimit, Number(limit) | 0 || 50));
   const off = Math.max(0, Number(offset) | 0);
-  return { total: hits.length, sing: hits.filter((e) => e.karaoke).length, offset: off, limit: lim, items: hits.slice(off, off + lim) };
+  return { total: hits.length, sing: hits.filter((e) => e.karaoke).length, offset: off, limit: lim, items: hits.slice(off, off + lim), ...(near ? { near } : {}) };
 }
 
 // What the app gets for one entry (no dashboard fields).

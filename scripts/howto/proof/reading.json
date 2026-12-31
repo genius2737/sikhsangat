@@ -66,7 +66,7 @@
 {"page": "sggs", "slide": "Raags and their Angs", "at": "/sggs", "see": "Raags and their Angs", "act": ["press:Raags and their Angs", "press:Majh"], "to": "/sggs?ang=94"},
 {"page": "sggs", "slide": "Saved Angs", "at": "/sggs?ang=917", "see": "Save", "act": ["press:=Save", "open:/sggs"], "then": ["Saved Angs", "Ang 917"]},
 {"page": "sggs", "slide": "Next and previous Ang", "at": "/sggs?ang=917", "see": ["Previous Ang, 916", "Next Ang, 918", "Search and index", "Ang number"], "act": "press:Next Ang, 918", "to": "/sggs?ang=918"},
-{"page": "sggs", "slide": "Vyakhya", "at": "/sggs?ang=917", "see": "Vyakhya", "act": ["press:=Vyakhya", "press:Path with vyakhya"], "then": "Read the written vyakhya"},
+{"page": "sggs", "slide": "Vyakhya", "at": "/sggs?ang=917", "see": "Vyakhya", "act": ["press:=Vyakhya", "press:Paath with vyakhya"], "then": "Read the written vyakhya"},
 {"page": "sggs", "slide": "Listen to the paath", "at": "/sggs?ang=917", "see": "Listen to the paath", "act": "press:Listen to the paath"},
 {"page": "sggs", "slide": "Text size", "at": "/sggs?ang=917", "see": "Text size", "act": "press:Text size. Reading", "then": ["Larger text", "Hindi letters", "Meaning under each line", "Larivaar", "Ang slider"]},
 {"page": "sggs", "slide": "Auto-scroll", "at": "/sggs?ang=917", "see": "Auto-scroll", "act": "press:Auto-scroll", "then": "Scrolling speed"},
@@ -87,7 +87,7 @@
 {"page": "amritvela-routine", "slide": "Wake up to it", "at": "/amritvela-routine", "see": [], "note": "Phone app only", "code": "app/amritvela-routine/index.tsx:142"},
 {"page": "amritvela-routine/read", "slide": "Stop for now", "at": "/amritvela-routine/read", "see": "Stop for now", "act": "press:Stop for now", "to": "/amritvela-routine"},
 {"page": "amritvela-routine/read", "slide": "Skip", "at": "/amritvela-routine/read", "see": "Skip. Next: Jaap Sahib", "act": "press:Skip. Next", "to": "/amritvela-routine/read?step=1"},
-{"page": "amritvela-routine/read", "slide": "Vyakhya", "at": "/amritvela-routine/read", "see": "Vyakhya", "act": ["press:=Vyakhya", "press:Path with vyakhya"], "then": ["Sleep timer", "Read the written vyakhya"]},
+{"page": "amritvela-routine/read", "slide": "Vyakhya", "at": "/amritvela-routine/read", "see": "Vyakhya", "act": ["press:=Vyakhya", "press:Paath with vyakhya"], "then": ["Sleep timer", "Read the written vyakhya"]},
 {"page": "amritvela-routine/read", "slide": "Listen along", "at": "/amritvela-routine/read", "see": "Show the whole player", "act": "press:Show the whole player", "then": "Volume"},
 {"page": "amritvela-routine/read", "slide": "Letters and meanings", "at": "/amritvela-routine/read", "see": "Letters and meanings", "act": "press:Change the letters", "then": ["Hindi letters", "English letters", "Meaning under each line"]},
 {"page": "amritvela-routine/read", "slide": "Text size", "at": "/amritvela-routine/read", "see": "Text size", "act": ["press:Text size. Reading", "press:Larger text"], "then": ["Larger text, now 26", "Larivaar"]},
@@ -152,5 +152,5 @@
 {"page": "vyakhya/topic", "slide": "Sleep timer", "at": "/vyakhya/topic?key=bani%3A2", "see": ["Sleep timer", "30 min"], "act": "press:Stop playing after 30 minutes"},
 {"page": "vyakhya/topic", "slide": "More katha", "at": "/vyakhya/topic?key=bani%3A2", "see": "Plays in the app’s player", "act": "press:Katha: Japji Sahib", "to": "/view"},
 {"page": "vyakhya/topic", "slide": "Read the written vyakhya", "at": "/vyakhya/topic?key=bani%3A2", "see": "Read the written vyakhya", "act": "press:Read the written vyakhya", "to": "/view"},
-{"page": "vyakhya/topic", "slide": "Read the path", "at": "/vyakhya/topic?key=bani%3A2", "see": "Read the path", "act": "press:Read the path", "to": "/bani/2"}
+{"page": "vyakhya/topic", "slide": "Read the paath", "at": "/vyakhya/topic?key=bani%3A2", "see": "Read the paath", "act": "press:Read the paath", "to": "/bani/2"}
 ]

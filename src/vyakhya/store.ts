@@ -1,4 +1,4 @@
-// Vyakhya on the phone only: the Path only / Path with vyakhya choice, the speaker picked per bani or Ang range, and
+// Vyakhya on the phone only: the Paath only / Paath with vyakhya choice, the speaker picked per bani or Ang range, and
 // where each katha and each Sehaj Paath recording was left (so it resumes there). Nothing here leaves the phone.
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
