@@ -110,7 +110,7 @@ test('BaniDB\'s other letters and meanings of one line, unchanged; Gurmukhi give
 // The owner, 31 Dec 2026: the Hindi meaning was there, but behind a closed row, and was not found.
 test('the three meanings are buttons in sight, each by its own name; the letters open from a button above them', () => {
   const c = read('src/reading/LanguageChooser.tsx'), at = c.indexOf('export function LanguageChooser'), body = c.slice(at, c.indexOf('\nfunction Hint', at));
-  assert.ok(body.indexOf('<MeaningPills own={own} ownNames />') > 0 && body.indexOf('<MeaningPills') < body.indexOf('{open ?'), 'not behind the button');
+  assert.ok(body.indexOf('<MeaningPills own={own} ownNames />') > 0 && body.indexOf('<MeaningPills') < body.indexOf('{open ? ('), 'not behind the button');
   assert.match(c, /LANG_OWN = \{ pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी', en: 'English' \}/);
 });
 

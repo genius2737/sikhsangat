@@ -37,7 +37,7 @@ function MeaningPills({ own, ownNames }: { own: Props['own']; ownNames?: boolean
   const shared = useMeaningChoice();
   const { prefs } = own?.choice ?? shared;
   const set = own?.set ?? setMeaningPrefs;
-  return <>{readerMeaningOrder(ownNames || on('meanings_punjabi')).map((k) => <Pill key={k} label={ownNames ? LANG_OWN[k] : rt(k, lang)} active={prefs[k]} icon={prefs[k] ? 'checkmark' : undefined} accessibilityLabel={`${rt('meanings', lang)}: ${rt(k, lang)}`} onPress={() => set(toggleMeaningRow(prefs, k))} />)}</>;
+  return <>{readerMeaningOrder(on('meanings_punjabi')).map((k) => <Pill key={k} label={ownNames ? LANG_OWN[k] : rt(k, lang)} active={prefs[k]} icon={prefs[k] ? 'checkmark' : undefined} accessibilityLabel={`${rt('meanings', lang)}: ${rt(k, lang)}`} onPress={() => set(toggleMeaningRow(prefs, k))} />)}</>;
 }
 
 // The letters of the Gurbani. The Gurmukhi is not turned off by a press alone (people press it to come back to it): it is asked first.

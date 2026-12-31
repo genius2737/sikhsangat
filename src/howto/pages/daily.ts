@@ -292,9 +292,9 @@ export default [
       'ਸਿਰਫ਼ ਸੁਣਨ ਲਈ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਦਬਾਓ। ਇਹ ਤੁਹਾਡੀ ਗਿਣਤੀ ਵਿੱਚ ਨਹੀਂ ਜੁੜਦੀਆਂ।',
       'सिर्फ़ सुनने के लिए कोई रिकॉर्डिंग दबाएँ। ये आपकी गिनती में नहीं जुड़तीं।'), { at: 'end', on: ['rakhya'] }),
     s(LETTERS, { k: 'reading', does: 'meaning' }, w(
-      'Press ਪੰਜਾਬੀ, हिंदी or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
-      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, हिंदी ਜਾਂ English ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
-      'हर लाइन के नीचे अर्थ के लिए ਪੰਜਾਬੀ, हिंदी या English दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'end', on: ['rakhya'] }),
+      'Press Punjabi, Hindi or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
+      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+      'हर लाइन के नीचे अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'end', on: ['rakhya'] }),
     s('Open in the Shabad reader', { k: 'button', icon: 'book', tone: 'ghost' }, w(
       'Opens the same shabad in Kirtan Pothi, with bigger letters, a night page and a page that moves by itself.',
       'ਇਹੀ ਸ਼ਬਦ ਕੀਰਤਨ ਪੋਥੀ ਵਿੱਚ ਖੋਲ੍ਹਦਾ ਹੈ, ਜਿੱਥੇ ਵੱਡੇ ਅੱਖਰ, ਰਾਤ ਵਾਲਾ ਪੇਜ ਅਤੇ ਆਪੇ ਚੱਲਣ ਵਾਲਾ ਪੇਜ ਹੈ।',
@@ -314,9 +314,9 @@ export default [
       'ਹਰ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਸਾਰੇ ਸ਼ਬਦ ਇੱਕ ਤੋਂ ਬਾਅਦ ਇੱਕ ਹਨ। ਚਲਾਉਣ ਲਈ ਦਬਾਓ, ਰੋਕਣ ਲਈ ਫਿਰ ਦਬਾਓ।',
       'हर रिकॉर्डिंग में सारे शबद एक के बाद एक हैं। चलाने के लिए दबाएँ, रोकने के लिए फिर दबाएँ।'), { at: 'top', on: ['rakhya'] }),
     s(LETTERS, { k: 'reading', does: 'meaning' }, w(
-      'Press ਪੰਜਾਬੀ, हिंदी or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
-      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, हिंदी ਜਾਂ English ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
-      'हर लाइन के नीचे अर्थ के लिए ਪੰਜਾਬੀ, हिंदी या English दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top', on: ['rakhya'] }),
+      'Press Punjabi, Hindi or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
+      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+      'हर लाइन के नीचे अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top', on: ['rakhya'] }),
     s('Read and listen', { k: 'rows', items: [SHABAD, SHABAD2], numbers: true, right: 'chevron-down', pick: 1 }, w(
       'One shabad is open at a time. Press another to open it and read it with its meaning. Press it again to close it.',
       'ਇੱਕ ਵੇਲੇ ਇੱਕ ਸ਼ਬਦ ਖੁੱਲ੍ਹਾ ਰਹਿੰਦਾ ਹੈ। ਦੂਜੇ ਨੂੰ ਦਬਾਓ, ਉਹ ਅਰਥ ਸਮੇਤ ਖੁੱਲ੍ਹੇਗਾ। ਬੰਦ ਕਰਨ ਲਈ ਫਿਰ ਦਬਾਓ।',
@@ -434,9 +434,9 @@ export default [
       'ਅੰਗ, ਰਾਗ ਅਤੇ ਲਿਖਣ ਵਾਲੇ ਦਾ ਨਾਂ ਸਭ ਤੋਂ ਉੱਪਰ ਹਨ। ਸ਼ਬਦ ਦਾ ਨੰਬਰ ਅਤੇ ਸਤਿਕਾਰ ਬਾਰੇ ਦੋ ਗੱਲਾਂ ਪੜ੍ਹਨ ਲਈ ਇੱਥੇ ਦਬਾਓ।',
       'अंग, राग और लिखने वाले का नाम सबसे ऊपर हैं। शबद का नंबर और आदर के बारे में दो बातें पढ़ने के लिए यहाँ दबाएँ।'), { at: 'top', on: ['pothi'] }),
     s(LETTERS, { k: 'reading', does: 'meaning' }, w(
-      'Press ਪੰਜਾਬੀ, हिंदी or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
-      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, हिंदी ਜਾਂ English ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
-      'हर लाइन के नीचे अर्थ के लिए ਪੰਜਾਬੀ, हिंदी या English दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top', on: ['pothi'] }),
+      'Press Punjabi, Hindi or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
+      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+      'हर लाइन के नीचे अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top', on: ['pothi'] }),
     s(w('Mark a line', 'ਪੰਗਤੀ ’ਤੇ ਨਿਸ਼ਾਨ', 'लाइन पर निशान'), { k: 'reading', does: 'mark' }, w(
       'Press a line and it is marked, so you do not lose your place while you read or sing.',
       'ਕਿਸੇ ਪੰਗਤੀ ਨੂੰ ਦਬਾਓ, ਉਸ ’ਤੇ ਨਿਸ਼ਾਨ ਲੱਗ ਜਾਂਦਾ ਹੈ, ਪੜ੍ਹਦੇ ਜਾਂ ਗਾਉਂਦੇ ਥਾਂ ਨਹੀਂ ਗੁਆਚਦੀ।',

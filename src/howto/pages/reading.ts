@@ -25,9 +25,9 @@ const LANGUAGES = [w('English', 'ਅੰਗਰੇਜ਼ੀ', 'अंग्रे�
 
 // Every page with a Gurbani text has the same reader (src/Reader.tsx), so its buttons are told the same way on each.
 const letters = (): Slide => s(LETTERS, { k: 'reading', does: 'meaning' }, w(
-  'Press ਪੰਜਾਬੀ, हिंदी or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
-  'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, हिंदी ਜਾਂ English ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
-  'हर लाइन के नीचे अर्थ के लिए ਪੰਜਾਬੀ, हिंदी या English दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top' });
+  'Press Punjabi, Hindi or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
+  'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+  'हर लाइन के नीचे अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top' });
 const size = (): Slide => s(w('Text size', 'ਸਾਈਜ਼', 'साइज़'), { k: 'reading', does: 'bigger', by: 'text' }, w(
   'Press the T, then A+ for bigger letters or A− for smaller ones. Larivaar, the words joined without gaps, is there too.',
   'T ਦਬਾਓ, ਫਿਰ ਵੱਡੇ ਅੱਖਰਾਂ ਲਈ A+ ਜਾਂ ਛੋਟਿਆਂ ਲਈ A−। ਲੜੀਵਾਰ, ਯਾਨੀ ਬਿਨਾਂ ਥਾਂ ਛੱਡੇ ਜੁੜੇ ਸ਼ਬਦ, ਵੀ ਉੱਥੇ ਹੀ ਹੈ।',
@@ -176,10 +176,10 @@ export default [
       'Press here to read the whole shabad that this line comes from.',
       'ਇਹ ਪੰਗਤੀ ਜਿਸ ਸ਼ਬਦ ਵਿੱਚੋਂ ਹੈ, ਉਹ ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹਨ ਲਈ ਇੱਥੇ ਦਬਾਓ।',
       'यह लाइन जिस शबद की है, वह पूरा शबद पढ़ने के लिए यहाँ दबाएँ।'), { at: 'top' }),
-    s(LETTERS, { k: 'pills', items: ['ਪੰਜਾਬੀ', 'हिंदी', 'English'], pick: 1 }, w(
-      'Press ਪੰਜਾਬੀ, हिंदी or English for the meaning. The picture shows one meaning. Letters, above them, changes the letters under the line.',
-      'ਅਰਥ ਲਈ ਪੰਜਾਬੀ, हिंदी ਜਾਂ English ਦਬਾਓ। ਤਸਵੀਰ ਵਿੱਚ ਇੱਕ ਅਰਥ ਆਉਂਦਾ ਹੈ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਪੰਗਤੀ ਹੇਠਲੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
-      'अर्थ के लिए ਪੰਜਾਬੀ, हिंदी या English दबाएँ। तस्वीर में एक अर्थ आता है। ऊपर का “अक्षर” बटन लाइन के नीचे के अक्षर बदलता है।'), { at: 'middle', on: ['quote_meaning_toggle'] }),
+    s(LETTERS, { k: 'pills', items: LANGUAGES, pick: 2 }, w(
+      'Press Punjabi, Hindi or English for the meaning. The picture shows one meaning. Letters, above them, changes the letters under the line.',
+      'ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ। ਤਸਵੀਰ ਵਿੱਚ ਇੱਕ ਅਰਥ ਆਉਂਦਾ ਹੈ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਪੰਗਤੀ ਹੇਠਲੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+      'अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ। तस्वीर में एक अर्थ आता है। ऊपर का “अक्षर” बटन लाइन के नीचे के अक्षर बदलता है।'), { at: 'middle', on: ['quote_meaning_toggle'] }),
     s(w('Card or wallpaper', 'ਕਾਰਡ ਜਾਂ ਵਾਲਪੇਪਰ', 'कार्ड या वॉलपेपर'), { k: 'pills', items: [w('Card', 'ਕਾਰਡ', 'कार्ड'), w('Wallpaper', 'ਵਾਲਪੇਪਰ', 'वॉलपेपर')], pick: 1 }, w(
       'Card is a picture to send. Wallpaper is a tall picture for the screen of your phone.',
       '“ਕਾਰਡ” ਭੇਜਣ ਵਾਲੀ ਤਸਵੀਰ ਹੈ। “ਵਾਲਪੇਪਰ” ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਸਕ੍ਰੀਨ ਲਈ ਲੰਮੀ ਤਸਵੀਰ ਹੈ।',

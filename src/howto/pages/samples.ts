@@ -57,9 +57,9 @@ export default [
       'T ਦਬਾਓ, ਫਿਰ ਵੱਡੇ ਅੱਖਰਾਂ ਲਈ A+ ਜਾਂ ਛੋਟਿਆਂ ਲਈ A−। ਐਪ ਤੁਹਾਡੀ ਪਸੰਦ ਯਾਦ ਰੱਖਦੀ ਹੈ।',
       'T दबाएँ, फिर बड़े अक्षरों के लिए A+ या छोटे के लिए A−। ऐप आपकी पसंद याद रखता है।'), { at: 'foot' }),
     s(w('Meaning language', 'ਅਰਥ ਦੀ ਭਾਸ਼ਾ', 'अर्थ की भाषा'), { k: 'reading', does: 'meaning' }, w(
-      'Press ਪੰਜਾਬੀ, हिंदी or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
-      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, हिंदी ਜਾਂ English ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
-      'हर लाइन के नीचे अर्थ के लिए ਪੰਜਾਬੀ, हिंदी या English दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top' }),
+      'Press Punjabi, Hindi or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
+      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+      'हर लाइन के नीचे अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top' }),
     s(w('Larivaar', 'ਲੜੀਵਾਰ', 'लड़ीवार'), { k: 'reading', does: 'join', by: 'text' }, w(
       'Under T: the words are written joined together, without gaps, as in the old hand-written birs.',
       'T ਹੇਠਾਂ: ਸ਼ਬਦ ਬਿਨਾਂ ਥਾਂ ਛੱਡੇ, ਜੁੜੇ ਹੋਏ ਲਿਖੇ ਜਾਂਦੇ ਹਨ, ਜਿਵੇਂ ਹੱਥ ਨਾਲ ਲਿਖੀਆਂ ਪੁਰਾਣੀਆਂ ਬੀੜਾਂ ਵਿੱਚ।',

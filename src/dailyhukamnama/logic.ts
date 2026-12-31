@@ -259,11 +259,11 @@ export function cleanPrefs(raw: unknown): { lang: Lang } {
 
 // ---------- one Hukamnama for every screen (src/dailyhukamnama/current.ts) ----------
 // A day made from BaniDB's own /hukamnamas/today: the text only, no audio and no time of issue.
-export function dayFromVerses(m: { date: string | null; ang: number | null; verses: { id: string; header?: number; gurmukhi: string; english: string; translit: string; ang?: number; punjabi?: string; hindi?: string; hindiTranslit?: string; meant?: boolean }[] }): HukamDay | null {
+export function dayFromVerses(m: { date: string | null; ang: number | null; verses: { id: string; header?: number; gurmukhi: string; english: string; translit: string; ang?: number; punjabi?: string; hindi?: string; hindiTranslit?: string }[] }): HukamDay | null {
   return cleanDay({
     date: m.date, ang: m.ang,
-    // Prof. Sahib Singh's Punjabi meaning is the mark; the app's own mapper (src/api/banidb.ts) says when it is somebody else's.
-    lines: m.verses.map((v) => ({ id: Number(v.id), header: v.header, meant: v.meant ?? !!v.punjabi, ang: v.ang, gurmukhi: v.gurmukhi, translit: v.translit, translitHi: v.hindiTranslit, english: v.english, punjabi: v.punjabi, hindi: v.hindi })),
+    // The app's own mapper (src/api/banidb.ts) takes the Punjabi meaning from Prof. Sahib Singh alone, so it is the mark.
+    lines: m.verses.map((v) => ({ id: Number(v.id), header: v.header, meant: !!v.punjabi, ang: v.ang, gurmukhi: v.gurmukhi, translit: v.translit, translitHi: v.hindiTranslit, english: v.english, punjabi: v.punjabi, hindi: v.hindi })),
   });
 }
 // A saved day (its own kept copy) with what the server's record adds to it: the audio, the time of issue and the line

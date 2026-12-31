@@ -16,10 +16,9 @@ const BASE = 'https://api.banidb.com/v2';
 // were kept don't have them. In Dasam Granth banis they are the Dasam Granth page and BaniDB's running line counter, not
 // an SGGS Ang: never show them as one (sggsAng in src/library/wordsync.ts tells the two apart).
 // hindi and hindiTranslit are filled wherever BaniDB returns them (SGGS by Ang, Nitnem banis, Hukamnama: checked live
-// 2026-12-01, translation.hi.ss / .sts and transliteration.hi). punjabi is Prof. Sahib Singh's (translation.pu.ss.unicode); where he has none,
-// the Faridkot Teeka's or BaniDB's own, as in the Granths screens (src/sources/logic.ts), and `meant: false` marks that (a Hukamnama's
-// heading is known by it, src/dailyhukamnama/logic.ts).
-export type Verse = { header?: number; paragraph?: number; id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string; meant?: boolean };
+// 2026-12-01, translation.hi.ss / .sts and transliteration.hi). punjabi here is translation.pu.ss.unicode; the Granths
+// screens have their own mapper with more fallbacks (src/sources/logic.ts).
+export type Verse = { header?: number; paragraph?: number; id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string };
 
 // The first non-empty text, without the spaces BaniDB sometimes leaves at either end (a Punjabi meaning ending "। "),
 // as every other BaniDB mapper in the app (src/sources, src/pothi, backend) reads it. Nothing inside is changed.
@@ -43,9 +42,8 @@ export function toVerse(raw: any, i = 0): Verse {
   if (Number.isInteger(line?.lineNo)) v.line = line.lineNo;
   const hindi = pick(line?.translation?.hi?.ss, line?.translation?.hi?.sts);
   const hindiTranslit = pick(tl.hi, tl.hindi);
-  const pu = line?.translation?.pu, singh = pick(pu?.ss?.unicode), punjabi = singh || pick(pu?.ft?.unicode, pu?.bdb?.unicode);
+  const punjabi = pick(line?.translation?.pu?.ss?.unicode);
   if (punjabi) v.punjabi = punjabi;
-  if (punjabi && !singh) v.meant = false;
   if (hindi) v.hindi = hindi;
   // BaniDB fills the Hindi transliteration with the Gurmukhi itself where it has none: kept only when it is Devanagari.
   if (hindiTranslit && /[\u0900-\u097F]/.test(hindiTranslit)) v.hindiTranslit = hindiTranslit;
