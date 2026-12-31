@@ -14,6 +14,8 @@ const EMBED_VOLUME_NOTE = "To make it louder, use your phone's own buttons.";
 const OFF_AIR = 'This station is not live right now. It is offered again in an hour.';
 import { reportFailure } from './report';
 import { useListen } from './PlayerProvider';
+import { SaveButton } from '@/favourites/FavSheet';
+import { saveLink } from '@/favourites/recordings';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import { embedSupportOf } from './volume';
 import { markOffAir } from './useUnavailable';
@@ -22,7 +24,7 @@ import LivePlayer from '@/amritvela/Player';
 import type { LiveReport } from '@/amritvela/logic';
 import { isLiveEmbed, RADIO_VOLUME_TEXT, radioVolumeMode, withJsApi } from '@/radio/logic';
 
-export type EmbedStation = { list: 'radio' | 'kirtan'; id: string; title: string; credit: string; embed: string; url: string };
+export type EmbedStation = { list: 'radio' | 'kirtan'; id: string; title: string; credit: string; embed: string; url: string; saveKey?: string }; // saveKey: a station's own favourite key (one for all its sound qualities)
 
 // volumeOn: feat_radio_volume. Off, the card is exactly as before.
 export default function EmbedCard({ station, onClose, volumeOn }: { station: EmbedStation; onClose: () => void; volumeOn?: boolean }) {
@@ -59,6 +61,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name="radio-outline" size={18} color={t.accent} />
         <Text style={[typo('label', ct('Live radio')), { color: t.onNavySub, flex: 1 }]}>{ct('Live radio')}</Text>
+        <SaveButton onNavy item={station.list === 'radio' ? { key: station.saveKey || `radio:${station.id}`, title: station.title } : saveLink(station.embed || station.url, station.title)} />
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={ct("Close the station's player")} hitSlop={8}
           style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
           <Text style={[typo('label', ct('Close')), { color: t.onNavy }]}>{ct('Close')}</Text>

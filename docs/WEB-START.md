@@ -124,3 +124,12 @@ In `__common`, loaded at the start because two parts share it (227 KB plain, 71 
 Not measured: the time on a real phone and a slow line. With the offline switch (`feat_web_offline`) on, a part never opened online is not there offline: it says so and offers Try again. Before, one opening kept every screen but Learn and Harmonium.
 
 Largest left in the first script in that build: the Punjabi and Hindi words of every screen, about a third of it. They are read in for an English reader too (`src/chrome/strings.ts`, `src/listen/words.ts` and others).
+
+## The first opening on slow mobile data (31 December 2026)
+
+Measured with a phone's speed (4x slower processor) on slow 4G (1,600 kbit/s, 150 ms), nothing kept from before. Seconds until the app shows: English 10.4 to 7.4, Punjabi 14.8 to 9.4, Hindi 14.8 to 9.5. On slow 3G, English 29.2 to 24.9. Nothing was taken out.
+
+- **Letters.** `public/assets/web-fonts/*.woff2` are the same letters as the app's ttf files, packed smaller. `public/index.html` names them, so expo-font finds them there, and a browser takes only the ones a page uses. The ttf files stay as the second choice. After changing a font: `pip install fonttools brotli`, then `python3 scripts/fonts/web-fonts.py`. `scripts/test-design-rules.mjs` checks that they match.
+- **The short starting answer.** `GET /api/content/start` (2 to 3 KB) has the settings, the words and the short lists that the first page needs. `public/index.html` asks for it at once, only when nothing is kept on the device. The whole `/api/content` is asked for after the first page is drawn (`src/offline/firstPage.ts`), or at once if the short answer does not come. A new list needed on the first page goes in `START_LISTS` in `backend/server.js`.
+- **Reminders.** A browser has no phone reminders, so the website takes `src/phoneNotifications.web.ts` in place of the expo-notifications package. The phone app is unchanged. Import from `@/phoneNotifications`, never from the package.
+- **Sankat Mochan.** The first script needs only the counts (`src/rakhya/practice.ts`). The list of shabads is in the `pothi` part, and so is the Saved page, which shows them. If a page of another part imports `src/rakhya/storage.ts`, everybody loads the list again; `src/offline/lazy.test.mjs` watches the first script.

@@ -50,6 +50,7 @@ const FILL_ONCE = {
   personalities: ['summaryPa', 'summaryHi', 'bodyPa', 'bodyHi'],
   historic_gurdwaras: ['historyPa', 'historyHi'],
   gurus: ['essencePa', 'essenceHi', 'summaryPa', 'summaryHi', 'teachingsPa', 'teachingsHi'], // not a Review list: only these fields are filled, no row is ever added
+  names: ['meaningPa', 'meaningHi'], // baby names (31 Dec 2026): the same; new names come only by `npm run seed:names`
 };
 
 // Map points we shipped in the wrong place (26 Dec 2026: Muktsar was 20 km off, others stood on the middle of the town).
@@ -73,6 +74,8 @@ const MOVED = {
   },
 };
 // Links to recordings (backend/paathaudio.js, backend/granthaudio.js): not in the Review queue, their Approve is on the list itself.
+// names-seed.json is the record of backend/scripts/seed-names.js, which reads it as a list of ids, so this record has its own file.
+const RECORD_FILE = { names: 'names-filled.json' };
 const PERMISSION_LISTS = ['bani_audio', 'granth_audio'];
 const pointLine = (v) => String(v == null ? '' : v).split(/\r?\n/).find((l) => l.startsWith('Map point:')) || '';
 const num = (v) => (String(v == null ? '' : v).trim() ? Number(v) : NaN);
@@ -121,7 +124,7 @@ function syncStarters(dataDir, seedDir) {
     try {
       const seed = readJson(path.join(seedDir, `${list}.json`), null);
       if (!Array.isArray(seed)) continue;
-      const file = path.join(dataDir, `${list}.json`), recFile = path.join(dataDir, `${list}-seed.json`);
+      const file = path.join(dataDir, `${list}.json`), recFile = path.join(dataDir, RECORD_FILE[list] || `${list}-seed.json`);
       const rec = readJson(recFile, null);
       const before = rec && rec.applied && typeof rec.applied === 'object' ? rec.applied : null;
       const stored = readJson(file, null);

@@ -77,6 +77,8 @@ export const TEXT_OF = {
   topic: (t: { title?: string; detail?: string }) => join(t.title, t.detail),
   shabad: (r: { first?: string; label?: string; ang?: number | null; writer?: string; raag?: string }) => join(r.first, r.label, r.writer, r.raag, r.ang ? `Ang ${r.ang}` : ''),
 };
+// A name's Punjabi and Hindi meanings: searched only as they are written (filterRows' fourth value).
+export const nameMeanings = (n: { meaningPa?: string; meaningHi?: string }) => join(n.meaningPa, n.meaningHi);
 
 // ---------- words ----------
 

@@ -6,6 +6,8 @@ import { router, type Href } from 'expo-router';
 import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
+import { SaveButton } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import { useListen } from '@/listen/PlayerProvider';
 import type { ListenItem } from '@/listen/logic';
 import { useSehajTracks } from './lazyTracks';
@@ -78,6 +80,7 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
         <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text>
         {shared.length ? <Text style={[typo('small', also), { color: t.sub }]}>{also}</Text> : null}
       </Pressable>
+      {index >= 0 ? <SaveButton item={saveListen(ITEMS[index], API_URL)} /> : null}
       {index >= 0 ? (
         <Pressable
           onPress={() => press(ITEMS[index].key)}

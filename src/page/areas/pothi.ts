@@ -8,5 +8,6 @@ export { default as rakhya } from '../../../app/rakhya/index';
 export { default as rakhyaList } from '../../../app/rakhya/list';
 export { default as rakhyaShabad } from '../../../app/rakhya/shabad';
 export { default as rakhiya } from '../../../app/rakhya/rakhiya';
-// The saved shabads on the Saved page (src/rakhya/SavedShabads.tsx), here because their list is.
-export { default as rakhyaSaved } from '../../rakhya/SavedList';
+// The Saved page is here too: it shows the shabads of Sankat Mochan (src/rakhya/saved.ts), whose list must not be in two parts, or
+// everybody loads it at the first opening (docs/WEB-START.md).
+export { default as favorites } from '../../../app/favorites';

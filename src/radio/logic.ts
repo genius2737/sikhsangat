@@ -242,9 +242,15 @@ export function mergeStationQualities(rows: RadioRow[]): RadioRow[] {
 export const stationIds = (r: RadioRow): string[] => [...new Set([r.id, ...(r.qualities || []).map((q) => q.id)])];
 // The quality to play: the one chosen for this station, else the station's own (best) one.
 export const pickedQuality = (r: RadioRow, chosenId: string | undefined): RadioRow => r.qualities?.find((q) => q.id === chosenId) ?? r;
+export const favIdsOf = (favorites: string[]): string[] => favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
 // The favourite key a station's heart reads and writes: the id it was saved under (perhaps one quality's, saved before
 // the qualities were merged), else the station's own, so a saved station shows as saved and is never saved twice.
 export const stationFavKey = (r: RadioRow, favIds: string[]): string => FAV_PREFIX + (stationIds(r).find((id) => favIds.includes(id)) ?? r.id);
+// The same for a row of the Listen tab, whose qualities are links of their own.
+export const stationSaveKey = (r: { id: string; qualities?: { id: string }[] }, favorites: string[]): string => {
+  const ids = [r.id, ...(r.qualities ?? []).map((q) => q.id)];
+  return FAV_PREFIX + (ids.find((id) => favorites.includes(FAV_PREFIX + id)) ?? r.id);
+};
 // The id of the station's quality that the player has loaded now (any state), if any.
 export const loadedQuality = (r: RadioRow, currentKey: string | undefined): string | undefined =>
   currentKey ? [r, ...(r.qualities || [])].find((q) => stationItem(q)?.key === currentKey)?.id : undefined;
