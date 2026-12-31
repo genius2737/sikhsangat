@@ -66,9 +66,11 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
   (`--r-card`, `--r-control` and so on).
 - **Group tiles of banis** (Nitnem, Paath audio) carry no icon of their own: the Gurmukhi name leads, and one small mark
   sits by the group heading. On More, no two entries share a drawing (`src/art/glyphs.test.mjs`).
-- **Entries are arch tiles** (`ArchTile` in an `ArchGrid`): arch top, soft base, round icon seat in the gold wash, label
-  under it; three columns on a phone (two on a narrow one or with larger text, one with the largest), 8 px apart. On a narrow
-  tile the detail line shows only when it is a word or two; a screen reader always hears it (owner, 29 December 2026: less space). Not pill rows. Gurmukhi in a tile keeps the 1.9 line height and sits below the curve.
+- **Entries are `ArchTile`s in an `ArchGrid`.** On a phone (under 520 px of room) each is a flat button: a small icon beside
+  the name, two in a row, one in a row where the names no longer fit (`flatColumns` in `src/display/logic.ts`); owner, 31
+  December 2026: the tall round ones took more space. A flat button is at least 56 px high and its name wraps, never cut. The
+  detail line shows only when it is a word or two; a screen reader always hears it. On a tablet or a computer they are arch
+  tiles: arch top, soft base, round icon seat in the gold wash, label under it. Gurmukhi keeps the 1.9 line height in both.
 - **Buttons are soft rounded rectangles (14), not pills**; chips and tabs 12; text fields 12; bottom sheets and dialogs
   24 on the top corners; small marks and badges 8. Avatars and icon seats stay round.
 
