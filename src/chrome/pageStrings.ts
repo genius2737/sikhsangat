@@ -1279,7 +1279,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
     text: {
       'Watch': { pa: 'ਵੇਖੋ', hi: 'देखें' },
       'Opens the video here and plays it.': { pa: 'ਵੀਡੀਓ ਇੱਥੇ ਖੋਲ੍ਹ ਕੇ ਚਲਾਉਂਦਾ ਹੈ।', hi: 'वीडियो यहीं खोलकर चलाता है।' },
-      'Videos play from YouTube, in YouTube’s own player inside the app. Each one names its channel. We are not affiliated with YouTube or the channels.': { pa: 'ਵੀਡੀਓ YouTube ਤੋਂ, ਐਪ ਦੇ ਅੰਦਰ YouTube ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ। ਹਰ ਵੀਡੀਓ ਨਾਲ ਉਸਦੇ ਚੈਨਲ ਦਾ ਨਾਂ ਹੈ। ਸਾਡਾ YouTube ਜਾਂ ਇਨ੍ਹਾਂ ਚੈਨਲਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ ਹੈ।', hi: 'वीडियो YouTube से, ऐप के अंदर YouTube के अपने प्लेयर में चलते हैं। हर वीडियो के साथ उसके चैनल का नाम है। हमारा YouTube या इन चैनलों से कोई संबंध नहीं है।' },
+      'Videos play from their YouTube channels, in YouTube’s own player inside the app. Each channel is named beside its video. We are not affiliated with YouTube or the channels.': { pa: 'ਵੀਡੀਓ ਆਪਣੇ YouTube ਚੈਨਲਾਂ ਤੋਂ, ਐਪ ਦੇ ਅੰਦਰ YouTube ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ। ਹਰ ਚੈਨਲ ਦਾ ਨਾਂ ਉਸਦੀ ਵੀਡੀਓ ਦੇ ਨਾਲ ਲਿਖਿਆ ਹੈ। ਸਾਡਾ YouTube ਜਾਂ ਇਨ੍ਹਾਂ ਚੈਨਲਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ ਹੈ।', hi: 'वीडियो अपने YouTube चैनलों से, ऐप के अंदर YouTube के अपने प्लेयर में चलते हैं। हर चैनल का नाम उसके वीडियो के साथ लिखा है। हमारा YouTube या इन चैनलों से कोई संबंध नहीं है।' },
       'This video cannot play here just now.': { pa: 'ਇਹ ਵੀਡੀਓ ਇਸ ਵੇਲੇ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀ।', hi: 'यह वीडियो इस समय यहाँ नहीं चल सकता।' },
       'Checking whether the channel is live now.': { pa: 'ਵੇਖ ਰਹੇ ਹਾਂ ਕਿ ਚੈਨਲ ਹੁਣ ਲਾਈਵ ਹੈ ਜਾਂ ਨਹੀਂ।', hi: 'देख रहे हैं कि चैनल अभी लाइव है या नहीं।' },
       'Watching live': { pa: 'ਲਾਈਵ ਵੇਖ ਰਹੇ ਹੋ', hi: 'लाइव देख रहे हैं' },

@@ -2669,7 +2669,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | next | ਅਗਲੀ | अगली |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watch | ਵੇਖੋ | देखें |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Opens the video here and plays it. | ਵੀਡੀਓ ਇੱਥੇ ਖੋਲ੍ਹ ਕੇ ਚਲਾਉਂਦਾ ਹੈ। | वीडियो यहीं खोलकर चलाता है। |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Videos play from YouTube, in YouTube’s own player inside the app. Each one names its channel. We are not affiliated with YouTube or the channels. | ਵੀਡੀਓ YouTube ਤੋਂ, ਐਪ ਦੇ ਅੰਦਰ YouTube ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ। ਹਰ ਵੀਡੀਓ ਨਾਲ ਉਸਦੇ ਚੈਨਲ ਦਾ ਨਾਂ ਹੈ। ਸਾਡਾ YouTube ਜਾਂ ਇਨ੍ਹਾਂ ਚੈਨਲਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ ਹੈ। | वीडियो YouTube से, ऐप के अंदर YouTube के अपने प्लेयर में चलते हैं। हर वीडियो के साथ उसके चैनल का नाम है। हमारा YouTube या इन चैनलों से कोई संबंध नहीं है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Videos play from their YouTube channels, in YouTube’s own player inside the app. Each channel is named beside its video. We are not affiliated with YouTube or the channels. | ਵੀਡੀਓ ਆਪਣੇ YouTube ਚੈਨਲਾਂ ਤੋਂ, ਐਪ ਦੇ ਅੰਦਰ YouTube ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ। ਹਰ ਚੈਨਲ ਦਾ ਨਾਂ ਉਸਦੀ ਵੀਡੀਓ ਦੇ ਨਾਲ ਲਿਖਿਆ ਹੈ। ਸਾਡਾ YouTube ਜਾਂ ਇਨ੍ਹਾਂ ਚੈਨਲਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ ਹੈ। | वीडियो अपने YouTube चैनलों से, ऐप के अंदर YouTube के अपने प्लेयर में चलते हैं। हर चैनल का नाम उसके वीडियो के साथ लिखा है। हमारा YouTube या इन चैनलों से कोई संबंध नहीं है। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | This video cannot play here just now. | ਇਹ ਵੀਡੀਓ ਇਸ ਵੇਲੇ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। | यह वीडियो इस समय यहाँ नहीं चल सकता। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Checking whether the channel is live now. | ਵੇਖ ਰਹੇ ਹਾਂ ਕਿ ਚੈਨਲ ਹੁਣ ਲਾਈਵ ਹੈ ਜਾਂ ਨਹੀਂ। | देख रहे हैं कि चैनल अभी लाइव है या नहीं। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watching live | ਲਾਈਵ ਵੇਖ ਰਹੇ ਹੋ | लाइव देख रहे हैं |
@@ -6084,8 +6084,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/play.tsx:158 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:246 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
 | app/affirmations/settings.tsx:155 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
-| app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
-| app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
+| app/amritvela.tsx:97 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
+| app/amritvela.tsx:126 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:110 | title | Calendar |
 | app/favorites.tsx:53 | label | Recordings |

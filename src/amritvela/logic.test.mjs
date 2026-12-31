@@ -150,7 +150,7 @@ test('not live: the old live player’s late error does not count against the re
   assert.deepEqual(sent, [], 'nothing has failed yet');
   assert.equal(players.length, 2);
   assert.notEqual(players[1].el, live.el, 'the recent videos get a frame of their own');
-  assert.ok(players[1].el.src.startsWith(UPLOADS_EMBED_URL));
+  assert.ok(players[1].el.src.startsWith(UPLOADS_EMBED_URL.replace('autoplay=0', 'autoplay=1')));
   players[1].events.onReady();
   assert.deepEqual(sent, ['recent']);
 });

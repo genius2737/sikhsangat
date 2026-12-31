@@ -12,6 +12,7 @@ import {
 } from '@/amritvela/logic';
 import { LocalRecordings } from '@/amritvela/LocalRecordings';
 import AmritvelaPlayer from '@/amritvela/Player';
+import { ToTop } from '@/amritvela/ToTop';
 import SoundPlayer from '@/amritvela/SoundPlayer';
 import { EmbedVolume, useEmbedVolume } from '@/listen/VolumeControl';
 import { WithSave } from '@/favourites/FavSheet';
@@ -73,14 +74,19 @@ export default function Amritvela() {
   return (
     <Screen grid>
       <Stack.Screen options={{ title: tr(EN.title) }} />
-      <NitnemDawn style={{ maxWidth: 360, alignSelf: 'center' }} />
-      {/* The person's own morning Nitnem (feat_amritvela_routine): renders nothing while it is off. */}
-      <RoutineCard />
-      <Text accessibilityRole="header" style={[typo('title', TEXT.title), { color: t.ink, textAlign: 'center', marginTop: on('amritvela_routine') ? 32 : 8 }]}>{TEXT.title}</Text>
-      <Text style={[typo('small', TEXT.subtitle), { color: t.sub, textAlign: 'center' }]}>{TEXT.subtitle}</Text>
-      <P style={{ marginTop: 16, textAlign: 'center' }}>{TEXT.about}</P>
+      {/* While the video is open it stands at the top of the page, alone (owner, 31 Dec 2026: large and in sight). */}
+      {showPlayer ? <ToTop /> : (
+        <>
+          <NitnemDawn style={{ maxWidth: 360, alignSelf: 'center' }} />
+          {/* The person's own morning Nitnem (feat_amritvela_routine): renders nothing while it is off. */}
+          <RoutineCard />
+          <Text accessibilityRole="header" style={[typo('title', TEXT.title), { color: t.ink, textAlign: 'center', marginTop: on('amritvela_routine') ? 32 : 8 }]}>{TEXT.title}</Text>
+          <Text style={[typo('small', TEXT.subtitle), { color: t.sub, textAlign: 'center' }]}>{TEXT.subtitle}</Text>
+          <P style={{ marginTop: 16, textAlign: 'center' }}>{TEXT.about}</P>
+        </>
+      )}
 
-      <View style={{ marginTop: 20 }}>
+      <View style={{ marginTop: showPlayer ? 0 : 20 }}>
         {mode === 'idle' ? (
           <>
             <Button

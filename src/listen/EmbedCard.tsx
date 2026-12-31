@@ -2,7 +2,7 @@
 // station name, its Source credit, the player frame and Close (no Open on site: nothing leaves the app, 30 Nov 2026).
 // If the frame fails to load, a plain message replaces it and the failure is counted for the dashboard (report.ts).
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Button, Card, MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useScrollTop } from '@/scrollTop';
@@ -30,6 +30,7 @@ export type EmbedStation = { list: 'radio' | 'kirtan'; id: string; title: string
 export default function EmbedCard({ station, onClose, volumeOn }: { station: EmbedStation; onClose: () => void; volumeOn?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
+  const { width } = useWindowDimensions();
   const { appVolume, muted, volumeSupport } = useListen();
   const [showVolume, setShowVolume] = useState(false);
   // It opens at the top of the page: a station pressed further down seemed to do nothing.
@@ -91,7 +92,8 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
               /* A station's own frame offers no volume API we can use, so the app's Volume does not reach it (request A). */
               <Text testID="embed-volume-note" style={[typo('small', ct(EMBED_VOLUME_NOTE)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(EMBED_VOLUME_NOTE)}</Text>
             )}
-            <View style={{ width: '100%', maxWidth: 960, alignSelf: 'center' }}>
+            {/* A video takes the whole width of the card on a phone, over the card's own margin. */}
+            <View style={video && width < 700 ? { marginHorizontal: -18 } : { width: '100%', maxWidth: 960, alignSelf: 'center' }}>
               {live ? <LivePlayer key={tries} live={live} label={ct('{title}: video', { title: station.title })} volume={ytLevel ?? 100} onReport={hear} /> : <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} playNow={video} label={video ? ct('{title}: video', { title: station.title }) : undefined} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />}
             </View>
           </>
