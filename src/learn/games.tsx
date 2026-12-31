@@ -399,7 +399,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
   onResult?: (q: Question, s: Solved, ms: number, i: number) => void;
   notice?: (i: number) => React.ReactNode;
   finishExtra?: React.ReactNode; // under the usual summary
-  name?: string; // what My progress calls this round once it is finished
+  name?: string; // what My progress calls this round once it is finished: in English, it is turned when it is shown
 }) {
   const look = useLook(x);
   const say = useSaid('learn');

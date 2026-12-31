@@ -178,7 +178,7 @@ function Step() {
         <ScrollTop.Provider value={toTop}>
         <Round
           key={attempt}
-          name={ct('Step {n} quick check', { n: index + 1 })}
+          name={`Step ${index + 1} quick check`}
           questions={questions}
           x={x}
           speech={recorded ? joinSpeech(speech, sound, x.speechRate) : speech}

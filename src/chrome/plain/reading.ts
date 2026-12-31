@@ -92,7 +92,7 @@ export const READING_GROUPS: DraftGroup[] = [
   {
     where: 'src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust)',
     text: {
-      'Sukhmani Sahib path and live kirtan from the trust, every day. Watch it here in the app.': { pa: 'ਟਰੱਸਟ ਵੱਲੋਂ ਹਰ ਰੋਜ਼ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ ਅਤੇ ਸਿੱਧਾ ਕੀਰਤਨ। ਇੱਥੇ ਐਪ ਵਿੱਚ ਹੀ ਦੇਖੋ।', hi: 'ट्रस्ट की ओर से हर रोज़ सुखमनी साहिब का पाठ और सीधा कीर्तन। यहीं ऐप में देखें।' },
+      'Sukhmani Sahib paath and live kirtan from the trust, every day. Watch it here in the app.': { pa: 'ਟਰੱਸਟ ਵੱਲੋਂ ਹਰ ਰੋਜ਼ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ ਅਤੇ ਸਿੱਧਾ ਕੀਰਤਨ। ਇੱਥੇ ਐਪ ਵਿੱਚ ਹੀ ਦੇਖੋ।', hi: 'ट्रस्ट की ओर से हर रोज़ सुखमनी साहिब का पाठ और सीधा कीर्तन। यहीं ऐप में देखें।' },
       'Then press play in the picture that opens.': { pa: 'ਫਿਰ ਖੁੱਲ੍ਹੀ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ।', hi: 'फिर खुली तस्वीर में चलाने वाला बटन दबाएँ।' },
       'Opening the video': { pa: 'ਵੀਡੀਓ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ', hi: 'वीडियो खुल रहा है' },
       'One moment, looking whether it is live now.': { pa: 'ਇੱਕ ਪਲ, ਦੇਖ ਰਹੇ ਹਾਂ ਕਿ ਇਹ ਹੁਣ ਸਿੱਧਾ ਚੱਲ ਰਿਹਾ ਹੈ ਜਾਂ ਨਹੀਂ।', hi: 'एक पल, देख रहे हैं कि यह अभी सीधा चल रहा है या नहीं।' },

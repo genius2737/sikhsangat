@@ -63,6 +63,7 @@ export const ACCOUNT_PA: AccountWords = {
   hideShort: 'ਲੁਕਾਓ',
   sevaLabel: 'ਸੇਵਾ ਅਤੇ ਲੜੀ',
   sevaDetail: 'ਤੁਹਾਡਾ ਦੀਵਾ, ਅੰਕ ਅਤੇ ਸੰਗਤ ਦਾ ਬੋਰਡ',
+  sevaDiary: 'ਤੁਹਾਡਾ ਦੀਵਾ ਅਤੇ ਤੁਹਾਡੇ ਦਿਨ', // with the private diary on there are no points and no board
   agree: 'ਮੈਂ ਇਹ ਪੜ੍ਹ ਲਿਆ ਹੈ',
   signUp: 'ਮੇਰਾ ਖਾਤਾ ਬਣਾਓ',
   signIn: 'ਸਾਈਨ ਇਨ ਕਰੋ',
@@ -177,6 +178,7 @@ export const ACCOUNT_HI: AccountWords = {
   hideShort: 'छिपाएँ',
   sevaLabel: 'सेवा और सिलसिला',
   sevaDetail: 'आपका दीया, अंक और संगत का बोर्ड',
+  sevaDiary: 'आपका दीया और आपके दिन', // with the private diary on there are no points and no board
   agree: 'मैंने यह पढ़ लिया है',
   signUp: 'मेरा खाता बनाएँ',
   signIn: 'साइन इन करें',

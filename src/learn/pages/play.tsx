@@ -143,6 +143,9 @@ function Play() {
   const gameName = game ? ct(GAMES.find((g) => g.id === game)!.title) : ct('Game');
   const title = inCourse ? (review ? ct('Review') : ct('Step {n}: {game}', { n: step + 1, game: gameName }))
     : game ? gameName : ct('Level {n}: {title}', { n: level, title: ct(LEVELS[level - 1].title) });
+  // Kept for My progress in English, and shown there in the language of the day it is read.
+  const gameEn = game ? GAMES.find((g) => g.id === game)!.title : 'Game';
+  const roundName = inCourse ? (review ? 'Review' : `Step ${step + 1}: ${gameEn}`) : game ? gameEn : `Level ${level}: ${LEVELS[level - 1].title}`;
   const locked = !inCourse && !game && level > state.reached;
   const openNow = pool ? Math.min(pool.keys.length, track?.intro || open) : 0;
   const tierName = ct(TIERS[tier].name);
@@ -164,7 +167,7 @@ function Play() {
           <ScrollTop.Provider value={toTop}>
           <Round
             key={round}
-            name={title}
+            name={roundName}
             questions={questions}
             x={ax}
             speech={speech}
