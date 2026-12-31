@@ -9,6 +9,8 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { ArchGrid, ArchTile, ListGroup, ListItem, SectionTitle, gridColumn, typo, useTheme } from '@/ui';
 import { useAppLang } from '@/onboarding/store';
 import { useOfficialLinks } from '@/officiallinks/hooks';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink } from '@/favourites/recordings';
 import { openLink } from '@/links/open';
 import { openBani } from '@/gutkas/components';
 import { GoOn } from '@/sggs/GoOn';
@@ -50,7 +52,9 @@ export default function SidhGosht() {
       {recs.length ? (
         <ListGroup>
           {recs.map((r) => (
-            <ListItem key={r.id} label={w('title')} detail={r.group} a11y={`${w('title')}. ${r.group}`} icon="musical-notes" onPress={() => openLink(r.url, { title: r.title, source: r.credit })} />
+            <WithSave key={r.id} item={saveLink(r.url, r.title, r.group)}>
+            <ListItem label={w('title')} detail={r.group} a11y={`${w('title')}. ${r.group}`} icon="musical-notes" onPress={() => openLink(r.url, { title: r.title, source: r.credit })} />
+            </WithSave>
           ))}
         </ListGroup>
       ) : state === 'loading' || state === 'failed' ? <Text style={[typo('small', w('none')), { color: t.sub }]}>{w('none')}</Text> : null}

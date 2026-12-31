@@ -10,6 +10,8 @@ import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
 import { SearchField, StateNote } from '@/page/parts';
 import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink } from '@/favourites/recordings';
 import { openLink } from '@/links/open';
 import { useRowPlay } from '@/inpage/hooks';
 import { searchAny } from '@/keyboard/logic';
@@ -72,7 +74,8 @@ export default function SikhnetPlay() {
     const detail = [data!.artists[r[1]], r[2]].filter(Boolean).join(' · ');
     const here = rowPlayOf?.(trackUrl(r), r[0]);
     return (
-      <Pressable key={r[3]} onPress={() => openLink(trackUrl(r), { title: readableTitle(r[0]), source: TITLE })} accessibilityRole="button"
+      <WithSave key={r[3]} item={saveLink(trackUrl(r), readableTitle(r[0]), data!.artists[r[1]])}>
+      <Pressable onPress={() => openLink(trackUrl(r), { title: readableTitle(r[0]), source: TITLE })} accessibilityRole="button"
         accessibilityLabel={`${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open}`}
         style={({ pressed }) => ({ minHeight: 64, paddingHorizontal: 6, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pressed ? t.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
@@ -81,6 +84,7 @@ export default function SikhnetPlay() {
         </View>
         <Icon name="chevron-forward" size={18} color={t.sub} />
       </Pressable>
+      </WithSave>
     );
   };
 

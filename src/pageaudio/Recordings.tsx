@@ -10,9 +10,11 @@ import { Icon } from '@/art/Icon';
 import { PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink, saveListen } from '@/favourites/recordings';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOwnPlayer } from '@/inpage/hooks';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { useChrome } from '@/chrome/useChrome';
 import { openLink } from '@/links/open';
@@ -59,6 +61,7 @@ function List({ a, title }: { a: Answer; title: string }) {
   const lang = useAppLang();
   const { item: current, phase, playList, toggle } = useListen();
   const items = useMemo(() => playerItems(a, title), [a, title]);
+  const itemOf = useMemo(() => new Map(items.map((x) => [x.url, x])), [items]);
   const audio = useMemo(() => a.tracks.filter((t) => t.kind === 'audio'), [a]);
   const videos = useMemo(() => a.tracks.filter((t) => t.kind !== 'audio'), [a]);
   const ct = useChrome();
@@ -108,7 +111,8 @@ function List({ a, title }: { a: Answer; title: string }) {
               const now = !!current && current.key === key;
               const detail = detailOf(t);
               return (
-                <Pressable key={t.audio} onPress={() => playAt(t)} accessibilityRole="button"
+                <WithSave key={t.audio} item={itemOf.get(t.audio) ? saveListen(itemOf.get(t.audio)!, API_URL) : null}>
+                <Pressable onPress={() => playAt(t)} accessibilityRole="button"
                   accessibilityLabel={detail ? ct(playing(key) ? 'Pause {title}. {detail}' : 'Play {title}. {detail}', { title: t.title, detail }) : ct(playing(key) ? 'Pause {title}' : 'Play {title}', { title: t.title })} accessibilityState={{ selected: now }} aria-selected={now}
                   style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                   <View style={{ flex: 1 }}>
@@ -117,6 +121,7 @@ function List({ a, title }: { a: Answer; title: string }) {
                   </View>
                   <PlayMark playing={playing(key)} current={now} />
                 </Pressable>
+                </WithSave>
               );
             })}
           </ListGroup>
@@ -132,6 +137,7 @@ function List({ a, title }: { a: Answer; title: string }) {
               const open = video === t.audio;
               return (
                 <View key={t.audio}>
+                  <WithSave item={saveLink(t.audio, t.title, t.artist || site, { video: true })}>
                   <Pressable onPress={() => {
                     if (t.kind === 'embed') { openLink(t.audio, { title: t.title, source: site }); return; }
                     if (open) { setVideo(null); return; }
@@ -144,6 +150,7 @@ function List({ a, title }: { a: Answer; title: string }) {
                     </View>
                     <PlayMark icon={open ? 'close' : 'play'} current={open} />
                   </Pressable>
+                  </WithSave>
                   {open ? (
                     <View style={{ paddingBottom: 12 }}>
                       <VideoPlayer url={t.audio} label={t.title} onFailed={() => { setBadVideo((b) => ({ ...b, [t.audio]: true })); setVideo(null); }} />
@@ -161,7 +168,8 @@ function List({ a, title }: { a: Answer; title: string }) {
           <SectionTitle title={`${words('more', lang)} · ${a.folders.length}`} />
           <ListGroup>
             {cut('folders', shownFolders).map((f) => (
-              <Pressable key={f.url} onPress={() => router.push({ pathname: '/view', params: { url: f.url, title: f.title } } as never)} accessibilityRole="link"
+              <WithSave key={f.url} item={saveLink(f.url, f.title, site)}>
+              <Pressable onPress={() => router.push({ pathname: '/view', params: { url: f.url, title: f.title } } as never)} accessibilityRole="link"
                 accessibilityLabel={`${f.title}. ${words('opens', lang)}`}
                 style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
                 <View style={{ flex: 1 }}>
@@ -169,6 +177,7 @@ function List({ a, title }: { a: Answer; title: string }) {
                 </View>
                 <Icon name="chevron-forward" size={20} color={th.icon} />
               </Pressable>
+              </WithSave>
             ))}
           </ListGroup>
           {more('folders', shownFolders.length)}

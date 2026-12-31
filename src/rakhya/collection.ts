@@ -127,7 +127,7 @@ export const firstReminder = (v?: Way): Remind => ({ enabled: false, hour: v?.t 
 export type Practice = {
   counts: Record<string, Record<string, number>>; // entry -> day -> times
   goals: Record<string, number>; // entry -> the times a day the person chose
-  saved: string[];
+  saved: string[]; // an older version's own list: put into the app's Saved list, then emptied (./saved.ts)
   remind: Record<string, Remind>;
   paathSpeed: number; // of the paath (src/listen/rounds.ts SPEEDS); 0: not chosen yet (paathSpeed below)
   songSpeed: number; // of the kirtan: as it was sung
@@ -174,7 +174,6 @@ export function addCount(p: Practice, id: string, by: number, day = localDay()):
 export function dayNumber(p: Practice, id: string, day = localDay()): number {
   return Object.keys(p.counts[id] || {}).filter((d) => d < day).length + 1;
 }
-export const toggleSaved = (p: Practice, id: string): Practice => ({ ...p, saved: p.saved.includes(id) ? p.saved.filter((x) => x !== id) : [id, ...p.saved] });
 // The latest day first; of one day, the one counted last (addCount puts it at the end) before the others.
 export const begun = (p: Practice) => Object.keys(p.counts).reverse().sort((a, b) => last(p, b).localeCompare(last(p, a)));
 const last = (p: Practice, id: string) => Object.keys(p.counts[id] || {}).sort().pop() || '';
