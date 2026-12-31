@@ -38,7 +38,7 @@ import { leadSections, sureSections } from './sectionOrder';
 import { ResultRow } from './ResultRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
-import { SCOPES, SS, TEXT_OF, resultCount, sectionsFor, seeAll, type Scope, type ScopeId } from './scopes';
+import { SCOPES, SS, TEXT_OF, nameMeanings, resultCount, sectionsFor, seeAll, type Scope, type ScopeId } from './scopes';
 
 // One plain line when nothing is left; with a chip chosen it offers to clear it.
 export function NoResults({ lang, onClear }: { lang: Lang; onClear?: () => void }) {
@@ -173,7 +173,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
         const wanted = !!API_URL && query.length >= 2;
         return { scope: s, total: r?.total ?? 0, hits: ranked(r?.items ?? []), loading: wanted && !r, failed: r?.failed, near: r?.near };
       }
-      if (s.id === 'names') return { scope: s, total: names.total, hits: ranked(nameItems(names.names.slice(0, MAX_SHOWN))), loading: names.loading, near: findRows(names.names, query, TEXT_OF.name).near };
+      if (s.id === 'names') return { scope: s, total: names.total, hits: ranked(nameItems(names.names.slice(0, MAX_SHOWN))), loading: names.loading, near: findRows(names.names, query, TEXT_OF.name, nameMeanings).near };
       if (s.id === 'other') {
         const hits = local.filter((x) => (x.item.kind === 'go' || x.item.kind === 'person' || x.item.kind === 'vyakhya') && x.item.id !== jump?.item.id);
         return { scope: s, total: hits.length, hits };
