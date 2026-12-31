@@ -111,7 +111,8 @@ export default function KiratPost() {
         <Divider />
         <Row style={{ justifyContent: 'center' }}>
           {editId ? null : <Button title={TEXT.another} tone="ghost" onPress={() => { setDraft(emptyDraft(isType(draft.type) ? draft.type : form.kinds[0].id)); setState('idle'); }} />}
-          <Button title={TEXT.mine} tone="ghost" icon="list-outline" onPress={toMine} />
+          {/* After a change, Done itself goes back to My posts: one button, not two for the same page. */}
+          {editId ? null : <Button title={TEXT.mine} tone="ghost" icon="list-outline" onPress={toMine} />}
           <Button title={TEXT.done} onPress={() => router.dismissTo((editId ? '/kirat/mine' : '/kirat') as never)} />
         </Row>
       </Screen>
