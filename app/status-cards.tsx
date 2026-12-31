@@ -123,7 +123,7 @@ export default function StatusCards() {
       <Stack.Screen options={{ title: tr('title', lang) }} />
       <P>{tr('intro', lang)}</P>
 
-      <Dropdown label={tr('occasion', lang)} value={current.key} onChange={(k) => { setPick(k); setVariant(0); setChosen(null); }}
+      <Dropdown style={{ marginTop: 12 }} label={tr('occasion', lang)} value={current.key} onChange={(k) => { setPick(k); setVariant(0); setChosen(null); }}
         choices={list.map((o) => ({ value: o.key, label: labelFor(o, lang), detail: o.days !== null ? whenWords(o.days, lang) : undefined }))} />
 
       {state === 'loading' ? <ActivityIndicator style={{ marginTop: 32 }} color={t.icon} accessibilityLabel={tr('loading', lang)} /> : null}
@@ -139,7 +139,8 @@ export default function StatusCards() {
         <>
           {stop ? <Card style={{ marginTop: 16 }}><Text style={[typo('body', stop), { color: t.ink }]} accessibilityLiveRegion="polite">{stop}</Text></Card> : (
             <View style={{ marginTop: 16, alignItems: 'center' }} accessible accessibilityLabel={`${content.lines.join(' ')} ${content.ang ? `${content.angWord} ${content.ang}.` : ''} ${content.source}`}>
-              <SvgXml xml={svg} width={shown} height={Math.round((shown * heightOf(svg)) / CARD_W)} />
+              {/* The edge is of this page only: a paper card on the paper page had none. */}
+              <View style={{ borderWidth: 1, borderColor: t.line }}><SvgXml xml={svg} width={shown - 2} height={Math.round(((shown - 2) * heightOf(svg)) / CARD_W)} /></View>
             </View>
           )}
           {loaded.older ? <Text style={[typo('small', tr('dayNote', lang)), { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('dayNote', lang)}</Text> : null}

@@ -354,7 +354,7 @@ export const TEXT = {
   occasion: { pa: 'ਕਾਰਡ', en: 'Card', hi: 'कार्ड' },
   colour: { pa: 'ਰੰਗ', en: 'Colour', hi: 'रंग' },
   layout: { pa: 'ਬਣਤਰ', en: 'Layout', hi: 'बनावट' },
-  meaning: { pa: 'ਕਾਰਡ ਉੱਤੇ ਅਰਥ', en: 'Meaning on the card', hi: 'कार्ड पर अर्थ' },
+  meaning: { pa: 'ਅਰਥ', en: 'Meaning', hi: 'अर्थ' },
   another: { pa: 'ਹੋਰ ਪੰਗਤੀ', en: 'Another line', hi: 'दूसरी पंक्ति' },
   yourName: { pa: 'ਤੁਹਾਡਾ ਨਾਂ (ਜੇ ਚਾਹੋ)', en: 'Your name (optional)', hi: 'आपका नाम (ज़रूरी नहीं)' },
   namePlaceholder: { pa: 'ਨਾਂ', en: 'Name', hi: 'नाम' },

@@ -251,7 +251,7 @@ export default [
       'The words of this page and of the card can be in Punjabi, Hindi or English. The Gurbani itself stays in Gurmukhi.',
       'ਇਸ ਪੇਜ ਅਤੇ ਕਾਰਡ ਦੇ ਸ਼ਬਦ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੋ ਸਕਦੇ ਹਨ। ਗੁਰਬਾਣੀ ਗੁਰਮੁਖੀ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀ ਹੈ।',
       'इस पेज और कार्ड के शब्द पंजाबी, हिंदी या अंग्रेज़ी में हो सकते हैं। गुरबाणी गुरमुखी में ही रहती है।'), { at: 'end' }),
-    s(w('Meaning on the card', 'ਕਾਰਡ ਉੱਤੇ ਅਰਥ', 'कार्ड पर अर्थ'), { k: 'dropdown', label: w('Meaning on the card', 'ਕਾਰਡ ਉੱਤੇ ਅਰਥ', 'कार्ड पर अर्थ'), items: LANGUAGES, pick: 1 }, w(
+    s(w('Meaning', 'ਅਰਥ', 'अर्थ'), { k: 'dropdown', label: w('Meaning', 'ਅਰਥ', 'अर्थ'), items: LANGUAGES, pick: 1 }, w(
       'Choose Punjabi, Hindi or English and the meaning comes under the lines. If it is too long, the page tells you.',
       'ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਚੁਣੋ, ਅਰਥ ਪੰਗਤੀਆਂ ਹੇਠਾਂ ਆ ਜਾਂਦਾ ਹੈ। ਜੇ ਬਹੁਤ ਲੰਮਾ ਹੋਵੇ ਤਾਂ ਪੇਜ ਦੱਸ ਦਿੰਦਾ ਹੈ।',
       'पंजाबी, हिंदी या अंग्रेज़ी चुनें, अर्थ लाइनों के नीचे आ जाता है। बहुत लंबा हो तो पेज बता देता है।'), { at: 'end' }),
