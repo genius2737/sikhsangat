@@ -102,3 +102,7 @@ export const letterColumns = (k: number) => (k < LARGE_TEXT ? 5 : k < 1.75 ? 4 :
 // How many entry tiles fit across: larger words take fewer columns.
 // A phone has three across (owner, 29 Dec 2026: less space, more functions); a narrow one, or larger text, two.
 export const tileColumns = (available: number, k: number) => (available >= 1240 * k ? 6 : available >= 860 * k ? 5 : available >= 520 * k ? 4 : available >= 312 * k ? 3 : k === 1 || available >= 230 * k ? 2 : 1);
+
+// On a phone the entries are flat buttons, the icon beside the name (owner, 31 Dec 2026: the tall round ones take more
+// space): two in a row, or one where the names no longer fit in half a row. A tablet or a computer keeps the arches.
+export const flatColumns = (available: number, k: number) => (available >= 520 ? 0 : available >= 276 * k ? 2 : 1);

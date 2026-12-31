@@ -64,14 +64,14 @@ export const LEARN_AREA: Record<string, Words> = {
     'Learner and game settings': { pa: 'ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ', hi: 'सीखने वाला और खेल की सेटिंग्स' },
     'Learner and game settings. Learner: {age}. Open': { pa: 'ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ। ਸਿੱਖਣ ਵਾਲਾ: {age}। ਖੋਲ੍ਹੋ', hi: 'सीखने वाला और खेल की सेटिंग्स। सीखने वाला: {age}। खोलें' },
     'Learner and game settings. Learner: {age}. Close': { pa: 'ਸਿੱਖਣ ਵਾਲਾ ਅਤੇ ਖੇਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ। ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬੰਦ ਕਰੋ', hi: 'सीखने वाला और खेल की सेटिंग्स। सीखने वाला: {age}। बंद करें' },
-    '{age} · Easy mode on': { pa: '{age} · ਸੌਖਾ ਢੰਗ ਚਾਲੂ', hi: '{age} · आसान मोड चालू' },
-    '{age} · Easy mode off': { pa: '{age} · ਸੌਖਾ ਢੰਗ ਬੰਦ', hi: '{age} · आसान मोड बंद' },
+    '{age} · Easy mode on': { pa: '{age} · ਸੌਖਾ ਮੋਡ ਚਾਲੂ', hi: '{age} · आसान मोड चालू' },
+    '{age} · Easy mode off': { pa: '{age} · ਸੌਖਾ ਮੋਡ ਬੰਦ', hi: '{age} · आसान मोड बंद' },
     'Learner: {age}. Close': { pa: 'ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬੰਦ ਕਰੋ', hi: 'सीखने वाला: {age}। बंद करें' },
     'Learner: {age}. Change': { pa: 'ਸਿੱਖਣ ਵਾਲਾ: {age}। ਬਦਲੋ', hi: 'सीखने वाला: {age}। बदलें' },
     'Learner': { pa: 'ਸਿੱਖਣ ਵਾਲਾ', hi: 'सीखने वाला' },
     // 'Close': the same words are in src/chrome/strings.ts (daily screens drafts, 24 Dec 2026), so taken from there.
     'Change': { pa: 'ਬਦਲੋ', hi: 'बदलें' },
-    'Easy mode': { pa: 'ਸੌਖਾ ਢੰਗ', hi: 'आसान मोड' },
+    'Easy mode': { pa: 'ਸੌਖਾ ਮੋਡ', hi: 'आसान मोड' },
     'Fewer bubbles, and a hint after the first try': { pa: 'ਘੱਟ ਬੁਲਬੁਲੇ, ਅਤੇ ਪਹਿਲੀ ਕੋਸ਼ਿਸ਼ ਤੋਂ ਬਾਅਦ ਇੱਕ ਸੰਕੇਤ', hi: 'कम बुलबुले, और पहली कोशिश के बाद एक संकेत' },
     'Calm motion': { pa: 'ਸ਼ਾਂਤ ਹਿਲਜੁਲ', hi: 'शांत हलचल' },
     'Bubbles stay still (also on when your phone asks for reduced motion)': {
@@ -304,7 +304,7 @@ export const LEARN_AREA: Record<string, Words> = {
     'Look for this': { pa: 'ਇਹ ਲੱਭੋ', hi: 'यह ढूँढें' },
     'You picked': { pa: 'ਤੁਸੀਂ ਚੁਣਿਆ', hi: 'आपने चुना' },
     'Show me': { pa: 'ਮੈਨੂੰ ਵਿਖਾਓ', hi: 'मुझे दिखाएँ' },
-    'Practice what I missed': { pa: 'ਜੋ ਮੈਥੋਂ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ', hi: 'जो मुझसे छूटा उसका अभ्यास' },
+    'Practice what I missed': { pa: 'ਜੋ ਖੁੰਝਿਆ ਉਸ ਦਾ ਅਭਿਆਸ', hi: 'जो छूटा उसका अभ्यास' },
     'One letter or sign tripped you up. A few minutes on them now makes them stick.': {
       pa: 'ਇੱਕ ਅੱਖਰ ਜਾਂ ਚਿੰਨ੍ਹ ਨੇ ਤੁਹਾਨੂੰ ਉਲਝਾਇਆ। ਹੁਣ ਇਸ ਉੱਤੇ ਕੁਝ ਮਿੰਟ ਲਾਉਣ ਨਾਲ ਇਹ ਪੱਕਾ ਹੋ ਜਾਂਦਾ ਹੈ।',
       hi: 'एक अक्षर या चिह्न ने आपको उलझाया। अभी इस पर कुछ मिनट लगाने से यह पक्का हो जाता है।',

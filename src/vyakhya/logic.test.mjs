@@ -252,7 +252,7 @@ test('resume: saved state survives bad storage and keeps at most 200 spots', () 
   assert.equal(resumeAt(s, 'k0'), 0);
   assert.equal(resumeAt(s, 'k229'), 50);
 });
-test('the reader starts on Path only (nothing changes until the person picks vyakhya)', () => {
+test('the reader starts on Paath only (nothing changes until the person picks vyakhya)', () => {
   assert.equal(EMPTY.mode, 'path');
 });
 

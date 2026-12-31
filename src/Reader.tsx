@@ -44,7 +44,7 @@ import { VOICE_TEXT } from './voicepaath/strings';
 import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
 import { useChrome } from './chrome/useChrome';
-import { isClosingMark, joinClosingMarks, keepMark, larivaarLine, spaceBefore, tidyMeaning } from './reader/closing';
+import { copyMeaning, isClosingMark, joinClosingMarks, keepMark, larivaarLine, spaceBefore, tidyMeaning } from './reader/closing';
 import { SectionsPane as PolishSectionsPane } from './reader/PolishSectionsPane';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
@@ -490,7 +490,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // A line with the letters and meanings that are on, as Copy and Share pass it on.
   const wordsOf = (v: Verse) => {
     const words = [letters.roman ? v.translit : '', letters.devanagari ? v.hindiTranslit ?? '' : ''];
-    const pa = mp.pa ? v.punjabi ?? '' : '', en = mp.en ? v.english : '', hi = mp.hi ? v.hindi ?? '' : '';
+    const pa = mp.pa ? copyMeaning(v.punjabi ?? '') : '', en = mp.en ? v.english : '', hi = mp.hi ? copyMeaning(v.hindi ?? '') : '';
     return [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
       ...(on('meanings_punjabi') ? [pa, hi, en, ...words] : [...words, pa, en, hi])].filter(Boolean).join('\n');
   };

@@ -84,8 +84,8 @@ export default [
       'Under More. One line at a time is marked at your reading speed, so you never lose your place.',
       '“ਹੋਰ” ਹੇਠਾਂ। ਤੁਹਾਡੀ ਸਪੀਡ ਨਾਲ ਇੱਕ-ਇੱਕ ਪੰਗਤੀ ਉੱਤੇ ਨਿਸ਼ਾਨ ਚੱਲਦਾ ਹੈ, ਥਾਂ ਕਦੇ ਨਹੀਂ ਗੁਆਚਦੀ।',
       '“और” के नीचे। आपकी स्पीड से एक-एक लाइन पर निशान चलता है, जगह कभी नहीं खोती।'), { at: 'foot' }),
-    s('Vyakhya', { k: 'pills', items: ['Path only', 'Path with vyakhya'], pick: 1 }, w(
-      'Above the text. Press Vyakhya, then Path with vyakhya, and the recordings and writings that explain this text open there.',
+    s('Vyakhya', { k: 'pills', items: ['Paath only', 'Paath with vyakhya'], pick: 1 }, w(
+      'Above the text. Press Vyakhya, then Paath with vyakhya, and the recordings and writings that explain this text open there.',
       'ਪਾਠ ਦੇ ਉੱਪਰ। “ਵਿਆਖਿਆ” ਦਬਾਓ, ਫਿਰ “ਪਾਠ ਨਾਲ ਵਿਆਖਿਆ”। ਇਸ ਪਾਠ ਨੂੰ ਸਮਝਾਉਣ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਲਿਖਤਾਂ ਉੱਥੇ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ।',
       'पाठ के ऊपर। “व्याख्या” दबाएँ, फिर “पाठ के साथ व्याख्या”। इस पाठ को समझाने वाली रिकॉर्डिंग और लेख वहीं खुलते हैं।'), { at: 'top', on: ['vyakhya'] }),
     s(w('Copy a line', 'ਪੰਗਤੀ ਕਾਪੀ ਕਰੋ', 'लाइन कॉपी करें'), { k: 'reading', does: 'mark', then: w('The line is copied', 'ਪੰਗਤੀ ਕਾਪੀ ਹੋ ਗਈ', 'पंक्ति कॉपी हो गई') }, w(

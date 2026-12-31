@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { BANI_NAMES, filterRows } from './logic.ts';
+import { BANI_NAMES, filterRows, findRows } from './logic.ts';
+import { sureSections } from './sectionOrder.ts';
 import { SCOPES, TEXT_OF, scopeOfPath, seeAll } from './scopes.ts';
 import { COURSE } from '../data/course.ts';
 
@@ -198,6 +199,26 @@ test('a lesson found in Search opens that lesson, not a list with it in (30 Dec 
   assert.match(read('./SectionResults.tsx'), /target: \{ pathname: '\/learn\/step', params: \{ n: String\(COURSE\.indexOf\(s\)\) \} \}/);
   for (const t of ['say(s.title)', 'meaning(w.english)']) for (const f of ['./SectionResults.tsx', '../learn/LearnSearch.tsx']) assert.ok(read(f).includes(t), `${f}: found by its Punjabi and Hindi words too, so the counts agree`);
   assert.match(read('../learn/StepPath.tsx'), /`\/learn\/step\?n=\$\{i\}`/, 'the number Learn itself uses');
+});
+
+// "radio" listed 26 stories ("ready"), 12 names ("radiance") and more; ਜੋਗੀ in Dhadi listed "Jag..." groups first (job G, 31 Dec 2026).
+test('a typing slip is guessed at only when nothing holds the words themselves', () => {
+  const id = (x) => x;
+  assert.deepEqual(findRows(['Radio stations', 'Ready to go'], 'radio', id), { rows: ['Radio stations'], near: false });
+  assert.deepEqual(findRows(['Ready to go', 'Kirtan'], 'readio', id), { rows: ['Ready to go'], near: true });
+  assert.equal(findRows(['Kirtan'], '', id).near, false);
+  const hit = (title) => ({ item: { kind: 'go', names: [title] }, score: 1 });
+  const sec = (sid, hits, near) => ({ scope: { id: sid }, hits: hits.map(hit), total: hits.length, near });
+  const out = sureSections([sec('radio', ['Radio stations'], false), sec('names', ['Radiance'], true), sec('other', ['Radio', 'Ready'], false)], 'radio', false);
+  assert.deepEqual(out.map((s) => s.total), [1, 0, 1]);
+  const only = [sec('radio', [], false), sec('names', ['Radiance'], true)];
+  assert.deepEqual(sureSections(only, 'radianse', false).map((s) => s.total), [0, 1], 'a real slip still finds its row');
+});
+test('a word in Gurmukhi letters finds the same word in English letters, not every word with its consonants', () => {
+  const id = (x) => x;
+  const rows = ['Jogi Andar', 'Jagat Guru', 'Jaag Pyari', 'ਜੋਗੀ ਅੰਦਰਿ'];
+  assert.deepEqual(filterRows(rows, 'ਜੋਗੀ', id).sort(), ['Jogi Andar', 'ਜੋਗੀ ਅੰਦਰਿ'].sort());
+  assert.deepEqual(filterRows(['Sakhi of Bhai Lehna', 'Sukh', 'Sikh history'], 'ਸਾਖੀ', id), ['Sakhi of Bhai Lehna']);
 });
 
 console.log(`${passed} search scope tests passed`);
