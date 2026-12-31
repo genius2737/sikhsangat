@@ -369,6 +369,9 @@
   const review = (r) => (s(r.review) === 'checked' ? '' : badge('Needs review by a Punjabi speaker', 'warn'));
   const hidden = (why) => `<div class="pv-off">${esc(why)}</div>`;
   const note = (t) => `<p class="pv-mute pv-say">${esc(t)}</p>`; // the dashboard's own words about the row, not the app's: said in the dashboard's language
+  // A video of YouTube: said here, because the app itself names only the channel (owner, 31 Dec 2026).
+  const onYoutube = (r) => /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i.test(s(r && r.url));
+  const videoNote = note("A YouTube video. In the app one press plays it large on the page, with only the channel's name beside it.");
   const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('');
   const lines = (t) => s(t).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   // The lists drawn below as their own screen in the app; every other list shows its boxes, one under the other, by their names.
@@ -484,7 +487,7 @@
         const over = s(r.kind).toUpperCase() || (radio ? 'LIVE RADIO' : 'KIRTAN');
         return `<div class="pv-body"><div class="pv-over ink">${esc(over)}</div><h2 class="pv-title">${esc(radio ? r.name : r.title)}</h2>
           ${gm ? `<p class="pv-meta" lang="pa">${esc(gm)}</p>` : ''}<p class="pv-meta">${esc(meta)}</p>
-          ${/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i.test(s(r.url)) ? note(`A YouTube video. In the app one press plays it large on the page, with only the channel's name beside it.`) : s(r.opens) === 'official page' ? note(`Opens the source's own page: ${r.url}`) : ''}${r.credit ? `<p class="pv-mute">Credit: ${esc(r.credit)}</p>` : ''}
+          ${onYoutube(r) ? videoNote : s(r.opens) === 'official page' ? note(`Opens the source's own page: ${r.url}`) : ''}${r.credit ? `<p class="pv-mute">Credit: ${esc(r.credit)}</p>` : ''}
           ${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}${r.checked ? note(`Link check: ${r.checked}${r.checkedOn ? ` on ${r.checkedOn}` : ''}`) : ''}
           ${s(r.status) === 'hidden' ? hidden('Hidden: the app does not show it.') : s(r.status) === 'needs review' ? hidden('Needs review: the app leaves it out until it is set to shown.') : ''}</div>`;
       }
@@ -508,7 +511,7 @@
         return `<div class="pv-body"><div class="pv-over ink">THEME</div><h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${(r.lines || []).length} affirmations built into the app</p>
           <ol class="pv-list">${(r.lines || []).map((x) => `<li>${esc(x.en)}${x.pa ? `<div class="pv-gur sm" lang="pa">${esc(x.pa)}</div>` : ''}${x.hi ? `<div lang="hi">${esc(x.hi)}</div>` : ''}</li>`).join('')}</ol></div>`;
       default:
-        return boxes(r, opts);
+        return (onYoutube(r) ? videoNote : '') + boxes(r, opts);
     }
   }
 
