@@ -1,10 +1,13 @@
 name: Live update check
 # The app as people have it (the APK of the live address), on an emulator: does it take the update of the live address?
+# That APK holds only phone (ARM) libraries, so the emulator's own (x86_64) ones of the same app are added to it; the
+# app's code, its settings and the address it asks stay those of the live APK.
 on:
   push:
     branches: ['claude/project-thread-3jiqsd']
 permissions:
   contents: read
+  actions: read
 jobs:
   live:
     runs-on: ubuntu-latest
@@ -12,12 +15,18 @@ jobs:
     strategy: { fail-fast: false, matrix: { api: [34, 36] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          curl -fsS --retry 4 -o live.apk https://sangat-saathi.genius2737.workers.dev/api/app/Sangat-Saathi.apk
+      - name: The live APK with the emulator's libraries
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir emu; gh api repos/${{ github.repository }}/actions/artifacts/18335650732/zip > emu/a.zip; (cd emu; unzip -q a.zip; find . -name '*.apk')
+          curl -fsS --retry 4 -o live.apk https://sangat-saathi.genius2737.workers.dev/api/app/Sangat-Saathi.apk; sha256sum live.apk
           bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          sha256sum live.apk; "$bt/aapt2" dump badging live.apk | grep -E "^package|native-code"
-          "$bt/aapt2" dump xmltree --file AndroidManifest.xml live.apk | grep -iE -A2 "expo.modules.updates" | grep -E "name|value" | cut -c1-200
-          unzip -p live.apk assets/app.manifest | head -c 300; echo
+          e=$(find emu -name '*.apk' | head -1); mkdir x; (cd x; unzip -q "../$e" 'lib/x86_64/*')
+          echo "libraries: live $(unzip -Z1 live.apk | grep -c lib/arm64), emulator $(ls x/lib/x86_64 | wc -l)"
+          cp live.apk t.apk; zip -qd t.apk 'lib/*' 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF' || true
+          (cd x; zip -q0r ../t.apk lib); "$bt/zipalign" -P 16 -f 4 t.apk u.apk
+          keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias k -dname CN=test -keyalg RSA -validity 30
+          "$bt/apksigner" sign --ks k.jks --ks-pass pass:android --out test.apk u.apk
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
