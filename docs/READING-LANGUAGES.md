@@ -4,11 +4,11 @@ One choice for the whole app, made on the page itself and remembered on the phon
 
 - **Letters:** Gurmukhi (on), Hindi letters, English letters (`roman` in the code). Gurmukhi alone stays on, hiding it is asked about first, and it comes back by itself when the last other one goes. While it is hidden every page says so, with one press back to the usual reading.
 - **Shahmukhi was taken out on 29 December 2026** (owner: only Hindi, English and Punjabi). Letters saved before that day are mended once (`openLetters` in `choice.ts`): Gurmukhi on, Shahmukhi gone, the rest as it was. A choice saved since carries `v: 2` and is not touched.
-- **Meanings:** Punjabi, Hindi, English, each pressed on or off. With the last one off there is none.
+- **Meanings:** three buttons always in sight, ਪੰਜਾਬੀ, हिंदी, English, each pressed on or off (since 31 December 2026; before, they waited in a closed row and the owner did not find the Hindi). The letters open from the button above them. With the last one off there is none.
 - Until the person chooses, the page shows Gurmukhi and one meaning, the one in the app's language.
-- Everything comes from BaniDB as it is. What BaniDB does not have for a text is said once above it in plain words; for a missing Hindi meaning the words show in Hindi letters instead, and the page says that too. Nothing is translated here.
+- Everything comes from BaniDB as it is. What BaniDB does not have for a text is said once above it in plain words; for a missing Hindi meaning the words show in Hindi letters instead, and the page says that too. A meaning only some lines lack is said as well. Nothing is translated here.
 
-The rule is `src/reading/choice.ts` (tested in `choice.test.mjs`), the row on the page is `src/reading/LanguageChooser.tsx`, and the choice is kept in `sangat.letters.v1` and `sangat.meanings.v1` on the phone. Choices made earlier in Settings, the Granths reader or the karaoke are carried over once.
+The rule is `src/reading/choice.ts` (tested in `choice.test.mjs`), the buttons on the page are `src/reading/LanguageChooser.tsx`, and the choice is kept in `sangat.letters.v1` and `sangat.meanings.v1` on the phone. Choices made earlier in Settings, the Granths reader or the karaoke are carried over once.
 
 ## Pages that show Gurbani
 

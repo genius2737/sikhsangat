@@ -139,7 +139,7 @@ One page, in this order:
 1. The date, the Nanakshahi day, the place, the Ang and the time of issue. An earlier day is titled by its date.
 2. With `feat_daily_hukamnama`: **Play** and **Katha**, what the audio is doing, and the SGPC credit with a link to the
    SGPC page (`src/dailyhukamnama/parts.tsx`, `useDayAudio.ts`). On the day of a Sangrand, its row (`feat_sangrand`).
-3. **Letters and meanings**, then the shabad in the shared reader (`src/Reader.tsx`), always opened at its top. Its bar has
+3. **Meaning language** (ਪੰਜਾਬੀ, हिंदी, English, and Letters above them), then the shabad in the shared reader (`src/Reader.tsx`), always opened at its top. Its bar has
    Save, text size, Larivaar, Find, auto-scroll and Follow along at a reading pace; a long press copies a line or makes a picture.
 4. After the shabad: the Hukamnama alert (`feat_hukamnama_alert`), the Sangrand on other days, the earlier days
    (`feat_daily_hukamnama`) and Send feedback.

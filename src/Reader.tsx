@@ -201,7 +201,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // The meanings on screen now: named under every line only when there are two or more, else once above the text.
   const shownNow = shownMeaningKeys(mp, have);
   const nameMeanings = shownNow.length > 1;
-  const oneMeaning = shownNow.length === 1 ? ROW_LABEL[shownNow[0]].text : null;
+  // The buttons above the text name it already; it is said here only when another one stands in for it (the English one).
+  const oneMeaning = shownNow.length === 1 && !(ownMeanings?.choice ?? reading.choice).prefs[shownNow[0]] ? ROW_LABEL[shownNow[0]].text : null;
   const gurmukhiOn = !three || letters.gurmukhi; // feat_three_scripts lets the Gurmukhi be hidden while another script is on
   const fa = useFollowAlong(baniId, lines, audio.tracks.some((x) => x.timed !== false));
   // Voice Paath (feat_voice_paath): the person reads aloud and the words of the current line light as they are matched.
@@ -349,6 +350,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
 
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
+    // Above the first line (the Hukamnama's date, the meaning buttons) there is no verse to keep: the page stays where it is.
+    if (y.current < (boxes.current[0]?.y ?? 0)) return;
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
   }, [s.fontSize, letters.roman, letters.devanagari, letters.gurmukhi, s.larivaar, mp.pa, mp.hi, mp.en]);
 
@@ -473,7 +476,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
 
   // Share as a picture (feat_share_card, off): a long press offers Copy or Share picture. React Native web has no
   // Alert box, so there the verse is copied first and then the browser asks about the picture.
-  const picture = (v: Verse) => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => tell(ct('Could not make the picture.'))); };
+  // The picture has room for one meaning: the first of those on.
+  const firstMeaning = (v: Verse) => reading.order.map((k) => (mp[k] ? { pa: v.punjabi, hi: v.hindi, en: v.english }[k] : '')).find(Boolean);
+  const picture = (v: Verse) => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: firstMeaning(v), ang: v.ang }), cardFileName('verse')).catch(() => tell(ct('Could not make the picture.'))); };
   const pick = async (v: Verse) => {
     if (!on('share_card')) return copy(v);
     if (Platform.OS === 'web') {

@@ -15,8 +15,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Positive affirmations | ਸਕਾਰਾਤਮਕ ਕਥਨ | सकारात्मक कथन |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Letters and meanings | ਅੱਖਰ ਅਤੇ ਅਰਥ | अक्षर और अर्थ |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Change the letters and meanings | ਅੱਖਰ ਅਤੇ ਅਰਥ ਬਦਲੋ | अक्षर और अर्थ बदलें |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Meaning language | ਅਰਥ ਦੀ ਭਾਸ਼ਾ | अर्थ की भाषा |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Letters | ਅੱਖਰ | अक्षर |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Change the letters | ਅੱਖਰ ਬਦਲੋ | अक्षर बदलें |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Read the Gurbani in | ਗੁਰਬਾਣੀ ਪੜ੍ਹੋ | गुरबाणी पढ़ें |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Meaning under each line | ਹਰ ਪੰਗਤੀ ਹੇਠ ਅਰਥ | हर पंक्ति के नीचे अर्थ |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Gurmukhi | ਗੁਰਮੁਖੀ | गुरमुखी |
@@ -33,10 +34,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Your choice is kept and used on every Gurbani page. | ਤੁਹਾਡੀ ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਤੇ ਲੱਗਦੀ ਹੈ। | आपका चुनाव याद रहता है और गुरबाणी के हर पेज पर लागू होता है। |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | {letters}. Meaning: {meanings} | {letters}। ਅਰਥ: {meanings} | {letters}। अर्थ: {meanings} |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Punjabi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਪੰਜਾਬੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का पंजाबी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਅੰਗਰੇਜ਼ੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का अंग्रेज़ी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Punjabi meaning for some of these lines. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਪੰਗਤੀਆਂ ਦਾ ਪੰਜਾਬੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इनमें से कुछ पंक्तियों का पंजाबी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for some of these lines. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਪੰਗਤੀਆਂ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इनमें से कुछ पंक्तियों का हिंदी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English meaning for some of these lines. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਪੰਗਤੀਆਂ ਦਾ ਅੰਗਰੇਜ਼ੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इनमें से कुछ पंक्तियों का अंग्रेज़ी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. The words are shown in Hindi letters instead. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਥਾਂ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਹਨ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। उसकी जगह शब्द हिंदी अक्षरों में दिखाए गए हैं। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English letters for this text. | ਇਸ ਪਾਠ ਦੇ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के अंग्रेज़ी अक्षर बानीडीबी के पास नहीं हैं। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi letters for this text. | ਇਸ ਪਾਠ ਦੇ ਹਿੰਦੀ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के हिंदी अक्षर बानीडीबी के पास नहीं हैं। |
@@ -5864,7 +5867,7 @@ Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are i
 | Screen | English | Punjabi draft | Hindi draft |
 |---|---|---|---|
 
-## A. Tables with a Punjabi or Hindi line missing or still English (26)
+## A. Tables with a Punjabi or Hindi line missing or still English (27)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.
 
@@ -5893,12 +5896,13 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/harmonium/course.ts:45 | Hindi missing |  | ਖਾਲੀ | (none) |
 | src/harmonium/course.ts:49 | Hindi missing |  | ਰਿਆਜ਼ | (none) |
 
-### Other screens (2)
+### Other screens (3)
 
 | Where | Problem | English | Punjabi now | Hindi now |
 |---|---|---|---|---|
 | src/keyboard/logic.ts:65 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
-| src/reading/text.ts:45 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
+| src/reading/text.ts:49 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
+| src/reading/text.ts:50 | Punjabi is still English, Hindi is still English | someEn | somePa | someHi |
 
 ### Hear your lessons (3)
 
@@ -5947,7 +5951,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sggs.tsx:52 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:101 | text | Promise |
-| src/Reader.tsx:738 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:743 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:92 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:90 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |

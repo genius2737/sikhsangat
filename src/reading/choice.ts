@@ -5,6 +5,7 @@
 // choice of their own languages, one, two or all three, further down.
 // Pure functions, no React: run by src/reading/choice.test.mjs. Nothing here writes or changes a text.
 import { MEANING_ORDER, type MeaningChoice, type MeaningKey, type MeaningPrefs } from '../library/rowsLogic.ts';
+import { isHukamHeading } from '../names/logic.ts';
 
 export type LetterKey = 'gurmukhi' | 'devanagari' | 'roman'; // roman: called "English letters" on screen
 export type Letters = Record<LetterKey, boolean>;
@@ -58,11 +59,16 @@ export function otherAids(line: any): Pick<AidLine, 'punjabi' | 'hindi' | 'hindi
 }
 
 // What a text has besides its Gurmukhi (BaniDB gives them line by line; a text has one when any of its lines has it).
-export type Have = { roman: boolean; devanagari: boolean } & MeaningPrefs;
-export type AidLine = { translit?: string; hindiTranslit?: string; punjabi?: string; hindi?: string; english?: string };
+// `some`: the meanings that a few of its lines lack (a heading, or a line BaniDB explains in no language, is not counted).
+export type Have = { roman: boolean; devanagari: boolean; some?: MeaningKey[] } & MeaningPrefs;
+export type AidLine = { translit?: string; hindiTranslit?: string; punjabi?: string; hindi?: string; english?: string; gurmukhi?: string; header?: number };
+const FIELD = { pa: 'punjabi', hi: 'hindi', en: 'english' } as const;
 export const haveOf = (lines: readonly AidLine[] | null | undefined): Have => {
   const has = (k: keyof AidLine) => !!lines?.some((l) => !!l[k]);
-  return { roman: has('translit'), devanagari: has('hindiTranslit'), pa: has('punjabi'), hi: has('hindi'), en: has('english') };
+  const out: Have = { roman: has('translit'), devanagari: has('hindiTranslit'), pa: has('punjabi'), hi: has('hindi'), en: has('english') };
+  const explained = lines?.filter((l) => l.gurmukhi && (l.punjabi || l.hindi || l.english) && !l.header && !l.gurmukhi.startsWith('ੴ') && !isHukamHeading(l.gurmukhi)) ?? [];
+  const some = MEANING_ORDER.filter((k) => out[k] && explained.some((l) => !l[FIELD[k]]));
+  return some.length ? { ...out, some } : out;
 };
 
 // The letters on screen for this text. When none of the chosen ones is there, Gurmukhi is.
@@ -73,13 +79,15 @@ export function shownLetters(l: Letters, have: Pick<Have, 'roman' | 'devanagari'
 
 // What was asked for and BaniDB has not got, said once above the text. `hindiLetters`: the Hindi meaning is missing but
 // the words are there in Hindi letters, so those show in its place (the project's rule; nothing is made up).
-export type Missing = { meanings: MeaningKey[]; letters: ('roman' | 'devanagari')[]; hindiLetters: boolean };
+export type Missing = { meanings: MeaningKey[]; letters: ('roman' | 'devanagari')[]; hindiLetters: boolean; some?: MeaningKey[] };
 export function missingFrom(choice: MeaningChoice, letters: Letters, have: Have): Missing {
   const meanings = MEANING_ORDER.filter((k) => choice.prefs[k] && !have[k]);
+  const some = MEANING_ORDER.filter((k) => choice.prefs[k] && have.some?.includes(k));
   return {
     meanings,
     letters: (['roman', 'devanagari'] as const).filter((k) => letters[k] && !have[k]),
     hindiLetters: meanings.includes('hi') && have.devanagari,
+    ...(some.length ? { some } : null),
   };
 }
 
