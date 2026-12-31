@@ -28,6 +28,7 @@ import SyncedText from '@/library/SyncedText';
 import { lazyPiece } from '@/page/LazyPage';
 import { sing } from '@/page/areas';
 import OpenKaraoke from '@/library/OpenKaraoke';
+import { PlayingSave } from '@/favourites/PlayingSave';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, stationTitle, subtitle } from './logic';
 import { openLink } from '@/links/open';
@@ -159,6 +160,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={kirtan ? 'musical-notes-outline' : 'radio-outline'} size={18} color={t.accent} />
         <Text style={[typo('label', kindLabel), { color: t.onNavySub, flex: 1 }]}>{kindLabel}</Text>
+        <PlayingSave item={item} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel={ct('Stop and close player')} hitSlop={8}
           style={({ pressed }) => ({ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6, opacity: pressed ? 0.85 : 1 })}>
           <Text style={[typo('label', ct('Close')), { color: t.onNavy }]}>{ct('Close')}</Text>
@@ -226,7 +228,7 @@ export default function NowPlaying({ ragiPage, words, page }: { ragiPage?: RagiP
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
       {words ? texts : null}
 
-      {/* Everything else sits under More options, so the card shows nine controls: Close, Back, Previous, Play, Next, Forward,
+      {/* Everything else sits under More options, so the card shows ten controls: Save, Close, Back, Previous, Play, Next, Forward,
           Volume, Sleep timer and More options (critique M16). */}
       <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityLabel={ct(more ? 'Fewer options' : 'More options')} accessibilityState={{ expanded: more }} aria-expanded={more}
         style={({ pressed }) => [{ minHeight: MIN_TOUCH, marginTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderTopWidth: 1, borderTopColor: t.onNavySub }, pressed && { opacity: 0.85 }]}>

@@ -11,7 +11,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, Row, type, typo, useTheme, radius, raised, Pill } from '@/ui';
 import { Tabs } from '@/listen/page';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink, saveListen } from '@/favourites/recordings';
 import { useListen } from '@/listen/PlayerProvider';
 import { SLEEP_MINUTES } from '@/listen/logic';
 import { useBaniTracks } from '@/library/hooks';
@@ -19,7 +21,7 @@ import { toListenItem as libraryItem } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import {
   TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, pickSeries, partsShown, playKey, queueFor, resumeAt, seriesLabel, seriesOf, speakerKey, startIndex, written,
-  type Topic, type VyakhyaItem,
+  toListenItem, type Topic, type VyakhyaItem,
 } from './logic';
 import { useVyakhyaSaved } from './store';
 import { openLink } from '@/links/open';
@@ -103,7 +105,7 @@ function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topi
   const listenWords = ct(pathTrack && inReader ? TEXT.listenPathFirst : TEXT.listen);
   const bigWords = playingHere && listen.phase === 'playing' ? ct('Pause') : listenWords;
 
-  const open = (url: string) => { setFailed(false); if (!openLink(url)) setFailed(true); };
+  const open = (url: string, title?: string, source?: string) => { setFailed(false); if (!openLink(url, { title, source })) setFailed(true); };
   const play = (from: number, withPath: boolean) => {
     if (!s) return;
     const path = withPath && pathTrack ? libraryItem(pathTrack, off.fileFor(pathTrack.id)) : null;
@@ -161,8 +163,8 @@ function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topi
               const now = mine(it);
               const left = resumeAt(saved, playKey(it));
               return (
+                <WithSave key={it.id} onNavy item={saveListen(toListenItem(it), API_URL)}>
                 <Pressable
-                  key={it.id}
                   onPress={() => (now ? listen.toggle() : play(i, false))}
                   accessibilityRole="button"
                   accessibilityLabel={`${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? `, ${resume(left)}` : ''}`}
@@ -174,6 +176,7 @@ function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topi
                     <Text style={[typo('small', left ? resume(left) : creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(3)}>{`${creditLine(it)}${left ? ` · ${resume(left)}` : ''}${(DEBUG && !hideDev) && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
                   </View>
                 </Pressable>
+                </WithSave>
               );
             })}
             {shown < s.items.length ? <View style={{ alignItems: 'flex-start', marginTop: 6 }}><Pill label={ct('Show all {n} parts', { n: s.items.length })} active={false} onPress={() => setAllOf(partKey)} /></View> : null}
@@ -196,9 +199,9 @@ function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topi
           {pages.map((it) => {
             const here = rowPlayOf?.(it.url, it.title);
             return (
+            <WithSave key={it.id} onNavy item={saveLink(it.url, it.title, it.speaker)}>
             <Pressable
-              key={it.id}
-              onPress={() => open(it.url)}
+              onPress={() => open(it.url, it.title, it.speaker)}
               accessibilityRole={here?.play ? 'button' : 'link'}
               accessibilityLabel={here ? `${here.name}. ${creditLine(it)}` : `${it.title}, ${creditLine(it)}. ${ct(TEXT.opensSource)}`}
               style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, opacity: pressed ? 0.8 : 1 })}
@@ -209,6 +212,7 @@ function Body({ topic, ang, baniId, inReader, language, speaker }: { topic: Topi
                 <Text style={[typo('small', here && !here.play ? here.words : creditLine(it)), { color: t.onNavySub }]} numberOfLines={lines(3)}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
               </View>
             </Pressable>
+            </WithSave>
             );
           })}
         </View>

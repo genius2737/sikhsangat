@@ -1,6 +1,7 @@
 // Shared pieces for the Library screens. Lists are FlatLists (up to thousands of tracks, loaded 50 at a time), so rows
 // draw their own card frame instead of sitting inside a ListGroup.
-import { FavButton } from '@/favourites/FavSheet';
+import { SaveButton } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { confirmAction } from '@/ask';
@@ -16,7 +17,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { phaseLabel } from '@/listen/logic';
 import { collectionOf, pagesAfter } from '@/listen/queue';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { NO_OUTLINE, frame as fieldFrame } from '@/focusRing';
 import { useChrome } from '@/chrome/useChrome';
 import { useTitles } from '@/titles/useTitles';
@@ -130,7 +131,7 @@ export function TrackRow({ track, queue, after, index, first, last, showArtist =
           {sung ? <Text numberOfLines={lines(1)} style={[typo('small', sung), { color: t.sub }]}>{sung}</Text> : null}
           {sub ? <Text numberOfLines={lines(1)} style={[typo('small', sub), { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
         </Pressable>
-        <FavButton item={{ key: `track:${track.id}`, title: track.title, sub: track.artist || undefined }} />
+        <SaveButton item={saveListen(toListenItem(track), API_URL)} />
         {off.supported ? (
           file
             ? <IconButton icon="trash-outline" label={ct('Delete offline copy of {title}', { title: shownTitle })} onPress={remove} color={t.sub} />

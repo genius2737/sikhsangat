@@ -1,5 +1,5 @@
 import { clampGoal, cleanDays, cleanGoals, cleanNote } from './simran/logic.ts';
-import { cleanFav, SEED_FOLDERS } from './favourites/logic.ts';
+import { cleanFav, SEED_FOLDERS, type Meta } from './favourites/logic.ts';
 import { cleanNumbers, cleanSettings, DEFAULT_SETTINGS, type Settings } from './settings.ts';
 
 export type State = {
@@ -7,7 +7,7 @@ export type State = {
   settings: Settings;
   favorites: string[]; // keys like "bani:2", "ang:12", "hukamnama"
   favFolders: { id: string; name: string; keys: string[] }[]; // Favourites folders (feat_fav_folders); hold keys from `favorites`
-  favMeta: Record<string, { title: string; sub?: string }>; // titles of saved things the phone cannot look up
+  favMeta: Record<string, Meta>; // titles of saved things the phone cannot look up
   favSeeded: boolean; // the example folders Nitnem and Kirtan were made once
   pothiJoined: boolean; // Kirtan Pothi's own old list of saved shabads was put into `favorites` (src/favourites/savedShabads.ts)
   simran: Record<string, number>; // yyyy-mm-dd (local date) -> count

@@ -8,6 +8,8 @@ import { CONTENT_TIMEOUT_MS, fetchJsonWithin } from '@/offline/load';
 import { useChrome } from '@/chrome/useChrome';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { PlayMark } from '@/listen/page';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import { useListen } from '@/listen/PlayerProvider';
 import { COLLECTION, STEP, cleanOwn, keyOf, toItems, type OwnKind, type OwnPerson } from './logic';
 
@@ -61,12 +63,14 @@ export function OwnRecordings({ kind, title }: { kind: OwnKind; title: string })
         {series.items.slice(0, shown).map((x, i) => {
           const mine = item?.key === keyOf(x.id), playing = mine && phase !== 'paused' && phase !== 'error';
           return (
-            <Pressable key={x.id} onPress={() => { if (mine && phase !== 'error') toggle(); else playList(items, i, { collection: COLLECTION[kind] }); }} accessibilityRole="button"
+            <WithSave key={x.id} item={items[i] ? saveListen(items[i], API_URL) : null}>
+            <Pressable onPress={() => { if (mine && phase !== 'error') toggle(); else playList(items, i, { collection: COLLECTION[kind] }); }} accessibilityRole="button"
               accessibilityLabel={`${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: pressed ? t.sand : 'transparent' })}>
               <Text style={[typo('body', x.title), { color: t.ink, flex: 1 }]}>{x.title}</Text>
               <PlayMark playing={playing} current={mine} />
             </Pressable>
+            </WithSave>
           );
         })}
       </ListGroup>

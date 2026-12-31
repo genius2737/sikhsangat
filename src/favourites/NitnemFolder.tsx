@@ -38,7 +38,7 @@ export function NitnemAddButton({ track, navy }: { track: { id: string; title: s
 
 // Asks the Library for each track, a few at a time. The server answers only for licensed, shown tracks, so anything else is null.
 // Our own recordings have no page of their own there: they are in the list of every bani's recordings.
-async function resolve(entries: NitnemEntry[]): Promise<Map<string, LibraryTrack | null>> {
+export async function resolveTracks(entries: Pick<NitnemEntry, 'trackId'>[]): Promise<Map<string, LibraryTrack | null>> {
   const out = new Map<string, LibraryTrack | null>();
   const own = entries.slice(0, 100).filter((e) => isOwnId(e.trackId)), list = entries.slice(0, 100).filter((e) => !isOwnId(e.trackId));
   if (own.length) {
@@ -65,7 +65,7 @@ export function NitnemPlayAll({ why }: { why?: boolean }) { // why: the folder h
   const entries = nitnemEntries(state);
   const go = async () => {
     setBusy(true); setMsg(N.playing);
-    const [res, left] = await Promise.all([resolve(entries), readNitnemLeft()]);
+    const [res, left] = await Promise.all([resolveTracks(entries), readNitnemLeft()]);
     const plan = planPlay(entries, res);
     setBusy(false);
     if (!plan.tracks.length) { setMsg(N.none); return; }

@@ -30,9 +30,12 @@ import { clampSize, withAids, type PothiShabad } from '@/pothi/logic';
 import { twelveHour } from '@/TimePicker';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { TextBox } from '@/keyboard/Keyboard';
-import { ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, toggleSaved, typedCount, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
+import { ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, typedCount, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
 import { C, change, countOne, usePractice } from '@/rakhya/storage';
 import { entryName } from '@/rakhya/Row';
+import { useAboutShabad, useSavedShabads } from '@/rakhya/saved';
+import { useSaveItem } from '@/favourites/FavSheet';
+import { rakhyaKey } from '@/rakhya/savedKey';
 import { Recordings } from '@/rakhya/Recordings';
 import { HOME_TITLE, TEXT } from '@/rakhya/logic';
 import { kirtanOf, lineRow, type Kirtan } from '@/rakhya/kirtan';
@@ -50,6 +53,7 @@ export default function RakhyaShabad() {
   const r = C.byId.get(id);
   const extra = useMiniPlayerSpace();
   const p = usePractice();
+  const savedOnes = useSavedShabads(), about = useAboutShabad(), save = useSaveItem(); // the app's one Saved list
   const size = clampSize(usePothi().prefs.size);
   const { rows } = useOfficialLinks('rakhya_links');
   const { rounds, playRounds, changeRounds, stop, volumeSupport, currentTime, phase } = useListen();
@@ -179,7 +183,7 @@ export default function RakhyaShabad() {
     if (next.enabled && res !== 'granted') change((q) => ({ ...q, remind: { ...q.remind, [id]: { ...next, enabled: false } } }));
   };
   const clock = twelveHour(ct, rem.hour, rem.minute);
-  const isSaved = p.saved.includes(id);
+  const isSaved = savedOnes.some((x) => x.id === id);
   const card = [raised(t), { padding: 16, marginTop: 16, gap: 10 }];
   const at = rem.hour * 60 + rem.minute;
   const clocks = [...new Set([...QUARTERS, at])].sort((x, y) => x - y).map((m) => ({ value: m, label: twelveHour(ct, Math.floor(m / 60), m % 60) }));
@@ -202,7 +206,7 @@ export default function RakhyaShabad() {
       <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size), marginTop: 6 }}>{keepMark(joinClosingMarks(r.line))}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
         <Text style={[typo('small', name), { color: t.sub, flex: 1 }]}>{`${name} · ${ct('Ang {n}', { n: r.ang })}`}</Text>
-        <Pill label={ct(isSaved ? TEXT.isSaved : TEXT.save)} active={isSaved} icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => change((q) => toggleSaved(q, id))} />
+        <Pill label={ct(isSaved ? TEXT.isSaved : TEXT.save)} active={isSaved} icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => save({ key: rakhyaKey(id), ...about(r) })} />
       </View>
 
       {r.v ? (

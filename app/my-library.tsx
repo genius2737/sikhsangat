@@ -1,14 +1,16 @@
 // Settings > My private library (feat_local_library): the owner's own recordings from his PC, by ragi. Private: it asks for the
 // dashboard password, keeps the sign-in only in memory (gone when the screen closes) and plays from the owner's server,
 // where the routes answer nobody else (backend/locallibrary.js). Nothing is downloaded or saved on the phone.
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, MIN_TOUCH, P, Pill, radius, Screen, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
 import { API_URL, useContent } from '@/content';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import { useListen } from '@/listen/PlayerProvider';
 import { HomeButton } from '@/page/WayOn';
 import { cleanPaath, cleanView, findOwn, TEXT as ENGLISH, toPlayerItem, tokenOf, type LocalPaath, type LocalRagi, type LocalReciter, type LocalView } from '@/locallibrary/logic';
@@ -45,6 +47,9 @@ export default function MyLibrary() {
   const [view, setView] = useState<LocalView | null>(null);
   const [state, setState] = useState<State>('out');
   const [note, setNote] = useState('');
+  // Opened from the Saved page with one of these recordings: it plays as soon as the owner is signed in.
+  const { play: wanted } = useLocalSearchParams<{ play?: string }>();
+  const wantedLeft = useRef(String(wanted || ''));
   const [open, setOpen] = useState('');
   const [paath, setPaath] = useState<LocalPaath | null>(null);
   const [tab, setTab] = useState<'kirtan' | 'paath'>('kirtan');
@@ -98,6 +103,15 @@ export default function MyLibrary() {
     if (at < 0) return;
     if (current && current.key === items[at].key) toggle(); else playList(items, at, { collection: 'paath' });
   };
+
+  useEffect(() => {
+    const id = wantedLeft.current;
+    if (state !== 'ready' || !view || !id) return;
+    wantedLeft.current = '';
+    for (const g of view.ragis) { const i = g.items.findIndex((x) => x.id === id); if (i >= 0) { setTab('kirtan'); setOpen(g.name); if (!sounds(id)) play(g, i); return; } }
+    for (const b of paath?.banis ?? []) for (const g of b.reciters) { const i = g.items.findIndex((x) => x.id === id); if (i >= 0) { setTab('paath'); setOpenBani(b.baniId); setOpenReciter(`${b.baniId}:${g.name}`); if (!sounds(id)) playPaath(g, i); return; } }
+    setNote(ct('This recording was removed'));
+  }, [state, view, paath]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ragis = view ? findOwn(view.ragis, query) : [], total = ragis.reduce((n, g) => n + g.count, 0);
   const isOpen = (g: LocalRagi) => (query.trim() ? open !== `-${g.name}` : open === g.name); // a press closes one here too
@@ -154,11 +168,13 @@ export default function MyLibrary() {
                         {openReciter === key ? g.items.map((it, i) => {
                           const playing = sounds(it.id);
                           return (
-                            <Pressable key={it.id} onPress={() => playPaath(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
+                            <WithSave key={it.id} item={saveListen(toPlayerItem(it, API_URL || '', ''))}>
+                            <Pressable onPress={() => playPaath(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
                               style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 34, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
                               <Icon name={playing ? 'pause' : 'play'} size={18} color={th.ink} />
                               <Text style={[typo('body', it.title), { color: th.ink, flex: 1 }]}>{it.title}</Text>
                             </Pressable>
+                            </WithSave>
                           );
                         }) : null}
                       </View>
@@ -186,11 +202,13 @@ export default function MyLibrary() {
               {isOpen(g) ? g.items.map((it, i) => {
                 const playing = sounds(it.id);
                 return (
-                  <Pressable key={it.id} onPress={() => play(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
+                  <WithSave key={it.id} item={saveListen(toPlayerItem(it, API_URL || '', ''))}>
+                  <Pressable onPress={() => play(g, i)} accessibilityRole="button" accessibilityLabel={`${playing ? ct('Pause') : TEXT.play}: ${it.title}`}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 18, paddingRight: 6, paddingVertical: 8, backgroundColor: pressed ? th.sand : 'transparent' })}>
                     <Icon name={playing ? 'pause' : 'play'} size={18} color={th.ink} />
                     <Text style={[typo('body', it.title), { color: th.ink, flex: 1 }]}>{it.title}</Text>
                   </Pressable>
+                  </WithSave>
                 );
               }) : null}
             </View>

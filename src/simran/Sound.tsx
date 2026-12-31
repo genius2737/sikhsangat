@@ -8,6 +8,7 @@ import { useChrome } from '@/chrome/useChrome';
 import { useContent } from '@/content';
 import { useRadioRows } from '@/listen/hooks';
 import { useAnswering } from '@/listen/useUnavailable';
+import { PlayingSave } from '@/favourites/PlayingSave';
 import { useListen } from '@/listen/PlayerProvider';
 import { stationGroups, stationItem } from '@/radio/logic';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF as AMRITVELA_HREF } from '@/amritvela/logic';
@@ -28,7 +29,10 @@ export function SimranSound() {
   const mine = current?.key === item.key, playing = mine && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
   return (
     <View style={{ alignSelf: 'stretch', alignItems: 'center', marginTop: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Button title={playing ? ct('Pause the simran') : ct('Listen to simran')} tone="ghost" icon={playing ? 'pause' : 'play'} onPress={() => (mine ? toggle() : play(item))} />
+      <PlayingSave item={item} onNavy={false} />
+      </View>
       <Text style={[typo('small', ct('Live from SikhNet Radio')), { color: t.sub, textAlign: 'center', marginTop: 4 }]}>{ct('Live from SikhNet Radio')}</Text>
     </View>
   );

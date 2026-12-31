@@ -229,13 +229,25 @@ const favFolder = (x) => {
   const name = folderName(x.name);
   return name ? { id: x.id, name, keys: strList(x.keys, 2000, FAV_KEY) } : null;
 };
+// How a saved recording plays again: the same rule as cleanPlay in src/favourites/logic.ts. Web addresses and our own server's
+// only, and never one with a sign-in in it.
+const address = (v) => { const a = text(v, 2000); return (/^https?:\/\/[^\s]+$/i.test(a) || /^\/api\/[^\s\\]+$/.test(a)) && !/[?&]token=/i.test(a) ? a : ''; };
+function playOf(raw) {
+  if (!isObj(raw)) return null;
+  const out = {}, url = address(raw.url), page = address(raw.page), home = text(raw.home, 2000);
+  if (url) out.url = url;
+  for (const k of ['key', 'id', 'kind', 'credit']) { const v = text(raw[k], k === 'kind' ? 20 : k === 'credit' ? 200 : 2000); if (v) out[k] = v; }
+  if (page) out.page = page;
+  if (/^\/(?![/\\])\S*$/.test(home)) out.home = home;
+  return Object.keys(out).length ? out : null;
+}
 // Saved items: the keys saved ("bani:2", "track:..."), the folders holding them and the titles the phone cannot look up.
 // Only titles are kept, never Gurbani text. A folder's name: this phone's if it renamed it since the base, else the server's.
 const saved = {
   pick: (v) => {
     const o = obj(v), seen = new Set();
     const folders = (Array.isArray(o.folders) ? o.folders : []).map(favFolder).filter((f) => f && !seen.has(f.id) && (seen.add(f.id), true)).slice(0, 50);
-    const meta = map(o.meta, (x) => { if (!isObj(x)) return null; const title = text(x.title, 200); if (!title) return null; const sub = text(x.sub, 200); return sub ? { title, sub } : { title }; }, FAV_ITEMS, FAV_KEY);
+    const meta = map(o.meta, (x) => { if (!isObj(x)) return null; const title = text(x.title, 200); if (!title) return null; const sub = text(x.sub, 200), play = playOf(x.play); return { title, ...(sub ? { sub } : {}), ...(play ? { play } : {}) }; }, FAV_ITEMS, FAV_KEY);
     return { favorites: strList(o.favorites, FAV_ITEMS, FAV_KEY), folders, meta };
   },
   merge: (r, l, b) => {
