@@ -114,7 +114,7 @@
 {"page":"katha","slide":"Our own katha recordings","at":"/katha","see":[],"note":"The server here holds none: src/ownrecordings/OwnRecordings.tsx:54"},
 {"page":"katha","slide":"Choose the kind","at":"/katha","see":["Katha section, 5","Browse by orator","Kirtan with katha"],"act":"press:Browse by orator section","gone":"Audio Books"},
 {"page":"katha","slide":"Search","at":"/katha","see":"Search in Katha","act":"type:Search in Katha=Podcasts","then":"Podcasts","gone":"Audio Books"},
-{"page":"katha","slide":"Press a name","at":"/katha","see":"English Katha","act":"press:English Katha","to":"/view?","do":["wait:2500"]},
+{"page":"katha","slide":"Press a name","at":"/katha","see":"English Katha","act":"press:English Katha. Plays in","to":"/view?","do":["wait:2500"]},
 {"page":"katha","slide":"Save","at":"/katha","see":"Save: ","act":"press:Save: ","then":["Saved. It is in More, under Saved.","Add to folder"]},
 {"page":"videos","slide":"Watch a video","at":"/videos","see":"A Walk Through Harmandir Sahib","act":"press:Play A Walk Through","then":"Close"},
 {"page":"videos","slide":"Search","at":"/videos","see":"Search in Videos","act":"type:Search in Videos=Timelapse","then":"Timelapse","gone":"Akaal Ustat"},
