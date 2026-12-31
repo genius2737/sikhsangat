@@ -68,6 +68,7 @@
     "test:layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/layout.test.mjs",
     "test:library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs",
     "test:display": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/display/logic.test.mjs",
+    "test:settings-button": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/chrome/settingsButton.test.mjs",
     "test:lazy": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/offline/lazy.test.mjs",
     "words:reader-pack": "node scripts/words/reader-pack.mjs",
     "papers:granthi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/owner-pack/granthi-sheet.mjs",

@@ -234,8 +234,7 @@ async function main() {
       await btn(new RegExp(`^Larger text, now ${n + 2}`)).waitFor({ timeout: 3000 });
       await btn(/^Smaller text/).click();
       if (alone) { await btn('Close').click(); await btn('Reading options').waitFor({ timeout: 3000 }); } // the bar comes back
-      // The meanings sit under the page's own Letters and meanings row (src/reading/LanguageChooser.tsx).
-      await btn(/^Change the letters and meanings/).click();
+      // The meanings are buttons on the page itself (src/reading/LanguageChooser.tsx).
       const before = await body();
       // BaniDB's English for this Hukamnama: lines of English words between the Gurmukhi lines.
       const english = (before.split(/ANG \d+/i)[1] || '').split(/[਀-੿]+/).filter((x) => /[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(x)).length;

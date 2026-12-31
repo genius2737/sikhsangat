@@ -12,7 +12,7 @@ import { CACHE_KEY, TEXT, readCache, shownHeadline, type Item } from '@/news/log
 import { loadNews } from '@/news/feed';
 import { StoryCard } from '@/news/StoryCard';
 import { FavButton } from '@/favourites/FavSheet';
-import { HowButton } from '@/howto/Button';
+import { PageButtons } from '@/chrome/SettingsButton';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { HomeButton } from '@/page/WayOn';
@@ -43,7 +43,7 @@ export default function NewsItem() {
   const headline = item && typeof item === 'object' ? shownHeadline(item.title, locale, say) : '';
   return (
     <Screen>
-      <Stack.Screen options={{ title: tr(TEXT.title), headerRight: () => <View style={{ flexDirection: 'row' }}><HowButton />{item && typeof item === 'object' ? <FavButton item={{ key: `news:${item.id}`, title: headline }} /> : null}</View> }} />
+      <Stack.Screen options={{ title: tr(TEXT.title), headerRight: () => <PageButtons>{item && typeof item === 'object' ? <FavButton item={{ key: `news:${item.id}`, title: headline }} /> : null}</PageButtons> }} />
       {item === 'loading' ? <StateNote kind="loading" body={ct('Loading…')} />
         : item === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={T.failed} action={T.retry} onAction={() => setAttempt((n) => n + 1)} />
         : !item ? <StateNote art={EmptySearch} body={T.ownGone} action={T.toNews} onAction={() => router.replace('/news')}><HomeButton /></StateNote>

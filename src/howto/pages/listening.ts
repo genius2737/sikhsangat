@@ -44,9 +44,9 @@ const singingTools = () => [
     'ਰਿਕਾਰਡਿੰਗ ਚੱਲਦੇ ਹੋਏ ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਚਮਕਦੀ ਹੈ, ਅਗਲੀ ਉਸਦੇ ਹੇਠਾਂ ਹੁੰਦੀ ਹੈ। ਇਹ ਸਵਿੱਚ ਪੰਗਤੀਆਂ ਲੁਕਾਉਂਦਾ ਜਾਂ ਦਿਖਾਉਂਦਾ ਹੈ।',
     'रिकॉर्डिंग चलते हुए गाई जा रही लाइन चमकती है, अगली उसके नीचे रहती है। यह स्विच लाइनें छिपाता या दिखाता है।'), { at: 'middle' }),
   s('Text size', { k: 'reading', does: 'bigger', by: 'text' }, w(
-    'A+ and A- make the lines bigger or smaller. Letters and meanings, just under them, chooses the letters and the meaning you see.',
-    'A+ ਅਤੇ A- ਪੰਗਤੀਆਂ ਵੱਡੀਆਂ ਜਾਂ ਛੋਟੀਆਂ ਕਰਦੇ ਹਨ। ਹੇਠਾਂ “ਅੱਖਰ ਅਤੇ ਅਰਥ” ਵਿੱਚ ਚੁਣੋ ਕਿ ਕਿਹੜੇ ਅੱਖਰ ਅਤੇ ਅਰਥ ਦਿਸਣ।',
-    'A+ और A- लाइनें बड़ी या छोटी करते हैं। नीचे “अक्षर और अर्थ” में चुनें कि कौन-से अक्षर और अर्थ दिखें।'), { at: 'middle' }),
+    'A+ and A- make the lines bigger or smaller. Meaning language, just under them, chooses the meaning you see.',
+    'A+ ਅਤੇ A- ਪੰਗਤੀਆਂ ਵੱਡੀਆਂ ਜਾਂ ਛੋਟੀਆਂ ਕਰਦੇ ਹਨ। ਹੇਠਾਂ “ਅਰਥ ਦੀ ਭਾਸ਼ਾ” ਵਿੱਚ ਚੁਣੋ ਕਿ ਅਰਥ ਕਿਸ ਭਾਸ਼ਾ ਵਿੱਚ ਦਿਸੇ।',
+    'A+ और A- लाइनें बड़ी या छोटी करते हैं। नीचे “अर्थ की भाषा” में चुनें कि अर्थ किस भाषा में दिखे।'), { at: 'middle' }),
   s('Tune guide', { k: 'record', label: 'Listen to me' }, w(
     'It draws the ragi’s tune for the line. Press Listen to me and a dot shows your own note beside it. Headphones help.',
     'ਇਹ ਪੰਗਤੀ ਲਈ ਰਾਗੀ ਦੀ ਸੁਰ ਬਣਾ ਕੇ ਦਿਖਾਉਂਦਾ ਹੈ। “ਮੈਨੂੰ ਸੁਣੋ” ਦਬਾਓ, ਇੱਕ ਬਿੰਦੀ ਤੁਹਾਡੀ ਸੁਰ ਦਿਖਾਉਂਦੀ ਹੈ। ਹੈੱਡਫ਼ੋਨ ਲਾਉਣਾ ਚੰਗਾ ਹੈ।',

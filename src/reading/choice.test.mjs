@@ -107,6 +107,23 @@ test('BaniDB\'s other letters and meanings of one line, unchanged; Gurmukhi give
   assert.deepEqual(C.otherAids(null), {});
 });
 
+// The owner, 31 Dec 2026: the Hindi meaning was there, but behind a closed row, and was not found.
+test('the three meanings are buttons in sight, each by its own name; the letters open from a button above them', () => {
+  const c = read('src/reading/LanguageChooser.tsx'), at = c.indexOf('export function LanguageChooser'), body = c.slice(at, c.indexOf('\nfunction Hint', at));
+  assert.ok(body.indexOf('<MeaningPills own={own} ownNames />') > 0 && body.indexOf('<MeaningPills') < body.indexOf('{open ? ('), 'not behind the button');
+  assert.match(c, /LANG_OWN = \{ pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी', en: 'English' \}/);
+});
+
+test('a meaning BaniDB gives for some lines only is said; headings are not counted', () => {
+  const g = (gurmukhi, o) => ({ gurmukhi, english: 'en', punjabi: 'ਪੰ', hindi: 'हिं', ...o });
+  const whole = [g('ਸਲੋਕੁ ਮਃ ੩ ॥', { punjabi: '', hindi: '' }), g('ਜੀਉ ਤਪਤੁ ਹੈ ਬਾਰੋ ਬਾਰ ॥')];
+  assert.equal(C.haveOf(whole).some, undefined, 'only the heading lacks it');
+  const part = C.haveOf([...whole, g('ਤਪਿ ਤਪਿ ਖਪੈ ਬਹੁਤੁ ਬੇਕਾਰ ॥', { hindi: '' })]);
+  assert.deepEqual(part.some, ['hi']);
+  assert.deepEqual(missingLines(C.missingFrom(chosen(false, true, false), C.DEFAULT_LETTERS, part), 'en'), ['BaniDB has no Hindi meaning for some of these lines.']);
+  assert.deepEqual(missingLines(C.missingFrom(chosen(true, false, true), C.DEFAULT_LETTERS, part), 'en'), [], 'only for a meaning that is on');
+});
+
 test('our own pages: the app language until chosen, then one, two or all three, the app language first', () => {
   assert.deepEqual(C.wordLangsOf(null, 'hi'), ['hi']);
   const two = C.toggleWordLang(['en'], 'pa'); assert.deepEqual(two, { en: true, pa: true, hi: false });
@@ -125,7 +142,6 @@ test('words on screen in three languages, plain and without a long dash', () => 
     assert.ok(v[l]?.trim(), `${k}.${l}`); assert.doesNotMatch(v[l], /[—–]/, `${k}.${l}`);
     if (l !== 'en') assert.match(v[l], l === 'pa' ? /[\u0A00-\u0A7F]/ : /[\u0900-\u097F]/, `${k}.${l}`);
   }
-  assert.equal(rt('summary', 'en', { letters: 'Gurmukhi', meanings: 'English' }), 'Gurmukhi. Meaning: English');
 });
 
 // docs/READING-LANGUAGES.md lists the reading screens; each one named there really has the choice on the page.

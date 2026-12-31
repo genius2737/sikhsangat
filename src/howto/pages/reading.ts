@@ -18,16 +18,16 @@ const SIDH = w('Sidh Gosht', 'ਸਿਧ ਗੋਸਟਿ', 'सिध गोस�
 const FULL = w('Read the full shabad', 'ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹੋ', 'पूरा शबद पढ़ें');
 const SHABAD = w('A shabad', 'ਇੱਕ ਸ਼ਬਦ', 'एक शबद'), SHABAD2 = w('Another shabad', 'ਇੱਕ ਹੋਰ ਸ਼ਬਦ', 'एक और शबद');
 const LINE = w('A line with this word', 'ਇਸ ਸ਼ਬਦ ਵਾਲੀ ਪੰਗਤੀ', 'इस शब्द वाली लाइन'), LINE2 = w('Another line', 'ਇੱਕ ਹੋਰ ਪੰਗਤੀ', 'एक और पंक्ति');
-const LETTERS = w('Letters and meanings', 'ਅੱਖਰ ਅਤੇ ਅਰਥ', 'अक्षर और अर्थ');
+const LETTERS = w('Meaning language', 'ਅਰਥ ਦੀ ਭਾਸ਼ਾ', 'अर्थ की भाषा');
 const ang = (n: number) => w(`Ang ${n}`, `ਅੰਗ ${n}`, `अंग ${n}`);
 const min = (n: number) => w(`${n} min`, `${n} ਮਿੰਟ`, `${n} मिनट`);
 const LANGUAGES = [w('English', 'ਅੰਗਰੇਜ਼ੀ', 'अंग्रेज़ी'), w('Punjabi', 'ਪੰਜਾਬੀ', 'पंजाबी'), w('Hindi', 'ਹਿੰਦੀ', 'हिंदी')];
 
 // Every page with a Gurbani text has the same reader (src/Reader.tsx), so its buttons are told the same way on each.
 const letters = (): Slide => s(LETTERS, { k: 'reading', does: 'meaning' }, w(
-  'Choose Gurmukhi, Hindi or English letters, and the meaning in Punjabi, Hindi or English under each line.',
-  'ਗੁਰਮੁਖੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਚੁਣੋ, ਅਤੇ ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਅਰਥ।',
-  'गुरमुखी, हिंदी या अंग्रेज़ी अक्षर चुनें, और हर लाइन के नीचे पंजाबी, हिंदी या अंग्रेज़ी में अर्थ।'), { at: 'top' });
+  'Press Punjabi, Hindi or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
+  'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+  'हर लाइन के नीचे अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top' });
 const size = (): Slide => s(w('Text size', 'ਸਾਈਜ਼', 'साइज़'), { k: 'reading', does: 'bigger', by: 'text' }, w(
   'Press the T, then A+ for bigger letters or A− for smaller ones. Larivaar, the words joined without gaps, is there too.',
   'T ਦਬਾਓ, ਫਿਰ ਵੱਡੇ ਅੱਖਰਾਂ ਲਈ A+ ਜਾਂ ਛੋਟਿਆਂ ਲਈ A−। ਲੜੀਵਾਰ, ਯਾਨੀ ਬਿਨਾਂ ਥਾਂ ਛੱਡੇ ਜੁੜੇ ਸ਼ਬਦ, ਵੀ ਉੱਥੇ ਹੀ ਹੈ।',
@@ -176,10 +176,10 @@ export default [
       'Press here to read the whole shabad that this line comes from.',
       'ਇਹ ਪੰਗਤੀ ਜਿਸ ਸ਼ਬਦ ਵਿੱਚੋਂ ਹੈ, ਉਹ ਪੂਰਾ ਸ਼ਬਦ ਪੜ੍ਹਨ ਲਈ ਇੱਥੇ ਦਬਾਓ।',
       'यह लाइन जिस शबद की है, वह पूरा शबद पढ़ने के लिए यहाँ दबाएँ।'), { at: 'top' }),
-    s(LETTERS, { k: 'pills', items: ['Gurmukhi', 'Hindi letters', 'English letters'], pick: 1 }, w(
-      'Choose the letters you read best, and the meaning in Punjabi, Hindi or English. The picture shows one meaning.',
-      'ਜੋ ਅੱਖਰ ਤੁਸੀਂ ਸੌਖੇ ਪੜ੍ਹਦੇ ਹੋ ਉਹ ਚੁਣੋ, ਅਤੇ ਅਰਥ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ। ਤਸਵੀਰ ਵਿੱਚ ਇੱਕ ਅਰਥ ਆਉਂਦਾ ਹੈ।',
-      'जो अक्षर आप आसानी से पढ़ते हैं वे चुनें, और अर्थ पंजाबी, हिंदी या अंग्रेज़ी में। तस्वीर में एक अर्थ आता है।'), { at: 'middle', on: ['quote_meaning_toggle'] }),
+    s(LETTERS, { k: 'pills', items: LANGUAGES, pick: 2 }, w(
+      'Press Punjabi, Hindi or English for the meaning. The picture shows one meaning. Letters, above them, changes the letters under the line.',
+      'ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ। ਤਸਵੀਰ ਵਿੱਚ ਇੱਕ ਅਰਥ ਆਉਂਦਾ ਹੈ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਪੰਗਤੀ ਹੇਠਲੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+      'अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ। तस्वीर में एक अर्थ आता है। ऊपर का “अक्षर” बटन लाइन के नीचे के अक्षर बदलता है।'), { at: 'middle', on: ['quote_meaning_toggle'] }),
     s(w('Card or wallpaper', 'ਕਾਰਡ ਜਾਂ ਵਾਲਪੇਪਰ', 'कार्ड या वॉलपेपर'), { k: 'pills', items: [w('Card', 'ਕਾਰਡ', 'कार्ड'), w('Wallpaper', 'ਵਾਲਪੇਪਰ', 'वॉलपेपर')], pick: 1 }, w(
       'Card is a picture to send. Wallpaper is a tall picture for the screen of your phone.',
       '“ਕਾਰਡ” ਭੇਜਣ ਵਾਲੀ ਤਸਵੀਰ ਹੈ। “ਵਾਲਪੇਪਰ” ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਸਕ੍ਰੀਨ ਲਈ ਲੰਮੀ ਤਸਵੀਰ ਹੈ।',

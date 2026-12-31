@@ -16,6 +16,7 @@ export function useReading(lines: readonly AidLine[] | null | undefined, own?: M
   const missing = lines?.length ? missingFrom(choice, letters, have) : null;
   const shown = shownLetters(letters, have);
   return {
+    choice,
     have,
     missing,
     letters: missing?.hindiLetters ? { ...shown, devanagari: true } : shown,

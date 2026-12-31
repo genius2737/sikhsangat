@@ -2,10 +2,10 @@
 // then the page (a WebView on phones; on the web a frame only where the site allows it, otherwise our own card).
 // Opened only through openLink (src/links/open.ts). See docs/OPEN-INSIDE-APP.md.
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
-import { Card, MIN_TOUCH, P, Screen, type, typo, useTheme } from '@/ui';
+import { Card, P, Screen, typo, useTheme } from '@/ui';
 import { LINK_TEXT, linkKind, siteName, sourceLine } from '@/links/logic';
 import { useChrome, useHeaderTitle, useSaid } from '@/chrome/useChrome';
 import Viewer from '@/links/Viewer';
@@ -22,8 +22,8 @@ import { opensAsRecordings } from '@/pageaudio/logic';
 import { appScreen } from '@/links/plan';
 import { useSavedPages } from '@/savedpages/store';
 import { savedKey } from '@/savedpages/logic';
-import { BACK } from '@/StackBack';
-import { useAppLang } from '@/onboarding/store';
+import { StackBack } from '@/StackBack';
+import { BarTitle } from '@/chrome/BarTitle';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || '';
 
@@ -31,7 +31,6 @@ export default function View_() {
   const t = useTheme();
   const ct = useChrome(), tr = useHeaderTitle();
   const say = useSaid();
-  const backWord = BACK[useAppLang()] ?? BACK.en; // the same word as on every other page's arrow
   const { on } = useContent();
   const saved = useSavedPages();
   const p = useLocalSearchParams<{ url?: string; title?: string; source?: string; snippet?: string; published?: string; page?: string; nosaved?: string }>();
@@ -51,20 +50,12 @@ export default function View_() {
   // The site's own known name or its address, never a name taken from the link (it could be made up).
   const source = linkKind(url) === 'web' ? siteName(url) : '';
   const title = one(p.title) || source || tr('Page');
-  const { width } = useWindowDimensions();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const header = (
     <Stack.Screen options={{
       title,
-      // One line, inside the room left by Back, so a long title never pushes the screen wider than the phone.
-      headerTitle: () => <Text numberOfLines={1} accessibilityRole="header" style={[typo('label', title, 17, type.label.lineHeight), { color: t.ink, maxWidth: Math.max(120, width - 160) }]}>{title}</Text>,
-      headerLeft: () => (
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={backWord} hitSlop={6}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12, paddingRight: 8 }}>
-          <Icon name="chevron-back" size={22} color={t.ink} />
-          <Text style={[typo('label', backWord), { color: t.ink }]}>{backWord}</Text>
-        </Pressable>
-      ),
+      headerTitle: ({ children }) => <BarTitle>{children}</BarTitle>,
+      headerLeft: () => <StackBack onPress={back} />,
     }} />
   );
   // A SikhNet Play or SikhLive.com page is our own Recordings screen: its recordings play in the app's player

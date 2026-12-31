@@ -11,7 +11,7 @@
 {"page":"search","slide":"Type what you want","at":"/search","see":"Search the whole app","act":"type:Search the whole app=Japji","then":["Japji Sahib","Best match"]},
 {"page":"search","slide":"In-app keyboard","at":"/search","see":"In-app keyboard: English, Hindi and Punjabi","act":"press:In-app keyboard","then":"ਸ"},
 {"page":"search","slide":"Where to search","at":"/search","see":"Where to search: All","act":["press:Where to search: All","press:=Sakhis"],"then":"Where to search: Sakhis"},
-{"page":"search","slide":"More search options","at":"/search","do":["type:Search the whole app=Japji"],"see":"More search options","act":"press:More search options","then":["Language: English","Gurbani from","Letters and meanings"]},
+{"page":"search","slide":"More search options","at":"/search","do":["type:Search the whole app=Japji"],"see":"More search options","act":"press:More search options","then":["Language: English","Gurbani from","Meaning language"]},
 {"page":"search","slide":"See all","at":"/search","do":["type:Search the whole app=Japji"],"see":["See all in Granths","See all 13 in Katha"],"act":"press:See all 13 in Katha","to":"/katha"},
 {"page":"search","slide":"Continue where you left off","at":"/search","do":["open:/sakhis","open:/search"],"see":"Continue where you left off","act":"press:Continue where you left off","to":"/sakhis"},
 {"page":"search","slide":"Recent searches","at":"/search","storage":{"sangat-saathi:search:v1":{"recent":["Japji"],"opened":[],"lang":null}},"see":["Recent searches","Remove from history: Japji"],"act":"press:=Japji","then":"Best match"},
