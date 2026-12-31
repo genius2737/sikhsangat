@@ -11,4 +11,5 @@ export function keyOf(s: string): Key;
 export function distance(a: string, b: string, max?: number): number;
 export function matchScore(q: Key, f: Key): number;
 export function soundScore(query: string | Key, text: string | null | undefined): number;
-export function filterRows<T>(rows: T[], query: string, textOf: (row: T) => string): T[];
+export function filterRows<T>(rows: T[], query: string, textOf: (row: T) => string, writtenOf?: (row: T) => string): T[];
+export function asWritten(query: string, text: string | null | undefined): boolean;

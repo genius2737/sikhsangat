@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { API_URL, useContent } from '@/content';
 import { lazy } from '@/offline/lazy';
 import { filterRows } from '@/search/logic';
-import { SCOPES_FLAG, TEXT_OF } from '@/search/scopes';
+import { SCOPES_FLAG, TEXT_OF, nameMeanings } from '@/search/scopes';
 import { type BabyName, type GenderFilter, type NamesPage, PAGE, appendPage, fetchNames, queryNames, toNames } from './logic';
 
 // The app's own names, loaded the first time a page needs them (H1): 250 KB that no other page uses.
@@ -70,7 +70,7 @@ export function useNameSearch(query: string, gender: GenderFilter, letter: strin
 
   // feat_search_scopes: the phone matches across scripts, like the server.
   const localPage = useMemo(() => (scopes && q
-    ? queryNames(filterRows(local, q, TEXT_OF.name), { rankBy: q, gender, letter, offset: 0, limit: count })
+    ? queryNames(filterRows(local, q, TEXT_OF.name, nameMeanings), { rankBy: q, gender, letter, offset: 0, limit: count })
     : queryNames(local, { q, gender, letter, offset: 0, limit: count })), [scopes, local, q, gender, letter, count]);
   // A server answer for an older search is still shown while the new one loads (it is replaced in a moment).
   const page = remote ? remote.page : localPage;

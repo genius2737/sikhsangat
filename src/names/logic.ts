@@ -4,11 +4,13 @@ import { fold } from '../../backend/searchkey.js';
 
 export type Gender = 'M' | 'F' | 'U';
 export type BabyName = {
-  id: string; name: string; meaning: string; gender: Gender; gurmukhi: string; pronunciation: string;
+  id: string; name: string; meaning: string; meaningPa: string; meaningHi: string; gender: Gender; gurmukhi: string; pronunciation: string;
   letter: string; // first Gurmukhi letter, for Naam Karan (filled in from the spelling when not stored)
   origin: string; // e.g. "Gurbani words: har (God) + preet (love)", "Sikh history"
   review: string; // "needs review" until a Punjabi speaker checks it; '' for names from before reviews
 };
+// The meaning in the app's language; a name without one in that language (one the owner added) shows the English.
+export const meaningOf = (n: Pick<BabyName, 'meaning' | 'meaningPa' | 'meaningHi'>, lang: string): string => (lang === 'pa' && n.meaningPa) || (lang === 'hi' && n.meaningHi) || n.meaning;
 export type GenderFilter = 'all' | Gender;
 export type Section = { letter: string; names: BabyName[] };
 export type NamesPage = { total: number; names: BabyName[]; letters: Record<string, number> };
@@ -112,7 +114,7 @@ export function toNames(rows: unknown): BabyName[] {
     const gurmukhi = str(o.gurmukhi);
     const letter = str(o.letter);
     const n: BabyName = {
-      id: str(o.id), name: str(o.name), meaning: str(o.meaning),
+      id: str(o.id), name: str(o.name), meaning: str(o.meaning), meaningPa: str(o.meaningPa), meaningHi: str(o.meaningHi),
       gender: g === 'M' || g === 'F' ? g : 'U', gurmukhi, pronunciation: str(o.pronunciation),
       letter: AKHAR.includes(letter) ? letter : akharOf(gurmukhi), origin: str(o.origin), review: str(o.review),
     };
@@ -130,14 +132,14 @@ export function matchesGender(n: BabyName, g: GenderFilter): boolean {
   return n.gender === g || n.gender === 'U';
 }
 
-// Every word of the query must appear in the name, meaning, Gurmukhi spelling or origin (any case), or match the
+// Every word of the query must appear in the name, meaning (any of the three languages), Gurmukhi spelling or origin (any case), or match the
 // name's roman spelling by its key (3+ letters), so "harjit" finds Harjeet.
 function matcher(query: string) {
   const words = query.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
   const keys = words.map(romanKey);
   return (n: BabyName) => {
     if (!words.length) return true;
-    const hay = [n.name, n.meaning, n.gurmukhi, n.origin].join(' ').toLowerCase().normalize('NFC');
+    const hay = [n.name, n.meaning, n.gurmukhi, n.origin, n.meaningPa, n.meaningHi].join(' ').toLowerCase().normalize('NFC');
     const rk = romanKey(n.name);
     return words.every((w, i) => hay.includes(w) || (keys[i].length >= 3 && rk.includes(keys[i])));
   };
@@ -267,13 +269,13 @@ export function activeFilters(o: { query: string; gender: GenderFilter; letter: 
   return out;
 }
 
-const line = (n: BabyName) => n.name + (n.gurmukhi ? ` (${n.gurmukhi})` : '') + (n.meaning ? `: ${n.meaning}` : '');
+const line = (n: BabyName, lang: string) => n.name + (n.gurmukhi ? ` (${n.gurmukhi})` : '') + (meaningOf(n, lang) ? `: ${meaningOf(n, lang)}` : '');
 
-// `say` puts the app's own words in the app language (useSaid); a name and its meaning stay as they are.
-export function shareText(n: BabyName, say: (s: string) => string = (s) => s): string {
-  return [line(n), n.pronunciation ? say(`Say it: ${n.pronunciation}`) : '', say('Shared from Sangat Saathi')].filter(Boolean).join('\n');
+// `say` puts the app's own words in the app language (useSaid); `lang`: the language of the meaning.
+export function shareText(n: BabyName, say: (s: string) => string = (s) => s, lang = 'en'): string {
+  return [line(n, lang), n.pronunciation ? say(`Say it: ${n.pronunciation}`) : '', say('Shared from Sangat Saathi')].filter(Boolean).join('\n');
 }
 
-export function shareShortlistText(list: BabyName[], say: (s: string) => string = (s) => s): string {
-  return [say('Our baby name shortlist'), ...list.map((n) => `• ${line(n)}`), '', say('Shared from Sangat Saathi')].join('\n');
+export function shareShortlistText(list: BabyName[], say: (s: string) => string = (s) => s, lang = 'en'): string {
+  return [say('Our baby name shortlist'), ...list.map((n) => `• ${line(n, lang)}`), '', say('Shared from Sangat Saathi')].join('\n');
 }

@@ -42,10 +42,34 @@ test('seed: the first 70 names are unchanged in shape; every new name is complet
   const old = seed.filter((r) => !r.review), fresh = seed.filter((r) => r.review);
   assert.equal(old.length, 70);
   assert.deepEqual(old.map((r) => r.id), Array.from({ length: 70 }, (_, i) => `n${i + 1}`));
-  assert.ok(old.every((r) => Object.keys(r).join() === 'id,name,meaning,gender,gurmukhi,pronunciation'));
+  assert.ok(old.every((r) => Object.keys(r).join() === 'id,name,meaning,meaningPa,meaningHi,gender,gurmukhi,pronunciation'));
   assert.ok(fresh.length >= 930);
   assert.deepEqual(N.problems(fresh, { strict: true }), []);
   assert.ok(fresh.every((r) => /^(Gurbani words?|Sikh history|Punjabi tradition)\b/.test(r.origin)), 'origin note');
+});
+test('seed: every name has a Punjabi and a Hindi meaning, each in its own script, and the same English always reads the same', () => {
+  const one = new Map();
+  for (const r of seed) {
+    assert.ok(r.meaningPa && /^[\u0A00-\u0A7F\s,;()‘’-]+$/.test(r.meaningPa), `${r.id} Punjabi: ${r.meaningPa}`);
+    assert.ok(r.meaningHi && /^[\u0900-\u097F\s,;()‘’-]+$/.test(r.meaningHi), `${r.id} Hindi: ${r.meaningHi}`);
+    // A Guru, a Bhagat or a Bhai is named with ਜੀ / जी.
+    if (/remembers|after Bebe|the name of one/i.test(r.meaning)) assert.ok(/ ਜੀ/.test(r.meaningPa) && / जी/.test(r.meaningHi), `${r.id}: ਜੀ`);
+    if (r.id === 'n21') continue; // Amandeep: aman is calm, sukh in Sukhdeep is peace; the English says "peace" for both
+    const was = one.get(r.meaning); if (was) assert.deepEqual([r.meaningPa, r.meaningHi], was, r.id); else one.set(r.meaning, [r.meaningPa, r.meaningHi]);
+  }
+});
+test('the Punjabi and Hindi meanings are searched as they are written: words in English letters find no more names than before', () => {
+  const before = seed.map(({ meaningPa, meaningHi, ...r }) => r);
+  for (const scoped of [false, true]) for (const q of ['lion', 'man', 'sun', 'har', 'dil', 'star', 'veer', 'raj', 'jot']) {
+    assert.equal(N.queryNames(seed, { q, scoped }).total, N.queryNames(before, { q, scoped }).total, `${q} ${scoped}`);
+  }
+  const { names } = N.queryNames(seed, { q: 'ਮਨ', scoped: true, limit: 100 }), was = new Set(N.queryNames(before, { q: 'ਮਨ', scoped: true, limit: 100 }).names.map((r) => r.id));
+  for (const r of names) if (!was.has(r.id)) assert.ok(/(^|[\s,;(-])ਮਨ/.test(r.meaningPa), `${r.name}: ${r.meaningPa}`);
+});
+test('search finds a name by its Punjabi or Hindi meaning, with and without the wider search', () => {
+  for (const scoped of [false, true]) for (const [q, name] of [['ਕੇਸਰ', 'Kesar'], ['ਗੁਰੂ ਨਾਲ ਪਿਆਰ', 'Gurpreet'], ['चाँदनी', 'Mehtab'], ['सुबह की ओस', 'Shabnam'], ['हीरा', 'Heera']]) {
+    assert.ok(N.queryNames(seed, { q, scoped, limit: 100 }).names.some((r) => r.name === name), `${q} ${scoped}`);
+  }
 });
 test('seed: boys, girls and unisex names, and names for most first letters', () => {
   const by = (g) => seed.filter((r) => r.gender === g).length;

@@ -132,7 +132,7 @@ export const isSource = (v: unknown): v is SourceId => typeof v === 'string' && 
 // ---------- text keys ----------
 
 // The matcher itself lives in backend/searchkey.js, the one copy the app and the server share.
-import { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton } from '../../backend/searchkey.js';
+import { asWritten, devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton } from '../../backend/searchkey.js';
 import type { Key } from '../../backend/searchkey.js';
 export { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton, filterRows } from '../../backend/searchkey.js';
 export type { Key } from '../../backend/searchkey.js';
@@ -155,6 +155,7 @@ export type Item = {
   hindi?: string;
   own?: { pa?: string; hi?: string }; // our own words for the title in those languages (a story's)
   detail?: string;
+  detailOwn?: { pa?: string; hi?: string }; // our own words for the detail in those languages (a name's meaning); searched as they are written
   source?: SourceId | 'mixed';
   unsure?: boolean; // a calendar day that is not confirmed yet
   target: Target | null; // null: shown, but there is nothing to open
@@ -330,7 +331,7 @@ export const personItems = (list: unknown): Item[] => rows(list).filter((p) => s
 }));
 
 export const nameItems = (list: unknown): Item[] => rows(list).filter((n) => str(n?.id) && str(n?.name)).map((n) => ({
-  id: 'name:' + n.id, kind: 'name' as const, title: str(n.name), gurmukhi: str(n.gurmukhi) || undefined, detail: str(n.meaning),
+  id: 'name:' + n.id, kind: 'name' as const, title: str(n.name), gurmukhi: str(n.gurmukhi) || undefined, detail: str(n.meaning), detailOwn: { pa: str(n.meaningPa), hi: str(n.meaningHi) },
   target: { pathname: '/names', params: { q: str(n.name), open: String(n.id) } }, names: [str(n.name), str(n.gurmukhi)].filter(Boolean), extra: [str(n.meaning)].filter(Boolean),
 }));
 
@@ -398,10 +399,11 @@ const prep = (it: Item): Prepared => ({ ...it, keys: it.names.filter(Boolean).ma
 // Building keys is the slow part, so it happens once per list, when the person first types.
 export const buildIndex = (items: Item[]): Index => ({ items: items.map(prep) });
 
-export function scoreItem(q: Key, it: Prepared): number {
+export function scoreItem(q: Key, it: Prepared, typed = ''): number {
   let s = 0;
   for (let i = 0; i < it.keys.length && s < 1; i++) s = Math.max(s, matchScore(q, it.keys[i]) * (i === 0 ? 1 : 0.97));
   if (s < 0.6) for (const k of it.extraKeys) s = Math.max(s, matchScore(q, k) * 0.62);
+  if (s < 0.6 && it.detailOwn && (asWritten(typed, it.detailOwn.pa) || asWritten(typed, it.detailOwn.hi))) s = Math.max(s, 0.58);
   return s * KIND_WEIGHT[it.kind];
 }
 
@@ -412,7 +414,7 @@ export function searchIndex(idx: Index, query: string, o: { source?: SourceFilte
   const out: Hit[] = [];
   for (const it of idx.items) {
     if (o.source && o.source !== 'all' && (it.kind === 'bani' || it.kind === 'line') && it.source !== o.source) continue;
-    const score = scoreItem(q, it);
+    const score = scoreItem(q, it, query);
     if (score >= MIN_SCORE) out.push({ item: it, score });
   }
   return out.sort(byScore).slice(0, o.limit ?? 400);
@@ -423,7 +425,7 @@ const byScore = (a: Hit, b: Hit) => b.score - a.score || (a.item.kind === 'event
 // found by something we do not index keep a low score, so they stay in the list.
 export function rankFound(query: string, items: Item[], floor = 0.4): Hit[] {
   const q = keyOf(query);
-  return items.map((it) => ({ item: it, score: Math.max(floor, q.key ? scoreItem(q, prep(it)) : 0) })).sort(byScore);
+  return items.map((it) => ({ item: it, score: Math.max(floor, q.key ? scoreItem(q, prep(it), query) : 0) })).sort(byScore);
 }
 
 // ---------- groups and the direct jump ----------
