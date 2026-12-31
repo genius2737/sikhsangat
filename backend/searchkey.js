@@ -238,4 +238,12 @@ function soundScore(query, text) {
   return best;
 }
 
-module.exports = { soundScore, devanagariToGurmukhi, hasGurmukhiText, hasDevanagari, gurmukhiToRoman, fold, phonetic, skeleton, keyOf, distance, matchScore, findRows, filterRows };
+// Rows that hold the word itself come before those that only sound a little like it (ਜੋਗੀ: Jogi before Joga); each part keeps its order.
+const CLOSE = 0.8;
+function closestFirst(rows, query, textOf) {
+  const q = keyOf(query);
+  const close = rows.map((r) => soundScore(q, textOf(r)) >= CLOSE);
+  return close.includes(true) && close.includes(false) ? [...rows.filter((_, i) => close[i]), ...rows.filter((_, i) => !close[i])] : rows;
+}
+
+module.exports = { closestFirst, soundScore, devanagariToGurmukhi, hasGurmukhiText, hasDevanagari, gurmukhiToRoman, fold, phonetic, skeleton, keyOf, distance, matchScore, findRows, filterRows };

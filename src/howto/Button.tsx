@@ -40,11 +40,11 @@ export function HowButton({ color, style }: { color?: ColorValue; style?: object
 }
 
 /** The line at the top of a page. `inside`: it stands in the page's own column (Home), not above the page. */
-export function HowStrip({ page, params, inside }: { page: string; params?: Record<string, unknown>; inside?: boolean }) {
+export function HowStrip({ page, params, inside, paper }: { page: string; params?: Record<string, unknown>; inside?: boolean; paper?: string }) {
   const t = useTheme(), lang = useChromeLang(), key = useHowKey(page, params), { ready, line } = useLine();
   if (!key || !ready || !line(key)) return null;
   return (
-    <View style={inside ? { marginTop: 10 } : { paddingHorizontal: 20, paddingTop: 2, paddingBottom: 6, backgroundColor: t.bg }}>
+    <View style={inside ? { marginTop: 10 } : { paddingHorizontal: 20, paddingTop: 2, paddingBottom: 6, backgroundColor: paper || t.bg }}>
       <View style={[column, { flexDirection: 'row', alignItems: 'center', backgroundColor: t.sand, borderRadius: radius.chip }]}>
         <Pressable onPress={() => openHow(key)} accessibilityRole="button" accessibilityLabel={HOW[lang]}
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, opacity: pressed ? 0.6 : 1 })}>
@@ -61,17 +61,17 @@ export function HowStrip({ page, params, inside }: { page: string; params?: Reco
   );
 }
 
-const PageNight = createContext<(on: boolean) => void>(() => {});
-/** For a page with a Night switch of its own (Kirtan Pothi): the line above the page follows it, or it is a cream strip over a dark page. */
-export function usePageNight(night: boolean) {
+const PageNight = createContext<(paper: string) => void>(() => {});
+/** For a page with a Night switch of its own (Kirtan Pothi): the line above the page follows it, or it is a cream strip over a dark page. `paper`: the page's own colour at night. */
+export function usePageNight(night: boolean, paper: string) {
   const tell = useContext(PageNight);
-  useEffect(() => { tell(night); return () => tell(false); }, [tell, night]);
+  useEffect(() => { tell(night ? paper : ''); return () => tell(''); }, [tell, night, paper]);
 }
 
 /** Around every screen of the stack and the tabs (screenLayout): the line above a page that has slides. A page without any is handed on as it is. */
 export function HowFrame({ route, params, children }: { route: string; params?: object; children: React.ReactNode }) {
-  const [night, setNight] = useState(false), appDark = useDark();
+  const [night, setNight] = useState(''), appDark = useDark();
   const page = pageKey(route);
   if (page === 'home' || !HOWTO_PAGES.some((k) => k.split('?')[0] === page)) return <>{children}</>;
-  return <View style={{ flex: 1, ...(Platform.OS === 'web' ? { minHeight: 0 } : null) }}><DarkContext.Provider value={night || appDark}><HowStrip page={page} params={params as Record<string, unknown> | undefined} /></DarkContext.Provider><PageNight.Provider value={setNight}>{children}</PageNight.Provider></View>;
+  return <View style={{ flex: 1, ...(Platform.OS === 'web' ? { minHeight: 0 } : null) }}><DarkContext.Provider value={!!night || appDark}><HowStrip paper={night} page={page} params={params as Record<string, unknown> | undefined} /></DarkContext.Provider><PageNight.Provider value={setNight}>{children}</PageNight.Provider></View>;
 }

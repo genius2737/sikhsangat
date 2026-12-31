@@ -134,7 +134,7 @@ export const isSource = (v: unknown): v is SourceId => typeof v === 'string' && 
 // The matcher itself lives in backend/searchkey.js, the one copy the app and the server share.
 import { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton } from '../../backend/searchkey.js';
 import type { Key } from '../../backend/searchkey.js';
-export { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton, findRows, filterRows } from '../../backend/searchkey.js';
+export { devanagariToGurmukhi, distance, fold, gurmukhiToRoman, hasDevanagari, hasGurmukhiText, keyOf, matchScore, phonetic, skeleton, findRows, filterRows, closestFirst } from '../../backend/searchkey.js';
 export type { Key } from '../../backend/searchkey.js';
 // English bani names and the plain form of BaniDB's transliteration: no title shows "aradhaas" or "baa(n)Te".
 import { otherAids, type AidLine } from '../reading/choice.ts';

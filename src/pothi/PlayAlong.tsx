@@ -23,6 +23,7 @@ import { usePothiWords } from './usePothiWords';
 import { ScrollRow } from '@/ScrollRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
+import { shortLabel } from '@/scrollRowLogic';
 
 const TICK_MS = 100;
 
@@ -95,14 +96,17 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
     if (!on) onPlay();
     if (mine) toggle(); else play(toListenItem(asLibrary(track), off.fileFor(track.id)));
   };
+  // The buttons of the row show about 20 letters of a name; names longer than that get the drop-down, which shows them whole.
+  const nameOf = (x: PothiTrack) => `${x.title} · ${singer(x.artist)}`;
+  const inBox = needsDropdown(tracks.length) || tracks.some((x) => shortLabel(nameOf(x)) !== nameOf(x));
   return (
     <View accessibilityLabel={S.listen} style={{ backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
-      {tracks.length > 1 && needsDropdown(tracks.length) ? (
+      {tracks.length > 1 && inBox ? (
         <View style={{ marginBottom: 8 }}>
           <Dropdown
             label={S.recording}
             value={track.id}
-            choices={tracks.map((x) => ({ value: x.id, label: `${x.title} · ${singer(x.artist)}${x.attached ? '' : ` · ${S.suggested}`}` }))}
+            choices={tracks.map((x) => ({ value: x.id, label: `${nameOf(x)}${x.attached ? '' : ` · ${S.suggested}`}` }))}
             onChange={(id) => pa.pick(id)}
           />
         </View>
@@ -113,7 +117,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
             return (
               <Pill
                 key={x.id}
-                label={`${x.title} · ${singer(x.artist)}`} // the name of the recording first: two by one singer read alike
+                label={nameOf(x)} // the name of the recording first: two by one singer read alike
                 tail={x.attached ? '' : ` · ${S.suggested}`}
                 active={sel}
                 onPress={() => pa.pick(x.id)}

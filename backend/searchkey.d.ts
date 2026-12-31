@@ -14,3 +14,4 @@ export function soundScore(query: string | Key, text: string | null | undefined)
 /** near: no row holds the words typed; these are only spelled like them. */
 export function findRows<T>(rows: T[], query: string, textOf: (row: T) => string): { rows: T[]; near: boolean };
 export function filterRows<T>(rows: T[], query: string, textOf: (row: T) => string): T[];
+export function closestFirst<T>(rows: T[], query: string, textOf: (row: T) => string): T[];

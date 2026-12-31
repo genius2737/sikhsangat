@@ -348,7 +348,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Medium': { pa: 'ਦਰਮਿਆਨੀ', hi: 'मध्यम' },
   'Fast': { pa: 'ਤੇਜ਼', hi: 'तेज़' },
   'Drone volume': { pa: 'ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਦਾ ਪੱਧਰ', hi: 'ड्रोन की आवाज़ का स्तर' },
-  'Drone softer': { pa: 'ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ', hi: 'ड्रोन की आवाज़ कम करें' },
+  'Drone softer': { pa: 'ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ', hi: 'ड्रोन की आवाज़ घटाएँ' },
   'Drone louder': { pa: 'ਡਰੋਨ ਦੀ ਆਵਾਜ਼ ਵਧਾਓ', hi: 'ड्रोन की आवाज़ बढ़ाएँ' },
   'Made by the app from its own reed sound, not recorded from a real tanpura.': { pa: 'ਐਪ ਨੇ ਆਪਣੀ ਰੀਡ ਆਵਾਜ਼ ਤੋਂ ਬਣਾਇਆ ਹੈ, ਅਸਲੀ ਤਾਨਪੁਰੇ ਤੋਂ ਰਿਕਾਰਡ ਨਹੀਂ ਕੀਤਾ।', hi: 'ऐप ने अपनी रीड आवाज़ से बनाया है, असली तानपुरे से रिकॉर्ड नहीं किया।' },
   'Sargam patterns': { pa: 'ਸਰਗਮ ਦੇ ਪੈਟਰਨ', hi: 'सरगम के पैटर्न' },
