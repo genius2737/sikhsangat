@@ -113,7 +113,6 @@ jobs:
         with: { name: emulator-apk, path: "apk\n!apk/sangat-saathi-test.apk", retention-days: 1 }
 
   emulator:
-    if: ${{ github.ref != 'refs/heads/duet/vaar-audio' }}
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -192,7 +191,7 @@ jobs:
 
   # The official players inside the app, and an update of the app taken in (duet/apk only): scripts/phone/players-check.mjs.
   players:
-    if: ${{ github.ref == 'refs/heads/duet/apk' || github.ref == 'refs/heads/duet/easier-learning' }}
+    if: ${{ github.ref == 'refs/heads/duet/apk' || github.ref == 'refs/heads/duet/easier-learning' || github.ref == 'refs/heads/duet/vaar-audio' }}
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -232,7 +231,7 @@ jobs:
 
   # Every page of the app opened once (duet/apk only): scripts/phone/screens-check.mjs.
   screens:
-    if: ${{ github.ref == 'refs/heads/duet/apk' || github.ref == 'refs/heads/duet/easier-learning' }}
+    if: ${{ github.ref == 'refs/heads/duet/apk' || github.ref == 'refs/heads/duet/easier-learning' || github.ref == 'refs/heads/duet/vaar-audio' }}
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 90
