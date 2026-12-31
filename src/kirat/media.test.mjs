@@ -134,7 +134,7 @@ test('the screens use the one-line searchable list, the picker and the in-app li
   assert.ok(/ownNameProblem/.test(picker) && /other\?\.onSave\(/.test(picker) && /MIN_TOUCH/.test(picker), 'Other opens a box, checks it and saves it');
   assert.ok(/<Picker/.test(post) && !/<Pill/.test(post) && /other=\{\{/.test(post) && /saveKind/.test(post) && /saveCategory/.test(post) && /addOwnNameKept/.test(post), 'the form: kind and category are lines that open lists, each with Other, and a typed name is kept');
   assert.equal((post.match(/<Picker/g) || []).length, 2); assert.ok(/<Picker/.test(index) && !/<Pill|ScrollRow/.test(index), 'the list screen: its filters are lines that open lists');
-  assert.equal((index.match(/<Picker/g) || []).length, 3, 'kind, category and city');
+  assert.equal((index.match(/<Picker/g) || []).length, 4, 'what to see, kind, category and city'); assert.doesNotMatch(index, /<Tabs/);
   assert.ok(/choosePhotos\(/.test(post) && /uploadPhoto\(/.test(post) && /removePhoto/.test(post) && /parseSaved/.test(post) && /loadOwnNames/.test(post), 'the form adds and removes photos and loads the saved names');
   assert.ok(/adding > 0/.test(post), 'a post is not sent while a photo is still going up');
   assert.ok(/launchImageLibraryAsync/.test(photos) && /\/api\/kirat\/photos/.test(photos) && /allowsMultipleSelection/.test(photos) && !/launchCameraAsync/.test(photos), 'photos come from the phone\'s library and go to the Kirat server');
