@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Cols, Button, fonts, GText, GURMUKHI_LINE, P, ProgressBar, radius, Screen, typo, useTheme } from '@/ui';
@@ -6,7 +6,9 @@ import { Icon } from '@/art/Icon';
 import { LHeading } from '@/learn/components';
 import { ReadMore } from '@/learn/home';
 import { clearRounds, useExperience, useLearn, useLearnData, useLook, useRounds, useToday } from '@/learn/hooks';
-import { gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/logic';
+import { COURSE } from '@/data/course';
+import { loadWords, saidIn } from '@/words/words';
+import { englishRound, gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/logic';
 import { gameProgress, gameProgressText, itemScore, masteredIn, otherTracks, START_OPEN, TIERS, TOP } from '@/learn/adapt';
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
@@ -30,7 +32,12 @@ function Progress() {
   const { state: learn, ready: learnReady } = useLearn();
   const { state, ready, clear } = useAdapt();
   const [confirm, setConfirm] = useState(false);
-  const rounds = useRounds();
+  const saved = useRounds();
+  // A round kept in the language of its day (before 31 Dec 2026) is put back to its English name; on an English page the word table is fetched for it.
+  const old = !!saved?.some((r) => /[\u0900-\u0A7F]/.test(r.name));
+  const [words, setWords] = useState(false);
+  useEffect(() => { if (old) loadWords('pa').then(() => setWords(true), () => {}); }, [old]);
+  const rounds = useMemo(() => saved?.map((r) => ({ ...r, name: englishRound(r.name, COURSE.length, [(en) => saidIn('pa', en, 'learn'), (en) => saidIn('hi', en, 'learn')]) })), [saved, words, lang]);
   const today = useToday();
   const when = (day: string) => (day === today ? ct('today') : dateIn({ y: +day.slice(0, 4), m: +day.slice(5, 7), d: +day.slice(8) }, dateLocale(lang), { year: true }));
   const s = x.textScale;
@@ -65,7 +72,6 @@ function Progress() {
       <LHeading x={x}>{ct('Finished rounds')}</LHeading>
       {rounds?.length === 0 ? <P muted style={{ ...typo('body', noRounds, 14 * s, 20 * s), marginBottom: 12 }}>{noRounds}</P> : null}
       {rounds?.slice(0, 8).map((r, k) => {
-        // The name was written down in the app language of that day; an English one is turned now.
         const name = say(r.name), score = r.total ? ct('{right} of {total}', { right: r.right, total: r.total }) : '';
         const line = `${score ? `${score} · ` : ''}${when(r.day)}`;
         return (

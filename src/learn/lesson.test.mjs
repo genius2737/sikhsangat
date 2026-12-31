@@ -207,4 +207,18 @@ test('the pages use the tables, and every line is marked as a draft', () => {
   assert.match(src('../gurmukhi/SoundParts.tsx'), /say\(mouthHint\(letter\)\)/);
 });
 
+test('a finished round is kept by its English name and read in the language of the day, also one kept in another language before', () => {
+  const steps = COURSE.length, turns = ['pa', 'hi'].map((lang) => (en) => saidIn(lang, en, 'learn'));
+  const names = L.roundNames(steps);
+  assert.equal(new Set(names).size, names.length);
+  for (const turn of turns) for (const en of names) { const said = turn(en); assert.notEqual(said, en, en); assert.equal(L.englishRound(said, steps, turns), en, said); }
+  const row = L.trackLabel('barakhadi:ਕ'); // a row of Painti Akhri holds a letter in every language
+  assert.equal(L.englishRound(row, steps, turns), row);
+  assert.deepEqual(turns.map((t) => t(row)), ['ਪੈਂਤੀ ਅੱਖਰੀ: ਕ', 'पैंती अक्खरी: ਕ']);
+  assert.equal(L.englishRound('ਕੁਝ ਹੋਰ', steps, turns), 'ਕੁਝ ਹੋਰ');
+});
+// A round takes its name in English: ct() there would write down the language of the day again.
+for (const p of ['play', 'step', 'missed', 'placement', 'letters', 'barakhadi']) test(`the round of ${p} is named in English`, () => {
+  assert.doesNotMatch(readFileSync(new URL(`./pages/${p}.tsx`, import.meta.url), 'utf8'), /saveRound\(ct|<Round\s[^>]*name=\{(ct\(|title\})/);
+});
 console.log(`${n} checks passed: ${Object.keys(TEXT).length} lesson lines, ${Object.keys(LESSON_LETTERS).length + Object.keys(LESSON_SIGNS).length} names, ${Object.keys(LESSON_MEANINGS).length} meanings`);

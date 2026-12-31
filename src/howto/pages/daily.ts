@@ -125,9 +125,9 @@ export default [
       'लिस्ट में किसी ख़ास दिन को दबाएँ, उसका अपना पेज खुलेगा कि वह दिन किस बारे में है। वहाँ यह कतार तारीख़ समझाती है।'), { at: 'middle' }),
     s(w('Remind me', 'ਮੈਨੂੰ ਯਾਦ ਕਰਵਾਓ', 'मुझे याद दिलाएँ'), { k: 'button', icon: 'notifications' }, w(
       'On the page of a day. Choose the time, and whether it reminds you one day before or on the day, then press Save.',
-      'ਦਿਹਾੜੇ ਦੇ ਪੇਜ ’ਤੇ। ਸਮਾਂ ਚੁਣੋ, ਅਤੇ ਇਹ ਕਿ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ ਯਾਦ ਕਰਾਵੇ ਜਾਂ ਉਸੇ ਦਿਨ, ਫਿਰ “ਸਾਂਭੋ” ਦਬਾਓ।',
+      'ਦਿਹਾੜੇ ਦੇ ਪੇਜ ’ਤੇ। ਸਮਾਂ ਚੁਣੋ, ਅਤੇ ਇਹ ਕਿ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ ਯਾਦ ਕਰਾਵੇ ਜਾਂ ਉਸੇ ਦਿਨ, ਫਿਰ “ਸੰਭਾਲੋ” ਦਬਾਓ।',
       'ख़ास दिन के पेज पर। समय चुनें, और यह कि एक दिन पहले याद दिलाए या उसी दिन, फिर “सहेजें” दबाएँ।'), { at: 'top', on: ['reminders_fix'] }),
-    s(w('Add a reminder', 'ਯਾਦ-ਦਹਾਨੀ ਜੋੜੋ', 'रिमाइंडर जोड़ें'), { k: 'form', fields: [NAME, w('Date', 'ਤਾਰੀਖ਼', 'तारीख़'), w('Time', 'ਸਮਾਂ', 'समय')], send: w('Save', 'ਸਾਂਭੋ', 'सहेजें') }, w(
+    s(w('Add a reminder', 'ਯਾਦ-ਦਹਾਨੀ ਜੋੜੋ', 'रिमाइंडर जोड़ें'), { k: 'form', fields: [NAME, w('Date', 'ਤਾਰੀਖ਼', 'तारीख़'), w('Time', 'ਸਮਾਂ', 'समय')], send: w('Save', 'ਸੰਭਾਲੋ', 'सहेजें') }, w(
       'Choose a day from the calendar, or write your own, like a birthday. It can come back every year.',
       'ਕੈਲੰਡਰ ਵਿੱਚੋਂ ਦਿਨ ਚੁਣੋ, ਜਾਂ ਆਪਣਾ ਲਿਖੋ, ਜਿਵੇਂ ਜਨਮਦਿਨ। ਇਹ ਹਰ ਸਾਲ ਵੀ ਆ ਸਕਦਾ ਹੈ।',
       'कैलेंडर से दिन चुनें, या अपना लिखें, जैसे जन्मदिन। यह हर साल भी आ सकता है।'), { at: 'end', on: ['reminders_fix'] }),
@@ -829,7 +829,7 @@ export default [
       'छह से ज़्यादा लोग होने पर ऊपर एक डिब्बा आ जाता है। नाम, निकनेम या गाँव लिखें।'), { at: 'top' }),
     s(w('Save a copy as a file', 'ਕਾਪੀ ਫ਼ਾਈਲ ਵਜੋਂ ਸੰਭਾਲੋ', 'कॉपी फ़ाइल के रूप में सहेजें'), { k: 'button', icon: 'save' }, w(
       'Press “Save or print”, then this. Keep the file safe or send it to your family. The photos are not in it.',
-      '“ਸੰਭਾਲੋ ਜਾਂ ਛਾਪੋ” ਦਬਾਓ, ਫਿਰ ਇਹ। ਫ਼ਾਈਲ ਸਾਂਭ ਕੇ ਰੱਖੋ ਜਾਂ ਪਰਿਵਾਰ ਨੂੰ ਭੇਜੋ। ਇਸ ਵਿੱਚ ਫ਼ੋਟੋਆਂ ਨਹੀਂ ਹੁੰਦੀਆਂ।',
+      '“ਸੰਭਾਲੋ ਜਾਂ ਛਾਪੋ” ਦਬਾਓ, ਫਿਰ ਇਹ। ਫ਼ਾਈਲ ਸੰਭਾਲ ਕੇ ਰੱਖੋ ਜਾਂ ਪਰਿਵਾਰ ਨੂੰ ਭੇਜੋ। ਇਸ ਵਿੱਚ ਫ਼ੋਟੋਆਂ ਨਹੀਂ ਹੁੰਦੀਆਂ।',
       '“सहेजें या प्रिंट करें” दबाएँ, फिर यह। फ़ाइल सँभालकर रखें या परिवार को भेजें। इसमें फ़ोटो नहीं होतीं।'), { at: 'top' }),
     s(w('Print or save as PDF', 'ਛਾਪੋ ਜਾਂ PDF ਵਜੋਂ ਸੰਭਾਲੋ', 'प्रिंट करें या PDF के रूप में सहेजें'), { k: 'button', icon: 'print' }, w(
       'Beside it: a page with every generation, to print or keep. A switch below lets you add the phone numbers.',
