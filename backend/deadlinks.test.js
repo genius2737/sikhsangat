@@ -20,7 +20,7 @@ const dead = (id) => ({ id, title: 'T', section: 'Videos', url: `https://sikhliv
 const fresh = (l) => seed(l).filter((r) => r.site === 'YouTube');
 
 test('the starter lists hold none of the dead pages, and every new video plays in YouTube’s own player', () => {
-  assert.equal(DEAD.videos_links.length, 23); assert.equal(DEAD.speeches_links.length, 17);
+  assert.equal(DEAD.videos_links.length, 23); assert.equal(DEAD.speeches_links.length, 17); assert.equal(DEAD.dhadi_links.length, 1);
   for (const l of LISTS) {
     assert.ok(fresh(l).length, l);
     assert.deepEqual(seed(l).filter((r) => DEAD[l].includes(r.id)), [], l);
@@ -60,6 +60,25 @@ test('a running server: the dead rows go (a copy is kept), the videos come once,
   const after = read(d, 'videos_links.json');
   assert.equal(after.filter((x) => x.site === 'YouTube').length, fresh('videos_links').length - 1);
   assert.ok(!after.some((x) => DEAD.videos_links.includes(x.id)));
+}));
+
+test('Parsang Bibi Rajni: the whole recording takes the cut one’s place, name and Shown choice', () => inDir((d) => {
+  const cut = { ...dead(DEAD.dhadi_links[0]), title: 'My name', group: 'Kavishr', status: 'hidden' };
+  const a = { id: 'a', title: 'A', url: 'https://sikhlive.com/a.htm' }, b = { id: 'b', title: 'B', url: 'https://sikhlive.com/b.htm' };
+  write(d, 'dhadi_links.json', [a, cut, b]);
+  assert.deepEqual(takeOutDead(d, SEED).dhadi_links, { removed: 1, added: 1 });
+  const rows = read(d, 'dhadi_links.json');
+  assert.deepEqual(rows.map((r) => r.id), ['a', 'yt-kglek2xyvig', 'b']);
+  assert.deepEqual([rows[1].title, rows[1].group, rows[1].status, rows[1].site], ['My name', 'Kavishr', 'hidden', 'YouTube']);
+  assert.equal(media.resolveMedia(rows[1].url).kind, 'official-embed');
+  assert.deepEqual(read(d, 'dhadi_links-dead.json'), [cut], 'the old row is kept');
+}));
+
+test('Parsang Bibi Rajni: where the owner deleted the cut one, nothing is added', () => inDir((d) => {
+  const rows = [{ id: 'a', title: 'A', url: 'https://sikhlive.com/a.htm' }];
+  write(d, 'dhadi_links.json', rows);
+  assert.deepEqual(takeOutDead(d, SEED), {});
+  assert.deepEqual(read(d, 'dhadi_links.json'), rows);
 }));
 
 test('a row whose address the owner changed is not taken out; a video the owner already has is not added twice', () => inDir((d) => {
