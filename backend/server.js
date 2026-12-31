@@ -447,6 +447,8 @@ const SCHEMA = {
     fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'meaning', label: 'Meaning', type: 'text' },
+    { key: 'meaningPa', label: 'Meaning in Punjabi (blank = the app shows the English)', type: 'text' },
+    { key: 'meaningHi', label: 'Meaning in Hindi (blank = the app shows the English)', type: 'text' },
     { key: 'gender', label: 'Gender (M boy, F girl, U unisex)', type: 'select', options: ['M', 'F', 'U'] },
     { key: 'gurmukhi', label: 'Gurmukhi spelling (optional)', type: 'text', check: babyNames.checkGurmukhi },
     { key: 'pronunciation', label: 'Pronunciation note (optional, e.g. HAR-preet)', type: 'text' },

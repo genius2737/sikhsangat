@@ -14,6 +14,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { begun, CATS, search, SETS } from '@/rakhya/collection';
 import { C, usePractice } from '@/rakhya/storage';
+import { useSavedShabads } from '@/rakhya/saved';
 import { useSilent } from '@/rakhya/Silent';
 import { SoundBars } from '@/silent/Bars';
 import { EntryLine } from '@/rakhya/Row';
@@ -33,7 +34,7 @@ export default function SankatMochan() {
   const found = useMemo(() => search(C, q, ct), [q, ct]);
   const count = useMemo(() => Object.fromEntries(CATS.map((c) => [c.id, C.rows.filter((r) => C.needs[r.n].cat === c.id).length])), []);
   const mine = begun(p).map((id) => C.byId.get(id)).filter((r) => !!r).slice(0, 5);
-  const saved = p.saved.map((id) => C.byId.get(id)).filter((r) => !!r);
+  const saved = useSavedShabads(); // the app's one Saved list
   const go = (params: Record<string, string>) => router.push({ pathname: '/rakhya/list', params } as never);
   const title = ct(HOME_TITLE);
   if (!on('rakhya')) return <Screen><Stack.Screen options={{ title }} /><StateNote body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;

@@ -14,6 +14,8 @@ import { LocalRecordings } from '@/amritvela/LocalRecordings';
 import AmritvelaPlayer from '@/amritvela/Player';
 import SoundPlayer from '@/amritvela/SoundPlayer';
 import { EmbedVolume, useEmbedVolume } from '@/listen/VolumeControl';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink } from '@/favourites/recordings';
 import { openLink } from '@/links/open';
 import { useInPage, useOwnPlayer, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
@@ -54,7 +56,8 @@ export default function Amritvela() {
   const linkRow = (l: (typeof OUTSIDE_LINKS)[number]) => {
     const here = rowPlayOf?.(l.url, l.label);
     return (
-    <Pressable key={l.id} onPress={() => openLink(l.url, { title: l.label })} accessibilityRole="button" accessibilityLabel={here ? [here.name, ct(l.detail)].join('. ') : `${l.label}. ${ct(l.detail)}. ${ct("Plays here, in the provider's own player.")}`}
+    <WithSave key={l.id} item={saveLink(l.url, l.label, ct(l.detail))}>
+    <Pressable onPress={() => openLink(l.url, { title: l.label })} accessibilityRole="button" accessibilityLabel={here ? [here.name, ct(l.detail)].join('. ') : `${l.label}. ${ct(l.detail)}. ${ct("Plays here, in the provider's own player.")}`}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
       <View style={{ flex: 1 }}>
         <Text style={[typo('label', l.label), { color: t.ink }]}>{l.label}</Text>
@@ -62,6 +65,7 @@ export default function Amritvela() {
       </View>
       {here?.play ? <InPageMark current={inPage?.url === l.url} /> : <Icon name="chevron-forward" size={18} color={t.sub} />}
     </Pressable>
+    </WithSave>
     );
   };
 

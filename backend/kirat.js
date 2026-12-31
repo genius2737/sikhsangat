@@ -12,7 +12,7 @@
 // no donations, payments, bookings or family directory.
 //
 // Public API (404 while feat_kirat is off):
-//   GET  /api/kirat                          -> { on, tabs, types, categories, reasons, limits }
+//   GET  /api/kirat                          -> { on, tabs, types, forms, categories, reasons, limits }
 //   GET  /api/kirat/posts?tab=&type=&category=&city=&country=&q=&offset=&limit=
 //                                            -> { items, total, offset, limit, cities: [{ name, count }] }   (approved, not expired)
 //                                            A list item never holds the phone, WhatsApp or email: those are only in one post's
@@ -39,7 +39,7 @@
 // Admin API (dashboard sign-in):
 //   GET    /api/admin/kirat/saved             the saved names, with how many posts use each;  DELETE /api/admin/kirat/saved/:id removes one
 //   GET    /api/admin/kirat/photos/:id        a photo whatever state its post is in
-//   GET    /api/admin/kirat?status=pending|approved|rejected|expired|reported|all&type=&q=  -> { items (with reports), counts, ... }
+//   GET    /api/admin/kirat?status=pending|approved|rejected|expired|reported|all&type=&form=&q=  -> { items (with reports), counts, ... }
 //   PUT    /api/admin/kirat/:id               edit any field (checked by the same rules)
 //   POST   /api/admin/kirat/:id/approve       -> goes public; a job post is then live for 45 days
 //   POST   /api/admin/kirat/:id/reject        { reason? } -> hidden for good
@@ -78,6 +78,14 @@ const TYPES = [
   { id: 'satsang', tab: 'satsang', label: 'Satsang', pick: 'I am announcing a satsang' },
   { id: 'ardas-request', tab: 'ardas', label: 'Ardas request', pick: 'I would like an ardas said' },
 ];
+// The forms of Post to Kirat (owner, 31 Dec 2026): someone who gives work, someone who wants work, and the sangat's own posts.
+// Each has its own page, question and kinds; every kind is in exactly one form.
+const FORMS = [
+  { id: 'hiring', title: 'I am hiring', line: 'You need a worker, or someone to do a job for you.', kinds: [{ id: 'hiring', label: 'A worker for a job' }, { id: 'request', label: 'Someone to do a service for me' }] },
+  { id: 'work', title: 'I am looking for work', line: 'You want a job, or customers for your service or business.', kinds: [{ id: 'seeking', label: 'A job' }, { id: 'service', label: 'Customers for my service' }, { id: 'business', label: 'Customers for my business' }] },
+  { id: 'sangat', title: 'Seva, satsang or ardas', line: 'Offer or ask for seva, tell of a satsang, or ask for an ardas.', kinds: [{ id: 'seva-offer', label: 'I can offer seva' }, { id: 'seva-request', label: 'I need help with seva' }, { id: 'satsang', label: 'I am announcing a satsang' }, { id: 'ardas-request', label: 'I would like an ardas said' }] },
+];
+const FORM_IDS = FORMS.map((f) => f.id);
 const CATEGORIES = [
   { id: 'food', label: 'Food and catering' },
   { id: 'retail', label: 'Shops and retail' },
@@ -585,7 +593,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
   };
   const meta = () => {
     const s = savedShown();
-    return { on: true, tabs: TABS, types: TYPES, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS },
+    return { on: true, tabs: TABS, types: TYPES, forms: FORMS, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS },
       saved: { categories: s.filter((x) => x.kind === 'category').map(({ id, scope, label }) => ({ id, scope, label })), types: s.filter((x) => x.kind === 'type').map(({ id, label }) => ({ id, label })) } };
   };
 
@@ -815,6 +823,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
     const withReports = new Set(state.reports.map((r) => r.postId));
     return state.posts.filter((p) => {
       if (q.type && p.type !== q.type) return false;
+      if (q.form && !(FORMS.find((f) => f.id === q.form) || { kinds: [] }).kinds.some((k) => k.id === p.type)) return false;
       if (q.status === 'pending' && p.status !== 'pending') return false;
       if (q.status === 'rejected' && p.status !== 'rejected') return false;
       if (q.status === 'approved' && !isVisible(p, now)) return false;
@@ -828,10 +837,10 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
     pruneNow();
     const now = clock();
     if (req.method === 'GET' && !parts[3]) {
-      const q = { status: String(url.searchParams.get('status') || 'pending'), type: String(url.searchParams.get('type') || ''), q: String(url.searchParams.get('q') || '').slice(0, 100) };
+      const q = { status: String(url.searchParams.get('status') || 'pending'), type: String(url.searchParams.get('type') || ''), form: String(url.searchParams.get('form') || ''), q: String(url.searchParams.get('q') || '').slice(0, 100) };
       if (!['pending', 'approved', 'rejected', 'expired', 'reported', 'all'].includes(q.status)) return reply(res, 400, { error: 'Unknown status', field: 'status' });
       if (q.type && !TYPE_IDS.includes(q.type)) return reply(res, 400, { error: 'Unknown type', field: 'type' });
-      return reply(res, 200, { items: adminList(q, now), counts: counts(now), on: isOn(), tabs: TABS, types: TYPES, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS }, keepDays: KEEP_AFTER_DAYS });
+      return reply(res, 200, { items: adminList(q, now), counts: counts(now), on: isOn(), tabs: TABS, types: TYPES, forms: FORMS, categories: CATEGORIES, sevaCategories: SEVA_CATEGORIES, reasons: REASONS, limits: { ...LIMITS, jobDays: JOB_DAYS }, keepDays: KEEP_AFTER_DAYS });
     }
     // A photo as the admin sees it, whatever state its post is in (the dashboard fetches it with its sign-in).
     if (parts[3] === 'photos') {
@@ -910,7 +919,7 @@ function routes({ dataDir, send, body, clientIp, config, clock = Date.now, chang
 }
 
 module.exports = {
-  TABS, TYPES, CATEGORIES, SEVA_CATEGORIES, REASONS, LIMITS, JOB_DAYS, KEEP_AFTER_DAYS, MAX_BODY, SUBMIT_PER_HOUR, SUBMIT_PER_DAY, REPORT_PER_HOUR, MAX_PENDING, THANKS, REPORTED,
+  TABS, TYPES, FORMS, CATEGORIES, SEVA_CATEGORIES, REASONS, LIMITS, JOB_DAYS, KEEP_AFTER_DAYS, MAX_BODY, SUBMIT_PER_HOUR, SUBMIT_PER_DAY, REPORT_PER_HOUR, MAX_PENDING, THANKS, REPORTED,
   parseVideo, checkImage, PHOTO_MAX, PHOTO_PER_HOUR, UNUSED_PHOTO_MS,
   VIEWS_PER_HOUR, OWNER_PER_HOUR, EDITED, DELETED, cleanPost, publicPost, listItem, ownerState, isOwner, hashKey, listPosts, citiesOf, isExpired, isVisible, expiryFor, matchesQuery, prune, routes,
 };

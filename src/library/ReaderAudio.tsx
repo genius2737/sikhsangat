@@ -32,6 +32,8 @@ import { lineStarts, roughLine, roughTime } from './roughFollow';
 import { ScrollRow } from '@/ScrollRow';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
+import { SaveButton } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { findReciters } from '@/paath/logic';
 import { DEBUG } from '@/debug';
@@ -291,6 +293,7 @@ export function ReaderAudioBar({ audio, ctl, open, max, scale, onOpen, gutka }: 
           )}
         </View>
         {mine ? <SeekTen /> : null}
+        <SaveButton onNavy item={saveListen(track.item ?? toListenItem(track), API_URL)} />
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         {fold}
       </View>

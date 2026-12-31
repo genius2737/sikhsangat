@@ -4,6 +4,9 @@ import { Pressable, Text, View } from 'react-native';
 import { ListGroup, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { PlayMark } from '@/listen/page';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
+import { API_URL } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { toPlayerItem, type LinkRow } from '@/officiallinks/logic';
 
@@ -17,7 +20,8 @@ export function Recordings({ rows }: { rows: LinkRow[] }) {
         const r = rows.find((x) => x.id === it.id)!, now = current?.key === it.key, playing = now && phase === 'playing';
         const detail = [r.group, r.duration].filter(Boolean).join(' · ');
         return (
-          <Pressable key={it.key} onPress={() => (now ? toggle() : playList(items, i, { collection: 'other' }))} accessibilityRole="button"
+          <WithSave key={it.key} item={saveListen(it, API_URL)}>
+          <Pressable onPress={() => (now ? toggle() : playList(items, i, { collection: 'other' }))} accessibilityRole="button"
             accessibilityLabel={ct(playing ? 'Pause {title}. {detail}' : 'Play {title}. {detail}', { title: r.title, detail })}
             style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : 'transparent' })}>
             <View style={{ flex: 1 }}>
@@ -26,6 +30,7 @@ export function Recordings({ rows }: { rows: LinkRow[] }) {
             </View>
             <PlayMark playing={playing} current={now} />
           </Pressable>
+          </WithSave>
         );
       })}
     </ListGroup>

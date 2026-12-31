@@ -8,47 +8,46 @@ export type PageState = { state: 'loading' } | { state: 'ready'; answer: Answer 
 const kept = new Map<string, Answer>();
 const TIMEOUT_MS = 25000;
 
+// One page read, from what is kept or from the server. again: the person pressed Try again.
+export async function readPage(url: string, again = false, signal?: AbortSignal): Promise<PageState> {
+  const page = recordingsPage(url), failed = (why: 'offline' | 'busy' | 'noServer' | 'failed' | 'gone'): PageState => ({ state: 'failed', why });
+  if (!page) return failed('failed');
+  const had = kept.get(page);
+  if (had && !again) return { state: 'ready', answer: had };
+  if (!API_URL) return failed('noServer');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS), stop = () => ctl.abort();
+  signal?.addEventListener('abort', stop);
+  try {
+    // Try again asks the server not to use a kept failure, and the browser not to use its copy.
+    const r = await fetch(`${API_URL}/api/page-audio?url=${encodeURIComponent(page)}${again ? '&fresh=1' : ''}`, { signal: ctl.signal, ...(again ? { cache: 'no-store' as RequestCache } : {}) });
+    if (r.status === 503) return failed('busy');
+    if (r.status === 404) {
+      // Gone only when the server says so: a 404 from a server without this reader, or from a proxy, is a failure.
+      const b = (await r.json().catch(() => null)) as { reason?: string } | null;
+      return failed(b && b.reason === 'gone' ? 'gone' : 'failed');
+    }
+    const a = r.ok ? cleanAnswer(await r.json()) : null;
+    if (!a) return failed('failed');
+    kept.set(page, a);
+    if (kept.size > 200) kept.delete(kept.keys().next().value as string); // the oldest goes first
+    return { state: 'ready', answer: a };
+  } catch {
+    // A fetch that never reached the server (no network) reads as offline; a timeout as a plain failure.
+    return failed(typeof navigator !== 'undefined' && (navigator as { onLine?: boolean }).onLine === false ? 'offline' : 'failed');
+  } finally { clearTimeout(timer); signal?.removeEventListener('abort', stop); }
+}
+
 export function usePageAudio(url: string): { view: PageState; retry: () => void } {
   const page = recordingsPage(url);
   const [tries, setTries] = useState(0);
   const [view, setView] = useState<PageState>(() => (kept.has(page) ? { state: 'ready', answer: kept.get(page)! } : { state: 'loading' }));
   useEffect(() => {
     let live = true;
-    if (!page) { setView({ state: 'failed', why: 'failed' }); return; }
-    const had = kept.get(page);
-    if (had && tries === 0) { setView({ state: 'ready', answer: had }); return; }
-    if (!API_URL) { setView({ state: 'failed', why: 'noServer' }); return; }
-    setView({ state: 'loading' });
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-    (async () => {
-      try {
-        // Try again (tries > 0) asks the server not to use a kept failure, and the browser not to use its copy.
-        const r = await fetch(`${API_URL}/api/page-audio?url=${encodeURIComponent(page)}${tries ? '&fresh=1' : ''}`, { signal: ctl.signal, ...(tries ? { cache: 'no-store' as RequestCache } : {}) });
-        if (!live) return;
-        if (r.status === 503) { setView({ state: 'failed', why: 'busy' }); return; }
-        if (r.status === 404) {
-          // Gone only when the server says so: a 404 from a server without this reader, or from a proxy, is a failure.
-          const b = (await r.json().catch(() => null)) as { reason?: string } | null;
-          if (!live) return;
-          setView({ state: 'failed', why: b && b.reason === 'gone' ? 'gone' : 'failed' });
-          return;
-        }
-        if (!r.ok) { setView({ state: 'failed', why: 'failed' }); return; }
-        const a = cleanAnswer(await r.json());
-        if (!live) return;
-        if (!a) { setView({ state: 'failed', why: 'failed' }); return; }
-        kept.set(page, a);
-        if (kept.size > 200) kept.delete(kept.keys().next().value as string); // the oldest goes first
-        setView({ state: 'ready', answer: a });
-      } catch {
-        if (!live) return;
-        // A fetch that never reached the server (no network) reads as offline; a timeout as a plain failure.
-        const offline = typeof navigator !== 'undefined' && (navigator as { onLine?: boolean }).onLine === false;
-        setView({ state: 'failed', why: offline ? 'offline' : 'failed' });
-      } finally { clearTimeout(timer); }
-    })();
-    return () => { live = false; ctl.abort(); clearTimeout(timer); };
+    if (page && API_URL && (tries > 0 || !kept.has(page))) setView({ state: 'loading' });
+    readPage(page, tries > 0, ctl.signal).then((v) => { if (live) setView(v); });
+    return () => { live = false; ctl.abort(); };
   }, [page, tries]);
   const retry = useCallback(() => { kept.delete(page); setTries((n) => n + 1); }, [page]);
   return { view, retry };

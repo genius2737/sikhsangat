@@ -642,18 +642,18 @@ export default [
     'ਸੰਗਤ ਦਾ ਨੋਟਿਸ ਬੋਰਡ: ਕੰਮ, ਸਰਵਿਸ, ਸੇਵਾ, ਸਤਸੰਗ ਅਤੇ ਅਰਦਾਸ। ਇਸ ਵਿੱਚ ਪੈਸੇ ਦਾ ਕੋਈ ਲੈਣ-ਦੇਣ ਨਹੀਂ।',
     'संगत का नोटिस बोर्ड: काम, सर्विस, सेवा, सत्संग और अरदास। इसमें पैसे का कोई लेन-देन नहीं।'), [
     s('Post to Kirat', { k: 'button', icon: 'add' }, w(
-      'Press it to write your own post, for example that you need work or can help someone.',
-      'ਆਪਣੀ ਪੋਸਟ ਲਿਖਣ ਲਈ ਦਬਾਓ, ਜਿਵੇਂ ਕਿ ਤੁਹਾਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ ਜਾਂ ਤੁਸੀਂ ਕਿਸੇ ਦੀ ਮਦਦ ਕਰ ਸਕਦੇ ਹੋ।',
-      'अपनी पोस्ट लिखने के लिए दबाएँ, जैसे कि आपको काम चाहिए या आप किसी की मदद कर सकते हैं।'), { at: 'top' }),
+      'Press it to write your own post. There is one form if you are hiring, and another if you are looking for work.',
+      'ਆਪਣੀ ਪੋਸਟ ਲਿਖਣ ਲਈ ਦਬਾਓ। ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖਣਾ ਹੈ ਤਾਂ ਇੱਕ ਫ਼ਾਰਮ ਹੈ, ਕੰਮ ਚਾਹੀਦਾ ਹੈ ਤਾਂ ਦੂਜਾ।',
+      'अपनी पोस्ट लिखने के लिए दबाएँ। किसी को काम पर रखना है तो एक फ़ॉर्म है, काम चाहिए तो दूसरा।'), { at: 'top' }),
     s('My posts', { k: 'button', icon: 'list', tone: 'ghost' }, w(
       'It shows the posts you sent from this phone. There you can change or delete them.',
       'ਇਹ ਇਸ ਫ਼ੋਨ ਤੋਂ ਭੇਜੀਆਂ ਤੁਹਾਡੀਆਂ ਪੋਸਟਾਂ ਵਿਖਾਉਂਦਾ ਹੈ। ਉੱਥੇ ਤੁਸੀਂ ਉਹਨਾਂ ਨੂੰ ਬਦਲ ਜਾਂ ਮਿਟਾ ਸਕਦੇ ਹੋ।',
       'यह इस फ़ोन से भेजी आपकी पोस्ट दिखाता है। वहाँ आप उन्हें बदल या मिटा सकते हैं।'), { at: 'top' }),
-    s('Jobs', { k: 'pills', items: ['Jobs', 'Businesses and Services', 'Requests'], pick: 1 }, w(
-      'Jobs has work and workers. Businesses and Services has shops and people who do work for you. In Requests someone asks for a service.',
-      '“ਨੌਕਰੀਆਂ” ਵਿੱਚ ਕੰਮ ਅਤੇ ਕੰਮ ਕਰਨ ਵਾਲੇ ਹਨ। “ਕਾਰੋਬਾਰ ਅਤੇ ਸੇਵਾਵਾਂ” ਵਿੱਚ ਕੰਮ ਕਰਕੇ ਦੇਣ ਵਾਲੇ। “ਬੇਨਤੀਆਂ” ਵਿੱਚ ਲੋਕ ਕੰਮ ਲਈ ਮਦਦ ਮੰਗਦੇ ਹਨ।',
-      '“नौकरियाँ” में काम और काम करने वाले हैं। “कारोबार और सेवाएँ” में काम करके देने वाले। “अनुरोध” में लोग काम के लिए मदद माँगते हैं।'), { at: 'top' }),
-    s('Seva', { k: 'pills', items: ['Seva', 'Satsang', 'Ardas'], pick: 1 }, w(
+    s('What to see', { k: 'dropdown', label: 'What to see', items: ['Jobs', 'Businesses and Services', 'Requests'], pick: 1 }, w(
+      'Press it and choose. Jobs has work and workers. Businesses and Services has shops and people who do work for you. In Requests someone asks for a service.',
+      'ਇਹ ਦਬਾ ਕੇ ਚੁਣੋ। “ਨੌਕਰੀਆਂ” ਵਿੱਚ ਕੰਮ ਅਤੇ ਕੰਮ ਕਰਨ ਵਾਲੇ ਹਨ। “ਕਾਰੋਬਾਰ ਅਤੇ ਸੇਵਾਵਾਂ” ਵਿੱਚ ਕੰਮ ਕਰਕੇ ਦੇਣ ਵਾਲੇ। “ਬੇਨਤੀਆਂ” ਵਿੱਚ ਲੋਕ ਕੰਮ ਲਈ ਮਦਦ ਮੰਗਦੇ ਹਨ।',
+      'इसे दबाकर चुनें। “नौकरियाँ” में काम और काम करने वाले हैं। “कारोबार और सेवाएँ” में काम करके देने वाले। “अनुरोध” में लोग काम के लिए मदद माँगते हैं।'), { at: 'top' }),
+    s('Seva', { k: 'dropdown', label: 'What to see', items: ['Seva', 'Satsang', 'Ardas'], pick: 1 }, w(
       'Seva is for giving or asking for free help. Satsang tells of gatherings with the day and place. Ardas has requests for an ardas.',
       '“ਸੇਵਾ” ਬਿਨਾਂ ਪੈਸੇ ਮਦਦ ਦੇਣ ਜਾਂ ਮੰਗਣ ਲਈ ਹੈ। “ਸਤਸੰਗ” ਵਿੱਚ ਇਕੱਠ ਦਾ ਦਿਨ ਅਤੇ ਥਾਂ ਹੈ। “ਅਰਦਾਸ” ਵਿੱਚ ਅਰਦਾਸ ਲਈ ਬੇਨਤੀਆਂ ਹਨ।',
       '“सेवा” बिना पैसे मदद देने या माँगने के लिए है। “सत्संग” में सभा का दिन और जगह है। “अरदास” में अरदास के लिए विनतियाँ हैं।'), { at: 'top' }),
@@ -697,10 +697,18 @@ export default [
     'Write your post here, step by step. A person reads it before anyone else sees it.',
     'ਆਪਣੀ ਪੋਸਟ ਇੱਥੇ ਕਦਮ-ਕਦਮ ਲਿਖੋ। ਕਿਸੇ ਨੂੰ ਵਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਇਸਨੂੰ ਪੜ੍ਹਦਾ ਹੈ।',
     'अपनी पोस्ट यहाँ एक-एक कदम करके लिखें। किसी को दिखाने से पहले कोई इसे पढ़ता है।'), [
-    s('I want to post', { k: 'dropdown', label: 'I want to post', items: ['I am hiring', 'I am looking for work', 'I can offer seva'], pick: 1 }, w(
-      'First choose what it is: hiring, looking for work, a business, a service, seva, a satsang or an ardas. The boxes below change with it.',
-      'ਪਹਿਲਾਂ ਚੁਣੋ ਕਿ ਇਹ ਕੀ ਹੈ: ਕੰਮ ਦੇਣਾ, ਕੰਮ ਲੱਭਣਾ, ਕਾਰੋਬਾਰ, ਸਰਵਿਸ, ਸੇਵਾ, ਸਤਸੰਗ ਜਾਂ ਅਰਦਾਸ। ਹੇਠਲੇ ਡੱਬੇ ਉਸ ਦੇ ਹਿਸਾਬ ਨਾਲ ਬਦਲਦੇ ਹਨ।',
-      'पहले चुनें कि यह क्या है: काम देना, काम ढूँढना, कारोबार, सर्विस, सेवा, सत्संग या अरदास। नीचे के डिब्बे उसी के हिसाब से बदलते हैं।'), { at: 'top' }),
+    s('I am hiring', { k: 'rows', items: ['I am hiring', 'I am looking for work', 'Seva, satsang or ardas'], icon: 'business', pick: 0 }, w(
+      'Press this if you need a worker, or someone to do a job for you, like a plumber.',
+      'ਜੇ ਤੁਹਾਨੂੰ ਕੰਮ ਕਰਨ ਵਾਲਾ ਚਾਹੀਦਾ ਹੈ, ਜਾਂ ਕੋਈ ਕੰਮ ਕਰਵਾਉਣਾ ਹੈ, ਜਿਵੇਂ ਪਲੰਬਰ ਤੋਂ, ਤਾਂ ਇਹ ਦਬਾਓ।',
+      'अगर आपको काम करने वाला चाहिए, या कोई काम करवाना है, जैसे प्लंबर से, तो इसे दबाएँ।'), { at: 'top' }),
+    s('I am looking for work', { k: 'rows', items: ['I am hiring', 'I am looking for work', 'Seva, satsang or ardas'], icon: 'business', pick: 1 }, w(
+      'Press this if you want a job, or customers for your service or shop. The third one is for seva, a satsang or an ardas.',
+      'ਜੇ ਤੁਹਾਨੂੰ ਨੌਕਰੀ ਚਾਹੀਦੀ ਹੈ, ਜਾਂ ਆਪਣੇ ਕੰਮ ਜਾਂ ਦੁਕਾਨ ਲਈ ਗਾਹਕ, ਤਾਂ ਇਹ ਦਬਾਓ। ਤੀਜਾ ਸੇਵਾ, ਸਤਸੰਗ ਜਾਂ ਅਰਦਾਸ ਲਈ ਹੈ।',
+      'अगर आपको नौकरी चाहिए, या अपने काम या दुकान के लिए ग्राहक, तो इसे दबाएँ। तीसरा सेवा, सत्संग या अरदास के लिए है।'), { at: 'top' }),
+    s('I am looking for', { k: 'dropdown', label: 'I am looking for', items: ['A job', 'Customers for my service', 'Customers for my business'], pick: 0 }, w(
+      'Open it to say more exactly what you want. If it is not in the list, press Other and type it yourself.',
+      'ਠੀਕ-ਠੀਕ ਦੱਸਣ ਲਈ ਇਹ ਖੋਲ੍ਹੋ ਕਿ ਕੀ ਚਾਹੀਦਾ ਹੈ। ਜੇ ਲਿਸਟ ਵਿੱਚ ਨਹੀਂ, ਤਾਂ “ਹੋਰ” ਦਬਾ ਕੇ ਆਪ ਲਿਖੋ।',
+      'ठीक-ठीक बताने के लिए इसे खोलें कि क्या चाहिए। अगर लिस्ट में नहीं है, तो “अन्य” दबाकर ख़ुद लिखें।'), { at: 'top' }),
     s('Title', { k: 'form', fields: ['Title', 'Description'] }, w(
       'Write a short title, like Cook needed. In the second box say what the work is, the hours, and what people should know.',
       'ਛੋਟਾ ਟਾਈਟਲ ਲਿਖੋ, ਜਿਵੇਂ “ਰਸੋਈਏ ਦੀ ਲੋੜ ਹੈ”। ਦੂਜੇ ਡੱਬੇ ਵਿੱਚ ਦੱਸੋ ਕਿ ਕੰਮ ਕੀ ਹੈ, ਸਮਾਂ, ਅਤੇ ਹੋਰ ਜ਼ਰੂਰੀ ਗੱਲਾਂ।',

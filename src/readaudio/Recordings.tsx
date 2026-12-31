@@ -17,6 +17,8 @@ import { asksGranth, granthFor, readsMore } from './granth';
 import { useGranthAudio } from './granthHooks';
 import { GranthRow } from './GranthRow';
 import { linksFor, type Place } from './logic';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink } from '@/favourites/recordings';
 import { rat } from './text';
 
 export function Recordings({ place, plays, known }: { place: Place; plays: number; known: boolean }) {
@@ -51,7 +53,7 @@ export function Recordings({ place, plays, known }: { place: Place; plays: numbe
               <>
                 {small(rat(whole ? 'whole' : 'pages', lang))}
                 <ListGroup>
-                  {links.map((r) => <ListItem key={r.id} label={r.title} detail={r.group} icon="musical-notes" onPress={() => openLink(r.url, { title: r.title, source: r.credit })} />)}
+                  {links.map((r) => <WithSave key={r.id} item={saveLink(r.url, r.title, r.group || r.site)}><ListItem label={r.title} detail={r.group} icon="musical-notes" onPress={() => openLink(r.url, { title: r.title, source: r.credit })} /></WithSave>)}
                 </ListGroup>
               </>
             ) : null}

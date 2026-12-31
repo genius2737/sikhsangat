@@ -17,6 +17,7 @@ import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
 import { GRID_WIDE } from '@/layout';
 import { useTextScale } from '@/display/lines';
 import { openLink } from '@/links/open';
+import { PlayingSave } from '@/favourites/PlayingSave';
 import SeekTen from './SeekTen';
 import { isDeadHere } from '@/links/useWebDead';
 
@@ -44,7 +45,7 @@ export default function MiniPlayer() {
   // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
   const siteLink = station && !isDeadHere(item.page);
   const line = phase === 'error' ? ct("Couldn't play · tap to retry") : phase === 'paused' ? subtitle(item, ct) : ct(phaseLabel[phase]);
-  // On a phone the name and three plain buttons (Pause, Volume, Close) are all there is room to read and press, so the
+  // On a phone the name and four plain buttons (Pause, Save, Volume, Close) are all there is room to read and press, so the
   // ornament goes, the 10-second pair is in the full player only, and while it plays (the pause sign says so) the name takes both lines.
   const narrow = width < 480 || scale > 1.3;
   const nameOnly = narrow && phase === 'playing';
@@ -87,6 +88,7 @@ export default function MiniPlayer() {
           {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onAccent} />}
         </Pressable>
         {station || narrow ? null : <SeekTen />}
+        <PlayingSave item={item} />
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         {siteLink && !narrow ? (
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${ct(PLAY_TEXT.openOnSite)}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

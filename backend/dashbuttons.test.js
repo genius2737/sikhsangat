@@ -132,7 +132,7 @@ const browserFetch = (u, o = {}) => new Promise((done, no) => {
     assert.match(script, /There are \$\{pages\} pages: type a number from 1 to \$\{pages\}/);
     net.up = false; await run('openPage(showKirtanLib)'); net.up = true; assert.match(page.main, /This page did not load[\s\S]*Try again/, 'not the page that was there before');
     // Harmonium shabads and Kirat: what a press must not lose.
-    env.testPost = { id: 'k1', type: 'satsang', title: 'Test post', photos: [] }; env.testKinds = { types: [{ id: 'satsang', pick: 'Satsang' }], categories: [], sevaCategories: [], limits: { custom: 40 } };
+    env.testPost = { id: 'k1', type: 'satsang', title: 'Test post', photos: [] }; env.testKinds = { forms: [{ id: 'sangat', title: 'Satsang', kinds: [{ id: 'satsang', label: 'Satsang' }] }], categories: [], sevaCategories: [], limits: { custom: 40 } };
     page.form = [['title', 'Test post']]; run('kiEdit(testKinds, testPost, () => {})'); assert.equal(page.$('#dlg').open, true); page.form = [['title', 'Typed words']]; page.asked = []; page.say = false;
     for (const close of [() => page.$('#cancel').onclick(), () => page.$('#dlg').oncancel({ preventDefault() {} }), () => page.$('#dlg').onclick({ target: page.$('#dlg') })]) { await close(); await rest(); assert.equal(page.$('#dlg').open, true, 'No: the window stays'); }
     assert.deepEqual(page.asked, ['Discard changes?', 'Discard changes?', 'Discard changes?']); page.say = true; await page.$('#cancel').onclick(); assert.equal(page.$('#dlg').open, false);

@@ -106,6 +106,22 @@ test('Gurus (not a Review list): only the Punjabi and Hindi fields are filled, n
   assert.equal(r.rows[0].summaryPa, 'ਪ');
 });
 
+test('baby names: a running server gets the Punjabi and Hindi meanings once; names the owner changed, added or deleted stay his', () => inDir((d) => {
+  const all = seed('names'), old = all.slice(0, 100).map(({ meaningPa, meaningHi, ...r }) => r);
+  old[1] = { ...old[1], meaning: 'My own meaning' }; old[2] = { ...old[2], meaningPa: 'ਮੇਰਾ ਅਰਥ' }; old.push({ id: 'mine', name: 'Mine', meaning: 'x' });
+  write(d, 'names.json', old);
+  write(d, 'names-seed.json', { applied: ['n200'] });
+  assert.deepEqual(syncStarters(d, SEED).names, { added: 0, fixed: 197 });
+  const now = read(d, 'names.json');
+  assert.equal(now.length, 101, 'no name is added');
+  assert.deepEqual([now[0].meaningPa, now[0].meaningHi], [all[0].meaningPa, all[0].meaningHi]);
+  assert.ok(!now[1].meaningPa && !now[1].meaningHi, 'his own English: no old translation beside it');
+  assert.equal(now[2].meaningPa, 'ਮੇਰਾ ਅਰਥ'); assert.equal(now[2].meaningHi, all[2].meaningHi);
+  assert.deepEqual(read(d, 'names-seed.json'), { applied: ['n200'] }, 'the record of seed:names is not touched');
+  write(d, 'names.json', now.map((r) => (r.id === 'n1' ? { ...r, meaningPa: '' } : r)));
+  assert.deepEqual(syncStarters(d, SEED), {}, 'once only: a meaning cleared later stays empty');
+}));
+
 // The rows as they were first shipped: today's starter rows with the old point and the old source line put back.
 const shippedPoints = () => seed('historic_gurdwaras').map((r) => {
   const was = MOVED.historic_gurdwaras[r.id];
