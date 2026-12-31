@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, MIN_TOUCH, shadow, typo, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, OnPaper, shadow, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Modal } from '@/page/Modal';
 import { useSheet } from '@/page/sheet';
@@ -34,6 +34,7 @@ function Sheet({ plays, ask, yes, no }: { plays: Plays; ask: boolean; yes: () =>
   const title = ct(WARNING.title);
   return (
     <Modal transparent visible animationType="fade" onRequestClose={no}>
+      <OnPaper>
       <View style={[{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center' }, place]}>
         <Pressable accessible={false} onPress={no} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <View accessibilityViewIsModal accessibilityLabel={title} testID="silent-warning" style={[{ width: '100%', maxWidth: 560, maxHeight: height * 0.9, backgroundColor: t.bg, paddingTop: 20, paddingBottom: 16 + insets.bottom }, corners, shadow]}>
@@ -51,6 +52,7 @@ function Sheet({ plays, ask, yes, no }: { plays: Plays; ask: boolean; yes: () =>
           </View>
         </View>
       </View>
+      </OnPaper>
     </Modal>
   );
 }

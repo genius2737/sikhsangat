@@ -32,7 +32,8 @@ export default function SilentChoice({ navy, again = true, style }: { navy?: boo
   };
   return (
     <View testID="silent-choice" style={[{ width: '100%', maxWidth: 440, alignSelf: 'center', gap: 8 }, style]}>
-      <View accessibilityRole="radiogroup" accessibilityLabel={ct(T.group)} style={{ flexDirection: 'row', gap: 8 }}>{choice(false)}{choice(true)}</View>
+      {/* After a failure the two ways on stand below in words, so the choice is not there twice. */}
+      {step === 'failed' ? null : <View accessibilityRole="radiogroup" accessibilityLabel={ct(T.group)} style={{ flexDirection: 'row', gap: 8 }}>{choice(false)}{choice(true)}</View>}
       {step === 'making' ? <>{line(ct(T.making), true)}{line(ct(phase === 'paused' ? T.makingHeld : T.makingNote))}</> : null}
       {step === 'on' && phase !== 'error' ? (
         <>

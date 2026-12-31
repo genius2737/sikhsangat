@@ -86,6 +86,8 @@ export function typo(variant: TypeVariant, text?: unknown, size?: number, latinL
 
 // Text on a navy surface reads in cream; Card tone="navy" sets this for its children.
 const OnNavy = createContext(false);
+// A dialog opened from the navy card stands on paper again: without this its plain buttons keep the pale words of the card.
+export const OnPaper = ({ children }: { children: React.ReactNode }) => <OnNavy.Provider value={false}>{children}</OnNavy.Provider>;
 function useInk() {
   const t = useTheme();
   const navy = useContext(OnNavy);
