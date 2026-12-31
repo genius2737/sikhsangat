@@ -5,6 +5,10 @@
 - **Taken out everywhere, at the owner's word:** "Open the page it came from" and "Open on site" in the player, the site sign on the small player, and "Open original page" under the Library's
   recordings. Live radio has nothing left under More options, so that button is not there for a station. Every source is named on the Credits page, with Sikh-History.com, Meditative Mind
   and the channels of the Granth recordings added.
+## More: what you open most comes first (31 December 2026, `job-r`)
+
+- **You open most.** A part of the app that a person opens three times moves from its group to the top of More, the most used first, at most six. It counts from Home, Search and links too, not on Back, a
+  reload or inside the same part. An ended habit sinks again. Counted on the device only and never sent; Settings, Text size and appearance, clears it. Until then More is as it was. Switch: `feat_more_used` (on).
 
 ## Positive affirmations in Punjabi and Hindi (31 December 2026, `duet/easier-learning`)
 

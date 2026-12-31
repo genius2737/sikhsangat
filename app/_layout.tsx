@@ -33,6 +33,7 @@ import { useVyakhyaResume } from '@/vyakhya/store';
 import { useNitnemResume } from '@/favourites/nitnemStore';
 import { useNitnemOn } from '@/favourites/NitnemFolder';
 import { useOpenTracker } from '@/search/hooks';
+import { CountOpenings } from '@/more/usedStore';
 import { loadSavedPages } from '@/savedpages/store';
 import { SearchButton } from '@/search/SearchButton';
 import { PageButtons } from '@/chrome/SettingsButton';
@@ -132,6 +133,8 @@ function Shell() {
     // In-app keyboard (feat_keyboard): its panel sits under every screen while a box is typed into; nothing while off.
     <KeyboardArea style={{ backgroundColor: t.bg }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
+      {/* "You open most" in More (feat_more_used): counts the parts as they are opened, on this device only; draws nothing. */}
+      <CountOpenings />
       {/* A wide website window: the app sits in a centred column (src/layout.ts); nothing changes on a phone.
           From 1024 px (feat_desktop_menu, a website or a tablet held sideways) the frame is the whole window, the side
           menu stands at its left edge on every screen and the screens use the rest. */}

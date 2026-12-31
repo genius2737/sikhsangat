@@ -68,6 +68,7 @@ export function policy(on: (flag: string) => boolean, server: boolean, d: OwnerD
     points: pick(
       'settings, such as text size, language, translations and dark mode',
       'favourites, saved Hukamnamas, recent searches, and where you stopped reading or listening',
+      on('more_used') && 'how often you open each part of the app, so that what you open most stands first in More', // src/more/usedStore.ts
       'Simran counts and goals, reminders and alarm times',
       (on('gurmukhi') || on('harmonium')) && 'your progress and practice in Learn',
       'recordings you download to listen offline, and recordings of your own voice',

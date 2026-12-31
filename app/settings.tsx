@@ -27,6 +27,8 @@ import { EVERYWHERE, VOICE_TITLE, t3 } from '@/affirmations/notice';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
+import { clearUsed, useUsed } from '@/more/usedStore';
+import { isEmpty } from '@/more/used';
 import { GoalBox } from '@/simran/GoalBox';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, SETTINGS_PAGES, UPDATED_FOR_MS, clampFont, contentRow, settingsPage, shownPages } from '@/settings';
 import { applyAlarm, forgetAlarmStopped, loadAlarm, loadAlarmStopped, testAlarm } from '@/alarm/schedule';
@@ -422,13 +424,28 @@ function ReminderPage() {
   return Platform.OS === 'web' ? <><ReminderSettings />{alarm}</> : <>{alarm}<ReminderSettings /></>;
 }
 
+// "You open most" in More (feat_more_used): the way to put the tiles back in their usual places. With nothing counted it is no button.
+function MostRow() {
+  const ct = useChrome();
+  const used = useUsed();
+  const some = !!used && !isEmpty(used);
+  const ask = () => confirmAction(ct('Put More back in its usual order?'), ct('The pages at the top of More go back to their usual places, and the counting starts again.'), ct('Reset to default'),
+    () => { clearUsed().then((ok) => (ok ? tell(ct('More is in its usual order again')) : tell(ct('More could not be put back'), ct('Please try again.')))); }, { destructive: true, cancelText: ct('Cancel') });
+  return (
+    <ListGroup>
+      <ListItem icon="grid" label={ct('Put More back in its usual order')} detail={ct(some ? 'Forgets what you open most' : 'Nothing has been counted yet')} onPress={some ? ask : undefined} />
+    </ListGroup>
+  );
+}
+
 function DisplayPage() {
   const ct = useChrome();
   const { state, setSetting } = useApp();
   const { on } = useContent();
   // Display (feat_display_settings) holds the text sizes and the theme; off, the Gurbani text size and dark mode show alone.
   const easy = <ListGroup><EasySwitch /></ListGroup>;
-  if (on('display_settings')) return <>{easy}<DisplaySection gurbani={<TextSize />} /></>;
+  const most = on('more_used') ? <MostRow /> : null;
+  if (on('display_settings')) return <>{easy}<DisplaySection gurbani={<TextSize />} />{most}</>;
   return (
     <>
       {easy}
@@ -437,6 +454,7 @@ function DisplayPage() {
       <ListGroup>
         <Toggle label={ct('Dark mode')} value={state.settings.dark} onChange={(v) => setSetting('dark', v)} />
       </ListGroup>
+      {most}
     </>
   );
 }

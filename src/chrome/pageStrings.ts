@@ -2005,6 +2005,19 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Series': { pa: 'ਲੜੀ', hi: 'शृंखला' },
     },
   },
+  {
+    where: 'app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026)',
+    text: {
+      'You open most': { pa: 'ਤੁਸੀਂ ਸਭ ਤੋਂ ਵੱਧ ਖੋਲ੍ਹਦੇ ਹੋ', hi: 'आप सबसे ज़्यादा खोलते हैं' },
+      'Put More back in its usual order': { pa: '“ਹੋਰ” ਨੂੰ ਪਹਿਲਾਂ ਵਾਲੀ ਤਰਤੀਬ ਵਿੱਚ ਲਿਆਓ', hi: '“और” को पहले वाले क्रम में लाएँ' },
+      'Forgets what you open most': { pa: 'ਤੁਸੀਂ ਸਭ ਤੋਂ ਵੱਧ ਕੀ ਖੋਲ੍ਹਦੇ ਹੋ, ਇਹ ਭੁੱਲ ਜਾਂਦਾ ਹੈ', hi: 'आप सबसे ज़्यादा क्या खोलते हैं, यह भूल जाता है' },
+      'Nothing has been counted yet': { pa: 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਗਿਣਿਆ ਗਿਆ', hi: 'अभी कुछ नहीं गिना गया' },
+      'Put More back in its usual order?': { pa: '“ਹੋਰ” ਨੂੰ ਪਹਿਲਾਂ ਵਾਲੀ ਤਰਤੀਬ ਵਿੱਚ ਲਿਆਉਣਾ ਹੈ?', hi: '“और” को पहले वाले क्रम में लाना है?' },
+      'The pages at the top of More go back to their usual places, and the counting starts again.': { pa: '“ਹੋਰ” ਦੇ ਸਭ ਤੋਂ ਉੱਪਰਲੇ ਪੰਨੇ ਆਪਣੀ ਆਮ ਥਾਂ ’ਤੇ ਚਲੇ ਜਾਣਗੇ, ਅਤੇ ਗਿਣਤੀ ਨਵੇਂ ਸਿਰੇ ਤੋਂ ਸ਼ੁਰੂ ਹੋਵੇਗੀ।', hi: '“और” के सबसे ऊपर वाले पेज अपनी आम जगह पर चले जाएँगे, और गिनती नए सिरे से शुरू होगी।' },
+      'More is in its usual order again': { pa: '“ਹੋਰ” ਮੁੜ ਆਪਣੀ ਆਮ ਤਰਤੀਬ ਵਿੱਚ ਹੈ', hi: '“और” फिर अपने आम क्रम में है' },
+      'More could not be put back': { pa: '“ਹੋਰ” ਦੀ ਤਰਤੀਬ ਨਹੀਂ ਬਦਲੀ', hi: '“और” का क्रम नहीं बदला' },
+    },
+  },
 ];
 
 export const PAGE_TEXT: DraftGroup['text'] = Object.assign({}, ...PAGE_GROUPS.map((g) => g.text));

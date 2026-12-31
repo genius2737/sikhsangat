@@ -58,6 +58,7 @@ The app keeps these in its own private storage on your device. We cannot see the
 
 - settings, such as text size, theme, script and translation choices
 - favourites, saved Hukamnamas and where you stopped reading or listening
+- how often you open each part of the app, so that what you open most stands first in More (feat_more_used)
 - Simran counts and goals, and your Amritvela routine
 - reminder and alarm times
 - Learn Gurmukhi progress and the practice log of Sing Kirtan
@@ -68,7 +69,7 @@ The app keeps these in its own private storage on your device. We cannot see the
 They are removed when you uninstall the app or clear its storage. If your phone makes its own backup, for example to
 Google or iCloud, that backup may hold a copy, under your phone's settings.
 
-> *Checked in: src/store.tsx and the AsyncStorage keys of each feature; src/gurdwaras/hooks.ts (SAVED_KEY holds
+> *Checked in: src/store.tsx and the AsyncStorage keys of each feature; src/more/usedStore.ts; src/gurdwaras/hooks.ts (SAVED_KEY holds
 > places, never the search origin); app.json microphone text.*
 
 ## Where the app gets its content
