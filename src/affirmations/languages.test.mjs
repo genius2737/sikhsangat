@@ -54,7 +54,7 @@ test('the ready English typed on a Punjabi page is the person\'s own line, also 
   let s = editItem(ready, readyId('calm'), calm[0].id, calm[0].en, WORDS, 'pa');
   assert.equal(list(s).items[0].own, true);
   s = toggleItem(toggleItem(s, readyId('calm'), calm[0].id), readyId('calm'), calm[0].id);
-  s = cleanState(JSON.parse(JSON.stringify(s)));
+  s = cleanState(JSON.stringify(s));
   assert.equal(linesFor(theme('calm'), WORDS, s.lists, 'pa')[0].text, calm[0].en);
   const kept = progress.clean({ affirm_lists: { lists: s.lists.map((l) => ({ ...l, at: 1 })) } }).affirm_lists;
   assert.equal(kept.lists[0].items[0].own, true, 'and in the account');
