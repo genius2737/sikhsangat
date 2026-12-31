@@ -52,7 +52,7 @@ function Placement() {
           </View>
         </View>
       ) : step === 'quiz' ? (
-        <Round name={ct('Placement check')} questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onResult={(q, done, _ms, i) => { const { results } = soFar.current; soFar.current = { results: done.scored ? [...results, { level: q.level, correct: done.correct }] : results, at: i + 1 }; }} onExit={() => { setResult(placementStop(soFar.current.results, questions[soFar.current.at]?.level)); setStep('result'); }} exitLabel={ct('Too hard now: show me where to start')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
+        <Round name="Placement check" questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onResult={(q, done, _ms, i) => { const { results } = soFar.current; soFar.current = { results: done.scored ? [...results, { level: q.level, correct: done.correct }] : results, at: i + 1 }; }} onExit={() => { setResult(placementStop(soFar.current.results, questions[soFar.current.at]?.level)); setStep('result'); }} exitLabel={ct('Too hard now: show me where to start')} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
       ) : (
         <View style={{ alignItems: 'center', paddingVertical: 24 }}>
           <P muted>{ct('Suggested start')}</P>

@@ -37,7 +37,7 @@ export const TEXT = {
   title: 'Amritvela Trust',
   subtitle: 'Bhai Sahib Gurpreet Singh Ji (Mumbai Waale)',
   about:
-    'Sukhmani Sahib path and live kirtan from the trust, every day. Watch it here in the app.',
+    'Sukhmani Sahib paath and live kirtan from the trust, every day. Watch it here in the app.',
   watch: 'Watch',
   watchHint: 'Loads the YouTube player for the AMRITVELA TRUST LIVE channel. Nothing plays until you press play.',
   watchNote: 'Then press play in the picture that opens.',

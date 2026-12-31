@@ -184,6 +184,12 @@ function cachedKey(text) {
   return k;
 }
 const PHRASE = 5;
+// The same consonants, when one of the two words or both are in Gurmukhi or Devanagari. Two consonants are not enough by themselves:
+// ਜੋਗੀ is not "jag". Between two Indian spellings only an ending may differ (ਨਾਮੁ, ਨਾਮ); a roman one may be a letter apart.
+function acrossScripts(w, qs, t, typed, row) {
+  if (typed && row) return qs.length >= 3 ? distance(w, t, allowed(w.length)) <= allowed(w.length) : w.startsWith(t) && w.length - t.length === 1;
+  return (typed || (row && w.length >= 3)) && (qs.length >= 3 || distance(w, t, 1) <= 1);
+}
 function sure(q, f, otherScript) {
   // Words run together ("sodar" for "so dar"): only in a short name, never across the sentences of a story.
   if (q.key.length >= 4 && f.key.length < 200 && f.key.replace(/ /g, '').includes(q.key.replace(/ /g, ''))) return true;
@@ -192,7 +198,7 @@ function sure(q, f, otherScript) {
   if (q.skel.length >= PHRASE && q.tokens.length > 1 && f.key.length < 200 && f.skel.includes(q.skel)) return true;
   return q.tokens.every((w, i) => {
     const last = i === q.tokens.length - 1, qs = q.skels[i], number = /^\d+$/.test(w);
-    return f.tokens.some((t, j) => t === w || (!number && ((t.startsWith(w) && (w.length >= 2 || last)) || (w.length >= 3 && t.includes(w)) || (qs.length >= 2 && (otherScript || (f.other[j] && w.length >= 3)) && qs === f.skels[j])
+    return f.tokens.some((t, j) => t === w || (!number && ((t.startsWith(w) && (w.length >= 2 || last)) || (w.length >= 3 && t.includes(w)) || (qs.length >= 2 && qs === f.skels[j] && acrossScripts(w, qs, t, otherScript, f.other[j]))
       // Two roman spellings of one word: the same consonants and at most a letter or two apart ("mitar", "mitter").
       || (qs.length >= 3 && qs === f.skels[j] && distance(w, t, allowed(w.length)) <= allowed(w.length)))));
   });
@@ -207,9 +213,10 @@ function asWritten(query, text) {
   return words.every((w) => there.some((t) => t.startsWith(w)));
 }
 // writtenOf: more words of the row, searched only as written (asWritten).
-function filterRows(rows, query, textOf, writtenOf) {
+// near: no row holds the words; these are only spelled like them.
+function findRows(rows, query, textOf, writtenOf) {
   const q = keyOf(query);
-  if (!q.key) return rows;
+  if (!q.key) return { rows, near: false };
   const raw = query.trim().toLowerCase(), otherScript = hasGurmukhiText(raw) || hasDevanagari(raw);
   const digits = /^[\d ]+$/.test(q.key);
   const texts = rows.map((r) => String(textOf(r) ?? ''));
@@ -219,8 +226,11 @@ function filterRows(rows, query, textOf, writtenOf) {
   const stub = raw.length > 2 && q.key.replace(/ /g, '').length < 2;
   const found = rows.filter((r, i) => plain(texts[i].toLowerCase()) || (!stub && sure(q, cachedKey(texts[i]), otherScript)) || (!!writtenOf && asWritten(raw, writtenOf(r))));
   // Typo forgiveness starts at four letters, as it does for one word (see allowed()).
-  return found.length || digits || q.key.replace(/ /g, '').length < 4 ? found : rows.filter((r, i) => matchScore(q, cachedKey(texts[i])) >= MIN_ROW_SCORE);
+  if (found.length || digits || q.key.replace(/ /g, '').length < 4) return { rows: found, near: false };
+  const near = rows.filter((r, i) => matchScore(q, cachedKey(texts[i])) >= MIN_ROW_SCORE);
+  return { rows: near, near: near.length > 0 };
 }
+const filterRows = (rows, query, textOf, writtenOf) => findRows(rows, query, textOf, writtenOf).rows;
 
 // How well a text (a recording's title, a Shabad's first line) is what was typed, 0 to 1, for putting the best first: a
 // text that begins with the phrase by its sound comes before one that only holds its words somewhere.
@@ -237,4 +247,4 @@ function soundScore(query, text) {
   return best;
 }
 
-module.exports = { asWritten, soundScore, devanagariToGurmukhi, hasGurmukhiText, hasDevanagari, gurmukhiToRoman, fold, phonetic, skeleton, keyOf, distance, matchScore, filterRows };
+module.exports = { asWritten, soundScore, devanagariToGurmukhi, hasGurmukhiText, hasDevanagari, gurmukhiToRoman, fold, phonetic, skeleton, keyOf, distance, matchScore, findRows, filterRows };

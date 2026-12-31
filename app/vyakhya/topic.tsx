@@ -58,7 +58,7 @@ export default function VyakhyaTopic() {
         </>
       ) : null}
       <VyakhyaPanel topic={topic} baniId={topic.baniId ?? undefined} ang={topic.from ?? undefined} language={shown === ALL ? undefined : shown} speaker={params.speaker ? String(params.speaker) : undefined} />
-      <Button title={topic.baniId != null ? ct('Read the path') : ct('Read from Ang {n}', { n: topic.from ?? 1 })} tone="ghost" icon="book-outline" onPress={read} style={{ marginTop: 16 }} />
+      <Button title={topic.baniId != null ? ct('Read the paath') : ct('Read from Ang {n}', { n: topic.from ?? 1 })} tone="ghost" icon="book-outline" onPress={read} style={{ marginTop: 16 }} />
     </Screen>
   );
 }

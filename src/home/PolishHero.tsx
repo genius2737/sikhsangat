@@ -1,6 +1,6 @@
 // Home hero and quick tiles (feat_design_polish, jobs 121 and 122). One navy hero: a licensed photograph of Darbar Sahib on
 // top (nothing written over it), then the Khanda, the greeting, today's Hukamnama, and where you left off on a white card
-// with its progress. Under it six tiles, three in a row.
+// with its progress. Under it six quick places: flat buttons, two in a row, on a phone.
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
@@ -8,9 +8,9 @@ import { Khanda } from '@/art/Symbols';
 import { useChrome } from '@/chrome/useChrome';
 import { Icon, type IconName } from '@/art/Icon';
 import { useAcross } from '@/display/across';
-import { LARGE_TEXT } from '@/display/logic';
+import { flatColumns, LARGE_TEXT } from '@/display/logic';
 import { useTextScale } from '@/display/lines';
-import { Button, fonts, IconChip, latinText, MIN_TOUCH, ProgressBar, radius, raised, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, Button, fonts, IconChip, latinText, MIN_TOUCH, ProgressBar, radius, raised, typo, useTheme } from '@/ui';
 
 export type HeroProps = {
   greeting: string; date: string;
@@ -63,12 +63,14 @@ export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
 
 export type QuickTile = { icon: IconName; label: string; href: string };
 
-// Three tiles in a row on a phone (two with large text), all in one row on a wide screen.
+// The app's own flat buttons on a phone; three tiles in a row on a tablet (two with large text), all in one row on a computer.
 export function QuickTiles({ tiles }: { tiles: QuickTile[] }) {
   const t = useTheme();
   const across = useAcross();
   const big = useTextScale() >= LARGE_TEXT;
+  const phone = !!flatColumns(useWindowDimensions().width - 40, 1);
   if (!tiles.length) return null;
+  if (phone) return <View style={{ marginTop: 12 }}><ArchGrid>{tiles.map((q) => <ArchTile key={q.href} icon={q.icon} label={q.label} href={q.href as never} />)}</ArchGrid></View>;
   return (
     <View style={styles.tiles}>
       {tiles.map((q) => (
