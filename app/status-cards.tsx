@@ -3,30 +3,31 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Image, Platform, Text, useWindowDimensions, View } from 'react-native';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { tell } from '@/ask';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SvgXml } from 'react-native-svg';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, Card, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Button, Card, P, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useEvents, useNow } from '@/calendar/hooks';
 import { TextBox } from '@/keyboard/Keyboard';
-import { LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
+import { askedDay, LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
 import { fullShabad } from '@/dailyquote/alone';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { loadCard, type Loaded } from '@/statuscards/source';
 import { canShareHere, saveCard, shareCard } from '@/statuscards/output';
 import {
-  CARD_H, CARD_W, DEFAULT_PREFS, LAYOUTS, MAX_NAME, NAME_KEY, SOURCES, THEMES, cardFile, cardSvg, cleanName, cleanPhoto, cleanPrefs, labelFor,
-  meaningFits, occasions, photoUri, tr, whenWords, type Prefs,
+  CARD_W, DEFAULT_PREFS, OWN, LAYOUTS, MAX_NAME, NAME_KEY, SOURCES, THEMES, cardFile, angsOf, cardSvg, cleanName, cleanPhoto, cleanPrefs, dayOccasion, fits, heightOf, labelFor,
+  mayNotStandAlone, meaningFits, meaningsOf, occasions, photoUri, tr, whenWords, type MeaningPick, type Prefs,
 } from '@/statuscards/logic';
+import { ChooseLines } from '@/statuscards/ChooseLines';
 import { useChromeLang } from '@/chrome/useChrome';
 
-// Status share cards (feat_status_cards): one Gurbani line from BaniDB, with its Ang, as a plain picture for a status or a
-// message. Cards for today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh and Dukh Bhanjan. The person
+// Status share cards (feat_status_cards): one to four Gurbani lines from BaniDB, with their Ang, as a plain picture for a status
+// or a message. It opens with the closing lines of today's Hukamnama (src/statuscards/closing.ts); ?date= opens an earlier day's
+// and ?own=1 the line pressed on a page of Gurbani. Any other lines can be chosen. Cards for today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh and Dukh Bhanjan. The person
 // may add their name and a photo they pick; the photo is not kept. Share opens the share sheet, Save writes the picture.
 // BaniDB lacks some meanings in Punjabi or Hindi: the English one then stands on the card, and the page says so.
-const inLang = (s: string, lang: Lang) => lang === 'en' || (lang === 'pa' ? /[\u0A00-\u0A7F]/ : /[\u0900-\u097F]/).test(s);
 
 export default function StatusCards() {
   const t = useTheme();
@@ -38,9 +39,13 @@ export default function StatusCards() {
   const app = useChromeLang();
   const [kept, setPrefsState] = useState<Prefs | null>(null);
   const prefs = useMemo<Prefs>(() => (kept?.own ? kept : { ...(kept ?? DEFAULT_PREFS), lang: app }), [kept, app]);
-  const [pick, setPick] = useState('today');
+  const asked = useLocalSearchParams<{ date?: string; own?: string }>();
+  const date = askedDay(asked.date), own = asked.own === '1';
+  const [pick, setPick] = useState('');
   const [variant, setVariant] = useState(0);
   const [loaded, setLoaded] = useState<Loaded>(null);
+  const [chosen, setChosen] = useState<{ id: string; at: number[] } | null>(null); // the person's own lines, of the text they are from
+  const [choosing, setChoosing] = useState(false);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [photo, setPhoto] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -54,7 +59,7 @@ export default function StatusCards() {
 
   const now = useNow(); // read again when the page is seen again and at midnight, so "tomorrow" becomes "today"
   const day = now.toDateString();
-  const list = useMemo(() => occasions(events, now), [events, day]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useMemo(() => [...(own ? [OWN] : []), ...(date ? [dayOccasion(date)] : []), ...occasions(events, now)], [events, day, own, date]); // eslint-disable-line react-hooks/exhaustive-deps
   const current = list.find((o) => o.key === pick) ?? list[0];
   const serverDay = on('daily_hukamnama');
 
@@ -71,13 +76,22 @@ export default function StatusCards() {
   if (!enabled) return <Screen><Stack.Screen options={{ title: tr('title', lang) }} /><Card><P>{tr('off', lang)}</P></Card></Screen>;
 
   // The card as the person sees it and as it will be shared: the same picture.
-  const content = loaded ? { ...loaded.content, meaning: prefs.meaning ? loaded.content.meaning : '' } : null;
+  const at = loaded ? (chosen?.id === loaded.id ? chosen.at : loaded.start) : [];
+  const lines = loaded ? at.map((i) => loaded.lines[i]) : [];
+  const said = meaningsOf(lines, prefs.meaning);
+  const content = loaded ? { ...loaded.words, lines: lines.map((l) => l.gurmukhi), meaning: said.text, ang: angsOf(lines) } : null;
+  const atStart = !!loaded && at.join() === loaded.start.join();
   // Always a way to the whole shabad or bani the line is from (src/dailyquote/alone.ts), also when no line was offered.
   const src = SOURCES[current.kind];
   const bani = src.type === 'bani' ? { id: src.id, name: src.name } : null;
-  const whole = fullShabad({ bani, ang: loaded?.content.ang ?? null }, on, !!API_URL);
+  const back = current.kind === 'own'; // its text is the page before this one
+  const day0 = current.date ? { pathname: '/hukamnama', params: { date: current.date } } : null;
+  const whole = back ? null : day0 ?? fullShabad({ bani, ang: lines[0]?.ang ?? null }, on, !!API_URL);
   const readWhole = whole ? <Button title={tr(bani ? 'fullBani' : 'fullShabad', lang)} icon="book" tone="ghost" onPress={() => router.push(whole as never)} /> : null;
-  const svg = content ? cardSvg(content, prefs.theme, prefs.layout, { name: prefs.name, photo }) : '';
+  // What keeps these lines from being a picture, said in place of the picture; the list of lines says it too.
+  const stop = !loaded || !content ? '' : mayNotStandAlone(loaded.lines, at, rule) ? tr('notAlone', lang)
+    : fits(content.lines, prefs.layout, !!photo) ? '' : tr(photo && fits(content.lines, prefs.layout, false) ? 'tooLongPhoto' : 'tooLong', lang);
+  const svg = content && !stop ? cardSvg(content, prefs.theme, prefs.layout, { name: prefs.name, photo }) : '';
   const shown = Math.min(width - 40, 420);
 
   const choosePhoto = async () => {
@@ -109,7 +123,7 @@ export default function StatusCards() {
       <Stack.Screen options={{ title: tr('title', lang) }} />
       <P>{tr('intro', lang)}</P>
 
-      <Dropdown label={tr('occasion', lang)} value={current.key} onChange={(k) => { setPick(k); setVariant(0); }}
+      <Dropdown style={{ marginTop: 12 }} label={tr('occasion', lang)} value={current.key} onChange={(k) => { setPick(k); setVariant(0); setChosen(null); }}
         choices={list.map((o) => ({ value: o.key, label: labelFor(o, lang), detail: o.days !== null ? whenWords(o.days, lang) : undefined }))} />
 
       {state === 'loading' ? <ActivityIndicator style={{ marginTop: 32 }} color={t.icon} accessibilityLabel={tr('loading', lang)} /> : null}
@@ -119,34 +133,39 @@ export default function StatusCards() {
           <View style={{ flexDirection: 'row', marginTop: 12 }}><Button title={tr('retry', lang)} icon="refresh" onPress={load} /></View>
         </Card>
       ) : null}
-      {state === 'ready' && !loaded ? <Card style={{ marginTop: 16 }}><P>{tr('empty', lang)}</P>{readWhole ? <View style={{ flexDirection: 'row', marginTop: 12 }}>{readWhole}</View> : null}</Card> : null}
+      {state === 'ready' && !loaded ? <Card style={{ marginTop: 16 }}><P>{tr(current.kind === 'own' ? 'noLines' : 'empty', lang)}</P>{readWhole ? <View style={{ flexDirection: 'row', marginTop: 12 }}>{readWhole}</View> : null}</Card> : null}
 
-      {content ? (
+      {content && loaded ? (
         <>
-          <View style={{ marginTop: 16, alignItems: 'center' }} accessible accessibilityLabel={`${content.gurmukhi}. ${content.ang ? `${content.angWord} ${content.ang}.` : ''} ${content.source}`}>
-            <SvgXml xml={svg} width={shown} height={Math.round((shown * CARD_H) / CARD_W)} />
-          </View>
-          {loaded?.older ? <Text style={[typo('small', tr('dayNote', lang)), { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('dayNote', lang)}</Text> : null}
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
-            {canShareHere() ? <Button title={tr('share', lang)} icon="share-outline" onPress={() => run('share')} disabled={busy} /> : null}
-            <Button title={tr(Platform.OS === 'web' ? 'save' : 'saveFolder', lang)} icon="download" tone="ghost" onPress={() => run('save')} disabled={busy} />
+          {stop ? <Card style={{ marginTop: 16 }}><Text style={[typo('body', stop), { color: t.ink }]} accessibilityLiveRegion="polite">{stop}</Text></Card> : (
+            <View style={{ marginTop: 16, alignItems: 'center' }} accessible accessibilityLabel={`${content.lines.join(' ')} ${content.ang ? `${content.angWord} ${content.ang}.` : ''} ${content.source}`}>
+              {/* The edge is of this page only: a paper card on the paper page had none. */}
+              <View style={{ borderWidth: 1, borderColor: t.line }}><SvgXml xml={svg} width={shown - 2} height={Math.round(((shown - 2) * heightOf(svg)) / CARD_W)} /></View>
+            </View>
+          )}
+          {loaded.older ? <Text style={[typo('small', tr('dayNote', lang)), { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('dayNote', lang)}</Text> : null}
+          {loaded.closing && atStart ? <Text style={[typo('small', tr('closing', lang)), { color: t.sub, marginTop: 8 }]}>{tr('closing', lang)}</Text> : null}
+          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+            {canShareHere() ? <Button title={tr('share', lang)} icon="share-outline" onPress={() => run('share')} disabled={busy || !svg} /> : null}
+            <Button title={tr(Platform.OS === 'web' ? 'save' : 'saveFolder', lang)} icon="download" tone={canShareHere() ? 'ghost' : undefined} onPress={() => run('save')} disabled={busy || !svg} />
+            <Button title={tr('choose', lang)} icon="list" tone="ghost" onPress={() => { setNote(''); setChoosing(true); }} />
             {/* With one line to offer there is no other to show, and the button would do nothing. */}
-            {(loaded?.of ?? 0) > 1 ? <Button title={tr('another', lang)} icon="refresh" tone="ghost" onPress={() => setVariant(variant + 1)} disabled={busy} /> : null}
+            {loaded.of > 1 ? <Button title={tr('another', lang)} icon="refresh" tone="ghost" onPress={() => { setChosen(null); setVariant(variant + 1); }} disabled={busy} /> : null}
           </View>
-          {meaningFits(content, prefs.layout, !!photo) ? null : <Text style={[typo('small', tr('meaningLong', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{tr('meaningLong', lang)}</Text>}
-          {content.meaning && !inLang(content.meaning, lang) ? <Text style={[typo('small', quoteTr('meaningMissing', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{quoteTr('meaningMissing', lang)}</Text> : null}
-          {readWhole ? <View style={{ flexDirection: 'row', marginTop: 10 }}>{readWhole}</View> : null}
           {note ? <Text style={[typo('small', note), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
-          <Text style={[typo('small', tr('care', lang)), { color: t.sub, marginTop: 4 }]}>{tr('care', lang)}</Text>
+          {stop || meaningFits(content, prefs.layout, !!photo) ? null : <Text style={[typo('small', tr('meaningLong', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{tr('meaningLong', lang)}</Text>}
+          {prefs.meaning !== 'none' && said.text.length && said.lang !== prefs.meaning ? <Text style={[typo('small', quoteTr('meaningMissing', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{quoteTr('meaningMissing', lang)}</Text> : null}
+          {choosing ? <ChooseLines lines={loaded.lines} chosen={at} lang={lang} note={stop} onChange={(x) => setChosen({ id: loaded.id, at: x })} onBack={loaded.closing && !atStart ? () => setChosen(null) : undefined} onClose={() => setChoosing(false)} /> : null}
         </>
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('meaning', lang)} value={prefs.meaning} choices={(['none', ...LANGS] as MeaningPick[]).map((m) => ({ value: m, label: m === 'none' ? tr('noMeaning', lang) : LANG_NAMES[m] }))} onChange={(meaning) => setPrefs({ ...prefs, meaning })} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('colour', lang)} value={prefs.theme} choices={THEMES.map((th) => ({ value: th.id, label: th.name[lang] }))} onChange={(theme) => setPrefs({ ...prefs, theme })} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('layout', lang)} value={prefs.layout} choices={LAYOUTS.map((l) => ({ value: l.id, label: l.name[lang] }))} onChange={(layout) => setPrefs({ ...prefs, layout })} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('language', lang)} value={lang} choices={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} onChange={(l) => setPrefs({ ...prefs, lang: l, own: true })} />
-        <Pill label={tr('meaning', lang)} active={prefs.meaning} onPress={() => setPrefs({ ...prefs, meaning: !prefs.meaning })} />
       </View>
+      {content && readWhole ? <View style={{ flexDirection: 'row', marginTop: 10 }}>{readWhole}</View> : null}
       <SectionTitle title={tr('yourName', lang)} />
       <TextBox
         value={prefs.name}
@@ -169,6 +188,7 @@ export default function StatusCards() {
         </View>
         <Text style={[typo('small', tr('photoNote', lang)), { color: t.ink, marginTop: 10 }]}>{tr('photoNote', lang)}</Text>
       </Card>
+      <Text style={[typo('small', tr('care', lang)), { color: t.sub, marginTop: 12 }]}>{tr('care', lang)}</Text>
     </Screen>
   );
 }

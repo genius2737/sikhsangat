@@ -97,6 +97,10 @@ export const READING_TEXT: Record<string, { pa: string; hi: string }> = {
   // "Verse copied", "Cancel" and "Reading" are already in src/chrome/strings.ts (one of them waits for a native reader).
   'Verse': { pa: 'ਪੰਗਤੀ', hi: 'पंक्ति' },
   'Copy': { pa: 'ਕਾਪੀ ਕਰੋ', hi: 'कॉपी करें' },
+  // DRAFT for a native reader, 31 Dec 2026: a picture of a line, from the reader and the Hukamnama page.
+  'Make a picture': { pa: 'ਤਸਵੀਰ ਬਣਾਓ', hi: 'तस्वीर बनाएँ' },
+  'Of the line at the top, or choose other lines there': { pa: 'ਉੱਪਰ ਵਾਲੀ ਪੰਗਤੀ ਦੀ, ਜਾਂ ਉੱਥੇ ਹੋਰ ਪੰਗਤੀਆਂ ਚੁਣੋ', hi: 'ऊपर वाली पंक्ति की, या वहाँ दूसरी पंक्तियाँ चुनें' },
+  'Press and hold a line to copy it or make a picture of it.': { pa: 'ਕਾਪੀ ਕਰਨ ਜਾਂ ਤਸਵੀਰ ਬਣਾਉਣ ਲਈ ਪੰਗਤੀ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ।', hi: 'कॉपी करने या तस्वीर बनाने के लिए पंक्ति को दबाकर रखें।' },
   'Share picture': { pa: 'ਤਸਵੀਰ ਸਾਂਝੀ ਕਰੋ', hi: 'तस्वीर साझा करें' },
   'Save picture': { pa: 'ਤਸਵੀਰ ਸੰਭਾਲੋ', hi: 'तस्वीर सहेजें' },
   'Save it as a picture too?': { pa: 'ਇਸ ਨੂੰ ਤਸਵੀਰ ਵਜੋਂ ਵੀ ਸੰਭਾਲਣਾ ਹੈ?', hi: 'क्या इसे तस्वीर के रूप में भी सहेजना है?' },

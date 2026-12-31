@@ -94,7 +94,7 @@ await test('(c) a station that failed or stalled shows the plain message and a T
   const np = read('src/listen/NowPlaying.tsx');
   assert.match(np, /station \? \(retrying \? PLAY_TEXT\.retrying : PLAY_TEXT\.failed\)/);
   // Failed: it stands in the place of Play. Stalled (still trying): under the controls, which stay.
-  assert.match(np, /\{phase === 'error' \? <Button title=\{ct\('Try again'\)\} [^\n]*onPress=\{retry\}/);
+  assert.match(np, /\{phase === 'error' \? unsilent && !canTryAgain\(silent\.why\) \? null : <Button title=\{ct\('Try again'\)\} [^\n]*onPress=\{retry\}/);
   assert.match(np, /\{phase !== 'error' && stalled \? <Button title=\{ct\('Try again'\)\} [^\n]*onPress=\{retry\}/);
 });
 

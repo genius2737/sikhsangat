@@ -10,7 +10,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { withFonts } from '@/sharecard/fonts';
 import { renderPng } from '@/sharecard/raster';
 import { shareCard as downloadPng } from '@/sharecard/share'; // on the website this downloads the PNG
-import { CARD_H, CARD_W } from './logic';
+import { CARD_W, heightOf } from './logic';
 
 export type SaveResult = 'saved' | 'cancelled';
 
@@ -20,8 +20,8 @@ async function webPng(svg: string): Promise<Blob> {
     const img = new Image();
     await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('card')); img.src = url; });
     const c = document.createElement('canvas');
-    c.width = CARD_W; c.height = CARD_H;
-    c.getContext('2d')!.drawImage(img, 0, 0, CARD_W, CARD_H);
+    c.width = CARD_W; c.height = heightOf(svg);
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
     return await new Promise<Blob>((ok, bad) => c.toBlob((b) => (b ? ok(b) : bad(new Error('card'))), 'image/png'));
   } finally { URL.revokeObjectURL(url); }
 }
@@ -44,7 +44,7 @@ export async function shareCard(svg: string, name: string, title: string): Promi
     await (navigator as any).share({ files: [file], title });
     return;
   }
-  const png = await renderPng(svg);
+  const png = await renderPng(svg, CARD_W, heightOf(svg));
   const f = new File(Paths.cache, name + '.png');
   if (f.exists) f.delete();
   f.create();
@@ -56,10 +56,10 @@ export async function shareCard(svg: string, name: string, title: string): Promi
 export async function saveCard(svg: string, name: string): Promise<SaveResult> {
   if (Platform.OS === 'web') {
     // The website download is the share card's own (src/sharecard/share.ts): the PNG made in the browser, saved as a file.
-    await downloadPng(svg, name, CARD_W, CARD_H);
+    await downloadPng(svg, name, CARD_W, heightOf(svg));
     return 'saved';
   }
-  const png = await renderPng(svg);
+  const png = await renderPng(svg, CARD_W, heightOf(svg));
   let dir: Directory;
   try { dir = await Directory.pickDirectoryAsync(); } catch (e) {
     // Closing the folder picker is not a failure.

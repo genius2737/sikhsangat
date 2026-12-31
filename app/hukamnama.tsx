@@ -14,7 +14,7 @@ import { useDayAudio } from '@/dailyhukamnama/useDayAudio';
 import { useStale } from '@/dailyhukamnama/useStale';
 import { useAppLang } from '@/onboarding/store';
 import { useApp } from '@/store';
-import { column, ListGroup, ListItem, Pill, Screen, typo, usePolish, useTheme } from '@/ui';
+import { Button, column, ListGroup, ListItem, Pill, Screen, typo, usePolish, useTheme } from '@/ui';
 import { EmptyOffline } from '@/art/objects';
 import { loadMessage } from '@/offline/logic';
 import { ArchCrown } from '@/art/ornament';
@@ -147,12 +147,18 @@ function Hukamnama() {
       </ListGroup>
     </View>
   ) : null;
+  // Make a picture (feat_status_cards): the closing lines of the day on screen, ready to save or send, and any others by choice.
+  const picture = day && on('status_cards') ? (
+    <View style={{ marginTop: 12, alignItems: 'center' }}>
+      <Button title={ct('Make a picture')} icon="image" tone="ghost" onPress={() => router.push((isStale(day.date) ? { pathname: '/status-cards', params: { date: day.date } } : '/status-cards') as never)} />
+    </View>
+  ) : null;
   const earlier = <EarlierDays archive={archive} shown={day?.date ?? null} lang={lang} onOpen={openDay} onToday={want && !day ? () => openDay('') : undefined} />; // with a day on the page, its heading has the way back to today's
   // Pangti of the day (feat_daily_quote): one line of today's Hukamnama as a picture. It has no tile of its own while this page is on.
   const pangti = want || !day || isStale(day.date) || !on('daily_quote') ? null : (
     <View style={{ alignSelf: 'stretch', marginTop: 16 }}>
       <ListGroup>
-        <ListItem icon="image" label={ct('Pangti of the day')} detail={ct('One line of this Hukamnama as a picture, to save or send')} onPress={() => router.push('/daily-quote')} />
+        <ListItem icon="image" label={ct('Pangti of the day')} detail={ct('One line each day, also as a phone wallpaper')} onPress={() => router.push('/daily-quote')} />
       </ListGroup>
     </View>
   );
@@ -196,6 +202,7 @@ function Hukamnama() {
       {want && isSaved ? note(ct(shown?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama')) : null}
       {!want && isStale(day.date) ? note(tr(shown?.fromCache ? 'offline' : 'older', lang), true) : null}
       {withServer ? <DayAudioRow day={day} audio={audio} lang={lang} /> : null}
+      {picture}
       {/* The day before, and the day after an earlier one: the whole list is under the shabad. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 }}>
         <Pill label={dayLabel(previousDate(day.date), locale, {})} icon="chevron-back" accessibilityLabel={ct('Hukamnama of {date}', { date: dayLabel(previousDate(day.date), locale) })} onPress={() => openDay(previousDate(day.date))} />
@@ -210,6 +217,7 @@ function Hukamnama() {
       {head}
       <Reader noSections fromTop place={HUKAM_PLACE} key={`${want ?? 'today'}:${serverOn}:${again}`} id={saveKey} saveKey={saveKey} load={load}
         lead={audio.lead} follow={follow} heading={(v) => heads.has(v.id)} header={header}
+        pictureOf={title}
         loading={polish ? <View style={[column, { paddingHorizontal: 24 }]}><HukamLoading lang={lang} /></View> : undefined}
         onShare={(words) => { shareWords({ title, message: [title, day?.ang ? tr('angLabel', lang, { n: day.ang }) : '', words, tr('place', lang), 'BaniDB (banidb.com)'].filter(Boolean).join('\n\n') }); }}
         footer={<>{day ? note(calendarLine(new Date(day.date + 'T12:00:00'), pageWords, lang)) : null}{pangti}{alert}{month && !month.isToday ? sangrand : null}{earlier}<FeedbackLink screen="hukamnama" /></>} />

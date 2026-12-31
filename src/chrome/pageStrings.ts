@@ -1958,7 +1958,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
   {
     where: 'app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026)',
     text: {
-      'One line of this Hukamnama as a picture, to save or send': { pa: 'ਇਸ ਹੁਕਮਨਾਮੇ ਦੀ ਇੱਕ ਪੰਗਤੀ ਤਸਵੀਰ ਵਜੋਂ, ਸੰਭਾਲਣ ਜਾਂ ਭੇਜਣ ਲਈ', hi: 'इस हुकमनामे की एक पंक्ति तस्वीर के रूप में, सहेजने या भेजने के लिए' },
+      'One line each day, also as a phone wallpaper': { pa: 'ਹਰ ਰੋਜ਼ ਇੱਕ ਪੰਗਤੀ, ਫ਼ੋਨ ਦੇ ਵਾਲਪੇਪਰ ਵਜੋਂ ਵੀ', hi: 'हर दिन एक पंक्ति, फ़ोन के वॉलपेपर के रूप में भी' },
       'By orator, and of each bani and Ang': { pa: 'ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ, ਅਤੇ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਦੀ', hi: 'कथावाचक के अनुसार, और हर बाणी और अंग की' },
       'Read and listen, from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से पढ़ें और सुनें' },
       'within about 2 km': { pa: 'ਲਗਭਗ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ', hi: 'लगभग 2 कि.मी. के भीतर' },

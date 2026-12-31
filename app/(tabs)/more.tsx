@@ -55,7 +55,7 @@ export default function More() {
     '/hukamnama': on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct(on('daily_hukamnama') && API_URL ? 'Read and listen, from Sri Harmandir Sahib' : "Read today's message")} href="/hukamnama" /> : null,
     '/daily-hukamnama': on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen, from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null,
     '/daily-quote': on('daily_quote') ? <ArchTile icon="image" label={ct('Pangti of the day')} detail={ct('Card and wallpaper')} href="/daily-quote" /> : null,
-    '/status-cards': on('status_cards') ? <ArchTile icon="share-outline" label={ct('Status cards')} detail={ct('Gurbani line cards to share')} href="/status-cards" /> : null,
+    '/status-cards': on('status_cards') ? <ArchTile icon="share-outline" label={ct('Status cards')} detail={ct('Make a picture of Gurbani')} href="/status-cards" /> : null,
     // Sankat Mochan Shabad, with Rakhiya de Shabad in it (feat_rakhya): a feature of its own (owner, 29 Dec 2026).
     '/rakhya': on('rakhya') ? <ArchTile icon="shield-checkmark" label={ct(RAKHYA)} detail={ct(RAKHYA_DETAIL)} href={'/rakhya' as never} /> : null,
     '/gutkas': on('gutkas_pothi') ? <ArchTile icon="reader" label={ct('Gutkas and Pothi Sahib')} detail={ct('Nitnem, banis, Amrit Keertan, pothis')} href="/gutkas" /> : on('pothi') ? <ArchTile icon="book" label={ct('Kirtan Pothi')} detail={ct('Find a Shabad, read along')} href="/pothi" /> : null,

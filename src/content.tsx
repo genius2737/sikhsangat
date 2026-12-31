@@ -164,7 +164,7 @@ const DEFAULT_CONFIG: Config = {
   feat_silent_sound: 'on', // Normal sound or Silent for every recording of the player (docs/SILENT-SOUND.md)
   feat_howto: 'on', // "How this works" on every page: slides that move by themselves and show what each button does (src/howto)
   feat_more_used: 'on', // "You open most" at the top of More: the tiles this person opens most, counted on the device only (src/more/used.ts)
-  feat_status_cards: 'off', // Status cards: one Gurbani line with its Ang as a picture (today, Gurpurab, Shaheedi, Shukrana, Sukh, Dukh Bhanjan), with the person's name and photo, shared or saved (src/statuscards)
+  feat_status_cards: 'on', // Status cards: one to four Gurbani lines with their Ang as a picture, today's Hukamnama's closing lines first (today, Gurpurab, Shaheedi, Shukrana, Sukh, Dukh Bhanjan), with the person's name and photo, shared or saved (src/statuscards)
 };
 // The lists /api/content sends. They start empty here: the starter copies are a file of their own (src/data/starter.ts), loaded
 // only when there is neither an answer nor a saved copy (H1). The baby names, which it does not send, are the same

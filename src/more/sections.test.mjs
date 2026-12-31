@@ -87,7 +87,7 @@ test('near copies are one tile; with the tile that took it in off, a joined one 
   assert.match(read('../../app/granths/index.tsx'), /router\.push\('\/sggs'\)/);
   assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /href=\{'\/sikhnet-play' as never\}/);
   assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /on\('library'\) \?[^\n]*href="\/library"/);
-  assert.match(read('../../app/hukamnama.tsx'), /on\('daily_quote'\)[\s\S]*router\.push\('\/daily-quote'\)/); assert.ok(CHROME_TEXT['One line of this Hukamnama as a picture, to save or send']?.pa);
+  assert.match(read('../../app/hukamnama.tsx'), /on\('daily_quote'\)[\s\S]*router\.push\('\/daily-quote'\)/); assert.ok(CHROME_TEXT['One line each day, also as a phone wallpaper']?.pa);
   for (const w of ['Gurbani explained, by speaker or by bani', 'Read and listen, from Sri Harmandir Sahib']) assert.ok(more.includes(`'${w}'`) && CHROME_TEXT[w]?.pa && CHROME_TEXT[w]?.hi, w);
 });
 

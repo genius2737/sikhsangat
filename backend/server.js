@@ -736,7 +736,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_saved_quotes', label: 'Feature: Saved quotes (Save on the Pangti of the day card, and a Saved quotes list on the Saved screen, kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_design_saved', label: 'Feature: Saved screen layout (a summary card with the count of each kind, filter pills, an icon and count by each section heading; only while Favourites with folders is off)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meaning_by_section', label: 'Feature: Meaning language by section (Settings: one meaning choice for the Pangti of the day and one for Nitnem, apart from the shared reading choice)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_status_cards', label: 'Feature: Status cards (one Gurbani line with its Ang as a picture for a status or message: today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh, Dukh Bhanjan; colours and layouts, the person\'s name and an optional photo, Share and Save)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_status_cards', label: 'Feature: Status cards (a free picture of one to four Gurbani lines with their Ang, for a status or message: the closing lines of today\'s Hukamnama first, or any lines chosen; the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh, Dukh Bhanjan; colours and layouts, a meaning, the person\'s name and an optional photo; Make a picture on the Hukamnama page and in every Gurbani reader)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_easy_mode', label: 'Feature: Easy Home (changes nothing now: Easy mode is each person\'s own choice, in Settings and in the welcome tour)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_display_settings', label: 'Feature: Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display)', type: 'select', options: ['on', 'off'] },
@@ -894,6 +894,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-26 (owner, 25 Dec: "if somebody opens our link they should be able to start it", "there should be an option
   // for downloading"): Positive affirmations itself, its Start on a computer and the Windows program's download.
   'feat_affirmations', 'feat_affirm_small_window', 'feat_affirm_windows',
+  // On since 2026-12-31 (owner: he saw no option for a picture of the Hukamnama lines): Status cards, free, made on the device.
+  'feat_status_cards',
   // On since 2026-12-26 (owner, 25 Dec: letters and meanings, one or all three, on every Gurbani page): src/reading.
   'feat_three_scripts', 'feat_karaoke_scripts', 'feat_quote_meaning_toggle',
   // On since 2026-12-20 (owner: "Reminders in calendars are not working"): calendar reminders on the phone, and on the

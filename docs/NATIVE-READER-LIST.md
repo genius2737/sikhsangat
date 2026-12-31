@@ -3445,7 +3445,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | Shared with the owner's confirmation; source GurmatVeechar.com | ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਨਾਲ ਸਾਂਝਾ ਕੀਤਾ; ਸਰੋਤ GurmatVeechar.com | मालिक की पुष्टि से साझा किया गया; स्रोत GurmatVeechar.com |
 | Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | From an outside site. Not made by Sangat Saathi. | ਬਾਹਰਲੀ ਸਾਈਟ ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ। | बाहरी साइट से। संगत साथी का बनाया हुआ नहीं। |
 | Home, the Library, Personalities, Vyakhya, Sehaj Paath and a page of another site (English found on a Punjabi or Hindi page, 26 Dec 2026) (NEW DRAFT) | From {site}. Not made by Sangat Saathi. | {site} ਤੋਂ। ਸੰਗਤ ਸਾਥੀ ਦਾ ਬਣਾਇਆ ਨਹੀਂ। | {site} से। संगत साथी का बनाया हुआ नहीं। |
-| app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | One line of this Hukamnama as a picture, to save or send | ਇਸ ਹੁਕਮਨਾਮੇ ਦੀ ਇੱਕ ਪੰਗਤੀ ਤਸਵੀਰ ਵਜੋਂ, ਸੰਭਾਲਣ ਜਾਂ ਭੇਜਣ ਲਈ | इस हुकमनामे की एक पंक्ति तस्वीर के रूप में, सहेजने या भेजने के लिए |
+| app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | One line each day, also as a phone wallpaper | ਹਰ ਰੋਜ਼ ਇੱਕ ਪੰਗਤੀ, ਫ਼ੋਨ ਦੇ ਵਾਲਪੇਪਰ ਵਜੋਂ ਵੀ | हर दिन एक पंक्ति, फ़ोन के वॉलपेपर के रूप में भी |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | By orator, and of each bani and Ang | ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ, ਅਤੇ ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਦੀ | कथावाचक के अनुसार, और हर बाणी और अंग की |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | Read and listen, from Sri Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਪੜ੍ਹੋ ਅਤੇ ਸੁਣੋ | श्री हरमंदिर साहिब से पढ़ें और सुनें |
 | app/(tabs)/more.tsx (tiles that open a page with two near copies joined), src/gurdwaras/PlaceCard.tsx (a distance from an approximate place; 27 Dec 2026) (NEW DRAFT) | within about 2 km | ਲਗਭਗ 2 ਕਿ.ਮੀ. ਦੇ ਅੰਦਰ | लगभग 2 कि.मी. के भीतर |
@@ -6015,8 +6015,8 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sggs.tsx:52 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/pothi/PlayAlong.tsx:112 | label | ${nameOf(x)}${x.attached ? '' : |
-| src/Reader.tsx:101 | text | Promise |
-| src/Reader.tsx:743 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:103 | text | Promise |
+| src/Reader.tsx:764 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:92 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:90 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
