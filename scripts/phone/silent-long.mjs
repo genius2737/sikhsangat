@@ -36,7 +36,16 @@ const find = (re, l = nodes()) => { const all = l.filter((n) => n.h > 0 && (re.t
 const words = () => nodes().map((n) => n.text || n.desc).filter(Boolean).join(' | ');
 const top = async () => { for (let i = 0; i < 5; i++) sh(`input swipe ${W / 2} ${H * 0.3} ${W / 2} ${H * 0.75} 120`); await wait(900); };
 // Down the page from where it is, then once more from its top; kept away from the edges, where a bar may lie over it.
-async function look(re, pages = 9) {
+// The phone's reader of the screen waits for half a second without a change, and while a recording plays the time and the bars never
+// give it one (31 December 2026: nine minutes for one look). So the recording rests while the screen is read, by the headset's Pause,
+// and goes on before anything is pressed: every button is still pressed while it plays.
+async function atRest(f) {
+  const was = !!session()?.playing;
+  if (was) { key('pause'); await until(() => !session()?.playing, 8000); await wait(800); }
+  try { return await f(); } finally { if (was) { key('play'); await until(() => session()?.playing, 15000); await wait(800); } }
+}
+const look = (re, pages) => atRest(() => search(re, pages));
+async function search(re, pages = 9) {
   for (const again of [false, true]) {
     if (again) await top();
     let still = null;
@@ -52,9 +61,10 @@ async function look(re, pages = 9) {
 }
 async function tap(re, pages) {
   const n = await look(re, pages);
-  if (!n) { say(false, `there is ${re} to press`, words()); shot('not-found'); return false; }
-  sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); await wait(1200); return true;
+  if (!n) { say(false, `there is ${re} to press`, await atRest(words)); shot('not-found'); return false; }
+  press(n); await wait(1200); return true;
 }
+const press = (n) => sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`);
 
 // ---- what the phone knows of the sound ----
 function session() {
@@ -100,18 +110,21 @@ try {
   say(!made().length, 'normal sound: the step is not in the way at all', told(made()));
 
   await tap(/Open player$/); await wait(1500); shot('player');
-  if (!say(!!(await look(/^Silent$/)), 'Silent is offered for it', words())) throw new Error('no choice');
+  const choice = await look(/^Silent$/);
+  if (!say(!!choice, 'Silent is offered for it', choice ? '' : await atRest(words))) throw new Error('no choice');
   fresh(); let was = session(), pressed = Date.now();
-  await tap(/^Silent$/); shot('warning'); await tap(/^I understand$/);
-  say(!!(await until(() => find(/^It is playing silently/), 30000)), 'the player says that it plays silently', words());
+  press(choice); await wait(1500); shot('warning'); await tap(/^I understand$/); await wait(2500);
+  // Read while it rests, so in the words for that; "It is playing silently" stands there while it plays (src/listen/SilentChoice.tsx).
+  const says = await atRest(async () => (await until(() => find(/^It is ready\. Press Play/), 30000)) ? '' : words());
+  say(says === '', 'the player says that Silent is on', says);
   let now = await until(() => { const s = session(); return s?.playing ? s : null; });
   say(!!now && now.at > was.at - 3 && now.at < was.at + (Date.now() - pressed) / 1000 + 5, 'at the same place', `${show(was)} -> ${show(now)}`);
   await silent('Silent'); await moves('Silent'); shot('silent');
 
-  was = session(); pressed = Date.now(); await tap(/^Forward 10 seconds in this recording$/); await wait(1500); now = session();
-  say(!!now && Math.abs(now.at - was.at - 10 - (Date.now() - pressed) / 1000) < 4, 'Forward 10 seconds', `${show(was)} -> ${show(now)}`);
+  const on10 = await look(/^Forward 10 seconds in this recording$/); was = session(); pressed = Date.now(); if (on10) press(on10); await wait(2500); now = session();
+  say(!!on10 && !!now && Math.abs(now.at - was.at - 10 - (Date.now() - pressed) / 1000) < 4, 'Forward 10 seconds', `${show(was)} -> ${show(now)}`);
   const bar = await look(/^Position/);
-  if (say(!!bar, 'there is the bar', bar ? '' : words())) {
+  if (say(!!bar, 'there is the bar', bar ? '' : await atRest(words))) {
     fresh(); sh(`input tap ${Math.round(bar.x)} ${Math.round(bar.y)}`); await wait(3000); now = session();
     say(!!now && now.playing && now.at > 600 && now.at < 900, 'a press in the middle of the bar goes there', show(now));
     await silent('after the jump', now?.at ?? 750); await moves('after the jump');
@@ -149,7 +162,7 @@ try {
     now = await until(() => { const s = session(); return s?.playing ? s : null; }); await wait(3000); now = session(); fresh();
     say(!!now && now.at > was.at - 3 && now.at < was.at + (Date.now() - pressed) / 1000 + 5, 'Normal sound goes on at the same place', `${show(was)} -> ${show(now)}`);
     await moves('normal sound again'); say(!made().length, 'normal sound again: the step is gone', told(made()));
-  } else say(false, 'Normal sound is there to press', words());
+  } else say(false, 'Normal sound is there to press', await atRest(words));
 } catch (e) { say(false, 'the check went through', e?.stack || e); shot('stopped'); }
 say(!dies().length, 'nothing crashed', dies().slice(0, 12).join(' '));
 writeFileSync(join(out, 'log.txt'), adb('logcat', '-d', '-t', '20000')); shot('end');
