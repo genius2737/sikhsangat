@@ -7,6 +7,8 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { typo, type Palette, radius, Pill } from '@/ui';
 import { API_URL, useContent } from '@/content';
+import { SaveButton } from '@/favourites/FavSheet';
+import { saveListen } from '@/favourites/recordings';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
 import { BoundedVolumePanel, VolumeButton } from '@/listen/VolumeControl';
@@ -145,6 +147,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
             </Text>
           )}
         </View>
+        <SaveButton onNavy item={saveListen(toListenItem(asLibrary(track)), API_URL)} />
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}

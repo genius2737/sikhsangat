@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { dayKey } from './simran/logic';
 import type { Settings } from './settings';
-import { addToFavourites as addFav, type FavSlice } from './favourites/logic';
+import { addToFavourites as addFav, type FavSlice, type Meta } from './favourites/logic';
 import { joinPothi, POTHI_KEY } from './favourites/savedShabads.ts';
 import { DEFAULT, type State } from './storeMigrate.ts';
 import { mainStore } from './storeSaved.ts';
@@ -22,7 +22,7 @@ type Ctx = {
   setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void;
   toggleFav: (key: string) => void;
   isFav: (key: string) => boolean;
-  addToFavourites: (item: { key: string; title: string; sub?: string }, folderIds?: string[]) => void; // feat_fav_folders: the one way to save anything
+  addToFavourites: (item: { key: string } & Meta, folderIds?: string[]) => void; // feat_fav_folders: the one way to save anything
   updateFav: (fn: (s: FavSlice) => FavSlice) => void; // folder changes (create, rename, delete, move, import)
   addSimran: (n?: number) => void; // negative n undoes; today's count never goes below 0
   resetSimranToday: () => void;

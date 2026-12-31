@@ -121,7 +121,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Oldest | ਸਭ ਤੋਂ ਪੁਰਾਣੇ | सबसे पुराने |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Name | ਨਾਮ | नाम |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Kind | ਕਿਸਮ | प्रकार |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing saved yet. Tap the heart on a bani, story, shabad, news item, lesson or station to keep it here. | ਅਜੇ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ। ਕਿਸੇ ਬਾਣੀ, ਸਾਖੀ, ਸ਼ਬਦ, ਖ਼ਬਰ, ਪਾਠ ਜਾਂ ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਉੱਤੇ ਦਿਲ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਰੱਖਿਆ ਜਾਵੇਗਾ। | अभी कुछ नहीं सहेजा। किसी बाणी, साखी, शबद, समाचार, पाठ या रेडियो स्टेशन पर दिल दबाएँ, वह यहाँ रखा जाएगा। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing saved yet. Tap the heart on a recording, video, bani, story, shabad, news item, lesson or station to keep it here. | ਅਜੇ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ। ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ, ਵੀਡੀਓ, ਬਾਣੀ, ਸਾਖੀ, ਸ਼ਬਦ, ਖ਼ਬਰ, ਪਾਠ ਜਾਂ ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਉੱਤੇ ਦਿਲ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਰੱਖਿਆ ਜਾਵੇਗਾ। | अभी कुछ नहीं सहेजा। किसी रिकॉर्डिंग, वीडियो, बाणी, साखी, शबद, समाचार, पाठ या रेडियो स्टेशन पर दिल दबाएँ, वह यहाँ रखा जाएगा। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | This folder is empty. Open an item and tap the heart to add it here, or move one in. | ਇਹ ਫੋਲਡਰ ਖ਼ਾਲੀ ਹੈ। ਕੋਈ ਚੀਜ਼ ਖੋਲ੍ਹ ਕੇ ਦਿਲ ਦਬਾਓ, ਜਾਂ ਕੋਈ ਚੀਜ਼ ਇੱਥੇ ਰੱਖੋ। | यह फ़ोल्डर खाली है। कोई चीज़ खोलकर दिल दबाएँ, या कोई चीज़ यहाँ रखें। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing matches your search. | ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੁਝ ਨਹੀਂ ਮਿਲਦਾ। | आपकी खोज से कुछ नहीं मिलता। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Offline: your saved items are kept on this phone, and items open when they are on the phone. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ: ਤੁਹਾਡੀਆਂ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਨ, ਅਤੇ ਜੋ ਫ਼ੋਨ ਵਿੱਚ ਹੈ ਉਹ ਖੁੱਲ੍ਹਦਾ ਹੈ। | इंटरनेट नहीं: आपकी सहेजी चीज़ें इस फ़ोन में हैं, और जो फ़ोन में है वह खुलता है। |
@@ -139,6 +139,11 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That name is too long. | ਇਹ ਨਾਮ ਬਹੁਤ ਲੰਮਾ ਹੈ। | यह नाम बहुत लंबा है। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | A folder with that name is already here. | ਇਸ ਨਾਮ ਦਾ ਫੋਲਡਰ ਪਹਿਲਾਂ ਹੀ ਹੈ। | इस नाम का फ़ोल्डर पहले से है। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | You have the most folders allowed. | ਤੁਹਾਡੇ ਕੋਲ ਵੱਧ ਤੋਂ ਵੱਧ ਫੋਲਡਰ ਹੋ ਗਏ ਹਨ। | आपके पास अधिकतम फ़ोल्डर हो गए हैं। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ | संकट मोचन शबद |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Videos | ਵੀਡੀਓ | वीडियो |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Radio stations | ਰੇਡੀਓ ਸਟੇਸ਼ਨ | रेडियो स्टेशन |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Banis, stories and more | ਬਾਣੀਆਂ, ਸਾਖੀਆਂ ਅਤੇ ਹੋਰ | बाणियाँ, साखियाँ और अन्य |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nitnem | ਨਿਤਨੇਮ | नितनेम |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Hukamnama | ਹੁਕਮਨਾਮਾ | हुकमनामा |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Guru Granth Sahib | ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ | गुरु ग्रंथ साहिब |
@@ -146,6 +151,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Baby names | ਬੱਚਿਆਂ ਦੇ ਨਾਮ | बच्चों के नाम |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Granths and Banis | ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ | ग्रंथ और बाणियाँ |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Shabads | ਸ਼ਬਦ | शबद |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ | संकट मोचन शबद |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | News | ਖ਼ਬਰਾਂ | समाचार |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Lessons | ਪਾਠ | पाठ |
@@ -5914,7 +5921,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (188)
+## B. English written straight into a screen, with no Punjabi or Hindi (190)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5946,14 +5953,14 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pothi/list.tsx:72 | label | ${S.moveDown}: ${r.first} |
 | app/sggs.tsx:52 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
-| src/pothi/PlayAlong.tsx:109 | label | ${nameOf(x)}${x.attached ? '' : |
+| src/pothi/PlayAlong.tsx:111 | label | ${nameOf(x)}${x.attached ? '' : |
 | src/Reader.tsx:101 | text | Promise |
 | src/Reader.tsx:738 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:92 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:90 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
-| src/vyakhya/Panel.tsx:168 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
-| src/vyakhya/Panel.tsx:218 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
+| src/vyakhya/Panel.tsx:170 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
+| src/vyakhya/Panel.tsx:222 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
 ### Hear your lessons (3)
 
@@ -5991,10 +5998,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/listen.tsx:45 | label | Radio |
-| app/(tabs)/listen.tsx:46 | label | Kirtan |
-| app/(tabs)/listen.tsx:53 | title | Listen |
-| app/(tabs)/listen.tsx:139 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
+| app/(tabs)/listen.tsx:49 | label | Radio |
+| app/(tabs)/listen.tsx:50 | label | Kirtan |
+| app/(tabs)/listen.tsx:57 | title | Listen |
+| app/(tabs)/listen.tsx:145 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
 | app/library/artist.tsx:48 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'recording')} |
 | app/library/artists.tsx:60 | accessibilityLabel | ${name}, ${detailOf(a)} |
 | app/paath/bani.tsx:52 | title | ${r.name} · ${versionsText(r.versions.length, lang)} |
@@ -6002,29 +6009,29 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/paath/index.tsx:91 | title | Banis by Ang |
 | app/radio.tsx:137 | accessibilityLabel | ${ct(faved ? REGION_TEXT.unstar : REGION_TEXT.star)}: ${stName} |
 | app/sehaj-paath.tsx:78 | title | Another Sehaj Paath |
-| app/sikhnet-play.tsx:76 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
-| app/sikhnet-play.tsx:131 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
+| app/sikhnet-play.tsx:79 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
+| app/sikhnet-play.tsx:135 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:61 | label | Soft |
 | app/sing/[id].tsx:61 | label | Middle |
 | app/sing/[id].tsx:61 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:200 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:226 | label | ${L.karaokeOnly}${fresh ? |
-| src/kirtanlibrary/KirtanLibraryView.tsx:227 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:263 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:292 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:300 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
-| src/library/components.tsx:61 | text | Promise |
-| src/library/components.tsx:119 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:92 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:148 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:277 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:335 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:202 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:228 | label | ${L.karaokeOnly}${fresh ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:229 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:267 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:296 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:304 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/library/components.tsx:62 | text | Promise |
+| src/library/components.tsx:120 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/listen/MiniPlayer.tsx:94 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/listen/NowPlaying.tsx:149 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:279 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:337 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:28 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:137 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:150 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
-| src/paath/components.tsx:54 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
+| src/paath/components.tsx:56 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
 
-### Other screens (112)
+### Other screens (114)
 
 | Where | Kind | English |
 |---|---|---|
@@ -6051,19 +6058,21 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/play.tsx:149 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:237 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
 | app/affirmations/settings.tsx:147 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
-| app/amritvela.tsx:87 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
-| app/amritvela.tsx:116 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
+| app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
+| app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:110 | title | Calendar |
-| app/favorites.tsx:50 | label | Nitnem |
-| app/favorites.tsx:51 | label | Hukamnama |
-| app/favorites.tsx:52 | label | Guru Granth Sahib |
-| app/favorites.tsx:53 | label | Shabads |
-| app/favorites.tsx:54 | label | Stories |
-| app/favorites.tsx:55 | label | Baby names |
-| app/favorites.tsx:56 | label | Granths and Banis |
-| app/favorites.tsx:57 | label | Radio stations |
-| app/favorites.tsx:58 | label | Other |
+| app/favorites.tsx:53 | label | Recordings |
+| app/favorites.tsx:54 | label | Videos |
+| app/favorites.tsx:55 | label | Radio stations |
+| app/favorites.tsx:56 | label | Nitnem |
+| app/favorites.tsx:57 | label | Hukamnama |
+| app/favorites.tsx:58 | label | Guru Granth Sahib |
+| app/favorites.tsx:59 | label | Shabads |
+| app/favorites.tsx:60 | label | Stories |
+| app/favorites.tsx:61 | label | Baby names |
+| app/favorites.tsx:62 | label | Granths and Banis |
+| app/favorites.tsx:64 | label | Other |
 | app/gurdwara-map.tsx:24 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:307 | text | SEARCH_FROM \|\| find.query) ? |
@@ -6093,7 +6102,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:229 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:233 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:74 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
@@ -6114,9 +6123,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/content.tsx:185 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
-| src/favourites/FavFolders.tsx:109 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:161 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
-| src/favourites/FavFolders.tsx:166 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/favourites/FavFolders.tsx:120 | accessibilityLabel | ${m ? m.label : i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:178 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
+| src/favourites/FavFolders.tsx:183 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:77 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/home/NextUp.tsx:46 | accessibilityLabel | ${head}: ${title}, ${category}, ${day}${spokenCaution} |
 | src/home/TodayBlock.tsx:94 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
@@ -6125,16 +6134,16 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/kirat/Picker.tsx:114 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/nitnem/PolishRows.tsx:44 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
-| src/officiallinks/KathaFound.tsx:58 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit} |
+| src/officiallinks/KathaFound.tsx:61 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
 | src/onboarding/store.tsx:35 | text | Promise |
-| src/ownrecordings/OwnRecordings.tsx:65 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
+| src/ownrecordings/OwnRecordings.tsx:68 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
 | src/page/LazyPage.tsx:16 | text | React.ComponentType |
-| src/pageaudio/Recordings.tsx:97 | title | ${words('playAll', lang)} (${items.length}) |
-| src/pageaudio/Recordings.tsx:104 | title | ${words('recordings', lang)} · ${audio.length} |
-| src/pageaudio/Recordings.tsx:129 | title | ${words('videos', lang)} · ${videos.length} |
-| src/pageaudio/Recordings.tsx:161 | title | ${words('more', lang)} · ${a.folders.length} |
-| src/pageaudio/Recordings.tsx:165 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
+| src/pageaudio/Recordings.tsx:100 | title | ${words('playAll', lang)} (${items.length}) |
+| src/pageaudio/Recordings.tsx:107 | title | ${words('recordings', lang)} · ${audio.length} |
+| src/pageaudio/Recordings.tsx:134 | title | ${words('videos', lang)} · ${videos.length} |
+| src/pageaudio/Recordings.tsx:168 | title | ${words('more', lang)} · ${a.folders.length} |
+| src/pageaudio/Recordings.tsx:173 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/rakhya/Silent.tsx:17 | text | Promise |
 | src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
 | src/search/SectionResults.tsx:76 | text | Promise |

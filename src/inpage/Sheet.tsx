@@ -7,6 +7,8 @@ import { usePathname } from 'expo-router';
 import { MIN_TOUCH, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useAppLang } from '@/onboarding/store';
+import { SaveButton } from '@/favourites/FavSheet';
+import { saveLink } from '@/favourites/recordings';
 import { EmbedView } from '@/links/EmbedView';
 import { closeLabel, notAffiliated, rowPlay, sheetHeight } from './logic';
 import { closeInPage } from './store';
@@ -35,11 +37,12 @@ export default function InPageSheet() {
   if (!now || !e) return null;
   return (
     <View testID="inpage-sheet" style={{ height: sheetHeight(height), borderTopWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 16, paddingRight: 4 }}>
         <View style={{ flex: 1, paddingVertical: 6 }}>
           <Text accessibilityRole="header" numberOfLines={2} style={[typo('label', now.title, 16), { color: t.ink }]}>{now.title}</Text>
           <Text numberOfLines={2} style={[typo('small', notAffiliated(e.provider, lang)), { color: t.sub }]}>{[now.source && now.source !== e.provider ? `${e.provider} · ${now.source}` : e.provider, notAffiliated(e.provider, lang)].join('. ')}</Text>
         </View>
+        <SaveButton item={now.save ?? saveLink(now.url, now.title, now.source || e.provider)} />
         <Pressable onPress={closeInPage} accessibilityRole="button" accessibilityLabel={closeLabel(lang)}
           style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.ink} />

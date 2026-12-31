@@ -11,7 +11,7 @@ import { EmptyOffline, EmptySearch } from '@/art';
 import { Opener, PlayMark, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { TextBox } from '@/keyboard/Keyboard';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { pagesAfter } from '@/listen/queue';
 import { pageAddress } from '@/listen/home';
@@ -22,6 +22,8 @@ import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, albumToSay, angRange, butto
 import { groupPeople, personName } from '@/raginame/logic';
 import { PeopleList } from '@/raginame/PeopleList';
 import { Dropdown } from '@/dropdown/Dropdown';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink, saveListen } from '@/favourites/recordings';
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { useUnavailable } from '@/listen/useUnavailable';
@@ -250,6 +252,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     const detail = [notNow ? L.notNow : '', entryDetail(e, lang, clean), albumToSay(e, twins), plays || here?.play ? '' : label].filter(Boolean).join(' · ');
     return (
       <View key={e.id}>
+        <WithSave item={appScreen(e.url) && !plays ? null : plays ? saveListen(toPlayerItem(e, lang), API_URL) : saveLink(e.url, e.title, e.ragi, { server: API_URL })}>
         <Pressable onPress={() => tap(e)} accessibilityRole="button" accessibilityLabel={open}
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 64, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
           <View style={{ flex: 1 }}>
@@ -259,6 +262,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           </View>
           {plays ? <PlayMark playing={playing} current={mine} /> : here?.play ? <InPageMark current={inPage?.url === e.url} /> : <Icon name="chevron-forward" size={18} color={th.sub} />}
         </Pressable>
+        </WithSave>
         {hasKaraoke(e) ? (
           <Pressable onPress={() => sing(e)} accessibilityRole="button" accessibilityLabel={`${L.karaoke}: ${e.title}. ${L.karaokeNote}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6, paddingRight: 16, marginTop: -6, opacity: pressed ? 0.7 : 1 })}>
