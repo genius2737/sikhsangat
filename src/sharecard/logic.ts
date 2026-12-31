@@ -65,9 +65,9 @@ export function fitBlock(text: string, width: number, room: number, sizes: reado
   const last = at(sizes[sizes.length - 1]);
   return { ...last, rows: clip(last.rows, Math.max(1, Math.floor(room / last.gap))), cut: true };
 }
-// A Punjabi or Hindi meaning written as the reader shows it, with the room its vowel signs need.
+// A meaning written as the reader shows it, with the room its vowel signs need.
 export const isIndic = (s: string) => /[\u0900-\u0a7f]/.test(s);
-export const cardMeaning = (s: string) => (isIndic(s) ? tidyMeaning(s) : s);
+export const cardMeaning = (s: string) => tidyMeaning(s);
 
 // The line and its meaning under it, between the first baseline and `end`: the line takes less room only when its meaning would
 // otherwise not be whole.

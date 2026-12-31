@@ -79,6 +79,7 @@ test('the switch is registered, off by default, and documented', () => {
   assert.match(read('docs/FEATURE-SWITCHES.md'), /`feat_admin_parity` \| off/);
   const admin = read('backend/admin.html');
   assert.ok(admin.includes("stats.config.feat_admin_parity === 'on'"));
+  assert.match(admin, /const act = t\.hidden \? 'Show' : t\.shown && parityOn\(\) \? 'Hide' : ''/, 'the Library page: Hide or Show on each track');
 });
 
 async function serverTests() {
@@ -129,6 +130,11 @@ async function serverTests() {
     r = await j('GET', '/api/admin/kirtan-library?hidden=1&q=charlie', null, t);
     assert.deepEqual(r.j.items.map((x) => x.trackId), ['aaaaaaaaaaa1'], 'the Hidden tracks view');
     assert.equal((await j('GET', '/api/kirtan-library?q=charlie')).j.total, 0, 'not in the app');
+
+    // The Library page: the row says it is hidden one by one, "Hidden one by one" finds it, the public Library does not list it.
+    r = await j('GET', '/api/admin/library/tracks?shown=hidden', null, t);
+    assert.deepEqual(r.j.tracks.map((x) => [x.id, x.shown, x.hidden, x.badLink]), [['aaaaaaaaaaa1', false, true, false]]); assert.equal(r.j.hiddenOne, 1);
+    r = await j('GET', '/api/library/tracks?q=charlie'); assert.equal(r.j.total, 0);
 
     // Showing a row again works even after the switch is off.
     await j('PUT', '/api/admin/config', { ...cfg, feat_admin_parity: 'off' }, t);

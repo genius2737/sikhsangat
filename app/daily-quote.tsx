@@ -15,6 +15,7 @@ import { ensurePermission, formatTime, setFeatureDaily, type Permission } from '
 import { DEFAULT_PREFS, PREFS_KEY, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
 import { effectiveQuotePref, quoteMeaning } from '@/dailyquote/meaning';
 import { AidLines } from '@/reading/AidLines';
+import { tidyMeaning } from '@/reader/closing';
 import { LanguageChooser } from '@/reading/LanguageChooser';
 import { useReading } from '@/reading/useReading';
 import { isSavedQuote, quoteKey, toSaved } from '@/dailyquote/saved';
@@ -143,7 +144,7 @@ export default function DailyQuote() {
         <>
           <Card tone="navy" style={{ padding: 20, marginTop: 16 }}>
             <Text style={[typo('title', pangti.gurmukhi), { color: t.onNavy }]} accessibilityLanguage="pa">{pangti.gurmukhi}</Text>
-            {shared ? <AidLines line={pangti.aids} reading={reading} raw navy /> : pangti.meaning ? <Text style={[typo('body', pangti.meaning), { color: t.onNavySub, marginTop: 12 }]}>{pangti.meaning}</Text> : null}
+            {shared ? <AidLines line={pangti.aids} reading={reading} raw navy /> : pangti.meaning ? <Text style={[typo('body', pangti.meaning), { color: t.onNavySub, marginTop: 12 }]}>{tidyMeaning(pangti.meaning)}</Text> : null}
             <Text style={[typo('small', tr('ang', lang)), { color: t.onNavySub, marginTop: 10 }]}>
               {[pangti.ang ? `${tr('ang', lang)} ${pangti.ang}` : null, isStale(pangti.date) ? dayLabel(pangti.date, pageLocale(lang)) : null].filter(Boolean).join(' · ')}
             </Text>

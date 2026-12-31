@@ -7,5 +7,11 @@ const subs = new Set<() => void>();
 export const getSheetItem = () => current;
 export const subscribeSheet = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 const emit = () => subs.forEach((f) => f());
-export const openFavSheet = (item: SheetItem) => { current = item; emit(); };
+export const openFavSheet = (item: SheetItem) => { current = item; bar = null; emit(); };
 export const closeFavSheet = () => { current = null; emit(); };
+// One press on a heart saves, with nothing more to press: a small bar says so for a moment and offers a folder.
+export const SAVED_BAR_MS = 6000;
+let bar: SheetItem | null = null, timer: ReturnType<typeof setTimeout> | undefined;
+export const getSavedBar = () => bar;
+export const hideSavedBar = () => { clearTimeout(timer); bar = null; emit(); };
+export const showSavedBar = (item: SheetItem) => { clearTimeout(timer); bar = item; timer = setTimeout(hideSavedBar, SAVED_BAR_MS); emit(); };

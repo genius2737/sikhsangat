@@ -218,5 +218,14 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   assert.match(page, /granthTitle\(to, lang, to\.kind === 'bani' \? baniIn\(lang, to\.n\)/, 'Ardas, not Bani 24');
   assert.match(list, /disabled=\{nitnemKeys\[0\] === i\.key\}/);
   assert.match(list, /<NitnemPlayAll why=\{nitnemKeys\.length > 0\} \/>/);
-  console.log('ok  : Saved names Granth items in the app language, and no button does nothing');
+  { // One press saves: no sheet to close first (31 Dec 2026). The bar and the sheet are never there together.
+  const B = await import('./sheet.ts'), it = { key: 'rec:https://a.org/x.mp3', title: 'X' };
+  B.showSavedBar(it); assert.equal(B.getSavedBar(), it); assert.equal(B.getSheetItem(), null);
+  B.openFavSheet(it); assert.equal(B.getSavedBar(), null); assert.equal(B.getSheetItem(), it); B.closeFavSheet();
+  B.showSavedBar(it); B.hideSavedBar(); assert.equal(B.getSavedBar(), null);
+  const src = readFileSync(new URL('./FavSheet.tsx', import.meta.url), 'utf8');
+  assert.match(src, /if \(isFav\(item\.key\)\) openFavSheet\(item\); else \{ addToFavourites\(item\); showSavedBar\(item\); \}/);
+  assert.equal((src.match(/onPress=\{\(\) => openFavSheet/g) ?? []).length, 0, 'every heart goes through the same rule');
+}
+console.log('ok  : Saved names Granth items in the app language, and no button does nothing');
 }

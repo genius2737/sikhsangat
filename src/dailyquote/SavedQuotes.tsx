@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { tidyMeaning } from '@/reader/closing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, SectionTitle, typo, useTheme } from '@/ui';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
@@ -34,7 +35,7 @@ export function SavedQuotes() {
     <>
       <SectionTitle title={ct('Saved quotes')} />
       {list.map((q) => {
-        const m = quoteMeaning(q.meanings, pref, screenLang).meaning;
+        const m = tidyMeaning(quoteMeaning(q.meanings, pref, screenLang).meaning);
         const where = [q.ang ? ct('Ang {n}', { n: q.ang }) : null, dayLabel(q.date, dateLocale(lang))].filter(Boolean).join(' · ');
         return (
           <Card key={q.key} style={{ marginBottom: 12 }}>

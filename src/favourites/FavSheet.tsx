@@ -8,7 +8,8 @@ import { Icon } from '@/art/Icon';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
-import { closeFavSheet, getSheetItem, openFavSheet, subscribeSheet, type SheetItem } from './sheet';
+import { closeFavSheet, getSavedBar, getSheetItem, hideSavedBar, openFavSheet, showSavedBar, subscribeSheet, type SheetItem } from './sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addToFavourites as addFav, createFolder, folderName, foldersOf, keepTypedFolder, removeFromFavourites } from './logic';
 import { useFavWords, type FavWords } from './useFavWords';
 import { useChrome } from '@/chrome/useChrome';
@@ -17,11 +18,17 @@ const nameError = (S: FavWords, e: string) => (e === 'empty' ? S.nameEmpty : e =
 
 export const useFavFolders = () => useContent().on('fav_folders');
 
-// The one way every screen saves something. Switch off: the old toggle. Switch on: the folder picker.
+// The one way every screen saves something. Switch off: the old toggle. Switch on: one press saves and a small bar says so
+// (SavedBar); a press on something saved opens the sheet, to choose folders or take it off.
 export function useSaveItem() {
   const { toggleFav } = useApp();
   const folders = useFavFolders();
-  return (item: SheetItem) => (folders ? openFavSheet(item) : toggleFav(item.key));
+  const heart = useHeart();
+  return (item: SheetItem) => (folders ? heart(item) : toggleFav(item.key));
+}
+function useHeart() {
+  const { isFav, addToFavourites } = useApp();
+  return (item: SheetItem) => { if (isFav(item.key)) openFavSheet(item); else { addToFavourites(item); showSavedBar(item); } };
 }
 
 // The heart on any item (only with the switch on). One shared button: shabads, tracks, news, lessons, radio, videos...
@@ -30,10 +37,11 @@ export function FavButton({ item, size = 48 }: { item: SheetItem; size?: number 
   const S = useFavWords();
   const { isFav } = useApp();
   const folders = useFavFolders();
+  const heart = useHeart();
   if (!folders) return null;
   const saved = isFav(item.key);
   return (
-    <Pressable onPress={() => openFavSheet(item)} accessibilityRole="button" accessibilityLabel={saved ? `${S.saved}: ${item.title}` : `${S.save}: ${item.title}`} accessibilityState={{ selected: saved }} aria-selected={saved}
+    <Pressable onPress={() => heart(item)} accessibilityRole="button" accessibilityLabel={saved ? `${S.saved}: ${item.title}` : `${S.save}: ${item.title}`} accessibilityState={{ selected: saved }} aria-selected={saved}
       hitSlop={4} style={({ pressed }) => ({ width: Math.max(size, MIN_TOUCH), height: Math.max(size, MIN_TOUCH), alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
       <Icon name={saved ? 'heart' : 'heart-outline'} size={24} color={t.icon} />
     </Pressable>
@@ -47,9 +55,10 @@ export function SaveButton({ item, onNavy }: { item: SheetItem | null; onNavy?: 
   const S = useFavWords();
   const { isFav, addToFavourites, updateFav } = useApp();
   const folders = useFavFolders();
+  const heart = useHeart();
   if (!item) return null;
   const saved = isFav(item.key);
-  const press = () => (folders ? openFavSheet(item) : saved ? updateFav((s) => removeFromFavourites(s, item.key)) : addToFavourites(item));
+  const press = () => (folders ? heart(item) : saved ? updateFav((s) => removeFromFavourites(s, item.key)) : addToFavourites(item));
   return (
     <Pressable testID="save-recording" onPress={press} accessibilityRole="button" accessibilityLabel={saved ? `${S.saved}: ${item.title}` : `${S.save}: ${item.title}`} accessibilityState={{ selected: saved }} aria-selected={saved}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
@@ -66,8 +75,24 @@ export function WithSave({ item, onNavy, children }: { item: SheetItem | null; o
 // Mounted once in the layout: choose folders for the item, make a new folder on the spot.
 export function FavSheetHost() {
   const item = useSyncExternalStore(subscribeSheet, getSheetItem, getSheetItem);
-  if (!item) return null;
-  return <Sheet item={item} />;
+  const bar = useSyncExternalStore(subscribeSheet, getSavedBar, getSavedBar);
+  return item ? <Sheet item={item} /> : bar ? <SavedBar item={bar} /> : null;
+}
+
+// Under the top bar, so it never lies over a player at the foot of the page.
+function SavedBar({ item }: { item: SheetItem }) {
+  const t = useTheme();
+  const S = useFavWords();
+  const top = useSafeAreaInsets().top + 62;
+  return (
+    <View style={{ position: 'absolute', top, left: 0, right: 0, paddingHorizontal: space.md, alignItems: 'center', pointerEvents: 'box-none' }}>
+      <View testID="saved-bar" style={{ width: '100%', maxWidth: 560, flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: t.card, borderRadius: radius.card, borderWidth: 1, borderColor: t.gold, paddingVertical: 8, paddingLeft: 14, paddingRight: 8 }}>
+        <Icon name="heart" size={22} color={t.icon} />
+        <Text accessibilityLiveRegion="polite" style={[typo('small', S.savedIn), { color: t.ink, flex: 1 }]}>{S.savedIn}</Text>
+        <Button title={S.putInFolder} tone="ghost" onPress={() => { hideSavedBar(); openFavSheet(item); }} />
+      </View>
+    </View>
+  );
 }
 
 function Sheet({ item }: { item: SheetItem }) {

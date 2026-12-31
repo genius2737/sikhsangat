@@ -26,7 +26,7 @@ export function AidLines({ line, reading, navy, lines, size, raw }: { line: AidL
     <View style={{ gap: 4, marginTop: 4 }}>
       {rows.map((r) => {
         const letter = r.key === 'roman' || r.key === 'devanagari';
-        const text = r.key === 'roman' ? (raw ? r.text : plainRoman(r.text)) : r.key === 'en' || letter ? r.text : tidyMeaning(r.text);
+        const text = r.key === 'roman' ? (raw ? r.text : plainRoman(r.text)) : letter ? r.text : tidyMeaning(r.text);
         const look = typo(letter || lines ? 'small' : 'body', text);
         const name = named && !letter ? rt(r.key, lang) : '';
         return (

@@ -58,6 +58,7 @@ test('the double danda gets its space too, a verse number stays joined, and Gurb
   const reader = readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8');
   assert.match(reader, /v\.punjabi && tidyMeaning\(v\.punjabi\)/);
   assert.match(reader, /v\.hindi && tidyMeaning\(v\.hindi\)/);
+  assert.match(reader, /v\.english && tidyMeaning\(v\.english\)/);
   assert.doesNotMatch(reader, /tidyMeaning\(v\.gurmukhi/, 'the Gurbani line is shown as BaniDB gives it');
 });
 test('a Punjabi meaning with its two signs typed the wrong way round shows no dotted ring; the text itself is kept', () => {
@@ -73,10 +74,15 @@ test('Hindi in the reader is drawn in the Hindi font: Mukta Mahee has no Hindi l
 });
 test('a copied or shared meaning reads as on the screen (no "~"), with ordinary spaces; Gurbani is copied as BaniDB gives it', () => {
   assert.equal(copyMeaning('हे भाई! ~ उस का नाम ~जप ॥१॥'), 'हे भाई!, उस का नाम, जप ॥१॥');
+  // BaniDB's English has it too (31 Dec 2026): on the screen, in a copy and on a picture.
+  assert.equal(tidyMeaning("By Guru's Grace ~"), "By Guru's Grace");
+  assert.equal(copyMeaning('~ One God. ~ Truth is the Name ~ by His Grace ||1||'), 'One God. Truth is the Name, by His Grace ||1||');
+  assert.equal(copyMeaning('सच ~'), 'सच');
+  assert.equal(tidyMeaning('He is (One, a name'), 'He is (One, a name', 'nothing else of the English is changed');
   assert.equal(copyMeaning(''), '');
   const reader = readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8');
   const of = reader.slice(reader.indexOf('const wordsOf'), reader.indexOf('const copy = async'));
-  assert.match(of, /copyMeaning\(v\.punjabi/); assert.match(of, /copyMeaning\(v\.hindi \?\?/);
+  assert.match(of, /copyMeaning\(v\.english/); assert.match(of, /copyMeaning\(v\.punjabi/); assert.match(of, /copyMeaning\(v\.hindi \?\?/);
   assert.doesNotMatch(of, /copyMeaning\(v\.gurmukhi|copyMeaning\(v\.hindiTranslit/);
 });
 console.log(`${n} closing mark tests passed`);

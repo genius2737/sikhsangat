@@ -254,7 +254,7 @@ export function credits(s: PothiShabad, p: Pick<Prefs, 'english' | 'punjabi'> & 
 // Copy and share as plain text: the Gurmukhi as shown, the chosen lines under it, then where it is and the credit.
 // `w` and `raag` are the words and the raag's name in the app language; the Shabad's own lines are never changed.
 export function shareText(s: PothiShabad, p: Pick<Prefs, 'larivaar' | 'roman' | 'english' | 'punjabi'> & { hindi?: boolean; letters?: boolean }, w: typeof CREDIT_WORDS = CREDIT_WORDS, raag = s.raag) {
-  const body = s.lines.map((l) => [p.larivaar ? l.larivaar : l.gurmukhi, p.roman ? l.roman : '', p.letters && (!p.hindi || l.hindi) ? l.hindiLetters : '', p.punjabi ? copyMeaning(l.punjabi) : '', p.hindi ? copyMeaning(l.hindi) || l.hindiLetters : '', p.english ? l.english : ''].filter(Boolean).join('\n')).join('\n\n');
+  const body = s.lines.map((l) => [p.larivaar ? l.larivaar : l.gurmukhi, p.roman ? l.roman : '', p.letters && (!p.hindi || l.hindi) ? l.hindiLetters : '', p.punjabi ? copyMeaning(l.punjabi) : '', p.hindi ? copyMeaning(l.hindi) || l.hindiLetters : '', p.english ? copyMeaning(l.english) : ''].filter(Boolean).join('\n')).join('\n\n');
   const where = [s.ang ? w.ang(s.ang) : '', raag, s.writer].filter(Boolean).join(' · ');
   return `${body}\n\n${where ? `${w.sggs}, ${where}\n` : ''}${credits(s, p, w)}`;
 }

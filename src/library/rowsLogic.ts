@@ -8,6 +8,7 @@
 // where the timing is word by word (paath), Roman and Devanagari light word by word, but only when their word count
 // equals the Gurmukhi line's, otherwise the whole line is lit.
 import { TRANSLATORS, norm, type LineAids } from './kirtanText.ts';
+import { tidyMeaning } from '../reader/closing.ts';
 import { isSggsPlace } from './wordsync.ts';
 import type { TextKey } from '../paath/logic.ts';
 
@@ -113,7 +114,7 @@ export function buildRows(gur: string, aids: LineAids | undefined, prefs: RowPre
   const keys: Exclude<RowKey, 'gurmukhi'>[] = !meanings ? TOGGLE_KEYS.filter((k) => prefs[k]) : meaningsFirst ? [...meant, ...words] : [...words, ...meant];
   for (const k of keys) {
     const text = (k === 'pa' && aids?.paFallback ? '' : aids?.[k]) ?? '';
-    rows.push({ key: k, kind: ROW_KIND[k], text, missing: !text });
+    rows.push({ key: k, kind: ROW_KIND[k], text: text && ROW_KIND[k] === 'meaning' ? tidyMeaning(text) : text, missing: !text });
   }
   return rows;
 }
