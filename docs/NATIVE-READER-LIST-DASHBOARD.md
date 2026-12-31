@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4509), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4512), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -2077,9 +2077,12 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | An optional daily reminder | ਮਰਜ਼ੀ ਨਾਲ ਰੋਜ਼ ਦੀ ਯਾਦ-ਦਹਾਨੀ |
 | No API of ours: each line and its Ang come from BaniDB, and the picture is made on the phone. The photo is never kept. | ਸਾਡੀ API ਨਹੀਂ: ਹਰ ਪੰਗਤੀ ਅਤੇ ਉਸ ਦਾ ਅੰਗ BaniDB ਤੋਂ, ਅਤੇ ਤਸਵੀਰ ਫ਼ੋਨ ਉੱਤੇ ਬਣਦੀ ਹੈ। ਤਸਵੀਰ ਕਦੇ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ। |
 | More: Status cards has its own tile | ਹੋਰ: ਸਟੇਟਸ ਕਾਰਡਾਂ ਦਾ ਆਪਣਾ ਖਾਨਾ ਹੈ |
-| Cards for today (a line of the Hukamnama), the next Gurpurab and Shaheedi day of the Calendar within 10 days, Shukrana, Sukh and Dukh Bhanjan | ਕਾਰਡ: ਅੱਜ (ਹੁਕਮਨਾਮੇ ਦੀ ਪੰਗਤੀ), 10 ਦਿਨਾਂ ਵਿੱਚ ਆਉਣ ਵਾਲਾ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ ਅਤੇ ਦੁਖ ਭੰਜਨ |
-| Each card shows one Gurbani line with its Ang, the bani name and the BaniDB credit; Another line gives a different one | ਹਰ ਕਾਰਡ ਉੱਤੇ ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਪੰਗਤੀ ਅੰਗ, ਬਾਣੀ ਦੇ ਨਾਮ ਅਤੇ BaniDB ਦੇ ਨਾਮ ਸਮੇਤ; ਹੋਰ ਪੰਗਤੀ ਨਾਲ ਵੱਖਰੀ ਆਉਂਦੀ ਹੈ |
-| Five colours, three layouts, an optional meaning, the person's name and an optional photo | ਪੰਜ ਰੰਗ, ਤਿੰਨ ਰੂਪ, ਮਰਜ਼ੀ ਨਾਲ ਅਰਥ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਤਸਵੀਰ |
+| Opens with the closing lines of today's Hukamnama; Choose lines gives any one to four lines that stand together, and Back to the closing lines | ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਦੀਆਂ ਆਖ਼ਰੀ ਪੰਗਤੀਆਂ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ; "ਪੰਗਤੀਆਂ ਚੁਣੋ" ਨਾਲ ਕੋਈ ਵੀ ਇੱਕ ਤੋਂ ਚਾਰ ਨਾਲ-ਨਾਲ ਦੀਆਂ ਪੰਗਤੀਆਂ, ਅਤੇ "ਮੁੜ ਆਖ਼ਰੀ ਪੰਗਤੀਆਂ" ਨਾਲ ਵਾਪਸ |
+| Make a picture: a button on the Hukamnama page, under More in every Gurbani reader, and after a long press on a line | ਤਸਵੀਰ ਬਣਾਓ: ਹੁਕਮਨਾਮੇ ਦੇ ਪੰਨੇ ਉੱਤੇ ਬਟਨ, ਗੁਰਬਾਣੀ ਪੜ੍ਹਨ ਵਾਲੇ ਹਰ ਪੰਨੇ ਦੇ "ਹੋਰ" ਵਿੱਚ, ਅਤੇ ਪੰਗਤੀ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਣ ਤੋਂ ਬਾਅਦ |
+| Cards for the next Gurpurab and Shaheedi day of the Calendar within 10 days, Shukrana, Sukh and Dukh Bhanjan; Another line gives a different one | ਕੈਲੰਡਰ ਦੇ 10 ਦਿਨਾਂ ਵਿੱਚ ਆਉਂਦੇ ਅਗਲੇ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜੇ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ ਅਤੇ ਦੁਖ ਭੰਜਨ ਦੇ ਕਾਰਡ; "ਹੋਰ ਪੰਗਤੀ" ਨਾਲ ਦੂਜੀ ਪੰਗਤੀ |
+| Each card has whole lines of Gurbani, never cut, with the Ang, the name of the bani and the BaniDB credit; much text makes the card taller | ਹਰ ਕਾਰਡ ਉੱਤੇ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪੂਰੀਆਂ ਪੰਗਤੀਆਂ, ਕਦੇ ਕੱਟੀਆਂ ਨਹੀਂ, ਅੰਗ, ਬਾਣੀ ਦਾ ਨਾਮ ਅਤੇ BaniDB ਦਾ ਹਵਾਲਾ; ਵੱਧ ਲਿਖਤ ਲਈ ਕਾਰਡ ਲੰਮਾ ਹੋ ਜਾਂਦਾ ਹੈ |
+| Five colours, three layouts, a meaning in Punjabi, Hindi or English, the person's name and an optional photo | ਪੰਜ ਰੰਗ, ਤਿੰਨ ਬਣਤਰਾਂ, ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਮਰਜ਼ੀ ਨਾਲ ਫੋਟੋ |
+| Switch off: no tile and no Make a picture button | ਸਵਿੱਚ ਬੰਦ: ਨਾ ਬਟਨ, ਨਾ "ਤਸਵੀਰ ਬਣਾਓ" |
 | Share, and Save (a download on the website, a folder on the phone) | ਸਾਂਝਾ ਕਰੋ, ਅਤੇ ਸੰਭਾਲੋ (ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਡਾਊਨਲੋਡ, ਫ਼ੋਨ ਉੱਤੇ ਫੋਲਡਰ) |
 | Switch off: no tile | ਸਵਿੱਚ ਬੰਦ: ਬਟਨ ਨਹੀਂ |
 | No API of its own: the meanings are the ones BaniDB gave for the day's line (needs Pangti of the day on). | ਆਪਣੀ API ਨਹੀਂ: ਅਰਥ ਉਹੀ ਜੋ BaniDB ਨੇ ਦਿਨ ਦੀ ਪੰਗਤੀ ਲਈ ਦਿੱਤੇ (ਅੱਜ ਦੀ ਪੰਗਤੀ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ)। |
@@ -2504,7 +2507,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Saved quotes (Save on the Pangti of the day card, and a Saved quotes list on the Saved screen, kept on the phone) | ਸੰਭਾਲੀਆਂ ਪੰਗਤੀਆਂ (ਅੱਜ ਦੀ ਪੰਗਤੀ ਦੇ ਕਾਰਡ ਉੱਤੇ ਸੰਭਾਲੋ, ਅਤੇ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਸੂਚੀ, ਫ਼ੋਨ ਉੱਤੇ) |
 | Saved screen layout (a summary card with the count of each kind, filter pills, an icon and count by each section heading; only while Favourites with folders is off) | ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਦੀ ਦਿੱਖ (ਹਰ ਕਿਸਮ ਦੀ ਗਿਣਤੀ ਵਾਲਾ ਸਾਰ ਕਾਰਡ, ਛਾਂਟੀ ਦੇ ਬਟਨ, ਹਰ ਸਿਰਲੇਖ ਨਾਲ ਨਿਸ਼ਾਨ ਅਤੇ ਗਿਣਤੀ; ਸਿਰਫ਼ ਜਦੋਂ ਫੋਲਡਰਾਂ ਵਾਲੇ ਮਨਪਸੰਦ ਬੰਦ ਹੋਣ) |
 | Meaning language by section (Settings: one meaning choice for the Pangti of the day and one for Nitnem, apart from the shared reading choice) | ਭਾਗ ਅਨੁਸਾਰ ਅਰਥਾਂ ਦੀ ਭਾਸ਼ਾ (ਸੈਟਿੰਗਾਂ: ਅੱਜ ਦੀ ਪੰਗਤੀ ਲਈ ਇੱਕ ਚੋਣ ਅਤੇ ਨਿਤਨੇਮ ਲਈ ਇੱਕ, ਬਾਕੀ ਪੜ੍ਹਨ ਤੋਂ ਵੱਖਰੀ) |
-| Status cards (one Gurbani line with its Ang as a picture for a status or message: today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh, Dukh Bhanjan; colours and layouts, the person's name and an optional photo, Share and Save) | ਸਟੇਟਸ ਕਾਰਡ (ਸਟੇਟਸ ਜਾਂ ਸੁਨੇਹੇ ਲਈ ਅੰਗ ਸਮੇਤ ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਪੰਗਤੀ ਤਸਵੀਰ ਵਜੋਂ: ਅੱਜ, ਕੈਲੰਡਰ ਦਾ ਅਗਲਾ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ, ਦੁਖ ਭੰਜਨ; ਰੰਗ ਅਤੇ ਰੂਪ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਮਰਜ਼ੀ ਨਾਲ ਤਸਵੀਰ, ਸਾਂਝਾ ਕਰੋ ਅਤੇ ਸੰਭਾਲੋ) |
+| Status cards (a free picture of one to four Gurbani lines with their Ang, for a status or message: the closing lines of today's Hukamnama first, or any lines chosen; the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh, Dukh Bhanjan; colours and layouts, a meaning, the person's name and an optional photo; Make a picture on the Hukamnama page and in every Gurbani reader) | ਸਟੇਟਸ ਕਾਰਡ (ਗੁਰਬਾਣੀ ਦੀਆਂ ਇੱਕ ਤੋਂ ਚਾਰ ਪੰਗਤੀਆਂ ਦੀ ਅੰਗ ਸਮੇਤ ਮੁਫ਼ਤ ਤਸਵੀਰ, ਸਟੇਟਸ ਜਾਂ ਸੁਨੇਹੇ ਲਈ: ਪਹਿਲਾਂ ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਦੀਆਂ ਆਖ਼ਰੀ ਪੰਗਤੀਆਂ, ਜਾਂ ਆਪ ਚੁਣੀਆਂ ਪੰਗਤੀਆਂ; ਕੈਲੰਡਰ ਦਾ ਅਗਲਾ ਗੁਰਪੁਰਬ ਅਤੇ ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ, ਸ਼ੁਕਰਾਨਾ, ਸੁਖ, ਦੁਖ ਭੰਜਨ; ਰੰਗ ਅਤੇ ਬਣਤਰ, ਅਰਥ, ਵਿਅਕਤੀ ਦਾ ਨਾਮ ਅਤੇ ਮਰਜ਼ੀ ਨਾਲ ਫੋਟੋ; ਹੁਕਮਨਾਮੇ ਦੇ ਪੰਨੇ ਅਤੇ ਗੁਰਬਾਣੀ ਪੜ੍ਹਨ ਵਾਲੇ ਹਰ ਪੰਨੇ ਉੱਤੇ "ਤਸਵੀਰ ਬਣਾਓ") |
 | Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive) | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ (ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ: SGPC ਦੀ ਆਵਾਜ਼ ਦਾ ਲਿੰਕ ਸਰੋਤ ਦੇ ਨਾਮ ਸਮੇਤ, ਪਾਠ BaniDB ਤੋਂ, ਕਰਾਓਕੇ, ਪਿਛਲੇ ਦਿਨ) |
 | Easy Home (changes nothing now: Easy mode is each person's own choice, in Settings and in the welcome tour) | ਸੌਖਾ ਮੁੱਖ ਪੰਨਾ (ਹੁਣ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ: ਸੌਖਾ ਢੰਗ ਹਰ ਵਿਅਕਤੀ ਦੀ ਆਪਣੀ ਚੋਣ ਹੈ, ਸੈਟਿੰਗਾਂ ਅਤੇ ਸੁਆਗਤ ਦੀ ਸੈਰ ਵਿੱਚ) |
 | Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display) | ਦਿੱਖ ਦੀਆਂ ਸੈਟਿੰਗਾਂ (ਹਰ ਵਿਅਕਤੀ ਅੱਖਰਾਂ ਦੇ ਆਕਾਰ, ਪੰਕਤੀਆਂ ਦੀ ਵਿੱਥ, ਮੁੱਖ ਪੰਨੇ ਦੇ ਭਾਗ ਅਤੇ ਤਰਤੀਬ, ਪੜ੍ਹਨ ਦੀ ਚੌੜਾਈ, ਰੰਗ-ਰੂਪ ਅਤੇ ਹਿਲਜੁਲ ਆਪ ਚੁਣਦਾ ਹੈ; ਸੈਟਿੰਗਾਂ, ਦਿੱਖ) |

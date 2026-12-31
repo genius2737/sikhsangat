@@ -16,6 +16,12 @@ The names and notes stay in the dashboard; the app is sent only the line and the
 
 **The list starts empty. No line has been approved by a granthi yet**, and nothing in the app says one has.
 
+## Lines a person chooses, and the closing lines (status cards, 31 Dec 2026)
+
+This page is about a line the app itself picks to stand alone. The closing lines of the Hukamnama stand on their card as a
+verse, so they are not held back. When a person chooses lines, only the granthi's **no** counts, and only for a line chosen
+alone: the page then asks for a line beside it. docs/STATUS-CARDS.md has the rest.
+
 ## Until the list is filled: the block
 
 A line is held back when its own words, or the English, Punjabi or Hindi meaning BaniDB gives with it:

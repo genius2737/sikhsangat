@@ -19,6 +19,8 @@ import type { Gutka } from './readaudio/useGutka';
 import type { MeaningChoice, MeaningPrefs } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
+import { giveLines } from './statuscards/handoff';
+import { baniIn } from './nitnem/baniIn';
 import { confirmAction, tell } from './ask';
 import { useDisplay } from './display/context';
 import { FixedText } from './display/Text';
@@ -97,7 +99,7 @@ function AwakeWhileFocused() {
 // is timed, a wash when it is an estimate; while there is one, auto-scroll and Follow along rest. `heading`: which lines are
 // titles, shown smaller and centred. `fromTop`: always opened at its top. `loading`: what stands there while it loads.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, version, onShare, meanings: ownMeanings, lead, heading, fromTop, loading, part }: {
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, place: placeProp, gutka, follow: followProp, sections, text, errorOf, errorExtra, noSections, version, onShare, pictureOf, meanings: ownMeanings, lead, heading, fromTop, loading, part }: {
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
   // What is being read, for its recordings (src/readaudio): a bani is known by its number; an Ang or a page says its Granth.
   place?: Place; gutka?: Gutka;
@@ -105,6 +107,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
   version?: string; // which version of the text this is, said with the credit
   onShare?: (words: string) => void; // Share, for a text that is passed on whole (the Hukamnama): its lines as they are shown
+  pictureOf?: string; // what a picture of a line says it is from; left out: the bani's name, or Guru Granth Sahib for an Ang
   noSections?: boolean; // a Hukamnama: read whole, one shabad (now and then two), so no Sections pane
   lead?: { id: string; lit: boolean } | null; heading?: (v: Verse) => boolean; fromTop?: boolean; loading?: React.ReactNode;
   // A section's own meaning choice (Nitnem with feat_meaning_by_section): used and changed instead of the shared one.
@@ -133,7 +136,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // BaniDB's own answer that the text is not there (a bad link such as /bani/999999): Retry cannot help, Go back can.
   const [missing, setMissing] = useState(false);
   const [auto, setAuto] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(''); // the line just copied
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
   // Reading options (text size, scripts, Larivaar, speed) wait behind one button, so the text has the page.
   const [options, setOptions] = useState(false);
   // What is used now and then (Find, Follow along, Read aloud, sharing) waits behind More.
@@ -479,8 +484,15 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   // The picture has room for one meaning: the first of those on.
   const firstMeaning = (v: Verse) => reading.order.map((k) => (mp[k] ? { pa: v.punjabi, hi: v.hindi, en: v.english }[k] : '')).find(Boolean);
   const picture = (v: Verse) => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: firstMeaning(v), ang: v.ang }), cardFileName('verse')).catch(() => tell(ct('Could not make the picture.'))); };
+  // With Status cards on, the picture is made there: a long press copies the line and offers it, and More has it too. The page
+  // opens with that line and those around it (src/statuscards/handoff.ts).
+  const makes = on('status_cards');
+  const toCard = (i: number) => {
+    const from = pictureOf ?? (baniId ? baniIn(lang, baniId) : place.granth === 'G' ? ct('Guru Granth Sahib') : '');
+    if (verses && giveLines(verses, i, from, heading)) router.push({ pathname: '/status-cards', params: { own: '1' } });
+  };
   const pick = async (v: Verse) => {
-    if (!on('share_card')) return copy(v);
+    if (makes || !on('share_card')) return copy(v);
     if (Platform.OS === 'web') {
       await copy(v);
       confirmAction(ct('Verse copied'), ct('Save it as a picture too?'), ct('Save picture'), () => picture(v));
@@ -502,8 +514,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   const copy = async (v: Verse) => {
     try {
       await Clipboard.setStringAsync(wordsOf(v));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      setCopied(v.id);
+      copyTimer.current = setTimeout(() => setCopied(''), makes ? 6000 : 1500); // long enough to press Make a picture
     } catch {}
   };
 
@@ -582,9 +595,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
   ];
   const moreRows: MoreRow[] = [
     ...(on('reader_find') && verses?.length ? [{ icon: 'search' as IconName, label: ct('Find in this text'), detail: ct('Type a word, or the first letters of the words'), onPress: () => pickPanel('find') }] : []),
+    ...(makes && verses?.length ? [{ icon: 'image' as IconName, label: ct('Make a picture'), detail: ct('Of the line at the top, or choose other lines there'), onPress: () => { pickPanel(null); toCard(Math.max(0, positionAt(boxes.current, y.current).verse)); } }] : []),
     ...guides.filter((g) => !g.on).map((g) => ({ icon: g.icon, label: g.label, detail: g.detail, onPress: () => { pickPanel(null); g.start(); } })),
   ];
-  const moreNotes = [through > 0 ? ct('You are {n}% of the way through.', { n: through }) : '', ct('Press and hold a line to copy it.')].filter(Boolean);
+  const moreNotes = [through > 0 ? ct('You are {n}% of the way through.', { n: through }) : '', ct(makes ? 'Press and hold a line to copy it or make a picture of it.' : 'Press and hold a line to copy it.')].filter(Boolean);
   // The bar's buttons in order: text size first, because it is what most people look for. Drawn below; the layout needs
   // their words first, to keep them on one row.
   const buttons: BarItem[] = [
@@ -722,8 +736,15 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
         </View>
       ) : null}
       {copied ? (
-        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 80, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: t.navy }}>
+        <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 80, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: makes ? 4 : 10, borderRadius: radius.control, backgroundColor: t.navy }}>
           <Text style={[typo('label', ct('Verse copied')), { color: t.onNavy }]}>{ct('Verse copied')}</Text>
+          {makes ? (
+            <Pressable onPress={() => { const i = verses?.findIndex((v) => v.id === copied) ?? -1; setCopied(''); if (i >= 0) toCard(i); }} accessibilityRole="button"
+              style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
+              <Icon name="image" size={20} color={t.accent} />
+              <Text style={[typo('bodyStrong', ct('Make a picture')), { color: t.accent }]}>{ct('Make a picture')}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
       {!away && wordNote && lay.spare >= 40 ? <FollowBar fa={fa} /> : null}

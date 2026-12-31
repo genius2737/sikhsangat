@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { NO_RULE, aloneLines, fullShabad, heldBack, lineKey, ruleFrom } from './alone.ts';
 import { pickPangti, toCardVerse, candidates, TEXT } from './logic.ts';
 import { cleanDay } from '../dailyhukamnama/logic.ts';
-import { pickHukamLine, pickLine } from '../statuscards/logic.ts';
+import { pickLine } from '../statuscards/logic.ts';
 import { verseCardSvg, wallpaperSvg } from '../sharecard/logic.ts';
 
 const src = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
@@ -49,11 +49,10 @@ for (let d = 1; d <= 28; d++) for (const lang of ['pa', 'en', 'hi']) {
   assert.ok(p && !bad.includes(p.gurmukhi), `${day.date}: ${p?.gurmukhi}`);
   assert.ok(b.lines.some((l) => l.gurmukhi === p.gurmukhi), 'the line is BaniDB\'s, unchanged');
   for (const svg of [verseCardSvg(toCardVerse(p)), wallpaperSvg(toCardVerse(p))]) assert.ok(!svg.includes('ਨੀਚ'));
-  for (let v = 0; v < 6; v++) assert.ok(!bad.includes(pickHukamLine(day.lines, day.date, day.ang, lang, v)?.gurmukhi), 'status card of the Hukamnama');
 }
 // Status cards from a bani (Asa di Var here has the most): no variant ever gives a held line.
 const bani = fx['90'].rows.map((r, i) => ({ gurmukhi: r[3], ang: r[2] ?? undefined, line: (i % 19) + 1, header: r[0] }));
-for (let v = 0; v < 400; v++) assert.equal(heldBack(G(pickLine(bani, 'x', 'en', v).gurmukhi)), '');
+for (let v = 0; v < 400; v++) assert.equal(heldBack(G(pickLine(bani, 'x', v).gurmukhi)), '');
 
 // A day whose every line is held gives no card, never the least bad line.
 const only = cleanDay({ ...base, lines: b.lines.filter((l) => bad.includes(l.gurmukhi)) });
@@ -66,7 +65,7 @@ const no = ruleFrom([{ line: day.lines[3].gurmukhi.replace(' ॥', '  '), alone:
 assert.equal(heldBack(day.lines[3], no), 'list');
 const yes = ruleFrom([{ line: bad.find((g) => g.includes('ਨੀਚ')), alone: 'yes' }]);
 assert.equal(pickPangti(day, 'en', 'same', yes).gurmukhi, bad.find((g) => g.includes('ਨੀਚ')), 'a granthi may allow what the block holds back');
-assert.equal(pickHukamLine(day.lines, day.date, 504, 'en', 3, yes).gurmukhi, bad.find((g) => g.includes('ਨੀਚ')), 'and only approved lines are offered when the text has any');
+assert.deepEqual(aloneLines(day.lines, yes).map((l) => l.gurmukhi), [bad.find((g) => g.includes('ਨੀਚ'))], 'and only approved lines are offered when the text has any');
 const both = ruleFrom([{ line: F, alone: 'yes' }, { line: F, alone: 'no' }]);
 assert.ok(both.no.has(lineKey(F)) && !both.yes.has(lineKey(F)), 'no wins');
 assert.deepEqual([ruleFrom(null).yes.size, ruleFrom([{ line: 5, alone: 'yes' }, null, { line: F, alone: 'maybe' }]).yes.size], [0, 0]);
@@ -82,9 +81,12 @@ assert.equal(fullShabad({ ang: null }, on(), true), null);
 
 // Wiring: both screens use the dashboard's list and show the link, also when no line is offered; the reminder carries no
 // line of its own and opens the Pangti screen; the server sends a "yes" only with a granthi's name, and never the name.
+for (const f of ['backend/server.js', 'src/content.tsx']) assert.match(src(f), /'feat_status_cards',|feat_status_cards: 'on'/, `Status cards are on by default: ${f}`);
 const q = src('app/daily-quote.tsx'), c = src('app/status-cards.tsx'), server = src('backend/server.js');
 assert.match(q, /pickPangti\(day, lang, pref, rule\)/); assert.equal(q.match(/\{readWhole \?/g).length, 2);
-assert.match(c, /loadCard\(current, lang, variant, serverDay, rule, /); assert.equal(c.match(/\{readWhole \?/g).length, 2);
+assert.match(c, /loadCard\(current, lang, variant, serverDay, rule, /); assert.equal(c.match(/readWhole \?/g).length, 2);
+// A line a person chose alone that the list holds back makes no picture (src/statuscards/logic.test.mjs has the rule).
+assert.match(c, /mayNotStandAlone\(loaded\.lines, at, rule\) \? tr\('notAlone', lang\)/); assert.match(c, /content && !stop \? cardSvg/);
 assert.match(q, /setFeatureDaily\(REMINDER_ID, r, tr\('reminderTitle', lang\), tr\('reminderBody', lang\), '\/daily-quote', true\)/);
 for (const k of ['reminderTitle', 'reminderBody']) for (const l of ['pa', 'en', 'hi']) assert.ok(!/[॥।੧-੯]{2}|॥/.test(TEXT[k][l]));
 assert.match(server, /r\.alone === 'yes' && r\.by\)\)\.map\(\(\{ id, line, alone \}\)/);

@@ -133,6 +133,10 @@ export default [
       'ਛੋਟੇ ਤੀਰ ਵਾਲੀ ਤਾਰੀਖ਼ ਪਿਛਲੇ ਦਿਨ ਦਾ ਹੁਕਮਨਾਮਾ ਖੋਲ੍ਹਦੀ ਹੈ। ਉੱਥੋਂ ਇੱਕ ਵਾਰ ਦਬਾ ਕੇ ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ’ਤੇ ਮੁੜ ਆਓ।',
       'छोटे तीर वाली तारीख़ पिछले दिन का हुकमनामा खोलती है। वहाँ से एक बार दबाकर आज के हुकमनामे पर लौट आएँ।'), { at: 'top' }),
     letters(),
+    s(w('Make a picture', 'ਤਸਵੀਰ ਬਣਾਓ', 'तस्वीर बनाएँ'), { k: 'button', icon: 'image', tone: 'ghost' }, w(
+      'Press here for a picture with the closing lines of this Hukamnama. You can choose other lines there, then save or send it.',
+      'ਇਸ ਹੁਕਮਨਾਮੇ ਦੀਆਂ ਆਖ਼ਰੀ ਪੰਗਤੀਆਂ ਦੀ ਤਸਵੀਰ ਲਈ ਇੱਥੇ ਦਬਾਓ। ਉੱਥੇ ਹੋਰ ਪੰਗਤੀਆਂ ਵੀ ਚੁਣ ਸਕਦੇ ਹੋ, ਫਿਰ ਸੰਭਾਲੋ ਜਾਂ ਭੇਜੋ।',
+      'इस हुकमनामे की आख़िरी लाइनों की तस्वीर के लिए यहाँ दबाएँ। वहाँ दूसरी लाइनें भी चुन सकते हैं, फिर सहेजें या भेजें।'), { at: 'top', on: ['status_cards'] }),
     s('Pangti of the day', { k: 'rows', items: ['Pangti of the day'], icon: 'image' }, w(
       'One line of today’s Hukamnama as a picture. Press here to keep it or send it.',
       'ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਦੀ ਇੱਕ ਪੰਗਤੀ, ਤਸਵੀਰ ਦੇ ਰੂਪ ਵਿੱਚ। ਸੇਵ ਕਰਨ ਜਾਂ ਭੇਜਣ ਲਈ ਇੱਥੇ ਦਬਾਓ।',
@@ -204,13 +208,13 @@ export default [
   ]),
 
   guide('status-cards', 'Status cards', 'images', w(
-    'Make a plain card with one line of Gurbani and its Ang, for your status or a message.',
-    'ਆਪਣੇ ਸਟੇਟਸ ਜਾਂ ਮੈਸੇਜ ਲਈ ਗੁਰਬਾਣੀ ਦੀ ਇੱਕ ਪੰਗਤੀ ਅਤੇ ਉਸਦੇ ਅੰਗ ਵਾਲਾ ਸਾਦਾ ਕਾਰਡ ਬਣਾਓ।',
-    'अपने स्टेटस या मैसेज के लिए गुरबाणी की एक लाइन और उसके अंग वाला सादा कार्ड बनाएँ।'), [
-    s(w('Card', 'ਕਾਰਡ', 'कार्ड'), { k: 'dropdown', label: w('Card', 'ਕਾਰਡ', 'कार्ड'), items: [w('Today', 'ਅੱਜ', 'आज'), w('Shukrana', 'ਸ਼ੁਕਰਾਨਾ', 'शुकराना'), w('Sukh', 'ਸੁਖ', 'सुख')], pick: 1 }, w(
-      'Choose what the card is for: today, a Gurpurab that is near, or Shukrana. The line changes with it.',
-      'ਚੁਣੋ ਕਿ ਕਾਰਡ ਕਿਸ ਲਈ ਹੈ: ਅੱਜ, ਨੇੜੇ ਆਉਂਦਾ ਗੁਰਪੁਰਬ, ਜਾਂ ਸ਼ੁਕਰਾਨਾ। ਪੰਗਤੀ ਉਸ ਨਾਲ ਬਦਲਦੀ ਹੈ।',
-      'चुनें कि कार्ड किसके लिए है: आज, पास आता गुरपुरब, या शुकराना। लाइन उसके साथ बदलती है।'), { at: 'top' }),
+    'Make a free picture of Gurbani for your status or a message. It opens with the closing lines of today’s Hukamnama.',
+    'ਆਪਣੇ ਸਟੇਟਸ ਜਾਂ ਮੈਸੇਜ ਲਈ ਗੁਰਬਾਣੀ ਦੀ ਮੁਫ਼ਤ ਤਸਵੀਰ ਬਣਾਓ। ਪਹਿਲਾਂ ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਦੀਆਂ ਆਖ਼ਰੀ ਪੰਗਤੀਆਂ ਆਉਂਦੀਆਂ ਹਨ।',
+    'अपने स्टेटस या मैसेज के लिए गुरबाणी की मुफ़्त तस्वीर बनाएँ। पहले आज के हुकमनामे की आख़िरी लाइनें आती हैं।'), [
+    s(w('Card', 'ਕਾਰਡ', 'कार्ड'), { k: 'dropdown', label: w('Card', 'ਕਾਰਡ', 'कार्ड'), items: [w('Today’s Hukamnama', 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', 'आज का हुकमनामा'), w('Shukrana', 'ਸ਼ੁਕਰਾਨਾ', 'शुकराना'), w('Sukh', 'ਸੁਖ', 'सुख')], pick: 1 }, w(
+      'Choose what the card is for: today’s Hukamnama, a Gurpurab that is near, or Shukrana. The line changes with it.',
+      'ਚੁਣੋ ਕਿ ਕਾਰਡ ਕਿਸ ਲਈ ਹੈ: ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ, ਨੇੜੇ ਆਉਂਦਾ ਗੁਰਪੁਰਬ, ਜਾਂ ਸ਼ੁਕਰਾਨਾ। ਪੰਗਤੀ ਉਸ ਨਾਲ ਬਦਲਦੀ ਹੈ।',
+      'चुनें कि कार्ड किसके लिए है: आज का हुकमनामा, पास आता गुरपुरब, या शुकराना। लाइन उसके साथ बदलती है।'), { at: 'top' }),
     s(w('Share', 'ਸਾਂਝਾ ਕਰੋ', 'शेयर करें'), { k: 'button', icon: 'share' }, w(
       'Press here and choose who gets the card, for example in a message.',
       'ਇੱਥੇ ਦਬਾਓ ਅਤੇ ਚੁਣੋ ਕਿ ਕਾਰਡ ਕਿਸ ਨੂੰ ਭੇਜਣਾ ਹੈ, ਜਿਵੇਂ ਕਿਸੇ ਮੈਸੇਜ ਵਿੱਚ।',
@@ -223,10 +227,14 @@ export default [
       'Press here and choose a folder. The card is kept there as a picture.',
       'ਇੱਥੇ ਦਬਾਓ ਅਤੇ ਕੋਈ ਫੋਲਡਰ ਚੁਣੋ। ਕਾਰਡ ਉੱਥੇ ਤਸਵੀਰ ਬਣ ਕੇ ਰਹਿੰਦਾ ਹੈ।',
       'यहाँ दबाएँ और कोई फ़ोल्डर चुनें। कार्ड वहाँ तस्वीर बनकर रहता है।'), { at: 'middle', only: 'phone' }),
+    s(w('Choose lines', 'ਪੰਗਤੀਆਂ ਚੁਣੋ', 'लाइनें चुनें'), { k: 'button', icon: 'list', tone: 'ghost' }, w(
+      'Want other lines? Press here and tick up to four that stand together. One press takes you back to the closing lines.',
+      'ਹੋਰ ਪੰਗਤੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ? ਇੱਥੇ ਦਬਾਓ ਅਤੇ ਨਾਲ-ਨਾਲ ਦੀਆਂ ਚਾਰ ਪੰਗਤੀਆਂ ਤੱਕ ਚੁਣੋ। ਇੱਕ ਬਟਨ ਨਾਲ ਮੁੜ ਆਖ਼ਰੀ ਪੰਗਤੀਆਂ ਆ ਜਾਂਦੀਆਂ ਹਨ।',
+      'दूसरी लाइनें चाहिए? यहाँ दबाएँ और साथ-साथ की चार लाइनों तक चुनें। एक बटन से फिर आख़िरी लाइनें आ जाती हैं।'), { at: 'middle' }),
     s(w('Another line', 'ਹੋਰ ਪੰਗਤੀ', 'दूसरी लाइन'), { k: 'button', icon: 'refresh', tone: 'ghost' }, w(
-      'Want a different line? Press here until you find the one you like.',
-      'ਕੋਈ ਹੋਰ ਪੰਗਤੀ ਚਾਹੀਦੀ ਹੈ? ਇੱਥੇ ਦਬਾਉਂਦੇ ਰਹੋ ਜਦੋਂ ਤੱਕ ਮਨਪਸੰਦ ਪੰਗਤੀ ਨਾ ਆ ਜਾਵੇ।',
-      'कोई और लाइन चाहिए? यहाँ दबाते रहें जब तक मनपसंद लाइन न आ जाए।'), { at: 'middle' }),
+      'On the cards other than the Hukamnama, press here until you find a line you like.',
+      'ਹੁਕਮਨਾਮੇ ਤੋਂ ਬਿਨਾਂ ਦੂਜੇ ਕਾਰਡਾਂ ਉੱਤੇ: ਕੋਈ ਹੋਰ ਪੰਗਤੀ ਚਾਹੀਦੀ ਹੈ? ਇੱਥੇ ਦਬਾਉਂਦੇ ਰਹੋ ਜਦੋਂ ਤੱਕ ਮਨਪਸੰਦ ਪੰਗਤੀ ਨਾ ਆ ਜਾਵੇ।',
+      'हुकमनामे के अलावा दूसरे कार्डों पर: कोई और लाइन चाहिए? यहाँ दबाते रहें जब तक मनपसंद लाइन न आ जाए।'), { at: 'middle' }),
     s(FULL, { k: 'button', icon: 'book', tone: 'ghost' }, w(
       'It opens the whole shabad or bani that the line comes from.',
       'ਪੰਗਤੀ ਜਿਸ ਸ਼ਬਦ ਜਾਂ ਬਾਣੀ ਵਿੱਚੋਂ ਹੈ, ਇਹ ਉਹ ਪੂਰੀ ਖੋਲ੍ਹਦਾ ਹੈ।',
@@ -243,10 +251,10 @@ export default [
       'The words of this page and of the card can be in Punjabi, Hindi or English. The Gurbani itself stays in Gurmukhi.',
       'ਇਸ ਪੇਜ ਅਤੇ ਕਾਰਡ ਦੇ ਸ਼ਬਦ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੋ ਸਕਦੇ ਹਨ। ਗੁਰਬਾਣੀ ਗੁਰਮੁਖੀ ਵਿੱਚ ਹੀ ਰਹਿੰਦੀ ਹੈ।',
       'इस पेज और कार्ड के शब्द पंजाबी, हिंदी या अंग्रेज़ी में हो सकते हैं। गुरबाणी गुरमुखी में ही रहती है।'), { at: 'end' }),
-    s(w('Meaning on the card', 'ਕਾਰਡ ਉੱਤੇ ਅਰਥ', 'कार्ड पर अर्थ'), { k: 'button', tone: 'ghost', then: w('The meaning is on the card', 'ਅਰਥ ਕਾਰਡ ’ਤੇ ਆ ਗਿਆ', 'अर्थ कार्ड पर आ गया') }, w(
-      'Press it to put the meaning under the line. Press again to take it off.',
-      'ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਿਖਣ ਲਈ ਇਸਨੂੰ ਦਬਾਓ। ਹਟਾਉਣ ਲਈ ਫਿਰ ਦਬਾਓ।',
-      'लाइन के नीचे अर्थ लिखने के लिए इसे दबाएँ। हटाने के लिए फिर दबाएँ।'), { at: 'end' }),
+    s(w('Meaning on the card', 'ਕਾਰਡ ਉੱਤੇ ਅਰਥ', 'कार्ड पर अर्थ'), { k: 'dropdown', label: w('Meaning on the card', 'ਕਾਰਡ ਉੱਤੇ ਅਰਥ', 'कार्ड पर अर्थ'), items: LANGUAGES, pick: 1 }, w(
+      'Choose Punjabi, Hindi or English and the meaning comes under the lines. If it is too long, the page tells you.',
+      'ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਚੁਣੋ, ਅਰਥ ਪੰਗਤੀਆਂ ਹੇਠਾਂ ਆ ਜਾਂਦਾ ਹੈ। ਜੇ ਬਹੁਤ ਲੰਮਾ ਹੋਵੇ ਤਾਂ ਪੇਜ ਦੱਸ ਦਿੰਦਾ ਹੈ।',
+      'पंजाबी, हिंदी या अंग्रेज़ी चुनें, अर्थ लाइनों के नीचे आ जाता है। बहुत लंबा हो तो पेज बता देता है।'), { at: 'end' }),
     s(w('Your name', 'ਤੁਹਾਡਾ ਨਾਂ', 'आपका नाम'), { k: 'form', fields: [w('Name', 'ਨਾਂ', 'नाम')] }, w(
       'If you like, type your name in the box. It is written small on the card.',
       'ਜੇ ਚਾਹੋ, ਡੱਬੇ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਲਿਖੋ। ਉਹ ਕਾਰਡ ’ਤੇ ਛੋਟਾ ਜਿਹਾ ਲਿਖਿਆ ਜਾਂਦਾ ਹੈ।',
