@@ -16,6 +16,8 @@ import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.sharedobjects.SharedRef
+import kotlinx.coroutines.runBlocking
 
 // JavaScript's door to the foreground service and the three permission screens. Every function that changes something is
 // called only from a button the person taps (Start, a permission "Open settings", Stop); nothing runs on its own.
@@ -123,6 +125,13 @@ class BgVoiceModule : Module() {
     // Completely silent (SilentVoice.kt): a recording on the phone, or a line in the phone's own voice, as { uri, levels, seconds }.
     AsyncFunction("silentFile") { path: String, promise: Promise -> silently(promise) { SilentVoice.ofFile(it, path) } }
     AsyncFunction("silentLine") { text: String, voice: String, rate: Double, promise: Promise -> silently(promise) { SilentVoice.ofLine(it, text, voice, rate) } }
+
+    // Silent while it plays (SilentProcessor.kt), for a recording of any length. `player` is one of expo-audio. The answer is true when
+    // the player is as asked; the app loads the recording only then. silentBars: how strong the voice is at that second.
+    Function("silentLive") { player: SharedRef<*>, on: Boolean ->
+      runBlocking(appContext.mainQueue.coroutineContext) { SilentPlayers.set(player.ref, on) }
+    }
+    Function("silentBars") { player: SharedRef<*>, seconds: Double, count: Int -> SilentPlayers.bars(player.ref, seconds, count.coerceIn(1, 64)) }
 
     // "Minimise when started": send the app to the back, like pressing Home.
     Function("minimise") { appContext.currentActivity?.moveTaskToBack(true) ?: false }

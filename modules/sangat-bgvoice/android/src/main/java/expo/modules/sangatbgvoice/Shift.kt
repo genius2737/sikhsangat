@@ -14,19 +14,19 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 // The completely silent voice: the same steps as src/silent/shift.ts, where they are explained. Kotlin alone, nothing of Android, so
-// that scripts/phone/shift-check.sh can compare the two on a computer.
+// that scripts/phone/shift-check.mjs can compare the two on a computer. A recording that is made silent while it plays: ShiftLive.kt.
 object Shift {
   const val OUT_RATE = 48000
-  private const val BASE = 18500.0
-  private const val MID = 1650.0
-  private const val HALF = 1350.0
-  private const val PEAK = 0.25
-  private const val EVEN_S = 0.02
-  private const val AHEAD_S = 0.03
-  private const val FADE_S = 0.02
-  private const val BARS = 12
+  internal const val BASE = 18500.0
+  internal const val MID = 1650.0
+  internal const val HALF = 1350.0
+  internal const val PEAK = 0.25
+  internal const val EVEN_S = 0.02
+  internal const val AHEAD_S = 0.03
+  internal const val FADE_S = 0.02
+  internal const val BARS = 12
 
-  private fun lowpass(rate: Int): Array<DoubleArray> {
+  internal fun lowpass(rate: Int): Array<DoubleArray> {
     val w = 2 * PI * HALF / rate
     val c = cos(w)
     return Array(4) { n ->
@@ -36,7 +36,7 @@ object Shift {
     }
   }
 
-  private fun cubic(h: DoubleArray, t: Double): Double {
+  internal fun cubic(h: DoubleArray, t: Double): Double {
     val a = h[1]
     val b = (h[2] - h[0]) / 2
     val c = h[0] - 2.5 * h[1] + 2 * h[2] - h[3] / 2

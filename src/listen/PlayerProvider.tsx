@@ -25,9 +25,10 @@ import {
   DEFAULT_END, END_OF_LIST, effectiveMode, joined, MAX_SKIPS, nearEnd, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, previousRestarts, pushHistory, seekTarget, skipNote,
   type Collection, type EndMode, type EndModes, type QueueMore,
 } from './queue';
-import { isSilentError, offered, playsSilent, possible, SILENT_KEY, SILENT_TEXT, whyOf, type Why } from '@/silent/choice';
-import { CAN_SILENT, KEEPS_PITCH, canRead, trackEnv } from '@/silent/trackEnv';
+import { isSilentError, longest, offered, playsSilent, possible, SILENT_KEY, SILENT_TEXT, whyOf, type Why } from '@/silent/choice';
+import { CAN_SILENT, KEEPS_PITCH, canRead, live, trackEnv } from '@/silent/trackEnv';
 import { silentTracks } from '@/silent/tracks';
+import type { Levels } from '@/silent/Bars';
 import { afterLines, afterPiece, bounds, changed, cleanSpeed, ofRounds, placedAt, roundsWait, wordSpeed, type Piece, type Rounds } from './rounds';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
@@ -116,7 +117,7 @@ type Listen = {
     offered: boolean; // the choice is there for this recording
     step: null | 'making' | 'on' | 'failed';
     why?: Why; // of 'failed'
-    levels: string; // of the bars
+    levels: Levels; // of the bars
     at: () => number; // seconds into the recording while it sounds, else -1
     set: (on: boolean) => void; // the same place, playing or paused as it was
   };
@@ -218,11 +219,19 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const canSilent = useRef(false);
   canSilent.current = silentOn && CAN_SILENT;
   const aloudKey = useRef(''); // the recording that was started to be heard: singing with it, the alarm
-  type SilentSound = { step: 'making' | 'on' | 'failed'; why?: Why; levels: string; seconds: number };
+  type SilentSound = { step: 'making' | 'on' | 'failed'; why?: Why; levels: string; seconds: number; live?: boolean };
   const [silentSound, setSilentSound] = useState<SilentSound | null>(null);
   // While the silent sound is being made, or could not be, the player still holds what was there before: it is mute, and
   // nothing it reports counts. Never the normal sound in its place, not even for a moment.
   const held = useRef<'' | 'making' | 'failed'>('');
+  // Silent while it plays (src/silent/trackEnv.ts live): whether the player moves the sound up now. Told before a recording is loaded.
+  const liveOn = useRef(false);
+  const setLive = useCallback((on: boolean) => {
+    if (liveOn.current === on) return true;
+    if (!live?.set(player, on)) return false;
+    liveOn.current = on;
+    return true;
+  }, [player]);
   const making = useRef(0); // the newest wish: what was asked for before it is not played any more
   const ahead = useRef<{ from: string; mode: EndMode; it: ListenItem } | null>(null); // the next of the list, made ahead of its time
   const [turn] = useState(() => sound(() => quiet.current()));
@@ -506,13 +515,14 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // when it is known. first: it is a new one, so the lock screen gets its title.
   const put = useCallback((it: ListenItem, go: boolean, seconds: number, first: boolean) => {
     const tok = ++making.current;
-    const begin = (uri: string) => {
+    const begin = (uri: string, alive = false) => {
       const still = held.current === 'making';
       held.current = '';
       wasPlaying.current = false;
       // Paused first: on the web expo-audio's replace() would otherwise start the new element itself, at volume 1 and
       // unmuted, before the next line sets its level (tester finding, 29 Nov). playNow() below starts it at the right level.
       try { player.pause(); } catch {}
+      if (!alive) setLive(false);
       player.replace({ uri, name: it.title });
       // The silent sound has its level in itself (src/rakhya/silent.ts LEVEL).
       try { player.volume = still ? 1 : gainRef.current; player.muted = still ? false : mutedRef.current; } catch {}
@@ -527,22 +537,29 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setWant(go);
     setSilentSound({ step: 'making', levels: '', seconds });
     tracks.need([it.url]);
-    tracks.get(it.url, seconds).then((s) => {
-      if (tok !== making.current) return;
+    const sounds = (s: SilentSound, uri: string) => {
       go = !hushed.current; // paused or played meanwhile
       setStatus(null);
-      setSilentSound({ step: 'on', levels: s.levels, seconds: s.seconds });
+      setSilentSound(s);
       setAttempt((a) => a + 1);
-      try { begin(s.uri); } catch (e) { setWant(false); setError(String(e)); }
+      try { begin(uri, s.live); } catch (e) { setWant(false); setError(String(e)); }
+    };
+    tracks.get(it.url, seconds).then((s) => {
+      if (tok === making.current) sounds({ step: 'on', levels: s.levels, seconds: s.seconds }, s.uri);
     }, (e) => {
       if (tok !== making.current) return;
-      const why = whyOf(e);
+      let why = whyOf(e);
+      // Too long to be made ahead: made while it plays. The player is mute until the phone has said that it does so.
+      if (why === 'long' && live) {
+        if (setLive(true)) { sounds({ step: 'on', levels: '', seconds, live: true }, it.url); return; }
+        why = 'read';
+      }
       held.current = 'failed';
       setSilentSound({ step: 'failed', why, levels: '', seconds });
       setWant(false);
       setError(`silent:${why}`);
     });
-  }, [player, lock, playNow]); // lockButtons reads refs only
+  }, [player, lock, playNow, setLive]); // lockButtons reads refs only
 
   const start = useCallback((given: ListenItem, auto = false, aloud = false) => {
     aloudKey.current = aloud ? given.key : '';
@@ -957,7 +974,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     ahead.current = { from: cur.key, mode, it };
     const own = sources.current.get(it.key), url = own && own.original === it.url ? own.url : it.url;
     tracks.need([cur.url, url]);
-    tracks.get(url, 0, silentSound!.seconds).catch(() => {}); // what cannot be made is said when its turn comes
+    tracks.get(url, 0, silentSound!.live ? 0 : silentSound!.seconds).catch(() => {}); // what cannot be made is said when its turn comes
   }, [readyNow, item, queue, endMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setSleep = useCallback((minutes: number | null) => {
@@ -1169,7 +1186,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // Is the choice there? Asked of the file's site only when the length is right (the website; on the phone it is always yes).
   const ask = { on: silentOn, can: CAN_SILENT, recording: !!item && isRecording(item.kind), rounds: !!rounds };
   const seconds = status?.isLoaded && status.duration > 0 ? status.duration : 0;
-  const askUrl = possible(ask) && !silentSound && seconds > 0 && seconds <= trackEnv.most ? item!.url : '';
+  const mostSilent = longest(trackEnv.most, !!live);
+  const askUrl = possible(ask) && !silentSound && seconds > 0 && seconds <= mostSilent ? item!.url : '';
   const [readable, setReadable] = useState({ url: '', ok: false });
   useEffect(() => {
     if (!askUrl) return;
@@ -1177,11 +1195,12 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     canRead(askUrl).then((ok) => { if (live) setReadable({ url: askUrl, ok }); });
     return () => { live = false; };
   }, [askUrl]);
-  const silentShown = offered({ ...ask, silentNow: !!silentSound, seconds, most: trackEnv.most, readable: readable.url && readable.url === item?.url ? readable.ok : null });
+  const silentShown = offered({ ...ask, silentNow: !!silentSound, seconds, most: mostSilent, readable: readable.url && readable.url === item?.url ? readable.ok : null });
+  const liveBars = useCallback((sec: number, count: number) => live?.bars(player, sec, count) ?? '', [player]);
   const silent = useMemo<Listen['silent']>(() => ({
-    offered: silentShown, step: silentSound?.step ?? null, why: silentSound?.why, levels: silentSound?.levels ?? '', set: chooseSilent,
+    offered: silentShown, step: silentSound?.step ?? null, why: silentSound?.why, levels: silentSound?.live ? liveBars : silentSound?.levels ?? '', set: chooseSilent,
     at: () => { try { return !held.current && player.playing && player.isLoaded ? player.currentTime : -1; } catch { return -1; } },
-  }), [silentShown, silentSound, chooseSilent, player]);
+  }), [silentShown, silentSound, chooseSilent, liveBars, player]);
 
   const value = useMemo<Listen>(() => ({
     silent, playAloud,

@@ -3,8 +3,8 @@
     "name": "Sangat Saathi",
     "slug": "sangat-saathi",
     "scheme": "sangatsaathi",
-    "version": "1.0.19",
-    "runtimeVersion": "n1",
+    "version": "1.0.20",
+    "runtimeVersion": "n2",
     "updates": {
       "url": "https://sangat-saathi.genius2737.workers.dev/api/updates",
       "checkAutomatically": "ON_LOAD",
@@ -31,7 +31,7 @@
         "backgroundColor": "#F5EFE4"
       },
       "package": "com.sangatsaathi.app",
-      "versionCode": 22,
+      "versionCode": 23,
       "scheme": "com.sangatsaathi.app",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
@@ -91,6 +91,7 @@
       "./plugins/withAllDay",
       "./plugins/withBgVoice",
       "./plugins/withOverlay",
+      "./plugins/withSilentProcessor",
       "expo-web-browser"
     ],
     "experiments": {

@@ -2,7 +2,7 @@
 import { API_URL } from '@/content';
 import { Cannot, MOST_SECONDS } from './choice';
 import { OUT_RATE, silentVoice, strengths, wavOf } from './shift';
-import type { Env, Made } from './tracks';
+import type { Env, Live, Made } from './tracks';
 
 const Off = typeof window === 'undefined' ? undefined : window.OfflineAudioContext;
 // Read at 16,000 a second: of the voice only 300 to 3,000 Hz is used, and the whole recording has to stand in memory at once.
@@ -12,6 +12,7 @@ const FETCH_MS = 120000, LENGTH_MS = 20000;
 const small = typeof navigator !== 'undefined' && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) < 4;
 
 export const CAN_SILENT = !!Off;
+export const live: Live | null = null; // a browser lets a page change the sound of another site's recording only when the whole file is read
 // Slower or faster with the same pitch: without it a slower silent sound would come down to where it is heard.
 export const KEEPS_PITCH = typeof HTMLMediaElement === 'undefined' || 'preservesPitch' in HTMLMediaElement.prototype;
 

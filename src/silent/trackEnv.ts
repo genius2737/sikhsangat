@@ -6,11 +6,16 @@ import { native } from '@/affirmations/bgvoiceNative';
 import { freePlayer } from '@/listen/freePlayer';
 import { Cannot, MOST_SECONDS } from './choice';
 import { CAN_SILENT } from './make';
-import type { Env, Made } from './tracks';
+import type { Env, Live, Made } from './tracks';
 
 export { CAN_SILENT };
 export const KEEPS_PITCH = true; // Android's player keeps the pitch at any speed
 export const canRead = (_url: string): Promise<boolean> => Promise.resolve(true);
+
+export const live: Live | null = native && typeof native.silentLive === 'function' && typeof native.silentBars === 'function' ? {
+  set: (player, on) => { try { return native!.silentLive!(player, on); } catch { return false; } },
+  bars: (player, seconds, count) => { try { return native!.silentBars!(player, seconds, count); } catch { return ''; } },
+} : null;
 
 const LENGTH_MS = 20000;
 const KEEP_BYTES = 100 * 1024 * 1024; // of ordinary recordings fetched for this

@@ -1,0 +1,153 @@
+// Silent for recordings of more than 20 minutes (docs/SILENT-SOUND.md), on an emulator, pressed as a person does: does it play at once and
+// go on, also after a jump, a pause, slower, with the screen off and at the next recording, and is Normal sound back at the same place?
+// The emulator has no sound to listen to, so the phone's own step says how strong what it makes is (SilentProcessor.kt, log tag
+// SangatSilent). Server: LONG=1 scripts/phone/standin.mjs. Run: node scripts/phone/silent-long.mjs <apk> <folder>
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+const [apk, out] = process.argv.slice(2), PKG = 'com.sangatsaathi.app';
+mkdirSync(out, { recursive: true });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const adb = (...a) => { try { return execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }); } catch (e) { return `${e.stdout || ''}${e.stderr || ''}`; } };
+const sh = (c) => adb('shell', c);
+const until = async (test, ms = 20000) => { const end = Date.now() + ms; for (;;) { const v = await test(); if (v || Date.now() > end) return v; await wait(700); } };
+let bad = 0, shots = 0;
+const say = (good, what, more = '') => { const m = String(more).replace(/\s+/g, ' ').slice(0, 600); if (!good) { bad++; console.log(`::error title=Silent, long::${what} ${m}`); } console.log(`${good ? 'ok  ' : 'FAIL'}  ${what}${m ? `  [${m}]` : ''}`); return good; };
+const shot = (n) => { try { writeFileSync(join(out, `${++shots}-${n}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 })); } catch {} };
+
+// ---- the screen ----
+const plain = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
+function nodes() {
+  for (let i = 0; i < 4; i++) {
+    sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml');
+    const xml = sh('cat /sdcard/ui.xml');
+    if (!xml.includes('<hierarchy')) continue;
+    const w = /isn(?:'|&apos;|’)t responding/.test(xml) && xml.match(/text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number);
+    if (w) { sh(`input tap ${(w[0] + w[2]) / 2} ${(w[1] + w[3]) / 2}`); sh('sleep 2'); continue; }
+    return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].map(([, n]) => {
+      const g = (k) => plain((n.match(new RegExp(`(?:^| )${k}="([^"]*)"`)) || [0, ''])[1]), b = (g('bounds').match(/\d+/g) || [0, 0, 0, 0]).map(Number);
+      return { text: g('text'), desc: g('content-desc'), click: g('clickable') === 'true', b, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, h: b[3] - b[1] };
+    });
+  }
+  return [];
+}
+const [W, H] = (sh('wm size').match(/(\d+)x(\d+)/) || [0, 1080, 2400]).slice(1).map(Number);
+const find = (re, l = nodes()) => { const all = l.filter((n) => n.h > 0 && (re.test(n.text) || re.test(n.desc))); return all.find((n) => n.click) || all[0]; };
+const words = () => nodes().map((n) => n.text || n.desc).filter(Boolean).join(' | ');
+const top = async () => { for (let i = 0; i < 5; i++) sh(`input swipe ${W / 2} ${H * 0.3} ${W / 2} ${H * 0.75} 120`); await wait(900); };
+// Down the page from where it is, then once more from its top; kept away from the edges, where a bar may lie over it.
+async function look(re, pages = 9) {
+  for (const again of [false, true]) {
+    if (again) await top();
+    for (let i = 0; i < pages; i++) {
+      const n = find(re);
+      if (n && n.y > H * 0.12 && n.y < H * 0.8) return n;
+      sh(n && n.y <= H * 0.12 ? `input swipe ${W / 2} ${H * 0.4} ${W / 2} ${H * 0.6} 400` : `input swipe ${W / 2} ${H * 0.68} ${W / 2} ${H * 0.4} 500`);
+      await wait(900);
+    }
+  }
+}
+async function tap(re, pages) {
+  const n = await look(re, pages);
+  if (!n) { say(false, `there is ${re} to press`, words()); shot('not-found'); return false; }
+  sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); await wait(1200); return true;
+}
+
+// ---- what the phone knows of the sound ----
+function session() {
+  const s = sh('dumpsys media_session').split(/\n(?=    \S.*\(userId=\d+\))/).slice(1).find((x) => x.includes(`package=${PKG}`) && !x.includes('SangatBgVoice') && /description=Test /.test(x));
+  if (!s) return null;
+  const state = (s.match(/state=PlaybackState \{state=(\w+)/) || [0, ''])[1], num = (k) => Number((s.match(new RegExp(`state=PlaybackState \\{[^}]*?[ ,{]${k}=(-?[\\d.]+)`)) || [0, 0])[1]);
+  const playing = state === 'PLAYING' || state === '3', speed = num('speed'), up = Number(sh('cat /proc/uptime').split(' ')[0]) * 1000;
+  // Where it is now: the phone is told a place and a moment, and counts on from there. Its clock stands still in deep sleep only.
+  return { playing, speed, title: (s.match(/description=([^,\n]*)/) || [0, ''])[1], at: (num('position') + (playing ? Math.max(0, up - num('updated')) * speed : 0)) / 1000 };
+}
+const show = (s) => (s ? `${s.title} ${s.playing ? 'plays' : 'rests'} at ${s.at.toFixed(1)} s, speed ${s.speed}` : 'no session');
+const key = (k) => sh(`cmd media_session dispatch ${k}`);
+const fresh = () => adb('logcat', '-b', 'main', '-c');
+// What the step in the player said since `fresh`: where in the recording, and how strong in dB.
+const made = () => adb('logcat', '-d', '-b', 'main', '-s', 'SangatSilent:D').split('\n').map((l) => l.match(/at=(-?\d+) from=(\d+)\/(\d+) under15k=(-?[\d.]+) over18k=(-?[\d.]+) peak=(\d+)/)).filter(Boolean).map((m) => ({ at: Number(m[1]) / 1000, from: `${m[2]}/${m[3]}`, low: Number(m[4]), high: Number(m[5]), peak: Number(m[6]) }));
+const told = (l) => l.map((m) => `${m.at.toFixed(0)}s ${m.low}/${m.high}`).join(', ') || 'nothing';
+// Silent is really made, in this part of the recording: strong over 18 kHz, next to nothing under 15 kHz, never over its limit.
+async function silent(what, near = null, ms = 25000) {
+  const l = await until(() => { const m = made().filter((x) => near === null || Math.abs(x.at - near) < 40); return m.length > 1 ? m : null; }, ms) || [];
+  say(l.length > 1 && l.every((m) => m.high > -45 && m.high < -20 && m.high - m.low > 45 && m.peak <= 8900), `${what}: the sound is made above hearing (dB under 15 kHz / over 18 kHz)`, told(l.length ? l : made()));
+}
+// The place moves on as it should in some seconds.
+async function moves(what, secs = 8, speed = 1) {
+  const a = session(), began = Date.now(); await wait(secs * 1000);
+  const b = session(), took = (Date.now() - began) / 1000;
+  return say(!!a && !!b && b.playing && a.title === b.title && Math.abs(b.at - a.at - took * speed) < 3, `${what}: it plays and the place moves on`, `${show(a)}; after ${took.toFixed(1)} s ${show(b)}`);
+}
+const dies = () => adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(PKG) || /FATAL|Exception/.test(l));
+
+console.log(`Android API ${sh('getprop ro.build.version.sdk').trim()}, ${W}x${H}`);
+adb('reverse', 'tcp:8790', 'tcp:8790'); adb('logcat', '-G', '16M'); adb('logcat', '-b', 'crash', '-c');
+sh('setprop log.tag.SangatSilent DEBUG; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard');
+try {
+  say(/Success/.test(adb('install', '-r', '-g', apk)), 'the APK installs');
+  await wait(4000); nodes();
+  sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
+  await until(() => nodes().filter((x) => x.text || x.desc).length > 8, 60000);
+  sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://kirtan-library' ${PKG}`);
+  await until(() => find(/^See all recordings|^Play: Test/), 60000);
+  await tap(/^See all recordings/, 20); await tap(/^Play: Test long 1$/);
+  say(!!(await until(() => { const s = session(); return s?.playing && s.title === 'Test long 1'; }, 30000)), 'a recording of 25 minutes plays', show(session()));
+  fresh(); await moves('normal sound');
+  say(!made().length, 'normal sound: the step is not in the way at all', told(made()));
+
+  await tap(/Open player$/); await wait(1500); shot('player');
+  if (!say(!!(await look(/^Silent$/)), 'Silent is offered for it', words())) throw new Error('no choice');
+  fresh(); let was = session(), pressed = Date.now();
+  await tap(/^Silent$/); shot('warning'); await tap(/^I understand$/);
+  say(!!(await until(() => find(/^It is playing silently/), 30000)), 'the player says that it plays silently', words());
+  let now = await until(() => { const s = session(); return s?.playing ? s : null; });
+  say(!!now && now.at > was.at - 3 && now.at < was.at + (Date.now() - pressed) / 1000 + 5, 'at the same place', `${show(was)} -> ${show(now)}`);
+  await silent('Silent'); await moves('Silent'); shot('silent');
+
+  was = session(); pressed = Date.now(); await tap(/^Forward 10 seconds in this recording$/); await wait(1500); now = session();
+  say(!!now && Math.abs(now.at - was.at - 10 - (Date.now() - pressed) / 1000) < 4, 'Forward 10 seconds', `${show(was)} -> ${show(now)}`);
+  const bar = await look(/^Position/);
+  if (say(!!bar, 'there is the bar', bar ? '' : words())) {
+    fresh(); sh(`input tap ${Math.round(bar.x)} ${Math.round(bar.y)}`); await wait(3000); now = session();
+    say(!!now && now.playing && now.at > 600 && now.at < 900, 'a press in the middle of the bar goes there', show(now));
+    await silent('after the jump', now?.at ?? 750); await moves('after the jump');
+  }
+
+  key('pause'); now = await until(() => { const s = session(); return s && !s.playing ? s : null; }); await wait(6000); was = session();
+  say(!!now && !!was && !was.playing && Math.abs(was.at - now.at) < 1, 'Pause of a headset holds it', `${show(now)} -> ${show(was)}`);
+  fresh(); key('play'); await wait(3000); now = session();
+  say(!!now && now.playing && now.at > was.at - 2 && now.at < was.at + 8, 'Play goes on from there', `${show(was)} -> ${show(now)}`); await silent('after the pause');
+
+  if (await tap(/^More options$/)) {
+    if (await tap(/^75% speed, pitch kept$/, 14)) {
+      await wait(2500); fresh(); await moves('at 0.75 speed', 12, 0.75); say(session()?.speed === 0.75, 'the phone knows the speed', show(session())); await silent('at 0.75 speed', null, 40000);
+      await tap(/^Normal speed$/); await wait(1500);
+    }
+    await top();
+  }
+
+  sh('svc power stayon false; input keyevent KEYCODE_SLEEP'); await wait(5000); fresh();
+  await moves('with the screen off', 30); await silent('with the screen off');
+  sh('svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard'); await wait(1500);
+
+  fresh(); key('next');
+  now = await until(() => { const s = session(); return s?.playing && s.title === 'Test long 2' ? s : null; }, 40000);
+  say(!!now, 'Next goes to the second long one', show(now || session())); await silent('the next one'); await moves('the next one');
+  key('next'); now = await until(() => { const s = session(); return s?.playing && s.title === 'Test short' ? s : null; }, 60000);
+  say(!!now, 'Next goes to a short one', show(now || session())); await wait(3000); fresh(); await moves('the short one');
+  say(!made().length, 'the short one is made as before, not in the player', told(made()));
+  await wait(3500); key('previous'); await wait(1000); if (session()?.title === 'Test short') key('previous');
+  now = await until(() => { const s = session(); return s?.playing && s.title === 'Test long 2' ? s : null; }, 40000);
+  fresh(); say(!!now, 'back to the long one', show(now || session())); await silent('back at the long one');
+
+  if (await look(/^Normal sound$/)) {
+    was = session(); pressed = Date.now(); await tap(/^Normal sound$/);
+    now = await until(() => { const s = session(); return s?.playing ? s : null; }); await wait(3000); now = session(); fresh();
+    say(!!now && now.at > was.at - 3 && now.at < was.at + (Date.now() - pressed) / 1000 + 5, 'Normal sound goes on at the same place', `${show(was)} -> ${show(now)}`);
+    await moves('normal sound again'); say(!made().length, 'normal sound again: the step is gone', told(made()));
+  } else say(false, 'Normal sound is there to press', words());
+} catch (e) { say(false, 'the check went through', e?.stack || e); shot('stopped'); }
+say(!dies().length, 'nothing crashed', dies().slice(0, 12).join(' '));
+writeFileSync(join(out, 'log.txt'), adb('logcat', '-d', '-t', '20000')); shot('end');
+console.log(bad ? `${bad} checks failed` : 'All checks passed'); process.exit(bad ? 1 : 0);

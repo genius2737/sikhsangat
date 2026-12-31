@@ -16,7 +16,10 @@ const L = createRequire(import.meta.url)('../../backend/library.js');
 
 // The library takes SikhLive addresses only, so the rows have one and the answers are given ours on the way out.
 const AS = 'https://sikhlive.com/test-tone/', OURS = `https://localhost:${PORT}/test-tone/`;
-const TONES = [1, 2, 3].map((n) => ({ n, title: `Test tone ${n}`, seconds: n === 2 ? 40 : 90, hz: 220 + 110 * n }));
+// LONG=1 (scripts/phone/silent-long.mjs): two recordings of more than 20 minutes and a short one, with words as in a paath instead of a tone.
+const LONG = process.env.LONG === '1';
+const TONES = LONG ? [{ n: 1, title: 'Test long 1', seconds: 25 * 60, hz: 130, talk: true }, { n: 2, title: 'Test long 2', seconds: 22 * 60, hz: 190, talk: true }, { n: 3, title: 'Test short', seconds: 120, hz: 160, talk: true }]
+  : [1, 2, 3].map((n) => ({ n, title: `Test tone ${n}`, seconds: n === 2 ? 40 : 90, hz: 220 + 110 * n }));
 const ALONE = { n: 4, title: 'Test tone alone', seconds: 90, hz: 700 }; // the only one of its album: no Next, no Previous
 const data = mkdtempSync(join(tmpdir(), 'ss-phone-'));
 writeFileSync(join(data, 'library.json'), JSON.stringify(L.makeLibrary(TONES.map((t) => L.cleanTrack({
@@ -35,11 +38,22 @@ writeFileSync(join(data, 'config.json'), JSON.stringify({ ...ALL, feat_affirm_ev
 // UPDATES=<folder>: an update of the app is waiting (scripts/phone/players.sh); made with the emulator's APK by the workflow.
 if (process.env.UPDATES) cpSync(process.env.UPDATES, join(data, 'app-updates'), { recursive: true });
 
-function wav({ seconds, hz }) {
+function wav({ seconds, hz, talk }) {
   const rate = 16000, n = rate * seconds, b = Buffer.alloc(44 + n * 2);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
   b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32);
   b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  if (talk) { // one second of it, over and over: a buzz with its overtones for 0.6 s, then a rest
+    const one = Buffer.alloc(rate * 2);
+    for (let i = 0; i < rate; i++) {
+      const t = i / rate;
+      let v = 0;
+      if (t < 0.6) for (let k = 1; k * hz < 7000; k++) v += Math.sin(2 * Math.PI * hz * k * t + k * k) / k;
+      one.writeInt16LE(Math.round(5000 * v * Math.min(1, t * 50, Math.max(0, 0.6 - t) * 50)), i * 2);
+    }
+    for (let s = 0; s < seconds; s++) one.copy(b, 44 + s * rate * 2);
+    return b;
+  }
   for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(6000 * Math.sin((2 * Math.PI * hz * i) / rate)), 44 + i * 2);
   return b;
 }
@@ -68,6 +82,13 @@ createServer({ key: readFileSync(join(certs, 'server.key')), cert: readFileSync(
     res.writeHead(m ? 206 : 200, { 'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes', 'Content-Length': to - from + 1, ...(m ? { 'Content-Range': `bytes ${from}-${to}/${sound.length}` } : {}) });
     res.end(q.method === 'HEAD' ? undefined : sound.subarray(from, to + 1));
     return;
+  }
+  // Practice speed stands with the lines of a recording, so the long ones have a line (test words, no Gurbani).
+  const lines = LONG && TONES.find((t) => t.talk && q.url.startsWith(`/api/library/track/${L.trackId(`${AS}${t.n}.mp3`)}/lines`));
+  if (lines) {
+    const id = L.trackId(`${AS}${lines.n}.mp3`), body = JSON.stringify({ id, kind: 'kirtan', bani_or_shabad: 'Test', method: 'test', avg_conf: 1, grade: 'A', deployable: 'yes', duration: lines.seconds, tier: 'line-level',
+      lines: [{ id: 1, shabad: null, ang: null, line: null, gur: 'ਟੈਸਟ' }], sequence: [{ line_id: 1, ang: null, line: null, start: 1, end: lines.seconds - 1, conf: 1 }] });
+    res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(body); return;
   }
   // The live server is older than the app until it is updated: it has no speaking lines and does not know the switch. So it is
   // in the check that uses the app; the one that opens every page has the whole server of today.

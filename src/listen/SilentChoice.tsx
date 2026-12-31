@@ -1,6 +1,6 @@
 // Normal sound or Silent (feat_silent_sound; owner, 31 Dec 2026), for the recording that is in the shared player: in the full
 // player, in the bars of the readers, and under the recording on the pages that have no full player. Nothing is drawn when
-// there is no choice (live radio, a recording over 20 minutes, a phone that cannot). Rules: src/silent/choice.ts.
+// there is no choice (live radio, a phone that cannot, a recording over 20 minutes on the website). Rules: src/silent/choice.ts.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button, MIN_TOUCH, radius, typo, useTheme } from '@/ui';

@@ -39,6 +39,10 @@ type NativeBgVoice = {
   // Completely silent (src/silent/make.ts); an older build has neither.
   silentFile?(path: string): Promise<{ uri: string; levels: string; seconds: number }>;
   silentLine?(text: string, voice: string, rate: number): Promise<{ uri: string; levels: string; seconds: number }>;
+  // Silent while it plays, for a recording of any length (src/silent/trackEnv.ts). player: one of expo-audio. true: the player is as
+  // asked, and has let go of what it held; the recording is loaded after that. silentBars: figures 0 to 9, the newest last.
+  silentLive?(player: object, on: boolean): boolean;
+  silentBars?(player: object, seconds: number, count: number): string;
   addListener(event: 'onAction', listener: (e: { action: ServiceAction }) => void): { remove(): void };
 };
 export const native = Platform.OS === 'android' ? requireOptionalNativeModule<NativeBgVoice>('SangatBgVoice') : null;

@@ -742,7 +742,7 @@
         'Nothing but the date, the Ang and the two links is read from the SGPC page; no audio is downloaded, stored or proxied by the server',
         'Dashboard: the Daily Hukamnama page shows every saved day and refetches one'] },
     { flag: 'feat_silent_sound', open: '(tabs)/listen', note: 'No API: play a recording of up to 20 minutes and open the player.',
-      works: ['Under Play stand two choices: Normal sound and Silent', 'The first time, Silent says what to know and asks I understand or Cancel', 'Silent keeps the place, moving bars show the sound, and the small player says Silent', 'Live radio, YouTube and recordings over 20 minutes have no such choice', 'Switch off: every recording plays with its normal sound'] },
+      works: ['Under Play stand two choices: Normal sound and Silent', 'The first time, Silent says what to know and asks I understand or Cancel', 'Silent keeps the place, moving bars show the sound, and the small player says Silent', 'Live radio and YouTube have no such choice; recordings over 20 minutes have it only in the Android app', 'Switch off: every recording plays with its normal sound'] },
     { flag: 'feat_howto', open: 'radio', note: 'No API. The slides are in the app, and their words are under App words.',
       works: ['How this works at the top of a page opens slides that move by themselves, one for each button of the page', 'Stop, back, next and See it again work; after the slides were opened once, the question mark in the top bar opens the same',
         'Drawn by the app in English, Punjabi and Hindi, so there are no picture files'] },

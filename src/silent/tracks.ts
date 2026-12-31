@@ -13,6 +13,9 @@ export type Env = {
   there: (m: Made) => boolean; // the phone may have cleared its cache
   free: (m: Made) => void;
 };
+// Silent while it plays, for what is longer than `most`: the recording's own address stays in the player, and the phone moves its sound
+// up on the way to the speaker. Only an Android build from 1.0.20 on has it.
+export type Live = { set: (player: object, on: boolean) => boolean; bars: (player: object, seconds: number, count: number) => string };
 type Job = { p: Promise<Made>; made?: Made; gone: boolean };
 
 export function silentTracks(env: Env) {

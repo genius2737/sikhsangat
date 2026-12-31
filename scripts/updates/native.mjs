@@ -12,7 +12,8 @@ export function native() {
   // What only says which app it is, or is read by the pages, is no change of the phone's part.
   for (const k of ['version', 'runtimeVersion', 'web', 'extra', 'name', 'slug', 'ios', 'experiments']) delete app[k];
   delete app.android.versionCode;
-  const deps = Object.keys(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).dependencies).sort();
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')), deps = Object.keys(pkg.dependencies).sort();
+  if (pkg.expo?.autolinking) app.autolinking = pkg.expo.autolinking; // which packages are compiled from their source
   const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')).packages;
   const parts = { app: JSON.stringify(app), code: ['modules', 'plugins'].flatMap((d) => walk(join(ROOT, d))).map((f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).join('\n'), packages: deps.filter((d) => existsSync(join(ROOT, 'node_modules', d, 'android'))).map((d) => `${d}@${lock[`node_modules/${d}`]?.version}`).join('\n') };
   return { runtime, ...Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, createHash('sha256').update(v).digest('hex').slice(0, 16)])) };

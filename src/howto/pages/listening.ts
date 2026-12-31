@@ -137,9 +137,9 @@ export default [
       '“ਆਵਾਜ਼” ਦਬਾਓ, ਫਿਰ ਆਵਾਜ਼ ਵਧਾਓ, ਘਟਾਓ ਜਾਂ ਬੰਦ ਕਰੋ। “ਆਵਾਜ਼ ਦੀਆਂ ਹੋਰ ਸੈਟਿੰਗਾਂ” ਵਿੱਚ ਸਭ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਆਵਾਜ਼ ਇੱਕੋ ਜਿਹੀ, ਜਾਂ ਹੋਰ ਉੱਚੀ ਕਰੋ।',
       '“आवाज़” दबाएँ, फिर आवाज़ बढ़ाएँ, घटाएँ या बंद करें। “आवाज़ की और सेटिंग” में सब रिकॉर्डिंग की आवाज़ एक जैसी, या और तेज़ करें।'), { at: 'middle' }),
     s(w('Normal sound or Silent', 'ਆਮ ਆਵਾਜ਼ ਜਾਂ ਚੁੱਪ', 'सामान्य आवाज़ या मौन'), { k: 'pills', items: ['Normal sound', 'Silent'], pick: 1 }, w(
-      'Silent plays the same recording so high that most grown-ups do not hear it. Moving bars show it is on. Not for radio, or recordings over 20 minutes.',
-      '“ਚੁੱਪ” ਉਹੀ ਰਿਕਾਰਡਿੰਗ ਇੰਨੀ ਬਰੀਕ ਆਵਾਜ਼ ਵਿੱਚ ਚਲਾਉਂਦੀ ਹੈ ਕਿ ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਹੀਂ ਸੁਣਦੀ। ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਰੇਡੀਓ ਜਾਂ 20 ਮਿੰਟ ਤੋਂ ਲੰਮੀ ਲਈ ਨਹੀਂ।',
-      '“मौन” वही रिकॉर्डिंग इतनी बारीक आवाज़ में चलाता है कि ज़्यादातर बड़ों को सुनाई नहीं देती। हिलती पट्टियाँ बताती हैं कि यह चल रही है। रेडियो या 20 मिनट से लंबी के लिए नहीं।'), { at: 'middle', on: ['silent_sound'] }),
+      'Silent plays the same recording so high that most grown-ups do not hear it. Moving bars show it is on. Not for radio. Recordings over 20 minutes: only in the Android app.',
+      '“ਚੁੱਪ” ਉਹੀ ਰਿਕਾਰਡਿੰਗ ਇੰਨੀ ਬਰੀਕ ਆਵਾਜ਼ ਵਿੱਚ ਚਲਾਉਂਦੀ ਹੈ ਕਿ ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਹੀਂ ਸੁਣਦੀ। ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਰੇਡੀਓ ਲਈ ਨਹੀਂ। 20 ਮਿੰਟ ਤੋਂ ਲੰਮੀ ਸਿਰਫ਼ Android ਐਪ ਵਿੱਚ।',
+      '“मौन” वही रिकॉर्डिंग इतनी बारीक आवाज़ में चलाता है कि ज़्यादातर बड़ों को सुनाई नहीं देती। हिलती पट्टियाँ बताती हैं कि यह चल रही है। रेडियो के लिए नहीं। 20 मिनट से लंबी सिर्फ़ Android ऐप में।'), { at: 'middle', on: ['silent_sound'] }),
     s('Sleep timer', { k: 'pills', items: ['Off', w('15 min', '15 ਮਿੰਟ', '15 मिनट'), w('30 min', '30 ਮਿੰਟ', '30 मिनट'), w('60 min', '60 ਮਿੰਟ', '60 मिनट')], pick: 2 }, w(
       'Listening in bed? Choose 15, 30 or 60 minutes and it stops by itself after that time.',
       'ਸੌਣ ਵੇਲੇ ਸੁਣ ਰਹੇ ਹੋ? 15, 30 ਜਾਂ 60 ਮਿੰਟ ਚੁਣੋ, ਉਸ ਤੋਂ ਬਾਅਦ ਇਹ ਆਪੇ ਰੁਕ ਜਾਵੇਗਾ।',

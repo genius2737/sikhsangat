@@ -804,7 +804,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_audio_clean', label: 'Feature: Audio clean (this dashboard: listen before and after, Approve or Reject cleaned copies)', type: 'select', options: ['on', 'off'] },
   // Ask Sangat Saathi (backend/ask.js): also hidden in the app while ASK_AI_KEY is not set on the server.
   // The free way needs no key and no server: the app finds the answer in its own approved lists (src/ask/find.ts). With feat_ask_ai on and a key set, that one is used.
-  { key: 'feat_silent_sound', label: 'Feature: Silent sound (in the player of every recording, two choices: Normal sound, or Silent, the same recording moved up above what most grown-ups hear; not for live radio, YouTube or recordings over 20 minutes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_silent_sound', label: 'Feature: Silent sound (in the player of every recording, two choices: Normal sound, or Silent, the same recording moved up above what most grown-ups hear; not for live radio or YouTube; recordings over 20 minutes only in the Android app)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_howto', label: 'Feature: How this works (a button on every page; slides that move by themselves show what each button of the page does, in English, Punjabi and Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_more_used', label: 'Feature: You open most in More (the parts a person opens most stand first in More by themselves; counted only on the phone and never sent; cleared under Settings, Text size and appearance)', type: 'select', options: ['on', 'off'] },
   // The film of the whole app, one link for each language (src/howto/video.ts): Home shows its row only once all three are here.

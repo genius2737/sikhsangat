@@ -99,6 +99,8 @@ export function barsAt(levels: string, sec: number, count: number): number[] {
   return Array.from({ length: count }, (_, i) => Number(levels[at - count + 1 + i]) || 0);
 }
 
+export const barsNow = (figures: string, count: number): number[] => Array.from({ length: count }, (_, i) => Number(figures[i]) || 0);
+
 export function wavOf(pcm: Int16Array, rate = OUT_RATE): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(44 + pcm.length * 2), v = new DataView(bytes.buffer);
   const word = (at: number, s: string) => { for (let i = 0; i < s.length; i++) bytes[at + i] = s.charCodeAt(i); };

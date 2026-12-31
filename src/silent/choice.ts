@@ -1,7 +1,7 @@
 // Normal sound or Silent, for every recording of the shared player (owner, 31 Dec 2026: "wherever there is audio, two options only").
 // When the choice is offered, and what is said when a recording cannot be made silent. Pure, no React: run by
 // src/silent/choice.test.mjs. The making: ./tracks.ts; the player: src/listen/PlayerProvider.tsx; why: docs/SILENT-SOUND.md.
-export const MOST_SECONDS = 20 * 60; // the phone's own limit (SilentVoice.kt MOST_SECONDS); the website keeps the same
+export const MOST_SECONDS = 20 * 60; // the phone's own limit for what is made ahead (SilentVoice.kt MOST_SECONDS); the website keeps the same
 export const SILENT_KEY = 'sangat-saathi:silent-sound:v1';
 export const WARNED_KEY = 'sangat-saathi:silent-warned:v1';
 
@@ -24,6 +24,8 @@ export const possible = (a: Ask) => a.on && a.can && a.recording && !a.rounds;
 // the file can be read (null: not known yet).
 export const offered = (a: Ask & { silentNow: boolean; seconds: number; most: number; readable: boolean | null }) =>
   possible(a) && (a.silentNow || (a.seconds > 0 && a.seconds <= a.most && a.readable === true));
+// The longest that can be silent: no limit where the phone does it while it plays (live, src/silent/trackEnv.ts).
+export const longest = (most: number, live: boolean) => (live ? Infinity : most);
 // aloud: this one was started to be heard (singing with it, the alarm).
 export const playsSilent = (a: Ask & { chosen: boolean; aloud: boolean }) => possible(a) && a.chosen && !a.aloud;
 

@@ -14,3 +14,8 @@ android {
     versionName '1.0.0'
   }
 }
+
+dependencies {
+  // Silent while it plays (SilentProcessor.kt): the player inside expo-audio, in the same version (src/silent/live.test.mjs compares).
+  implementation 'androidx.media3:media3-exoplayer:1.9.0'
+}

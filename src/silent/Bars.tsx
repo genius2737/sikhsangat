@@ -4,12 +4,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { radius, useTheme } from '@/ui';
 import { useReducedMotion } from '@/simran/hooks';
-import { barsAt } from './shift';
+import { barsAt, barsNow } from './shift';
 
 const COUNT = 32, TALL = 36, LOW = 4;
 
+// levels: of the whole recording, or, when it is made silent while it plays, asked for by the moment (the newest last).
 // at: seconds into the recording now, or -1 while nothing sounds.
-export function SoundBars({ levels, at, label, colour }: { levels: string; at: () => number; label: string; colour?: string }) {
+export type Levels = string | ((seconds: number, count: number) => string);
+export function SoundBars({ levels, at, label, colour }: { levels: Levels; at: () => number; label: string; colour?: string }) {
   const t = useTheme();
   const calm = useReducedMotion();
   const [bars, setBars] = useState<number[]>(() => Array(COUNT).fill(0));
@@ -19,7 +21,7 @@ export function SoundBars({ levels, at, label, colour }: { levels: string; at: (
     const draw = () => {
       if (AppState.currentState !== 'active' && AppState.currentState !== undefined && AppState.currentState !== null) return;
       const sec = now.current();
-      const next = sec >= 0 && levels ? barsAt(levels, sec, COUNT) : Array<number>(COUNT).fill(0);
+      const next = sec >= 0 && levels ? (typeof levels === 'string' ? barsAt(levels, sec, COUNT) : barsNow(levels(sec, COUNT), COUNT)) : Array<number>(COUNT).fill(0);
       setBars((old) => (old.every((v, i) => v === next[i]) ? old : next));
     };
     draw();
