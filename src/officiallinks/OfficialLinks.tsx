@@ -26,6 +26,8 @@ import { embedFor } from '@/links/embed';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
+import { WithSave } from '@/favourites/FavSheet';
+import { saveLink, saveListen } from '@/favourites/recordings';
 import { KathaFound, useKathaFound } from './KathaFound';
 import { LABELS } from '@/sikhnetplay/logic';
 
@@ -112,8 +114,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     const words = here ? here.words : ct(buttonText(r, reading));
     const listens = !reading && !plays && !here?.play && opensAsRecordings(r.url); // opens the recordings of this name
     const under = [detail, reading || (!plays && !here?.play && !listens) ? words : ''].filter(Boolean).join(' · '); // the mark says the rest
-    return (
-      <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays || here?.play ? 'button' : 'link'}
+    const pressable = (
+      <Pressable onPress={() => tap(r)} accessibilityRole={plays || here?.play ? 'button' : 'link'}
         accessibilityLabel={plays ? [ct(playing ? 'Pause {title}' : 'Play {title}', { title: name }), detail].filter(Boolean).join('. ') : here ? [here.name, detail].filter(Boolean).join('. ') : `${name}${detail ? `. ${detail}` : ''}. ${ct(buttonText(r, reading))}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
@@ -125,6 +127,9 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
           : <Icon name={listens ? 'chevron-forward' : tapAction(r) === 'embed' ? 'play-circle-outline' : 'document-text-outline'} size={20} color={th.icon} />}
       </Pressable>
     );
+    if (reading) return <View key={r.id}>{pressable}</View>; // a page to read, not a recording
+    const save = plays ? saveListen(toPlayerItem(r, list), API_URL) : saveLink(r.url, name, r.group || r.site, { video: list === 'videos_links', server: API_URL });
+    return <WithSave key={r.id} item={save}>{pressable}</WithSave>;
   };
 
   return (

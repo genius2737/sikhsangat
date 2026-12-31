@@ -20,6 +20,7 @@ import { baniName, plainRoman } from '@/paath/logic';
 import { useSakhiIn, useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
+import { usePlaySaved } from '@/favourites/usePlaySaved';
 import FavFolders from '@/favourites/FavFolders';
 import { useFavFolders } from '@/favourites/FavSheet';
 import { kindOf, offersRemove, removeFromFavourites, routeFor } from '@/favourites/logic';
@@ -46,7 +47,11 @@ function dayLabel(v: string, lang: string) {
 }
 
 // Saved items are favourite keys "<kind>:<id>": bani, hukamnama, ang, sakhi, name, src (Granths and Banis).
+// Recordings, videos and stations come first: they play from here.
 const KINDS: { kind: string; label: string }[] = [
+  { kind: 'rec', label: 'Recordings' }, // the Library's (track) are in it too
+  { kind: 'video', label: 'Videos' },
+  { kind: 'radio', label: 'Radio stations' },
   { kind: 'bani', label: 'Nitnem' },
   { kind: 'hukamnama', label: 'Hukamnama' },
   { kind: 'ang', label: 'Guru Granth Sahib' },
@@ -54,7 +59,6 @@ const KINDS: { kind: string; label: string }[] = [
   { kind: 'sakhi', label: 'Stories' },
   { kind: 'name', label: 'Baby names' },
   { kind: 'src', label: 'Granths and Banis' }, // shown as Granths while feat_granths_regroup is on
-  { kind: 'radio', label: 'Radio stations' },
   { kind: 'other', label: 'Other' },
 ];
 
@@ -105,6 +109,7 @@ export default function Favorites() {
   const hasQuotes = on('saved_quotes') && quotes.list.length > 0;
   const shabads = useSavedShabads().length; // saved in Sankat Mochan Shabad
   const more = hasQuotes || shabads > 0;
+  const media = usePlaySaved();
   const [pick, setPick] = useState<Pick>('all'); // the filter pill chosen (feat_design_saved)
 
   const toItem = (key: string): Saved => {
@@ -140,16 +145,16 @@ export default function Favorites() {
       case 'radio':
         // A station the owner has since hidden still opens Radio, which will not list it.
         return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => stationIds(s).includes(v))?.label || ct('Radio station (no longer listed)'), note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
-      case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
+      case 'shabad': case 'track': case 'rec': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
         // A recording the owner removed stays in the list and says so (GET /api/kirtan-removed).
         if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || ct('Recording'), note: ct('This recording was removed'), gone: true, icon: 'heart-outline' };
         const to = routeFor(key);
-        const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'heart-outline';
+        const icon: IconName = kind === 'rec' || kind === 'track' ? 'musical-notes-outline' : kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'heart-outline';
         // A Shabad saved by an older version kept BaniDB's spelling ("har gun baa(n)Te ||"): shown as plain words.
         const kept = state.favMeta[key]?.title || '';
         const title = kind === 'shabad' && /\(n\)|[a-z][A-Z]|\|/.test(kept) ? plainRoman(kept) || kept : kept;
-        return { key, kind, title: title || key, note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
+        return { key, kind, title: title || (kind === 'rec' ? ct('Recording') : key), note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       default:
         return { key, kind: 'other', title: key, icon: 'heart-outline' };
@@ -160,24 +165,33 @@ export default function Favorites() {
   const items = state.favorites.map(toItem).map((x) => (x.legacy && x.note ? { ...x, note: ct(x.note) } : x));
   if (folders) return <Screen grid><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} more={more} /><SavedShabads /><SavedQuotes /></Screen>;
   const groups = KINDS.map((g) => {
-    // A kind saved while feat_fav_folders was on (a recording, a news item) still shows, under Other.
-    const list = items.filter((x) => x.kind === g.kind || (g.kind === 'other' && !KINDS.some((k) => k.kind === x.kind)));
+    // A kind saved while feat_fav_folders was on (a news item, a lesson) still shows, under Other.
+    const list = items.filter((x) => x.kind === g.kind || (g.kind === 'rec' && x.kind === 'track') || (g.kind === 'other' && x.kind !== 'track' && !KINDS.some((k) => k.kind === x.kind)));
     // Angs read in book order; everything else in the order it was saved.
     if (g.kind === 'ang') list.sort((a, b) => Number(a.key.slice(4)) - Number(b.key.slice(4)));
     return { ...g, label: ct(regroup && g.kind === 'src' ? 'Granths' : g.label), list };
   }).filter((g) => g.list.length > 0);
 
-  const row = (x: Saved) => (offersRemove(x) ? (
-    // Remove sits beside the row, not inside it: a button inside the row's own button cannot be reached by a
-    // screen reader (VoiceOver and TalkBack read the row as one button), and nested buttons are invalid on the web.
-    <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <View style={{ flex: 1 }}><ListItem icon={x.icon} label={x.title} detail={x.note} onPress={x.open} /></View>
-      <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={ct('Remove: {title}', { title: x.title })} hitSlop={4}
-        style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, marginRight: 6, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-        <Icon name="trash" size={22} color={t.icon} />
-      </Pressable>
-    </View>
-  ) : <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} />);
+  const rowIn = (within: Saved[]) => (saved: Saved) => {
+    // A recording, a video or a station plays from here; anything else opens.
+    const m = saved.gone ? null : media.look(saved.key, saved.title);
+    const x: Saved & { mark?: React.ReactNode; name?: string } = m
+      ? { ...saved, removable: true, note: [m.note, saved.note].filter(Boolean).join(' · '), mark: m.mark, name: m.label, open: () => { media.press(saved.key, within.map((y) => y.key)); } } : saved;
+    return offersRemove(x) ? (
+      <View key={x.key}>
+        {/* Remove sits beside the row, not inside it: a button inside the row's own button cannot be reached by a
+            screen reader (VoiceOver and TalkBack read the row as one button), and nested buttons are invalid on the web. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1 }}><ListItem icon={x.mark ? undefined : x.icon} label={x.title} detail={x.note} a11y={x.name} right={x.mark} onPress={x.open} /></View>
+          <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={ct('Remove: {title}', { title: x.title })} hitSlop={4}
+            style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, marginRight: 6, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+            <Icon name="trash" size={22} color={t.icon} />
+          </Pressable>
+        </View>
+        {m?.under}
+      </View>
+    ) : <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} />;
+  };
 
   // The Saved screen layout (feat_design_saved): summary card, filter pills, a heading with icon and count per section.
   if (on(SAVED_DESIGN_FLAG)) {
@@ -219,7 +233,7 @@ export default function Favorites() {
         {shownSections(groups, chosen).map((g) => (
           <React.Fragment key={g.kind}>
             <SectionTitle title={`${g.label} · ${g.list.length}`} mark={SECTION_ICON[g.kind] ?? 'heart-outline'} />
-            <ListGroup>{g.list.map(row)}</ListGroup>
+            <ListGroup>{g.list.map(rowIn(g.list))}</ListGroup>
           </React.Fragment>
         ))}
         {chosen === 'all' ? <SavedShabads /> : null}
@@ -237,7 +251,7 @@ export default function Favorites() {
       ) : null}
       {groups.map((g) => (
         <Group key={g.kind} title={g.label}>
-          {g.list.map(row)}
+          {g.list.map(rowIn(g.list))}
         </Group>
       ))}
       <SavedShabads />

@@ -30,7 +30,7 @@ export const S = {
   search: 'Search in this folder',
   sortBy: 'Sort',
   sorts: { recent: 'Newest', oldest: 'Oldest', name: 'Name', kind: 'Kind' } as Record<string, string>,
-  emptyAll: 'Nothing saved yet. Tap the heart on a bani, story, shabad, news item, lesson or station to keep it here.',
+  emptyAll: 'Nothing saved yet. Tap the heart on a recording, video, bani, story, shabad, news item, lesson or station to keep it here.',
   emptyFolder: 'This folder is empty. Open an item and tap the heart to add it here, or move one in.',
   noMatch: 'Nothing matches your search.',
   offlineNote: 'Offline: your saved items are kept on this phone, and items open when they are on the phone.',
@@ -48,5 +48,6 @@ export const S = {
   nameLong: 'That name is too long.',
   nameSame: 'A folder with that name is already here.',
   nameFull: 'You have the most folders allowed.',
-  kinds: { bani: 'Nitnem', hukamnama: 'Hukamnama', ang: 'Guru Granth Sahib', sakhi: 'Stories', name: 'Baby names', src: 'Granths and Banis', shabad: 'Shabads', track: 'Recordings', news: 'News', lesson: 'Lessons', radio: 'Radio', video: 'Videos', pothi: 'Pothi', gutka: 'Gutkas', other: 'Other' } as Record<string, string>,
+  parts: { recordings: 'Recordings', videos: 'Videos', radio: 'Radio stations', rest: 'Banis, stories and more' } as Record<'recordings' | 'videos' | 'radio' | 'rest', string>,
+  kinds: { bani: 'Nitnem', hukamnama: 'Hukamnama', ang: 'Guru Granth Sahib', sakhi: 'Stories', name: 'Baby names', src: 'Granths and Banis', shabad: 'Shabads', track: 'Recordings', rec: 'Recordings', news: 'News', lesson: 'Lessons', radio: 'Radio', video: 'Videos', pothi: 'Pothi', gutka: 'Gutkas', other: 'Other' } as Record<string, string>,
 };

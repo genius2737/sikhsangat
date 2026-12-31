@@ -15,6 +15,9 @@ export const SECTION_ICON: Record<string, IconName> = {
   sakhi: 'book-outline',
   name: 'heart-outline',
   src: 'albums-outline',
+  rec: 'musical-notes-outline',
+  track: 'musical-notes-outline',
+  video: 'play-circle-outline',
   radio: 'radio-outline',
   other: 'heart-outline',
 };

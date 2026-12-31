@@ -4,14 +4,14 @@
 // never synced. While the switch is on, the phone keeps a copy of only these parts under their own keys (SECTIONS.saved
 // and SECTIONS.simran in backend/progress.js), and Save my progress online syncs those copies like any other section.
 import { clean, clearedOf, isSeedOnly, merge, SECTIONS, simranCounts, simranTotals, type DeviceCounts } from '../../backend/progress.js';
-import { cleanFav, type FavSlice } from '../favourites/logic.ts';
+import { cleanFav, type FavSlice, type Meta } from '../favourites/logic.ts';
 import { cleanDays } from '../simran/logic.ts';
 
 export const SAVED_KEY: string = SECTIONS.saved;
 export const SIMRAN_KEY: string = SECTIONS.simran;
 
 export type SyncSlice = FavSlice & { simran: Record<string, number>; simranOthers: Record<string, number> };
-export type SavedCopy = { favorites: string[]; folders: { id: string; name: string; keys: string[] }[]; meta: Record<string, { title: string; sub?: string }> };
+export type SavedCopy = { favorites: string[]; folders: { id: string; name: string; keys: string[] }[]; meta: Record<string, Meta> };
 // `device`: this phone's id in `devices` (made once, kept with the copy).
 
 // ---------- Saved items ----------

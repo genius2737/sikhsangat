@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Modal } from '@/page/Modal';
 import { useSheet } from '@/page/sheet';
 import { ScrollRow } from '@/ScrollRow';
-import { Cols, Button, MIN_TOUCH, Pill, fonts, radius, space, typo, useTheme, type IconName } from '@/ui';
+import { Cols, Button, SectionTitle, MIN_TOUCH, Pill, fonts, radius, space, typo, useTheme, type IconName } from '@/ui';
 import { useLines } from '@/display/lines';
 import { Icon } from '@/art/Icon';
 import { EmptySaved, EmptySearch } from '@/art';
@@ -21,6 +21,9 @@ import { useFavWords, useNitnemWords, type FavWords } from './useFavWords';
 import { NitnemPlayAll, useNitnemOn } from './NitnemFolder';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
+import { usePlaySaved } from './usePlaySaved';
+import { partsOf, type Part } from './recordings';
+import { SECTION_ICON } from './savedLayout';
 import { moveInNitnem, nitnemFolderId } from './nitnem';
 import { useChrome } from '@/chrome/useChrome';
 
@@ -104,14 +107,21 @@ export default function FavFolders({ items, more }: { items: Shown[]; more?: boo
   } });
   const doExport = () => { say(S.exportHelp); return shareWords({ title: S.exportTitle, message: exportFavourites(slice, (k) => byKey.get(k)?.title ?? null) }); };
 
-  const row = (i: Shown) => (
-    <View key={i.key} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line, minHeight: MIN_TOUCH + 8 }}>
-      <Pressable onPress={i.open} disabled={!i.open} accessibilityRole="button" accessibilityLabel={`${i.title}${i.note ? ', ' + i.note : ''}`}
+  // The recordings, videos and stations play from here; each has its own heading, so a saved one is found at a glance.
+  const media = usePlaySaved();
+  const parts = isNitnem ? [] : partsOf(list);
+  const rowIn = (within: Shown[], headed: boolean) => (i: Shown) => {
+    const m = i.gone ? null : media.look(i.key, i.title);
+    const about = headed && m ? m.note || i.note || i.sub || '' : '';
+    return (
+    <View key={i.key} style={{ borderBottomWidth: 1, borderBottomColor: t.line }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8 }}>
+      <Pressable onPress={m ? () => { media.press(i.key, within.map((x) => x.key)); } : i.open} disabled={!m && !i.open} accessibilityRole="button" accessibilityLabel={`${m ? m.label : i.title}${i.note ? ', ' + i.note : ''}`}
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: pressed ? 0.7 : 1 })}>
-        <Icon name={i.icon} size={22} color={t.icon} />
+        {m ? m.mark : <Icon name={i.icon} size={22} color={t.icon} />}
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', i.title), { color: t.ink }]} numberOfLines={lines(2)}>{i.title}</Text>
-          <Text style={[typo('small', S.kinds.other), { color: t.sub }]} numberOfLines={lines(1)}>{isNitnem && i.kind === 'track' && !i.gone ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
+          {headed && m && !about ? null : <Text style={[typo('small', about || S.kinds.other), { color: t.sub }]} numberOfLines={lines(1)}>{about || (isNitnem && i.kind === 'track' && !i.gone ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · '))}</Text>}
         </View>
       </Pressable>
       {isNitnem && !q.trim() ? (
@@ -123,7 +133,11 @@ export default function FavFolders({ items, more }: { items: Shown[]; more?: boo
       <IconBtn icon="folder-open" label={`${S.move}: ${i.title}`} onPress={() => setMoving(i.key)} />
       <IconBtn icon="trash" label={`${S.remove}: ${i.title}`} onPress={() => removeItem(i.key, i.title)} />
     </View>
-  );
+    {m?.under}
+    </View>
+    );
+  };
+  const PART_ICON: Record<Part, IconName> = { recordings: SECTION_ICON.rec, videos: SECTION_ICON.video, radio: SECTION_ICON.radio, rest: SECTION_ICON.other };
 
   return (
     <View style={{ gap: space.md }}>
@@ -173,7 +187,13 @@ export default function FavFolders({ items, more }: { items: Shown[]; more?: boo
         </StateNote>
       )
         : list.length === 0 ? <StateNote art={EmptySearch} body={q.trim() ? S.noMatch : isNitnem ? N.empty : S.emptyFolder} />
-        : <Cols gap={24}>{list.map(row)}</Cols>}
+        : parts.length ? parts.map((p) => (
+          <View key={p.part}>
+            <SectionTitle title={`${S.parts[p.part]} · ${p.list.length}`} mark={PART_ICON[p.part]} />
+            <Cols gap={24}>{p.list.map(rowIn(p.list, p.part !== 'rest'))}</Cols>
+          </View>
+        ))
+        : <Cols gap={24}>{list.map(rowIn(list, false))}</Cols>}
       {undo || note ? (
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: t.sand, borderRadius: radius.card, paddingLeft: space.lg, minHeight: MIN_TOUCH }}>
           <Text style={[typo('small', undo ? undo.text : note), { color: t.ink, flex: 1 }]}>{undo ? undo.text : note}</Text>
