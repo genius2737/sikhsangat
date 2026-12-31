@@ -225,7 +225,7 @@ function buildEntries({ rows = [], tracks = [], pothiLinks = null } = {}) {
     out.push({
       id: `library:${t.id}`, from: 'library', title: s(t.title), gurmukhi: '', ragi: s(t.artist), ragiGurmukhi: s(t.artistGurmukhi),
       raga: raga ? raga.id : '', ang: sh ? sh.ang : null, shabadId: sh ? sh.shabadId : null, shabadFirst: sh ? sh.first : '',
-      via: byAng ? 'ang' : byTitle ? 'title' : '', kind: 'Recording', source: 'SikhLive.com', credit: s(t.credit) || 'Source: SikhLive.com',
+      via: byAng ? 'ang' : byTitle ? 'title' : '', kind: 'Recording', source: /^https:\/\/www\.sikhnet\.com\//i.test(s(t.url)) ? 'SikhNet' : 'SikhLive.com', credit: s(t.credit) || 'Source: SikhLive.com',
       url: isHttps(t.page) ? s(t.page) : isHttps(t.url) ? s(t.url) : '', audio: isHttps(t.url) ? s(t.url) : '', play: isHttps(t.url) ? 'bar' : isHttps(t.page) ? 'official' : 'none',
       opens: isHttps(t.url) ? 'in-app player' : 'official page', trackId: t.id, album: s(t.album), row: t,
     });

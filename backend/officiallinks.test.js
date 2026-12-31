@@ -124,7 +124,7 @@ test('SikhLive.com: every main menu section is covered, each in its own place', 
   }
   assert.ok(seed('dhadi_links').filter((r) => r.section === 'Dhadi Vaar' && r.site === 'SikhLive.com').length > 300, 'every dhadi vaar page');
   const D = require('./deadlinks').DEAD;
-  assert.equal(D.videos_links.length + D.speeches_links.length + seed('speeches_links').filter((r) => r.site === 'SikhLive.com').length + seed('dhadi_links').filter((r) => r.site === 'SikhLive.com').length, 415,
+  assert.equal(D.videos_links.length + D.speeches_links.length + D.dhadi_links.length + seed('speeches_links').filter((r) => r.site === 'SikhLive.com').length + seed('dhadi_links').filter((r) => r.site === 'SikhLive.com').length, 415,
     'the 415 rows of the old combined list: moved, or taken out because nothing plays on them any more (backend/deadlinks.js)');
   assert.ok(urls('paath_links').includes('https://sikhlive.com/Path.html'));
   assert.ok(urls('history_links').includes('https://sikhlive.com/History%20Menu.html'));

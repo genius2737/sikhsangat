@@ -124,6 +124,11 @@ it on 9.5 s or more. The dead link (404) showed "Couldn't play. This track is no
 
 One of the 12 (an MP3 that did not decode) was removed from the app on 3 Dec 2026 as damaged, so 11 are listed.
 
+**31 December 2026:** 3b313f203c2e, 8c96e846fefa and 6a0404379e3d now play a whole copy of the same recording
+(backend/librarymended.js). The working copies of 282f8ad5ca26 and 92508a50599d were in the Library all along
+(94b53aa0a116, db34a4b12c47), so those two and the three other Brahm Da Gyan rows are only to be hidden, and
+b6b6c10023a0 too: its whole recording is in Dhadi Vaar (YouTube).
+
 In the app a 404 track shows "Couldn't play" with Retry (seen in the sample), and continuous play skips it (at most 3
 in a row, then it stops and says so; `test:player-web`). A cut-short file plays until it ends early, then moves on. Nothing was deleted
 or changed: **the owner decides** whether to hide these rows in the dashboard (Library, Shown = no) or ask SikhLive.com.
