@@ -77,7 +77,12 @@ export function usePlaySaved() {
     }));
   };
 
-  const press = async (key: string, keys: string[]) => {
+  // The saved video after this one, for the player's Next.
+  const nextFilm = (key: string, keys: string[]) => {
+    const films = keys.filter((k) => planOf(k)?.how === 'embed' && kindOf(k) === kindOf(key)), n = films[films.indexOf(key) + 1];
+    return films.includes(key) && n ? { title: meta(n)?.title || '', go: () => { press(n, keys); } } : undefined;
+  };
+  const press = async (key: string, keys: string[]): Promise<void> => {
     const p = planOf(key), title = meta(key)?.title || '';
     setFailed('');
     if (isCurrent(key)) { toggle(); return; }
@@ -90,7 +95,7 @@ export function usePlaySaved() {
     if (!p) return;
     if (p.how === 'private') { router.push({ pathname: '/my-library', params: { play: p.id } } as never); return; }
     if (p.how === 'inline') { setFilm(film === key ? '' : key); return; }
-    if (p.how === 'embed' && openInPage(p.url, { title, source: meta(key)?.sub, save: { ...(meta(key) ?? { title }), key } })) return;
+    if (p.how === 'embed' && openInPage(p.url, { title, source: meta(key)?.sub, save: { ...(meta(key) ?? { title }), key }, next: nextFilm(key, keys) })) return;
     if (p.how === 'embed' || p.how === 'page') { if (!openLink(p.url, { title })) setFailed(key); return; }
     const mine = ++asked.current;
     if (!known(key)) { setBusy(key); await lookUp([key]).catch(() => {}); if (asked.current !== mine) return; }

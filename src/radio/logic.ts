@@ -16,6 +16,7 @@
 // Plain TypeScript with no React Native imports, so `npm run test:radio` can load it in Node.
 
 import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
+import { plainName, stationName } from '../links/videoWords.ts';
 // The one rule for reading a sound quality off a station's name, shared with the Listen tab (no React imports there).
 import { qualityOf, qualityRank } from '../listen/logic.ts';import type { RadioLinkRow } from '../amritvela/logic';
 // Types only: this file has no runtime imports, so the tests load it alone. The words for in-app play are the same as
@@ -54,8 +55,8 @@ export const TEXT = {
   sgpcTitle: 'SGPC Gurbani radio',
   sgpcNote: 'Plays on the SGPC website.',
   sgpcDetail: 'Opens the SGPC website',
-  sgpcYoutubeNote: 'Plays SGPC’s live stream in YouTube’s official player, here in the app.',
-  sgpcYoutubeDetail: 'Opens SGPC on YouTube',
+  sgpcYoutubeNote: 'Plays SGPC’s live video, here in the app.',
+  sgpcYoutubeDetail: 'Opens SGPC’s live video',
   otherTitle: 'More stations',
   otherNote: 'Plays on the station’s own website.',
   otherDetail: 'Opens the station’s website',
@@ -154,8 +155,8 @@ export const urlKey = (u: string) => u.toLowerCase().replace(/^https?:\/\//, '')
 export const nameKey = (n: string) => n.toLowerCase().normalize('NFC').replace(/[^a-z0-9\u0A00-\u0A7F]+/g, '');
 
 function stationRow(g: Exclude<GroupId, 'amritvela'>, r: StationRow): RadioRow {
-  const label = str(r.name);
-  const place = str(r.note);
+  const label = stationName(str(r.name));
+  const place = plainName(str(r.note));
   const sikhnet = g === 'sikhnet' || g === 'gurdwara';
   // SGPC's live kirtan is on sgpc.net and on SGPC's own YouTube channel (moved here from the Kirtan library).
   const youtube = g === 'sgpc' && /^https:\/\/(www\.)?youtube\.com\//i.test(str(r.url));

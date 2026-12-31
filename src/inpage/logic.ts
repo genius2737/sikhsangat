@@ -62,6 +62,9 @@ const ON_PHONE_ONE = {
 } as L3;
 export const onPhoneNote = (n: number, lang: string) => (n === 1 ? pick(ON_PHONE_ONE, lang) : n > 1 ? pick(ON_PHONE, lang).replace('{n}', n.toLocaleString('en-US')) : '');
 
-// How tall the docked player is: 60% of the screen, at most 520. A phone on its side has little height, so there it takes
+// How tall a video may be in the docked player: as wide as the page on a phone; on a computer at most two thirds of the screen,
+// so the list above stays in sight. A phone on its side gives it what is left under the page's title and its own two rows.
+export const videoRoom = (screen: number) => Math.max(200, screen >= 700 ? Math.min(Math.round(screen * 0.66), screen - 56 - 120) : screen - 56 - 60);
+// How tall the docked player of a recording is: 60% of the screen, at most 520. A phone on its side has little height, so there it takes
 // what is left under the page's title: with less, a whole video could not be seen at all.
 export const sheetHeight = (screen: number) => Math.min(520, Math.max(Math.round(screen * 0.6), Math.min(400, screen - 56)));

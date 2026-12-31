@@ -19,7 +19,7 @@ import { saveLink } from '@/favourites/recordings';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import { embedSupportOf } from './volume';
 import { markOffAir } from './useUnavailable';
-import { isAllowedEmbed } from '@/links/embed';
+import { isAllowedEmbed, isYoutubeEmbed } from '@/links/embed';
 import LivePlayer from '@/amritvela/Player';
 import type { LiveReport } from '@/amritvela/logic';
 import { isLiveEmbed, RADIO_VOLUME_TEXT, radioVolumeMode, withJsApi } from '@/radio/logic';
@@ -43,6 +43,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
   // A YouTube live station (critique M18): the player page says when the channel is not live. The card then says so, the
   // station is left out of the lists for an hour and then offered again, so its link is checked again each hour.
   const live = isAllowedEmbed(station.embed) && isLiveEmbed(station.embed) ? withJsApi(station.embed) : '';
+  const video = isYoutubeEmbed(station.embed); // a picture: large, and playing from the press on the station's row
   const [offAir, setOffAir] = useState(false);
   const hear = (r: LiveReport) => {
     if (r === 'failed') fail();
@@ -78,11 +79,11 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
           </>
         ) : (
           <>
-            <Text style={[typo('small', ct(PLAY_TEXT.embedNote)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(PLAY_TEXT.embedNote)}</Text>
+            {video ? null : <Text style={[typo('small', ct(PLAY_TEXT.embedNote)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(PLAY_TEXT.embedNote)}</Text>}
             {mode === 'youtube' ? (
               <View testID="radio-embed-volume" style={{ marginBottom: 8 }}>
                 <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} support={support} />
-                {showVolume ? <VolumePanel showEven={false} support={support} note={ct("Sets YouTube's own player volume for this station. Not your phone's volume.")} /> : null}
+                {showVolume ? <VolumePanel showEven={false} support={support} note={ct("Sets the volume of this station. Not your phone's volume.")} /> : null}
               </View>
             ) : mode === 'own' ? (
               <Text testID="radio-embed-volume-own" style={[typo('small', ct(RADIO_VOLUME_TEXT.own)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(RADIO_VOLUME_TEXT.own)}</Text>
@@ -90,7 +91,9 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
               /* A station's own frame offers no volume API we can use, so the app's Volume does not reach it (request A). */
               <Text testID="embed-volume-note" style={[typo('small', ct(EMBED_VOLUME_NOTE)), { color: t.onNavySub, marginBottom: 8 }]}>{ct(EMBED_VOLUME_NOTE)}</Text>
             )}
-            {live ? <LivePlayer key={tries} live={live} label={ct('{title}: official player', { title: station.title })} volume={ytLevel ?? 100} onReport={hear} /> : <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />}
+            <View style={{ width: '100%', maxWidth: 960, alignSelf: 'center' }}>
+              {live ? <LivePlayer key={tries} live={live} label={ct('{title}: video', { title: station.title })} volume={ytLevel ?? 100} onReport={hear} /> : <OfficialEmbed key={tries} url={mode === 'youtube' ? withJsApi(station.embed) : station.embed} title={station.title} onFailed={fail} playNow={video} label={video ? ct('{title}: video', { title: station.title }) : undefined} {...(mode === 'youtube' ? { youtubeVolume: ytLevel } : {})} />}
+            </View>
           </>
         )}
       </View>

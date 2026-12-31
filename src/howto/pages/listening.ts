@@ -95,9 +95,9 @@ export default [
       '“ਰੇਡੀਓ” ਵਿੱਚ ਲਾਈਵ ਸਟੇਸ਼ਨ ਹਨ। “ਕੀਰਤਨ” ਵਿੱਚ ਰਿਕਾਰਡਿੰਗਾਂ ਹਨ, ਜੋ ਰਾਗੀ ਜਾਂ ਰਾਗ ਦੇ ਹਿਸਾਬ ਨਾਲ ਜਦੋਂ ਮਰਜ਼ੀ ਸੁਣੋ।',
       '“रेडियो” में लाइव स्टेशन हैं। “कीर्तन” में रिकॉर्डिंग हैं, जो रागी या राग के हिसाब से जब चाहें सुनें।'), { at: 'top', on: ['kirtan_library'] }),
     s('Radio stations', { k: 'rows', items: ['SGPC Live Kirtan', 'All Gurbani Styles', 'Harman Radio'], right: 'play', pick: 1 }, w(
-      'Press a station to play it, and again to pause. A YouTube station opens as a small picture on this page.',
-      'ਸਟੇਸ਼ਨ ਚਲਾਉਣ ਲਈ ਦਬਾਓ, ਰੋਕਣ ਲਈ ਫਿਰ ਦਬਾਓ। ਯੂਟਿਊਬ ਵਾਲਾ ਸਟੇਸ਼ਨ ਇਸੇ ਪੇਜ ’ਤੇ ਛੋਟੀ ਤਸਵੀਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
-      'स्टेशन चलाने के लिए दबाएँ, रोकने के लिए फिर दबाएँ। यूट्यूब वाला स्टेशन इसी पेज पर छोटी तस्वीर में खुलता है।'), { at: 'middle', on: ['radio'] }),
+      'Press a station to play it, and again to pause. A station with a video opens large on this page and plays.',
+      'ਸਟੇਸ਼ਨ ਚਲਾਉਣ ਲਈ ਦਬਾਓ, ਰੋਕਣ ਲਈ ਫਿਰ ਦਬਾਓ। ਵੀਡੀਓ ਵਾਲਾ ਸਟੇਸ਼ਨ ਇਸੇ ਪੇਜ ’ਤੇ ਵੱਡਾ ਖੁੱਲ੍ਹ ਕੇ ਚੱਲਦਾ ਹੈ।',
+      'स्टेशन चलाने के लिए दबाएँ, रोकने के लिए फिर दबाएँ। वीडियो वाला स्टेशन इसी पेज पर बड़ा खुलकर चलता है।'), { at: 'middle', on: ['radio'] }),
     s(w('Show all stations', 'ਸਾਰੇ ਸਟੇਸ਼ਨ ਦਿਖਾਓ', 'सभी स्टेशन दिखाएँ'), { k: 'button', tone: 'ghost' }, w(
       'Only the first stations are listed. This button under them opens the whole list, and Show less makes it short again.',
       'ਪਹਿਲਾਂ ਥੋੜ੍ਹੇ ਸਟੇਸ਼ਨ ਦਿਸਦੇ ਹਨ। ਹੇਠਲਾ ਬਟਨ ਪੂਰੀ ਲਿਸਟ ਖੋਲ੍ਹਦਾ ਹੈ, ਅਤੇ “ਘੱਟ ਦਿਖਾਓ” ਉਸਨੂੰ ਫਿਰ ਛੋਟਾ ਕਰਦਾ ਹੈ।',
@@ -187,9 +187,9 @@ export default [
       'ਇੱਥੇ ਤੁਸੀਂ ਚੁਣਦੇ ਹੋ ਕਿ ਸਵੇਰ ਦੇ ਨਿਤਨੇਮ ਵਿੱਚ ਕਿਹੜੀਆਂ ਬਾਣੀਆਂ ਹੋਣ, ਅਤੇ ਕਿਸ ਤਰਤੀਬ ਵਿੱਚ।',
       'यहाँ आप चुनते हैं कि सुबह के नितनेम में कौन-सी बाणियाँ हों, और किस क्रम में।'), { at: 'top', on: ['amritvela_routine'] }),
     s('Watch', { k: 'button', icon: 'play' }, w(
-      'Opens the trust’s video on this page. Then press play inside the picture.',
-      'ਟਰੱਸਟ ਦੀ ਵੀਡੀਓ ਇਸੇ ਪੇਜ ’ਤੇ ਖੁੱਲ੍ਹਦੀ ਹੈ। ਫਿਰ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ।',
-      'ट्रस्ट का वीडियो इसी पेज पर खुलता है। फिर तस्वीर में चलाने वाला बटन दबाएँ।'), { at: 'middle' }),
+      'One press opens the trust’s video on this page and plays it. Press Close under it when you have finished.',
+      'ਇੱਕ ਵਾਰ ਦਬਾਓ, ਟਰੱਸਟ ਦੀ ਵੀਡੀਓ ਇਸੇ ਪੇਜ ’ਤੇ ਖੁੱਲ੍ਹ ਕੇ ਚੱਲਦੀ ਹੈ। ਵੇਖ ਲਓ ਤਾਂ ਹੇਠਾਂ “ਬੰਦ ਕਰੋ” ਦਬਾਓ।',
+      'एक बार दबाएँ, ट्रस्ट का वीडियो इसी पेज पर खुलकर चलता है। देख लें तो नीचे “बंद करें” दबाएँ।'), { at: 'middle' }),
     s('Listen to their kirtan', { k: 'button', label: 'Listen', icon: 'musical-notes', tone: 'ghost' }, w(
       'If you want only the sound, press Listen. Their player opens here and you press play in it.',
       'ਸਿਰਫ਼ ਆਵਾਜ਼ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ “ਸੁਣੋ” ਦਬਾਓ। ਉਨ੍ਹਾਂ ਦਾ ਪਲੇਅਰ ਇੱਥੇ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਉਸ ਵਿੱਚ ਚਲਾਓ।',
@@ -224,10 +224,10 @@ export default [
       'Press a name to play it. The line under it says how long it is.',
       'ਚਲਾਉਣ ਲਈ ਨਾਂ ਦਬਾਓ। ਉਸਦੇ ਹੇਠਾਂ ਲਿਖਿਆ ਹੈ ਕਿ ਉਹ ਕਿੰਨੀ ਲੰਮੀ ਹੈ।',
       'चलाने के लिए नाम दबाएँ। उसके नीचे लिखा है कि वह कितनी लंबी है।'), { at: 'middle' }),
-    s(w('Close the picture', 'ਤਸਵੀਰ ਬੰਦ ਕਰੋ', 'तस्वीर बंद करें'), { k: 'player', title: REC1, press: 'close' }, w(
-      'A YouTube recording opens with its picture at the bottom of the page. Press Close on it to stop.',
-      'ਯੂਟਿਊਬ ਦੀ ਰਿਕਾਰਡਿੰਗ ਪੇਜ ਦੇ ਹੇਠਾਂ ਤਸਵੀਰ ਨਾਲ ਖੁੱਲ੍ਹਦੀ ਹੈ। ਰੋਕਣ ਲਈ ਉਸ ਉੱਤੇ “ਬੰਦ ਕਰੋ” ਦਬਾਓ।',
-      'यूट्यूब की रिकॉर्डिंग पेज के नीचे तस्वीर के साथ खुलती है। रोकने के लिए उस पर “बंद करें” दबाएँ।'), { at: 'foot' }),
+    s(w('Close the video', 'ਵੀਡੀਓ ਬੰਦ ਕਰੋ', 'वीडियो बंद करें'), { k: 'player', title: REC1, press: 'close' }, w(
+      'A recording with a video plays large at the bottom of the page. Press Close on it to stop.',
+      'ਵੀਡੀਓ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਪੇਜ ਦੇ ਹੇਠਾਂ ਵੱਡੀ ਚੱਲਦੀ ਹੈ। ਰੋਕਣ ਲਈ ਉਸ ਉੱਤੇ “ਬੰਦ ਕਰੋ” ਦਬਾਓ।',
+      'वीडियो वाली रिकॉर्डिंग पेज के नीचे बड़ी चलती है। रोकने के लिए उस पर “बंद करें” दबाएँ।'), { at: 'foot' }),
     find(w(
       'Type a word and only the recordings with that word stay, from every folder.',
       'ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ, ਹਰ ਫੋਲਡਰ ਵਿੱਚੋਂ ਸਿਰਫ਼ ਉਸ ਸ਼ਬਦ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਰਹਿਣਗੀਆਂ।',
@@ -543,9 +543,9 @@ export default [
     'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੀਆਂ ਵੀਡੀਓ, ਐਪ ਵਿੱਚ ਹੀ ਵੇਖੋ।',
     'श्री हरिमंदर साहिब, कथा और सिख गीतों के वीडियो, ऐप में ही देखें।'), [
     s(w('Watch a video', 'ਵੀਡੀਓ ਵੇਖੋ', 'वीडियो देखें'), { k: 'rows', items: ['The Golden Temple', 'Katha', 'SikhSong'], icon: 'videocam', right: 'play', pick: 1 }, w(
-      'Press a name and the video opens at the bottom of this page. Press Close on it when you have finished.',
-      'ਨਾਂ ਦਬਾਓ, ਵੀਡੀਓ ਇਸੇ ਪੇਜ ਦੇ ਹੇਠਾਂ ਖੁੱਲ੍ਹਦੀ ਹੈ। ਵੇਖ ਲਓ ਤਾਂ ਉਸ ਉੱਤੇ “ਬੰਦ ਕਰੋ” ਦਬਾਓ।',
-      'नाम दबाएँ, वीडियो इसी पेज के नीचे खुलता है। देख लें तो उस पर “बंद करें” दबाएँ।'), { at: 'middle' }),
+      'Press a name and the video plays at once, large, at the bottom of this page. Close stops it. Next plays the one after it.',
+      'ਨਾਂ ਦਬਾਓ, ਵੀਡੀਓ ਇਸੇ ਪੇਜ ਦੇ ਹੇਠਾਂ ਵੱਡੀ ਹੋ ਕੇ ਉਸੇ ਵੇਲੇ ਚੱਲਦੀ ਹੈ। “ਬੰਦ ਕਰੋ” ਰੋਕਦਾ ਹੈ। “ਅੱਗੇ” ਅਗਲੀ ਵੀਡੀਓ ਚਲਾਉਂਦਾ ਹੈ।',
+      'नाम दबाएँ, वीडियो इसी पेज के नीचे बड़ा होकर तुरंत चलता है। “बंद करें” रोकता है। “आगे” अगला वीडियो चलाता है।'), { at: 'middle' }),
     find(w(
       'Type a name or a word and only those videos stay on the page.',
       'ਨਾਂ ਜਾਂ ਕੋਈ ਸ਼ਬਦ ਲਿਖੋ, ਪੇਜ ’ਤੇ ਸਿਰਫ਼ ਉਹੀ ਵੀਡੀਓ ਰਹਿਣਗੀਆਂ।',

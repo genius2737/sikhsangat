@@ -6,11 +6,10 @@ import { View } from 'react-native';
 import { playerHtml, readMessage, TEXT, type LiveReport } from './logic';
 import { FRAME_REFERRER, FRAME_SANDBOX } from '@/links/embed';
 
-import { radius } from '@/theme';
 import { useChrome } from '@/chrome/useChrome';
 export default function AmritvelaPlayer({ onReport, volume = 100, live, label }: { volume?: number; onReport: (r: LiveReport) => void; live?: string; label?: string }) {
   const ct = useChrome();
-  const named = label || ct('{title}: YouTube video player', { title: ct(TEXT.title) });
+  const named = label || ct('{title}: video', { title: ct(TEXT.title) });
   const ref = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(() => playerHtml(live), [live]);
   const report = useRef(onReport);
@@ -33,18 +32,18 @@ export default function AmritvelaPlayer({ onReport, volume = 100, live, label }:
   }, []);
 
   return (
-    <View style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', borderRadius: radius.card, overflow: 'hidden' }}>
+    <View style={{ width: '100%', aspectRatio: 16 / 9, minHeight: 200, backgroundColor: '#000' }}>
       {React.createElement('iframe', {
         ref,
         srcDoc: html,
         onLoad: sendVol,
         title: named,
-        allow: 'encrypted-media; picture-in-picture; fullscreen',
+        allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
         allowFullScreen: true,
         referrerPolicy: FRAME_REFERRER,
         // No allow-popups, no allow-top-navigation (owner v5, part 1.3; FRAME_SANDBOX in backend/mediaresolve.js).
         sandbox: FRAME_SANDBOX,
-        style: { border: 0, width: '100%', height: '100%', display: 'block' },
+        style: { border: 0, position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'block' },
       })}
     </View>
   );

@@ -56,7 +56,9 @@ export function siteName(url: string, given?: string) {
 // A news headline also carries its snippet and time, so the viewer can show our own story card when the paper's page
 // cannot be shown (owner request v4, part 3b). Nothing else of the story is carried or copied.
 // asPage: show the page itself, never the Recordings screen (a reading page, such as a Sikh History topic).
-export type ViewerOpts = { title?: string; source?: string; snippet?: string; published?: string; asPage?: boolean };
+// next: the video after this one in its list, for the player that opens on the page (src/inpage/Sheet.tsx).
+export type NextVideo = { title: string; go: () => void };
+export type ViewerOpts = { title?: string; source?: string; snippet?: string; published?: string; asPage?: boolean; next?: NextVideo };
 export function viewerParams(url: string, opts: ViewerOpts = {}) {
   const p: { url: string; title: string; source: string; snippet?: string; published?: string; page?: string } = { url, title: String(opts.title || '').slice(0, 200), source: siteName(url, opts.source) };
   if (opts.asPage) p.page = '1';
@@ -122,11 +124,13 @@ export const LINK_TEXT = {
   mapNote: (p: string) => `${p}'s own map, inside Sangat Saathi.`,
   mapFailed: (p: string) => `${p}'s map did not load here. Check the connection and try again.`,
   embedFailed: (p: string) => `${p}'s player did not load here. Check the connection and try again.`,
+  videoFailed: 'This video cannot play here just now.',
 };
 // The line above an embed in the viewer (src/links/EmbedView.tsx). A map is not a player and has nothing to play, so it
 // never says "player" or "press play" (14 Dec review: the Gurdwara map said "OpenStreetMap's own player").
-export const embedNoteFor = (e: { kind: string; provider: string }) => (e.kind === 'map' ? LINK_TEXT.mapNote(e.provider) : LINK_TEXT.embedNote(e.provider));
-export const embedFailedFor = (e: { kind: string; provider: string }) => (e.kind === 'map' ? LINK_TEXT.mapFailed(e.provider) : LINK_TEXT.embedFailed(e.provider));
+// A video says nothing above itself: it is large, it plays, and its title and channel stand beside it (owner, 31 Dec 2026).
+export const embedNoteFor = (e: { kind: string; provider: string }) => (e.kind === 'video' ? '' : e.kind === 'map' ? LINK_TEXT.mapNote(e.provider) : LINK_TEXT.embedNote(e.provider));
+export const embedFailedFor = (e: { kind: string; provider: string }) => (e.kind === 'video' ? LINK_TEXT.videoFailed : e.kind === 'map' ? LINK_TEXT.mapFailed(e.provider) : LINK_TEXT.embedFailed(e.provider));
 
 // Sites whose pages cannot be shown inside the app on the web: their headers forbid framing, or they refuse the
 // check. Rows that link to them are hidden on the web (they still open inside the phone app's own viewer). Checked

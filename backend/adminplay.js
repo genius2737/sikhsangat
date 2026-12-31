@@ -28,7 +28,8 @@
   const isHttps = (url) => /^https:\/\/\S+$/i.test(String(url || ''));
 
   // Amritvela Trust: copies of CHANNEL_ID, CHANNEL_URL, LIVE_EMBED_URL and UPLOADS_EMBED_URL in src/amritvela/logic.ts
-  // (npm run test:admin-play checks they match). autoplay=0: nothing plays until YouTube's own play button is pressed.
+  // (npm run test:admin-play checks they match). autoplay=0 in the address; the Play button of the row asks for it playing
+  // (MediaResolve.playNow), as the app does.
   const CHANNEL_ID = 'UCsWEj3uf31iAF_STEvO3A2A';
   const EMBED = 'https://www.youtube-nocookie.com/embed';
   const COMMON = 'autoplay=0&playsinline=1&rel=0&enablejsapi=1';
@@ -51,7 +52,7 @@
     official: 'This opens the source\'s own page or official player, as the app does. Nothing plays through our server: open the source.',
     stream: 'Streams from the official address the station\'s own page publishes, straight to your browser. Open source goes to that page.',
     text: 'Written vyakhya: it is read on the source\'s own page.',
-    embed: 'Plays in YouTube\'s own player: press play inside the video. If it does not show, open the source.',
+    embed: 'Plays in the source\'s own player. If it does not start, press play inside it; if it does not show, open the source.',
     failed: 'This could not be played here (the source may block it, or the link may be broken). Open the source instead.',
     synth: 'The app\'s own harmonium sound, made here in your browser: no sound file is downloaded.',
     noNotes: 'This row has no notation, so there is nothing to play.',

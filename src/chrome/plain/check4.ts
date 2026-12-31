@@ -8,9 +8,9 @@ export const CHECK4_GROUPS: DraftGroup[] = [
     where: 'app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these)',
     text: {
       'SGPC Live Kirtan, Sri Harmandir Sahib': { pa: 'ਸਿੱਧਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ (SGPC)', hi: 'सीधा कीर्तन, श्री हरिमंदर साहिब (SGPC)' },
-      'SGPC Live Kirtan, Sri Harmandir Sahib (YouTube)': { pa: 'ਸਿੱਧਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ (YouTube)', hi: 'सीधा कीर्तन, श्री हरिमंदर साहिब (YouTube)' },
+      'SGPC Live Kirtan, Sri Harmandir Sahib (video)': { pa: 'ਸਿੱਧਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ (ਵੀਡੀਓ)', hi: 'सीधा कीर्तन, श्री हरिमंदर साहिब (वीडियो)' },
+      video: { pa: 'ਵੀਡੀਓ', hi: 'वीडियो' },
       'SGPC, Sri Amritsar': { pa: 'SGPC, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ', hi: 'SGPC, श्री अमृतसर' },
-      'SGPC, Sri Amritsar (YouTube)': { pa: 'SGPC, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ (YouTube)', hi: 'SGPC, श्री अमृतसर (YouTube)' },
       'Live from Sachkhand Sri Harmandir Sahib, Sri Amritsar': { pa: 'ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਤੋਂ ਸਿੱਧਾ', hi: 'सचखंड श्री हरिमंदर साहिब, श्री अमृतसर से सीधा' },
       'All Gurbani Styles': { pa: 'ਹਰ ਤਰ੍ਹਾਂ ਦਾ ਕੀਰਤਨ', hi: 'हर तरह का कीर्तन' },
       'Western - Non Traditional': { pa: 'ਪੱਛਮੀ ਅੰਦਾਜ਼ ਦਾ ਕੀਰਤਨ', hi: 'पश्चिमी अंदाज़ का कीर्तन' },

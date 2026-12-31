@@ -4,6 +4,7 @@
 // Rows the dashboard sets to open the official page (the starter Radio and Kirtan lists: SikhNet, SGPC, Amritvela Trust)
 // are never played here: they are links (linkItems) that open the source's own page or player, with credit.
 import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
+import { plainName, stationName } from '../links/videoWords.ts';
 import { sameTr, type Tr } from './say.ts';
 
 // 'library' tracks, 'vyakhya' katha and the 'sehaj' paath play like kirtan recordings (seekable, resumable); only radio
@@ -121,13 +122,13 @@ export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[]
   if (kind === 'radio') ordered.sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]);
   ordered.forEach(([r, i]: readonly [any, number]) => {
     if (!opensOfficialPage(r) || !isShownRow(r)) return;
-    const title = str(kind === 'radio' ? r.name : r.title), url = str(r.url);
+    const title = kind === 'radio' ? stationName(str(r.name)) : str(r.title), url = str(r.url);
     if (!title || !/^https:\/\/\S+$/i.test(url)) return;
     const u = linkUrlKey(url), n = linkNameKey(title);
     if (urls.has(u) || names.has(n)) return;
     urls.add(u); names.add(n);
     const id = str(r.id) || `${i}`;
-    const detail = kind === 'radio' ? str(r.note) : [str(r.artist), str(r.theme)].filter(Boolean).join(' · ');
+    const detail = kind === 'radio' ? plainName(str(r.note)) : [str(r.artist), str(r.theme)].filter(Boolean).join(' · ');
     out.push({ key: `${kind}-link:${id}`, id, kind, title, gurmukhi: str(kind === 'radio' ? r.name_gurmukhi : r.title_gurmukhi), url, detail,
       credit: str(r.credit), amritvela: kind === 'radio' && str(r.kind) === 'Amritvela', stream: streamOnly(str(r.stream)), embed: embedOnly(str(r.embed)) || (kind === 'radio' ? embedFor(str(r.url), { live: true })?.url || '' : '') });
   });
@@ -220,9 +221,10 @@ export const stationTitle = (it: Pick<ListenItem, 'kind' | 'title' | 'gurmukhi'>
   const angs = it.kind === 'sehaj' ? /^Ang (\d+)(?: to (\d+))?$/.exec(it.title) : null;
   if (angs) return angs[2] ? tr('Ang {from} to {to}', { from: angs[1], to: angs[2] }) : tr('Ang {n}', { n: angs[1] });
   if (it.kind !== 'radio') return it.title;
-  if (lang !== 'pa' || !it.gurmukhi) return tr(it.title);
-  // SGPC's sound and its YouTube channel have the same words in Punjabi: the second says so, as in English and Hindi.
-  return /\(YouTube\)$/.test(it.title) && !/YouTube/i.test(it.gurmukhi) ? `${it.gurmukhi} (YouTube)` : it.gurmukhi;
+  const title = stationName(it.title), mine = stationName(it.gurmukhi || ''), said = ` (${tr('video')})`;
+  if (lang !== 'pa' || !mine) return tr(title);
+  // SGPC's sound and its picture have the same words in Punjabi: the second says so, as in English and Hindi.
+  return / \(video\)$/.test(title) ? mine.replace(/ \(video\)$/, '') + said : mine;
 };
 
 // Distinct non-empty values, sorted, for the filter pills.

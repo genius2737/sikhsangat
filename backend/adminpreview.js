@@ -484,7 +484,7 @@
         const over = s(r.kind).toUpperCase() || (radio ? 'LIVE RADIO' : 'KIRTAN');
         return `<div class="pv-body"><div class="pv-over ink">${esc(over)}</div><h2 class="pv-title">${esc(radio ? r.name : r.title)}</h2>
           ${gm ? `<p class="pv-meta" lang="pa">${esc(gm)}</p>` : ''}<p class="pv-meta">${esc(meta)}</p>
-          ${s(r.opens) === 'official page' ? note(`Opens the source's own page: ${r.url}`) : ''}${r.credit ? `<p class="pv-mute">Credit: ${esc(r.credit)}</p>` : ''}
+          ${/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//i.test(s(r.url)) ? note(`A YouTube video. In the app one press plays it large on the page, with only the channel's name beside it.`) : s(r.opens) === 'official page' ? note(`Opens the source's own page: ${r.url}`) : ''}${r.credit ? `<p class="pv-mute">Credit: ${esc(r.credit)}</p>` : ''}
           ${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}${r.checked ? note(`Link check: ${r.checked}${r.checkedOn ? ` on ${r.checkedOn}` : ''}`) : ''}
           ${s(r.status) === 'hidden' ? hidden('Hidden: the app does not show it.') : s(r.status) === 'needs review' ? hidden('Needs review: the app leaves it out until it is set to shown.') : ''}</div>`;
       }
@@ -495,9 +495,9 @@
           ${r.shown === false ? hidden('Not shown in the app (its heading or artist is switched off).') : ''}</div>`;
       case 'amritvela':
         // The app's Amritvela screen (app/amritvela.tsx): the trust's channel in YouTube's official player, loaded only
-        // when Watch is pressed; nothing autoplays.
+        // when Watch is pressed, and playing from that press.
         return `<div class="pv-body"><div class="pv-over ink">AMRITVELA TRUST LIVE</div><h2 class="pv-title">${esc(r.title)}</h2>
-          ${r.detail ? `<p class="pv-meta">${esc(r.detail)}</p>` : ''}<p class="pv-mute pv-say">Plays in YouTube's official player after Watch is pressed. Nothing autoplays, and nothing is downloaded or stored.</p>
+          ${r.detail ? `<p class="pv-meta">${esc(r.detail)}</p>` : ''}<p class="pv-mute pv-say">Plays in YouTube's official player as soon as Watch is pressed. Nothing is downloaded or stored.</p>
           <p class="pv-mute">Amritvela Trust · plays from YouTube</p></div>`;
       case 'tv_lists': {
         const l = tvLines(r);

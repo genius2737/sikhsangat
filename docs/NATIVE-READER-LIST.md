@@ -2667,18 +2667,17 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | done | ਹੋ ਗਿਆ | हो गया |
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | All the words, in plain English | ਸਾਰੇ ਸ਼ਬਦਾਂ ਦੇ ਅਰਥ, ਸੌਖੀ ਬੋਲੀ ਵਿੱਚ | सभी शब्दों के अर्थ, सरल भाषा में |
 | src/harmonium/tutor.tsx (Learn Harmonium, Start here: the drawn harmonium, the bellows pad and the taal pad) (NEW DRAFT) | next | ਅਗਲੀ | अगली |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The trust streams every day on its YouTube channel, with Sukhmani Sahib paath and live kirtan. Watch it here, with nothing to install. | ਟਰੱਸਟ ਹਰ ਰੋਜ਼ ਆਪਣੇ YouTube ਚੈਨਲ ਤੇ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦੇ ਪਾਠ ਅਤੇ ਲਾਈਵ ਕੀਰਤਨ ਦਾ ਪ੍ਰਸਾਰਣ ਕਰਦਾ ਹੈ। ਇੱਥੇ ਹੀ ਵੇਖੋ, ਕੁਝ ਇੰਸਟਾਲ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ। | ट्रस्ट हर रोज़ अपने YouTube चैनल पर सुखमनी साहिब के पाठ और लाइव कीर्तन का प्रसारण करता है। यहीं देखें, कुछ इंस्टॉल करने की ज़रूरत नहीं। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watch | ਵੇਖੋ | देखें |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loads the YouTube player for the AMRITVELA TRUST LIVE channel. Nothing plays until you press play. | AMRITVELA TRUST LIVE ਚੈਨਲ ਦਾ YouTube ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | AMRITVELA TRUST LIVE चैनल का YouTube प्लेयर खोलता है। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The player loads when you tap Watch. Nothing plays until you press play. | "ਵੇਖੋ" ਦਬਾਉਣ ਤੇ ਪਲੇਅਰ ਖੁੱਲ੍ਹਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ "ਚਲਾਓ" ਨਹੀਂ ਦਬਾਉਂਦੇ, ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ। | "देखें" दबाने पर प्लेयर खुलता है। जब तक आप "चलाएँ" नहीं दबाते, कुछ नहीं चलता। |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Loading the YouTube player | YouTube ਪਲੇਅਰ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | YouTube प्लेयर खुल रहा है |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Opens the video here and plays it. | ਵੀਡੀਓ ਇੱਥੇ ਖੋਲ੍ਹ ਕੇ ਚਲਾਉਂਦਾ ਹੈ। | वीडियो यहीं खोलकर चलाता है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Videos play from YouTube, in YouTube’s own player inside the app. Each one names its channel. We are not affiliated with YouTube or the channels. | ਵੀਡੀਓ YouTube ਤੋਂ, ਐਪ ਦੇ ਅੰਦਰ YouTube ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ। ਹਰ ਵੀਡੀਓ ਨਾਲ ਉਸਦੇ ਚੈਨਲ ਦਾ ਨਾਂ ਹੈ। ਸਾਡਾ YouTube ਜਾਂ ਇਨ੍ਹਾਂ ਚੈਨਲਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ ਹੈ। | वीडियो YouTube से, ऐप के अंदर YouTube के अपने प्लेयर में चलते हैं। हर वीडियो के साथ उसके चैनल का नाम है। हमारा YouTube या इन चैनलों से कोई संबंध नहीं है। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | This video cannot play here just now. | ਇਹ ਵੀਡੀਓ ਇਸ ਵੇਲੇ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। | यह वीडियो इस समय यहाँ नहीं चल सकता। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Checking whether the channel is live now. | ਵੇਖ ਰਹੇ ਹਾਂ ਕਿ ਚੈਨਲ ਹੁਣ ਲਾਈਵ ਹੈ ਜਾਂ ਨਹੀਂ। | देख रहे हैं कि चैनल अभी लाइव है या नहीं। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watching live | ਲਾਈਵ ਵੇਖ ਰਹੇ ਹੋ | लाइव देख रहे हैं |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | This is the channel’s live stream right now. | ਇਹ ਚੈਨਲ ਦਾ ਇਸ ਵੇਲੇ ਦਾ ਲਾਈਵ ਪ੍ਰਸਾਰਣ ਹੈ। | यह चैनल का इस समय का लाइव प्रसारण है। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Watching a recent video | ਹਾਲ ਦੀ ਵੀਡੀਓ ਵੇਖ ਰਹੇ ਹੋ | हाल का वीडियो देख रहे हैं |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The channel is not live right now, so these are its latest videos. | ਚੈਨਲ ਇਸ ਵੇਲੇ ਲਾਈਵ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਉਸ ਦੀਆਂ ਸਭ ਤੋਂ ਨਵੀਆਂ ਵੀਡੀਓ ਹਨ। | चैनल इस समय लाइव नहीं है, इसलिए ये उसके सबसे नए वीडियो हैं। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The video could not be shown here | ਵੀਡੀਓ ਇੱਥੇ ਨਹੀਂ ਦਿਖਾਈ ਜਾ ਸਕੀ | वीडियो यहाँ नहीं दिखाया जा सका |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Check the connection and try again, or try the YouTube rows under More from the trust. | ਕਨੈਕਸ਼ਨ ਵੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ "ਟਰੱਸਟ ਵੱਲੋਂ ਹੋਰ" ਹੇਠਾਂ YouTube ਵਾਲੀਆਂ ਕਤਾਰਾਂ ਵੇਖੋ। | कनेक्शन देखें और फिर से कोशिश करें, या "ट्रस्ट की ओर से और" के नीचे YouTube वाली पंक्तियाँ देखें। |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Check the connection and try again, or try the rows under More from the trust. | ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ "ਟਰੱਸਟ ਵੱਲੋਂ ਹੋਰ" ਹੇਠਾਂ ਵਾਲੀਆਂ ਕਤਾਰਾਂ ਵੇਖੋ। | इंटरनेट देखें और फिर से कोशिश करें, या "ट्रस्ट की ओर से और" के नीचे की पंक्तियाँ देखें। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Amritvela is provided by Amritvela Trust. Videos play from YouTube. We are not affiliated with them. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ, ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਵੱਲੋਂ ਹੈ। ਵੀਡੀਓ YouTube ਤੋਂ ਚੱਲਦੀਆਂ ਹਨ। ਸਾਡਾ ਉਨ੍ਹਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ ਹੈ। | अमृत वेला, अमृत वेला ट्रस्ट की ओर से है। वीडियो YouTube से चलते हैं। हमारा उनसे कोई संबंध नहीं है। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Amritvela Trust is not switched on in this version of the app. | ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप के इस रूप में अमृत वेला ट्रस्ट चालू नहीं है। |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Listen: kirtan on SoundCloud | ਸੁਣੋ: SoundCloud ਉੱਤੇ ਕੀਰਤਨ | सुनें: SoundCloud पर कीर्तन |
@@ -2694,7 +2693,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | The trust’s own account | ਟਰੱਸਟ ਦਾ ਆਪਣਾ ਖਾਤਾ | ट्रस्ट का अपना खाता |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Albums, in Apple Music’s player (previews unless signed in to Apple Music) | ਐਲਬਮ, Apple Music ਦੇ ਪਲੇਅਰ ਵਿੱਚ (Apple Music ਵਿੱਚ ਸਾਈਨ-ਇਨ ਬਿਨਾਂ ਸਿਰਫ਼ ਝਲਕ) | एल्बम, Apple Music के प्लेयर में (Apple Music में साइन-इन के बिना केवल झलक) |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Plays here, in the provider's own player. | ਇੱਥੇ ਹੀ, ਸਰੋਤ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ। | यहीं, स्रोत के अपने प्लेयर में चलता है। |
-| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | {title}: YouTube video player | {title}: YouTube ਵੀਡੀਓ ਪਲੇਅਰ | {title}: YouTube वीडियो प्लेयर |
+| src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | {title}: video | {title}: ਵੀਡੀਓ | {title}: वीडियो |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | {title}: SoundCloud player | {title}: SoundCloud ਪਲੇਅਰ | {title}: SoundCloud प्लेयर |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Recordings from the Trust | ਟਰੱਸਟ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | ट्रस्ट की रिकॉर्डिंग |
 | src/amritvela/logic.ts, local.ts (Amritvela Trust: the player, loading, offline and nothing found) (NEW DRAFT) | Recording by Amritvela Trust. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ ਦੀ ਰਿਕਾਰਡਿੰਗ। | अमृत वेला ट्रस्ट की रिकॉर्डिंग। |
@@ -3587,7 +3586,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/voice.tsx (Hear your lessons) (NEW DRAFT) | It says letter names and Sa Re Ga Ma nearly right, not exactly. Learn their exact sound from a Punjabi speaker or a teacher. | ਇਹ ਅੱਖਰਾਂ ਦੇ ਨਾਂ ਅਤੇ ਸਾ ਰੇ ਗਾ ਮਾ ਲਗਭਗ ਠੀਕ ਬੋਲਦੀ ਹੈ, ਬਿਲਕੁਲ ਨਹੀਂ। ਸਹੀ ਆਵਾਜ਼ ਪੰਜਾਬੀ ਬੋਲਣ ਵਾਲੇ ਜਾਂ ਅਧਿਆਪਕ ਤੋਂ ਸਿੱਖੋ। | यह अक्षरों के नाम और सा रे गा मा लगभग सही बोलती है, बिल्कुल नहीं। सही आवाज़ पंजाबी बोलने वाले या शिक्षक से सीखें। |
 | src/vyakhya/logic.ts, app/vyakhya/index.tsx (Vyakhya) (NEW DRAFT) | Every bani and every part of Guru Granth Sahib, explained. Choose one to listen or read. | ਹਰ ਬਾਣੀ ਅਤੇ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਹਰ ਹਿੱਸੇ ਦੀ ਵਿਆਖਿਆ। ਸੁਣਨ ਜਾਂ ਪੜ੍ਹਨ ਲਈ ਕੋਈ ਚੁਣੋ। | हर बाणी और गुरु ग्रंथ साहिब के हर हिस्से की व्याख्या। सुनने या पढ़ने के लिए कोई चुनें। |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Sukhmani Sahib paath and live kirtan from the trust, every day. Watch it here in the app. | ਟਰੱਸਟ ਵੱਲੋਂ ਹਰ ਰੋਜ਼ ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ ਅਤੇ ਸਿੱਧਾ ਕੀਰਤਨ। ਇੱਥੇ ਐਪ ਵਿੱਚ ਹੀ ਦੇਖੋ। | ट्रस्ट की ओर से हर रोज़ सुखमनी साहिब का पाठ और सीधा कीर्तन। यहीं ऐप में देखें। |
-| src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Then press play in the picture that opens. | ਫਿਰ ਖੁੱਲ੍ਹੀ ਤਸਵੀਰ ਵਿੱਚ ਚਲਾਉਣ ਵਾਲਾ ਬਟਨ ਦਬਾਓ। | फिर खुली तस्वीर में चलाने वाला बटन दबाएँ। |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Opening the video | ਵੀਡੀਓ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ | वीडियो खुल रहा है |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | One moment, looking whether it is live now. | ਇੱਕ ਪਲ, ਦੇਖ ਰਹੇ ਹਾਂ ਕਿ ਇਹ ਹੁਣ ਸਿੱਧਾ ਚੱਲ ਰਿਹਾ ਹੈ ਜਾਂ ਨਹੀਂ। | एक पल, देख रहे हैं कि यह अभी सीधा चल रहा है या नहीं। |
 | src/amritvela/logic.ts, app/amritvela.tsx (Amritvela Trust) (NEW DRAFT) | Listen to their kirtan | ਇਨ੍ਹਾਂ ਦਾ ਕੀਰਤਨ ਸੁਣੋ | इनका कीर्तन सुनें |
@@ -3855,9 +3853,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/journeys.tsx (NEW DRAFT) | Ang {from} to {to} | ਅੰਗ {from} ਤੋਂ {to} | अंग {from} से {to} |
 | src/nitnem/PolishRows.tsx (the card at the top of Nitnem; {part} is Morning Nitnem, Evening Nitnem or Night Nitnem) (NEW DRAFT) | {part}: read for today | {part} ਅੱਜ ਪੜ੍ਹ ਲਿਆ | {part} आज पढ़ लिया |
 | app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | SGPC Live Kirtan, Sri Harmandir Sahib | ਸਿੱਧਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ (SGPC) | सीधा कीर्तन, श्री हरिमंदर साहिब (SGPC) |
-| app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | SGPC Live Kirtan, Sri Harmandir Sahib (YouTube) | ਸਿੱਧਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ (YouTube) | सीधा कीर्तन, श्री हरिमंदर साहिब (YouTube) |
+| app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | SGPC Live Kirtan, Sri Harmandir Sahib (video) | ਸਿੱਧਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ (ਵੀਡੀਓ) | सीधा कीर्तन, श्री हरिमंदर साहिब (वीडियो) |
+| app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | video | ਵੀਡੀਓ | वीडियो |
 | app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | SGPC, Sri Amritsar | SGPC, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ | SGPC, श्री अमृतसर |
-| app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | SGPC, Sri Amritsar (YouTube) | SGPC, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ (YouTube) | SGPC, श्री अमृतसर (YouTube) |
 | app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | Live from Sachkhand Sri Harmandir Sahib, Sri Amritsar | ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ ਤੋਂ ਸਿੱਧਾ | सचखंड श्री हरिमंदर साहिब, श्री अमृतसर से सीधा |
 | app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | All Gurbani Styles | ਹਰ ਤਰ੍ਹਾਂ ਦਾ ਕੀਰਤਨ | हर तरह का कीर्तन |
 | app/radio.tsx, app/(tabs)/listen.tsx, src/listen/NowPlaying.tsx (the names of the stations in Punjabi and Hindi; the English name comes from the dashboard, where a Gurmukhi name written on the station goes before these) (NEW DRAFT) | Western - Non Traditional | ਪੱਛਮੀ ਅੰਦਾਜ਼ ਦਾ ਕੀਰਤਨ | पश्चिमी अंदाज़ का कीर्तन |
@@ -4665,7 +4663,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Zafarnama | ਜ਼ਫ਼ਰਨਾਮਹ | ज़फ़रनामह |
 | src/sources/logic.ts: where a text of Dasam Bani starts (the Hindi is the new draft; the Punjabi is BaniDB's page heading) (NEW DRAFT) | Hikayatan | ਹਿਕਾਇਤਾਂ | हिकायतां |
 
-## Listening screens: drafts for a native reader (517)
+## Listening screens: drafts for a native reader (519)
 
 Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the player and Sing. Every line is a DRAFT written on 24 Dec 2026, NOT read by a native speaker. They are in src/listen/words.ts and show only with feat_chrome_i18n on and Punjabi or Hindi as the app language. No Gurbani, BaniDB text or person's name is in them. When a line is checked, correct it in src/listen/words.ts and run this script again.
 
@@ -4699,7 +4697,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Stations on their own sites | ਆਪਣੀਆਂ ਸਾਈਟਾਂ ਉੱਤੇ ਸਟੇਸ਼ਨ | अपनी साइटों पर स्टेशन | draft, needs a native reader |
 | Kirtan on official sites | ਅਧਿਕਾਰਤ ਸਾਈਟਾਂ ਉੱਤੇ ਕੀਰਤਨ | आधिकारिक साइटों पर कीर्तन | draft, needs a native reader |
 | This link could not be opened in the app. You can visit {host} yourself. | ਇਹ ਲਿੰਕ ਐਪ ਵਿੱਚ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਤੁਸੀਂ ਆਪ {host} ਉੱਤੇ ਜਾ ਸਕਦੇ ਹੋ। | यह लिंक ऐप में नहीं खुल सका। आप स्वयं {host} पर जा सकते हैं। | draft, needs a native reader |
-| Opens the Amritvela screen, where it plays from YouTube. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਸਕਰੀਨ ਖੁੱਲ੍ਹਦੀ ਹੈ, ਜਿੱਥੇ ਇਹ ਯੂਟਿਊਬ ਤੋਂ ਚੱਲਦਾ ਹੈ। | अमृत वेला स्क्रीन खुलती है, जहाँ यह यूट्यूब से चलता है। | draft, needs a native reader |
+| Opens the Amritvela screen, where it plays. | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਪੇਜ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਇਹ ਉੱਥੇ ਚੱਲਦਾ ਹੈ। | अमृत वेला पेज खुलता है, यह वहीं चलता है। | draft, needs a native reader |
 | Opens the Amritvela screen | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਸਕਰੀਨ ਖੁੱਲ੍ਹਦੀ ਹੈ | अमृत वेला स्क्रीन खुलती है | draft, needs a native reader |
 | Opens {host} | {host} ਖੁੱਲ੍ਹਦਾ ਹੈ | {host} खुलता है | draft, needs a native reader |
 | Plays here | ਇੱਥੇ ਚੱਲਦਾ ਹੈ | यहीं चलता है | draft, needs a native reader |
@@ -4864,7 +4862,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Official player | ਅਧਿਕਾਰਤ ਪਲੇਅਰ | आधिकारिक प्लेयर | draft, needs a native reader |
 | Close the station's player | ਸਟੇਸ਼ਨ ਦਾ ਪਲੇਅਰ ਬੰਦ ਕਰੋ | स्टेशन का प्लेयर बंद करें | draft, needs a native reader |
 | Source: {credit} | ਸਰੋਤ: {credit} | स्रोत: {credit} | draft, needs a native reader |
-| Sets YouTube's own player volume for this station. Not your phone's volume. | ਇਸ ਸਟੇਸ਼ਨ ਲਈ YouTube ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਦੀ ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ। ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। | इस स्टेशन के लिए YouTube के अपने प्लेयर की आवाज़ तय करता है। आपके फ़ोन की आवाज़ नहीं। | draft, needs a native reader |
+| Sets the volume of this station. Not your phone's volume. | ਇਸ ਸਟੇਸ਼ਨ ਦੀ ਆਵਾਜ਼ ਘੱਟ ਵੱਧ ਕਰਦਾ ਹੈ, ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਨਹੀਂ। | इस स्टेशन की आवाज़ कम ज़्यादा करता है, आपके फ़ोन की नहीं। | draft, needs a native reader |
 | Volume: use the station player's own control or your phone's buttons. The app's Volume button does not reach this player. | ਆਵਾਜ਼: ਸਟੇਸ਼ਨ ਪਲੇਅਰ ਦਾ ਆਪਣਾ ਕੰਟਰੋਲ ਜਾਂ ਆਪਣੇ ਫ਼ੋਨ ਦੇ ਬਟਨ ਵਰਤੋ। ਐਪ ਦਾ ਆਵਾਜ਼ ਬਟਨ ਇਸ ਪਲੇਅਰ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚਦਾ। | आवाज़: स्टेशन प्लेयर का अपना नियंत्रण या अपने फ़ोन के बटन इस्तेमाल करें। ऐप का आवाज़ बटन इस प्लेयर तक नहीं पहुँचता। | draft, needs a native reader |
 | This station's player has its own volume control. The app's Volume does not reach it here: use the player's control or your phone's buttons. | ਇਸ ਸਟੇਸ਼ਨ ਦੇ ਪਲੇਅਰ ਦਾ ਆਪਣਾ ਆਵਾਜ਼ ਕੰਟਰੋਲ ਹੈ। ਐਪ ਦੀ ਆਵਾਜ਼ ਇੱਥੇ ਇਸ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚਦੀ: ਪਲੇਅਰ ਦਾ ਕੰਟਰੋਲ ਜਾਂ ਆਪਣੇ ਫ਼ੋਨ ਦੇ ਬਟਨ ਵਰਤੋ। | इस स्टेशन के प्लेयर का अपना आवाज़ नियंत्रण है। ऐप की आवाज़ यहाँ इस तक नहीं पहुँचती: प्लेयर का नियंत्रण या अपने फ़ोन के बटन इस्तेमाल करें। | draft, needs a native reader |
 | Volume | ਆਵਾਜ਼ | आवाज़ | draft, needs a native reader |
@@ -4879,7 +4877,9 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Louder, now {level} | ਆਵਾਜ਼ ਵਧਾਓ, ਹੁਣ {level} | आवाज़ बढ़ाएँ, अभी {level} | draft, needs a native reader |
 | Sets the recordings this app plays (Listen, Library, Paath, Katha, karaoke, Learn clips), not your phone's volume. The harmonium and Affirmations keep their own sound settings; spoken voices follow the phone's volume. | ਇਹ ਐਪ ਜੋ ਰਿਕਾਰਡਿੰਗਾਂ ਚਲਾਉਂਦੀ ਹੈ (ਸੁਣੋ, ਲਾਇਬ੍ਰੇਰੀ, ਪਾਠ, ਕਥਾ, ਕਰਾਓਕੇ, ਸਿੱਖਣ ਦੀਆਂ ਕਲਿੱਪਾਂ) ਉਨ੍ਹਾਂ ਦੀ ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ, ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਅਫ਼ਰਮੇਸ਼ਨਾਂ ਦੀਆਂ ਆਪਣੀਆਂ ਆਵਾਜ਼ ਸੈਟਿੰਗਾਂ ਹਨ; ਬੋਲੀਆਂ ਆਵਾਜ਼ਾਂ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਮੁਤਾਬਕ ਚੱਲਦੀਆਂ ਹਨ। | यह ऐप जो रिकॉर्डिंग चलाता है (सुनें, लाइब्रेरी, पाठ, कथा, कराओके, सीखने की क्लिप) उनकी आवाज़ तय करता है, आपके फ़ोन की आवाज़ नहीं। हारमोनियम और अफ़र्मेशन की अपनी आवाज़ सेटिंग हैं; बोली गई आवाज़ें फ़ोन की आवाज़ के अनुसार चलती हैं। | draft, needs a native reader |
 | On iPhone and iPad the browser uses only the phone's side buttons for volume, so this page cannot set a level. Mute works. | iPhone ਅਤੇ iPad ਉੱਤੇ ਬ੍ਰਾਊਜ਼ਰ ਆਵਾਜ਼ ਲਈ ਸਿਰਫ਼ ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਪੰਨਾ ਪੱਧਰ ਤੈਅ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਚੁੱਪ ਕੰਮ ਕਰਦਾ ਹੈ। | iPhone और iPad पर ब्राउज़र आवाज़ के लिए केवल फ़ोन के किनारे वाले बटन इस्तेमाल करता है, इसलिए यह पेज स्तर तय नहीं कर सकता। म्यूट काम करता है। | draft, needs a native reader |
-| On iPhone and iPad, YouTube's player ignores a volume level set by an app: use the phone's side buttons. The app's Mute works. | iPhone ਅਤੇ iPad ਉੱਤੇ YouTube ਦਾ ਪਲੇਅਰ ਕਿਸੇ ਐਪ ਵੱਲੋਂ ਤੈਅ ਆਵਾਜ਼ ਨਹੀਂ ਮੰਨਦਾ: ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤੋ। ਐਪ ਦਾ ਚੁੱਪ ਕੰਮ ਕਰਦਾ ਹੈ। | iPhone और iPad पर YouTube का प्लेयर किसी ऐप की तय की गई आवाज़ नहीं मानता: फ़ोन के किनारे वाले बटन इस्तेमाल करें। ऐप का म्यूट काम करता है। | draft, needs a native reader |
+| On iPhone and iPad a video does not follow this volume: use the phone's side buttons. Mute works. | iPhone ਅਤੇ iPad ਉੱਤੇ ਵੀਡੀਓ ਇਹ ਆਵਾਜ਼ ਨਹੀਂ ਮੰਨਦੀ: ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤੋ। ਚੁੱਪ ਕਰਨ ਵਾਲਾ ਬਟਨ ਕੰਮ ਕਰਦਾ ਹੈ। | iPhone और iPad पर वीडियो यह आवाज़ नहीं मानता: फ़ोन के किनारे वाले बटन इस्तेमाल करें। आवाज़ बंद करने का बटन काम करता है। | draft, needs a native reader |
+| Sets the volume of this video. | ਇਸ ਵੀਡੀਓ ਦੀ ਆਵਾਜ਼ ਘੱਟ ਵੱਧ ਕਰਦਾ ਹੈ। | इस वीडियो की आवाज़ कम ज़्यादा करता है। | draft, needs a native reader |
+| The volume can also be changed in the video itself. Not your phone's volume. | ਆਵਾਜ਼ ਵੀਡੀਓ ਦੇ ਅੰਦਰੋਂ ਵੀ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ। ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ। | आवाज़ वीडियो के अंदर से भी बदली जा सकती है। यह आपके फ़ोन की आवाज़ नहीं है। | draft, needs a native reader |
 | On iPhone and iPad, SoundCloud's player ignores volume set by an app: use its own controls or the phone's side buttons. | iPhone ਅਤੇ iPad ਉੱਤੇ SoundCloud ਦਾ ਪਲੇਅਰ ਕਿਸੇ ਐਪ ਵੱਲੋਂ ਤੈਅ ਆਵਾਜ਼ ਨਹੀਂ ਮੰਨਦਾ: ਇਸ ਦੇ ਆਪਣੇ ਕੰਟਰੋਲ ਜਾਂ ਫ਼ੋਨ ਦੇ ਪਾਸੇ ਵਾਲੇ ਬਟਨ ਵਰਤੋ। | iPhone और iPad पर SoundCloud का प्लेयर किसी ऐप की तय की गई आवाज़ नहीं मानता: इसके अपने नियंत्रण या फ़ोन के किनारे वाले बटन इस्तेमाल करें। | draft, needs a native reader |
 | Step {n}%. | ਕਦਮ {n}%। | कदम {n}%। | draft, needs a native reader |
 | Even volume | ਇੱਕਸਾਰ ਆਵਾਜ਼ | एक समान आवाज़ | draft, needs a native reader |
@@ -5164,7 +5164,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Amritvela live kirtan | ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਲਾਈਵ ਕੀਰਤਨ | अमृत वेला लाइव कीर्तन | draft, needs a native reader |
 | Opens SikhNet radio | SikhNet ਰੇਡੀਓ ਖੁੱਲ੍ਹਦਾ ਹੈ | SikhNet रेडियो खुलता है | draft, needs a native reader |
 | Opens the SGPC website | SGPC ਦੀ ਵੈੱਬਸਾਈਟ ਖੁੱਲ੍ਹਦੀ ਹੈ | SGPC की वेबसाइट खुलती है | draft, needs a native reader |
-| Opens SGPC on YouTube | YouTube ਉੱਤੇ SGPC ਖੁੱਲ੍ਹਦਾ ਹੈ | YouTube पर SGPC खुलता है | draft, needs a native reader |
+| Opens SGPC’s live video | SGPC ਦੀ ਸਿੱਧੀ ਵੀਡੀਓ ਖੁੱਲ੍ਹਦੀ ਹੈ | SGPC का सीधा वीडियो खुलता है | draft, needs a native reader |
 | Opens the station’s website | ਸਟੇਸ਼ਨ ਦੀ ਵੈੱਬਸਾਈਟ ਖੁੱਲ੍ਹਦੀ ਹੈ | स्टेशन की वेबसाइट खुलती है | draft, needs a native reader |
 | Couldn't play · tap to retry | ਚੱਲ ਨਹੀਂ ਸਕਿਆ · ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੋਹੋ | चल नहीं सका · दोबारा कोशिश के लिए छुएँ | draft, needs a native reader |
 | Pauses the station | ਸਟੇਸ਼ਨ ਨੂੰ ਰੋਕਦਾ ਹੈ | स्टेशन को रोकता है | draft, needs a native reader |
@@ -6061,13 +6061,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/index.tsx:41 | label | Nitnem |
-| app/(tabs)/index.tsx:41 | label | Guru Granth Sahib |
-| app/(tabs)/index.tsx:41 | label | Sankat Mochan Shabad |
-| app/(tabs)/index.tsx:41 | label | Gurdwaras |
-| app/(tabs)/index.tsx:42 | label | Simran |
-| app/(tabs)/index.tsx:42 | label | Calendar |
-| app/(tabs)/index.tsx:42 | label | Sakhis |
+| app/(tabs)/index.tsx:40 | label | Nitnem |
+| app/(tabs)/index.tsx:40 | label | Guru Granth Sahib |
+| app/(tabs)/index.tsx:40 | label | Sankat Mochan Shabad |
+| app/(tabs)/index.tsx:40 | label | Gurdwaras |
+| app/(tabs)/index.tsx:41 | label | Simran |
+| app/(tabs)/index.tsx:41 | label | Calendar |
+| app/(tabs)/index.tsx:41 | label | Sakhis |
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
 | app/(tabs)/nitnem.tsx:108 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:30 | title | Simran |

@@ -7,7 +7,6 @@ import { WebView, type WebViewNavigation } from 'react-native-webview';
 import Constants from 'expo-constants';
 import { isPlayerAddress, playerBaseUrl, playerHtml, readMessage, TEXT, type LiveReport } from './logic';
 
-import { radius } from '@/theme';
 import { useNoWayOut } from '@/links/noWayOut';
 import { useChrome } from '@/chrome/useChrome';
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier;
@@ -31,7 +30,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100, live, label }:
   };
 
   return (
-    <View style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', borderRadius: radius.card, overflow: 'hidden' }}>
+    <View style={{ width: '100%', aspectRatio: 16 / 9, minHeight: 200, backgroundColor: '#000' }}>
       <WebView {...noWayOut}
         ref={web}
         source={source}
@@ -44,14 +43,14 @@ export default function AmritvelaPlayer({ onReport, volume = 100, live, label }:
         onMessage={(e) => { const r = readMessage(e.nativeEvent.data); if (r) onReport(r); }}
         onError={() => onReport('failed')}
         allowsInlineMediaPlayback
-        mediaPlaybackRequiresUserAction
+        mediaPlaybackRequiresUserAction={false} // the press on Watch, or on the station, starts it
         allowsFullscreenVideo
         setSupportMultipleWindows={false}
         javaScriptEnabled
         domStorageEnabled
         cacheEnabled={false}
         incognito
-        accessibilityLabel={label || ct('{title}: YouTube video player', { title: ct(TEXT.title) })}
+        accessibilityLabel={label || ct('{title}: video', { title: ct(TEXT.title) })}
         style={{ flex: 1, backgroundColor: '#000' }}
       />
     </View>

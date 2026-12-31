@@ -25,8 +25,8 @@ import { RoutineCard } from '@/amritvela/RoutineCard';
 import { useChrome, useHeaderTitle, useWords } from '@/chrome/useChrome';
 
 // Amritvela Trust: watch the trust's own YouTube channel here, in YouTube's official embedded player.
-// The screen opens with a plain Watch button; the player loads only after that tap, and nothing plays
-// until the person presses YouTube's play button. It says whether this is live or a recent video.
+// The screen opens with a plain Watch button; the player loads only after that tap, which also starts it, and Close
+// puts it away. It says whether this is live or a recent video.
 // Nothing on this screen leaves the app (owner, 30 Nov 2026): "More from the trust" plays each channel or album in its
 // provider's official player inside the app (src/links/embed.ts), and there is no YouTube, SoundCloud or store button.
 export default function Amritvela() {
@@ -91,7 +91,6 @@ export default function Amritvela() {
               accessibilityLabel={`${TEXT.watch}. ${TEXT.watchHint}`}
               style={{ minHeight: 56, alignSelf: 'center', minWidth: 200 }}
             />
-            <Text style={[typo('small', TEXT.watchNote), { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{TEXT.watchNote}</Text>
           </>
         ) : (
           <>
@@ -105,6 +104,7 @@ export default function Amritvela() {
               </View>
             ) : null}
             {showPlayer ? <AmritvelaPlayer volume={ytVol} onReport={report} /> : null}
+            {showPlayer ? <Button title={ct('Close')} icon="close" tone="ghost" onPress={() => setMode('idle')} style={{ marginTop: 8 }} /> : null}
             {showPlayer ? <EmbedVolume who="YouTube" /> : null}
             {mode === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={watch} style={{ minHeight: 56 }} /> : null}
           </>
