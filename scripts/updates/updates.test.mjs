@@ -21,6 +21,10 @@ const { versionRow } = await import('../../src/updates/state.ts'), quiet = { rea
 assert.equal(versionRow(quiet).press, 'check'); assert.equal(versionRow({ ...quiet, checking: true }).press, null); assert.equal(versionRow({ ...quiet, getting: true, checking: true }).detail, 'A new version is coming. You can go on using the app.');
 assert.equal(versionRow({ ...quiet, asked: 'newest' }).detail, 'You have the newest version.'); assert.equal(versionRow({ ...quiet, asked: 'failed' }).press, 'check'); assert.equal(versionRow({ ...quiet, asked: 'failed', ready: true }).press, 'use');
 ok('Settings, About: the row for a new version says what is so');
+// The line and the row ask the same place whether an update waits (src/updates/ready.ts); the package's own hook can miss it at a slow start.
+for (const f of ['AppUpdate.tsx', 'useVersion.ts']) { const code = readFileSync(join(ROOT, 'src/updates', f), 'utf8'); assert.match(code, /useUpdateReady\(\)/, f); assert.doesNotMatch(code, /isUpdatePending/, f); }
+assert.match(readFileSync(join(ROOT, 'node_modules/expo-updates/build/UpdatesEmitter.js'), 'utf8'), /export let latestContext[\s\S]*export const addUpdatesStateChangeListener/, 'src/updates/ready.ts needs both');
+ok('an update that is ready is never missed by the line at the bottom');
 const tmp = mkdtempSync(join(tmpdir(), 'updates-')), out = join(tmp, 'out'), data = join(tmp, 'data'), dir = join(data, 'app-updates', 'n1');
 mkdirSync(join(out, 'assets'), { recursive: true }); mkdirSync(data);
 const make = (js) => { writeFileSync(join(out, 'index.hbc'), js); writeFileSync(join(out, 'assets/aa'), 'font'); writeFileSync(join(out, 'metadata.json'), JSON.stringify({ fileMetadata: { android: { bundle: 'index.hbc', assets: [{ path: 'assets/aa', ext: 'ttf' }] } } })); return manifestOf(out, { runtime: 'n1', base: 'BASE', config: { name: 'x' } }); };
