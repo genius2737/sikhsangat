@@ -128,7 +128,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(capOk && V.phoneMix('silent').voice === 0.06 && V.tvMix('silent').voice === 0 && V.tvMix('silent').noise === 0, 'every preview volume stays under the app cap (phone 80%, TV 50%); phone Silent is quiet; TV Silent is silent');
   const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
   // Affirmations: a choice changed while the lines run (the language above all) takes effect at once.
-  assert.match(html, /const again = \(\) => \{ if \(run\) \$\('#pvPlay'\)\.click\(\); \};/); assert.match(html, /'#pvSpeed', '#pvLang', '#pvVoice', '#pvVol'\]\) \{ const el = \$\(id\); if \(el\) el\.onchange = again;/);
+  ok(/const again = \(\) => \{ if \(run\) \$\('#pvPlay'\)\.click\(\); \};/.test(html) && /'#pvSpeed', '#pvLang', '#pvVoice', '#pvVol'\]\) \{ const el = \$\(id\); if \(el\) el\.onchange = again;/.test(html), 'the affirmation preview starts again when its language, mode, speed, voice or volume is changed');
   ok(/Before the first run/.test(html) && /class="stop" id="pvStop"/.test(html) && /e\.key === 'Escape'/.test(html) && /flashLimiter\(\)/.test(html), 'the dashboard warns before the first run, always shows Stop, stops on Esc and limits flashes again');
 
   // ---------- item previews ----------
