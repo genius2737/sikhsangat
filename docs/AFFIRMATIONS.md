@@ -8,7 +8,7 @@ Short, kind sentences shown one at a time, with optional sound. Our own design, 
 
 ## What it does
 
-- **Themes**: calm, confidence, gratitude, health, focus, sleep, courage. 100 original affirmations in plain English (`src/affirmations/words.ts`), 12 to 15 per theme.
+- **Themes**: calm, confidence, gratitude, health, focus, sleep, courage. 100 original affirmations in plain English, Punjabi and Hindi (`src/affirmations/words.ts`), 12 to 15 per theme.
 - **Player** (`app/affirmations/play.tsx`): one line at a time with a gentle fade (no fade with Reduce Motion on). Speed (slow, normal, quick; long lines get extra time), text size, five colour choices, dark mode, Punjabi under the English if wanted. The full list of words is always on screen below the player, with the current line highlighted, and again in **What's playing** (list, current line, mode, voice and its volume, background sound and its volume, sleep timer).
 - **Sound, all optional and free**:
   - the phone's voice (`expo-speech`), reading the same words, with its own volume;
@@ -34,7 +34,8 @@ At first use the app shows a short note, which must be accepted before anything 
 
 ## For a reviewer
 
-- **Punjabi**: every Punjabi line is our own first version and is marked `paStatus: 'needs-review'`. Most are written to read the same for any speaker (no he/she verb endings). Please check wording and tone, then change the status to `'reviewed'`.
+- **Languages**: on a Punjabi or Hindi page every ready line is shown and spoken in that language. A line is read only by a voice of its own language (`speak.ts`); with none on the phone the page says so (`VoiceNote.tsx`) and shows it. A line the person wrote is never changed. A recording belongs to one language of a ready line. Every line can be changed in App words. Checks: `languages.test.mjs`, `npm run test:affirm-languages-web`.
+- **Punjabi and Hindi**: every line is our own first version and is marked `paStatus` / `hiStatus: 'needs-review'`. Most are written to read the same for any speaker (no he/she verb endings). Please check wording and tone, then change the status to `'reviewed'`.
 - Try on a real phone: background playback with the screen off (with a background sound, and with the phone's voice only), recording and playing back a line, the reminder, and the Silent mode volumes.
 
 ## Files

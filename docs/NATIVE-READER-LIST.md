@@ -5987,9 +5987,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/affirmations/voice.tsx:52 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:54 | label | ${plusLabel}: ${label} |
-| app/affirmations/voice.tsx:199 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
+| app/affirmations/voice.tsx:61 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:63 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:214 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 
 ### Learn Gurmukhi / Punjabi (3)
 
@@ -6070,15 +6070,15 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/account.tsx:104 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
 | app/affirmations/index.tsx:77 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
-| app/affirmations/list.tsx:230 | label | ${L(EDIT.lineOn)}: ${l.text} |
-| app/affirmations/list.tsx:232 | label | ${L(EDIT.restoreLine)}: ${l.text} |
-| app/affirmations/list.tsx:233 | label | ${S.moveUp}: ${l.text} |
-| app/affirmations/list.tsx:234 | label | ${S.moveDown}: ${l.text} |
+| app/affirmations/list.tsx:233 | label | ${L(EDIT.lineOn)}: ${l.text} |
+| app/affirmations/list.tsx:235 | label | ${L(EDIT.restoreLine)}: ${l.text} |
+| app/affirmations/list.tsx:236 | label | ${S.moveUp}: ${l.text} |
+| app/affirmations/list.tsx:237 | label | ${S.moveDown}: ${l.text} |
 | app/affirmations/lists.tsx:57 | label | ${S.moveUp}: ${l.name} |
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
-| app/affirmations/play.tsx:149 | accessibilityLabel | ${S.textSize} ${size} |
-| app/affirmations/play.tsx:237 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
-| app/affirmations/settings.tsx:147 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/play.tsx:158 | accessibilityLabel | ${S.textSize} ${size} |
+| app/affirmations/play.tsx:246 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
+| app/affirmations/settings.tsx:155 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |

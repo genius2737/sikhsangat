@@ -54,7 +54,7 @@ export const V = {
   positionHelp: { en: 'Where on the screen the faint line appears.', pa: 'ਹਲਕੀ ਸਤਰ ਸਕਰੀਨ ਤੇ ਕਿੱਥੇ ਦਿਖਦੀ ਹੈ।', hi: 'हल्की पंक्ति स्क्रीन पर कहाँ दिखती है।' },
   // Font and colour
   preview: { en: 'Preview', pa: 'ਝਲਕ', hi: 'पूर्वावलोकन' },
-  sampleLine: { en: 'I am calm and steady.', pa: 'ਮੈਂ ਸ਼ਾਂਤ ਅਤੇ ਸਥਿਰ ਹਾਂ।', hi: 'मैं शांत और स्थिर हूँ।' },
+  sampleLine: { en: 'I am calm and steady.', pa: 'ਮੈਂ ਸ਼ਾਂਤ ਹਾਂ ਅਤੇ ਮੇਰਾ ਮਨ ਟਿਕਿਆ ਹੋਇਆ ਹੈ।', hi: 'मैं शांत हूँ और मेरा मन ठहरा हुआ है।' },
   size: { en: 'Text size', pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ', hi: 'अक्षरों का आकार' },
   colour: { en: 'Colour', pa: 'ਰੰਗ', hi: 'रंग' },
   colours: {
@@ -136,6 +136,20 @@ soft: { en: 'Softly', pa: 'ਹੌਲੀ', hi: 'धीमी' },
     en: 'This device has no voice available, so no voice can be played here.',
     pa: 'ਇਸ ਡਿਵਾਈਸ ਤੇ ਕੋਈ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ, ਇਸ ਲਈ ਇੱਥੇ ਆਵਾਜ਼ ਨਹੀਂ ਚਲਾਈ ਜਾ ਸਕਦੀ।',
     hi: 'इस डिवाइस पर कोई आवाज़ उपलब्ध नहीं है, इसलिए यहाँ आवाज़ नहीं चलाई जा सकती।',
+  },
+  // Punjabi or Hindi lines on a phone or browser that has no voice for them (VoiceNote.tsx).
+  noVoice: {
+    phone: {
+      pa: { en: 'This phone has no Punjabi voice. The Punjabi lines are shown, but not spoken.', pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਪੰਜਾਬੀ ਸਤਰਾਂ ਦਿਸਦੀਆਂ ਹਨ, ਪਰ ਬੋਲੀਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ।', hi: 'इस फ़ोन में पंजाबी आवाज़ नहीं है। पंजाबी पंक्तियाँ दिखती हैं, पर बोली नहीं जातीं।' },
+      hi: { en: 'This phone has no Hindi voice. The Hindi lines are shown, but not spoken.', pa: 'ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਿੰਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਹਿੰਦੀ ਸਤਰਾਂ ਦਿਸਦੀਆਂ ਹਨ, ਪਰ ਬੋਲੀਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ।', hi: 'इस फ़ोन में हिंदी आवाज़ नहीं है। हिंदी पंक्तियाँ दिखती हैं, पर बोली नहीं जातीं।' },
+    },
+    browser: {
+      pa: { en: 'This browser has no Punjabi voice. The Punjabi lines are shown, but not spoken.', pa: 'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਪੰਜਾਬੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਪੰਜਾਬੀ ਸਤਰਾਂ ਦਿਸਦੀਆਂ ਹਨ, ਪਰ ਬੋਲੀਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ।', hi: 'इस ब्राउज़र में पंजाबी आवाज़ नहीं है। पंजाबी पंक्तियाँ दिखती हैं, पर बोली नहीं जातीं।' },
+      hi: { en: 'This browser has no Hindi voice. The Hindi lines are shown, but not spoken.', pa: 'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਹਿੰਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਹਿੰਦੀ ਸਤਰਾਂ ਦਿਸਦੀਆਂ ਹਨ, ਪਰ ਬੋਲੀਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ।', hi: 'इस ब्राउज़र में हिंदी आवाज़ नहीं है। हिंदी पंक्तियाँ दिखती हैं, पर बोली नहीं जातीं।' },
+    },
+    addAndroid: { en: 'To add a voice: phone Settings, Text-to-speech, Speech Services by Google, Install voice data.', pa: 'ਆਵਾਜ਼ ਪਾਉਣ ਲਈ: ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ, Text-to-speech, Speech Services by Google, Install voice data.', hi: 'आवाज़ डालने के लिए: फ़ोन की सेटिंग, Text-to-speech, Speech Services by Google, Install voice data.' },
+    addIphone: { en: 'To add a Hindi voice: Settings, Accessibility, Spoken Content, Voices, Hindi.', pa: 'ਹਿੰਦੀ ਆਵਾਜ਼ ਪਾਉਣ ਲਈ: Settings, Accessibility, Spoken Content, Voices, Hindi.', hi: 'हिंदी आवाज़ डालने के लिए: Settings, Accessibility, Spoken Content, Voices, Hindi.' },
+    record: { en: 'You can also record the lines in your own voice.', pa: 'ਤੁਸੀਂ ਸਤਰਾਂ ਆਪਣੀ ਆਵਾਜ਼ ਵਿੱਚ ਵੀ ਰਿਕਾਰਡ ਕਰ ਸਕਦੇ ਹੋ।', hi: 'आप पंक्तियाँ अपनी आवाज़ में भी रिकॉर्ड कर सकते हैं।' },
   },
   // Mixer
   mixVoice: { en: 'Voice volume', pa: 'ਆਵਾਜ਼ ਦੀ ਉੱਚਾਈ', hi: 'आवाज़ की ऊँचाई' },

@@ -7,6 +7,7 @@ const artists = require('./artists');
 const adminplay = require('./adminplay');
 const { findRows, keyOf, soundScore } = require('./searchkey.js');
 const { isRemovedTrack } = require('./removed');
+const { mend } = require('./librarymended');
 
 const FORMAT = 'sangat-saathi-library';
 // The order headings are shown in the app. Unknown headings go after these, sorted.
@@ -221,7 +222,7 @@ function checkLibrary(lib) {
   const ids = new Set();
   // An older library.json may still list recordings the owner removed: they are left out, never served.
   const tracks = lib.tracks.filter((r) => !isRemovedTrack(r?.id)).map((r, i) => {
-    let t; try { t = fixCategoryArtist(cleanTrack(r)); } catch (e) { throw new Error(`Track #${i + 1}: ${e.message}`); }
+    let t; try { t = mend(fixCategoryArtist(cleanTrack(r))); } catch (e) { throw new Error(`Track #${i + 1}: ${e.message}`); }
     if (ids.has(t.id)) throw new Error(`Track #${i + 1}: duplicate id "${t.id}"`);
     ids.add(t.id); return t;
   });

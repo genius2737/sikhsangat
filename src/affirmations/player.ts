@@ -11,10 +11,12 @@ import * as Speech from 'expo-speech';
 import { useAudioPlayer } from 'expo-audio';
 import { useListen } from '@/listen/PlayerProvider';
 import { lockScreenTaken } from '@/listen/trackButtonsNative';
-import { flashAllowed, locate, mix, sleepDue, voiceFor, voiceIn, type Line, type Prefs } from './logic';
+import { flashAllowed, locate, mix, recordingId, sleepDue, voiceFor, voiceIn, type Line, type Prefs } from './logic';
 import { noiseBedUri } from './noise';
 import { CAN_SILENT_LINE, silentLine, silentOf } from '@/silent/make';
 import type { SilentNow } from './bgvoiceStore';
+import { langOf, voiceForText } from './speak';
+import { useVoices } from './voices';
 
 const TICK_MS = 250;
 
@@ -51,6 +53,8 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
     setNow(Date.now());
   }, []);
 
+  // The phone's voices, when the voice may be asked for: a Punjabi or Hindi line is read only by a voice of its language.
+  const voices = useVoices(voiceIn(volumes.mode, prefs.voice) !== 'off');
   const [silentNow, setSilentNow] = useState<SilentNow | null>(null);
   const turn = useRef(0);
   const stopVoice = useCallback(() => {
@@ -129,16 +133,20 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
   });
 
   // The voice reads each new line once, as it appears.
-  const lineKey = playing && pos.line ? `${pos.round}:${pos.index}:${pos.line.id}` : '';
+  // A Punjabi or Hindi line waits for the list of voices; an English one never did.
+  const waits = voices === null && !!pos.line && langOf(pos.line.text) !== 'en';
+  const lineKey = playing && pos.line && !waits ? `${pos.round}:${pos.index}:${pos.line.id}` : '';
   useEffect(() => {
     if (!lineKey || !pos.line) return;
     stopVoice();
-    const how = voiceFor(voiceIn(volumes.mode, prefs.voice), pos.line.id, recordings);
+    const how = voiceFor(voiceIn(volumes.mode, prefs.voice), recordingId(pos.line), recordings);
     if (!how || volumes.voice <= 0) return;
+    const by = how.kind === 'speech' ? voiceForText(pos.line.text, voices) : null;
+    if (how.kind === 'speech' && !by) return; // shown, not read: the page says so (VoiceNote)
     if (volumes.mode === 'still') {
       // Never the ordinary voice in its place: a line that cannot be made is left out.
       const my = turn.current, volume = volumes.voice;
-      (how.kind === 'file' ? silentOf(how.uri) : silentLine(pos.line.text, '', prefs.speed === 'slow' ? 0.85 : 0.95)).then((s) => {
+      (how.kind === 'file' ? silentOf(how.uri) : silentLine(pos.line.text, by!.voice, prefs.speed === 'slow' ? 0.85 : 0.95)).then((s) => {
         if (my !== turn.current) return;
         voice.replace({ uri: s.uri }); voice.volume = volume; voice.play();
         setSilentNow({ levels: s.levels, startedAt: Date.now(), seconds: s.seconds });
@@ -148,7 +156,7 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
     if (how.kind === 'file') {
       try { voice.replace({ uri: how.uri }); voice.volume = volumes.voice; voice.play(); } catch {}
     } else {
-      Speech.speak(pos.line.text, { volume: volumes.voice, rate: prefs.speed === 'slow' ? 0.85 : 0.95 });
+      Speech.speak(pos.line.text, { voice: by!.voice || undefined, language: by!.language, volume: volumes.voice, rate: prefs.speed === 'slow' ? 0.85 : 0.95 });
     }
   }, [lineKey, volumes.mode === 'still']);
   useEffect(() => { try { voice.volume = volumes.voice; } catch {} }, [voice, volumes.voice]);
