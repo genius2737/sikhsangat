@@ -17,6 +17,8 @@ import { adoptSession, getSession, stopSession, useBgVoice, useSession } from '.
 import { notificationWords } from './notice';
 import { RATE, effectiveVolume } from './bgvoice';
 import { native } from './bgvoiceNative';
+import { voiceForAll } from './speak';
+import { useVoices } from './voices';
 import { buildOverlay, mayDrawOver, needsRefresh, overlayState, type OverlayConfig } from './overlay';
 
 export default function OverlayDriver() {
@@ -78,6 +80,7 @@ export default function OverlayDriver() {
     return () => sub.remove();
   }, [live]);
 
+  const voices = useVoices(live && vp.voiceOn);
   const wantDraw = vp.overOtherApps && mayDrawOver(audio);
   useEffect(() => {
     if (!native || !live) { sent.current = null; return; }
@@ -88,7 +91,9 @@ export default function OverlayDriver() {
       try { allowed = native.canDrawOverlays(); inBuild = native.overlayInBuild(); } catch {}
       canDraw = overlayState({ os: 'android', hasNative: true, inBuild, wanted: true, noticeAccepted: ev.noticeAccepted, granted: allowed }) === 'ok';
     }
-    const voice = { on: vp.voiceOn && vp.source === 'device', volume: effectiveVolume(vp), rate: RATE[vp.speed], voiceId: vp.voiceId };
+    // The helper is told one voice. With none for the language of these lines it only shows them.
+    const by = voiceForAll(pool.map((l) => l.text), voices, vp.voiceId);
+    const voice = { on: vp.voiceOn && vp.source === 'device' && by !== null, volume: effectiveVolume(vp), rate: RATE[vp.speed], voiceId: by ?? '' };
     const send = () => {
       const cfg = buildOverlay({ pool, seed: session.seed, startedAt: session.startedAt, now: Date.now(), prefs: ev, dark, still, draw: canDraw, voice, allDay: vp.allDay, keepAwake: vp.voiceOn });
       if (!cfg) { sent.current = null; try { native!.overlayClear(); } catch {} return; }
@@ -102,7 +107,7 @@ export default function OverlayDriver() {
       if (e.action === 'tick' && sent.current && needsRefresh(sent.current, Date.now())) send();
     });
     return () => sub.remove();
-  }, [live, wantDraw, pool, session.seed, session.startedAt, ev.speed, ev.intervalSec, ev.opacity, ev.place, ev.size, ev.colour, ev.noticeAccepted, dark, still, vp.voiceOn, vp.source, vp.volume, vp.ownVolume, vp.speed, vp.voiceId, vp.allDay]);
+  }, [live, wantDraw, pool, session.seed, session.startedAt, ev.speed, ev.intervalSec, ev.opacity, ev.place, ev.size, ev.colour, ev.noticeAccepted, dark, still, vp.voiceOn, vp.source, vp.volume, vp.ownVolume, vp.speed, vp.voiceId, vp.allDay, voices]);
 
   // When a session ends (Stop, battery, the feature switched off) the helper's own Stop clears what it was given.
   return null;

@@ -1,7 +1,7 @@
 [
-  { "id": "af1", "text": "I am calm and steady", "category": "calm", "active": "yes" },
-  { "id": "af2", "text": "I breathe slowly and rest", "category": "calm", "active": "yes" },
-  { "id": "af3", "text": "I am thankful for today", "category": "gratitude", "active": "yes" },
-  { "id": "af4", "text": "I can take one small step", "category": "courage", "active": "yes" },
-  { "id": "af5", "text": "I am doing my best", "category": "courage", "active": "yes" }
+  { "id": "af1", "text": "I am calm and steady", "pa": "ਮੈਂ ਸ਼ਾਂਤ ਹਾਂ ਅਤੇ ਮੇਰਾ ਮਨ ਟਿਕਿਆ ਹੋਇਆ ਹੈ", "hi": "मैं शांत हूँ और मेरा मन ठहरा हुआ है", "category": "calm", "active": "yes" },
+  { "id": "af2", "text": "I breathe slowly and rest", "pa": "ਹੌਲੀ-ਹੌਲੀ ਸਾਹ, ਅਤੇ ਆਰਾਮ", "hi": "धीरे-धीरे साँस, और आराम", "category": "calm", "active": "yes" },
+  { "id": "af3", "text": "I am thankful for today", "pa": "ਅੱਜ ਦੇ ਦਿਨ ਲਈ ਧੰਨਵਾਦ", "hi": "आज के दिन के लिए धन्यवाद", "category": "gratitude", "active": "yes" },
+  { "id": "af4", "text": "I can take one small step", "pa": "ਇੱਕ ਛੋਟਾ ਕਦਮ ਮੇਰੇ ਹੱਥ ਵਿੱਚ ਹੈ", "hi": "एक छोटा क़दम मेरे हाथ में है", "category": "courage", "active": "yes" },
+  { "id": "af5", "text": "I am doing my best", "pa": "ਮੇਰੇ ਵੱਲੋਂ ਪੂਰੀ ਕੋਸ਼ਿਸ਼ ਹੈ", "hi": "मेरी तरफ़ से पूरी कोशिश है", "category": "courage", "active": "yes" }
 ]

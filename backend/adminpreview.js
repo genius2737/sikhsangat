@@ -506,7 +506,7 @@
       }
       case 'affirmations':
         return `<div class="pv-body"><div class="pv-over ink">THEME</div><h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${(r.lines || []).length} affirmations built into the app</p>
-          <ol class="pv-list">${(r.lines || []).map((x) => `<li>${esc(x.en)}${x.pa ? `<div class="pv-gur sm">${esc(x.pa)}</div>` : ''}</li>`).join('')}</ol></div>`;
+          <ol class="pv-list">${(r.lines || []).map((x) => `<li>${esc(x.en)}${x.pa ? `<div class="pv-gur sm" lang="pa">${esc(x.pa)}</div>` : ''}${x.hi ? `<div lang="hi">${esc(x.hi)}</div>` : ''}</li>`).join('')}</ol></div>`;
       default:
         return boxes(r, opts);
     }
@@ -577,7 +577,7 @@
       works: ['Find a Shabad by first letters, words, Ang or raag', 'Read it with translations from BaniDB', 'Play along with attached Library tracks', 'Dashboard: Play and Preview on every track in Kirtan Pothi tracks'] },
     { flag: 'feat_gutkas_pothi', open: 'gutkas', note: 'No API of its own: the screen uses the Nitnem, Amrit Keertan and Kirtan Pothi data the app already has. Needs Kirtan Pothi on for the pothis.',
       works: ['More: Gutkas and Pothi Sahib replaces the Kirtan Pothi tile', 'Nitnem, every bani BaniDB lists, Amrit Keertan and the pothis, with a search box', 'Switch off: the Kirtan Pothi tile is back and the page is not offered'] },
-    { flag: 'feat_affirmations', open: 'affirmations', builtIn: 'affirmations', note: 'No API: the lines are built into the app (a background track streams from the Library).', works: ['100 affirmations in seven themes, one at a time', 'Optional voice, own voice or a Library track as background', 'Silent mode: soft flashes, at most 3 a second, after a warning'] },
+    { flag: 'feat_affirmations', open: 'affirmations', builtIn: 'affirmations', note: 'No API: the lines are built into the app (a background track streams from the Library).', works: ['100 affirmations in seven themes, one at a time', 'On a Punjabi or Hindi page the lines show and are spoken in that language; with no such voice on the phone the page says so', 'Optional voice, own voice or a Library track as background', 'Silent mode: soft flashes, at most 3 a second, after a warning'] },
     { flag: 'feat_bg_voice', open: 'affirmations/voice', builtIn: 'affirmations', note: 'No separate API: uses the same lines as Positive affirmations.', works: ['A calm voice reads the active lines quietly, only after Start', 'Own recordings or the computer voice, with its own speed and volume', 'Run all day on Android with a visible Stop notification'] },
     { flag: 'feat_affirm_everywhere', open: 'affirmations/background', builtIn: 'affirmations', note: 'No separate API: the owner\'s lines come in /api/content (collection affirm_lines).', works: ['Faint lines from your own list behind every screen, one at a time', 'Never over Gurbani reading, kirtan audio or text boxes (unless a separate switch is on)', 'Photosensitivity notice first, a Pause switch in Settings'] },
     { flag: 'feat_affirm_edit', open: 'affirmations', builtIn: 'affirmations', note: 'Lists live on the phone (and in the account when signed in). The ready lists in the app stay as the originals; reset brings them back.', works: ['Change, reorder, add and switch off lines in a ready list or your own', 'Add your own list with a language, duplicate a list, reset a ready list to the original', 'Positive affirmations can use these lists; the safety limits stay fixed'] },

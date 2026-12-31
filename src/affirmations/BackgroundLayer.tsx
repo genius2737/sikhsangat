@@ -6,7 +6,8 @@ import { Animated, Easing, Keyboard, Platform, StyleSheet } from 'react-native';
 import { usePathname } from 'expo-router';
 import { useContent } from '@/content';
 import { useDark } from '@/store';
-import { fonts, GURMUKHI_LINE } from '@/ui';
+import { fonts } from '@/ui';
+import { lineFace } from './face';
 import { useReducedMotion } from '@/simran/hooks';
 import { useListen } from '@/listen/PlayerProvider';
 import {
@@ -114,7 +115,7 @@ export default function Everywhere() {
       importantForAccessibility="no-hide-descendants"
       {...web}
       numberOfLines={2}
-      style={[styles.word, { top: `${shown.top}%`, left: `${shown.left}%`, opacity, color: colourFor(prefs.colour, dark), fontSize: size, lineHeight: GURMUKHI_LINE(size) }]}
+      style={[styles.word, { top: `${shown.top}%`, left: `${shown.left}%`, opacity, color: colourFor(prefs.colour, dark), ...lineFace(shown.line.text, size, { face: fonts.body, line: 1.9 }) }]}
     >
       {shown.line.text}
     </Animated.Text>
@@ -122,5 +123,5 @@ export default function Everywhere() {
 }
 
 const styles = StyleSheet.create({
-  word: { position: 'absolute', maxWidth: '60%', fontFamily: fonts.body },
+  word: { position: 'absolute', maxWidth: '60%' },
 });

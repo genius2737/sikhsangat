@@ -42,701 +42,901 @@
    "id": "calm01",
    "theme": "calm",
    "en": "My breath is slow and steady.",
-   "pa": "ਮੇਰਾ ਸਾਹ ਹੌਲੀ ਅਤੇ ਟਿਕਿਆ ਹੋਇਆ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਸਾਹ ਹੌਲੀ ਅਤੇ ਆਰਾਮ ਨਾਲ ਚੱਲ ਰਿਹਾ ਹੈ।",
+   "hi": "मेरी साँस धीमी और आराम से चल रही है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm02",
    "theme": "calm",
    "en": "This moment is enough.",
-   "pa": "ਇਹ ਪਲ ਕਾਫ਼ੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਇਹ ਪਲ ਹੀ ਕਾਫ਼ੀ ਹੈ।",
+   "hi": "यह पल ही काफ़ी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm03",
    "theme": "calm",
    "en": "My shoulders can soften now.",
-   "pa": "ਮੇਰੇ ਮੋਢੇ ਹੁਣ ਢਿੱਲੇ ਹੋ ਸਕਦੇ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਹੁਣ ਮੇਰੇ ਮੋਢੇ ਢਿੱਲੇ ਹੋ ਸਕਦੇ ਹਨ।",
+   "hi": "अब मेरे कंधे ढीले हो सकते हैं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm04",
    "theme": "calm",
    "en": "I let this thought pass like a cloud.",
-   "pa": "ਇਹ ਖ਼ਿਆਲ ਬੱਦਲ ਵਾਂਗ ਲੰਘ ਜਾਵੇ।",
-   "paStatus": "needs-review"
+   "pa": "ਇਹ ਖ਼ਿਆਲ ਬੱਦਲ ਵਾਂਗ ਲੰਘ ਜਾਵੇਗਾ।",
+   "hi": "यह ख़याल बादल की तरह गुज़र जाएगा।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm05",
    "theme": "calm",
    "en": "There is no rush right now.",
-   "pa": "ਹੁਣ ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਇਸ ਵੇਲੇ ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ।",
+   "hi": "अभी कोई जल्दी नहीं है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm06",
    "theme": "calm",
    "en": "My mind is settling, one breath at a time.",
-   "pa": "ਮੇਰਾ ਮਨ ਇੱਕ-ਇੱਕ ਸਾਹ ਨਾਲ ਟਿਕ ਰਿਹਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਹਰ ਸਾਹ ਨਾਲ ਮੇਰਾ ਮਨ ਸ਼ਾਂਤ ਹੋ ਰਿਹਾ ਹੈ।",
+   "hi": "हर साँस के साथ मेरा मन शांत हो रहा है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm07",
    "theme": "calm",
    "en": "Peace is closer than I think.",
-   "pa": "ਸ਼ਾਂਤੀ ਮੇਰੇ ਸੋਚਣ ਨਾਲੋਂ ਨੇੜੇ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਸ਼ਾਂਤੀ ਮੇਰੀ ਸੋਚ ਤੋਂ ਵੀ ਨੇੜੇ ਹੈ।",
+   "hi": "शांति मेरी सोच से भी ज़्यादा पास है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm08",
    "theme": "calm",
    "en": "I am allowed to slow down.",
-   "pa": "ਹੌਲੀ ਚੱਲਣ ਦੀ ਮੈਨੂੰ ਇਜਾਜ਼ਤ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੈਂ ਹੌਲੀ ਚੱਲਾਂ, ਤਾਂ ਵੀ ਠੀਕ ਹੈ।",
+   "hi": "मैं धीरे चलूँ, तो भी ठीक है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm09",
    "theme": "calm",
    "en": "Quiet is a good place to rest.",
-   "pa": "ਚੁੱਪ ਆਰਾਮ ਕਰਨ ਲਈ ਚੰਗੀ ਥਾਂ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਚੁੱਪ ਵਿੱਚ ਮਨ ਨੂੰ ਆਰਾਮ ਮਿਲਦਾ ਹੈ।",
+   "hi": "ख़ामोशी में मन को आराम मिलता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm10",
    "theme": "calm",
    "en": "Whatever happens, I can take the next small step.",
-   "pa": "ਜੋ ਵੀ ਹੋਵੇ, ਅਗਲਾ ਛੋਟਾ ਕਦਮ ਚੁੱਕਿਆ ਜਾ ਸਕਦਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਕੁਝ ਵੀ ਹੋਵੇ, ਅਗਲਾ ਛੋਟਾ ਕਦਮ ਮੇਰੇ ਹੱਥ ਵਿੱਚ ਹੈ।",
+   "hi": "कुछ भी हो, अगला छोटा क़दम मेरे हाथ में है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm11",
    "theme": "calm",
    "en": "My heart is steady and kind.",
-   "pa": "ਮੇਰਾ ਦਿਲ ਟਿਕਿਆ ਹੋਇਆ ਅਤੇ ਨਰਮ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਦਿਲ ਸ਼ਾਂਤ ਅਤੇ ਨਰਮ ਹੈ।",
+   "hi": "मेरा दिल शांत और नरम है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm12",
    "theme": "calm",
    "en": "I let go of what I cannot change today.",
-   "pa": "ਜੋ ਅੱਜ ਬਦਲ ਨਹੀਂ ਸਕਦਾ, ਉਸ ਨੂੰ ਛੱਡ ਦਿਆਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਜੋ ਅੱਜ ਬਦਲ ਨਹੀਂ ਸਕਦਾ, ਉਹ ਮੈਂ ਛੱਡ ਦਿੱਤਾ।",
+   "hi": "जो आज बदल नहीं सकता, वह मैंने छोड़ दिया।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm13",
    "theme": "calm",
    "en": "Calm grows each time I come back to my breath.",
-   "pa": "ਹਰ ਵਾਰ ਸਾਹ ਵੱਲ ਮੁੜਨ ਨਾਲ ਸ਼ਾਂਤੀ ਵਧਦੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਸਾਹ ਵੱਲ ਧਿਆਨ ਦਿੰਦਿਆਂ ਹੀ ਮਨ ਟਿਕਣ ਲੱਗਦਾ ਹੈ।",
+   "hi": "साँस पर ध्यान देते ही मन ठहरने लगता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm14",
    "theme": "calm",
    "en": "The world can wait while I breathe.",
-   "pa": "ਮੇਰੇ ਸਾਹ ਲੈਣ ਤੱਕ ਦੁਨੀਆ ਉਡੀਕ ਸਕਦੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੈਂ ਸਾਹ ਲੈ ਲਵਾਂ, ਦੁਨੀਆ ਉਡੀਕ ਲਵੇਗੀ।",
+   "hi": "मैं साँस ले लूँ, दुनिया इंतज़ार कर लेगी।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "calm15",
    "theme": "calm",
    "en": "Right now, I can rest my mind.",
-   "pa": "ਹੁਣੇ ਮਨ ਨੂੰ ਆਰਾਮ ਦਿੱਤਾ ਜਾ ਸਕਦਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਹੁਣ ਮੇਰੇ ਮਨ ਦੇ ਆਰਾਮ ਦਾ ਵੇਲਾ ਹੈ।",
+   "hi": "अभी मेरे मन के आराम का समय है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf01",
    "theme": "confidence",
    "en": "I trust myself to learn as I go.",
-   "pa": "ਕਰਦਿਆਂ-ਕਰਦਿਆਂ ਸਿੱਖਣ ਲਈ ਮੈਨੂੰ ਆਪਣੇ ਉੱਤੇ ਭਰੋਸਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੈਨੂੰ ਖ਼ੁਦ ਤੇ ਭਰੋਸਾ ਹੈ, ਕਰਦਿਆਂ-ਕਰਦਿਆਂ ਸਭ ਆ ਜਾਂਦਾ ਹੈ।",
+   "hi": "मुझे ख़ुद पर भरोसा है, करते-करते सब आ जाता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf02",
    "theme": "confidence",
    "en": "My voice matters.",
-   "pa": "ਮੇਰੀ ਆਵਾਜ਼ ਮਾਇਨੇ ਰੱਖਦੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰੀ ਗੱਲ ਵੀ ਜ਼ਰੂਰੀ ਹੈ।",
+   "hi": "मेरी बात भी ज़रूरी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf03",
    "theme": "confidence",
    "en": "I have done hard things before.",
    "pa": "ਮੈਂ ਪਹਿਲਾਂ ਵੀ ਔਖੇ ਕੰਮ ਕੀਤੇ ਹਨ।",
-   "paStatus": "needs-review"
+   "hi": "मैंने पहले भी मुश्किल काम किए हैं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf04",
    "theme": "confidence",
    "en": "Mistakes help me grow.",
-   "pa": "ਗ਼ਲਤੀਆਂ ਮੈਨੂੰ ਵਧਣ ਵਿੱਚ ਮਦਦ ਕਰਦੀਆਂ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਗ਼ਲਤੀਆਂ ਤੋਂ ਮੈਨੂੰ ਸਿੱਖਣ ਨੂੰ ਮਿਲਦਾ ਹੈ।",
+   "hi": "ग़लतियों से मुझे सीखने को मिलता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf05",
    "theme": "confidence",
    "en": "I am enough, just as I am today.",
-   "pa": "ਅੱਜ ਜਿਵੇਂ ਹਾਂ, ਉਵੇਂ ਹੀ ਕਾਫ਼ੀ ਹਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਮੈਂ ਜੋ ਹਾਂ, ਉਹੀ ਕਾਫ਼ੀ ਹੈ।",
+   "hi": "आज मैं जो हूँ, वही काफ़ी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf06",
    "theme": "confidence",
    "en": "Asking for help is a strength too.",
-   "pa": "ਮਦਦ ਮੰਗਣਾ ਵੀ ਤਾਕਤ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮਦਦ ਮੰਗਣਾ ਵੀ ਹਿੰਮਤ ਦਾ ਕੰਮ ਹੈ।",
+   "hi": "मदद माँगना भी हिम्मत का काम है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf07",
    "theme": "confidence",
    "en": "I have something good to give.",
-   "pa": "ਮੇਰੇ ਕੋਲ ਦੇਣ ਲਈ ਕੁਝ ਚੰਗਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰੇ ਕੋਲ ਵੀ ਦੇਣ ਲਈ ਕੁਝ ਚੰਗਾ ਹੈ।",
+   "hi": "मेरे पास भी देने के लिए कुछ अच्छा है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf08",
    "theme": "confidence",
    "en": "I speak kindly to myself.",
-   "pa": "ਆਪਣੇ ਆਪ ਨਾਲ ਮੇਰੇ ਬੋਲ ਨਰਮ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਆਪਣੇ ਨਾਲ ਵੀ ਮੇਰੇ ਬੋਲ ਪਿਆਰ ਵਾਲੇ ਹਨ।",
+   "hi": "ख़ुद से भी मेरी बोली प्यार भरी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf09",
    "theme": "confidence",
    "en": "Every small win counts.",
-   "pa": "ਹਰ ਛੋਟੀ ਜਿੱਤ ਗਿਣੀ ਜਾਂਦੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਹਰ ਛੋਟੀ ਜਿੱਤ ਵੀ ਜਿੱਤ ਹੈ।",
+   "hi": "हर छोटी जीत भी जीत है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf10",
    "theme": "confidence",
    "en": "I hold my head high and breathe deeply.",
-   "pa": "ਸਿਰ ਉੱਚਾ ਰੱਖ ਕੇ ਡੂੰਘਾ ਸਾਹ ਲਵਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਸਿਰ ਉੱਚਾ ਹੈ ਅਤੇ ਸਾਹ ਡੂੰਘਾ ਹੈ।",
+   "hi": "मेरा सिर ऊँचा है और साँस गहरी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf11",
    "theme": "confidence",
    "en": "My effort is worth something.",
    "pa": "ਮੇਰੀ ਮਿਹਨਤ ਦਾ ਮੁੱਲ ਹੈ।",
-   "paStatus": "needs-review"
+   "hi": "मेरी मेहनत की क़ीमत है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf12",
    "theme": "confidence",
    "en": "I do not need to be perfect to begin.",
-   "pa": "ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਪੂਰਨ ਹੋਣਾ ਜ਼ਰੂਰੀ ਨਹੀਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਸਭ ਕੁਝ ਆਉਣਾ ਜ਼ਰੂਰੀ ਨਹੀਂ।",
+   "hi": "शुरू करने के लिए सब कुछ आना ज़रूरी नहीं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf13",
    "theme": "confidence",
    "en": "My belief in myself is growing.",
-   "pa": "ਆਪਣੇ ਉੱਤੇ ਮੇਰਾ ਵਿਸ਼ਵਾਸ ਵਧ ਰਿਹਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਆਪਣੇ ਉੱਤੇ ਭਰੋਸਾ ਵਧ ਰਿਹਾ ਹੈ।",
+   "hi": "ख़ुद पर मेरा भरोसा बढ़ रहा है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "conf14",
    "theme": "confidence",
    "en": "Today I show up as myself.",
-   "pa": "ਅੱਜ ਜਿਵੇਂ ਹਾਂ, ਉਵੇਂ ਹੀ ਸਾਹਮਣੇ ਆਵਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਮੈਨੂੰ ਕੋਈ ਹੋਰ ਬਣਨ ਦੀ ਲੋੜ ਨਹੀਂ।",
+   "hi": "आज मुझे कोई और बनने की ज़रूरत नहीं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat01",
    "theme": "gratitude",
    "en": "I am thankful for this new day.",
-   "pa": "ਇਸ ਨਵੇਂ ਦਿਨ ਲਈ ਸ਼ੁਕਰਾਨਾ।",
-   "paStatus": "needs-review"
+   "pa": "ਇਸ ਨਵੇਂ ਦਿਨ ਲਈ ਮੈਂ ਸ਼ੁਕਰਗੁਜ਼ਾਰ ਹਾਂ।",
+   "hi": "इस नए दिन के लिए मैं शुक्रगुज़ार हूँ।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat02",
    "theme": "gratitude",
    "en": "There is good in my life, even in small things.",
-   "pa": "ਮੇਰੀ ਜ਼ਿੰਦਗੀ ਦੀਆਂ ਛੋਟੀਆਂ ਗੱਲਾਂ ਵਿੱਚ ਵੀ ਚੰਗਿਆਈ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰੀ ਜ਼ਿੰਦਗੀ ਵਿੱਚ ਬਹੁਤ ਕੁਝ ਚੰਗਾ ਹੈ, ਛੋਟਾ ਹੀ ਸਹੀ।",
+   "hi": "मेरी ज़िंदगी में बहुत कुछ अच्छा है, छोटा ही सही।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat03",
    "theme": "gratitude",
    "en": "I am grateful for the people who care about me.",
-   "pa": "ਜੋ ਲੋਕ ਮੇਰੀ ਪਰਵਾਹ ਕਰਦੇ ਹਨ, ਉਹਨਾਂ ਲਈ ਸ਼ੁਕਰਾਨਾ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰੀ ਪਰਵਾਹ ਕਰਨ ਵਾਲਿਆਂ ਦਾ ਦਿਲੋਂ ਧੰਨਵਾਦ।",
+   "hi": "मेरी परवाह करने वालों का दिल से धन्यवाद।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat04",
    "theme": "gratitude",
    "en": "A warm meal is a gift.",
-   "pa": "ਗਰਮ ਭੋਜਨ ਇੱਕ ਦਾਤ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਗਰਮ ਖਾਣਾ ਮਿਲਣਾ ਵੀ ਵੱਡੀ ਗੱਲ ਹੈ।",
+   "hi": "गरम खाना मिलना भी बड़ी बात है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat05",
    "theme": "gratitude",
    "en": "I notice what is going right.",
-   "pa": "ਜੋ ਠੀਕ ਚੱਲ ਰਿਹਾ ਹੈ, ਉਸ ਵੱਲ ਧਿਆਨ ਦਿਆਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਧਿਆਨ ਉਸ ਵੱਲ ਹੈ ਜੋ ਠੀਕ ਚੱਲ ਰਿਹਾ ਹੈ।",
+   "hi": "मेरा ध्यान उस पर है जो ठीक चल रहा है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat06",
    "theme": "gratitude",
    "en": "Thank you, body, for carrying me today.",
-   "pa": "ਸਰੀਰ, ਅੱਜ ਮੇਰਾ ਸਾਥ ਦੇਣ ਲਈ ਧੰਨਵਾਦ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਸਾਥ ਦੇਣ ਲਈ, ਮੇਰੇ ਸਰੀਰ, ਤੇਰਾ ਧੰਨਵਾਦ।",
+   "hi": "आज साथ देने के लिए, मेरे शरीर, तेरा धन्यवाद।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat07",
    "theme": "gratitude",
    "en": "Every breath is a reason to be thankful.",
-   "pa": "ਹਰ ਸਾਹ ਸ਼ੁਕਰ ਕਰਨ ਦਾ ਕਾਰਨ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਹਰ ਸਾਹ ਸ਼ੁਕਰ ਕਰਨ ਦੀ ਇੱਕ ਵਜ੍ਹਾ ਹੈ।",
+   "hi": "हर साँस शुक्र करने की एक वजह है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat08",
    "theme": "gratitude",
    "en": "I have enough for today.",
    "pa": "ਅੱਜ ਲਈ ਮੇਰੇ ਕੋਲ ਕਾਫ਼ੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "hi": "आज के लिए मेरे पास काफ़ी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat09",
    "theme": "gratitude",
    "en": "Kind words I have heard stay with me.",
-   "pa": "ਸੁਣੇ ਹੋਏ ਮਿੱਠੇ ਬੋਲ ਮੇਰੇ ਨਾਲ ਰਹਿੰਦੇ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਲੋਕਾਂ ਦੇ ਮਿੱਠੇ ਬੋਲ ਮੈਨੂੰ ਯਾਦ ਰਹਿੰਦੇ ਹਨ।",
+   "hi": "लोगों की मीठी बातें मुझे याद रहती हैं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat10",
    "theme": "gratitude",
    "en": "I am thankful for lessons, even the hard ones.",
-   "pa": "ਸਬਕਾਂ ਲਈ ਸ਼ੁਕਰਾਨਾ, ਔਖਿਆਂ ਲਈ ਵੀ।",
-   "paStatus": "needs-review"
+   "pa": "ਹਰ ਸਬਕ ਲਈ ਧੰਨਵਾਦ, ਔਖੇ ਸਬਕ ਲਈ ਵੀ।",
+   "hi": "हर सबक़ के लिए धन्यवाद, मुश्किल सबक़ के लिए भी।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat11",
    "theme": "gratitude",
    "en": "Simple joys fill my day.",
-   "pa": "ਸਾਦੀਆਂ ਖ਼ੁਸ਼ੀਆਂ ਮੇਰਾ ਦਿਨ ਭਰਦੀਆਂ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਨਿੱਕੀਆਂ-ਨਿੱਕੀਆਂ ਖ਼ੁਸ਼ੀਆਂ ਨਾਲ ਮੇਰਾ ਦਿਨ ਭਰ ਜਾਂਦਾ ਹੈ।",
+   "hi": "छोटी-छोटी ख़ुशियों से मेरा दिन भर जाता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat12",
    "theme": "gratitude",
    "en": "What I have been given, I can share.",
-   "pa": "ਜੋ ਮਿਲਿਆ ਹੈ, ਉਹ ਦੂਜਿਆਂ ਨਾਲ ਵੰਡਿਆ ਜਾ ਸਕਦਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਜੋ ਮੈਨੂੰ ਮਿਲਿਆ ਹੈ, ਉਹ ਵੰਡਣ ਲਈ ਵੀ ਹੈ।",
+   "hi": "जो मुझे मिला है, वह बाँटने के लिए भी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat13",
    "theme": "gratitude",
    "en": "Gratitude makes my heart lighter.",
-   "pa": "ਸ਼ੁਕਰਾਨਾ ਮੇਰੇ ਦਿਲ ਨੂੰ ਹਲਕਾ ਕਰਦਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਸ਼ੁਕਰ ਕਰਨ ਨਾਲ ਮੇਰਾ ਦਿਲ ਹਲਕਾ ਹੁੰਦਾ ਹੈ।",
+   "hi": "शुक्र करने से मेरा दिल हल्का होता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat14",
    "theme": "gratitude",
    "en": "I am thankful for a roof, water and rest.",
-   "pa": "ਛੱਤ, ਪਾਣੀ ਅਤੇ ਆਰਾਮ ਲਈ ਸ਼ੁਕਰਾਨਾ।",
-   "paStatus": "needs-review"
+   "pa": "ਛੱਤ, ਪਾਣੀ ਅਤੇ ਆਰਾਮ ਲਈ ਮੈਂ ਸ਼ੁਕਰਗੁਜ਼ਾਰ ਹਾਂ।",
+   "hi": "छत, पानी और आराम के लिए मैं शुक्रगुज़ार हूँ।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "grat15",
    "theme": "gratitude",
    "en": "Today I will say thank you more often.",
-   "pa": "ਅੱਜ ਵਾਰ-ਵਾਰ ਧੰਨਵਾਦ ਕਹਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਧੰਨਵਾਦ ਕਹਿਣ ਦਾ ਕੋਈ ਮੌਕਾ ਨਹੀਂ ਛੱਡਣਾ।",
+   "hi": "आज धन्यवाद कहने का कोई मौक़ा नहीं छोड़ना।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal01",
    "theme": "health",
    "en": "I listen to what my body needs.",
-   "pa": "ਮੇਰਾ ਸਰੀਰ ਜੋ ਮੰਗਦਾ ਹੈ, ਉਹ ਸੁਣਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਧਿਆਨ ਆਪਣੇ ਸਰੀਰ ਦੀ ਲੋੜ ਵੱਲ ਹੈ।",
+   "hi": "मेरा ध्यान अपने शरीर की ज़रूरत पर है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal02",
    "theme": "health",
    "en": "Drinking water is one way I care for myself.",
-   "pa": "ਪਾਣੀ ਪੀਣਾ ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖਣ ਦਾ ਇੱਕ ਤਰੀਕਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਪਾਣੀ ਪੀਣਾ ਵੀ ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖਣਾ ਹੈ।",
+   "hi": "पानी पीना भी अपना ख़याल रखना है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal03",
    "theme": "health",
    "en": "Rest is part of taking care of me.",
-   "pa": "ਆਰਾਮ ਵੀ ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖਣ ਦਾ ਹਿੱਸਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਆਰਾਮ ਕਰਨਾ ਵੀ ਆਪਣੀ ਸੰਭਾਲ ਹੈ।",
+   "hi": "आराम करना भी अपनी देखभाल है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal04",
    "theme": "health",
    "en": "I move my body gently today.",
-   "pa": "ਅੱਜ ਸਰੀਰ ਨੂੰ ਹੌਲੀ-ਹੌਲੀ ਹਿਲਾਵਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਆਰਾਮ ਨਾਲ ਥੋੜ੍ਹਾ ਹਿੱਲਣਾ-ਜੁੱਲਣਾ ਹੈ।",
+   "hi": "आज आराम से थोड़ा हिलना-डुलना है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal05",
    "theme": "health",
    "en": "I am patient with my body.",
-   "pa": "ਆਪਣੇ ਸਰੀਰ ਨਾਲ ਸਬਰ ਰੱਖਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੈਂ ਆਪਣੇ ਸਰੀਰ ਨਾਲ ਸਬਰ ਰੱਖਣਾ ਹੈ।",
+   "hi": "मुझे अपने शरीर के साथ सब्र रखना है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal06",
    "theme": "health",
    "en": "Small healthy choices add up.",
-   "pa": "ਛੋਟੀਆਂ ਚੰਗੀਆਂ ਆਦਤਾਂ ਮਿਲ ਕੇ ਵੱਡੀਆਂ ਬਣਦੀਆਂ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਛੋਟੀਆਂ-ਛੋਟੀਆਂ ਚੰਗੀਆਂ ਆਦਤਾਂ ਵੱਡਾ ਫ਼ਰਕ ਪਾਉਂਦੀਆਂ ਹਨ।",
+   "hi": "छोटी-छोटी अच्छी आदतें बड़ा फ़र्क़ लाती हैं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal07",
    "theme": "health",
    "en": "I eat slowly and enjoy my food.",
-   "pa": "ਹੌਲੀ-ਹੌਲੀ ਖਾਵਾਂ ਅਤੇ ਖਾਣੇ ਦਾ ਸੁਆਦ ਲਵਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਖਾਣਾ ਹੌਲੀ-ਹੌਲੀ, ਸੁਆਦ ਨਾਲ ਖਾਣਾ ਹੈ।",
+   "hi": "खाना धीरे-धीरे, स्वाद लेकर खाना है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal08",
    "theme": "health",
    "en": "Fresh air and a short walk are good for me.",
    "pa": "ਤਾਜ਼ੀ ਹਵਾ ਅਤੇ ਥੋੜ੍ਹੀ ਸੈਰ ਮੇਰੇ ਲਈ ਚੰਗੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "hi": "ताज़ी हवा और थोड़ी सैर मेरे लिए अच्छी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal09",
    "theme": "health",
    "en": "It is okay to ask a doctor for help.",
-   "pa": "ਡਾਕਟਰ ਤੋਂ ਮਦਦ ਮੰਗਣਾ ਠੀਕ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਡਾਕਟਰ ਤੋਂ ਮਦਦ ਲੈਣਾ ਚੰਗੀ ਗੱਲ ਹੈ।",
+   "hi": "डॉक्टर से मदद लेना अच्छी बात है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal10",
    "theme": "health",
    "en": "I treat my body like a good friend.",
-   "pa": "ਆਪਣੇ ਸਰੀਰ ਨਾਲ ਚੰਗੇ ਦੋਸਤ ਵਾਂਗ ਪੇਸ਼ ਆਵਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਸਰੀਰ ਮੇਰਾ ਚੰਗਾ ਦੋਸਤ ਹੈ।",
+   "hi": "मेरा शरीर मेरा अच्छा दोस्त है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal11",
    "theme": "health",
    "en": "I give myself time to recover.",
-   "pa": "ਠੀਕ ਹੋਣ ਲਈ ਆਪਣੇ ਆਪ ਨੂੰ ਸਮਾਂ ਦਿਆਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਠੀਕ ਹੋਣ ਲਈ ਮੇਰੇ ਕੋਲ ਸਮਾਂ ਹੈ।",
+   "hi": "ठीक होने के लिए मेरे पास समय है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal12",
    "theme": "health",
    "en": "Each day I care for myself a little.",
-   "pa": "ਹਰ ਰੋਜ਼ ਥੋੜ੍ਹਾ ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਹਰ ਰੋਜ਼ ਥੋੜ੍ਹਾ ਸਮਾਂ ਆਪਣੇ ਲਈ ਵੀ ਹੈ।",
+   "hi": "हर रोज़ थोड़ा समय अपने लिए भी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal13",
    "theme": "health",
    "en": "My body has worked hard for me.",
    "pa": "ਮੇਰੇ ਸਰੀਰ ਨੇ ਮੇਰੇ ਲਈ ਬਹੁਤ ਮਿਹਨਤ ਕੀਤੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "hi": "मेरे शरीर ने मेरे लिए बहुत मेहनत की है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "heal14",
    "theme": "health",
    "en": "Taking a break is a healthy choice.",
-   "pa": "ਥੋੜ੍ਹਾ ਰੁਕਣਾ ਵੀ ਸਿਹਤ ਲਈ ਚੰਗਾ ਫ਼ੈਸਲਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਥੋੜ੍ਹੀ ਦੇਰ ਰੁਕਣਾ ਸਿਹਤ ਲਈ ਚੰਗਾ ਹੈ।",
+   "hi": "थोड़ी देर रुकना सेहत के लिए अच्छा है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs01",
    "theme": "focus",
    "en": "One task at a time is enough.",
-   "pa": "ਇੱਕ ਸਮੇਂ ਇੱਕ ਕੰਮ ਕਾਫ਼ੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਇੱਕ ਵੇਲੇ ਇੱਕ ਕੰਮ ਹੀ ਕਾਫ਼ੀ ਹੈ।",
+   "hi": "एक समय में एक काम ही काफ़ी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs02",
    "theme": "focus",
    "en": "My attention is here, on this.",
-   "pa": "ਮੇਰਾ ਧਿਆਨ ਇੱਥੇ, ਇਸ ਕੰਮ ਉੱਤੇ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਧਿਆਨ ਇੱਥੇ, ਇਸੇ ਕੰਮ ਵਿੱਚ ਹੈ।",
+   "hi": "मेरा ध्यान यहीं, इसी काम में है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs03",
    "theme": "focus",
    "en": "When my mind wanders, I gently come back.",
-   "pa": "ਧਿਆਨ ਭਟਕੇ ਤਾਂ ਨਰਮੀ ਨਾਲ ਵਾਪਸ ਮੁੜਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਧਿਆਨ ਭਟਕੇ ਤਾਂ ਆਰਾਮ ਨਾਲ ਵਾਪਸ ਲੈ ਆਉਣਾ ਹੈ।",
+   "hi": "ध्यान भटके तो आराम से वापस ले आना है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs04",
    "theme": "focus",
    "en": "Clear steps make big jobs smaller.",
-   "pa": "ਸਾਫ਼ ਕਦਮ ਵੱਡੇ ਕੰਮ ਨੂੰ ਛੋਟਾ ਕਰ ਦਿੰਦੇ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਛੋਟੇ ਹਿੱਸੇ ਕਰੀਏ ਤਾਂ ਵੱਡਾ ਕੰਮ ਸੌਖਾ ਹੋ ਜਾਂਦਾ ਹੈ।",
+   "hi": "छोटे हिस्से करें तो बड़ा काम आसान हो जाता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs05",
    "theme": "focus",
    "en": "I start with the first small step.",
-   "pa": "ਪਹਿਲੇ ਛੋਟੇ ਕਦਮ ਨਾਲ ਸ਼ੁਰੂ ਕਰਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਪਹਿਲਾ ਛੋਟਾ ਕਦਮ ਹੁਣੇ ਚੁੱਕਣਾ ਹੈ।",
+   "hi": "पहला छोटा क़दम अभी उठाना है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs06",
    "theme": "focus",
    "en": "Other things can wait.",
-   "pa": "ਹੋਰ ਗੱਲਾਂ ਉਡੀਕ ਕਰ ਸਕਦੀਆਂ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਬਾਕੀ ਗੱਲਾਂ ਬਾਅਦ ਵਿੱਚ ਵੀ ਹੋ ਸਕਦੀਆਂ ਹਨ।",
+   "hi": "बाक़ी बातें बाद में भी हो सकती हैं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs07",
    "theme": "focus",
    "en": "My mind is clear and ready.",
-   "pa": "ਮੇਰਾ ਮਨ ਸਾਫ਼ ਅਤੇ ਤਿਆਰ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਮਨ ਸਾਫ਼ ਹੈ ਅਤੇ ਮੈਂ ਤਿਆਰ ਹਾਂ।",
+   "hi": "मेरा मन साफ़ है और मैं तैयार हूँ।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs08",
    "theme": "focus",
    "en": "I finish what matters most first.",
-   "pa": "ਸਭ ਤੋਂ ਜ਼ਰੂਰੀ ਕੰਮ ਪਹਿਲਾਂ ਪੂਰਾ ਕਰਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਸਭ ਤੋਂ ਜ਼ਰੂਰੀ ਕੰਮ ਸਭ ਤੋਂ ਪਹਿਲਾਂ।",
+   "hi": "सबसे ज़रूरी काम सबसे पहले।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs09",
    "theme": "focus",
    "en": "Steady work brings steady progress.",
-   "pa": "ਟਿਕਵੀਂ ਮਿਹਨਤ ਨਾਲ ਟਿਕਵੀਂ ਤਰੱਕੀ ਹੁੰਦੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਲਗਾਤਾਰ ਮਿਹਨਤ ਨਾਲ ਕੰਮ ਅੱਗੇ ਵਧਦਾ ਹੈ।",
+   "hi": "लगातार मेहनत से काम आगे बढ़ता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs10",
    "theme": "focus",
    "en": "I give this moment my full attention.",
-   "pa": "ਇਸ ਪਲ ਨੂੰ ਪੂਰਾ ਧਿਆਨ ਦਿਆਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਇਸ ਵੇਲੇ ਮੇਰਾ ਪੂਰਾ ਧਿਆਨ ਇੱਥੇ ਹੀ ਹੈ।",
+   "hi": "इस समय मेरा पूरा ध्यान यहीं है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs11",
    "theme": "focus",
    "en": "Learning takes time, and I have time.",
-   "pa": "ਸਿੱਖਣ ਨੂੰ ਸਮਾਂ ਲੱਗਦਾ ਹੈ, ਅਤੇ ਮੇਰੇ ਕੋਲ ਸਮਾਂ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਸਿੱਖਣ ਵਿੱਚ ਸਮਾਂ ਲੱਗਦਾ ਹੈ, ਅਤੇ ਮੇਰੇ ਕੋਲ ਸਮਾਂ ਹੈ।",
+   "hi": "सीखने में समय लगता है, और मेरे पास समय है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs12",
    "theme": "focus",
    "en": "Short breaks help me think clearly.",
-   "pa": "ਛੋਟੇ ਆਰਾਮ ਸਾਫ਼ ਸੋਚਣ ਵਿੱਚ ਮਦਦ ਕਰਦੇ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਥੋੜ੍ਹਾ ਆਰਾਮ ਕਰਨ ਨਾਲ ਸੋਚ ਸਾਫ਼ ਹੋ ਜਾਂਦੀ ਹੈ।",
+   "hi": "थोड़ा आराम करने से सोच साफ़ हो जाती है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs13",
    "theme": "focus",
    "en": "I know what I am working on right now.",
-   "pa": "ਮੈਨੂੰ ਪਤਾ ਹੈ ਕਿ ਹੁਣ ਕਿਹੜਾ ਕੰਮ ਕਰਨਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੈਨੂੰ ਪਤਾ ਹੈ ਕਿ ਹੁਣ ਕੀ ਕਰਨਾ ਹੈ।",
+   "hi": "मुझे पता है कि अभी क्या करना है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "focs14",
    "theme": "focus",
    "en": "Progress matters more than perfect.",
-   "pa": "ਤਰੱਕੀ ਪੂਰਨਤਾ ਨਾਲੋਂ ਵੱਧ ਮਾਇਨੇ ਰੱਖਦੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਬਿਲਕੁਲ ਸਹੀ ਨਾ ਵੀ ਹੋਵੇ, ਕੰਮ ਅੱਗੇ ਵਧਣਾ ਚਾਹੀਦਾ ਹੈ।",
+   "hi": "बिलकुल सही न भी हो, काम आगे बढ़ना चाहिए।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep01",
    "theme": "sleep",
    "en": "The day is done. I can rest now.",
-   "pa": "ਦਿਨ ਪੂਰਾ ਹੋਇਆ। ਹੁਣ ਆਰਾਮ ਦਾ ਵੇਲਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਦਿਨ ਪੂਰਾ ਹੋ ਗਿਆ। ਹੁਣ ਆਰਾਮ ਦਾ ਵੇਲਾ ਹੈ।",
+   "hi": "दिन पूरा हो गया। अब आराम का समय है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep02",
    "theme": "sleep",
    "en": "My body feels heavy and relaxed.",
-   "pa": "ਮੇਰਾ ਸਰੀਰ ਭਾਰਾ ਅਤੇ ਢਿੱਲਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰਾ ਸਰੀਰ ਭਾਰਾ ਅਤੇ ਢਿੱਲਾ ਹੋ ਰਿਹਾ ਹੈ।",
+   "hi": "मेरा शरीर भारी और ढीला हो रहा है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep03",
    "theme": "sleep",
    "en": "Tomorrow's work can wait until tomorrow.",
-   "pa": "ਕੱਲ੍ਹ ਦਾ ਕੰਮ ਕੱਲ੍ਹ ਤੱਕ ਉਡੀਕ ਸਕਦਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਕੱਲ੍ਹ ਦਾ ਕੰਮ ਕੱਲ੍ਹ ਦੇਖਾਂਗੇ।",
+   "hi": "कल का काम कल देखेंगे।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep04",
    "theme": "sleep",
    "en": "I did what I could today.",
-   "pa": "ਅੱਜ ਜੋ ਹੋ ਸਕਿਆ, ਉਹ ਕੀਤਾ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਜਿੰਨਾ ਹੋ ਸਕਿਆ, ਮੈਂ ਕੀਤਾ।",
+   "hi": "आज जितना हो सका, मैंने किया।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep05",
    "theme": "sleep",
    "en": "With each breath, sleep comes a little closer.",
-   "pa": "ਹਰ ਸਾਹ ਨਾਲ ਨੀਂਦ ਥੋੜ੍ਹੀ ਨੇੜੇ ਆਉਂਦੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਹਰ ਸਾਹ ਨਾਲ ਨੀਂਦ ਥੋੜ੍ਹੀ ਹੋਰ ਨੇੜੇ ਆ ਰਹੀ ਹੈ।",
+   "hi": "हर साँस के साथ नींद थोड़ी और पास आ रही है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep06",
    "theme": "sleep",
    "en": "My thoughts are slowing down.",
    "pa": "ਮੇਰੇ ਖ਼ਿਆਲ ਹੌਲੀ ਹੋ ਰਹੇ ਹਨ।",
-   "paStatus": "needs-review"
+   "hi": "मेरे ख़याल धीमे हो रहे हैं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep07",
    "theme": "sleep",
    "en": "The night is quiet and soft.",
-   "pa": "ਰਾਤ ਸ਼ਾਂਤ ਅਤੇ ਨਰਮ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਰਾਤ ਸ਼ਾਂਤ ਹੈ ਅਤੇ ਸਭ ਪਾਸੇ ਚੁੱਪ ਹੈ।",
+   "hi": "रात शांत है और हर तरफ़ ख़ामोशी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep08",
    "theme": "sleep",
    "en": "I let the day go, piece by piece.",
-   "pa": "ਦਿਨ ਨੂੰ ਹੌਲੀ-ਹੌਲੀ ਛੱਡ ਦਿਆਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਦਿਨ ਦੀਆਂ ਗੱਲਾਂ ਇੱਕ-ਇੱਕ ਕਰ ਕੇ ਛੁੱਟ ਰਹੀਆਂ ਹਨ।",
+   "hi": "दिन की बातें एक-एक करके छूट रही हैं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep09",
    "theme": "sleep",
    "en": "My pillow is a place of rest.",
    "pa": "ਮੇਰਾ ਸਿਰਹਾਣਾ ਆਰਾਮ ਦੀ ਥਾਂ ਹੈ।",
-   "paStatus": "needs-review"
+   "hi": "मेरा तकिया आराम की जगह है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep10",
    "theme": "sleep",
    "en": "It is okay to drift off now.",
-   "pa": "ਹੁਣ ਨੀਂਦ ਵਿੱਚ ਜਾਣਾ ਠੀਕ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਹੁਣ ਸੌਂ ਜਾਣਾ ਠੀਕ ਹੈ।",
+   "hi": "अब सो जाना ठीक है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep11",
    "theme": "sleep",
    "en": "My face, jaw and hands are relaxing.",
    "pa": "ਮੇਰਾ ਚਿਹਰਾ, ਜਬਾੜਾ ਅਤੇ ਹੱਥ ਢਿੱਲੇ ਹੋ ਰਹੇ ਹਨ।",
-   "paStatus": "needs-review"
+   "hi": "मेरा चेहरा, जबड़ा और हाथ ढीले हो रहे हैं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep12",
    "theme": "sleep",
    "en": "Rest tonight helps me tomorrow.",
-   "pa": "ਅੱਜ ਰਾਤ ਦਾ ਆਰਾਮ ਕੱਲ੍ਹ ਮੇਰੀ ਮਦਦ ਕਰੇਗਾ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਰਾਤ ਦਾ ਆਰਾਮ ਕੱਲ੍ਹ ਮੇਰੇ ਕੰਮ ਆਵੇਗਾ।",
+   "hi": "आज रात का आराम कल मेरे काम आएगा।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep13",
    "theme": "sleep",
    "en": "Nothing more is needed from me tonight.",
-   "pa": "ਅੱਜ ਰਾਤ ਮੇਰੇ ਤੋਂ ਹੋਰ ਕੁਝ ਨਹੀਂ ਚਾਹੀਦਾ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਰਾਤ ਹੋਰ ਕੁਝ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ।",
+   "hi": "आज रात और कुछ करने की ज़रूरत नहीं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "slep14",
    "theme": "sleep",
    "en": "Sleep comes when it is ready, and that is fine.",
-   "pa": "ਨੀਂਦ ਆਪਣੇ ਵੇਲੇ ਆਉਂਦੀ ਹੈ, ਅਤੇ ਇਹ ਠੀਕ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਨੀਂਦ ਆਪਣੇ ਵੇਲੇ ਸਿਰ ਆ ਜਾਵੇਗੀ, ਕੋਈ ਗੱਲ ਨਹੀਂ।",
+   "hi": "नींद अपने समय पर आ जाएगी, कोई बात नहीं।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour01",
    "theme": "courage",
    "en": "I can feel afraid and still take a step.",
-   "pa": "ਡਰ ਹੋਵੇ ਤਾਂ ਵੀ ਇੱਕ ਕਦਮ ਚੁੱਕਿਆ ਜਾ ਸਕਦਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਡਰ ਲੱਗੇ, ਤਾਂ ਵੀ ਇੱਕ ਕਦਮ ਚੁੱਕਿਆ ਜਾ ਸਕਦਾ ਹੈ।",
+   "hi": "डर लगे, तो भी एक क़दम उठाया जा सकता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour02",
    "theme": "courage",
    "en": "I face today with an open heart.",
-   "pa": "ਅੱਜ ਦਾ ਸਾਹਮਣਾ ਖੁੱਲ੍ਹੇ ਦਿਲ ਨਾਲ ਕਰਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਜ ਦੇ ਦਿਨ ਲਈ ਮੇਰਾ ਦਿਲ ਖੁੱਲ੍ਹਾ ਹੈ।",
+   "hi": "आज के दिन के लिए मेरा दिल खुला है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour03",
    "theme": "courage",
    "en": "Hard moments pass.",
-   "pa": "ਔਖੇ ਪਲ ਲੰਘ ਜਾਂਦੇ ਹਨ।",
-   "paStatus": "needs-review"
+   "pa": "ਔਖਾ ਵੇਲਾ ਵੀ ਲੰਘ ਜਾਂਦਾ ਹੈ।",
+   "hi": "मुश्किल समय भी गुज़र जाता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour04",
    "theme": "courage",
    "en": "I stand with what is true and fair.",
-   "pa": "ਜੋ ਸੱਚ ਅਤੇ ਸਹੀ ਹੈ, ਉਸ ਨਾਲ ਖੜ੍ਹਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੈਂ ਸੱਚ ਅਤੇ ਇਨਸਾਫ਼ ਦੇ ਨਾਲ ਹਾਂ।",
+   "hi": "मैं सच और इंसाफ़ के साथ हूँ।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour05",
    "theme": "courage",
    "en": "My spirit stays high, even on hard days.",
    "pa": "ਔਖੇ ਦਿਨਾਂ ਵਿੱਚ ਵੀ ਮੇਰਾ ਹੌਸਲਾ ਉੱਚਾ ਰਹਿੰਦਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "hi": "मुश्किल दिनों में भी मेरा हौसला ऊँचा रहता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour06",
    "theme": "courage",
    "en": "I am braver than I feel right now.",
-   "pa": "ਜਿੰਨਾ ਹੁਣ ਲੱਗਦਾ ਹੈ, ਮੇਰੇ ਵਿੱਚ ਉਸ ਤੋਂ ਵੱਧ ਹਿੰਮਤ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੇਰੇ ਵਿੱਚ ਮੇਰੀ ਸੋਚ ਤੋਂ ਵੱਧ ਹਿੰਮਤ ਹੈ।",
+   "hi": "मुझमें मेरी सोच से ज़्यादा हिम्मत है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour07",
    "theme": "courage",
    "en": "I can try again tomorrow.",
-   "pa": "ਕੱਲ੍ਹ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਕੱਲ੍ਹ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰ ਲਵਾਂਗੇ।",
+   "hi": "कल फिर कोशिश कर लेंगे।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour08",
    "theme": "courage",
    "en": "Saying no can take courage, and that is okay.",
    "pa": "ਨਾਂਹ ਕਹਿਣ ਲਈ ਵੀ ਹਿੰਮਤ ਚਾਹੀਦੀ ਹੈ, ਅਤੇ ਇਹ ਠੀਕ ਹੈ।",
-   "paStatus": "needs-review"
+   "hi": "ना कहने के लिए भी हिम्मत चाहिए, और यह ठीक है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour09",
    "theme": "courage",
    "en": "I speak up with kindness and truth.",
-   "pa": "ਨਰਮੀ ਅਤੇ ਸੱਚ ਨਾਲ ਆਪਣੀ ਗੱਲ ਕਹਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੈਂ ਆਪਣੀ ਗੱਲ ਪਿਆਰ ਅਤੇ ਸੱਚ ਨਾਲ ਕਹਿਣੀ ਹੈ।",
+   "hi": "मुझे अपनी बात प्यार और सच्चाई से कहनी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour10",
    "theme": "courage",
    "en": "Every step forward counts, however small.",
-   "pa": "ਅੱਗੇ ਵੱਲ ਹਰ ਕਦਮ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ, ਭਾਵੇਂ ਛੋਟਾ ਹੋਵੇ।",
-   "paStatus": "needs-review"
+   "pa": "ਅੱਗੇ ਵੱਲ ਛੋਟਾ ਕਦਮ ਵੀ ਕਦਮ ਹੈ।",
+   "hi": "आगे की ओर छोटा क़दम भी क़दम है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour11",
    "theme": "courage",
    "en": "I help others when I can.",
-   "pa": "ਜਦੋਂ ਹੋ ਸਕੇ, ਦੂਜਿਆਂ ਦੀ ਮਦਦ ਕਰਾਂ।",
-   "paStatus": "needs-review"
+   "pa": "ਜਦੋਂ ਹੋ ਸਕੇ, ਦੂਜਿਆਂ ਦੀ ਮਦਦ ਕਰਨੀ ਹੈ।",
+   "hi": "जब हो सके, दूसरों की मदद करनी है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour12",
    "theme": "courage",
    "en": "I do not have to face everything alone.",
-   "pa": "ਹਰ ਗੱਲ ਦਾ ਸਾਹਮਣਾ ਇਕੱਲਿਆਂ ਨਹੀਂ ਕਰਨਾ ਪੈਂਦਾ।",
-   "paStatus": "needs-review"
+   "pa": "ਮੈਨੂੰ ਸਭ ਕੁਝ ਇਕੱਲਿਆਂ ਨਹੀਂ ਕਰਨਾ ਪੈਂਦਾ।",
+   "hi": "मुझे सब कुछ अकेले नहीं करना पड़ता।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour13",
    "theme": "courage",
    "en": "Change can be a new beginning.",
-   "pa": "ਬਦਲਾਅ ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਹੋ ਸਕਦਾ ਹੈ।",
-   "paStatus": "needs-review"
+   "pa": "ਬਦਲਾਅ ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਵੀ ਹੋ ਸਕਦਾ ਹੈ।",
+   "hi": "बदलाव नई शुरुआत भी हो सकता है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   },
   {
    "id": "cour14",
    "theme": "courage",
    "en": "I keep going, one day at a time.",
-   "pa": "ਇੱਕ-ਇੱਕ ਦਿਨ ਕਰਕੇ ਅੱਗੇ ਵਧਣਾ ਜਾਰੀ ਰਹੇ।",
-   "paStatus": "needs-review"
+   "pa": "ਇੱਕ-ਇੱਕ ਦਿਨ ਕਰ ਕੇ ਅੱਗੇ ਵਧਦੇ ਜਾਣਾ ਹੈ।",
+   "hi": "एक-एक दिन करके आगे बढ़ते जाना है।",
+   "paStatus": "needs-review",
+   "hiStatus": "needs-review"
   }
  ]
 }

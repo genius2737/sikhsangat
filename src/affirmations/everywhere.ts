@@ -70,23 +70,28 @@ export function createLimiter() {
 // ---------- the owner's list ----------
 export const MAX_LINE = 60;
 export const MAX_LINES = 200;
-export type EverywhereLine = { id: string; text: string; category: string };
+// rec: where the person's recording of it is kept, when not under its id (logic.ts recordingId).
+export type EverywhereLine = { id: string; text: string; category: string; rec?: string };
 export const cleanLine = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, MAX_LINE) : '');
-// Rows from the dashboard (affirm_lines). Hidden rows, empty rows and anything that looks like Gurbani are dropped.
-export function cleanRows(rows: unknown): EverywhereLine[] {
+// Rows from the dashboard (affirm_lines). Hidden rows, empty rows and anything that looks like Gurbani are dropped. On a Punjabi
+// or Hindi page a row shows its own words in that language; `known` has the app's own for a starter line that came without them.
+// A row the owner wrote in one language only is shown as written.
+export function cleanRows(rows: unknown, lang: 'en' | 'pa' | 'hi' = 'en', known: (en: string) => string = () => ''): EverywhereLine[] {
   if (!Array.isArray(rows)) return [];
   const seen = new Set<string>();
   const out: EverywhereLine[] = [];
   for (let i = 0; i < rows.length && out.length < MAX_LINES; i++) {
     const r = rows[i];
     if (!r || typeof r !== 'object') continue;
-    const text = cleanLine((r as any).text);
+    const first = cleanLine((r as any).text), said = first && lang !== 'en' ? cleanLine((r as any)[lang]) || cleanLine(known(first)) : '';
+    const text = said && !looksLikeGurbani(said) ? said : first;
     if (!text || looksLikeGurbani(text) || (r as any).active === 'no') continue;
     const k = text.toLowerCase();
     if (seen.has(k)) continue;
     seen.add(k);
     const category = cleanLine((r as any).category).slice(0, 30) || 'general';
-    out.push({ id: String((r as any).id ?? i), text, category });
+    const id = String((r as any).id ?? i);
+    out.push({ id, text, category, ...(text !== first ? { rec: `${id}-${lang}` } : {}) });
   }
   return out;
 }
@@ -104,7 +109,7 @@ export function pickLine(lines: EverywhereLine[], lastId: string | null, rnd: nu
 // ---------- the person's own lists (feat_affirm_edit) ----------
 // The same lists as the player (ready lists, changed ready lists, own lists). They go through the same cleaning as the
 // owner's rows: 60 letters at most, no Gurbani, no repeats. Lines switched off never reach this function.
-export function cleanUserLines(lines: { id: string; text: string }[]): EverywhereLine[] {
+export function cleanUserLines(lines: { id: string; text: string; rec?: string }[]): EverywhereLine[] {
   const seen = new Set<string>();
   const out: EverywhereLine[] = [];
   for (const l of lines) {
@@ -112,7 +117,7 @@ export function cleanUserLines(lines: { id: string; text: string }[]): Everywher
     const k = text.toLowerCase();
     if (!text || looksLikeGurbani(text) || seen.has(k) || out.length >= MAX_LINES) continue;
     seen.add(k);
-    out.push({ id: l.id, text, category: 'mine' });
+    out.push({ id: l.id, text, category: 'mine', ...(l.rec ? { rec: l.rec } : {}) });
   }
   return out;
 }

@@ -242,6 +242,9 @@ const TOPIC_KINDS = ['Bhagats', 'Takhts', 'Beliefs', 'Practices', 'Days', 'Histo
 const QUESTION_TOPICS = ['Beliefs', 'Guru Granth Sahib Ji', 'Daily life', 'At the Gurdwara', 'Family and days'];
 const JOURNEY_PARTS = ['Start', 'East', 'South', 'North', 'West', 'Home'];
 // Field definitions drive both validation and the admin form.
+// A line of Positive affirmations, in any of its three languages: short, and never Gurbani.
+const affirmLine = (v) => (String(v || '').trim().length > 60 ? 'Keep it to 60 letters or fewer.'
+  : /[॥ੴ]/.test(String(v || '')) ? 'Gurbani is never used here (no verse marks or Ik Onkar sign). Write your own words.' : null);
 const SCHEMA = {
   sakhis: { label: 'Sakhis', columns: ['title', 'guru', 'summary', 'review'], fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
@@ -546,10 +549,13 @@ const SCHEMA = {
       ? { field: 'license', msg: 'Gatka and Turban tying videos need a permission or licence note (who allows it, and how) before they can be shown. Set Status to needs review until then.' } : null) } : {}) }])),
   // Positive affirmations (feat_affirm_everywhere): the owner's own short lines, shown faintly behind every screen.
   // Never Gurbani: verse marks and the Ik Onkar sign are refused here, and the app drops them again on its side.
-  affirm_lines: { label: 'Positive affirmations', howto: true, notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
-    { key: 'text', label: 'Line', type: 'text', required: true,
-      check: (v) => (String(v || '').trim().length > 60 ? 'Keep it to 60 letters or fewer.'
-        : /[॥ੴ]/.test(String(v || '')) ? 'Gurbani is never used here (no verse marks or Ik Onkar sign). Write your own words.' : null) },
+  affirm_lines: { label: 'Positive affirmations', howto: true, notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Give each line in Punjabi and Hindi too, and people see and hear it in the language of their page. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
+    { key: 'text', label: 'Line', type: 'text', required: true, check: affirmLine },
+    // Shown and spoken on the Punjabi and Hindi pages (src/affirmations/everywhere.ts cleanRows). Empty: the line above is used.
+    { key: 'pa', label: 'The same line in Punjabi (for the Punjabi pages; empty = the line above is shown)', type: 'text',
+      check: (v) => affirmLine(v) || (v && !/[ਅ-ੴ]/.test(String(v)) ? 'Write it in Gurmukhi letters.' : null) },
+    { key: 'hi', label: 'The same line in Hindi (for the Hindi pages; empty = the line above is shown)', type: 'text',
+      check: (v) => affirmLine(v) || (v && !/[ऄ-ह]/.test(String(v)) ? 'Write it in Hindi letters.' : null) },
     { key: 'category', label: 'List (for example calm, courage, gratitude)', type: 'text' },
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
   // Pangti of the day and status cards (feat_daily_quote, feat_status_cards): which lines may stand alone on a card. It

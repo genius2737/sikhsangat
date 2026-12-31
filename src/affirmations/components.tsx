@@ -165,6 +165,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
 const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', interruptionModeAndroid: 'doNotMix', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
 
 // Record one line in the person's own voice. The file stays in the app's private storage on this phone.
+// line.id is where its recording is kept (recordingId in ./logic.ts).
 export function RecordSheet({ line, onClose }: { line: { id: string; text: string } | null; onClose: () => void }) {
   const sheet = useSheet();
   const t = useTheme();

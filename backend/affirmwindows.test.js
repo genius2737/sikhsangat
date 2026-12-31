@@ -82,7 +82,12 @@ function unzip(buf) {
   ok(depth === 0, 'every bracket is closed');
   // lines.json is the app's own list (make-lines.mjs).
   const lines = JSON.parse(files[W.FOLDER + 'lines.json'].toString('utf8')), { WORDS } = await import('../src/affirmations/words.ts');
-  ok(WORDS.length === 100 && JSON.stringify(Object.entries(lines).flatMap(([theme, l]) => l.map((x) => [theme, x.en, x.pa]))) === JSON.stringify(WORDS.map((w) => [w.theme, w.en, w.pa])), 'its lines are the app\'s, all 100');
+  ok(WORDS.length === 100 && JSON.stringify(Object.entries(lines).flatMap(([theme, l]) => l.map((x) => [theme, x.en, x.pa, x.hi]))) === JSON.stringify(WORDS.map((w) => [w.theme, w.en, w.pa, w.hi])), 'its lines are the app\'s, all 100');
+
+  // A Punjabi or Hindi line is read by a voice of that language, or not at all, and the window says so.
+  const rd = files[W.FOLDER + 'Reader.cs'].toString('latin1');
+  ok(/hi = 'Hindi'/.test(ps) && /\$voice\.Say\(\$reads, \[string\]\(Spoken-For \$item \$S\.Language\)/.test(ps), 'the line is read in the language that is shown');
+  ok(/if \(by == null\) throw/.test(rd) && /no Punjabi voice, so they are only shown/.test(ps) && /no Hindi voice, so they are only shown/.test(ps), 'without such a voice it is only shown, and the window says so');
 
   // ---------- the server ----------
   const port = require('./testport').pickPort(4700, 900), data = fs.mkdtempSync(path.join(os.tmpdir(), 'affirm-win-'));
