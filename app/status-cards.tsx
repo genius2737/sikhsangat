@@ -1,3 +1,4 @@
+import { tr as quoteTr } from '@/dailyquote/logic';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Text, useWindowDimensions, View } from 'react-native';
 import { Dropdown } from '@/dropdown/Dropdown';
@@ -24,6 +25,9 @@ import { useChromeLang } from '@/chrome/useChrome';
 // Status share cards (feat_status_cards): one Gurbani line from BaniDB, with its Ang, as a plain picture for a status or a
 // message. Cards for today, the next Gurpurab and Shaheedi day of the Calendar, Shukrana, Sukh and Dukh Bhanjan. The person
 // may add their name and a photo they pick; the photo is not kept. Share opens the share sheet, Save writes the picture.
+// BaniDB lacks some meanings in Punjabi or Hindi: the English one then stands on the card, and the page says so.
+const inLang = (s: string, lang: Lang) => lang === 'en' || (lang === 'pa' ? /[\u0A00-\u0A7F]/ : /[\u0900-\u097F]/).test(s);
+
 export default function StatusCards() {
   const t = useTheme();
   const { on } = useContent();
@@ -130,6 +134,7 @@ export default function StatusCards() {
             {(loaded?.of ?? 0) > 1 ? <Button title={tr('another', lang)} icon="refresh" tone="ghost" onPress={() => setVariant(variant + 1)} disabled={busy} /> : null}
           </View>
           {meaningFits(content, prefs.layout, !!photo) ? null : <Text style={[typo('small', tr('meaningLong', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{tr('meaningLong', lang)}</Text>}
+          {content.meaning && !inLang(content.meaning, lang) ? <Text style={[typo('small', quoteTr('meaningMissing', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{quoteTr('meaningMissing', lang)}</Text> : null}
           {readWhole ? <View style={{ flexDirection: 'row', marginTop: 10 }}>{readWhole}</View> : null}
           {note ? <Text style={[typo('small', note), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
           <Text style={[typo('small', tr('care', lang)), { color: t.sub, marginTop: 4 }]}>{tr('care', lang)}</Text>

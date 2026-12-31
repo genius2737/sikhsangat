@@ -1731,10 +1731,10 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Blank or other shows Unknown ragi | ਖ਼ਾਲੀ ਜਾਂ ਹੋਰ ਦੀ ਥਾਂ ਰਾਗੀ ਦਾ ਪਤਾ ਨਹੀਂ ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ |
 | Off: names are as before | ਬੰਦ: ਨਾਮ ਪਹਿਲਾਂ ਵਾਂਗ |
 | No API: the lines in English and Hindi letters and the meanings come from BaniDB, shown in the app. | API ਨਹੀਂ: ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਦੇਵਨਾਗਰੀ ਪੰਗਤੀਆਂ ਅਤੇ ਅਰਥ BaniDB ਤੋਂ ਆਉਂਦੇ ਹਨ, ਐਪ ਵਿੱਚ ਦਿਸਦੇ ਹਨ। |
-| Every Gurbani page has a Letters and meanings row: Gurmukhi, English and Hindi letters, and the Punjabi, Hindi and English meanings, one, two or all three | ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਉੱਤੇ ਅੱਖਰ ਅਤੇ ਅਰਥ ਵਾਲੀ ਕਤਾਰ: ਗੁਰਮੁਖੀ, ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਅੱਖਰ, ਅਤੇ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਤੇ ਅੰਗਰੇਜ਼ੀ ਅਰਥ, ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ |
+| Every Gurbani page has the meaning in sight as three buttons, Punjabi, Hindi and English, one, two or all three; the Letters button above them has Gurmukhi, Hindi and English letters | ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਉੱਤੇ ਅਰਥ ਦੇ ਤਿੰਨ ਬਟਨ ਸਾਹਮਣੇ ਹਨ, ਪੰਜਾਬੀ, ਹਿੰਦੀ ਤੇ ਅੰਗਰੇਜ਼ੀ, ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ; ਉੱਪਰਲੇ ਅੱਖਰ ਬਟਨ ਵਿੱਚ ਗੁਰਮੁਖੀ, ਹਿੰਦੀ ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਹਨ |
 | The choice is remembered and the same on every page | ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਹਰ ਪੰਨੇ ਉੱਤੇ ਇੱਕੋ ਜਿਹੀ |
 | What BaniDB does not have for a text is said in plain words | ਜੋ BaniDB ਕੋਲ ਕਿਸੇ ਪਾਠ ਲਈ ਨਹੀਂ, ਉਹ ਸਾਦੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ |
-| Off: the row stays, but the Gurmukhi line cannot be hidden | ਬੰਦ: ਕਤਾਰ ਰਹਿੰਦੀ ਹੈ, ਪਰ ਗੁਰਮੁਖੀ ਪੰਗਤੀ ਲੁਕਾਈ ਨਹੀਂ ਜਾ ਸਕਦੀ |
+| Off: the buttons stay, but the Gurmukhi line cannot be hidden | ਬੰਦ: ਬਟਨ ਰਹਿੰਦੇ ਹਨ, ਪਰ ਗੁਰਮੁਖੀ ਪੰਗਤੀ ਲੁਕਾਈ ਨਹੀਂ ਜਾ ਸਕਦੀ |
 | Needs the Library on as well. No API of its own: it uses the word and line timings the app already loads. | ਲਾਇਬ੍ਰੇਰੀ ਵੀ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ। ਆਪਣੀ API ਨਹੀਂ: ਸ਼ਬਦਾਂ ਅਤੇ ਪੰਗਤੀਆਂ ਦੇ ਉਹੀ ਸਮੇਂ ਵਰਤਦਾ ਹੈ ਜੋ ਐਪ ਪਹਿਲਾਂ ਹੀ ਲਿਆਉਂਦੀ ਹੈ। |
 | Open karaoke from the Library and from any playing track that has word or line timing | ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ, ਅਤੇ ਸਮਿਆਂ ਵਾਲੀ ਕਿਸੇ ਵੀ ਚੱਲਦੀ ਰਿਕਾਰਡਿੰਗ ਤੋਂ ਕਰਾਓਕੇ ਖੋਲ੍ਹੋ |
 | Timing that was not checked by ear says "Timing not verified" | ਸੁਣ ਕੇ ਨਾ ਜਾਂਚੇ ਸਮਿਆਂ ਉੱਤੇ "ਸਮਾਂ ਨਹੀਂ ਜਾਂਚਿਆ" ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ |
@@ -2083,7 +2083,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Share, and Save (a download on the website, a folder on the phone) | ਸਾਂਝਾ ਕਰੋ, ਅਤੇ ਸੰਭਾਲੋ (ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਡਾਊਨਲੋਡ, ਫ਼ੋਨ ਉੱਤੇ ਫੋਲਡਰ) |
 | Switch off: no tile | ਸਵਿੱਚ ਬੰਦ: ਬਟਨ ਨਹੀਂ |
 | No API of its own: the meanings are the ones BaniDB gave for the day's line (needs Pangti of the day on). | ਆਪਣੀ API ਨਹੀਂ: ਅਰਥ ਉਹੀ ਜੋ BaniDB ਨੇ ਦਿਨ ਦੀ ਪੰਗਤੀ ਲਈ ਦਿੱਤੇ (ਅੱਜ ਦੀ ਪੰਗਤੀ ਚਾਲੂ ਚਾਹੀਦੀ ਹੈ)। |
-| The same Letters and meanings row as on every Gurbani page, one, two or all three | ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਵਾਲੀ ਅੱਖਰ ਅਤੇ ਅਰਥ ਦੀ ਉਹੀ ਕਤਾਰ, ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ |
+| The same Meaning language buttons as on every Gurbani page, one, two or all three | ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਵਾਲੇ ਅਰਥ ਦੀ ਭਾਸ਼ਾ ਦੇ ਉਹੀ ਬਟਨ, ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ |
 | What BaniDB does not have for the line is said, never translated | ਜੋ BaniDB ਕੋਲ ਉਸ ਪੰਗਤੀ ਲਈ ਨਹੀਂ, ਉਹ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ, ਅਨੁਵਾਦ ਕਦੇ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ |
 | The top row then sets only the screen's words | ਉੱਪਰਲੀ ਕਤਾਰ ਫਿਰ ਸਿਰਫ਼ ਪੰਨੇ ਦੇ ਸ਼ਬਦਾਂ ਦੀ ਭਾਸ਼ਾ ਚੁਣਦੀ ਹੈ |
 | Switch off: one language row, as before | ਸਵਿੱਚ ਬੰਦ: ਭਾਸ਼ਾ ਦੀ ਇੱਕੋ ਕਤਾਰ, ਪਹਿਲਾਂ ਵਾਂਗ |

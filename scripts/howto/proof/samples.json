@@ -17,7 +17,7 @@
 {"page":"home","slide":"The five buttons at the bottom","at":"/","see":["Home","Nitnem","Listen","Simran","More"],"act":"press:=More","to":"/more"},
 {"page":"bani/[id]","slide":"Listen along","at":"/bani/2","see":["Listen along","Show the whole player"],"act":"press:Show the whole player","then":["Volume","Make the player smaller"]},
 {"page":"bani/[id]","slide":"Text size","at":"/bani/2","see":"Text size","act":["press:Text size. Reading","press:Larger text"],"then":"Larger text, now 26"},
-{"page":"bani/[id]","slide":"Letters and meanings","at":"/bani/2","see":"Letters and meanings","act":"press:Change the letters and meanings","then":["Hindi letters","English letters"]},
+{"page":"bani/[id]","slide":"Meaning language","at":"/bani/2","see":"Meaning language","act":"press:Change the letters","then":["Hindi letters","English letters"]},
 {"page":"bani/[id]","slide":"Larivaar","at":"/bani/2","do":["press:Text size. Reading"],"see":["Larivaar","Words written together, without gaps"],"act":"press:=Larivaar"},
 {"page":"bani/[id]","slide":"Sections","at":"/bani/2","see":"Sections","act":"press:=Sections","then":["Search this bani","Go to section"]},
 {"page":"bani/[id]","slide":"Auto-scroll","at":"/bani/2","see":"Auto-scroll","act":"press:Auto-scroll","then":"Scrolling speed"},
