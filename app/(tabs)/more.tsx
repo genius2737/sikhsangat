@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { ArchTile, Screen } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { HOME_DETAIL as RAKHYA_DETAIL, HOME_TITLE as RAKHYA } from '@/rakhya/logic';
@@ -14,7 +15,26 @@ import { ownWord } from '@/words/own';
 import { useHeadings } from '@/library/hooks';
 import { NITNEM_PATHS } from '@/library/logic';
 import { useNewsReady } from '@/news/feed';
-import { shownSections, type MoreRoute } from '@/more/sections';
+import { MOST_TITLE, shownSections, type MoreRoute } from '@/more/sections';
+import { topTiles, NONE, type Used } from '@/more/used';
+import { loadUsed, usedNow } from '@/more/usedStore';
+
+// What this person opens most, as it was when More was opened: it does not change while they look at the page. null: still being
+// read (a moment, once), so the tiles do not jump under a finger.
+const READ_MS = 400;
+function useMostNow(on: boolean): { used: Used; at: number } | null {
+  const [most, setMost] = useState(() => (usedNow() ? { used: usedNow()!, at: Date.now() } : null));
+  useFocusEffect(useCallback(() => {
+    if (!on) return;
+    let open = true;
+    const take = () => { if (open) { open = false; setMost({ used: usedNow() ?? NONE, at: Date.now() }); } };
+    if (usedNow()) { take(); return; }
+    loadUsed().then(take);
+    const late = setTimeout(take, READ_MS);
+    return () => { open = false; clearTimeout(late); };
+  }, [on]));
+  return on ? most : { used: NONE, at: 0 };
+}
 
 export default function More() {
   const { on } = useContent();
@@ -81,11 +101,20 @@ export default function More() {
     '/feedback': on('feedback') && API_URL ? <ArchTile icon="chatbox-ellipses" label={ct('Send feedback')} detail={ct('A mistake, a problem or an idea')} href={{ pathname: '/feedback', params: { from: 'more' } }} /> : null,
     '/credits': on('credits_page') ? <ArchTile icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts and text sources')} href="/credits" /> : null,
   };
+  const most = useMostNow(on('more_used'));
+  const top = most ? topTiles(most.used, (r) => !!tiles[r], most.at) : [];
+  if (!most) return <Screen grid>{null}</Screen>;
   return (
     <Screen grid>
+      {/* The tiles opened most (feat_more_used) stand first; they moved here from their sections, so none is there twice. */}
+      {top.length ? (
+        <TileGroup title={ct(MOST_TITLE)}>
+          {top.map((r) => <React.Fragment key={r}>{tiles[r]}</React.Fragment>)}
+        </TileGroup>
+      ) : null}
       {/* More, in sections (14 Dec review: "40 buttons with no grouping"): src/more/sections.ts. A section whose tiles are
           all off is not shown. */}
-      {shownSections((r) => !!tiles[r]).map((s) => (
+      {shownSections((r) => !!tiles[r], top).map((s) => (
         <TileGroup key={s.id} title={ct(s.title)}>
           {s.routes.map((r) => <React.Fragment key={r}>{tiles[r]}</React.Fragment>)}
         </TileGroup>

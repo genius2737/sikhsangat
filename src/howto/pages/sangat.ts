@@ -29,6 +29,10 @@ export default [
     'Every page of the app is here, in groups. Press a tile to open its page.',
     'ਐਪ ਦਾ ਹਰ ਪੇਜ ਇੱਥੇ ਹੈ, ਹਿੱਸਿਆਂ ਵਿੱਚ ਵੰਡਿਆ ਹੋਇਆ। ਪੇਜ ਖੋਲ੍ਹਣ ਲਈ ਉਸਦਾ ਖਾਨਾ ਦਬਾਓ।',
     'ऐप का हर पेज यहाँ है, हिस्सों में बँटा हुआ। पेज खोलने के लिए उसका खाना दबाएँ।'), [
+    s('You open most', { k: 'tiles', items: [['mic', 'Katha'], ['vaja', 'Learn Harmonium'], ['reader', 'Gutkas and Pothi Sahib']], pick: 0 }, w(
+      'What you open most comes to the top by itself, so it is quick to find next time. Only this phone counts it; nobody else sees it.',
+      'ਜੋ ਤੁਸੀਂ ਸਭ ਤੋਂ ਵੱਧ ਖੋਲ੍ਹਦੇ ਹੋ, ਉਹ ਆਪੇ ਸਭ ਤੋਂ ਉੱਪਰ ਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਜੋ ਅਗਲੀ ਵਾਰ ਛੇਤੀ ਮਿਲੇ। ਗਿਣਤੀ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ; ਹੋਰ ਕੋਈ ਨਹੀਂ ਵੇਖਦਾ।',
+      'जो आप सबसे ज़्यादा खोलते हैं, वह अपने आप सबसे ऊपर आ जाता है, ताकि अगली बार जल्दी मिले। गिनती सिर्फ़ इस फ़ोन में रहती है; और कोई नहीं देखता।'), { at: 'top', on: ['more_used'] }),
     s('Gurbani and reading', { k: 'tiles', items: [['sunny', 'Hukamnama'], ['reader', 'Gutkas and Pothi Sahib'], ['shield-checkmark', 'Sankat Mochan Shabad'], ['albums', 'Granths'], ['paath-audio', 'Paath audio'], ['share-outline', 'Status cards']] }, w(
       'Read the day’s Hukamnama, banis, gutkas, shabads for a need and the Granths. Hear paath by different voices, and send cards with a line to others.',
       'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ, ਬਾਣੀਆਂ, ਗੁਟਕੇ, ਲੋੜ ਦੇ ਹਿਸਾਬ ਨਾਲ ਸ਼ਬਦ ਅਤੇ ਗ੍ਰੰਥ ਪੜ੍ਹੋ। ਵੱਖ-ਵੱਖ ਆਵਾਜ਼ਾਂ ਵਿੱਚ ਪਾਠ ਸੁਣੋ, ਅਤੇ ਪੰਗਤੀ ਵਾਲੇ ਕਾਰਡ ਦੂਜਿਆਂ ਨੂੰ ਭੇਜੋ।',
@@ -191,6 +195,10 @@ export default [
       'Everything on this page goes back to how it was at the start. The app asks you first.',
       'ਇਸ ਪੇਜ ਦਾ ਸਭ ਕੁਝ ਉਵੇਂ ਹੋ ਜਾਂਦਾ ਹੈ ਜਿਵੇਂ ਸ਼ੁਰੂ ਵਿੱਚ ਸੀ। ਐਪ ਪਹਿਲਾਂ ਤੁਹਾਨੂੰ ਪੁੱਛਦੀ ਹੈ।',
       'इस पेज का सब कुछ वैसा हो जाता है जैसा शुरू में था। ऐप पहले आपसे पूछता है।'), { at: 'end', on: ['display_settings'] }),
+    s('Put More back in its usual order', { k: 'rows', items: ['Put More back in its usual order'], icon: 'grid', right: 'none', then: ASKS }, w(
+      'The pages at the top of More go back to their usual places, and the counting starts again.',
+      '“ਹੋਰ” ਦੇ ਸਭ ਤੋਂ ਉੱਪਰਲੇ ਪੰਨੇ ਆਪਣੀ ਆਮ ਥਾਂ ’ਤੇ ਚਲੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਗਿਣਤੀ ਨਵੇਂ ਸਿਰੇ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ।',
+      '“और” के सबसे ऊपर वाले पेज अपनी आम जगह पर चले जाते हैं, और गिनती नए सिरे से शुरू होती है।'), { at: 'end', on: ['more_used'] }),
   ]),
 
   guide('settings?page=reading', 'Reading and Simran', 'book', w(

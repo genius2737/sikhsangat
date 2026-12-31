@@ -50,7 +50,11 @@ export function sectionOf(route: string): MoreSectionId | null {
   return s ? s.id : null;
 }
 
+// The heading over the tiles this person opens most (src/more/used.ts), above every section.
+export const MOST_TITLE = 'You open most';
+
 // The sections as they show: only the tiles that are on (has(route) is true) and not joined into another that is on, and no empty section.
-export function shownSections(has: (route: MoreRoute) => boolean): { id: MoreSectionId; title: string; routes: MoreRoute[] }[] {
-  return MORE_SECTIONS.map((s) => ({ id: s.id, title: s.title, routes: (s.routes as readonly MoreRoute[]).filter((r) => has(r) && !(JOINED[r] && has(JOINED[r]!))) })).filter((s) => s.routes.length > 0);
+// `top`: the tiles that stand under MOST_TITLE now; they moved there, so their own section does not show them a second time.
+export function shownSections(has: (route: MoreRoute) => boolean, top: readonly MoreRoute[] = []): { id: MoreSectionId; title: string; routes: MoreRoute[] }[] {
+  return MORE_SECTIONS.map((s) => ({ id: s.id, title: s.title, routes: (s.routes as readonly MoreRoute[]).filter((r) => has(r) && !top.includes(r) && !(JOINED[r] && has(JOINED[r]!))) })).filter((s) => s.routes.length > 0);
 }

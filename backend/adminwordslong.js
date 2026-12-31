@@ -4576,4 +4576,11 @@ module.exports = {
   'Set in the dashboard: {n1}': 'ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਲਿਖੇ: {n1}',
   'Station check: Not checked. {x1}': 'ਸਟੇਸ਼ਨ ਦੀ ਜਾਂਚ: ਨਹੀਂ ਜਾਂਚਿਆ। {x1}',
   'Raag {x1} (Ang {n1} to {n2})': 'ਰਾਗ {x1} (ਅੰਗ {n1} ਤੋਂ {n2})',
+  // "You open most" in More (feat_more_used).
+  'You open most in More (the parts a person opens most stand first in More by themselves; counted only on the phone and never sent; cleared under Settings, Text size and appearance)': 'ਤੁਸੀਂ ਸਭ ਤੋਂ ਵੱਧ ਕੀ ਖੋਲ੍ਹਦੇ ਹੋ, “ਹੋਰ” ਵਿੱਚ (ਜੋ ਹਿੱਸੇ ਕੋਈ ਸਭ ਤੋਂ ਵੱਧ ਖੋਲ੍ਹਦਾ ਹੈ, ਉਹ “ਹੋਰ” ਵਿੱਚ ਆਪੇ ਸਭ ਤੋਂ ਉੱਪਰ ਆ ਜਾਂਦੇ ਹਨ; ਗਿਣਤੀ ਸਿਰਫ਼ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਕਿਤੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ; ਸੈਟਿੰਗਾਂ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ ਵਿੱਚੋਂ ਹਟਾਈ ਜਾਂਦੀ ਹੈ)',
+  'No API: the openings are counted on the phone and never sent, so nothing about them is shown here.': 'ਕੋਈ API ਨਹੀਂ: ਗਿਣਤੀ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਹੁੰਦੀ ਹੈ ਅਤੇ ਕਦੇ ਭੇਜੀ ਨਹੀਂ ਜਾਂਦੀ, ਇਸ ਲਈ ਇੱਥੇ ਉਸ ਬਾਰੇ ਕੁਝ ਨਹੀਂ ਦਿਸਦਾ।',
+  'A part of the app opened three times stands at the top of More, under You open most, and no longer in its own group': 'ਐਪ ਦਾ ਜੋ ਹਿੱਸਾ ਤਿੰਨ ਵਾਰ ਖੋਲ੍ਹਿਆ ਜਾਵੇ, ਉਹ “ਹੋਰ” ਵਿੱਚ ਸਭ ਤੋਂ ਉੱਪਰ “ਤੁਸੀਂ ਸਭ ਤੋਂ ਵੱਧ ਖੋਲ੍ਹਦੇ ਹੋ” ਹੇਠਾਂ ਆ ਜਾਂਦਾ ਹੈ, ਆਪਣੇ ਪੁਰਾਣੇ ਹਿੱਸੇ ਵਿੱਚ ਨਹੀਂ ਰਹਿੰਦਾ',
+  'It counts from Home, Search and links too; Back and a reload do not count, and a habit that ends sinks again': 'ਮੁੱਖ ਪੰਨੇ, ਖੋਜ ਅਤੇ ਲਿੰਕਾਂ ਤੋਂ ਖੋਲ੍ਹਣਾ ਵੀ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ; ਪਿੱਛੇ ਜਾਣਾ ਅਤੇ ਪੰਨਾ ਮੁੜ ਲੋਡ ਕਰਨਾ ਨਹੀਂ, ਅਤੇ ਜੋ ਆਦਤ ਛੁੱਟ ਜਾਵੇ ਉਹ ਮੁੜ ਹੇਠਾਂ ਚਲੀ ਜਾਂਦੀ ਹੈ',
+  'Settings, Text size and appearance: Put More back in its usual order puts every tile back': 'ਸੈਟਿੰਗਾਂ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਦਿੱਖ: “ਹੋਰ” ਨੂੰ ਪਹਿਲਾਂ ਵਾਲੀ ਤਰਤੀਬ ਵਿੱਚ ਲਿਆਓ ਨਾਲ ਹਰ ਖਾਨਾ ਆਪਣੀ ਥਾਂ ਮੁੜ ਆ ਜਾਂਦਾ ਹੈ',
+  'Switch off: More has its usual order and nothing is counted': 'ਸਵਿੱਚ ਬੰਦ: “ਹੋਰ” ਆਪਣੀ ਆਮ ਤਰਤੀਬ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ ਅਤੇ ਕੁਝ ਨਹੀਂ ਗਿਣਿਆ ਜਾਂਦਾ',
 };

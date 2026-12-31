@@ -1,5 +1,10 @@
 # Changelog
 
+## More: what you open most comes first (31 December 2026, `job-r`)
+
+- **You open most.** A part of the app that a person opens three times moves from its group to the top of More, the most used first, at most six. It counts from Home, Search and links too, not on Back, a
+  reload or inside the same part. An ended habit sinks again. Counted on the device only and never sent; Settings, Text size and appearance, clears it. Until then More is as it was. Switch: `feat_more_used` (on).
+
 ## Positive affirmations in Punjabi and Hindi (31 December 2026, `duet/easier-learning`)
 
 - **All 100 ready lines are in Punjabi and Hindi**, and a Punjabi or Hindi page shows and speaks them in that language. A phone without such a voice says so and shows the line. Lines a person wrote are never changed.

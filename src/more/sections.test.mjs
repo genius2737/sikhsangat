@@ -47,7 +47,7 @@ test('the screen draws one tile for each place in the sections, and every tile o
     else assert.deepEqual(hrefs, [t.route], t.route);
   }
   assert.match(more, /const tiles: Record<MoreRoute, React\.ReactNode> = \{/, 'typed by the sections, so a tile cannot go missing');
-  assert.match(more, /shownSections\(\(r\) => !!tiles\[r\]\)\.map\(\(s\) => \(\s*<TileGroup key=\{s\.id\} title=\{ct\(s\.title\)\}>/);
+  assert.match(more, /shownSections\(\(r\) => !!tiles\[r\], top\)\.map\(\(s\) => \(\s*<TileGroup key=\{s\.id\} title=\{ct\(s\.title\)\}>/);
   const screen = more.slice(more.indexOf('<Screen'), more.indexOf('</Screen>'));
   assert.doesNotMatch(screen, /<ArchTile/, 'no tile drawn outside the sections');
 });

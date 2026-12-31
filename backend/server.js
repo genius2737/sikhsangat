@@ -804,6 +804,7 @@ const CONFIG_FIELDS = [
   // Ask Sangat Saathi (backend/ask.js): also hidden in the app while ASK_AI_KEY is not set on the server.
   // The free way needs no key and no server: the app finds the answer in its own approved lists (src/ask/find.ts). With feat_ask_ai on and a key set, that one is used.
   { key: 'feat_howto', label: 'Feature: How this works (a button on every page; slides that move by themselves show what each button of the page does, in English, Punjabi and Hindi)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_more_used', label: 'Feature: You open most in More (the parts a person opens most stand first in More by themselves; counted only on the phone and never sent; cleared under Settings, Text size and appearance)', type: 'select', options: ['on', 'off'] },
   // The film of the whole app, one link for each language (src/howto/video.ts): Home shows its row only once all three are here.
   { key: 'how_video_en', label: 'Video "See how the app works" in English (YouTube link; Home shows the video once all three languages have a link)', type: 'text', default: '', check: filmLink },
   { key: 'how_video_hi', label: 'Video "See how the app works" in Hindi (YouTube link; Home shows the video once all three languages have a link)', type: 'text', default: '', check: filmLink },
@@ -915,6 +916,8 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_ask_pages',
   // On since 2026-12-30 (owner: "on each page what that function does ... auto slider", "you can directly add it").
   'feat_howto',
+  // On since 2026-12-31 (owner: what a person uses most moves to the top of More by itself): src/more/used.ts.
+  'feat_more_used',
   // On since 2026-12-22: Follow and Mark visited on Gurdwaras, with My Gurdwaras (phone only, no account).
   'feat_gurdwara_follow',
   // On since 2026-12-26 (owner, 25 Dec 2026: "you have to activate with Google links so that all options should work").

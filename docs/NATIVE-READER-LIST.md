@@ -3473,6 +3473,14 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Orator | ਕਥਾਵਾਚਕ | कथावाचक |
 | src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | By | ਕਿਸ ਦੀ ਆਵਾਜ਼ | किसकी आवाज़ |
 | src/ownrecordings/OwnRecordings.tsx (the owner's own katha, Sehaj Paath, banis by Ang and simran; 29 Dec 2026) (NEW DRAFT) | Series | ਲੜੀ | शृंखला |
+| app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026) (NEW DRAFT) | You open most | ਤੁਸੀਂ ਸਭ ਤੋਂ ਵੱਧ ਖੋਲ੍ਹਦੇ ਹੋ | आप सबसे ज़्यादा खोलते हैं |
+| app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026) (NEW DRAFT) | Put More back in its usual order | “ਹੋਰ” ਨੂੰ ਪਹਿਲਾਂ ਵਾਲੀ ਤਰਤੀਬ ਵਿੱਚ ਲਿਆਓ | “और” को पहले वाले क्रम में लाएँ |
+| app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026) (NEW DRAFT) | Forgets what you open most | ਤੁਸੀਂ ਸਭ ਤੋਂ ਵੱਧ ਕੀ ਖੋਲ੍ਹਦੇ ਹੋ, ਇਹ ਭੁੱਲ ਜਾਂਦਾ ਹੈ | आप सबसे ज़्यादा क्या खोलते हैं, यह भूल जाता है |
+| app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026) (NEW DRAFT) | Nothing has been counted yet | ਅਜੇ ਕੁਝ ਨਹੀਂ ਗਿਣਿਆ ਗਿਆ | अभी कुछ नहीं गिना गया |
+| app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026) (NEW DRAFT) | Put More back in its usual order? | “ਹੋਰ” ਨੂੰ ਪਹਿਲਾਂ ਵਾਲੀ ਤਰਤੀਬ ਵਿੱਚ ਲਿਆਉਣਾ ਹੈ? | “और” को पहले वाले क्रम में लाना है? |
+| app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026) (NEW DRAFT) | The pages at the top of More go back to their usual places, and the counting starts again. | “ਹੋਰ” ਦੇ ਸਭ ਤੋਂ ਉੱਪਰਲੇ ਪੰਨੇ ਆਪਣੀ ਆਮ ਥਾਂ ’ਤੇ ਚਲੇ ਜਾਣਗੇ, ਅਤੇ ਗਿਣਤੀ ਨਵੇਂ ਸਿਰੇ ਤੋਂ ਸ਼ੁਰੂ ਹੋਵੇਗੀ। | “और” के सबसे ऊपर वाले पेज अपनी आम जगह पर चले जाएँगे, और गिनती नए सिरे से शुरू होगी। |
+| app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026) (NEW DRAFT) | More is in its usual order again | “ਹੋਰ” ਮੁੜ ਆਪਣੀ ਆਮ ਤਰਤੀਬ ਵਿੱਚ ਹੈ | “और” फिर अपने आम क्रम में है |
+| app/(tabs)/more.tsx, app/settings.tsx ("You open most" in More, feat_more_used; 31 Dec 2026) (NEW DRAFT) | More could not be put back | “ਹੋਰ” ਦੀ ਤਰਤੀਬ ਨਹੀਂ ਬਦਲੀ | “और” का क्रम नहीं बदला |
 | app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker or by bani | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਜਾਂ ਬਾਣੀ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक या बाणी के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Gurbani explained, by speaker | ਗੁਰਬਾਣੀ ਦੀ ਵਿਆਖਿਆ, ਕਥਾਵਾਚਕ ਅਨੁਸਾਰ | गुरबाणी की व्याख्या, कथावाचक के अनुसार |
 | app/(tabs)/more.tsx (NEW DRAFT) | Kirtan recordings, by ragi or by raga | ਕੀਰਤਨ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਅਨੁਸਾਰ | कीर्तन की रिकॉर्डिंग, रागी या राग के अनुसार |
@@ -5780,7 +5788,7 @@ Written in src/chrome/learnArea.ts and shown while `feat_chrome_i18n` is on. Eve
 | src/learn/pages/talk.tsx | Next lesson: {title} | ਅਗਲਾ ਪਾਠ: {title} | अगला पाठ: {title} |
 | src/learn/pages/talk.tsx | Say it out loud, or record yourself to compare. Your voice stays on this device until the next line, and is never sent anywhere. | ਉੱਚੀ ਬੋਲੋ, ਜਾਂ ਮਿਲਾਉਣ ਲਈ ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਅਗਲੇ ਵਾਕ ਤੱਕ ਇਸੇ ਡਿਵਾਈਸ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਕਿਤੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ। | ज़ोर से बोलें, या मिलाने के लिए अपनी आवाज़ रिकॉर्ड करें। आपकी आवाज़ अगले वाक्य तक इसी डिवाइस में रहती है और कहीं नहीं भेजी जाती। |
 
-## Privacy policy page: drafts for a native reader (102)
+## Privacy policy page: drafts for a native reader (103)
 
 Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native speaker. The English itself still waits for the owner. This page is a promise to the people who use the app, so please check that each line says exactly what the English says, no more and no less ("only", "may", "never", numbers, days, who gets what), and then the language. {holes} are the owner's details. Until these are checked the page says at the top that it is a draft and that the English counts. When a line is checked, correct it in that file and run this script again.
 
@@ -5805,6 +5813,7 @@ Written on 24 Dec 2026 in src/privacy/translations.ts, NOT read by a native spea
 | The app keeps these in its own storage on your phone or in your browser: | ਐਪ ਇਹ ਚੀਜ਼ਾਂ ਤੁਹਾਡੇ ਫ਼ੋਨ ਜਾਂ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ, ਆਪਣੀ ਸਟੋਰੇਜ ਵਿੱਚ ਰੱਖਦੀ ਹੈ: | ऐप ये चीज़ें आपके फ़ोन या आपके ब्राउज़र में, अपनी स्टोरेज में रखता है: |
 | settings, such as text size, language, translations and dark mode | ਸੈਟਿੰਗਾਂ, ਜਿਵੇਂ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਭਾਸ਼ਾ, ਅਨੁਵਾਦ ਅਤੇ ਗੂੜ੍ਹਾ ਮੋਡ | सेटिंग, जैसे अक्षरों का आकार, भाषा, अनुवाद और गहरा मोड |
 | favourites, saved Hukamnamas, recent searches, and where you stopped reading or listening | ਮਨਪਸੰਦ ਚੀਜ਼ਾਂ, ਸੰਭਾਲੇ ਹੁਕਮਨਾਮੇ, ਹਾਲ ਦੀਆਂ ਖੋਜਾਂ, ਅਤੇ ਤੁਸੀਂ ਪੜ੍ਹਨਾ ਜਾਂ ਸੁਣਨਾ ਕਿੱਥੇ ਛੱਡਿਆ ਸੀ | पसंदीदा चीज़ें, सहेजे गए हुकमनामे, हाल की खोजें, और आपने पढ़ना या सुनना कहाँ छोड़ा था |
+| how often you open each part of the app, so that what you open most stands first in More | ਤੁਸੀਂ ਐਪ ਦਾ ਹਰ ਹਿੱਸਾ ਕਿੰਨੀ ਵਾਰ ਖੋਲ੍ਹਦੇ ਹੋ, ਤਾਂ ਜੋ ਸਭ ਤੋਂ ਵੱਧ ਖੋਲ੍ਹੇ ਪੰਨੇ “ਹੋਰ” ਵਿੱਚ ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਆਉਣ | आप ऐप का हर हिस्सा कितनी बार खोलते हैं, ताकि सबसे ज़्यादा खोले पेज “और” में सबसे पहले आएँ |
 | Simran counts and goals, reminders and alarm times | ਸਿਮਰਨ ਦੀ ਗਿਣਤੀ ਅਤੇ ਟੀਚੇ, ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਅਲਾਰਮ ਦੇ ਸਮੇਂ | सिमरन की गिनती और लक्ष्य, रिमाइंडर और अलार्म के समय |
 | your progress and practice in Learn | "ਸਿੱਖੋ" ਵਿੱਚ ਤੁਹਾਡੀ ਤਰੱਕੀ ਅਤੇ ਅਭਿਆਸ | "सीखें" में आपकी प्रगति और अभ्यास |
 | recordings you download to listen offline, and recordings of your own voice | ਇੰਟਰਨੈੱਟ ਤੋਂ ਬਿਨਾਂ ਸੁਣਨ ਲਈ ਤੁਹਾਡੀਆਂ ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਅਤੇ ਤੁਹਾਡੀ ਆਪਣੀ ਆਵਾਜ਼ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | इंटरनेट के बिना सुनने के लिए आपकी डाउनलोड की गई रिकॉर्डिंग, और आपकी अपनी आवाज़ की रिकॉर्डिंग |
@@ -6061,13 +6070,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/index.tsx:41 | label | Nitnem |
-| app/(tabs)/index.tsx:41 | label | Guru Granth Sahib |
-| app/(tabs)/index.tsx:41 | label | Sankat Mochan Shabad |
-| app/(tabs)/index.tsx:41 | label | Gurdwaras |
-| app/(tabs)/index.tsx:42 | label | Simran |
-| app/(tabs)/index.tsx:42 | label | Calendar |
-| app/(tabs)/index.tsx:42 | label | Sakhis |
+| app/(tabs)/index.tsx:40 | label | Nitnem |
+| app/(tabs)/index.tsx:40 | label | Guru Granth Sahib |
+| app/(tabs)/index.tsx:40 | label | Sankat Mochan Shabad |
+| app/(tabs)/index.tsx:40 | label | Gurdwaras |
+| app/(tabs)/index.tsx:41 | label | Simran |
+| app/(tabs)/index.tsx:41 | label | Calendar |
+| app/(tabs)/index.tsx:41 | label | Sakhis |
 | app/(tabs)/nitnem.tsx:34 | title | Nitnem |
 | app/(tabs)/nitnem.tsx:108 | accessibilityLabel | ${name}, ${ct(when)}${status ? ', ' + status : ''} |
 | app/(tabs)/simran.tsx:30 | title | Simran |
@@ -6136,7 +6145,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/search.tsx:197 | accessibilityLabel | ${tr(S.continue, lang)}: ${nameOf(cont)} |
 | app/search.tsx:249 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:266 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:339 | text | Promise |
+| app/settings.tsx:341 | text | Promise |
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:43 | label | ${words[0]}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
@@ -6146,7 +6155,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:55 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
-| src/content.tsx:185 | text | Promise |
+| src/content.tsx:186 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
 | src/favourites/FavFolders.tsx:120 | accessibilityLabel | ${m ? m.label : i.title}${i.note ? ', ' + i.note : ''} |
