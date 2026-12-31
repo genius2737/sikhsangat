@@ -35,6 +35,8 @@ import { useNitnemOn } from '@/favourites/NitnemFolder';
 import { useOpenTracker } from '@/search/hooks';
 import { loadSavedPages } from '@/savedpages/store';
 import { SearchButton } from '@/search/SearchButton';
+import { PageButtons } from '@/chrome/SettingsButton';
+import { BarTitle } from '@/chrome/BarTitle';
 import { HowButton, HowFrame } from '@/howto/Button';
 import { HowHost } from '@/howto/Host';
 import { LEARN_TITLE } from '@/learn/section';
@@ -76,6 +78,9 @@ const SEARCH_ON_SCREENS = new Set([
   'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'learn/letters', 'favorites', 'radio', 'amritvela',
   'vyakhya/index', 'learn/index', 'harmonium/index', 'library/index', 'familytree/index', 'pothi/index', 'affirmations/index', 'granths/index', 'gutkas/index',
 ]);
+
+// Pages with one more button of 48 in their bar (Save).
+const MORE_IN_BAR: Record<string, number> = { 'learn/step': 48, 'news-item': 48 };
 
 function Shell() {
   const dark = useDark();
@@ -155,7 +160,10 @@ function Shell() {
           // The search button on the main screens; it renders nothing while feat_search is off. A screen that sets
           // its own headerRight keeps it.
           // The question mark beside it ("How this works", feat_howto) is on every page that has slides.
-          headerRight: () => (SEARCH_ON_SCREENS.has(route.name) ? <SearchButton /> : <HowButton />),
+          // The name makes room for the buttons beside it (src/chrome/BarTitle.tsx).
+          headerTitle: ({ children, tintColor }) => <BarTitle tintColor={tintColor} search={SEARCH_ON_SCREENS.has(route.name)} more={MORE_IN_BAR[route.name]}>{children}</BarTitle>,
+          // Settings is on every page (src/chrome/SettingsButton.tsx), but not on Settings itself.
+          headerRight: ({ tintColor }) => (SEARCH_ON_SCREENS.has(route.name) ? <SearchButton color={tintColor} /> : route.name === 'settings' ? <HowButton color={tintColor} /> : <PageButtons color={tintColor} />),
         })}
       >
         <Stack.Screen name="(tabs)" options={{ title: tr('Home'), headerShown: false }} />

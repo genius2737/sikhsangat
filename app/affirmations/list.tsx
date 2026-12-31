@@ -8,13 +8,14 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, typo, useTheme, radius } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import {
-  LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor, looksLikeGurbani,
-  moveItem, newId, originalText, putItemBack, readyId, removeItem, renameList, resetReady, restoreItem, setListLang, toggleItem,
+  LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedFrom, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor, looksLikeGurbani,
+  moveItem, newId, putItemBack, readyId, recordingId, recordingIds, removeItem, renameList, resetReady, restoreItem, setListLang, shownLines, toggleItem,
   type Line, type Source, type State,
 } from '@/affirmations/logic';
 import { EDIT } from '@/affirmations/editText';
 import { t3 } from '@/affirmations/everywhereText';
 import { useOnboarding } from '@/onboarding/store';
+import { useLineLang } from '@/affirmations/useLineLang';
 import { WORDS } from '@/affirmations/words';
 import { CAN_RECORD, update, useAffirmations, useSeen } from '@/affirmations/storage';
 import { AffOff, Choice, Help, RecordSheet, RoundButton } from '@/affirmations/components';
@@ -43,6 +44,7 @@ export default function AffirmationList() {
   const edit = on('affirm_edit'); // feat_affirm_edit: ready lists can be changed too, lines can be switched off, copied and reset
   const lang = useOnboarding().saved.lang;
   const L = (x: Parameters<typeof t3>[0]) => t3(x, lang);
+  const inLang = useLineLang(); // the ready lines are in the language of the page; a line the person wrote stays as it is
   const seen = useSeen();
   const list = !theme ? st.lists.find((l) => l.id === params.id) ?? null : edit ? changedReady(st.lists, theme) : null;
   const [resetSure, setResetSure] = useState(false);
@@ -68,12 +70,12 @@ export default function AffirmationList() {
   const ensure = (s: State) => (theme && edit && !changedReady(s.lists, theme) ? ensureReady(s, theme, WORDS, THEME_EN[theme].label) : s);
   // Nothing is saved, and no version is made, when the change itself changes nothing.
   const change = (fn: (s: State, id: string) => State | null) => update((s) => (targetId ? fn(ensure(s), targetId) : null));
-  const lines: Line[] = linesFor(source, WORDS, st.lists);
-  // The built-in words of a line in your version of a ready list, to show "Restore original" only where it was changed.
-  const was = (id: string) => originalText(list, id, WORDS);
+  const lines: Line[] = linesFor(source, WORDS, st.lists, inLang);
+  // Whether a line of your version of a ready list was changed: only then "Restore original" shows.
+  const changed = (id: string) => changedFrom(list, id, WORDS, inLang) !== null;
   const title = theme ? THEME_TEXT[theme].label : list!.name;
   // What the rows show: a list shows every line, switched off ones too; an unchanged ready list shows the original.
-  const rows: (Line & { off?: boolean })[] = list ? list.items.map((i) => ({ id: i.id, text: i.text, pa: '', off: i.off })) : lines;
+  const rows: (Line & { off?: boolean })[] = list ? shownLines(list, WORDS, inLang) : lines;
 
   // Opened from the player's Edit button beside a line: that line is ready to change.
   if (params.edit && !opened.current && targetId) {
@@ -110,7 +112,7 @@ export default function AffirmationList() {
     const p = why(value);
     setProblem(p);
     if (p) return;
-    change((s, lid) => editItem(s, lid, id, value));
+    change((s, lid) => editItem(s, lid, id, value, WORDS, inLang));
   };
   const typeEdit = (id: string, value: string) => {
     setEditing({ id, text: value });
@@ -125,9 +127,10 @@ export default function AffirmationList() {
   };
   // One press takes a line out, and it can be put back. A line with the person's own recording asks first: that goes for good.
   const takeOut = (id: string, at: number) => {
-    if (st.recordings[id] && sureLine !== id) { setSureLine(id); return; }
+    if (recordingIds(id).some((k) => st.recordings[k]) && sureLine !== id) { setSureLine(id); return; }
     setSureLine(null);
-    const r = rows[at], item = { id: r.id, text: r.text, ...(r.off ? { off: true } : {}) };
+    // As it is kept, not as it is shown: a ready line put back is still the ready line.
+    const item = (list ?? changedReady(ensure(st).lists, theme!))!.items.find((x) => x.id === id)!;
     change((s, lid) => removeItem(s, lid, id));
     offer(ct('The line was removed.'), () => change((s, lid) => putItemBack(s, lid, item, at)));
   };
@@ -137,7 +140,7 @@ export default function AffirmationList() {
     if (!tv || !list || tv.busy) return;
     if (!cleanTvCode(tv.code)) { setTv({ ...tv, msg: S.tvBadCode }); return; }
     setTv({ ...tv, busy: true, msg: '' });
-    const r = await sendToTv(API_URL, tv.code, list);
+    const r = await sendToTv(API_URL, tv.code, list, fetch, WORDS, inLang);
     const msg = r.ok ? (r.replaced ? EN.tvReplaced : EN.tvSent) + (r.dropped ? EN.tvDropped(r.dropped) : '')
       : r.why === 'code' ? S.tvBadCode : r.why === 'server' && r.message ? r.message : API_URL ? S.tvOffline : S.tvNoServer;
     setTv((v) => (v ? { ...v, busy: false, msg } : v));
@@ -164,10 +167,10 @@ export default function AffirmationList() {
             }} />
           ) : null}
           {edit && list ? (
-            <Button title={L(EDIT.duplicate)} icon="copy-outline" tone="ghost" onPress={() => { update((s) => duplicateList(s, list.id, `${L(EDIT.copyOf)} ${title}`.slice(0, MAX_NAME), Date.now())); setNote(S.copied); }} />
+            <Button title={L(EDIT.duplicate)} icon="copy-outline" tone="ghost" onPress={() => { update((s) => duplicateList(s, list.id, `${L(EDIT.copyOf)} ${title}`.slice(0, MAX_NAME), Date.now(), WORDS, inLang)); setNote(S.copied); }} />
           ) : null}
           {theme && !list ? (
-            <Button title={S.copyTheme} icon="copy-outline" tone="ghost" onPress={() => { update((s) => copyTheme(s, theme, WORDS, english ? EN.copyName(THEME_EN[theme].label) : ct('My words: {theme}', { theme: THEME_TEXT[theme].label }), Date.now())); setNote(S.copied); }} />
+            <Button title={S.copyTheme} icon="copy-outline" tone="ghost" onPress={() => { update((s) => copyTheme(s, theme, WORDS, english ? EN.copyName(THEME_EN[theme].label) : ct('My words: {theme}', { theme: THEME_TEXT[theme].label }), Date.now(), inLang)); setNote(S.copied); }} />
           ) : !theme ? (
             <Button title={S.rename} icon="create-outline" tone="ghost" onPress={() => setNaming(list!.name)} />
           ) : null}
@@ -212,10 +215,10 @@ export default function AffirmationList() {
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, paddingRight: 6 }}>
                   <Text style={[typo('body', l.text), { color: l.off ? t.sub : t.ink, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
                   {looksLikeGurbani(l.text) ? <Text style={[typo('small', S.noGurbani), { color: t.ink }]}>{S.noGurbani}</Text> : null}
-                  {list?.base && was(l.id) != null && was(l.id) !== l.text ? <Text style={[typo('small', L(EDIT.changedTag)), { color: t.sub }]}>{L(EDIT.changedTag)}</Text> : null}
+                  {changed(l.id) ? <Text style={[typo('small', L(EDIT.changedTag)), { color: t.sub }]}>{L(EDIT.changedTag)}</Text> : null}
                   {edit && seen[l.id] ? <Text style={[typo('small', `${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`), { color: t.sub }]}>{`${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`}</Text> : null}
                   {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{l.pa}</Text> : null}
-                  {st.recordings[l.id] ? (
+                  {st.recordings[recordingId(l)] ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <Icon name="mic" size={14} color={t.icon} />
                       <Text style={[typo('small', S.recorded), { color: t.sub }]}>{S.recorded}</Text>
@@ -224,12 +227,12 @@ export default function AffirmationList() {
                 </View>
                 {/* The buttons move under the line when the two do not fit side by side (phones). */}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, justifyContent: 'flex-end', marginLeft: 'auto' }}>
-                {CAN_RECORD ? <RoundButton icon="mic-outline" label={`${S.record}: ${l.text}`} onPress={() => setRecordLine({ id: l.id, text: l.text })} /> : null}
+                {CAN_RECORD ? <RoundButton icon="mic-outline" label={`${S.record}: ${l.text}`} onPress={() => setRecordLine({ id: recordingId(l), text: l.text })} /> : null}
                 {targetId ? (
                   <>
                     {edit ? <RoundButton icon="eye" color={l.off ? t.sub : undefined} label={`${L(EDIT.lineOn)}: ${l.text}`} onPress={() => change((s, id) => toggleItem(s, id, l.id))} /> : null}
                     <Button title={L(EDIT.editLine)} icon="create-outline" tone="ghost" accessibilityLabel={`${S.edit}: ${l.text}`} onPress={() => { setEditing({ id: l.id, text: l.text }); setProblem(''); }} />
-                    {was(l.id) != null && was(l.id) !== l.text ? <RoundButton icon="refresh" label={`${L(EDIT.restoreLine)}: ${l.text}`} onPress={() => change((s, id) => restoreItem(s, id, l.id, WORDS))} /> : null}
+                    {changed(l.id) ? <RoundButton icon="refresh" label={`${L(EDIT.restoreLine)}: ${l.text}`} onPress={() => change((s, id) => restoreItem(s, id, l.id, WORDS))} /> : null}
                     <RoundButton icon="arrow-up" label={`${S.moveUp}: ${l.text}`} disabled={i === 0} onPress={() => change((s, id) => moveItem(s, id, i, i - 1))} />
                     <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.text}`} disabled={i === rows.length - 1} onPress={() => change((s, id) => moveItem(s, id, i, i + 1))} />
                     <RoundButton icon="trash-outline" label={`${S.remove}: ${l.text}`} onPress={() => takeOut(l.id, i)} />

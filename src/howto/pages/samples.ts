@@ -35,9 +35,9 @@ export default [
       'ਕੁਝ ਲੱਭ ਰਹੇ ਹੋ? ਉੱਪਰ ਖੋਜ ਦਬਾਓ ਅਤੇ ਨਾਂ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਲਿਖੋ।',
       'कुछ ढूँढ रहे हैं? ऊपर खोज दबाएँ और नाम पंजाबी, हिंदी या अंग्रेज़ी में लिखें।'), { at: 'bar', on: ['search'] }),
     s('Settings', { k: 'icon', icon: 'settings', bar: 'Home' }, w(
-      'The wheel at the top changes the language, the size of the letters, dark mode and your reminders.',
-      'ਉੱਪਰਲਾ ਪਹੀਆ ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਸਾਈਜ਼, ਡਾਰਕ ਮੋਡ ਅਤੇ ਰਿਮਾਈਂਡਰ ਬਦਲਦਾ ਹੈ।',
-      'ऊपर का पहिया भाषा, अक्षरों का साइज़, डार्क मोड और रिमाइंडर बदलता है।'), { at: 'bar' }),
+      'The wheel is at the top of every page. It changes the language, the size of the letters, dark mode and your reminders.',
+      'ਇਹ ਪਹੀਆ ਹਰ ਪੇਜ ਦੇ ਉੱਪਰ ਹੈ। ਇਹ ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਸਾਈਜ਼, ਡਾਰਕ ਮੋਡ ਅਤੇ ਰਿਮਾਈਂਡਰ ਬਦਲਦਾ ਹੈ।',
+      'यह पहिया हर पेज के ऊपर है। यह भाषा, अक्षरों का साइज़, डार्क मोड और रिमाइंडर बदलता है।'), { at: 'bar' }),
     s(w('The five buttons at the bottom', 'ਹੇਠਲੇ ਪੰਜ ਬਟਨ', 'नीचे के पाँच बटन'), { k: 'tiles', items: [['home', 'Home'], ['book', 'Nitnem'], ['musical-notes', 'Listen'], ['mala', 'Simran'], ['grid', 'More']], pick: 4 }, w(
       'They are always there. Home brings you back here, and More opens every page of the app.',
       'ਇਹ ਹਮੇਸ਼ਾ ਹੇਠਾਂ ਰਹਿੰਦੇ ਹਨ। “ਮੁੱਖ” ਤੁਹਾਨੂੰ ਇੱਥੇ ਵਾਪਸ ਲਿਆਉਂਦਾ ਹੈ, ਅਤੇ “ਹੋਰ” ਵਿੱਚ ਐਪ ਦਾ ਹਰ ਪੇਜ ਹੈ।',
@@ -56,10 +56,10 @@ export default [
       'Press the T, then A+ for bigger letters or A− for smaller ones. The app keeps your choice.',
       'T ਦਬਾਓ, ਫਿਰ ਵੱਡੇ ਅੱਖਰਾਂ ਲਈ A+ ਜਾਂ ਛੋਟਿਆਂ ਲਈ A−। ਐਪ ਤੁਹਾਡੀ ਪਸੰਦ ਯਾਦ ਰੱਖਦੀ ਹੈ।',
       'T दबाएँ, फिर बड़े अक्षरों के लिए A+ या छोटे के लिए A−। ऐप आपकी पसंद याद रखता है।'), { at: 'foot' }),
-    s(w('Letters and meanings', 'ਅੱਖਰ ਅਤੇ ਅਰਥ', 'अक्षर और अर्थ'), { k: 'reading', does: 'meaning' }, w(
-      'Choose Gurmukhi, Hindi or English letters, and the meaning in Punjabi, Hindi or English under each line. It is above the text and also under T.',
-      'ਗੁਰਮੁਖੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਚੁਣੋ, ਅਤੇ ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਅਰਥ। ਇਹ ਪਾਠ ਦੇ ਉੱਪਰ ਹੈ ਅਤੇ T ਵਿੱਚ ਵੀ।',
-      'गुरमुखी, हिंदी या अंग्रेज़ी अक्षर चुनें, और हर लाइन के नीचे पंजाबी, हिंदी या अंग्रेज़ी अर्थ। यह पाठ के ऊपर है और T में भी।'), { at: 'top' }),
+    s(w('Meaning language', 'ਅਰਥ ਦੀ ਭਾਸ਼ਾ', 'अर्थ की भाषा'), { k: 'reading', does: 'meaning' }, w(
+      'Press Punjabi, Hindi or English for the meaning under each line: one, two or all three. Letters, above them, changes the letters of the Gurbani.',
+      'ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਰਥ ਲਈ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਦਬਾਓ: ਇੱਕ, ਦੋ ਜਾਂ ਤਿੰਨੇ। ਉੱਪਰਲਾ “ਅੱਖਰ” ਬਟਨ ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰ ਬਦਲਦਾ ਹੈ।',
+      'हर लाइन के नीचे अर्थ के लिए पंजाबी, हिंदी या अंग्रेज़ी दबाएँ: एक, दो या तीनों। ऊपर का “अक्षर” बटन गुरबाणी के अक्षर बदलता है।'), { at: 'top' }),
     s(w('Larivaar', 'ਲੜੀਵਾਰ', 'लड़ीवार'), { k: 'reading', does: 'join', by: 'text' }, w(
       'Under T: the words are written joined together, without gaps, as in the old hand-written birs.',
       'T ਹੇਠਾਂ: ਸ਼ਬਦ ਬਿਨਾਂ ਥਾਂ ਛੱਡੇ, ਜੁੜੇ ਹੋਏ ਲਿਖੇ ਜਾਂਦੇ ਹਨ, ਜਿਵੇਂ ਹੱਥ ਨਾਲ ਲਿਖੀਆਂ ਪੁਰਾਣੀਆਂ ਬੀੜਾਂ ਵਿੱਚ।',

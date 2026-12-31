@@ -40,7 +40,7 @@ import { ReaderAudioBar, useReaderAudio, useReaderPlay } from '@/library/ReaderA
 import { Recordings } from '@/readaudio/Recordings';
 import { DarkContext, useDark } from '@/store';
 import { StackBack } from '@/StackBack';
-import { HowButton } from '@/howto/Button';
+import { PageButtons } from '@/chrome/SettingsButton';
 
 
 const USER_SCROLL_PAUSE_MS = 5000;
@@ -192,7 +192,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
     <View style={{ flex: 1, backgroundColor: t.reader }}>
       <Stack.Screen options={{ title: ref0 ? (shabad?.ang ? S.ang(shabad.ang) : S.title) : err ? S.title : '', headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink,
         // Night reading has its own colours, so the two buttons of the bar take them too: they were dark on dark.
-        headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack color={t.ink} /> : null), headerRight: () => <HowButton color={t.ink} /> }} />
+        headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack color={t.ink} /> : null), headerRight: () => <PageButtons color={t.ink} /> }} />
       {p.night ? <StatusBar style="light" /> : null}
       {p.awake ? <Awake /> : null}
       {err ? (

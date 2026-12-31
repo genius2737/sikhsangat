@@ -312,8 +312,8 @@ async function main() {
       const txt = await page.locator('body').innerText();
       // The timing note is a developer note since job 218 (e1884d3): shown only with ?debug=1 (src/debug.test.mjs).
       assert(!/line by line, not word by word/.test(txt), 'the developer timing note shows without ?debug=1');
-      // The letters and meanings sit under one quiet row (src/reading/LanguageChooser.tsx). The app language's meaning is on: all off first, then the ones wanted.
-      await page.getByRole('button', { name: /^Change the letters and meanings/ }).click();
+      // The meanings are three buttons in sight, the letters open from the button above them (src/reading/LanguageChooser.tsx). The app language's meaning is on: all off first, then the ones wanted.
+      await page.getByRole('button', { name: /^Change the letters/ }).click();
       await page.getByRole('button', { name: 'Meaning under each line: English', exact: true }).click();
       for (const want of ['English letters', 'Hindi letters', 'Meaning under each line: English', 'Meaning under each line: Punjabi']) await page.getByRole('button', { name: want, exact: true }).click();
       await page.getByText('kakh gagh').first().waitFor({ timeout: 8000 });

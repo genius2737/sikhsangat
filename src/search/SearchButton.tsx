@@ -1,8 +1,10 @@
 // The search button in the top bar of the main screens (feat_search, off by default: it renders nothing while off), and before
-// it the question mark of "How this works" on a page that has slides (src/howto).
+// it the question mark of "How this works" on a page that has slides (src/howto). After it stands Settings, one press away on every
+// page that has this bar (owner, 31 December 2026); More keeps its Settings tile.
 import React from 'react';
 import { Pressable, View, type ColorValue } from 'react-native';
 import { HowButton } from '@/howto/Button';
+import { SettingsButton } from '@/chrome/SettingsButton';
 import { Icon } from '@/art/Icon';
 import { router, usePathname } from 'expo-router';
 import { useContent } from '@/content';
@@ -12,7 +14,7 @@ import { useSearchHistory } from './hooks';
 import { SCOPES_FLAG, scopeOfPath } from './scopes';
 
 export function SearchButton({ color, style }: { color?: ColorValue; style?: object }) {
-  return <View style={[{ flexDirection: 'row', alignItems: 'center' }, style]}><HowButton color={color} /><Search color={color} /></View>;
+  return <View style={[{ flexDirection: 'row', alignItems: 'center' }, style]}><HowButton color={color} /><Search color={color} /><SettingsButton color={color} /></View>;
 }
 function Search({ color }: { color?: ColorValue }) {
   const th = useTheme();

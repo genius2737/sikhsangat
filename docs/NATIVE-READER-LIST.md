@@ -15,8 +15,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/page/wayOnText.ts (card of a switched-off screen) | This part of the app is not switched on. | ਐਪ ਦਾ ਇਹ ਹਿੱਸਾ ਚਾਲੂ ਨਹੀਂ ਹੈ। | ऐप का यह हिस्सा चालू नहीं है। |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Positive affirmations | ਸਕਾਰਾਤਮਕ ਕਥਨ | सकारात्मक कथन |
 | src/search/logic.ts (search result name; reused from src/chrome/strings.ts, was English) | Gentle reminders | ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ | कोमल अनुस्मारक |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Letters and meanings | ਅੱਖਰ ਅਤੇ ਅਰਥ | अक्षर और अर्थ |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Change the letters and meanings | ਅੱਖਰ ਅਤੇ ਅਰਥ ਬਦਲੋ | अक्षर और अर्थ बदलें |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Meaning language | ਅਰਥ ਦੀ ਭਾਸ਼ਾ | अर्थ की भाषा |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Letters | ਅੱਖਰ | अक्षर |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Change the letters | ਅੱਖਰ ਬਦਲੋ | अक्षर बदलें |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Read the Gurbani in | ਗੁਰਬਾਣੀ ਪੜ੍ਹੋ | गुरबाणी पढ़ें |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Meaning under each line | ਹਰ ਪੰਗਤੀ ਹੇਠ ਅਰਥ | हर पंक्ति के नीचे अर्थ |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Gurmukhi | ਗੁਰਮੁਖੀ | गुरमुखी |
@@ -33,10 +34,12 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Hindi | ਹਿੰਦੀ | हिंदी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | English | ਅੰਗਰੇਜ਼ੀ | अंग्रेज़ी |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | Your choice is kept and used on every Gurbani page. | ਤੁਹਾਡੀ ਚੋਣ ਯਾਦ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਗੁਰਬਾਣੀ ਦੇ ਹਰ ਪੰਨੇ ਤੇ ਲੱਗਦੀ ਹੈ। | आपका चुनाव याद रहता है और गुरबाणी के हर पेज पर लागू होता है। |
-| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | {letters}. Meaning: {meanings} | {letters}। ਅਰਥ: {meanings} | {letters}। अर्थ: {meanings} |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Punjabi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਪੰਜਾਬੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का पंजाबी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English meaning for this text. | ਇਸ ਪਾਠ ਦਾ ਅੰਗਰੇਜ਼ੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इस पाठ का अंग्रेज़ी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Punjabi meaning for some of these lines. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਪੰਗਤੀਆਂ ਦਾ ਪੰਜਾਬੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इनमें से कुछ पंक्तियों का पंजाबी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for some of these lines. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਪੰਗਤੀਆਂ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इनमें से कुछ पंक्तियों का हिंदी अर्थ बानीडीबी के पास नहीं है। |
+| src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English meaning for some of these lines. | ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਪੰਗਤੀਆਂ ਦਾ ਅੰਗਰੇਜ਼ੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। | इनमें से कुछ पंक्तियों का अंग्रेज़ी अर्थ बानीडीबी के पास नहीं है। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi meaning for this text. The words are shown in Hindi letters instead. | ਇਸ ਪਾਠ ਦਾ ਹਿੰਦੀ ਅਰਥ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਥਾਂ ਸ਼ਬਦ ਹਿੰਦੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਏ ਹਨ। | इस पाठ का हिंदी अर्थ बानीडीबी के पास नहीं है। उसकी जगह शब्द हिंदी अक्षरों में दिखाए गए हैं। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no English letters for this text. | ਇਸ ਪਾਠ ਦੇ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के अंग्रेज़ी अक्षर बानीडीबी के पास नहीं हैं। |
 | src/reading/text.ts (choosing the letters and meanings on every Gurbani page, and the languages of our own pages) (NEW DRAFT) | BaniDB has no Hindi letters for this text. | ਇਸ ਪਾਠ ਦੇ ਹਿੰਦੀ ਅੱਖਰ ਬਾਣੀਡੀਬੀ ਕੋਲ ਨਹੀਂ ਹਨ। | इस पाठ के हिंदी अक्षर बानीडीबी के पास नहीं हैं। |
@@ -121,7 +124,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Oldest | ਸਭ ਤੋਂ ਪੁਰਾਣੇ | सबसे पुराने |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Name | ਨਾਮ | नाम |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Kind | ਕਿਸਮ | प्रकार |
-| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing saved yet. Tap the heart on a bani, story, shabad, news item, lesson or station to keep it here. | ਅਜੇ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ। ਕਿਸੇ ਬਾਣੀ, ਸਾਖੀ, ਸ਼ਬਦ, ਖ਼ਬਰ, ਪਾਠ ਜਾਂ ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਉੱਤੇ ਦਿਲ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਰੱਖਿਆ ਜਾਵੇਗਾ। | अभी कुछ नहीं सहेजा। किसी बाणी, साखी, शबद, समाचार, पाठ या रेडियो स्टेशन पर दिल दबाएँ, वह यहाँ रखा जाएगा। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing saved yet. Tap the heart on a recording, video, bani, story, shabad, news item, lesson or station to keep it here. | ਅਜੇ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ। ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ, ਵੀਡੀਓ, ਬਾਣੀ, ਸਾਖੀ, ਸ਼ਬਦ, ਖ਼ਬਰ, ਪਾਠ ਜਾਂ ਰੇਡੀਓ ਸਟੇਸ਼ਨ ਉੱਤੇ ਦਿਲ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਰੱਖਿਆ ਜਾਵੇਗਾ। | अभी कुछ नहीं सहेजा। किसी रिकॉर्डिंग, वीडियो, बाणी, साखी, शबद, समाचार, पाठ या रेडियो स्टेशन पर दिल दबाएँ, वह यहाँ रखा जाएगा। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | This folder is empty. Open an item and tap the heart to add it here, or move one in. | ਇਹ ਫੋਲਡਰ ਖ਼ਾਲੀ ਹੈ। ਕੋਈ ਚੀਜ਼ ਖੋਲ੍ਹ ਕੇ ਦਿਲ ਦਬਾਓ, ਜਾਂ ਕੋਈ ਚੀਜ਼ ਇੱਥੇ ਰੱਖੋ। | यह फ़ोल्डर खाली है। कोई चीज़ खोलकर दिल दबाएँ, या कोई चीज़ यहाँ रखें। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nothing matches your search. | ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੁਝ ਨਹੀਂ ਮਿਲਦਾ। | आपकी खोज से कुछ नहीं मिलता। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Offline: your saved items are kept on this phone, and items open when they are on the phone. | ਇੰਟਰਨੈੱਟ ਨਹੀਂ: ਤੁਹਾਡੀਆਂ ਸੰਭਾਲੀਆਂ ਚੀਜ਼ਾਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਹਨ, ਅਤੇ ਜੋ ਫ਼ੋਨ ਵਿੱਚ ਹੈ ਉਹ ਖੁੱਲ੍ਹਦਾ ਹੈ। | इंटरनेट नहीं: आपकी सहेजी चीज़ें इस फ़ोन में हैं, और जो फ़ोन में है वह खुलता है। |
@@ -139,6 +142,11 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | That name is too long. | ਇਹ ਨਾਮ ਬਹੁਤ ਲੰਮਾ ਹੈ। | यह नाम बहुत लंबा है। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | A folder with that name is already here. | ਇਸ ਨਾਮ ਦਾ ਫੋਲਡਰ ਪਹਿਲਾਂ ਹੀ ਹੈ। | इस नाम का फ़ोल्डर पहले से है। |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | You have the most folders allowed. | ਤੁਹਾਡੇ ਕੋਲ ਵੱਧ ਤੋਂ ਵੱਧ ਫੋਲਡਰ ਹੋ ਗਏ ਹਨ। | आपके पास अधिकतम फ़ोल्डर हो गए हैं। |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ | संकट मोचन शबद |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Videos | ਵੀਡੀਓ | वीडियो |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Radio stations | ਰੇਡੀਓ ਸਟੇਸ਼ਨ | रेडियो स्टेशन |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Banis, stories and more | ਬਾਣੀਆਂ, ਸਾਖੀਆਂ ਅਤੇ ਹੋਰ | बाणियाँ, साखियाँ और अन्य |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Nitnem | ਨਿਤਨੇਮ | नितनेम |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Hukamnama | ਹੁਕਮਨਾਮਾ | हुकमनामा |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Guru Granth Sahib | ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ | गुरु ग्रंथ साहिब |
@@ -146,6 +154,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Baby names | ਬੱਚਿਆਂ ਦੇ ਨਾਮ | बच्चों के नाम |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Granths and Banis | ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ | ग्रंथ और बाणियाँ |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Shabads | ਸ਼ਬਦ | शबद |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Sankat Mochan Shabad | ਸੰਕਟ ਮੋਚਨ ਸ਼ਬਦ | संकट मोचन शबद |
+| src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Recordings | ਰਿਕਾਰਡਿੰਗਾਂ | रिकॉर्डिंग |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | News | ਖ਼ਬਰਾਂ | समाचार |
 | src/favourites/translations.ts (the Save panel, and Saved with its folders; 3 stands for any name or number) (NEW DRAFT) | Lessons | ਪਾਠ | पाठ |
@@ -2118,7 +2128,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Hiring | ਕੰਮ ਤੇ ਰੱਖਣਾ | काम पर रखना |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am hiring | ਮੈਂ ਕਿਸੇ ਨੂੰ ਕੰਮ ਤੇ ਰੱਖਣਾ ਹੈ | मुझे किसी को काम पर रखना है |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Looking for work | ਕੰਮ ਦੀ ਭਾਲ | काम की तलाश |
-| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am looking for work | ਮੈਂ ਕੰਮ ਲੱਭ ਰਿਹਾ/ਰਹੀ ਹਾਂ | मैं काम ढूँढ रहा/रही हूँ |
+| src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I am looking for work | ਮੈਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ | मुझे काम चाहिए |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Business | ਕਾਰੋਬਾਰ | कारोबार |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | I run a business | ਮੇਰਾ ਕਾਰੋਬਾਰ ਹੈ | मेरा कारोबार है |
 | src/kirat/logic.ts (Kirat: tabs, kinds of post, categories, reasons to report) (NEW DRAFT) | Service | ਕੰਮਕਾਜੀ ਸੇਵਾ | कामकाजी सेवा |
@@ -3912,6 +3922,28 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/library/SyncedText.tsx (the player: the words of a paath, lit in time) (NEW DRAFT) | Gurbani, lit as it is read. | ਗੁਰਬਾਣੀ, ਜਿਵੇਂ-ਜਿਵੇਂ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਰੌਸ਼ਨ ਹੁੰਦੀ ਹੈ। | गुरबाणी, जैसे-जैसे पढ़ी जाती है रोशन होती है। |
 | src/ask/Pages.tsx (Ask: which page an answer comes from; the same words as that page's own name) (NEW DRAFT) | Sikh terms | ਸਿੱਖ ਸ਼ਬਦਾਵਲੀ | सिख शब्दावली |
 | src/listen/logic.ts (the line under a Sehaj Paath recording in the player; the same words as the page's own name) (NEW DRAFT) | Sehaj Paath | ਸਹਿਜ ਪਾਠ | सहज पाठ |
+| app/kirat/index.tsx (Kirat: the drop-down at the top) (NEW DRAFT) | What to see | ਕੀ ਵੇਖਣਾ ਹੈ | क्या देखना है |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Seva, satsang or ardas | ਸੇਵਾ, ਸਤਸੰਗ ਜਾਂ ਅਰਦਾਸ | सेवा, सत्संग या अरदास |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | You need a worker, or someone to do a job for you. | ਤੁਹਾਨੂੰ ਕੰਮ ਕਰਨ ਵਾਲਾ ਚਾਹੀਦਾ ਹੈ, ਜਾਂ ਕਿਸੇ ਤੋਂ ਕੋਈ ਕੰਮ ਕਰਵਾਉਣਾ ਹੈ। | आपको काम करने वाला चाहिए, या किसी से कोई काम करवाना है। |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | You want a job, or customers for your service or business. | ਤੁਹਾਨੂੰ ਨੌਕਰੀ ਚਾਹੀਦੀ ਹੈ, ਜਾਂ ਆਪਣੇ ਕੰਮ ਜਾਂ ਕਾਰੋਬਾਰ ਲਈ ਗਾਹਕ। | आपको नौकरी चाहिए, या अपने काम या कारोबार के लिए ग्राहक। |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Offer or ask for seva, tell of a satsang, or ask for an ardas. | ਸੇਵਾ ਕਰੋ ਜਾਂ ਮੰਗੋ, ਸਤਸੰਗ ਬਾਰੇ ਦੱਸੋ, ਜਾਂ ਅਰਦਾਸ ਲਈ ਬੇਨਤੀ ਕਰੋ। | सेवा करें या माँगें, सत्संग के बारे में बताएँ, या अरदास के लिए विनती करें। |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | A worker for a job | ਨੌਕਰੀ ਲਈ ਕੰਮ ਕਰਨ ਵਾਲਾ | नौकरी के लिए काम करने वाला |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Someone to do a service for me | ਮੇਰਾ ਕੋਈ ਕੰਮ ਕਰ ਦੇਣ ਵਾਲਾ | मेरा कोई काम कर देने वाला |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | A job | ਨੌਕਰੀ | नौकरी |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Customers for my service | ਮੇਰੇ ਕੰਮ ਲਈ ਗਾਹਕ | मेरे काम के लिए ग्राहक |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | Customers for my business | ਮੇਰੇ ਕਾਰੋਬਾਰ ਲਈ ਗਾਹਕ | मेरे कारोबार के लिए ग्राहक |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | What are you looking for? | ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ? | आपको क्या चाहिए? |
+| src/kirat/logic.ts, FORMS (Post to Kirat: which form, and what each one asks) (NEW DRAFT) | I am looking for | ਮੈਨੂੰ ਚਾਹੀਦਾ ਹੈ | मुझे चाहिए |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Cook needed, Truck driver needed. | ਜਿਵੇਂ: ਰਸੋਈਏ ਦੀ ਲੋੜ ਹੈ, ਟਰੱਕ ਡਰਾਈਵਰ ਦੀ ਲੋੜ ਹੈ। | जैसे: रसोइए की ज़रूरत है, ट्रक ड्राइवर की ज़रूरत है। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What the work is, the hours, the pay, and what the person should know. | ਕੰਮ ਕੀ ਹੈ, ਕਿੰਨੇ ਵਜੇ ਤੋਂ ਕਿੰਨੇ ਵਜੇ ਤੱਕ, ਤਨਖ਼ਾਹ, ਅਤੇ ਕੀ-ਕੀ ਆਉਣਾ ਚਾਹੀਦਾ ਹੈ। | काम क्या है, कितने बजे से कितने बजे तक, तनख़्वाह, और क्या-क्या आना चाहिए। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Plumber needed, Suits to be stitched. | ਜਿਵੇਂ: ਪਲੰਬਰ ਚਾਹੀਦਾ ਹੈ, ਸੂਟ ਸਿਲਵਾਉਣੇ ਹਨ। | जैसे: प्लंबर चाहिए, सूट सिलवाने हैं। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What you need done, where, and by when. | ਕਿਹੜਾ ਕੰਮ ਕਰਵਾਉਣਾ ਹੈ, ਕਿੱਥੇ, ਅਤੇ ਕਦੋਂ ਤੱਕ। | कौन-सा काम करवाना है, कहाँ, और कब तक। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Cook looking for work, Truck driver looking for work. | ਜਿਵੇਂ: ਰਸੋਈਏ ਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ, ਟਰੱਕ ਡਰਾਈਵਰ ਨੂੰ ਕੰਮ ਚਾਹੀਦਾ ਹੈ। | जैसे: रसोइए को काम चाहिए, ट्रक ड्राइवर को काम चाहिए। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What work you can do, how long you have done it, and the hours you can work. | ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਕੰਮ ਆਉਂਦਾ ਹੈ, ਕਿੰਨੇ ਸਾਲਾਂ ਤੋਂ ਕਰਦੇ ਹੋ, ਅਤੇ ਕਿਸ ਸਮੇਂ ਕੰਮ ਕਰ ਸਕਦੇ ਹੋ। | आपको कौन-सा काम आता है, कितने साल से करते हैं, और किस समय काम कर सकते हैं। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Tailoring and alterations, Home tuition. | ਜਿਵੇਂ: ਕੱਪੜਿਆਂ ਦੀ ਸਿਲਾਈ, ਘਰ ਆ ਕੇ ਟਿਊਸ਼ਨ। | जैसे: कपड़ों की सिलाई, घर आकर ट्यूशन। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What you do, your charges if you like, and when people can reach you. | ਤੁਸੀਂ ਕੀ ਕੰਮ ਕਰਦੇ ਹੋ, ਚਾਹੋ ਤਾਂ ਕਿੰਨੇ ਪੈਸੇ ਲੈਂਦੇ ਹੋ, ਅਤੇ ਕਿਸ ਵੇਲੇ ਗੱਲ ਹੋ ਸਕਦੀ ਹੈ। | आप क्या काम करते हैं, चाहें तो कितने पैसे लेते हैं, और किस समय बात हो सकती है। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | For example: Tiffin service, Grocery shop. | ਜਿਵੇਂ: ਟਿਫ਼ਨ ਸਰਵਿਸ, ਕਰਿਆਨੇ ਦੀ ਦੁਕਾਨ। | जैसे: टिफ़िन सर्विस, किराने की दुकान। |
+| src/kirat/logic.ts, workHints (Post to Kirat: the examples of each form) (NEW DRAFT) | What you sell or do, where you are, and when you are open. | ਤੁਸੀਂ ਕੀ ਵੇਚਦੇ ਜਾਂ ਕਰਦੇ ਹੋ, ਥਾਂ ਕਿੱਥੇ ਹੈ, ਅਤੇ ਕਦੋਂ ਖੁੱਲ੍ਹਾ ਹੁੰਦਾ ਹੈ। | आप क्या बेचते या करते हैं, जगह कहाँ है, और कब खुला रहता है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Welcome | ਜੀ ਆਇਆਂ ਨੂੰ | स्वागत है |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | Gurmukhi is the set of letters used to write Punjabi. | ਗੁਰਮੁਖੀ ਉਹ ਅੱਖਰ ਹਨ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਪੰਜਾਬੀ ਲਿਖੀ ਜਾਂਦੀ ਹੈ। | गुरमुखी वे अक्षर हैं जिनमें पंजाबी लिखी जाती है। |
 | src/data/course.ts (the lesson pages: What is Gurmukhi?, and the first three letters) (NEW DRAFT) | It is also the writing of Gurbani, the words of the Sikh Gurus. By the end of this course you will read the first lines of Gurbani yourself. | ਸਿੱਖ ਗੁਰੂਆਂ ਦੇ ਬੋਲ, ਯਾਨੀ ਗੁਰਬਾਣੀ, ਵੀ ਇਸੇ ਲਿਪੀ ਵਿੱਚ ਲਿਖੀ ਹੋਈ ਹੈ। ਇਸ ਕੋਰਸ ਦੇ ਅਖ਼ੀਰ ਤੱਕ ਤੁਸੀਂ ਗੁਰਬਾਣੀ ਦੀਆਂ ਪਹਿਲੀਆਂ ਸਤਰਾਂ ਆਪ ਪੜ੍ਹ ਲਵੋਗੇ। | सिख गुरुओं के बोल, यानी गुरबाणी, भी इसी लिपि में लिखी है। इस कोर्स के अंत तक आप गुरबाणी की पहली पंक्तियाँ ख़ुद पढ़ लेंगे। |
@@ -5864,7 +5896,7 @@ Home, Hukamnama, Sangrand, Calendar and reminders, Gurdwaras, Simran. They are i
 | Screen | English | Punjabi draft | Hindi draft |
 |---|---|---|---|
 
-## A. Tables with a Punjabi or Hindi line missing or still English (26)
+## A. Tables with a Punjabi or Hindi line missing or still English (27)
 
 Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to another language for it.
 
@@ -5893,12 +5925,13 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 | src/harmonium/course.ts:45 | Hindi missing |  | ਖਾਲੀ | (none) |
 | src/harmonium/course.ts:49 | Hindi missing |  | ਰਿਆਜ਼ | (none) |
 
-### Other screens (2)
+### Other screens (3)
 
 | Where | Problem | English | Punjabi now | Hindi now |
 |---|---|---|---|---|
 | src/keyboard/logic.ts:65 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
-| src/reading/text.ts:45 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
+| src/reading/text.ts:49 | Punjabi is still English, Hindi is still English | noEn | noPa | noHi |
+| src/reading/text.ts:50 | Punjabi is still English, Hindi is still English | someEn | somePa | someHi |
 
 ### Hear your lessons (3)
 
@@ -5914,7 +5947,7 @@ Each row is one `{ en, pa, hi }` entry. "Missing" means the app falls back to an
 |---|---|---|---|---|
 | src/vyakhya/logic.ts:35 | Punjabi is still English, Hindi is still English | English | Punjabi | Hindi |
 
-## B. English written straight into a screen, with no Punjabi or Hindi (187)
+## B. English written straight into a screen, with no Punjabi or Hindi (189)
 
 Each needs a Punjabi and a Hindi line, then the screen must read it through a table (for the main screens, `ct()` and src/chrome/strings.ts). `${...}` is a value filled in at run time. Kind is where it shows: `text` on screen, `title`/`label`/`body` a button or heading, `accessibilityLabel` read aloud by a screen reader, `alert` a pop-up.
 
@@ -5947,20 +5980,20 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/sggs.tsx:52 | title | Guru Granth Sahib |
 | src/pothi/components.tsx:43 | accessibilityLabel | ${line \|\| r.first \|\| plainRoman(r.roman)}. ${where} |
 | src/Reader.tsx:101 | text | Promise |
-| src/Reader.tsx:738 | label | ${along.paceLabel}: ${along.paceName(p)} |
+| src/Reader.tsx:743 | label | ${along.paceLabel}: ${along.paceName(p)} |
 | src/reader/PolishSectionsPane.tsx:52 | accessibilityLabel | ${k + 1}. ${s.label}${here ? ', ' + reading : ''} |
 | src/reader/SectionsPane.tsx:92 | accessibilityLabel | ${nameOf(si)}. ${lineIn(verses[item], script)} |
 | src/sggs/ShabadSearch.tsx:90 | accessibilityLabel | ${tr(S.modeLabel, lang)}: ${tr(S[m], lang)} |
-| src/vyakhya/Panel.tsx:168 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
-| src/vyakhya/Panel.tsx:218 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
+| src/vyakhya/Panel.tsx:170 | accessibilityLabel | ${ct(now && listen.phase === 'playing' ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${creditLine(it)}${left ? |
+| src/vyakhya/Panel.tsx:222 | label | ${ct(TEXT.readWritten)} · ${creditLine(it)} |
 
 ### Hear your lessons (3)
 
 | Where | Kind | English |
 |---|---|---|
-| app/affirmations/voice.tsx:52 | label | ${minusLabel}: ${label} |
-| app/affirmations/voice.tsx:54 | label | ${plusLabel}: ${label} |
-| app/affirmations/voice.tsx:199 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
+| app/affirmations/voice.tsx:61 | label | ${minusLabel}: ${label} |
+| app/affirmations/voice.tsx:63 | label | ${plusLabel}: ${label} |
+| app/affirmations/voice.tsx:214 | accessibilityLabel | ${L(V.preview)}: ${L(V.sampleLine)} |
 
 ### Learn Gurmukhi / Punjabi (3)
 
@@ -5990,10 +6023,10 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 
 | Where | Kind | English |
 |---|---|---|
-| app/(tabs)/listen.tsx:45 | label | Radio |
-| app/(tabs)/listen.tsx:46 | label | Kirtan |
-| app/(tabs)/listen.tsx:53 | title | Listen |
-| app/(tabs)/listen.tsx:139 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
+| app/(tabs)/listen.tsx:49 | label | Radio |
+| app/(tabs)/listen.tsx:50 | label | Kirtan |
+| app/(tabs)/listen.tsx:57 | title | Listen |
+| app/(tabs)/listen.tsx:145 | accessibilityLabel | ${label}: ${v === ALL ? ct(ALL) : v} |
 | app/library/artist.tsx:48 | accessibilityLabel | ${albumName(a.name)}, ${trCount(ct, a.count, 'recording')} |
 | app/library/artists.tsx:60 | accessibilityLabel | ${name}, ${detailOf(a)} |
 | app/paath/bani.tsx:52 | title | ${r.name} · ${versionsText(r.versions.length, lang)} |
@@ -6001,29 +6034,29 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/paath/index.tsx:91 | title | Banis by Ang |
 | app/radio.tsx:137 | accessibilityLabel | ${ct(faved ? REGION_TEXT.unstar : REGION_TEXT.star)}: ${stName} |
 | app/sehaj-paath.tsx:78 | title | Another Sehaj Paath |
-| app/sikhnet-play.tsx:76 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
-| app/sikhnet-play.tsx:131 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
+| app/sikhnet-play.tsx:79 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
+| app/sikhnet-play.tsx:135 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:61 | label | Soft |
 | app/sing/[id].tsx:61 | label | Middle |
 | app/sing/[id].tsx:61 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:199 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:225 | label | ${L.karaokeOnly}${fresh ? |
-| src/kirtanlibrary/KirtanLibraryView.tsx:226 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:262 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:291 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:299 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
-| src/library/components.tsx:61 | text | Promise |
-| src/library/components.tsx:119 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/MiniPlayer.tsx:92 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
-| src/listen/NowPlaying.tsx:148 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:277 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
-| src/listen/NowPlaying.tsx:335 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:201 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:227 | label | ${L.karaokeOnly}${fresh ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:228 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:266 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:295 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:303 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/library/components.tsx:62 | text | Promise |
+| src/library/components.tsx:120 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
+| src/listen/MiniPlayer.tsx:94 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${item.title} |
+| src/listen/NowPlaying.tsx:149 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:279 | accessibilityLabel | ${ct(PLAY_TEXT.openOnSite)}: ${shown} |
+| src/listen/NowPlaying.tsx:337 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:28 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:137 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:150 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
-| src/paath/components.tsx:54 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
+| src/paath/components.tsx:56 | accessibilityLabel | ${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${[item.title, creditLine(item)].filter(Boolean).join(', ')} |
 
-### Other screens (112)
+### Other screens (114)
 
 | Where | Kind | English |
 |---|---|---|
@@ -6041,28 +6074,30 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/account.tsx:104 | accessibilityLabel | ${S.codeTitle}: ${code.split('').join(' ')} |
 | app/account.tsx:134 | text | Promise |
 | app/affirmations/index.tsx:77 | accessibilityLabel | ${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label} |
-| app/affirmations/list.tsx:230 | label | ${L(EDIT.lineOn)}: ${l.text} |
-| app/affirmations/list.tsx:232 | label | ${L(EDIT.restoreLine)}: ${l.text} |
-| app/affirmations/list.tsx:233 | label | ${S.moveUp}: ${l.text} |
-| app/affirmations/list.tsx:234 | label | ${S.moveDown}: ${l.text} |
+| app/affirmations/list.tsx:233 | label | ${L(EDIT.lineOn)}: ${l.text} |
+| app/affirmations/list.tsx:235 | label | ${L(EDIT.restoreLine)}: ${l.text} |
+| app/affirmations/list.tsx:236 | label | ${S.moveUp}: ${l.text} |
+| app/affirmations/list.tsx:237 | label | ${S.moveDown}: ${l.text} |
 | app/affirmations/lists.tsx:57 | label | ${S.moveUp}: ${l.name} |
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
-| app/affirmations/play.tsx:149 | accessibilityLabel | ${S.textSize} ${size} |
-| app/affirmations/play.tsx:237 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
-| app/affirmations/settings.tsx:147 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
-| app/amritvela.tsx:87 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
-| app/amritvela.tsx:116 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
+| app/affirmations/play.tsx:158 | accessibilityLabel | ${S.textSize} ${size} |
+| app/affirmations/play.tsx:246 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
+| app/affirmations/settings.tsx:155 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/amritvela.tsx:91 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
+| app/amritvela.tsx:120 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:110 | title | Calendar |
-| app/favorites.tsx:50 | label | Nitnem |
-| app/favorites.tsx:51 | label | Hukamnama |
-| app/favorites.tsx:52 | label | Guru Granth Sahib |
-| app/favorites.tsx:53 | label | Shabads |
-| app/favorites.tsx:54 | label | Stories |
-| app/favorites.tsx:55 | label | Baby names |
-| app/favorites.tsx:56 | label | Granths and Banis |
-| app/favorites.tsx:57 | label | Radio stations |
-| app/favorites.tsx:58 | label | Other |
+| app/favorites.tsx:53 | label | Recordings |
+| app/favorites.tsx:54 | label | Videos |
+| app/favorites.tsx:55 | label | Radio stations |
+| app/favorites.tsx:56 | label | Nitnem |
+| app/favorites.tsx:57 | label | Hukamnama |
+| app/favorites.tsx:58 | label | Guru Granth Sahib |
+| app/favorites.tsx:59 | label | Shabads |
+| app/favorites.tsx:60 | label | Stories |
+| app/favorites.tsx:61 | label | Baby names |
+| app/favorites.tsx:62 | label | Granths and Banis |
+| app/favorites.tsx:64 | label | Other |
 | app/gurdwara-map.tsx:24 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:307 | text | SEARCH_FROM \|\| find.query) ? |
@@ -6092,7 +6127,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:229 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:233 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:74 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |
@@ -6113,27 +6148,27 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/content.tsx:185 | text | Promise |
 | src/dailyquote/MeaningSettings.tsx:40 | accessibilityLabel | ${w('quote')}: ${m === 'same' ? w('same') : LANG_NAMES[m]} |
 | src/dropdown/Dropdown.tsx:38 | text | Choice |
-| src/favourites/FavFolders.tsx:109 | accessibilityLabel | ${i.title}${i.note ? ', ' + i.note : ''} |
-| src/favourites/FavFolders.tsx:161 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
-| src/favourites/FavFolders.tsx:166 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
+| src/favourites/FavFolders.tsx:120 | accessibilityLabel | ${m ? m.label : i.title}${i.note ? ', ' + i.note : ''} |
+| src/favourites/FavFolders.tsx:178 | text | FEW \|\| q ? ( // a search that is typed keeps its box, or the list would stay cut with no way to clear it |
+| src/favourites/FavFolders.tsx:183 | accessibilityLabel | ${S.sortBy}: ${S.sorts[s]} |
 | src/favourites/NitnemFolder.tsx:77 | accessibilityLabel | ${N.playAll}. ${N.resumeAt} |
 | src/home/NextUp.tsx:46 | accessibilityLabel | ${head}: ${title}, ${category}, ${day}${spokenCaution} |
 | src/home/TodayBlock.tsx:94 | label | ${i + 1}. ${baniIn(words, b.id, b.title)} |
 | src/inapp/ExternalPlayer.tsx:60 | label | SoundCloud: ${shown} |
-| src/kirat/Picker.tsx:58 | accessibilityLabel | ${label}: ${value \|\| empty} |
-| src/kirat/Picker.tsx:114 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
+| src/kirat/Picker.tsx:59 | accessibilityLabel | ${label}: ${value \|\| empty} |
+| src/kirat/Picker.tsx:115 | accessibilityLabel | ${TEXT.otherLabel}. ${other.title} |
 | src/links/Viewer.web.tsx:85 | title | ${LINK_TEXT.searchApp[lang as 'en' \| 'pa' \| 'hi'] \|\| LINK_TEXT.searchApp.en} “${q}” |
 | src/nitnem/PolishRows.tsx:44 | accessibilityLabel | ${title ?? gurmukhi}${when ? ', ' + when : ''}${status ? ', ' + status : ''} |
-| src/officiallinks/KathaFound.tsx:58 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit} |
+| src/officiallinks/KathaFound.tsx:61 | accessibilityLabel | ${ct(playing ? 'Pause {title}' : 'Play {title}', { title: it.title })}, ${it.credit} |
 | src/offline/SaveNitnem.tsx:33 | text | Promise |
 | src/onboarding/store.tsx:35 | text | Promise |
-| src/ownrecordings/OwnRecordings.tsx:65 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
+| src/ownrecordings/OwnRecordings.tsx:68 | accessibilityLabel | ${ct(playing ? 'Pause' : 'Play')}: ${series.name}, ${x.title} |
 | src/page/LazyPage.tsx:16 | text | React.ComponentType |
-| src/pageaudio/Recordings.tsx:97 | title | ${words('playAll', lang)} (${items.length}) |
-| src/pageaudio/Recordings.tsx:104 | title | ${words('recordings', lang)} · ${audio.length} |
-| src/pageaudio/Recordings.tsx:129 | title | ${words('videos', lang)} · ${videos.length} |
-| src/pageaudio/Recordings.tsx:161 | title | ${words('more', lang)} · ${a.folders.length} |
-| src/pageaudio/Recordings.tsx:165 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
+| src/pageaudio/Recordings.tsx:100 | title | ${words('playAll', lang)} (${items.length}) |
+| src/pageaudio/Recordings.tsx:107 | title | ${words('recordings', lang)} · ${audio.length} |
+| src/pageaudio/Recordings.tsx:134 | title | ${words('videos', lang)} · ${videos.length} |
+| src/pageaudio/Recordings.tsx:168 | title | ${words('more', lang)} · ${a.folders.length} |
+| src/pageaudio/Recordings.tsx:173 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/rakhya/Silent.tsx:17 | text | Promise |
 | src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
 | src/search/SectionResults.tsx:76 | text | Promise |

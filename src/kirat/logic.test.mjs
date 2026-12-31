@@ -233,6 +233,19 @@ test('words for each empty tab are helpful and no post is made up', () => {
   assert.equal(L.TEXT.count(1, 1), '1 post'); assert.equal(L.TEXT.count(5, 5), '5 posts'); assert.equal(L.TEXT.count(40, 20), 'Showing 20 of 40 posts');
 });
 
+test('Post to Kirat has a form for who is hiring and a form for who looks for work, the same in the app and on the server', () => {
+  assert.deepEqual(L.FORMS, B.FORMS);
+  assert.deepEqual(L.FORMS.map((f) => f.title).slice(0, 2), ['I am hiring', 'I am looking for work']);
+  const kinds = L.FORMS.flatMap((f) => f.kinds.map((k) => k.id));
+  assert.deepEqual([...kinds].sort(), L.TYPES.map((x) => x.id).sort(), 'every kind is in exactly one form: none is lost, none is in two');
+  for (const x of L.TYPES) assert.ok(L.formOf(x.id).kinds.some((k) => k.id === x.id));
+  assert.equal(L.formOf(L.OTHER_KIND).id, 'work', 'a kind the person named is a service');
+  assert.deepEqual([L.firstKind('hiring'), L.firstKind('hiring', 'requests'), L.firstKind('work', 'jobs'), L.firstKind('work', 'business'), L.firstKind('work', 'satsang'), L.firstKind('sangat', 'satsang'), L.firstKind('sangat', 'ardas')], ['hiring', 'request', 'seeking', 'service', 'seeking', 'satsang', 'ardas-request']);
+  for (const x of L.TYPES) assert.equal(!!L.TEXT.workHints[x.id], L.shapeOf(x.id) === 'work', x.id);
+  const said = [...L.FORMS.flatMap((f) => [f.title, f.line, ...f.kinds.map((k) => k.label)]), ...Object.values(L.TEXT.workHints).flatMap((h) => [h.title, h.description]), L.TEXT.board, L.TEXT.lookingFor, L.TEXT.lookingForLine];
+  for (const s of said) assert.ok(CHROME_TEXT[s]?.pa && CHROME_TEXT[s]?.hi, s);
+});
+
 // ---- the screens and where Kirat is wired in (source checks; no phone needed) ----
 test('the screens exist, use TextBox (never TextInput), and nothing opens another app', () => {
   for (const f of ['app/kirat/index.tsx', 'app/kirat/[id].tsx', 'app/kirat/post.tsx']) {

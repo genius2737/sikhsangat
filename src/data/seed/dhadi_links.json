@@ -1050,18 +1050,18 @@
     "checkedOn": "2026-11-26"
   },
   {
-    "id": "media-sikhlive-parsang-bibi-rajni",
+    "id": "yt-kglek2xyvig",
     "title": "PARSANG BIBI RAJNI",
     "section": "Dhadi Vaar",
     "group": "Kavishr Jarnail Singh Sabhrawa",
-    "site": "SikhLive.com",
-    "url": "https://sikhlive.com/Dhadi%20Wara/Kavishr%20Jarnail%20Singh%20Sabhrawa/PARSANG%20BIBI%20RAJNI/PARSANG%20BIBI%20RAJNI.htm",
-    "credit": "SikhLive.com",
+    "site": "YouTube",
+    "url": "https://www.youtube.com/watch?v=kglek2xyVig",
+    "credit": "YouTube channel Jarnail Singh - Topic",
     "opens": "official page",
     "status": "shown",
     "license": "owner to ask",
-    "checked": "HTTP 206",
-    "checkedOn": "2026-11-26"
+    "checked": "HTTP 200 (YouTube oEmbed, embedding allowed, channel Jarnail Singh - Topic, 2026-12-31)",
+    "checkedOn": "2026-12-31"
   },
   {
     "id": "media-sikhlive-prasang-chali-mukhte",

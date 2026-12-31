@@ -14,7 +14,7 @@ import { useDark } from '@/store';
 import { useDisplay } from '@/display/context';
 import { useContent } from '@/content';
 import {
-  SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, playsAtOnce, remaining, voiceIn,
+  SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, playsAtOnce, recordingId, remaining, voiceIn,
   type Line, type Speed,
 } from '@/affirmations/logic';
 import { WORDS } from '@/affirmations/words';
@@ -29,6 +29,10 @@ import { useChrome, useHeaderTitle } from '@/chrome/useChrome';
 import { EDIT } from '@/affirmations/editText';
 import { t3 } from '@/affirmations/everywhereText';
 import { useOnboarding } from '@/onboarding/store';
+import { useLineLang } from '@/affirmations/useLineLang';
+import { VoiceNote } from '@/affirmations/VoiceNote';
+import { lineFace } from '@/affirmations/face';
+import { ownVersion } from '@/words/own';
 import { pressedState } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
 
@@ -64,8 +68,12 @@ export default function Play() {
   const dark = prefs.dark || appDark;
   const ink = colours(prefs.scheme, dark);
   const insets = useSafeAreaInsets();
-  const lines = useMemo(() => linesFor(source, WORDS, lists), [source, lists]);
+  const say = useLineLang();
+  const lines = useMemo(() => linesFor(source, WORDS, lists, say), [source, lists, say, ownVersion()]); // ready lines in the page's language
   const p = useAffirmationPlayer(lines, prefs, recordings);
+  // What the phone's voice is asked to read, for the note when it has no Punjabi or Hindi voice.
+  const voice = voiceIn(p.volumes.mode, prefs.voice);
+  const toRead = voice === 'off' ? [] : lines.filter((l) => voice !== 'mine' || !recordings[recordingId(l)]).map((l) => l.text);
   const [panel, setPanel] = useState(false);
   const layout = useAffLayout();
   const name = source.kind === 'theme' ? THEME_TEXT[source.theme].label : lists.find((l) => l.id === source.id)?.name ?? S.myLists;
@@ -118,7 +126,7 @@ export default function Play() {
         <View style={{ minHeight: 260, justifyContent: 'center', alignItems: 'center', paddingVertical: 24 }} accessibilityLiveRegion="polite">
           {lines.length ? (
             <Animated.View style={{ opacity, alignItems: 'center' }}>
-              <Text style={{ fontFamily: fonts.serif, fontSize: size, lineHeight: Math.round(size * 1.3), color: ink.fg, textAlign: 'center' }}>{p.line?.text}</Text>
+              <Text style={{ ...lineFace(p.line?.text ?? '', size, { face: fonts.serif, line: 1.3 }), color: ink.fg, textAlign: 'center' }}>{p.line?.text}</Text>
               {prefs.showPunjabi && p.line?.pa ? (
                 <Text style={{ fontFamily: fonts.gurmukhi, fontSize: Math.round(size * 0.7), lineHeight: GURMUKHI_LINE(Math.round(size * 0.7)), color: ink.fg, textAlign: 'center', marginTop: 12 }}>{p.line.pa}</Text>
               ) : null}
@@ -126,6 +134,7 @@ export default function Play() {
           ) : <Text style={[typo('body', S.empty), { color: ink.fg, textAlign: 'center' }]}>{S.empty}</Text>}
         </View>
 
+        {toRead.length ? <VoiceNote texts={toRead} colour={ink.fg} /> : null}
         {p.playing && p.volumes.mode === 'still' ? <View style={{ marginBottom: 12 }}><SoundBars levels={p.silentNow?.levels ?? ''} at={() => silentAt(p.silentNow)} label={S.bars} colour={ink.fg} /></View> : null}
 
         <Text style={[typo('small', under || S.play), { color: ink.sub, textAlign: 'center' }]}>

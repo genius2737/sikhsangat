@@ -125,7 +125,7 @@ test('an empty list names the buttons that fill it, as they stand on the Shabad 
 });
 test('night reading colours the Back arrow and the question mark too, and the bar names the recording that plays', () => {
   const page = read('app/pothi/shabad.tsx');
-  assert.match(page, /headerLeft: [^\n]*<StackBack color=\{t\.ink\} \/>/); assert.match(page, /headerRight: [^\n]*<HowButton color=\{t\.ink\} \/>/);
+  assert.match(page, /headerLeft: [^\n]*<StackBack color=\{t\.ink\} \/>/); assert.match(page, /headerRight: [^\n]*<PageButtons color=\{t\.ink\} \/>/);
   assert.match(read('src/pothi/PlayAlong.tsx'), /label=\{`\$\{x\.title\} · \$\{singer\(x\.artist\)\}`\}/, 'two recordings of one singer with a long name are told apart: the name of the recording comes first');
   assert.match(read('src/pothi/PlayAlong.tsx'), /\{mine \? ` · \$\{track\.title\}` : ''\}/);
 });
