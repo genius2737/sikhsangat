@@ -87,7 +87,7 @@ function Home() {
         <AgePicker value={null} onPick={(age) => update({ age })} x={x} />
         <P muted style={{ ...typo('small', ct('You can change this any time. It is kept on this phone unless you save online, and needs no account.')), marginTop: 10 }}>{ct('You can change this any time. It is kept on this phone unless you save online, and needs no account.')}</P>
         <LHeading x={x}>{ct('Or start with the letters')}</LHeading>
-        <ArchGrid><LettersRow x={x} /><BarakhadiRow x={x} /></ArchGrid>
+        <ArchGrid scale={x.textScale}><LettersRow x={x} /><BarakhadiRow x={x} /></ArchGrid>
         {q ? null : <View style={{ marginTop: learnSpace(x).section }}><LearnSearch /></View>}
       </Screen>
     );
@@ -201,7 +201,7 @@ function Home() {
       ) : null}
 
       <View style={{ marginTop: sp.section }}>
-        <ArchGrid>
+        <ArchGrid scale={s}>
           <LettersRow x={x} />
           <BarakhadiRow x={x} />
           {lead || isHidden(more, ID.course) ? null : <ArchTile scale={s} icon="school-outline" label={renamedAs(more, ID.course, lang) ?? ct('Step by step from zero')} detail={ct('Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.')} onPress={() => router.push('/learn/course')} />}
@@ -239,7 +239,7 @@ function Home() {
 
       <LHeading x={x}>{ct('Games')}</LHeading>
       <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s * lh, marginBottom: x.roomy ? sp.gap : 6 }}>{ct('Every game changes by itself: harder when you do well, easier when it is tricky.')}</P>
-      <ArchGrid>
+      <ArchGrid scale={s}>
         {arrange(more, 's:learn-games', [...GAMES.map((g) => ({ id: ID.game(g.id), g })), { id: ID.progress, g: null }], (e) => e.id).map(({ id, g }) => (g
           ? <ArchTile key={g.id} scale={s} icon={g.icon as IconName} label={renamedAs(more, id, lang) ?? ct(g.title)} detail={ct(g.about)} onPress={() => router.push(`/learn/play?game=${g.id}`)} />
           : <ArchTile key="progress" scale={s} icon="stats-chart-outline" label={renamedAs(more, id, lang) ?? ct('My progress in the games')} onPress={() => router.push('/learn/progress')} />))}

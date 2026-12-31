@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { APP_STEPS, DISPLAY_DEFAULTS, HOME_SECTIONS, cleanDisplay, moveSection, gurmukhiLine, scaledText, tileColumns, widths } from './logic.ts';
+import { APP_STEPS, DISPLAY_DEFAULTS, HOME_SECTIONS, cleanDisplay, moveSection, gurmukhiLine, scaledText, flatColumns, tileColumns, widths } from './logic.ts';
 import { DEFAULT_SETTINGS, cleanSettings } from '../settings.ts';
 
 let passed = 0;
@@ -59,6 +59,13 @@ test('tiles: unchanged at 100%, fewer columns for large words', () => {
   assert.deepEqual([280, 350, 600].map((w) => tileColumns(w, 1)), [2, 3, 4]);
   assert.deepEqual([280, 350, 600, 1100].map((w) => tileColumns(w, 2)), [1, 1, 2, 4]);
   assert.equal(tileColumns(372, 1.5), 2);
+});
+test('a phone lays the entries flat, two in a row, one where names do not fit; wider windows keep the arches', () => {
+  assert.deepEqual([280, 320, 350, 374, 520, 1100].map((w) => flatColumns(w, 1)), [2, 2, 2, 2, 0, 0]);
+  assert.deepEqual([1.25, 1.5, 2].map((k) => flatColumns(350, k)), [2, 1, 1]);
+  const ui = read('../ui.tsx');
+  assert.match(ui, /const cols = flatColumns\(avail, text \* scale\) \|\| tileColumns\(avail, text\), flat = !!flatColumns\(avail, text \* scale\);/, 'every ArchGrid follows it');
+  assert.match(read('../home/PolishHero.tsx'), /<ArchGrid>\{tiles\.map/, 'the quick places of Home too');
 });
 test('app Text is swapped for the scaled one in app/ and src/ only', () => {
   const require = createRequire(import.meta.url);
