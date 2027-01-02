@@ -235,7 +235,9 @@ function findRows(rows, query, textOf, writtenOf) {
   const found = rows.filter((r, i) => plain(texts[i].toLowerCase()) || (!stub && sure(q, cachedKey(texts[i]), otherScript)) || (!!writtenOf && asWritten(raw, writtenOf(r))));
   // Typo forgiveness starts at four letters, as it does for one word (see allowed()).
   if (found.length || digits || q.key.replace(/ /g, '').length < 4) return { rows: found, near: false };
-  const near = rows.filter((r, i) => { const f = cachedKey(texts[i]); return !(otherScript && q.skels.some((x) => tooShort(x, f))) && matchScore(q, f) >= MIN_ROW_SCORE; });
+  // In a story a word of two consonants in English letters may differ by one vowel (bhagoo, Bhago), no more: "theme" is not "them".
+  const slip = (f) => q.skels.every((x, n) => !tooShort(x, f) || (!otherScript && f.tokens.some((t, j) => f.skels[j] === x && t.length === q.tokens[n].length && distance(t, q.tokens[n], 1) <= 1)));
+  const near = rows.filter((r, i) => { const f = cachedKey(texts[i]); return slip(f) && matchScore(q, f) >= MIN_ROW_SCORE; });
   return { rows: near, near: near.length > 0 };
 }
 const filterRows = (rows, query, textOf, writtenOf) => findRows(rows, query, textOf, writtenOf).rows;
