@@ -127,7 +127,7 @@ export default function BackgroundVoiceSettings() {
   };
 
   const shownMs = shownForMs(gapSec);
-  const shownText = `${(shownMs / 1000).toFixed(1)} s`;
+  const shownText = `${(shownMs / 1000).toFixed(1)} ${L(V.secondsUnit)}`;
   // Only voices that can read these lines. For English lines on a phone without an English voice: all of them, as before.
   const langs = Array.from(new Set(pool.length ? pool.map((l) => langOf(l.text)) : [say]));
   const fits = (voices ?? []).filter((v) => langs.some((g) => speaks(v, g)));

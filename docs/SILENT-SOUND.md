@@ -56,7 +56,8 @@ moves its sound up on the way to the speaker. No wait, no download, no limit; pl
 - **Checked.** `node scripts/phone/shift-check.mjs` (needs `kotlinc`) compares the Kotlin with `shift.ts` at seven rates.
   `scripts/phone/silent-long.mjs` plays a 25-minute recording on an emulator (phone build, branch `duet/vaar-audio`). An emulator has no sound, so
   the step itself says how strong its sound is under 15 and over 18 kHz; only after `adb shell setprop log.tag.SangatSilent DEBUG`.
-  It also asks of every stretch that the place moves on with the clock. In run 52978168945 the very first sound of a just started emulator
-  (normal sound, the step not in use, nothing set up anew) was 3.1 s behind after 8 s, and never again in that run. So the short recording plays
-  first for five seconds, to wake the emulator's speaker, and then the limits are those of a phone in use: the first sound of the long one may
-  begin up to 3 s late, no sound may stand still for 1.5 s (it was 3) or load again, and nothing is ever 3 s behind the clock. If it is red again, the run's log holds the player's own words and the phone's.
+  It also asks of every stretch that the place moves on with the clock: no sound may stand still for 1.5 s (it was 3) or load again. Runs 52978168945 and
+  53342721220 were red in the first stretch (normal sound). The cause is neither this step nor the emulator: the very first recording after the
+  app is opened waits, muted, for the server's answer on its loudness (Even volume), and then goes back to its first word, so that nothing is
+  missed. On a busy emulator that came 3.5 s in. So another recording plays first, which is checked for just that, and then the measuring has no
+  allowance. If it is red again, the run's log holds the player's own words and the phone's.

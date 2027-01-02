@@ -87,18 +87,17 @@ async function silent(what, near = null, ms = 25000) {
   say(l.length > 1 && l.every((m) => m.high > -45 && m.high < -20 && m.high - m.low > 45 && m.peak <= 8900), `${what}: the sound is made above hearing (dB under 15 kHz / over 18 kHz)`, told(l.length ? l : made()));
 }
 // The place moves on as it should in some seconds, looked at about every second. What the phone says between two words of the player is
-// only counted on by the clock, so each word is compared with the one before it: that tells a sound that began late from one that stood
-// still. Late: up to `late` seconds of it, only where that is said (the first sound of the recording that is measured first). Standing
-// still, or loading again, is a fault anywhere, and the whole is never more than 3 s behind the clock.
-async function moves(what, secs = 8, speed = 1, late = 0) {
+// only counted on by the clock, so each word is compared with the one before it. Standing still for 1.5 s, or loading again, is a fault
+// anywhere, also at the beginning.
+async function moves(what, secs = 8, speed = 1) {
   const a = session(), began = Date.now(), seen = [a]; let b = a;
   while (Date.now() - began < secs * 1000) { await wait(Math.max(0, Math.min(900, secs * 1000 - (Date.now() - began)))); const s = session(); seen.push(s); if (s) b = s; }
   const took = (Date.now() - began) / 1000;
   const looks = seen.filter(Boolean), words = looks.filter((s, i) => !i || s.when !== looks[i - 1].when || s.state !== looks[i - 1].state);
-  let start = 0, stood = 0;
-  words.slice(1).forEach((s, i) => { const p = words[i], lag = ((s.when - p.when) * speed) - (s.told - p.told); if (lag > 0.3) { if (late && p.told < 1 && !start) start = lag; else stood += lag; } });
-  const good = !!a && !!b && !!seen.at(-1) && looks.length > seen.length / 2 && looks.every((s) => s.playing && s.title === a.title) && start <= late && stood < 1.5 && Math.abs(b.at - a.at - took * speed + start) < 1.5 && Math.abs(b.at - a.at - took * speed) < 3;
-  if (!say(good, `${what}: it plays and the place moves on`, `${show(a)}; after ${took.toFixed(1)} s ${show(b)}${start ? `; the sound began ${start.toFixed(1)} s late` : ''}${stood ? `; stood still ${stood.toFixed(1)} s` : ''}`)) {
+  let stood = 0;
+  words.slice(1).forEach((s, i) => { const p = words[i], lag = ((s.when - p.when) * speed) - (s.told - p.told); if (lag > 0.3) stood += lag; });
+  const good = !!a && !!b && !!seen.at(-1) && looks.length > seen.length / 2 && looks.every((s) => s.playing && s.title === a.title) && stood < 1.5 && Math.abs(b.at - a.at - took * speed) < 1.5;
+  if (!say(good, `${what}: it plays and the place moves on`, `${show(a)}; after ${took.toFixed(1)} s ${show(b)}${stood ? `; stood still ${stood.toFixed(1)} s` : ''}`)) {
     console.log(`::group::what the player said\n${seen.map((s) => (s ? `${s.state} ${s.told.toFixed(2)} s, said at ${s.when.toFixed(2)}, speed ${s.speed}` : 'no session')).join('\n')}`);
     console.log(adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /AudioTrack|AudioFlinger|audio_hw|APM_|ExoPlayer|AudioSink|MediaCodec|MediaSession|MediaFocus|SangatSilent|ReactNativeJS|GC freed|Skipped \d+ frames/i.test(l)).slice(-120).map((l) => l.slice(6, 220)).join('\n') + '\n::endgroup::');
   }
@@ -117,16 +116,19 @@ try {
   sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://kirtan-library' ${PKG}`);
   await until(() => find(/^See all recordings|^Play: Test/), 60000);
   await tap(/^See all recordings/, 20);
-  // An emulator that was just started has never made a sound: its speaker and its reader of sound files are set up with the first one, and
-  // that once took 3.1 s (run 52978168945, never again in that run). That is the emulator's own and not the app's, so the short recording
-  // plays first, for five seconds, and only then is anything measured, with the limits of a phone in use. It has to play as well, and how
-  // long it took is printed.
-  let from = Date.now(); await tap(/^Play: Test short$/);
-  const awake = await until(() => { const s = session(); return s?.playing && s.title === 'Test short' && s.told >= 5 ? s : null; }, 30000);
-  say(!!awake, 'the emulator makes its first sound, with the short recording', awake ? `${awake.told.toFixed(1)} s of it, ${((Date.now() - from) / 1000).toFixed(1)} s after the press` : show(session()));
+  // The very first recording after the app is opened waits, muted, for the server's word on how loud it is (Even volume, for 1.5 s at most),
+  // and then goes back to its first word once, so that nothing of it is missed (PlayerProvider.tsx, wasHolding). On a busy, just started
+  // emulator that took 3 to 5 s, and was taken for a sound that stood still (runs 52978168945 and 53342721220: 3.5 s, then 0 s again).
+  // So the second long one plays first, which also asks for its neighbours; then the first one has nothing to wait for and is measured
+  // with no allowance at all. Of this one: back to the start once at the most, only in its first seconds, and then on.
+  await tap(/^Play: Test long 2$/);
+  const seen = [], pressed2 = Date.now();
+  await until(() => { const s = session(); if (s?.title === 'Test long 2') seen.push(s.told); return s?.playing && s.title === 'Test long 2' && s.told >= 5; }, 30000);
+  const back = seen.map((v, i) => (i && v < seen[i - 1] - 0.3 ? seen[i - 1] : null)).filter((v) => v !== null);
+  say(seen.at(-1) >= 5 && back.length <= 1 && back.every((v) => v < 5), 'the first recording after the app is opened plays', `${(seen.at(-1) ?? 0).toFixed(1)} s of it, ${((Date.now() - pressed2) / 1000).toFixed(1)} s after the press${back.length ? `; it went back to its start once, at ${back[0].toFixed(1)} s` : ''}`);
   await tap(/^Play: Test long 1$/);
   say(!!(await until(() => { const s = session(); return s?.playing && s.title === 'Test long 1'; }, 30000)), 'a recording of 25 minutes plays', show(session()));
-  fresh(); await moves('normal sound', 8, 1, 3);
+  fresh(); await moves('normal sound');
   say(!made().length, 'normal sound: the step is not in the way at all', told(made()));
 
   await tap(/Open player$/); await wait(1500); shot('player');
