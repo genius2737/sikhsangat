@@ -83,7 +83,7 @@ try {
   # Round 2, cut off in the middle; the process number in its lock then belongs to another program, as after a restart.
   if (-not (Run-Lock)) { Start-ScheduledTask -TaskName $two }
   Wait-For { @(Calls | Where-Object { $_ -like 'voice *' }).Count -ge 1 } 'round 2 is at work, started by the second task'
-  Stop-Process -Id (Run-Lock).pid -Force; Start-Sleep 2
+  Stop-Process -Id (Run-Lock).pid -Force; Start-Sleep 5
   Put "$h\_state\run.lock" ('{"pid": ' + $PID + ', "processStart": 1}'); Put "$h\summary-voice.csv" 'id'
   $excel = [IO.File]::Open("$h\summary-voice.csv", 'Open', 'ReadWrite', 'Read')  # the list is open in Excel
   Start-ScheduledTask -TaskName $two; Wait-For { -not (Task $two) } 'round 2 went on after the cut, to its end, and took its task away' 240; $excel.Close()

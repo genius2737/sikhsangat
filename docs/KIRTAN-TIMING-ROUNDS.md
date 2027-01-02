@@ -39,10 +39,14 @@ much was found.
 - When 8 recordings of one ragi in a row are C with under half lit, the other recordings by that ragi go last, in both rounds.
 - It waits with under 2 GB of free memory or 3 GB on the drive, without internet, or while another timing holds its lock. It works at
   low priority with two threads. The separated voice (about 5 MB a minute) is deleted after use, also one a power cut left behind.
-- A recording that fails three times gets three more tries at the end. When 15 in a row fail, the tool is at fault: nothing is marked,
+- A recording that fails three times gets three more tries at the end of its round (round 1 too, also those the process of 1 January gave up).
+  After a failure the internet is looked at before the next recording starts. When 15 in a row fail, the tool is at fault: nothing is marked,
   it rests a day and `status` says why.
 - At about 2 minutes of work a minute of sound it takes some weeks. It makes the PC work all that time; the PC went off by itself
   six times on 2 January, and if heat was the cause, this matters.
+
+- A list of the app (`library.json`, `kirtan-local.json`) that cannot be read stops that start, it is never taken for "nothing left to do".
+- When both rounds are done both tasks take themselves away, and `round2.ps1` says so and makes none again.
 
 Progress: run `round2.ps1` again, or `python keep_going.py status`. Stop: a file named `STOP` in `timing-kirtan-remaining\_state`.
 
@@ -84,5 +88,6 @@ track's (`/api/library/track/<id>/lines`), with the same mark, filter, screens a
 
 ## Not tried
 
-On the owner's own PC. `.github/workflows/timing-ps.yml` tries the scripts, the locks and the tasks on a Windows of GitHub (see its last run);
+On the owner's own PC. `.github/workflows/timing-ps.yml` tries the scripts, the locks and the tasks on a Windows of GitHub (see its last run): the program of 1 January at
+work as a Windows task while `round2.ps1` runs, both rounds to their end, a hard stop in the middle, the list open in Excel;
 the separator and the sound model ran as stand-ins everywhere; round 2's worker is the PC's own code from jobs 60 and 228.

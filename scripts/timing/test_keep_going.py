@@ -75,7 +75,7 @@ SEP = 'Scripts/python.exe' if os.name == 'nt' else 'bin/python'
 class Rounds(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
-        self.root = Path(t.name) / 'Gurbani App Data'; self.root.mkdir(); self.h = self.root / 'timing-kirtan-remaining'; self.kids = []
+        self.root = Path(t.name).resolve() / 'Gurbani App Data'; self.root.mkdir(); self.h = self.root / 'timing-kirtan-remaining'; self.kids = []
         live = self.root / 'overnight/live-data'; app = self.h / 'app/scripts/timing'; files = self.root / 'audio-library/files'
         for d in (live, app, files, self.root / 'own', self.root / 'timing/state', (self.root / 'timing/sep-venv' / SEP).parent): d.mkdir(parents=True)
         (app / 'kirtan_remaining.py').write_bytes(LOOP.read_bytes())
