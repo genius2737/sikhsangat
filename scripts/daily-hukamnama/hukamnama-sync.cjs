@@ -1,24 +1,24 @@
 // usage: node hukamnama-sync.cjs [--date YYYY-MM-DD] [--data-dir DIR] [--work DIR] [--tools DIR] [--api URL] [--force]
-// Karaoke for the daily Hukamnama, on the owner's PC only (scripts/daily-hukamnama.ps1 runs it from Task Scheduler at
-// 06:15 IST). For one date (default: today in India):
-//   1. the day's record: DATA_DIR/hukamnama/<date>.json written by the server's 06:00 run, else GET <api>/api/hukamnama/<date>,
+// Karaoke for the daily Hukamnama, on the owner's PC only: hukam.py runs it every 15 minutes, with its own folders (notes repo,
+// handover/hukamnama-timing); scripts/daily-hukamnama.ps1 is the older way. For one date (default: today in India):
+//   1. the day's record: DATA_DIR/hukamnama/<date>.json written by the server's morning run, else GET <api>/api/hukamnama/<date>,
 //      else (today only) one request to the SGPC page for the Hukamnama Audio link and the text from BaniDB;
-//   2. download the Hukamnama Audio into <work>\<date>\audio.mp3 (default work D:\Claude\hukamnama);
-//   3. the model's per-frame log-probs with the paath toolkit's emis.cjs in C:\SGGS_Work\wordsync (<tools>);
+//   2. download the Hukamnama Audio into <work>\<date>\audio.mp3 (default work L:\Gurbani App Data\hukamnama);
+//   3. the model's per-frame log-probs with the paath toolkit's emis.cjs in L:\Gurbani App Data\SGGS_Work\wordsync (<tools>);
 //   4. align the BaniDB lines with the kirtan line method (kirtan-lines.cjs, which allows the rahao read again) and grade;
 //   5. write ONLY the line timings file DATA_DIR/hukamnama/timings/<date>.json (kirtan format, id "hukamnama-<date>");
 //   6. delete the audio and the model output, and log to <work>\daily-hukamnama.log.
 // Nothing is uploaded. The server gives the app the timings only when graded A or B and deployable yes. A date that
-// already has a timings file is skipped (Task Scheduler repeats the task every 30 minutes until 08:15); --force redoes it.
+// already has a timings file is skipped; --force redoes it.
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const H = require(path.join(ROOT, 'backend', 'dailyhukamnama.js'));
 const V = require(path.join(ROOT, 'backend', 'kirtanlines.js'));
 const DEFAULTS = {
-  dataDir: process.env.DATA_DIR || 'C:/Users/Welcome/sangat-saathi-work/data/backend',
-  work: process.env.HUKAMNAMA_WORK || 'D:/Claude/hukamnama',
-  tools: process.env.KIRTAN_WORK || 'C:/SGGS_Work/wordsync',
+  dataDir: process.env.DATA_DIR || 'L:/Gurbani App Data/overnight/live-data',
+  work: process.env.HUKAMNAMA_WORK || 'L:/Gurbani App Data/hukamnama',
+  tools: process.env.KIRTAN_WORK || 'L:/Gurbani App Data/SGGS_Work/wordsync',
 };
 // The aligner: the copy next to emis.cjs in the wordsync folder (what the kirtan batch uses), else the repo's own.
 function loadAligner(tools) {
@@ -126,7 +126,7 @@ function loadEmis(dir) {
   const b = fs.readFileSync(path.join(dir, 'emis.f32'));
   return { emis: new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4), T: info.frames, V: info.V, duration: info.duration };
 }
-const defaultAssets = () => (fs.existsSync('C:/SGGS_Shared/model_int8.onnx') ? 'C:/SGGS_Shared' : 'D:/Claude/SGGS_Shared');
+const defaultAssets = () => 'L:/Gurbani App Data/SGGS_Shared';
 
 // ---------- one run ----------
 // deps (tests): fetchImpl, now, emis(tools, dir, assets) -> writes emis.json + emis.f32, K (the aligner).

@@ -3,8 +3,8 @@
 // files the owner holds (owner-permitted recordings and the app's own sounds): the voice clearer, background noise
 // lower, the voice itself untouched. Originals are only read, never changed, moved or overwritten.
 //
-//   node scripts/audio-clean/audio-clean.cjs [--in D:\Claude\own-audio] [--out D:\Claude\clean] [--force]
-//   node scripts/audio-clean/audio-clean.cjs apply <decisions.csv> [--out D:\Claude\clean]
+//   node scripts/audio-clean/audio-clean.cjs [--in "L:\Gurbani App Data\audio-clean\own-audio"] [--out "L:\Gurbani App Data\audio-clean\clean"] [--force]
+//   node scripts/audio-clean/audio-clean.cjs apply <decisions.csv> [--out "L:\Gurbani App Data\audio-clean\clean"]
 //
 // 1. Only local audio files in the input folder are read. Link-only audio (kirtan, katha, radio: .url, .m3u, .pls, a
 //    text file holding an address, ...) is never opened, fetched or processed; it is listed as skipped. This file
@@ -22,8 +22,8 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const DEFAULT_IN = 'D:\\Claude\\own-audio';
-const DEFAULT_OUT = 'D:\\Claude\\clean';
+const DEFAULT_IN = 'L:\\Gurbani App Data\\audio-clean\\own-audio';
+const DEFAULT_OUT = 'L:\\Gurbani App Data\\audio-clean\\clean';
 const REPORT_NAME = 'audio-clean-report.csv';
 const REJECTED_DIR = 'rejected';
 const AUDIO_EXT = ['.wav', '.mp3', '.m4a', '.aac', '.flac', '.ogg', '.opus'];
@@ -315,12 +315,18 @@ function parseArgs(argv) {
 if (require.main === module) {
   try {
     const o = parseArgs(process.argv.slice(2));
-    if (o.cmd === 'help') console.log('node scripts/audio-clean/audio-clean.cjs [--in D:\\Claude\\own-audio] [--out D:\\Claude\\clean] [--force]\nnode scripts/audio-clean/audio-clean.cjs apply <decisions.csv> [--out D:\\Claude\\clean]\nSee docs/AUDIO-CLEAN.md.');
+    if (o.cmd === 'help') console.log('node scripts/audio-clean/audio-clean.cjs [--in "L:\\Gurbani App Data\\audio-clean\\own-audio"] [--out "L:\\Gurbani App Data\\audio-clean\\clean"] [--force]\nnode scripts/audio-clean/audio-clean.cjs apply <decisions.csv> [--out "L:\\Gurbani App Data\\audio-clean\\clean"]\nSee docs/AUDIO-CLEAN.md.');
     else if (o.cmd === 'apply') {
       if (!o.file) throw new Error('audio-clean apply: give the decisions file from the dashboard');
       const d = applyDecisions(o.file, { outDir: o.outDir });
       console.log(`approved ${d.approved}, moved to rejected ${d.rejected}, not found ${d.missing}, refused ${d.refused}`);
     } else {
+      // The first time, the usual folder is made, so that the owner only has to fill it.
+      if (o.inDir === DEFAULT_IN && !fs.existsSync(DEFAULT_IN) && fs.existsSync(path.parse(DEFAULT_IN).root)) {
+        fs.mkdirSync(DEFAULT_IN, { recursive: true });
+        console.log(`Made the folder ${DEFAULT_IN}. Put your recordings in it, then run this again.`);
+        process.exit(0);
+      }
       const { results, reportPath } = cleanFolder(o);
       const c = (s) => results.filter((r) => r.status === s).length;
       console.log(`\ncleaned ${c('cleaned')}, rejected ${c('rejected')}, failed ${c('failed')}, skipped ${c('skipped')}. Report: ${reportPath}`);

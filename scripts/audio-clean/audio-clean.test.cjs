@@ -31,12 +31,15 @@ ok(T.FORBIDDEN_FILTERS.includes('atempo') && T.FORBIDDEN_FILTERS.includes('asetr
 ok(['a.wav', 'b.MP3', 'c.m4a', 'd.flac', 'e.ogg', 'f.opus', 'g.aac'].every((f) => T.classify(f) === 'audio'), 'local audio files are cleaned');
 ok(['kirtan.url', 'katha.m3u', 'radio.pls', 'live.m3u8', 'link.txt', 'list.json', 'page.html', 'x.webloc'].every((f) => T.classify(f) === 'link'), 'link-only audio and playlists are never opened');
 ok(T.classify('photo.jpg') === 'other', 'other files are skipped');
-ok(T.isLink('https://example.com/a.mp3') && T.isLink('http://x') && !T.isLink('D:\\Claude\\own-audio'), 'web addresses are recognised');
-ok(throws(() => T.checkFolders('https://example.com/', 'D:\\Claude\\clean'), /never downloaded/), 'a web address as the input folder is refused');
+ok(T.isLink('https://example.com/a.mp3') && T.isLink('http://x') && !T.isLink('L:\\Gurbani App Data\\audio-clean\\own-audio'), 'web addresses are recognised');
+ok(throws(() => T.checkFolders('https://example.com/', 'L:\\Gurbani App Data\\audio-clean\\clean'), /never downloaded/), 'a web address as the input folder is refused');
 // A path of the computer the test runs on: D:\ is a folder only on Windows.
-const own = process.platform === 'win32' ? 'D:\\Claude\\own-audio' : '/claude/own-audio';
+const own = process.platform === 'win32' ? 'L:\\Gurbani App Data\\audio-clean\\own-audio' : '/claude/own-audio';
 ok(throws(() => T.checkFolders(own, path.join(own, 'clean')), /separate/) && throws(() => T.checkFolders(path.join(own, 'in'), own), /separate/) && throws(() => T.checkFolders(own, own), /separate/), 'the output folder may not be the input folder or inside it');
-ok(T.DEFAULT_IN === 'D:\\Claude\\own-audio' && T.DEFAULT_OUT === 'D:\\Claude\\clean', 'default folders: D:\\Claude\\own-audio in, D:\\Claude\\clean out');
+ok(T.DEFAULT_IN === 'L:\\Gurbani App Data\\audio-clean\\own-audio' && T.DEFAULT_OUT === 'L:\\Gurbani App Data\\audio-clean\\clean', 'default folders: L:\\Gurbani App Data\\audio-clean\\own-audio in, L:\\Gurbani App Data\\audio-clean\\clean out');
+for (const f of ['scripts/audio-clean/audio-clean.cjs', 'docs/AUDIO-CLEAN.md', 'backend/admin.html', 'backend/adminwordslong.js', 'backend/adminpreview.js']) {
+  ok(!/\b[CD]:\\/.test(fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8')), `${f} names no folder on C: or D:`);
+}
 const src = fs.readFileSync(path.join(__dirname, 'audio-clean.cjs'), 'utf8');
 ok(!/require\(['"](https?|net|tls|dgram|http2)['"]\)/.test(src) && !/\bfetch\s*\(/.test(src) && !/XMLHttpRequest|WebSocket/.test(src), 'the tool makes no network requests at all');
 ok(!/backend\/|server\.js/.test(src.replace(/^\/\/.*$/gm, '')), 'the tool does not load anything from the server');

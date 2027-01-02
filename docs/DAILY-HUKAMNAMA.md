@@ -22,10 +22,10 @@ day, when the day's text is on the server. While somebody has asked, the text is
 
 | What | From | How |
 |---|---|---|
-| Date, Ang, the **Hukamnama Audio** and **Katha Audio** links | The SGPC page, <https://hs.sgpc.net/index.php> | The server makes one request at 06:00 IST and parses these four facts only. |
+| Date, Ang, the **Hukamnama Audio** and **Katha Audio** links | The SGPC page, <https://hs.sgpc.net/index.php> | The server makes one request at 05:30 IST and parses these four facts only. |
 | Gurmukhi, transliteration (English letters and Devanagari), English, Punjabi and Hindi meanings | BaniDB, `GET https://api.banidb.com/v2/hukamnamas/YYYY/MM/DD` | The same date. The SGPC page's own Punjabi and English text is **never** read or copied. |
 | The audio itself | SGPC's server | The app streams the link in its player, with SGPC named. The audio is **never** downloaded, stored or proxied by our server or the app. |
-| Line timings (karaoke) | The owner's PC | `scripts\daily-hukamnama.ps1` at 06:15 IST. Only the timings file is kept. |
+| Line timings (karaoke) | The owner's PC | A Windows task of its own, every 15 minutes (below). Only the timings file is kept. |
 
 **Never guess file names.** On 2026-11-25 the page named its files `SGPCNET251126.mp3` and `katha251126.mp3`. That is
 day-month-year, so a name built from the date would point at the wrong file. The links are always read from the
@@ -44,13 +44,16 @@ A link is used only if all of these hold:
 
 ## The server (`backend/dailyhukamnama.js`)
 
-- **Schedule:** 06:00 IST, then retries at 06:30, 07:00 and 08:00. A retry runs only while the day is not complete,
-  meaning it lacks the BaniDB text or the Hukamnama Audio link (Katha is optional). Nothing is fetched while the switch
-  is off.
-- **Catch-up:** if the server starts after 06:00 IST and today is missing, it tries once, at most once an hour.
+- **Schedule:** 05:30 IST (since 3 January 2027; the app's own reminder rings at 06:00), then retries at 06:00, 06:30,
+  07:00 and 08:00. A retry runs only while the day is not complete, meaning it lacks the BaniDB text or the Hukamnama
+  Audio link (Katha is optional). Nothing is fetched while the switch is off.
+- **Still yesterday there:** a page of SGPC, or an answer of BaniDB, with another date than today is not used for anything.
+  With nothing of today no record is written; with BaniDB's text only, the text is saved and the next try asks for the audio.
+- **Catch-up:** if the server starts after 05:30 IST and today is missing, it tries once, at most once an hour.
 - **Turning the timer off:** `HUKAMNAMA_SCHEDULER=off` stops the timer; the dashboard's Refetch still works.
-- **Requests:** each run makes one request to the SGPC page and one to BaniDB. The User-Agent is
-  `SangatSaathi-daily-hukamnama/1.0`, with no personal details, and the timeout is 20 s.
+- **Requests:** each run makes one request to the SGPC page and one to BaniDB. So SGPC is asked once on a day whose
+  Hukamnama is there at 05:30, and at most five times on any day. The User-Agent is `SangatSaathi-daily-hukamnama/1.0` and
+  says this, with no personal details; the timeout is 20 s.
 - **Storage:** `DATA_DIR/hukamnama/<date>.json` holds one record per date, and these files are the archive. A failed
   attempt never replaces good values already saved. The attempt log is `DATA_DIR/hukamnama/log.json` (last 200).
 - **Ang check:** the SGPC Ang is compared with the BaniDB Ang, and a difference shows in the dashboard.
@@ -68,19 +71,27 @@ A link is used only if all of these hold:
 SGPC check), the text state, both links with a small player that streams from SGPC directly, the karaoke grade, and
 the errors. It also has a **Refetch** for any date and the attempt log. The switch is in App settings.
 
-## Karaoke on the owner's PC (`scripts\daily-hukamnama.ps1`)
+## Karaoke on the owner's PC
+
+**Since 2 January 2027** the Windows task **Sangat Saathi Hukamnama timing** does this: `hukam.py` in
+`L:\Gurbani App Data\timing-hukamnama` looks every 15 minutes for a saved day that has a recording and no timing (notes
+repo, `handover/hukamnama-timing`). It uses the same `scripts\daily-hukamnama\hukamnama-sync.cjs`, with the sound model of the
+kirtan timing, and writes into `L:\Gurbani App Data\overnight\live-data`.
+
+`scripts\daily-hukamnama.ps1` is the older way, by hand or with a task of its own, and nothing uses it now. Do not
+register it beside the new task: the day would be timed twice, so `-Register` refuses while the new task is there. What it does:
 
 `scripts\daily-hukamnama.ps1` runs `scripts\daily-hukamnama\hukamnama-sync.cjs`. For the date (default: today in India)
 it does the following:
 
 1. **Gets the day's record.** It looks in this order:
-   - `<DataDir>\hukamnama\<date>.json`, from the server's 06:00 run;
+   - `<DataDir>\hukamnama\<date>.json`, from the server's morning run;
    - `GET <Api>/api/hukamnama/<date>`, with `-Api`;
    - for today only, one request to the SGPC page plus BaniDB.
-2. **Downloads the Hukamnama Audio** to `D:\Claude\hukamnama\<date>\audio.mp3`. Only `https` links on `sgpc.net` are
+2. **Downloads the Hukamnama Audio** to `L:\Gurbani App Data\hukamnama\<date>\audio.mp3`. Only `https` links on `sgpc.net` are
    downloaded, at most 200 MB.
-3. **Runs the model** with `emis.cjs` from the wordsync tools in `C:\SGGS_Work\wordsync`. The model is in
-   `C:\SGGS_Shared` or `D:\Claude\SGGS_Shared`.
+3. **Runs the model** with `emis.cjs` from the wordsync tools in `L:\Gurbani App Data\SGGS_Work\wordsync` (or `-Tools`). The
+   model is in `L:\Gurbani App Data\SGGS_Shared` (or `-Assets`).
 4. **Aligns the BaniDB lines** with the kirtan line aligner (`kirtan-lines.cjs`: a line graph in reading order, where
    the rahao may be read again) and grades the result:
    - **A:** average confidence ≥ -0.8, ≥ 85% of lines found, ≥ 80% in order, ≥ 40% of the voiced audio covered;
@@ -92,7 +103,7 @@ it does the following:
    kirtan timings (`backend/kirtanlines.js`, `kind: "kirtan"`) with the id `hukamnama-<date>`. The server checks the
    file again on every read.
 6. **Deletes** the audio and the model output (also when a step fails) and logs to
-   `D:\Claude\hukamnama\daily-hukamnama.log`.
+   `L:\Gurbani App Data\hukamnama\daily-hukamnama.log`.
 
 A date that already has a timings file is skipped (`-Force` redoes it). If the backend runs on another machine, copy
 `<DataDir>\hukamnama\timings\` there, as with the kirtan timings.
@@ -104,7 +115,7 @@ same estimate as for untimed bani recordings). It is shown as an estimate (a was
 with a note that it can be a line or two out. While the audio is not playing, **Follow along** lights one line at a
 time at a reading pace (adjustable, words a minute), labelled as not linked to the audio.
 
-### Task Scheduler steps (06:15)
+### Task Scheduler steps of the older way (06:15)
 
 Run these from the main checkout, not a temporary worktree, because the task keeps the script's path:
 

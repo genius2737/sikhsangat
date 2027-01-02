@@ -1,7 +1,7 @@
 // Tests for the PC karaoke step of the daily Hukamnama (hukamnama-sync.cjs). Run: npm run test:daily-hukamnama.
 // No audio, no model and no network: the model's per-frame log-probs are made up from a known reading order of the
 // placeholder shabad in scripts/kirtan-sync/sample/shabad.json (placeholder words, not Gurbani), and fetch is a stub.
-// Temporary folders only; nothing touches D:\Claude, C:\SGGS_Work or backend/data/.
+// Temporary folders only; nothing touches L:\Gurbani App Data or backend/data/.
 const assert = require('assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
 const K = require('../kirtan-sync/kirtan-lines.cjs');
@@ -146,7 +146,9 @@ test('run: an earlier day with no saved record is refused (the SGPC page shows o
 test('the PowerShell entry point and the Task Scheduler steps', () => {
   const ps = fs.readFileSync(path.join(__dirname, '..', 'daily-hukamnama.ps1'), 'utf8');
   assert.match(ps, /hukamnama-sync\.cjs/);
-  assert.match(ps, /D:\\Claude\\hukamnama/); assert.match(ps, /C:\\SGGS_Work\\wordsync/);
+  assert.match(ps, /\$Work = 'L:\\Gurbani App Data\\hukamnama'/); assert.match(ps, /\$Tools = 'L:\\Gurbani App Data\\SGGS_Work\\wordsync'/);
+  assert.match(ps, /NOT USED NOW.*hukam\.py/s); assert.match(ps, /if \(Get-ScheduledTask -TaskName \$NewTask/, 'never a second task beside the one that runs');
+  for (const f of ['../daily-hukamnama.ps1', 'hukamnama-sync.cjs']) assert.doesNotMatch(fs.readFileSync(path.join(__dirname, f), 'utf8'), /\b[CD]:[\\/]/, `${f}: the app's files are on L:, never on C: or D:`);
   assert.match(ps, /06:15/); assert.match(ps, /-Register/);
   const doc = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'DAILY-HUKAMNAMA.md'), 'utf8');
   assert.match(doc, /Task Scheduler/); assert.match(doc, /06:15/);

@@ -1,6 +1,6 @@
 // Daily Hukamnama of Sri Harmandir Sahib (feat_daily_hukamnama, off by default). Zero dependencies.
 //
-// Every morning at 06:00 IST (retries at 06:30, 07:00 and 08:00 while the day is not complete) the server makes ONE
+// Every morning at 05:30 IST (retries at 06:00, 06:30, 07:00 and 08:00 while the day is not complete) the server makes ONE
 // polite request to the SGPC page (https://hs.sgpc.net/index.php) and reads only four facts from it, by parsing:
 // the date, the Ang, and the links labelled "Hukamnama Audio" and "Katha Audio". File names are never guessed (the
 // page used DDMMYY names when this was written: a date-built name would be wrong). The text of the Hukamnama is NOT
@@ -9,7 +9,7 @@
 // DATA_DIR/hukamnama/<date>.json: that is the archive.
 //
 // Audio is NEVER downloaded, stored or proxied here. The app plays the SGPC link itself, with credit, and shows the
-// text alone when it fails. Line timings for karaoke are made on the owner's PC (scripts/daily-hukamnama.ps1) and land
+// text alone when it fails. Line timings for karaoke are made on the owner's PC (scripts/daily-hukamnama) and land
 // in DATA_DIR/hukamnama/timings/<date>.json, in the kirtan line timings format (backend/kirtanlines.js) with the id
 // "hukamnama-<date>"; the app gets them only when graded A or B and deployable. See docs/DAILY-HUKAMNAMA.md.
 const fs = require('fs');
@@ -20,14 +20,15 @@ const { checkKirtanLines, servable } = require('./kirtanlines');
 const SGPC_PAGE = 'https://hs.sgpc.net/index.php';
 const BANIDB = 'https://api.banidb.com/v2';
 // Hours and minutes in IST (UTC+5:30, no daylight saving). The first is the daily run; the others are retries that
-// only run while the day is not complete (text from BaniDB and the Hukamnama Audio link from SGPC).
-const SLOTS = ['06:00', '06:30', '07:00', '08:00'];
+// only run while the day is not complete (text from BaniDB and the Hukamnama Audio link from SGPC). The first is before
+// 06:00, when the app's own reminder rings. While SGPC still shows yesterday nothing of it is used, and the next one asks again.
+const SLOTS = ['05:30', '06:00', '06:30', '07:00', '08:00'];
 const IST_MIN = 330;
-const USER_AGENT = 'SangatSaathi-daily-hukamnama/1.0 (one request a day)';
+const USER_AGENT = 'SangatSaathi-daily-hukamnama/1.0 (one request a day; until the day is there, at most five)';
 const TIMEOUT_MS = 20000;
 // The dashboard's Refetch asks SGPC again at most once a minute; within a minute it refetches the BaniDB text only.
 const SGPC_GAP_MS = 60 * 1000;
-// A catch-up run when the server starts after 06:00 with today missing, at most once an hour.
+// A catch-up run when the server starts after 05:30 with today missing, at most once an hour.
 const CATCH_UP_GAP_MS = 60 * 60 * 1000;
 const LOG_KEEP = 200;
 const LIMITS = { lines: 300, text: 4000, url: 500 };
@@ -61,7 +62,7 @@ function addDays(date, n) {
   const t = new Date(Date.UTC(y, m - 1, d + n));
   return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
 }
-// The next slot strictly after `now`: { at: Date, date, slot, first: true for 06:00 }.
+// The next slot strictly after `now`: { at: Date, date, slot, first: true for 05:30 }.
 function nextSlot(now = new Date()) {
   const today = istDate(now);
   for (const date of [today, addDays(today, 1)]) {
@@ -333,7 +334,7 @@ function create({
     if (hasDay(read(date))) return { ran: false, why: 'already complete' };
     return { ran: true, record: await once(() => fetchDay(date, `scheduled ${slot} IST`, { askSgpc: on() })) };
   }
-  // Server started after 06:00 IST with today missing: one try, at most once an hour.
+  // Server started after 05:30 IST with today missing: one try, at most once an hour.
   async function catchUp() {
     const at = now(), date = istDate(at);
     if (!wanted() || at < slotAt(date, SLOTS[0]) || hasDay(read(date))) return { ran: false };
