@@ -229,7 +229,7 @@ export default function RakhyaShabad() {
   const wayRow = (x: Entry, label: string, head: boolean) => {
     const here = x.id === id, book = entryName(x, ct), kept = keeps(x);
     return (
-      <Pressable key={x.id} onPress={() => choose(x.id)} accessibilityRole="radio" accessibilityState={{ checked: here }} aria-checked={here} accessibilityLabel={[label, book, short(x.v), kept].filter(Boolean).join('. ')}
+      <Pressable key={x.id} onPress={() => choose(x.id)} accessibilityRole="radio" accessibilityState={{ checked: here }} aria-checked={here} accessibilityLabel={[label, book, short(x.v).replace(/[.।]$/, ''), kept].filter(Boolean).join('. ')}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', gap: 12, paddingVertical: 8, backgroundColor: pressed ? t.sand : 'transparent' })}>
         <Icon name={here ? 'radio-button-on' : 'radio-button-off'} size={24} color={here ? t.primary : t.sub} />
         <View style={{ flex: 1, gap: 2 }}>

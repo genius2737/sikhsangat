@@ -7,6 +7,7 @@ import { Icon } from '@/art/Icon';
 import { fonts, GURMUKHI_LINE, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
 import { useAppLang } from '@/onboarding/store';
+import { joinClosingMarks, keepMark } from '@/reader/closing';
 import { byNeed, needText, numberOf, setOf, SETS, wayToOpen, type Entry, type Passage } from './collection';
 import { TEXT, TITLE } from './logic';
 import { C, usePractice } from './storage';
@@ -37,8 +38,8 @@ function Line({ id, need, line, detail }: { id: string; need: string; line: stri
       style={({ pressed }) => ({ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : 'transparent' })}>
       <View style={{ flex: 1 }}>
         <Text style={[typo('label', need, 16), { color: t.ink }]}>{need}</Text>
-        <Text numberOfLines={2} style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18) }}>{line}</Text>
-        <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text>
+        <Text numberOfLines={2} style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18) }}>{keepMark(joinClosingMarks(line))}</Text>
+        <Text style={[typo('small', detail), { color: t.sub }]}>{detail.replace(/: (?=\d)/g, ':\u00a0')}</Text>
       </View>
       <Icon name="chevron-forward" size={20} color={t.sub} />
     </Pressable>

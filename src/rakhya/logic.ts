@@ -101,7 +101,7 @@ export const TEXT = {
   waysHow: 'The old gutkas give this shabad more than once. Choose the way you read it. Each keeps its own count and reminder.',
   waysN: 'Ways of reading: {n}',
   alsoFor: 'Also for other needs: {n}',
-  noVidhi: 'This gutka gives no number of times or days.',
+  noVidhi: 'No number of times or days is written for it.',
   begin: 'Begin on: {day}',
   practice: 'Do the paath',
   remind: 'Remind me',
