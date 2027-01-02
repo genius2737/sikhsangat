@@ -47,6 +47,7 @@ test('the small player opens the player\'s own page for kirtan, Library and kath
   assert.equal(openPlayer(it('hukamnama', 'daily-hukamnama:hukamnama:2026-12-24', 'hukamnama:2026-12-24'), ON), '/hukamnama?date=2026-12-24');
   assert.equal(playerHome(it('library', 'library:1', '1'), { listen: true, library: false }), '/kirtan-library');
   assert.equal(playerHome(it('kirtan', 'kirtan:list:1', '1'), ON), '/kirtan-library');
+  assert.equal(playerHome(it('kirtan', 'kirtan:local:b000000000000001', 'local:b000000000000001'), ON), '/kirtan-library', 'one of our own recordings');
   assert.match(read('../../app/player.tsx'), /<NowPlaying \/>/);
   assert.doesNotMatch(read('../library/components.tsx'), /NowPlaying/, 'it no longer sits on top of the Library');
   assert.match(read('./placement.ts'), /segments\[0\] !== 'player'/);

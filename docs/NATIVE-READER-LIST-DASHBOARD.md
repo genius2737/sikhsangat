@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4545), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4546), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -263,6 +263,7 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | The app would not play this notation. Open it with Edit to fix it. | ਐਪ ਇਹ ਸਵਰ ਲਿਪੀ ਨਹੀਂ ਵਜਾਏਗੀ। ਠੀਕ ਕਰਨ ਲਈ ਬਦਲੋ ਨਾਲ ਖੋਲ੍ਹੋ। |
 | This browser cannot make sound here (no Web Audio). | ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਇੱਥੇ ਆਵਾਜ਼ ਨਹੀਂ ਬਣਾ ਸਕਦਾ (Web Audio ਨਹੀਂ ਹੈ)। |
 | Loading the line timings… | ਪੰਗਤੀਆਂ ਦੇ ਸਮੇਂ ਆ ਰਹੇ ਹਨ… |
+| Kirtan lines, grade {x1} | ਕੀਰਤਨ ਦੀਆਂ ਪੰਗਤੀਆਂ, ਦਰਜਾ {x1} |
 | Kirtan lines, grade {x1}{x2} | ਕੀਰਤਨ ਦੀਆਂ ਪੰਗਤੀਆਂ, ਦਰਜਾ {x1}{x2} |
 | (not yet shown in the app) | (ਐਪ ਵਿੱਚ ਅਜੇ ਨਹੀਂ ਦਿਸਦਾ) |
 | This track's line timings are grade {x1}, so no lines are shown (A or B only). | ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੀਆਂ ਪੰਗਤੀਆਂ ਦੇ ਸਮੇਂ ਦਰਜਾ {x1} ਹਨ, ਇਸ ਲਈ ਪੰਗਤੀਆਂ ਨਹੀਂ ਦਿਸਦੀਆਂ (ਸਿਰਫ਼ A ਜਾਂ B)। |

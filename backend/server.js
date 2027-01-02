@@ -2717,8 +2717,10 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const index = library();
       const names = Object.fromEntries(index ? index.ragiNames().filter((x) => x.artist !== x.base).map((x) => [x.id, x.artist]) : []);
       // lists: the Kirtan library's own list rows the owner removed, so the Continue card never plays one again.
-      const blocked = [...removedStore.blocked()];
-      return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names };
+      // Our own copies among them go by their whole id ("local:<id>"), as the app knows them.
+      const gone = removedStore.blocked(), blocked = [...gone], copies = localIndex().index;
+      const goneCopies = copies ? copies.items.map((it) => it.id).filter((id) => !kirtanLocal.kirtanOf(copies, id, gone)).map((id) => `local:${id}`) : [];
+      return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: [...blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), ...goneCopies], names };
       });
     }
     if (parts[1] === 'pictures' && parts[2]) return pictures.serve(req, res, { row: publicRows('pictures').find((p) => String(p.id) === parts[2]), dir: DATA_DIR, send, more: parts[3], size: url.searchParams.get('size') });
