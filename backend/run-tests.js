@@ -256,6 +256,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON affirmwindows.test.js",
   "node phoneapp.test.js",
   "node ../scripts/updates/updates.test.mjs",
+  "node ../scripts/updates/runtimes.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/display/lines.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/familytree/saved.test.mjs",
