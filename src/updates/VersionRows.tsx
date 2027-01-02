@@ -18,7 +18,7 @@ export function VersionRows() {
   const clock = (at: Date) => twelveHour(ct, at.getHours(), at.getMinutes());
   const d = made ? `${localDate(made, dateLocale(lang), { day: 'numeric', month: 'short', year: 'numeric' })}, ${clock(made)}` : '';
   const which = ct(d ? UPDATE.versionWith : UPDATE.version, { v, d });
-  const label = ct(UPDATE.label), detail = Platform.OS === 'web' ? `${which}. ${ct(UPDATE.web)}` : which;
+  const label = ct(UPDATE.label), detail = Platform.OS === 'web' ? `${which}${lang === 'en' ? '.' : '।'} ${ct(UPDATE.web)}` : which;
   // The time shows that the press did something, also when the answer is the same as before.
   const says = row ? [row.detail ? ct(row.detail, row.values) : '', row.detail && checkedAt ? ct(UPDATE.checked, { time: clock(new Date(checkedAt)) }) : ''].filter(Boolean).join(' ') : '';
   return (

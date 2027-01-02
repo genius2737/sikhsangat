@@ -4,6 +4,7 @@
 // Under it, the same line for a new app file (APK), which the phone cannot take in by itself (appFile.ts).
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { useGlobalSearchParams, usePathname } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { Button, P, radius, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
@@ -23,9 +24,10 @@ export function AppUpdate() {
   const { visible: small, bottom } = useMiniPlayerPlacement();
   const ready = useUpdateReady(), file = useAppFile(), fileLater = useAppFileLater(file);
   const [later, setLater] = useState({ id: '', at: 0 }), [stuck, setStuck] = useState(''); // an app that is not closed for days hears of it again the next day
+  const path = usePathname(), { page } = useGlobalSearchParams(), about = path === '/settings' && page === 'about'; // that page says and offers it itself
   useEffect(startAsking, []);
   const update = !!ready && !(later.id === ready && Date.now() - later.at < DAY);
-  if ((small && (phase === 'playing' || phase === 'loading')) || (!update && (!file || fileLater.later))) return null;
+  if (about || (small && (phase === 'playing' || phase === 'loading')) || (!update && (!file || fileLater.later))) return null;
   return (
     <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 12, right: 12, bottom: bottom + (small ? MINI_PLAYER_HEIGHT + MINI_PLAYER_GAP : 0), padding: 12, gap: 8, borderWidth: 1, borderRadius: radius.card, borderColor: t.line, backgroundColor: t.card }}>
       {update ? (

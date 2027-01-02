@@ -35,6 +35,7 @@ const open = async (p) => { sh(`am start -W -a android.intent.action.VIEW -d 'sa
 // The app keeps itself new (src/updates/AppUpdate.tsx): the test server has an update, made later than this APK.
 const words = () => nodes().map((n) => n.desc || n.text).filter(Boolean).join(' | ');
 await open('settings?page=about'); console.log('  About, as installed:', words().slice(-300));
+await open('more'); // Settings, About offers it in its own row, every other page by the line at the bottom
 const use = await find(/^Use it now$/, 60, false, 0.97); shot('update-ready');
 say(!!use, 'the update is fetched, and the app says so', use ? '' : `${words()} ${adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /updates|ExpoUpdates/i.test(l)).slice(-25).join('\n')}`);
 if (use) {
