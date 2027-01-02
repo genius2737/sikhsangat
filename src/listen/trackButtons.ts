@@ -64,16 +64,24 @@ export function pressGate(now: () => number = Date.now) {
 //   heard    every report of the player
 //   ask      Play was pressed on the lock screen, in the notification or on a headset: the sound has started already
 //   chosen   the app itself is about to play: a late report of an older Pause no longer counts
+//   change   the app is about to pause this track and put in another: what the phone told of the old one until then is still on its way on a busy
+//            phone. It is not the new one playing, and that Pause is the app's own (Android 16, 2 January 2027: after Next the track stayed paused)
 export function soundHold(player: { readonly playing: boolean; play: () => void; pause: () => void }, android: boolean) {
   let on = false;
   let asked = false; // the last play from here was only the asking
   let doubt = false; // a Pause was told of, and the player plays: by the asking, or because Play was pressed?
   let stopped = false; // paused here, for a Pause that the asking had undone
+  let older = false; // reports of the track before, up to the app's own Pause of it
   const ask = () => { if (player.playing) { asked = true; player.play(); } };
   return {
     heard(s: { playing: boolean; isBuffering: boolean; isLoaded: boolean }) {
       if (!android) return;
       const now = s.playing && !s.isBuffering;
+      if (older) {
+        older = s.playing;
+        on = now;
+        return;
+      }
       if (doubt && now) {
         doubt = false;
         if (player.playing) { stopped = true; player.pause(); }
@@ -84,7 +92,7 @@ export function soundHold(player: { readonly playing: boolean; play: () => void;
       on = now;
     },
     ask() {
-      if (!android) return;
+      if (!android || older) return;
       // Told of only after it plays (not the order above): paused from here already, for a Pause that is older than this Play.
       if (stopped) { stopped = false; asked = false; player.play(); return; }
       doubt = false;
@@ -94,6 +102,7 @@ export function soundHold(player: { readonly playing: boolean; play: () => void;
       if (late) asked = false;
     },
     chosen() { asked = false; doubt = false; stopped = false; },
+    change() { older = android && player.playing; },
   };
 }
 

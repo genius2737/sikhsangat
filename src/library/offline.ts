@@ -1,15 +1,16 @@
 // "Save for offline": downloads one track to this phone only when the person taps it, so it plays without internet.
 // Files live in the app's document folder: library-audio/<id>.mp3 and, when the track has word timings, its
-// library-audio/<id>.words.json beside it, so the words still light up offline. The list of saved tracks is in
+// library-audio/<id>.words.json beside it (kirtan lines: <id>.lines.json), so they still light up offline. The list of saved tracks is in
 // AsyncStorage. Nothing is bundled in the app package. Not offered in the web preview (no file system there).
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Network from 'expo-network';
-import { baniTag, canDownload, nextWaiting, packSavedTracks, parseSavedTracks, parseWaiting, parseWifiOnly, savedFileName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
+import { baniTag, canDownload, nextWaiting, packSavedTracks, parseSavedTracks, parseWaiting, parseWifiOnly, savedFileName, savedLinesName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
 import { parseSavedWords, parseWords, type WordTimings } from './wordsync';
-import { getJson, wordsPath } from './api';
+import { parseKirtanLines, type KirtanTimings } from './kirtansync';
+import { getJson, linesPath, wordsPath } from './api';
 
 export const OFFLINE_SUPPORTED = Platform.OS !== 'web';
 const KEY = 'sangat-saathi:library:saved:v1';
@@ -53,26 +54,31 @@ function ensureLoaded() {
   }).catch(() => {});
   try { Network.addNetworkStateListener((n) => { if (n.type === Network.NetworkStateType.WIFI || n.type === Network.NetworkStateType.ETHERNET) startWaiting(); }); } catch {}
   ready = AsyncStorage.getItem(KEY).then((raw) => {
-    const saved = parseSavedTracks(raw, place).filter((s) => exists(s.file)).map((s) => (s.words && !exists(s.words) ? { ...s, words: '', bani: null } : s));
+    const saved = parseSavedTracks(raw, place).filter((s) => exists(s.file)).map((s) => (s.words && !exists(s.words) ? { ...s, words: '', bani: null } : s))
+      .map((s) => (s.lines && !exists(s.lines) ? { ...s, lines: '' } : s)).map((s): SavedTrack => (s.words || s.lines ? s : { ...s, karaoke: '' }));
     set({ saved });
     persist();
   }).catch(() => {});
 }
 
 // Writes the timings next to the audio. The server's answer is checked first, so a bad one is never kept.
-function writeWords(id: string, raw: unknown): { words: string; bani: number | null } | null {
-  if (!parseWords(raw, id)) return null;
+function writeBeside(name: string, raw: unknown): string {
   try {
     const dir = folder();
     if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
-    const f = new File(dir, savedWordsName(id));
+    const f = new File(dir, name);
     if (!f.exists) f.create();
     f.write(JSON.stringify(raw));
-    return { words: f.uri, bani: baniTag(raw) };
+    return f.uri;
   } catch {
-    return null;
+    return '';
   }
 }
+function writeWords(id: string, raw: unknown): { words: string; bani: number | null } | null {
+  const words = parseWords(raw, id) ? writeBeside(savedWordsName(id), raw) : '';
+  return words ? { words, bani: baniTag(raw) } : null;
+}
+const writeLines = (id: string, raw: unknown) => (parseKirtanLines(raw, id) ? writeBeside(savedLinesName(id), raw) : '');
 
 export async function saveForOffline(t: LibraryTrack) {
   if (!OFFLINE_SUPPORTED || state.busy[t.id]) return;
@@ -87,7 +93,8 @@ export async function saveForOffline(t: LibraryTrack) {
     const file = await File.downloadFileAsync(t.url, new File(dir, savedFileName(t.id)), { idempotent: true });
     // Timings are optional: most tracks have none, and the audio is still worth keeping if this request fails.
     const words = await getJson(wordsPath(t.id)).then((raw) => writeWords(t.id, raw), () => null);
-    set({ saved: withSaved(state.saved, { ...t, file: file.uri, savedAt: Date.now(), size: fileSize(file), words: words?.words ?? '', bani: words?.bani ?? null }) });
+    const lines = words ? '' : await getJson(linesPath(t.id)).then((raw) => writeLines(t.id, raw), () => '');
+    set({ saved: withSaved(state.saved, { ...t, file: file.uri, savedAt: Date.now(), size: fileSize(file), words: words?.words ?? '', lines, bani: words?.bani ?? null }) });
     persist();
   } catch {
     set({ failed: { ...state.failed, [t.id]: { track: t, why } } });
@@ -132,7 +139,7 @@ export function setWifiOnly(on: boolean) {
 
 // Delete every saved copy (the Downloads screen asks first). Failed attempts are cleared too.
 export function deleteAllOffline() {
-  state.saved.forEach((s) => { remove(s.file); remove(s.words); });
+  state.saved.forEach((s) => { remove(s.file); remove(s.words); remove(s.lines); });
   set({ saved: [], failed: {} });
   persist();
   persistWaiting();
@@ -142,7 +149,7 @@ export const forgetFailed = (id: string) => { const { [id]: _, ...failed } = sta
 
 export function deleteOffline(id: string) {
   const s = state.saved.find((x) => x.id === id);
-  if (s) { remove(s.file); remove(s.words); }
+  if (s) { remove(s.file); remove(s.words); remove(s.lines); }
   set({ saved: withoutSaved(state.saved, id) });
   persist();
 }
@@ -175,6 +182,28 @@ export function dropSavedWords(id: string) {
   if (!OFFLINE_SUPPORTED || !s?.words) return;
   remove(s.words);
   update(id, { words: '', bani: null });
+}
+
+// The same for the kirtan lines of a saved recording: read without internet, renewed with the server's answer, and forgotten
+// when the server says there are none any more (taken back, or switched off in the dashboard).
+export async function readSavedLines(id: string): Promise<KirtanTimings | null> {
+  if (!OFFLINE_SUPPORTED) return null;
+  ensureLoaded();
+  await ready;
+  const uri = state.saved.find((x) => x.id === id)?.lines;
+  if (!uri) return null;
+  try { return parseKirtanLines(JSON.parse(await new File(uri).text()), id); } catch { return null; }
+}
+export function keepLines(id: string, raw: unknown) {
+  if (!OFFLINE_SUPPORTED || !state.saved.some((x) => x.id === id)) return;
+  const lines = writeLines(id, raw);
+  if (lines) update(id, { lines, karaoke: 'lines' });
+}
+export function dropSavedLines(id: string) {
+  const s = state.saved.find((x) => x.id === id);
+  if (!OFFLINE_SUPPORTED || !s?.lines) return;
+  remove(s.lines);
+  update(id, { lines: '', karaoke: '' });
 }
 
 export function useOffline() {

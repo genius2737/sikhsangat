@@ -191,7 +191,7 @@ note under a bani's text counts the same tracks the reader's audio bar has (`rea
 ## Local audio tools
 
 There are none in this feature. Any tool written later that works on local audio files (for example to make line times)
-must write only to `D:\Claude\paath`, never to `C:`, and nothing from that folder is ever served or committed.
+must write only under `L:\Gurbani App Data`, never to `C:` or `D:`, and nothing from that folder is ever served or committed.
 
 ## Content rules
 

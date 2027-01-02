@@ -64,7 +64,7 @@ export default function AffirmationSettings() {
       <Screen>
         {/* ---------- sound ---------- */}
         <AffSection title={S.voice}>
-        <Choice<Voice> label={S.voice} value={prefs.voice} options={VOICES.map((v) => [v, VOICE_TEXT[v].label])} onChange={(v) => setPrefs({ voice: v })} />
+        <Choice<Voice> label={S.whoseVoice} value={prefs.voice} options={VOICES.map((v) => [v, VOICE_TEXT[v].label])} onChange={(v) => setPrefs({ voice: v })} />
         <Help>{VOICE_TEXT[prefs.voice].detail}</Help>
         {toRead.length ? <VoiceNote texts={toRead} /> : null}
         <Label>{S.voiceVolume}</Label>
@@ -86,7 +86,7 @@ export default function AffirmationSettings() {
         ) : <Help>{S.bgNeedsLibrary}</Help>}
         </AffSection>
 
-        <AffSection title={S.mode}>
+        <AffSection title={S.howSounds}>
         <Choice<Mode> label={S.mode} value={prefs.mode} options={MODES.filter((m) => (m === 'still' ? CAN_SILENT_LINE : m !== 'silent' || prefs.silentUnlocked)).map((m) => [m, MODE_TEXT[m].label])} onChange={pickMode} />
         {warn.sheet}{mode === 'still' ? <AboutSilent onPress={warn.read} /> : null}
         <Help>{MODE_TEXT[prefs.mode].detail}</Help>
@@ -113,7 +113,7 @@ export default function AffirmationSettings() {
         </AffSection>
 
         {/* ---------- playing ---------- */}
-        <AffSection title={S.speed}>
+        <AffSection title={S.whilePlaying}>
         <Choice<Speed> label={S.speed} value={prefs.speed} options={(Object.keys(SPEEDS) as Speed[]).map((s) => [s, S[s]])} onChange={(s) => setPrefs({ speed: s })} />
         <Choice<'in' | 'shuffle'> titled label={S.order} value={prefs.shuffle ? 'shuffle' : 'in'} options={[['in', S.inOrder], ['shuffle', S.shuffle]]} onChange={(o) => setPrefs({ shuffle: o === 'shuffle' })} />
         <Toggle label={S.loop} value={prefs.loop} onChange={(v) => setPrefs({ loop: v })} />

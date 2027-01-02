@@ -26,7 +26,7 @@ export function AppUpdate() {
   const [later, setLater] = useState({ id: '', at: 0 }), [stuck, setStuck] = useState(''); // an app that is not closed for days hears of it again the next day
   const path = usePathname(), { page } = useGlobalSearchParams(), about = path === '/settings' && page === 'about'; // that page says and offers it itself
   useEffect(startAsking, []);
-  const update = !!ready && !(later.id === ready && Date.now() - later.at < DAY);
+  const update = !!ready && !(later.id === ready && Math.abs(Date.now() - later.at) < DAY);
   if (about || (small && (phase === 'playing' || phase === 'loading')) || (!update && (!file || fileLater.later))) return null;
   return (
     <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 12, right: 12, bottom: bottom + (small ? MINI_PLAYER_HEIGHT + MINI_PLAYER_GAP : 0), padding: 12, gap: 8, borderWidth: 1, borderRadius: radius.card, borderColor: t.line, backgroundColor: t.card }}>

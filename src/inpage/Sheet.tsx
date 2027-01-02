@@ -30,7 +30,8 @@ export default function InPageSheet() {
   useEffect(() => {
     if (!open) return;
     if (Platform.OS === 'web') {
-      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closeInPage(); };
+      // With a box over the page (the folders of Save), Escape closes that box, and the video plays on.
+      const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) closeInPage(); };
       window.addEventListener('keydown', key);
       return () => window.removeEventListener('keydown', key);
     }
@@ -51,7 +52,7 @@ export default function InPageSheet() {
           <Text accessibilityRole="header" numberOfLines={2} style={[typo('label', title, 16), { color: t.ink }]}>{title}</Text>
           {under ? <Text testID="inpage-credit" numberOfLines={2} style={[typo('small', under), { color: t.sub }]}>{under}</Text> : null}
         </View>
-        <SaveButton item={now.save ?? saveLink(now.url, title, now.source || (video ? '' : e.provider))} />
+        <SaveButton name={title} item={now.save ?? saveLink(now.url, now.kept || title, now.source || (video ? '' : e.provider))} />
         <Pressable onPress={closeInPage} accessibilityRole="button" accessibilityLabel={closeLabel(lang)}
           style={({ pressed }) => ({ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 8, flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
           <Icon name="close" size={22} color={t.ink} />

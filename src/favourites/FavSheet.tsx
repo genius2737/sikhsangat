@@ -59,7 +59,7 @@ export function SaveButton({ item, onNavy, name = item?.title }: { item: SheetIt
   const heart = useHeart();
   if (!item) return null;
   const saved = isFav(item.key);
-  const press = () => (folders ? heart(item) : saved ? updateFav((s) => removeFromFavourites(s, item.key)) : addToFavourites(item));
+  const press = () => (folders ? heart(name === item.title ? item : { ...item, shown: name }) : saved ? updateFav((s) => removeFromFavourites(s, item.key)) : addToFavourites(item));
   return (
     <Pressable testID="save-recording" onPress={press} accessibilityRole="button" accessibilityLabel={`${saved ? S.saved : S.save}: ${name}`} accessibilityState={{ selected: saved }} aria-selected={saved}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
@@ -103,6 +103,7 @@ function Sheet({ item }: { item: SheetItem }) {
   const ct = useChrome();
   const lines = useLines();
   const { state, addToFavourites, updateFav } = useApp();
+  const said = item.shown ?? item.title;
   const [name, setName] = useState('');
   const [err, setErr] = useState('');
   const slice = state;
@@ -134,7 +135,7 @@ function Sheet({ item }: { item: SheetItem }) {
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', ...sheet.place }}>
           <View accessibilityViewIsModal style={{ backgroundColor: t.bg, ...sheet.corners, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
             <Text accessibilityRole="header" style={[typo('title', S.pick), { color: t.ink }]}>{S.pick}</Text>
-            {item.title ? <Text style={[typo('small', item.title), { color: t.sub, marginTop: 2 }]} numberOfLines={lines(2)}>{item.title}</Text> : null}
+            {said ? <Text style={[typo('small', said), { color: t.sub, marginTop: 2 }]} numberOfLines={lines(2)}>{said}</Text> : null}
             <Text style={[typo('small', S.pickHelp), { color: t.sub, marginBottom: space.sm }]}>{S.pickHelp}</Text>
             <ScrollView keyboardShouldPersistTaps="handled">
               {/* No folder: saved all the same, in none of the folders. */}

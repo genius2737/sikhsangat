@@ -58,7 +58,7 @@ export function siteName(url: string, given?: string) {
 // asPage: show the page itself, never the Recordings screen (a reading page, such as a Sikh History topic).
 // next: the video after this one in its list, for the player that opens on the page (src/inpage/Sheet.tsx).
 export type NextVideo = { title: string; go: () => void };
-export type ViewerOpts = { title?: string; source?: string; snippet?: string; published?: string; asPage?: boolean; next?: NextVideo };
+export type ViewerOpts = { title?: string; source?: string; snippet?: string; published?: string; asPage?: boolean; next?: NextVideo; kept?: string }; // kept: the source's own title, which Save keeps when `title` is that name in the app language
 export function viewerParams(url: string, opts: ViewerOpts = {}) {
   const p: { url: string; title: string; source: string; snippet?: string; published?: string; page?: string } = { url, title: String(opts.title || '').slice(0, 200), source: siteName(url, opts.source) };
   if (opts.asPage) p.page = '1';

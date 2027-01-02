@@ -186,5 +186,8 @@ for (const l of LAYOUTS) for (const photo of [null, PNG]) for (let n = 1; n <= 4
   assert.match(read('./handoff.ts'), /\['pa', 'hi', 'en'\]\.includes\(r\.meaning\)/);
   assert.match(read('./source.ts'), /meaning: h\.meaning/);
   assert.match(read('../../app/status-cards.tsx'), /const meaning = \(!picked && loaded\?\.meaning\) \|\| prefs\.meaning;\n\s*const said = meaningsOf\(lines, meaning\);/);
+  // Another meaning chosen on the card stays after a reload (3 Jan 2027): the one the line came with is let go.
+  assert.match(read('../../app/status-cards.tsx'), /onChange=\{\(m\) => \{ setPicked\(true\); forgetMeaning\(\); setPrefs\(/);
+  assert.match(read('./handoff.ts'), /const \{ meaning: _, \.\.\.rest \} = last;\n\s*last = rest;\n\s*AsyncStorage\.setItem\(KEY, JSON\.stringify\(last\)\)/);
 }
 console.log('statuscards ok');

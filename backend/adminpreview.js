@@ -732,11 +732,11 @@
     { flag: 'feat_keep_awake', open: 'settings', note: 'No API: needs a real phone to see the screen stay on.', works: ['Reading a bani, an Ang or the Hukamnama keeps the screen on', 'Settings, Reading: Keep screen on while reading (on unless the person turns it off)', 'Switch off: the screen sleeps as the phone is set'] },
     { flag: 'feat_reduced_motion', open: 'pothi', note: 'No API: acts only when the switch is on and the phone or browser also asks for reduced motion.',
       works: ['Screen changes and pop-ups appear without sliding', 'The reader, the Library lines and the Pothi shabad scroll without easing', 'Switch off, or no system setting: motion as before'] },
-    // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).
+    // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (05:30 IST, or Refetch here).
     { flag: 'feat_resume_listening', open: '(tabs)/listen', note: 'No API: the position stays on this phone only.',
       works: ['The last recording is offered again from where it stopped, on Home and Listen', 'Live radio is not resumed', 'Settings, Reset reading progress, forgets the position'] },
     { flag: 'feat_daily_hukamnama', open: 'hukamnama', offStatus: 404, api: { url: '/api/hukamnama/archive?limit=1', count: (j) => (j && Number(j.total)) || 0 },
-      note: 'Fetched at 06:00 IST (retries 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',
+      note: 'Fetched at 05:30 IST (retries 06:00, 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',
       works: ["The Hukamnama page (one page since 27 Dec 2026, with feat_hukamnama): date, Ang, Gurmukhi from BaniDB with Punjabi, English or Hindi (transliteration too), and the archive of earlier days",
         'Play streams the Hukamnama Audio from its SGPC link, Katha the Katha Audio, with SGPC named; if it fails, the text stays',
         'Lines light in time where the PC made graded A or B line timings for that day, else Follow along at a reading pace',
@@ -893,7 +893,7 @@
     { flag: 'feat_meaning_by_section', open: 'settings', note: 'No API: two choices in Settings, kept with the other settings on the phone.',
       works: ['Pangti of the day: Same as now, English, Punjabi or Hindi', 'Nitnem: same as all reading, or its own meanings', 'A change in a Nitnem bani\'s Text panel then stays in Nitnem', 'Switch off: one choice for all reading, as before'] },
     { flag: 'feat_audio_clean', open: '', admin: true,note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',
-      works: ['The PC tool (scripts/audio-clean) makes cleaned copies of owner-held files in D:\\Claude\\own-audio into D:\\Claude\\clean and writes audio-clean-report.csv; originals never change',
+      works: ['The PC tool (scripts/audio-clean) makes cleaned copies of owner-held files in L:\\Gurbani App Data\\audio-clean\\own-audio into L:\\Gurbani App Data\\audio-clean\\clean and writes audio-clean-report.csv; originals never change',
         'Gentle chain only: highpass 80 Hz, lowpass 12 kHz, light afftdn, loudnorm; no pitch, speed, tempo, formant or voice effects',
         'Safety check per file: length within 0.5 percent and the voice band kept, otherwise rejected and the original kept',
         'Audio clean page in the menu: open both folders, listen to A (before) and B (after), Approve or Reject each file, then download the decisions file for the tool',

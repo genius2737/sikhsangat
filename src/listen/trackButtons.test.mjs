@@ -310,6 +310,34 @@ test('Pause and then Play of a headset, however late the app hears of them, goes
     }
   }
 });
+// The app files of 1.0.19 tell of the press after the player plays, and take their pages from here.
+test('the same on an app file of 1.0.19', () => {
+  const run = (presses, before) => {
+    const line = [], p = { on: false, set(v) { if (v !== this.on) { this.on = v; line.push({ playing: v, isBuffering: false, isLoaded: true }); } }, get playing() { return this.on; }, play() { this.set(true); }, pause() { this.set(false); } };
+    const hold = T.soundHold(p, true), hear = () => { const e = line.shift(); if (e === 'play') hold.ask(); else hold.heard(e); };
+    hold.chosen(); p.play(); for (let i = 0; line.length && i < 50; i++) hear();
+    presses.forEach((a, i) => { p.set(a === 'play'); if (a === 'play') line.push('play'); for (let n = before[i]; n > 0 && line.length; n--) hear(); });
+    let i = 0; for (; line.length && i < 50; i++) hear(); assert.ok(i < 50, 'it comes to rest'); return p.on;
+  };
+  for (const presses of [['pause'], ['pause', 'play'], ['pause', 'play', 'pause', 'play']]) for (let k = 0; k < 4 ** presses.length; k++) { const before = presses.map((_, i) => Math.floor(k / 4 ** i) % 4); assert.equal(run(presses, before), presses.at(-1) === 'play', `${presses}, heard of after each: ${before}`); }
+});
+// Android 16, 2 January 2027: Next, and the track stayed paused. A phone that is busy tells of the track before for some seconds after Next: that one
+// went back to its start for its loudness and played on, and was then paused by the app itself, for the next one.
+test('what a busy phone still tells of the track before does not pause the next one, and a Pause of the listener still does', () => {
+  const sound = (playing, isBuffering = false) => ({ playing, isBuffering, isLoaded: !isBuffering });
+  for (const late of [[], [sound(true)], [sound(true, true), sound(true)], [sound(true), sound(true, true), sound(true), sound(true)], [sound(true, true), sound(true), sound(true, true), sound(true)]]) for (const quick of [true, false]) {
+    const line = [], p = { on: false, plays: 0, get playing() { return this.on; }, play() { this.plays++; if (!this.on) { this.on = true; line.push(sound(true)); } }, pause() { if (this.on) { this.on = false; line.push(sound(false)); } } };
+    const hold = T.soundHold(p, true), hear = () => { while (line.length) hold.heard(line.shift()); };
+    hold.chosen(); p.play(); hear();
+    line.push(...late); // not heard of yet when Next is pressed: as begin() in PlayerProvider does it
+    hold.change(); p.pause(); line.push(sound(false, true)); hold.chosen();
+    if (quick) p.play(); else { hear(); p.play(); }
+    p.plays = 0; hear();
+    assert.ok(p.on, `the next one plays, after ${late.length} late reports`); assert.equal(p.plays, 1, 'and the phone is asked for the sound, once');
+    p.pause(); hear(); assert.ok(!p.on, 'Pause pauses it'); hold.ask(); assert.ok(!p.on); p.on = true; line.push(sound(true)); hear(); assert.ok(p.on, 'and Play plays it');
+  }
+  assert.match(read('src/listen/PlayerProvider.tsx'), /hold\.change\(\);[\s\S]{0,420}player\.pause\(\);[\s\S]{0,20}\n\s*player\.replace\(/);
+});
 // Android 14, 29 December 2026: Pause pressed just after Next went to an empty session of another player of the app.
 test('the empty media sessions of the other players are closed while a recording has the lock screen', () => {
   const K2 = 'modules/sangat-track-buttons/android/src/main/java/expo/modules/sangattrackbuttons';

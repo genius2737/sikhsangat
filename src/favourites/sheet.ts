@@ -1,7 +1,7 @@
 // The Favourites picker is one sheet for the whole app (mounted once in the layout). Any screen asks for it with
 // openFavSheet(item); nothing here keeps data, the store does.
 import type { Meta } from './logic';
-export type SheetItem = { key: string } & Meta;
+export type SheetItem = { key: string; shown?: string } & Meta; // shown: the row's name as the page says it, where that is not the title that is kept
 let current: SheetItem | null = null;
 const subs = new Set<() => void>();
 export const getSheetItem = () => current;

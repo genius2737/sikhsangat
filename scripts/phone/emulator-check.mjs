@@ -222,7 +222,7 @@ await part('Headset keys', async () => {
   }
   key('next');
   s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone 3' && !k.next ? k : null; });
-  say(!!s && !s.next && s.previous, 'the last one has Previous and no Next', show(kirtan()));
+  if (!say(!!s && !s.next && s.previous, 'the last one has Previous and no Next', show(kirtan()))) note('the phone about it', `${focus()} ${adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /MediaFocusControl|AudioTrack|ExoPlayer|ReactNativeJS|SangatTrackButtons/.test(l)).slice(-25).map((l) => l.slice(6, 190)).join(' / ')}`);
   await back();
   s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone 2' ? k : null; });
   say(!!s, 'Previous goes back to the second', show(kirtan()));

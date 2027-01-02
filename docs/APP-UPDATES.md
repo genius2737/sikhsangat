@@ -16,7 +16,8 @@ pages, words, buttons and fixes come to it by themselves.
   one of the phone app too. The same code makes the same update, and then no phone fetches anything.
   Its files are on the disk for sure before phones are told of it; a broken one (the PC went off meanwhile) is written again at the next start, and
   until then the server answers 503, never "nothing new". Code that was given out before and comes back gets a new number, and its date is always
-  later than the one before, or phones would not take it (`scripts/updates/keep.test.mjs`).
+  later than the one before, or phones would not take it (`scripts/updates/keep.test.mjs`). `given.json` beside it is the book of what was
+  given out. A folder without one (made before 3 January 2027) is taken as it is: the first run gives its phones the next update.
 - **When a new APK is still needed.** Only when the phone's own part changes: a new native package, `modules/`, `plugins/`, a permission or
   the native settings in `app.json`, or which packages are compiled from source (`expo.autolinking` in `package.json`). `scripts/updates/updates.test.mjs` fails then. Raise `runtimeVersion` in `app.json` (n1, n2, ...), run
   `node scripts/updates/native.mjs --write`, and give out a new APK. An older APK is never given an update made for another one.

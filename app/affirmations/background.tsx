@@ -78,23 +78,16 @@ export default function BackgroundAffirmations() {
             ) : null}
             {!pool.length ? <Help>{L(own ? EDIT.noneOn : TEXT.noLines)}</Help> : null}
             {editOn ? (
-              <>
-                <SectionTitle title={L(EDIT.source)} />
-                <Dropdown label={L(EDIT.source)} value={p.list} choices={listChoices(lists, lang).map(([value, label]) => ({ value, label }))} onChange={(v) => setEverywhere({ list: v })} />
-              </>
+              <Dropdown style={{ marginTop: 16 }} label={L(EDIT.source)} value={p.list} choices={listChoices(lists, lang).map(([value, label]) => ({ value, label }))} onChange={(v) => setEverywhere({ list: v })} />
             ) : null}
 
-            <SectionTitle title={L(TEXT.speed)} />
-            <Choice label={L(TEXT.speed)} value={p.intervalSec === null ? p.speed : ('' as typeof p.speed)} options={SPEEDS.map((s) => [s, L(TEXT.speeds[s])])} onChange={(s) => setEverywhere({ speed: s, intervalSec: null })} />
+            <Choice titled label={L(TEXT.speed)} value={p.intervalSec === null ? p.speed : ('' as typeof p.speed)} options={SPEEDS.map((s) => [s, L(TEXT.speeds[s])])} onChange={(s) => setEverywhere({ speed: s, intervalSec: null })} />
             <Help>{L(TEXT.speedHelp)}</Help>
             {editOn ? (
               <>
-                <SectionTitle title={L(EDIT.position)} />
-                <Choice label={L(EDIT.position)} value={p.place} options={PLACES.map((x) => [x, L(EDIT.places[x])] as [typeof x, string])} onChange={(v) => setEverywhere({ place: v })} />
-                <SectionTitle title={L(EDIT.size)} />
-                <Choice label={L(EDIT.size)} value={p.size} options={SIZES.map((x) => [SIZE_PX[x], L(EDIT.sizes[x])] as [number, string])} onChange={(v) => setEverywhere({ size: v })} />
-                <SectionTitle title={L(EDIT.strength)} />
-                <Choice label={L(EDIT.strength)} value={p.opacity} options={STRENGTHS.map((x) => [STRENGTH[x], L(EDIT.strengths[x])] as [number, string])} onChange={(v) => setEverywhere({ opacity: v })} />
+                <Choice titled label={L(EDIT.position)} value={p.place} options={PLACES.map((x) => [x, L(EDIT.places[x])] as [typeof x, string])} onChange={(v) => setEverywhere({ place: v })} />
+                <Choice titled label={L(EDIT.size)} value={p.size} options={SIZES.map((x) => [SIZE_PX[x], L(EDIT.sizes[x])] as [number, string])} onChange={(v) => setEverywhere({ size: v })} />
+                <Choice titled label={L(EDIT.strength)} value={p.opacity} options={STRENGTHS.map((x) => [STRENGTH[x], L(EDIT.strengths[x])] as [number, string])} onChange={(v) => setEverywhere({ opacity: v })} />
                 <Help>{L(EDIT.strengthHelp)}</Help>
               </>
             ) : null}

@@ -16,7 +16,7 @@ const PLAIN = new Set([
   // The Kirtan library's own links
   'Dhur ki Bani in Raag Keertan', 'SikhNet Play: ragis and jathas', 'SGPC Kirtan portal', 'SGPC kirtan recordings by ragi', 'SGPC kirtan recordings by date', 'SGPC Puratan Kirtan',
   // Paath
-  'Artist Nitnem', 'Banis', 'Gurbani Paath', 'SikhLive Paath', 'Nitnem', 'Nitnem Banis', 'Dasam Banis', 'Akhand Path', 'Nitnem 7 Banis', 'Morning Nitnem in Kirtan Style', 'Fast Ucharan', 'Santheya Ucharan',
+  'Artist Nitnem', 'Sampuran Rehiraas Sahib', 'Banis', 'Gurbani Paath', 'SikhLive Paath', 'Nitnem', 'Nitnem Banis', 'Dasam Banis', 'Akhand Path', 'Nitnem 7 Banis', 'Morning Nitnem in Kirtan Style', 'Fast Ucharan', 'Santheya Ucharan',
   // Meditative Gurbani: the app's own names
   'Mool Mantar', 'Naam Simran', 'Simran Abhyas', 'Simran Sadhna', 'Waheguru simran', 'Satnam Waheguru simran', 'Satnam Ji Waheguru Ji simran', 'Waheguru Satnam Waheguru simran', 'Waheguru Wahe Jio simran', 'Satnam Sri Waheguru',
 ]);
@@ -26,7 +26,7 @@ const BANIS: Record<string, number> = {};
 for (const [id, names] of [
   [2, 'jap ji sahib, japji sahib, japuji sahib'], [3, 'shabad hazare, shabad hazaray'], [4, 'jaap sahib'], [5, 'shabad hazare patsahi10, shabad hazaray patshahi 10'],
   [6, 'tav prasad savaiye, twaprasad swayai, tva prasaad savaiye'], [7, 'tva prasad svaiye(deenan)'], [9, 'benti choupai, chaupai sahib, choupai sahib, choupaee sahib, chaupai pathshahi, kabio bach benti chapui'],
-  [10, 'anand sahib, aanad sahib'], [13, 'chandi di vaar'], [21, 'rehraas sahib, rehras sahib, sampuran rehiraas sahib'], [23, 'sohila sahib, kirtan sohela, kirtan sohelia, keertan sohila sahib'],
+  [10, 'anand sahib, aanad sahib'], [13, 'chandi di vaar'], [21, 'rehraas sahib, rehras sahib'], [23, 'sohila sahib, kirtan sohela, kirtan sohelia, keertan sohila sahib'],
   [27, 'baareh maah maajh'], [29, 'akaal ustat'], [31, 'sukhmani sahib'], [33, 'bavan akhri'], [34, 'sidh gost, sidh gosht'], [35, 'dakhnhi oankar, dakhni onkar'], [38, 'ragmala, raagmala'],
   [77, 'salok bhagat kabir ji'], [78, 'salok sheikh farid ke'], [90, 'asa di war, asa di vaar'], [96, 'jaitsri ki vaari'], [104, 'basant ki vaar'],
 ] as [number, string][]) for (const n of names.split(', ')) BANIS[n] = id;
@@ -57,7 +57,9 @@ export function rowName(title: string, ct: Say, names: Names = {}): string {
       : /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(x) && names.date ? names.date(x) : rowName(x, ct, names);
   };
   const m = /^(.+?) \((.+)\)$/.exec(title); // "Har har mukande (Jaap Sahib)", "Jap Ji Sahib (Giani Ram Singh Ji)"
-  if (m) return `${rowName(m[1], ct, names)} (${after(m[2])})`;
+  // One pair of brackets, not the first of one and the last of another: "Simran (Joy), Bhai Niranjan Singh (Jawaddi Kalan)".
+  let open = 0;
+  if (m && [...m[2]].every((c) => (open += c === '(' ? 1 : c === ')' ? -1 : 0) >= 0)) return `${rowName(m[1], ct, names)} (${after(m[2])})`;
   const bits = title.split(', ');
   if (bits.length > 1) return [rowName(bits[0], ct, names), ...bits.slice(1).map(after)].join(', ');
   const speech = /^(.+) Full Speech$/.exec(title);

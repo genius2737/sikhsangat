@@ -226,6 +226,9 @@ test('plain Saved list: a row that cannot be opened still offers Remove, so it i
   const src = readFileSync(new URL('./FavSheet.tsx', import.meta.url), 'utf8');
   assert.match(src, /if \(isFav\(item\.key\)\) openFavSheet\(item\); else \{ addToFavourites\(item\); showSavedBar\(item\); \}/);
   assert.equal((src.match(/onPress=\{\(\) => openFavSheet/g) ?? []).length, 0, 'every heart goes through the same rule');
+  // The sheet says the row's name as the page does (ਲਾਈਵ ਰਿਕਾਰਡਿੰਗਾਂ), what is kept is the source's own title (3 Jan 2027).
+  assert.match(src, /heart\(name === item\.title \? item : \{ \.\.\.item, shown: name \}\)/); assert.match(src, /const said = item\.shown \?\? item\.title;/);
+  const kept = addToFavourites({ favorites: [], favMeta: {}, favFolders: [] }, { ...it, shown: 'ਐਕਸ' }); assert.deepEqual(kept.favMeta[it.key], { title: 'X' });
 }
 console.log('ok  : Saved names Granth items in the app language, and no button does nothing');
 }

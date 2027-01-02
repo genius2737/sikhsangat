@@ -8,8 +8,8 @@ export type Sections = { listen: boolean; library: boolean; kirtanLibrary: boole
 export type Target = { href: string; name: string; listenRow: boolean };
 
 // A Kirtan library list row plays with kind 'kirtan' and the key `kirtan:list:<row id>` (src/kirtanlibrary/logic.ts
-// toPlayerItem); a Listen tab row has `kirtan:<row id>`.
-export const isKirtanLibraryRow = (key: string) => key.startsWith('kirtan:list:');
+// toPlayerItem), one of our own recordings there `kirtan:local:<id>`; a Listen tab row has `kirtan:<row id>`.
+export const isKirtanLibraryRow = (key: string) => /^kirtan:(list|local):/.test(key);
 
 // A recording that belongs to no list of the app's own: one on a katha, dhadi, speeches, videos or SikhNet Play page
 // ('page:'), a row of those lists that plays by itself ('links:') and a direct link ('link:'). It goes back to the page

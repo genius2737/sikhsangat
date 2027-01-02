@@ -1,10 +1,14 @@
 // Run: node src/silent/choice.test.mjs. When Silent is offered, what is played, and what happens when it cannot be made.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { Cannot, FAIL_TEXT, MOST_SECONDS, SILENT_TEXT, WARNING, canTryAgain, isSilentError, offered, playsSilent, whyOf } from './choice.ts';
 import { silentTracks } from './tracks.ts';
 import { LISTEN_TEXT } from '../listen/words.ts';
+import { PAGE_TEXT } from '../chrome/pageStrings.ts';
+import { TEXT as RAKHYA_TEXT } from '../rakhya/logic.ts';
+import { MODE_TEXT } from '../affirmations/strings.ts';
+import { V } from '../affirmations/bgvoiceText.ts';
 
 const here = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const base = { on: true, can: true, recording: true, rounds: false, silentNow: false, seconds: 300, most: MOST_SECONDS, readable: true };
@@ -38,6 +42,24 @@ test('every word in three languages', () => {
   const all = [...Object.values(SILENT_TEXT), ...Object.values(FAIL_TEXT), WARNING.title, ...Object.values(WARNING.what), WARNING.proof, WARNING.who, WARNING.stop, WARNING.care];
   const elsewhere = ['I understand', 'Cancel', 'Close'];
   for (const x of all) if (!elsewhere.includes(x)) assert.ok(/[਀-੿]/.test(LISTEN_TEXT[x]?.pa ?? '') && /[ऀ-ॿ]/.test(LISTEN_TEXT[x]?.hi ?? ''), x);
+});
+
+// The short text under each Completely silent, and the slides, say what the warning says (notes repo, silent-research, parts 8 and 11).
+test('the short words agree with the warning, in three languages', () => {
+  const three = (en) => ({ en, pa: PAGE_TEXT[en]?.pa ?? '', hi: PAGE_TEXT[en]?.hi ?? '' });
+  const need = {
+    en: [/most adults do not hear/, /Children, young people, dogs and cats may hear it, pets often clearly/, /at least 1 metre from everyone, 2 metres at night, never under a pillow/, /Stop if anyone hears it or feels unwell/],
+    pa: [/ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਹੀਂ ਸੁਣਦੀ/, /ਬੱਚੇ, ਨੌਜਵਾਨ, ਕੁੱਤੇ ਅਤੇ ਬਿੱਲੀਆਂ ਇਸ ਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ, ਪਾਲਤੂ ਜਾਨਵਰ ਅਕਸਰ ਸਾਫ਼/, /ਘੱਟੋ-ਘੱਟ 1 ਮੀਟਰ ਦੂਰ ਰੱਖੋ, ਰਾਤ ਨੂੰ 2 ਮੀਟਰ, ਅਤੇ ਸਿਰਹਾਣੇ ਹੇਠਾਂ ਕਦੇ ਨਾ ਰੱਖੋ/, /ਬੰਦ ਕਰ ਦਿਓ/],
+    hi: [/ज़्यादातर बड़ों को सुनाई नहीं देती/, /बच्चे, युवा, कुत्ते और बिल्लियाँ इसे सुन सकते हैं, पालतू जानवर अक्सर साफ़/, /कम से कम 1 मीटर दूर रखें, रात को 2 मीटर, और तकिए के नीचे कभी न रखें/, /बंद कर दें/],
+  };
+  for (const x of [three(RAKHYA_TEXT.silentWhat), three(MODE_TEXT.still.detail), V.silentWhat]) for (const l of ['en', 'pa', 'hi']) for (const re of need[l]) assert.match(x[l], re);
+  assert.match(MODE_TEXT.still.detail, /No study has shown that it helps/); assert.match(V.behindNote.en, /not proven/); assert.match(RAKHYA_TEXT.silentHonest, /not proven/);
+  // Untrue, by the same research: that nobody hears it, and that children and pets hear only something faint.
+  const old = /grown-up ears|ears cannot hear|people do not hear|No voice is heard|faint high sound|ਕੰਨ ਨਹੀਂ ਸੁਣ|ਲੋਕ ਨਹੀਂ ਸੁਣਦੇ|ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣਦੀ|ਹਲਕੀ ਤਿੱਖੀ ਆਵਾਜ਼|कान नहीं सुन|लोग नहीं सुनते|कोई आवाज़ सुनाई नहीं देती|हल्की तीखी आवाज़/;
+  const walk = (d) => readdirSync(new URL(d, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}${e.name}/`) : /\.tsx?$/.test(e.name) ? [`${d}${e.name}`] : []));
+  const files = [...walk('../'), ...walk('../../app/'), '../../desktop/affirmations/Affirmations.ps1', '../../desktop/affirmations/README.md'];
+  assert.ok(files.length > 300);
+  for (const f of files) assert.doesNotMatch(here(f), old, f);
 });
 
 const env = (o = {}) => {
@@ -109,5 +131,6 @@ test('wiring: never the normal sound when Silent was asked for; the alarm and si
   assert.match(p, /isSilentError\(error\) \|\| silentSound\) return;/, 'not told to the dashboard as a dead recording');
   assert.ok(!/listen\.play\(/.test(here('../../app/alarm.tsx')));
   for (const f of ['../listen/NowPlaying.tsx', '../library/ReaderAudio.tsx', '../pothi/PlayAlong.tsx', '../dailyhukamnama/parts.tsx', '../../app/sangrand.tsx', '../amritvela/LocalRecordings.tsx']) assert.match(here(f), /<SilentChoice/, f);
+  assert.match(here('../listen/MiniPlayer.tsx'), /silent\.step \? ct\('\{title\}, \{state\}\. Open player', \{ title: shown, state: line \}\)/, 'the small player says it in the app language in Silent too');
   for (const f of ['../listen/SilentChoice.tsx', '../../app/rakhya/shabad.tsx', '../../app/affirmations/voice.tsx', '../../app/affirmations/settings.tsx']) assert.match(here(f), /warn\.before\(/, f);
 });

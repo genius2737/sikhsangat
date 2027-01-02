@@ -119,6 +119,8 @@ console.log(`listen words: ${Object.keys(LISTEN_TEXT).length} drafts, ${FILES.le
   assert.equal(stationTitle(it, 'hi', hi), 'अंग 1 से 13');
   assert.equal(stationTitle(it, 'en'), 'Ang 1 to 13');
   assert.equal(stationTitle({ ...it, title: 'Ang 7' }, 'pa', pa), 'ਅੰਗ 7');
+  // The player says a recording's date as its list does (3 Jan 2027).
+  assert.equal(stationTitle({ kind: 'kirtan', title: 'Waheguru Simran, 15 Oct 2015, Bhai Gurpreet Singh' }, 'hi', hi), 'वाहेगुरु सिमरन, 15 अक्तूबर 2015, Bhai Gurpreet Singh');
   assert.equal(subtitle(it, pa), 'Giani Mehnga Singh · ਸਹਿਜ ਪਾਠ');
   // and the reader's Play button says the same to a screen reader
   const reader = readFileSync(new URL('../library/ReaderAudio.tsx', import.meta.url), 'utf8');

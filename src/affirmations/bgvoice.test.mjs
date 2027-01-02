@@ -203,7 +203,7 @@ test('L15: the buttons for size and faintness say so to a screen reader', () => 
 test('the silent voice is made in one place only, and said plainly to the person', () => {
   const src = ['BackgroundVoice.tsx', 'bgvoice.ts', 'bgvoiceStore.ts'].map((f) => fs.readFileSync('src/affirmations/' + f, 'utf8')).join('\n') + fs.readFileSync('app/affirmations/voice.tsx', 'utf8');
   assert.ok(!/ultrasonic[^\n]*(frequency|hz)|19000|20000|encod/i.test(src), 'no other hidden-audio code');
-  assert.match(V.silentWhat.en, /pitch that grown-up ears do not hear.*Children, dogs and cats may hear.*stop/); assert.match(V.behindNote.en, /not proven/);
+  assert.match(V.silentWhat.en, /very high pitch that most adults do not hear.*Children, young people, dogs and cats may hear it, pets often clearly.*at least 1 metre from everyone, 2 metres at night, never under a pillow.*Stop if anyone hears it/); assert.match(V.behindNote.en, /not proven/);
 });
 test('Android helper: no boot receiver, foreground service of media type, wake lock bounded', () => {
   const plugin = fs.readFileSync('plugins/withBgVoice.js', 'utf8');

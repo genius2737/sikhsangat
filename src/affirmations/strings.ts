@@ -16,7 +16,7 @@ export const MODE_TEXT: Record<Mode, { label: string; detail: string }> = {
   normal: { label: 'Normal', detail: 'The voice at the volume you choose.' },
   whisper: { label: 'Whisper', detail: 'The voice sits quietly under the background sound. It never goes below a level you can hear if you listen for it.' },
   silent: { label: 'Silent (Experimental)', detail: 'Each line flashes softly on screen while a very quiet voice reads the same line, over a low background: your background sound, or else a soft noise made by the app.' },
-  still: { label: 'Completely silent', detail: 'No voice is heard. Each line is played moved up to a pitch that grown-up ears do not hear, and moving bars show its voice. Children, dogs and cats may hear a faint high sound; stop if anyone feels uneasy. Whether a voice that is not heard helps is not proven.' },
+  still: { label: 'Completely silent', detail: 'Each line plays at a very high pitch that most adults do not hear. The bars show its voice. Children, young people, dogs and cats may hear it, pets often clearly. Keep the phone at least 1 metre from everyone, 2 metres at night, never under a pillow. Stop if anyone hears it or feels unwell. No study has shown that it helps.' },
 };
 
 export const VOICE_TEXT: Record<Voice, { label: string; detail: string }> = {
@@ -66,19 +66,19 @@ export const S = {
   punjabiNote: 'Punjabi versions are being checked by a Punjabi speaker.',
 
   // settings
-  speed: 'Speed', slow: 'Slow', normal: 'Normal', quick: 'Quick',
+  speed: 'Speed', whilePlaying: 'While playing', slow: 'Slow', normal: 'Normal', quick: 'Quick',
   textSize: 'Text size', smaller: 'Smaller text', bigger: 'Bigger text',
   more: 'More', // the player's last group of controls (feat_affirm_layout): What's playing, Sound and look
   colours: 'Colours', darkMode: 'Dark mode', showPunjabi: 'Show Punjabi too',
   order: 'Order', inOrder: 'In order', shuffle: 'Shuffle', loop: 'Play again from the start (loop)',
-  voice: 'Voice', voiceVolume: 'Voice volume', bgSound: 'Background sound', bgVolume: 'Background volume',
+  voice: 'Voice', whoseVoice: 'Whose voice', voiceVolume: 'Voice volume', bgSound: 'Background sound', bgVolume: 'Background volume',
   bgNone: 'None', bgChoose: 'Choose a sound', bgChange: 'Change', bgRemove: 'Remove',
   bgHelp: 'A music track from the Library, streamed from its own link while you play. Out of respect, Kirtan, Paath, Katha and Dhadi are never used as a background. Nothing is downloaded or stored.',
   bgOnlyMusic: 'Only music that is not Gurbani can be a background sound, and none matches yet. You can play positive affirmations without one.',
   bgNeedsLibrary: 'Background sounds come from the Library, which is not available in this version of the app.',
   bgSearch: 'Search the Library', bgSearchHint: 'Type a title or artist', bgPickerTitle: 'Choose a background sound',
   bgNoResults: 'Nothing found. Try other words.', bgOffline: 'Could not reach the Library. Check your internet.',
-  mode: 'Mode',
+  mode: 'Mode', howSounds: 'How it sounds',
   silentSwitch: 'Show the Experimental Silent mode',
   silentLabel: 'Experimental: the voice is very quiet, so you may barely hear it, and its effects are not scientifically proven.',
   bars: 'The voice that is playing now, as moving bars',

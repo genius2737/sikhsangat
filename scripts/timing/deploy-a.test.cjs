@@ -63,6 +63,7 @@ try {
   // Again: nothing twice, no second backup; then what was finished since, with no new answers.
   d = deploy(); assert.equal(d.code, 0); assert.match(d.out, /now: 0 kirtans/); assert.equal(fs.readdirSync(backups).length, 1);
   put(path.join(home, A(2), 'lines.json'), file(A(2))); d = deploy(); assert.match(d.out, /now: 1 kirtans/); assert.ok(inApp().includes(A(2)));
+  fs.renameSync(backups, backups + '-away'); assert.match(deploy('--undo').out, /backup is not there/); assert.ok(inApp().includes(A(2)), 'no backup: nothing is taken back'); fs.renameSync(backups + '-away', backups);
   d = deploy('--undo'); assert.match(d.out, /Taken back: 1/); assert.ok(!inApp().includes(A(2))); d = deploy('--undo'); assert.deepEqual(inApp(), start); assert.match(fs.readFileSync(path.join(ws, A(8) + '.json'), 'utf8'), /earlier/, 'the earlier file is back'); assert.match(deploy('--undo').out, /nothing to take back/);
   deploy();
 

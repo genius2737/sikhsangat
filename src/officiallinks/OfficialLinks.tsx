@@ -100,7 +100,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const nextOf = (r: LinkRow) => {
     const mine = groups.find((g) => g.rows.some((x) => x.id === r.id))?.rows.filter((x) => tapAction(x) === 'embed') ?? [];
     const n = mine[mine.findIndex((x) => x.id === r.id) + 1];
-    return n && tapAction(r) === 'embed' ? { title: n.title, go: () => { tap(n); } } : undefined;
+    return n && tapAction(r) === 'embed' ? { title: nameOf(n), go: () => { tap(n); } } : undefined;
   };
   const tap = async (r: LinkRow) => {
     setFailed('');
@@ -110,7 +110,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       return;
     }
     // History rows are reading pages: they open as the page itself, never as a list of recordings.
-    if (!openLink(r.url, { title: nameOf(r), source: r.credit, asPage: reading, next: nextOf(r) })) setFailed(`${ct(TEXT.failed)} ${r.url}`);
+    if (!openLink(r.url, { title: nameOf(r), kept: r.title, source: r.credit, asPage: reading, next: nextOf(r) })) setFailed(`${ct(TEXT.failed)} ${r.url}`);
   };
 
   // The names of the History pages are written in the three languages (src/chrome/pageStrings.ts); a row the owner adds keeps his own words.

@@ -146,8 +146,8 @@ export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${
 
 // ---------- saved for offline ----------
 // file: the audio. words: its word timings (the JSON from /api/library/track/:id/words), '' when the track has none.
-// bani: the BaniDB bani those timings follow, so the reader's audio bar can offer the track without internet.
-export type SavedTrack = LibraryTrack & { file: string; savedAt: number; words: string; bani: number | null; size: number };
+// lines: its kirtan line timings (the JSON from .../lines), '' when there are none. bani: the BaniDB bani those word timings follow, so the reader's audio bar can offer the track without internet.
+export type SavedTrack = LibraryTrack & { file: string; savedAt: number; words: string; lines: string; bani: number | null; size: number };
 
 const localUri = (v: unknown) => { const s = str(v); return /^file:\/\/\S+$/i.test(s) ? s : ''; };
 const baniNum = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 10000 ? v : null);
@@ -155,8 +155,8 @@ const baniNum = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) &&
 // The list of saved tracks keeps file names only (critique M50): an iPhone gives the app a new folder path on every
 // update, so a full path written before it points nowhere afterwards. `place` turns a name into today's full path. A
 // list written before this rule holds full paths: their last part is the name, and the file has moved with the app.
-const fileNameOf = (v: unknown) => { const n = str(v).split(/[?#]/)[0].split('/').pop() ?? ''; return /^[\w-]+(\.words)?\.(mp3|json)$/.test(n) ? n : ''; };
-export const packSavedTracks = (saved: SavedTrack[]) => JSON.stringify(saved.map((s) => ({ ...s, file: fileNameOf(s.file) || s.file, words: s.words ? fileNameOf(s.words) || s.words : '' })));
+const fileNameOf = (v: unknown) => { const n = str(v).split(/[?#]/)[0].split('/').pop() ?? ''; return /^[\w-]+(\.words|\.lines)?\.(mp3|json)$/.test(n) ? n : ''; };
+export const packSavedTracks = (saved: SavedTrack[]) => JSON.stringify(saved.map((s) => ({ ...s, file: fileNameOf(s.file) || s.file, words: s.words ? fileNameOf(s.words) || s.words : '', lines: s.lines ? fileNameOf(s.lines) || s.lines : '' })));
 export type Place = (name: string) => string;
 const placed = (v: unknown, place?: Place) => { const n = place ? fileNameOf(v) : ''; return n ? place!(n) : v; };
 export function parseSavedTracks(raw: string | null, place?: Place): SavedTrack[] {
@@ -164,11 +164,11 @@ export function parseSavedTracks(raw: string | null, place?: Place): SavedTrack[
     const v = raw ? JSON.parse(raw) : [];
     return list(v)
       .map((s): SavedTrack | null => {
-        const t = parseTrack(s), file = localUri(placed(s.file, place)), words = localUri(placed(s.words, place));
-        // A saved copy offers Sing karaoke only with its own saved word timings: kirtan lines are not kept on the
-        // phone, so offline they could not be shown (review finding 10, 2026-11-29).
-        const karaoke: Karaoke = words ? 'words' : '';
-        return t && file ? { ...t, karaoke, file, savedAt: num(s.savedAt), words, bani: words ? baniNum(s.bani) : null, size: num(s.size) } : null;
+        const t = parseTrack(s), file = localUri(placed(s.file, place)), words = localUri(placed(s.words, place)), lines = localUri(placed(s.lines, place));
+        // A saved copy offers Sing karaoke only with timings that are kept beside it, so offline they are always there
+        // (review finding 10, 2026-11-29).
+        const karaoke: Karaoke = words ? 'words' : lines ? 'lines' : '';
+        return t && file ? { ...t, karaoke, file, savedAt: num(s.savedAt), words, lines, bani: words ? baniNum(s.bani) : null, size: num(s.size) } : null;
       })
       // A copy saved before the owner removed the recording is dropped too, so it leaves no play button behind.
       .filter((x): x is SavedTrack => !!x && !isRemovedTrack(x.id));
@@ -185,6 +185,7 @@ export const withoutSaved = (saved: SavedTrack[], id: string) => saved.filter((x
 const safeId = (id: string) => id.replace(/[^0-9a-f]/gi, '');
 export const savedFileName = (id: string) => `${safeId(id)}.mp3`;
 export const savedWordsName = (id: string) => `${safeId(id)}.words.json`;
+export const savedLinesName = (id: string) => `${safeId(id)}.lines.json`;
 // The bani a timings file follows, from the alignment job's "[BaniDB bani N]" tag (shabads and untagged files: null).
 export function baniTag(raw: unknown): number | null {
   const m = /\[BaniDB bani (\d{1,4})\]/i.exec(str(obj(raw).bani_or_shabad));

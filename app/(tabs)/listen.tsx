@@ -91,9 +91,9 @@ function Listen() {
     const how = linkPlay(l, radioOn);
     const it = how === 'stream' ? linkToItem(l) : null;
     if (it) { setEmbedFor(null); return current?.key === it.key ? toggle() : play(it); }
-    if (how === 'embed') return setEmbedFor({ list: l.kind, id: l.id, title: nameOf(l), credit: l.credit, embed: l.embed, url: l.url });
+    if (how === 'embed') return setEmbedFor({ list: l.kind, id: l.id, title: nameOf(l), kept: l.title, credit: l.credit, embed: l.embed, url: l.url });
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
-    if (!openInApp(l.url, { title: nameOf(l), source: l.credit })) setLinkFailed(ct('This link could not be opened in the app. You can visit {host} yourself.', { host: linkHost(l.url) }));
+    if (!openInApp(l.url, { title: nameOf(l), kept: l.title, source: l.credit })) setLinkFailed(ct('This link could not be opened in the app. You can visit {host} yourself.', { host: linkHost(l.url) }));
   };
   useEffect(() => { if (saved.tab) setLocalTab(saved.tab); }, [saved.tab]);
   const choose = (k: ListenKind) => { if (k !== tab) setEmbedFor(null); setLocalTab(k); setTab(k); };

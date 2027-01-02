@@ -72,7 +72,7 @@ powershell -ExecutionPolicy Bypass -File C:\SGGS_Work\wordsync\deploy-kirtan.ps1
 - Library player (`src/library/KirtanLines.tsx`, logic in `src/library/kirtansync.ts`): the line being sung large in Gurmukhi, lit in the accent colour while it is sung (and through a pause under 1.5 s), dimmed during music, with the next line smaller underneath. **Show lines** turns the text off; **A- / A+** sets the size (20 to 38 pt). Both are remembered on the phone. It reuses the Reader karaoke's playback clock (`usePlaybackTime`, `estimateTime`) so the line changes smoothly between the player's updates.
 - The Gurbani is shown only to read and sing along with the recording that is playing. It is never animated, looped or used as decoration.
 - Dashboard: the Word timings card lists kirtan files too, with grade and occurrences, and says when one is not shown in the app.
-- Not done: lines are not saved with a track saved for offline (offline, a kirtan track plays without lines).
+- Saved for offline: the lines are kept beside the audio (`library-audio/<id>.lines.json`), light up without internet, are renewed with the server's answer and go away with the recording, or when its timing is switched off. Our own recordings (16 letters) have no Save for offline, so nothing is kept for them.
 
 ## Tests
 
