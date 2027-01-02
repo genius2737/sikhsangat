@@ -5,7 +5,7 @@
 - **Completely silent says the same everywhere.** The short words under it said that grown-up ears do not hear it and that children and pets hear only something faint. They now say what the warning says: most adults do not hear it;
   children, young people, dogs and cats may, pets often clearly; the phone at least 1 metre from everyone, 2 at night, never under a pillow; stop if anyone hears it or feels unwell; no study has shown that it helps. Sankat Mochan
   Shabad, Positive affirmations, their slides and the Windows program. The sound itself is unchanged.
-- **The Hukamnama is asked for from 05:30 IST**, before the reminder of 06:00 rings; the later tries stay. While SGPC or BaniDB still has yesterday's, nothing of it is used.
+- **The Hukamnama is asked for from 05:45 IST**, before the reminder of 06:00 rings; the later tries stay. While SGPC or BaniDB still has yesterday's, nothing of it is used.
 - **Audio clean and the older Hukamnama timing script use `L:\Gurbani App Data`**, no folder on C: or D:. Audio clean makes its folder for the recordings the first time.
 - **Tests:** thirteen test files that nothing ran are in the list now, and `scripts/ci/listed.test.mjs` fails when a test file is in no list.
 

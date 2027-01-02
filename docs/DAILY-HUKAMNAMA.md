@@ -22,7 +22,7 @@ day, when the day's text is on the server. While somebody has asked, the text is
 
 | What | From | How |
 |---|---|---|
-| Date, Ang, the **Hukamnama Audio** and **Katha Audio** links | The SGPC page, <https://hs.sgpc.net/index.php> | The server makes one request at 05:30 IST and parses these four facts only. |
+| Date, Ang, the **Hukamnama Audio** and **Katha Audio** links | The SGPC page, <https://hs.sgpc.net/index.php> | The server makes one request at 05:45 IST and parses these four facts only. |
 | Gurmukhi, transliteration (English letters and Devanagari), English, Punjabi and Hindi meanings | BaniDB, `GET https://api.banidb.com/v2/hukamnamas/YYYY/MM/DD` | The same date. The SGPC page's own Punjabi and English text is **never** read or copied. |
 | The audio itself | SGPC's server | The app streams the link in its player, with SGPC named. The audio is **never** downloaded, stored or proxied by our server or the app. |
 | Line timings (karaoke) | The owner's PC | A Windows task of its own, every 15 minutes (below). Only the timings file is kept. |
@@ -44,15 +44,15 @@ A link is used only if all of these hold:
 
 ## The server (`backend/dailyhukamnama.js`)
 
-- **Schedule:** 05:30 IST (since 3 January 2027; the app's own reminder rings at 06:00), then retries at 06:00, 06:30,
+- **Schedule:** 05:45 IST (since 3 January 2027; the app's own reminder rings at 06:00), then retries at 06:00, 06:30,
   07:00 and 08:00. A retry runs only while the day is not complete, meaning it lacks the BaniDB text or the Hukamnama
   Audio link (Katha is optional). Nothing is fetched while the switch is off.
 - **Still yesterday there:** a page of SGPC, or an answer of BaniDB, with another date than today is not used for anything.
   With nothing of today no record is written; with BaniDB's text only, the text is saved and the next try asks for the audio.
-- **Catch-up:** if the server starts after 05:30 IST and today is missing, it tries once, at most once an hour.
+- **Catch-up:** if the server starts after 05:45 IST and today is missing, it tries once, at most once an hour.
 - **Turning the timer off:** `HUKAMNAMA_SCHEDULER=off` stops the timer; the dashboard's Refetch still works.
 - **Requests:** each run makes one request to the SGPC page and one to BaniDB. So SGPC is asked once on a day whose
-  Hukamnama is there at 05:30, and at most five times on any day. The User-Agent is `SangatSaathi-daily-hukamnama/1.0` and
+  Hukamnama is there at 05:45, and at most five times on any day. The User-Agent is `SangatSaathi-daily-hukamnama/1.0` and
   says this, with no personal details; the timeout is 20 s.
 - **Storage:** `DATA_DIR/hukamnama/<date>.json` holds one record per date, and these files are the archive. A failed
   attempt never replaces good values already saved. The attempt log is `DATA_DIR/hukamnama/log.json` (last 200).

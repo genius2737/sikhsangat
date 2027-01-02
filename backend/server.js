@@ -2017,7 +2017,7 @@ const adminSearch = adminsearch.createSearch({
   tree: () => (regroupOn() ? structureAdmin.entries(tree.tree(), treeRecordings()) : null),
 });
 
-// Daily Hukamnama (backend/dailyhukamnama.js, feat_daily_hukamnama): at 05:30 IST, with retries at 06:00, 06:30,
+// Daily Hukamnama (backend/dailyhukamnama.js, feat_daily_hukamnama): at 05:45 IST, with retries at 06:00, 06:30,
 // 07:00 and 08:00, one request to the SGPC page for the date, Ang and the Hukamnama and Katha audio links, and the text from
 // BaniDB, kept per date in DATA_DIR/hukamnama. Nothing is fetched while the switch is off. Audio is never downloaded,
 // stored or proxied: the app plays SGPC's own link. HUKAMNAMA_SCHEDULER=off stops the timer (the dashboard still works).

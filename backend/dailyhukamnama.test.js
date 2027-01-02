@@ -1,5 +1,5 @@
 // Daily Hukamnama (backend/dailyhukamnama.js): the SGPC page parser on a saved sample page, the BaniDB mapper on a
-// saved BaniDB answer, the 05:30 / 06:00 / 06:30 / 07:00 / 08:00 IST schedule, the record per date and the archive, and the
+// saved BaniDB answer, the 05:45 / 06:00 / 06:30 / 07:00 / 08:00 IST schedule, the record per date and the archive, and the
 // endpoints. No network: fetch is replaced in the unit part, and the server part points the server at a local stub
 // that serves the same samples. Run: node dailyhukamnama.test.js (also in npm test and npm run test:daily-hukamnama).
 const { pickPort } = require('./testport.js');
@@ -58,9 +58,9 @@ ok(H.fromBaniDB({}).lines.length === 0 && H.fromBaniDB(null).date === null, 'an 
 // ---------- schedule ----------
 const at = (iso) => new Date(iso);
 let n = H.nextSlot(at('2026-11-24T23:30:00Z')); // 05:00 IST
-ok(n.slot === '05:30' && n.first && n.at.toISOString() === '2026-11-25T00:00:00.000Z', 'before 05:30 IST the next run is 05:30 IST (00:00 UTC)');
-n = H.nextSlot(at('2026-11-25T00:00:00Z'));
-ok(n.slot === '06:00' && !n.first && n.at.toISOString() === '2026-11-25T00:30:00.000Z', 'at 05:30 IST exactly, the next is the 06:00 retry (00:30 UTC)');
+ok(n.slot === '05:45' && n.first && n.at.toISOString() === '2026-11-25T00:15:00.000Z', 'before 05:45 IST the next run is 05:45 IST (00:15 UTC)');
+n = H.nextSlot(at('2026-11-25T00:15:00Z'));
+ok(n.slot === '06:00' && !n.first && n.at.toISOString() === '2026-11-25T00:30:00.000Z', 'at 05:45 IST exactly, the next is the 06:00 retry (00:30 UTC)');
 ok(H.nextSlot(at('2026-11-25T00:30:00Z')).slot === '06:30', 'at 06:00 IST exactly, the next is the 06:30 retry');
 { // The app's own reminder rings at 06:00 unless the person chose another time: the first try is before it.
   const hukam = /hukam: \{ enabled: false, hour: (\d+), minute: (\d+) \}/.exec(fs.readFileSync(path.join(__dirname, '..', 'src', 'notifications.ts'), 'utf8'));
@@ -68,7 +68,7 @@ ok(H.nextSlot(at('2026-11-25T00:30:00Z')).slot === '06:30', 'at 06:00 IST exactl
 }
 ok(H.nextSlot(at('2026-11-25T01:15:00Z')).slot === '07:00' && H.nextSlot(at('2026-11-25T01:45:00Z')).slot === '08:00', 'retries at 07:00 and 08:00 IST');
 n = H.nextSlot(at('2026-11-25T02:31:00Z'));
-ok(n.slot === '05:30' && n.date === '2026-11-26', 'after 08:00 IST the next run is 05:30 IST tomorrow');
+ok(n.slot === '05:45' && n.date === '2026-11-26', 'after 08:00 IST the next run is 05:45 IST tomorrow');
 ok(H.istDate(at('2026-11-24T18:29:00Z')) === '2026-11-24' && H.istDate(at('2026-11-24T18:30:00Z')) === '2026-11-25', 'the date is the IST date (midnight IST is 18:30 UTC)');
 ok(H.isDate('2026-02-28') && !H.isDate('2026-02-30') && !H.isDate('26-02-01'), 'dates are checked');
 
@@ -86,7 +86,7 @@ function fakeNet(routes) {
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-hukam-'));
   const cfg = { feat_daily_hukamnama: 'off' };
-  let clock = at('2026-11-25T00:00:05Z'); // 05:30:05 IST
+  let clock = at('2026-11-25T00:15:05Z'); // 05:45:05 IST
   let page = PAGE, banidbDown = false, banidbDate = '';
   const net = fakeNet((url) => {
     if (url.startsWith('https://hs.sgpc.net/')) return { status: 200, body: page };
@@ -99,11 +99,11 @@ function fakeNet(routes) {
   });
   const svc = H.create({ dataDir: dir, config: () => cfg, send: () => {}, body: async () => ({}), fetchImpl: net.fetchImpl, now: () => clock, sgpcUrl: H.SGPC_PAGE, banidbBase: H.BANIDB });
 
-  let r = await svc.runSlot('05:30');
-  ok(!r.ran && r.why === 'switched off' && net.calls.length === 0, 'switched off: the 05:30 run asks nobody');
+  let r = await svc.runSlot('05:45');
+  ok(!r.ran && r.why === 'switched off' && net.calls.length === 0, 'switched off: the 05:45 run asks nobody');
   cfg.feat_daily_hukamnama = 'on';
-  r = await svc.runSlot('05:30');
-  ok(r.ran && r.record.complete && r.record.audio.hukamnama === AUDIO && r.record.audio.katha === KATHA && r.record.lines.length === 5, '05:30: one record with the text and both links');
+  r = await svc.runSlot('05:45');
+  ok(r.ran && r.record.complete && r.record.audio.hukamnama === AUDIO && r.record.audio.katha === KATHA && r.record.lines.length === 5, '05:45: one record with the text and both links');
   ok(net.calls.filter((c) => c.url.startsWith('https://hs.sgpc.net/')).length === 1 && net.calls.length === 2, 'one request to the SGPC page and one to BaniDB');
   ok(net.calls.every((c) => c.ua === H.USER_AGENT) && !/@/.test(H.USER_AGENT), 'requests name the app politely, with no personal details');
   ok(r.record.angCheck === 'same' && r.record.sgpc.ang === 504, 'the SGPC Ang is checked against the BaniDB Ang');
@@ -112,10 +112,10 @@ function fakeNet(routes) {
   r = await svc.runSlot('06:00');
   ok(!r.ran && r.why === 'already complete' && net.calls.length === 2, '06:00: the day is complete, so nothing is asked again');
 
-  // The next day: the SGPC page still shows yesterday at 05:30, BaniDB is down.
-  clock = at('2026-11-26T00:00:05Z');
+  // The next day: the SGPC page still shows yesterday at 05:45, BaniDB is down.
+  clock = at('2026-11-26T00:15:05Z');
   banidbDown = true;
-  r = await svc.runSlot('05:30');
+  r = await svc.runSlot('05:45');
   ok(r.ran && !r.record.complete && !r.record.audio.hukamnama && /shows the Hukamnama of 2026-11-25, not 2026-11-26/.test(r.record.sgpcError), 'SGPC not updated yet: yesterday\'s links are not used for today');
   ok(/HTTP 503/.test(r.record.banidbError) && !fs.existsSync(path.join(dir, 'hukamnama', '2026-11-26.json')), 'nothing usable: no record is written for the day');
   clock = at('2026-11-26T00:30:05Z');
@@ -149,10 +149,10 @@ function fakeNet(routes) {
   clock = at('2026-11-27T03:00:00Z'); // 08:30 IST, nothing for the 27th yet
   page = withDate(PAGE, '2026-11-27');
   r = await svc.catchUp();
-  ok(r.ran && r.record.complete, 'a server started after 05:30 IST fetches today once');
+  ok(r.ran && r.record.complete, 'a server started after 05:45 IST fetches today once');
   ok(!(await svc.catchUp()).ran, 'and not again while it is complete');
   clock = at('2026-11-27T23:59:00Z'); // 05:29 IST
-  ok(!(await svc.catchUp()).ran, 'no catch-up before 05:30 IST');
+  ok(!(await svc.catchUp()).ran, 'no catch-up before 05:45 IST');
 
   // Archive and timings.
   ok(svc.dates().join() === '2026-11-27,2026-11-26,2026-11-25,2026-11-20', 'the archive keeps every day, newest first');
@@ -223,7 +223,7 @@ function fakeNet(routes) {
     q = await j('GET', '/api/admin/schema', null, t);
     ok(q.j.configFields.some((f) => f.key === 'feat_daily_hukamnama' && f.options.join() === 'on,off') && !q.j.mvpOn.includes('feat_daily_hukamnama'), 'the switch is on/off in App settings and not an MVP switch');
     q = await j('GET', '/api/admin/hukamnama', null, t);
-    ok(q.s === 200 && !q.j.featureOn && q.j.days.length === 0 && q.j.slots.join() === '05:30,06:00,06:30,07:00,08:00' && q.j.nextRun.at, 'dashboard: switch state, the five times and the next run');
+    ok(q.s === 200 && !q.j.featureOn && q.j.days.length === 0 && q.j.slots.join() === '05:45,06:00,06:30,07:00,08:00' && q.j.nextRun.at, 'dashboard: switch state, the five times and the next run');
     ok(stubCalls.length === 0, 'nothing was fetched on its own while off');
     q = await j('POST', '/api/admin/hukamnama/refetch', { date: today }, t);
     ok(q.s === 200 && q.j.record.complete && q.j.record.audio.hukamnama === AUDIO, 'Refetch today from the dashboard: text and links saved (works while off, for checking)');

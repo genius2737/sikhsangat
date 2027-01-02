@@ -732,11 +732,11 @@
     { flag: 'feat_keep_awake', open: 'settings', note: 'No API: needs a real phone to see the screen stay on.', works: ['Reading a bani, an Ang or the Hukamnama keeps the screen on', 'Settings, Reading: Keep screen on while reading (on unless the person turns it off)', 'Switch off: the screen sleeps as the phone is set'] },
     { flag: 'feat_reduced_motion', open: 'pothi', note: 'No API: acts only when the switch is on and the phone or browser also asks for reduced motion.',
       works: ['Screen changes and pop-ups appear without sliding', 'The reader, the Library lines and the Pothi shabad scroll without easing', 'Switch off, or no system setting: motion as before'] },
-    // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (05:30 IST, or Refetch here).
+    // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (05:45 IST, or Refetch here).
     { flag: 'feat_resume_listening', open: '(tabs)/listen', note: 'No API: the position stays on this phone only.',
       works: ['The last recording is offered again from where it stopped, on Home and Listen', 'Live radio is not resumed', 'Settings, Reset reading progress, forgets the position'] },
     { flag: 'feat_daily_hukamnama', open: 'hukamnama', offStatus: 404, api: { url: '/api/hukamnama/archive?limit=1', count: (j) => (j && Number(j.total)) || 0 },
-      note: 'Fetched at 05:30 IST (retries 06:00, 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',
+      note: 'Fetched at 05:45 IST (retries 06:00, 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',
       works: ["The Hukamnama page (one page since 27 Dec 2026, with feat_hukamnama): date, Ang, Gurmukhi from BaniDB with Punjabi, English or Hindi (transliteration too), and the archive of earlier days",
         'Play streams the Hukamnama Audio from its SGPC link, Katha the Katha Audio, with SGPC named; if it fails, the text stays',
         'Lines light in time where the PC made graded A or B line timings for that day, else Follow along at a reading pace',

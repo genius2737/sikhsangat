@@ -39,7 +39,7 @@ if ($Register) {
     exit 0
   }
   # Every day at 06:15 (this PC's clock: set it to 06:15 IST if the PC is not on India time), repeated every
-  # 30 minutes until 08:15, so a late SGPC page (the server tries at 05:30, 06:00, 06:30, 07:00 and 08:00) is still caught.
+  # 30 minutes until 08:15, so a late SGPC page (the server tries at 05:45, 06:00, 06:30, 07:00 and 08:00) is still caught.
   # Runs as you, only while you are signed in (no password is stored); it starts later if the PC was off at 06:15.
   $self = $PSCommandPath
   $taskArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$self`" -DataDir `"$DataDir`" -Work `"$Work`" -Tools `"$Tools`""
