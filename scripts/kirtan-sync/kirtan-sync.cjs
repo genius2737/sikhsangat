@@ -18,12 +18,19 @@ const LAST_ANG = 1430;
 const UA = { 'User-Agent': 'kirtan-sync/1.0', Accept: 'application/json' };
 
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+// KIRTAN_HTTP_CACHE (a folder): every BaniDB answer is kept there, so the same title is never asked twice (the
+// remaining-kirtan run, scripts/timing/kirtan_remaining.py). Unset: as before, no cache.
+const HTTP_CACHE = process.env.KIRTAN_HTTP_CACHE || '';
 async function get(url, tries = 3) {
+  const cached = HTTP_CACHE ? path.join(HTTP_CACHE, require('crypto').createHash('sha1').update(url).digest('hex') + '.json') : '';
+  if (cached && fs.existsSync(cached)) { try { return readJson(cached); } catch (e) { /* half-written: ask again */ } }
   for (let k = 1; ; k++) {
     try {
       const r = await fetch(url, { headers: UA });
       if (!r.ok) throw new Error(`${url} -> ${r.status}`);
-      return await r.json();
+      const j = await r.json();
+      if (cached) { fs.mkdirSync(HTTP_CACHE, { recursive: true }); fs.writeFileSync(cached + '.tmp', JSON.stringify(j)); fs.renameSync(cached + '.tmp', cached); }
+      return j;
     } catch (e) { if (k >= tries) throw e; await new Promise((x) => setTimeout(x, 2000 * k)); }
   }
 }
@@ -296,8 +303,11 @@ if (require.main === module) {
     if (cmd === 'index') await buildIndex();
     else if (cmd === 'catalog') makeCatalog();
     else if (cmd === 'track') {
+      // --meta <file.json> { title, artist, album }: for a track that is not in catalog.csv (kirtan_remaining.py).
+      const mi = args.indexOf('--meta');
       const row = fs.existsSync(CATALOG) ? readCatalog().find((r) => r.id === args[0]) : null;
-      const r = await analyse(args[0], row ? { title: row.Title, artist: row.Artist, album: row.Album } : {});
+      const meta = mi >= 0 ? readJson(args[mi + 1]) : row ? { title: row.Title, artist: row.Artist, album: row.Album } : {};
+      const r = await analyse(args[0], meta);
       console.log(r.report);
     } else console.log('usage: see the top of kirtan-sync.cjs');
   })().catch((e) => { console.error('ERR', e.stack || e.message); process.exit(1); });

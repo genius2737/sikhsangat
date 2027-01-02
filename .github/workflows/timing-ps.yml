@@ -1,0 +1,36 @@
+name: Timing PowerShell
+# The kirtan timing's scripts on a real Windows with PowerShell 5.1 (the owner's PC): parsed, then tried in a small copy of his folders,
+# with the locks, the two Windows tasks and the replaced program. No secrets, nothing is released.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['duet/easier-learning']
+    paths: ['scripts/timing/*.ps1', 'scripts/timing/keep_going.py', '.github/workflows/timing-ps.yml']
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env: { PYTHONUTF8: '0' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Parse with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion.ToString(); $bad = 0
+          foreach ($f in Get-ChildItem scripts\timing\*.ps1) {
+            $tokens = $null; $errs = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errs)
+            if ($errs.Count) { $bad++; foreach ($e in $errs) { Write-Host ("$($f.Name):$($e.Extent.StartLineNumber): $($e.Message)") } } else { Write-Host ("ok $($f.Name)") }
+          }
+          if ($bad) { exit 1 }
+      - name: The two rounds, the locks and the process that runs already
+        run: python -B scripts/timing/test_keep_going.py
+      - name: The listening page and the way into the app
+        run: node scripts/timing/deploy-a.test.cjs
+      - name: round2.ps1 and deploy-a.ps1, tried
+        shell: powershell
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\timing\try-windows.ps1 -Root "$env:RUNNER_TEMP\Gurbani App Data"

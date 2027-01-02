@@ -28,6 +28,7 @@ import SyncedText from '@/library/SyncedText';
 import { lazyPiece } from '@/page/LazyPage';
 import { sing } from '@/page/areas';
 import OpenKaraoke from '@/library/OpenKaraoke';
+import { linesIdOf } from '@/library/kirtansync';
 import { PlayingSave } from '@/favourites/PlayingSave';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, stationTitle, subtitle } from './logic';
@@ -134,8 +135,8 @@ export default function NowPlaying({ ragiPage, words }: { ragiPage?: RagiPage; w
   const texts = (
     <>
       {item.kind === 'library' || item.kind === 'sehaj' ? <SyncedText /> : null}
-      {item.kind === 'library' ? <KirtanLines /> : null}
-      {item.kind === 'library' ? <OpenKaraoke /> : null}
+      {linesIdOf(item) ? <KirtanLines /> : null}
+      {linesIdOf(item) ? <OpenKaraoke /> : null}
     </>
   );
   // Play / Pause stays in reach while the ragi list is open over the card (critique L13).

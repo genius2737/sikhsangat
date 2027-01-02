@@ -607,7 +607,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Words: {score} / 100': { pa: 'ਸ਼ਬਦ: {score} / 100', hi: 'शब्द: {score} / 100' },
       'Words: not scored': { pa: 'ਸ਼ਬਦ: ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ', hi: 'शब्द: अंक नहीं दिए गए' },
       'Overall: {score} / 100': { pa: 'ਕੁੱਲ ਮਿਲਾ ਕੇ: {score} / 100', hi: 'कुल मिलाकर: {score} / 100' },
-      'No sung line was inside this take, so the words were not checked.': { pa: 'ਇਸ ਟੇਕ ਵਿੱਚ ਕੋਈ ਗਾਈ ਲਾਈਨ ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ਸ਼ਬਦ ਜਾਂਚੇ ਨਹੀਂ ਗਏ।', hi: 'इस टेक में कोई गाई गई पंक्ति नहीं थी, इसलिए शब्द जाँचे नहीं गए।' },
+      'No sung line was inside this take, so the words were not checked.': { pa: 'ਤੁਹਾਡੀ ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕੋਈ ਗਾਈ ਲਾਈਨ ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ਸ਼ਬਦ ਜਾਂਚੇ ਨਹੀਂ ਗਏ।', hi: 'आपकी इस रिकॉर्डिंग में कोई गाई गई पंक्ति नहीं थी, इसलिए शब्द जाँचे नहीं गए।' },
       'All the words of {n} line were heard.': { pa: '{n} ਲਾਈਨ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਸੁਣਾਈ ਦਿੱਤੇ।', hi: '{n} पंक्ति के सभी शब्द सुनाई दिए।' },
       'All the words of {n} lines were heard.': { pa: '{n} ਲਾਈਨਾਂ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਸੁਣਾਈ ਦਿੱਤੇ।', hi: '{n} पंक्तियों के सभी शब्द सुनाई दिए।' },
       'Words heard in full in {n} of {total} lines.': { pa: '{total} ਵਿੱਚੋਂ {n} ਲਾਈਨਾਂ ਦੇ ਸ਼ਬਦ ਪੂਰੇ ਸੁਣਾਈ ਦਿੱਤੇ।', hi: '{total} में से {n} पंक्तियों के शब्द पूरे सुनाई दिए।' },

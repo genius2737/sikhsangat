@@ -13,6 +13,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { LibraryOff, Notice, useLibraryOn, useListStyle } from '@/library/components';
 import { useAwakeWhileFocused } from '@/safeKeepAwake';
 import { nothingPlaying } from '@/library/karaokeLabel';
+import { linesIdOf } from '@/library/kirtansync';
 
 export default function LibraryKaraoke() {
   const t = useTheme();
@@ -26,7 +27,7 @@ export default function LibraryKaraoke() {
   const way = nothingPlaying(inLibrary);
   const list = useListStyle();
   const { item, phase } = useListen();
-  const playing = item?.kind === 'library';
+  const playing = !!linesIdOf(item);
   useAwakeWhileFocused('karaoke', playing && phase === 'playing');
   return (
     <ScrollView style={list.style} contentContainerStyle={list.contentContainerStyle} keyboardShouldPersistTaps="handled">

@@ -13,7 +13,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';
 import { NOT_VERIFIED_LABEL } from './karaokeLabel';
 import { usePlaybackTime } from './SyncedText';
-import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, kirtanWord, lineText, stepSize } from './kirtansync';
+import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, kirtanWord, lineText, linesIdOf, stepSize } from './kirtansync';
 import { TIER_NOTE } from './wordsync';
 import { setKirtanPrefs, useKirtanPrefs, useMeaningChoice, useRowPrefs, useTextPrefs } from './kirtanPrefs';
 import { LineRows } from './ThreeLanguageRows';
@@ -48,7 +48,7 @@ export default function KirtanLines() {
   const { item, phase, currentTime, speed } = useListen();
   // The Kirtan library's Karaoke badge plays Library tracks too, so the lines load while only it is on (the server
   // serves /api/library/track/:id/lines for either switch).
-  const id = (on('library') || on('kirtan_library')) && item?.kind === 'library' ? item.id : null;
+  const id = on('library') || on('kirtan_library') ? linesIdOf(item) : null;
   const tm = useKirtanLines(id);
   const prefs = useKirtanPrefs();
   const tp = useTextPrefs();

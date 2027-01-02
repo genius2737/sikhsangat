@@ -1,6 +1,6 @@
-// Open karaoke (feat_karaoke_library): in the player card of a Library track that has word or line timing, a button to
+// Open karaoke (feat_karaoke_library): in the player card of a Library track or one of our own recordings that has word or line timing, a button to
 // open the karaoke screen, from the Listen tab, the Kirtan library or anywhere the player card shows. Not shown on the
-// karaoke screen itself, nor for tracks with no timing. Says when the timing is not verified.
+// karaoke screens themselves (Sing Kirtan shows the same lines), nor for tracks with no timing. Says when the timing is not verified.
 import React from 'react';
 import { Text } from 'react-native';
 import { router, usePathname } from 'expo-router';
@@ -9,6 +9,7 @@ import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines, useWords } from './hooks';
 import { NOT_VERIFIED_LABEL, OPEN_KARAOKE, canOpenKaraoke } from './karaokeLabel';
+import { linesIdOf } from './kirtansync';
 import { KARAOKE_SCREEN } from './logic';
 import { DEBUG } from '@/debug';
 import { useChrome } from '@/chrome/useChrome';
@@ -21,10 +22,10 @@ export default function OpenKaraoke() {
   const { on } = useContent();
   const { item } = useListen();
   const path = usePathname();
-  const enabled = on('karaoke_library') && (on('library') || on('kirtan_library')) && item?.kind === 'library';
-  const words = useWords(enabled && item ? item.id : null);
-  const lines = useKirtanLines(enabled && item ? item.id : null);
-  if (!enabled || path === KARAOKE_SCREEN || !canOpenKaraoke(words, lines)) return null;
+  const enabled = on('karaoke_library') && (on('library') || on('kirtan_library')) && !!linesIdOf(item);
+  const words = useWords(enabled && item?.kind === 'library' ? item.id : null);
+  const lines = useKirtanLines(enabled ? linesIdOf(item) : null);
+  if (!enabled || path === KARAOKE_SCREEN || path === '/kirtan-karaoke' || !canOpenKaraoke(words, lines)) return null;
   const verified = !!words && words.verified;
   return (
     <>

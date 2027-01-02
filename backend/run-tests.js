@@ -46,6 +46,8 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/howto/howto.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/words/list.test.mjs",
   "node kirtan-sync.test.js",
+  "node ../scripts/timing/keep-going.test.cjs",
+  "node ../scripts/timing/deploy-a.test.cjs",
   "node singpitch.test.js",
   "node singwords.test.js",
   "node shabadnotes.test.js",

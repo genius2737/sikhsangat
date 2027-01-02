@@ -106,6 +106,17 @@ function httpsBase(req) {
 // The Kirtan library's entries with our copies applied (see the top of this file). ragaFromTitle: kirtanlibrary's.
 // blocked: the entry ids the owner deleted (kirtanremoved.js). A copy of a deleted recording, or a copy deleted itself, never shows.
 const isBlocked = (it, blocked) => blocked.has(`local:${it.id}`) || (!!it.swap && blocked.has(it.swap)) || (it.replaces || []).some((id) => blocked.has(id));
+// One of the copies in the Kirtan library by its id (never a paath, katha or simran recording), or null. Deleted ones are not there.
+const kirtanOf = (index, id, blocked = new Set()) => { const it = index && ITEM_ID.test(String(id)) ? index.byId.get(id) : null; return it && Array.isArray(it.replaces) && !isBlocked(it, blocked) ? it : null; };
+// The exact copy a Library track plays (swap), by the track's id, or null. Kept with the index, which is made anew when the file changes.
+const swapsOf = new WeakMap();
+function swapOf(index, trackId, blocked = new Set()) {
+  if (!index || !index.items.length) return null;
+  let m = swapsOf.get(index);
+  if (!m) { m = new Map(index.items.filter((it) => it.swap).map((it) => [it.swap.slice(8), it])); swapsOf.set(index, m); }
+  const it = m.get(trackId);
+  return it && !isBlocked(it, blocked) ? it : null;
+}
 function applyLocal(entries, all, { ragaFromTitle = () => null, blocked = new Set() } = {}) {
   if (!all || !all.items || !all.items.length) return entries;
   const index = { items: all.items.filter((it) => !isBlocked(it, blocked)) };
@@ -316,4 +327,4 @@ function plan(files, entries, { canon = (x) => x } = {}) {
   return rows;
 }
 
-module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, inside, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan, isBlocked, paathFor, paathBanis, moreOf, KINDS };
+module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, inside, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan, isBlocked, kirtanOf, swapOf, paathFor, paathBanis, moreOf, KINDS };

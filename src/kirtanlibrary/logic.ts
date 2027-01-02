@@ -5,6 +5,7 @@
 // Nothing here downloads, stores or proxies audio: an entry either opens its source's own page or streams its own link.
 import { UNKNOWN_RAGI, cleanName, splitPerformer } from '../raginame/logic.ts';
 import { steadyAddress } from '../library/logic.ts';
+import { linesIdOf } from '../library/kirtansync.ts';
 import { filterRows } from '../../backend/searchkey.js';
 
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order.
@@ -205,7 +206,7 @@ export type KirtanEntry = {
   // 'bar': plays in our own player bar from its official direct audio address; 'official': only an official page or
   // player exists, so the button says Opens official player (never a claim of in-app play).
   play: 'bar' | 'official';
-  // 'A' or 'B': a Library track with graded kirtan line timings; it plays with its lines lit (the existing karaoke view).
+  // 'A' or 'B': a Library track, or one of our own recordings, with graded kirtan line timings; it plays with its lines lit (the existing karaoke view).
   karaoke?: 'A' | 'B';
   // Sing Kirtan: a karaoke entry whose tune guide (the ragi's own notes, feat_sing_guide) is ready to load.
   tune?: true;
@@ -233,6 +234,9 @@ const OWN = /^\/api\/kirtan-local\/[0-9a-f]{16}$/;
 const ownAddress = (u: string, server: string) => (server && OWN.test(u) ? server.replace(/\/+$/, '') + u : '');
 const isOwn = (u: string, server: string) => !!server && /^https?:\/\//i.test(server) && u.startsWith(server.replace(/\/+$/, '')) && OWN.test(u.slice(server.replace(/\/+$/, '').length));
 
+// The id an entry's lines are kept under: a Library track's (12 letters) or that of one of our own recordings (16), else ''.
+export const singId = (e: Pick<KirtanEntry, 'id' | 'from' | 'trackId'>): string => linesIdOf({ kind: e.from === 'library' ? 'library' : 'kirtan', id: e.from === 'library' ? e.trackId || '' : e.id }) || '';
+
 function cleanEntry(x: unknown, server = ''): KirtanEntry | null {
   if (!x || typeof x !== 'object') return null;
   const e = x as Record<string, unknown>;
@@ -248,7 +252,7 @@ function cleanEntry(x: unknown, server = ''): KirtanEntry | null {
     ...(str(e.gurmukhi) ? { gurmukhi: str(e.gurmukhi) } : {}), ...(str(e.ragiGurmukhi) ? { ragiGurmukhi: str(e.ragiGurmukhi) } : {}),
     ...(num(e.ang) ? { ang: num(e.ang) } : {}), ...(num(e.shabadId) ? { shabadId: num(e.shabadId) } : {}),
     ...(bar ? { audio } : {}), ...(str(e.trackId) ? { trackId: str(e.trackId) } : {}), ...(str(e.album) ? { album: str(e.album) } : {}),
-    ...(bar && e.from === 'library' && str(e.trackId) && (e.karaoke === 'A' || e.karaoke === 'B') ? { karaoke: e.karaoke as 'A' | 'B', ...(e.tune === true ? { tune: true as const } : {}), ...(e.backing === true ? { backing: true as const } : {}) } : {}),
+    ...(bar && singId({ id: str(e.id), from: e.from === 'library' ? 'library' : 'list', trackId: str(e.trackId) }) && (e.karaoke === 'A' || e.karaoke === 'B') ? { karaoke: e.karaoke as 'A' | 'B', ...(e.tune === true ? { tune: true as const } : {}), ...(e.backing === true ? { backing: true as const } : {}) } : {}),
   };
 }
 const cleanList = (v: unknown, server = '') => (Array.isArray(v) ? v : []).map((x) => cleanEntry(x, server)).filter((x): x is KirtanEntry => !!x);
@@ -341,10 +345,10 @@ export const tapAction = (e: KirtanEntry): 'play' | 'open' => (e.play === 'bar' 
 // The words on an entry's button: Play (our own player bar) or Opens official player.
 export const buttonLabel = (e: KirtanEntry, lang: Lang) => (tapAction(e) === 'play' ? t(lang).play : t(lang).opensPlayer);
 
-// Karaoke: a Library track with kirtan line timings graded A or B. Its badge plays the track and opens the karaoke
+// Karaoke: a Library track or one of our own recordings with kirtan line timings graded A or B. Its badge plays the track and opens the karaoke
 // screen (app/kirtan-karaoke.tsx): the player card, where the existing karaoke view (src/library/KirtanLines.tsx) lights
 // each line as it is sung. It works while the Library screen (feat_library) is off.
-export const hasKaraoke = (e: KirtanEntry) => e.from === 'library' && !!e.trackId && !!e.audio && (e.karaoke === 'A' || e.karaoke === 'B');
+export const hasKaraoke = (e: KirtanEntry) => !!singId(e) && !!e.audio && (e.karaoke === 'A' || e.karaoke === 'B');
 export const KARAOKE_ROUTE = '/kirtan-karaoke';
 
 // The player's item for an entry that plays. The link is the source's own (streamed, never downloaded or stored).

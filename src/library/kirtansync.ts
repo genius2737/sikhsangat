@@ -1,4 +1,4 @@
-// Line-by-line karaoke for kirtan and shabad tracks in the Library. Pure helpers, no React, so they run under plain
+// Line-by-line karaoke for kirtan and shabad tracks in the Library, and for our own recordings in the Kirtan library. Pure helpers, no React, so they run under plain
 // Node tests (src/library/kirtansync.test.mjs). The backend serves /api/library/track/:id/lines for tracks the kirtan
 // batch graded A or B: the shabad's lines (Gurmukhi from BaniDB, our own SGGS text) and every sung occurrence of a
 // line with its start and end. The player shows the line being sung, large and lit, and the next one smaller.
@@ -33,6 +33,15 @@ const MAX_SEQUENCE = 5000;
 
 const fin = (v: unknown): v is number => typeof v === 'number' && isFinite(v);
 const int = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) ? v : null);
+
+// The id by which the server keeps the line timings of what is playing: a Library track's own id (12 letters), or the id of
+// one of our own recordings (16 letters; the player knows it as local:<id>). null: nothing that could have lines.
+export const OWN_RECORDING = /^local:([0-9a-f]{16})$/;
+export function linesIdOf(item: { kind: string; id: string } | null | undefined): string | null {
+  if (!item || (item.kind !== 'library' && item.kind !== 'kirtan')) return null;
+  const own = OWN_RECORDING.exec(item.id);
+  return own ? own[1] : item.kind === 'library' ? item.id : null;
+}
 
 // Checks the backend's answer again so an old or bad file can never crash the player. An occurrence that names an
 // unknown line, has no length or goes back in time is dropped. Returns null when nothing is left to show.
