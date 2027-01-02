@@ -433,7 +433,7 @@ export function handleNotificationResponse(response: Notifications.NotificationR
   // Let the navigator finish mounting before pushing.
   // The Gurbani alarm (feat_kirtan_alarm) also says which kirtan to start.
   const track = typeof (data as any).track === 'string' ? (data as any).track.slice(0, 200) : '';
-  const shabad = /^[jgmdr]\d{1,3}$/.test(String((data as any).shabad || '')) ? String((data as any).shabad) : ''; // one shabad's own reminder
+  const shabad = /^[pjgmdr]\d{1,3}$/.test(String((data as any).shabad || '')) ? String((data as any).shabad) : ''; // one shabad's own reminder
   setTimeout(() => {
     try {
       if (url === '/alarm') router.push({ pathname: '/alarm', params: { key: track } });

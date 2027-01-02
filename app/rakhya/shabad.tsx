@@ -1,7 +1,8 @@
-// Sankat Mochan Shabad: one shabad. What it is read for, its vidhi, the paath with the audio repeated as many times as wanted, today's
+// Sankat Mochan Shabad: one shabad. What it is read for, every way of reading it that the books give (?id= is the one chosen), its vidhi, the paath with the audio repeated as many times as wanted, today's
 // count, a reminder, the kirtan of it, and its words and meanings from BaniDB.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
+import { Icon } from '@/art/Icon';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, fonts, GURMUKHI_LINE, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, SwitchRow, raised, typo, useTheme } from '@/ui';
 import { useChrome } from '@/chrome/useChrome';
@@ -31,7 +32,7 @@ import { clampSize, withAids, type PothiShabad } from '@/pothi/logic';
 import { twelveHour } from '@/TimePicker';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { TextBox } from '@/keyboard/Keyboard';
-import { ALL_DAYS, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, typedCount, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
+import { ALL_DAYS, byNeed, pickWay, waysOf, type Entry, type Way, dayGoal, dayNumber, daysOf, firstReminder, localDay, MAX_GOAL, needText, paathSpeed, lineKirtanUrl, paathUrl, sitting, typedCount, wayLines, WEEKDAYS, type Remind } from '@/rakhya/collection';
 import { C, change, countOne, usePractice } from '@/rakhya/storage';
 import { entryName } from '@/rakhya/Row';
 import { useAboutShabad, useSavedShabads } from '@/rakhya/saved';
@@ -64,19 +65,27 @@ export default function RakhyaShabad() {
   const [text, setText] = useState<PothiShabad | 'failed' | null>(null);
   const [perm, setPerm] = useState<Permission>('granted');
   const typing = useRef<ReturnType<typeof setTimeout> | null>(null), latest = useRef<(n: number) => void>(() => {});
+  // Another way of reading the same shabad was pressed: what was chosen goes along, and what played plays on in that way.
+  const carry = useRef<{ play: boolean; loud: Loud; nonStop: boolean; kirtan: boolean } | null>(null), goOn = useRef<(c: NonNullable<typeof carry.current>) => void>(() => {});
   const doneAt = useRef({ id: '', n: 0, sec: 0 }); // the time that was spent on what is done today
   const [typed, setTyped] = useState<string | null>(null); // the person's own number, as it is being typed; null: the box is closed
-  const open = on('rakhya') && !!r;
+  const open = on('rakhya') && !!r, shabadId = r?.s; // another way of reading has the same words: they are not fetched again
   const load = useCallback(() => {
-    if (!r) return;
+    if (!shabadId) return;
     setText(null);
-    loadShabad(r.s).then(({ shabad, fromPhone }) => { setText(shabad); if (!fromPhone) keepText(shabad); }).catch(() => setText('failed'));
-  }, [r]);
+    loadShabad(shabadId).then(({ shabad, fromPhone }) => { setText(shabad); if (!fromPhone) keepText(shabad); }).catch(() => setText('failed'));
+  }, [shabadId]);
   useEffect(() => { if (open) load(); }, [open, load]);
   const [voice, setVoice] = useState<'paath' | 'kirtan'>('paath'); // for this shabad only: a choice made on one page never changes another
   const [choseOn, setChoseOn] = useState(false); // non-stop, until Stop (owner, 29 Dec 2026)
   useEffect(() => () => { if (typing.current) clearTimeout(typing.current); }, [id]);
-  useEffect(() => { setTyped(null); setVoice(rounds?.tag === id ? voiceOf(rounds) : 'paath'); setChoseOn((rounds?.tag === id ? rounds.total : silent.quiet?.tag === id ? silent.quiet.total : 0) === NON_STOP); setChoseLoud('aloud'); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const c = carry.current;
+    carry.current = null;
+    setTyped(null);
+    if (c) { setVoice(c.kirtan ? 'kirtan' : 'paath'); setChoseOn(c.nonStop); setChoseLoud(c.loud); if (c.play) goOn.current(c); return; }
+    setVoice(rounds?.tag === id ? voiceOf(rounds) : 'paath'); setChoseOn((rounds?.tag === id ? rounds.total : silent.quiet?.tag === id ? silent.quiet.total : 0) === NON_STOP); setChoseLoud('aloud');
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Only the part of a longer shabad that the reading is of: a pauri, a salok, the first part of a chhant.
   const lines = useMemo(() => (text && text !== 'failed' && r ? text.lines.map(withAids).filter((l) => (!r.v0 || Number(l.id) >= r.v0) && (!r.v1 || Number(l.id) <= r.v1)) : []), [text, r]);
   const reading = useReading(lines);
@@ -84,6 +93,7 @@ export default function RakhyaShabad() {
   if (!open || !r) return <Screen><Stack.Screen options={{ title: ct(HOME_TITLE) }} /><StateNote body={ct(on('rakhya') ? TEXT.nothing : TEXT.off)}><HomeButton /></StateNote></Screen>;
 
   const need = needText(C.needs[r.n], lang), name = entryName(r, ct);
+  const ways = waysOf(C, id), isWay = (tag?: string) => ways.some((x) => x.id === tag);
   const own = sitting(r.v), goal = p.goals[id] || dayGoal(r.v), times = p.goals[id] || own;
   const today = p.counts[id]?.[localDay()] || 0, day = dayNumber(p, id), days = daysOf(r.v);
   const keepGoal = (n: number) => change((q) => { const { [id]: _, ...rest } = q.goals; return { ...q, goals: n ? { ...rest, [id]: n } : rest }; });
@@ -131,14 +141,22 @@ export default function RakhyaShabad() {
   const run = async (how: Loud, total: number, parts = pieces, v = speed, at = 0) => {
     const one = parts[0], sings = one?.sings || 1;
     if (!one) return;
-    if (mine) stop();
+    change((q) => pickWay(C, q, id));
+    if (isWay(rounds?.tag)) stop(); // one shabad never plays twice at once, whichever way it was begun in
     if (how === 'aloud') {
-      if (hush) await silent.stop(); // the phone's sound mode is set back first, or a call would not stop the shabad
+      if (isWay(silent.quiet?.tag)) await silent.stop(); // the phone's sound mode is set back first, or a call would not stop the shabad
       const x = newRounds(id, parts, total, v);
       if (x) playRounds(x, countOne, at);
       return;
     }
     silent.begin({ tag: id, title: r.line, artist: ct(TEXT.silentOn), url: one.item.url, total, once: Math.max(1, secs(one.item.key) / sings), sings, rate: wordSpeed(one, v), loud: how, at });
+  };
+  goOn.current = (c) => { run(c.loud, c.nonStop ? NON_STOP : todo, c.kirtan ? sung : whole, c.kirtan ? p.songSpeed : paathSpeed(p, r)); };
+  const choose = (way: string) => {
+    if (way === id) return;
+    carry.current = { play: hush ? !silent.paused : !!mine && phase !== 'paused', loud, nonStop, kirtan: withKirtan };
+    change((q) => pickWay(C, q, way));
+    router.setParams({ id: way });
   };
   const start = () => run(loud, nonStop ? NON_STOP : todo);
   const place = () => (hush ? silent.where() : currentTime), rest = () => (on_ ? Math.max(1, on_.total - on_.done) : todo);
@@ -186,13 +204,43 @@ export default function RakhyaShabad() {
     if (next.enabled && res !== 'granted') change((q) => ({ ...q, remind: { ...q.remind, [id]: { ...next, enabled: false } } }));
   };
   const clock = twelveHour(ct, rem.hour, rem.minute);
-  const isSaved = savedOnes.some((x) => x.id === id);
+  const heart = savedOnes.find((x) => isWay(x.id)) || r, isSaved = heart !== r || savedOnes.includes(r); // one heart for the shabad, by whichever way it was saved
   const card = [raised(t), { padding: 16, marginTop: 16, gap: 10 }];
   const at = rem.hour * 60 + rem.minute;
   const clocks = [...new Set([...QUARTERS, at])].sort((x, y) => x - y).map((m) => ({ value: m, label: twelveHour(ct, Math.floor(m / 60), m % 60) }));
   // One day of the week or every day; several days, chosen before this list came, stay as they are until another is picked.
   const dayValue = rem.days.length === 7 ? 0 : rem.days.length === 1 ? rem.days[0] : -1;
   const dayChoices = [{ value: 0, label: ct(TEXT.everyDay) }, ...ALL_DAYS.map((d) => ({ value: d, label: ct(WEEKDAYS[d - 1]) })), ...(dayValue < 0 ? [{ value: -1, label: rem.days.map((d) => ct(WEEKDAYS[d - 1])).join(', ') }] : [])];
+  const howOf = (l: ReturnType<typeof wayLines>[number]) => ct(l.how, { ...(l.values || {}), ...(l.day ? { day: ct(WEEKDAYS[l.day - 1]) } : {}) });
+  const vidhi = (v: Way) => wayLines(v).map((l, i) => (
+    <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
+      <Text style={[typo('small', ct(l.what)), { color: t.sub, width: 104, paddingTop: 2 }]}>{ct(l.what)}</Text>
+      <Text style={[typo('body', howOf(l)), { color: t.ink, flex: 1 }]}>{howOf(l)}</Text>
+    </View>
+  ));
+  // One way of reading in one line, for those that are not chosen.
+  const short = (v?: Way) => (v ? wayLines(v).map((l) => (l.what === 'Begin on' ? ct(TEXT.begin, { day: howOf(l) }) : howOf(l))).join(' · ') : ct(TEXT.noVidhi));
+  const keeps = (x: Entry) => {
+    const n = p.counts[x.id]?.[localDay()], m = p.remind[x.id];
+    const when = m?.enabled ? twelveHour(ct, m.hour, m.minute) : '';
+    return [rounds?.tag === x.id || silent.quiet?.tag === x.id ? ct('Playing now') : '', n ? `${ct(TEXT.done)}: ${ct(n === 1 ? TEXT.timeOne : TEXT.timesN, { n })}` : '',
+      when && m ? `${ct(TEXT.remind)}: ${m.days.length === 7 ? ct(TEXT.remindOn, { time: when }) : ct(TEXT.remindDay, { day: m.days.map((d) => ct(WEEKDAYS[d - 1])).join(', '), time: when })}` : ''].filter(Boolean).join(' · ');
+  };
+  const wayRow = (x: Entry, label: string, head: boolean) => {
+    const here = x.id === id, book = entryName(x, ct), kept = keeps(x);
+    return (
+      <Pressable key={x.id} onPress={() => choose(x.id)} accessibilityRole="radio" accessibilityState={{ checked: here }} aria-checked={here} accessibilityLabel={[label, book, short(x.v), kept].filter(Boolean).join('. ')}
+        style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', gap: 12, paddingVertical: 8, backgroundColor: pressed ? t.sand : 'transparent' })}>
+        <Icon name={here ? 'radio-button-on' : 'radio-button-off'} size={24} color={here ? t.primary : t.sub} />
+        <View style={{ flex: 1, gap: 2 }}>
+          {head ? <Text style={[typo('label', label, 16), { color: t.ink }]}>{label}</Text> : null}
+          <Text style={[typo('small', book), { color: t.sub }]}>{x.v?.u ? `${book} · ${ct(TEXT.usual)}` : book}</Text>
+          {here && x.v ? <View style={{ gap: 6, marginTop: 4 }}>{vidhi(x.v)}</View> : <Text style={[typo('small', short(x.v)), { color: t.ink }]}>{short(x.v)}</Text>}
+          {kept ? <Text style={[typo('small', kept), { color: t.sub }]}>{kept}</Text> : null}
+        </View>
+      </Pressable>
+    );
+  };
   const small = (s: string) => <Text style={[typo('small', s), { color: t.sub }]}>{s}</Text>;
 
   // Four choices stand two and two; three leave How loud a row of its own.
@@ -209,21 +257,23 @@ export default function RakhyaShabad() {
       <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size), marginTop: 6 }}>{keepMark(joinClosingMarks(r.line))}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
         <Text style={[typo('small', name), { color: t.sub, flex: 1 }]}>{`${name} · ${ct('Ang {n}', { n: r.ang })}`}</Text>
-        <Pill label={ct(isSaved ? TEXT.isSaved : TEXT.save)} active={isSaved} icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => save({ key: rakhyaKey(id), ...about(r) })} />
+        <Pill label={ct(isSaved ? TEXT.isSaved : TEXT.save)} active={isSaved} icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => save({ key: rakhyaKey(heart.id), ...about(heart) })} />
       </View>
 
-      {r.v ? (
+      {ways.length > 1 ? (
+        <View style={card}>
+          <Text accessibilityRole="header" style={[typo('heading', ct(TEXT.ways)), { color: t.ink }]}>{ct(TEXT.ways)}</Text>
+          {small(ct(TEXT.waysHow))}
+          <View accessibilityRole="radiogroup" accessibilityLabel={ct(TEXT.ways)}>
+            {byNeed(ways).map(({ n, ways: same }, i) => (
+              <View key={n} style={i ? { borderTopWidth: 1, borderColor: t.line } : undefined}>{same.map((x, k) => wayRow(x, needText(C.needs[n], lang), !k))}</View>
+            ))}
+          </View>
+        </View>
+      ) : r.v ? (
         <View style={card}>
           <Text accessibilityRole="header" style={[typo('heading', ct(r.v.u ? TEXT.usual : TEXT.vidhi)), { color: t.ink }]}>{ct(r.v.u ? TEXT.usual : TEXT.vidhi)}</Text>
-          {wayLines(r.v).map((l, i) => {
-            const how = ct(l.how, { ...(l.values || {}), ...(l.day ? { day: ct(WEEKDAYS[l.day - 1]) } : {}) });
-            return (
-              <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
-                <Text style={[typo('small', ct(l.what)), { color: t.sub, width: 104, paddingTop: 2 }]}>{ct(l.what)}</Text>
-                <Text style={[typo('body', how), { color: t.ink, flex: 1 }]}>{how}</Text>
-              </View>
-            );
-          })}
+          {vidhi(r.v)}
         </View>
       ) : null}
 

@@ -68,7 +68,7 @@ test('counting: add, undo, the day of the reading', () => {
 test('anything can be in the phone’s storage: what does not fit is dropped', () => {
   assert.deepEqual(C.cleanPractice('nonsense'), C.EMPTY); assert.deepEqual(C.cleanPractice(null), C.EMPTY);
   const p = C.cleanPractice(JSON.stringify({ counts: { g1: { '2026-12-29': 3, x: 2 }, '../a': {} }, saved: ['g1', 'g1', 5], goals: { g1: 0, m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1, 9] }, g2: { hour: 99 } }, marks: { '12:g1': [10, 5], '12:g2': [5, 10] } }));
-  assert.deepEqual(p, { counts: { g1: { '2026-12-29': 3 } }, saved: ['g1'], goals: { m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1] } }, paathSpeed: 0, songSpeed: 1 });
+  assert.deepEqual(p, { counts: { g1: { '2026-12-29': 3 } }, saved: ['g1'], goals: { m2: 11 }, remind: { g1: { enabled: true, hour: 4, minute: 0, days: [1] } }, paathSpeed: 0, songSpeed: 1, ways: [] });
   assert.deepEqual([C.paathSpeed(p, {}), C.paathSpeed(p, { b: 1 }), C.paathSpeed({ ...p, paathSpeed: 2 }, { b: 1 })], [1.5, 1, 2]);
 });
 test('search finds by need, first line and Ang', () => {
@@ -110,6 +110,73 @@ test('Rakhiya de Shabad: a closed shabad shows the line it is known by', () => {
   const page = readFileSync(new URL('../../app/rakhya/rakhiya.tsx', import.meta.url), 'utf8');
   assert.ok(page.includes('first = joinClosingMarks(C.byId.get(`r${i + 1}`)?.line'));
   for (let i = 1; i <= 6; i++) assert.doesNotMatch(c.byId.get(`r${i}`).line, /ਮਹਲਾ|ਸਲੋਕ|ਮਃ/);
+});
+// The owner, 2 Jan 2027: the same shabad stood in the lists two, three and four times.
+const sameRows = (a, b) => assert.deepEqual(a.map((r) => r.id).sort(), b.map((r) => r.id).sort());
+test('each passage once in the list of every need, in search and in the whole collection; no benefit and no way lost', () => {
+  assert.deepEqual([c.rows.length, c.byPassage.size, [...c.byPassage.values()].filter((x) => x.length > 1).length], [390, 337, 45]);
+  const lists = [c.rows, ...C.CATS.map((x) => C.rowsOfNeed(c, x.id)), ...['fever', 'money', 'loan', 'child', 'ਬਿਮਾਰੀ', 'डर', '819', 'gur shabad sidhi', 'sankat mochan', 'protection', 'rakhiya de shabad'].map((q) => C.search(c, q))];
+  for (const rows of lists) {
+    const list = C.once(c, rows);
+    assert.ok(rows.length && list.length <= rows.length);
+    assert.equal(new Set(list.map((x) => `${x.fit[0].s}:${x.fit[0].v0 || 0}:${x.fit[0].v1 || 0}`)).size, list.length, 'a passage twice');
+    sameRows(list.flatMap((x) => x.fit), rows); // every row is in its passage: nothing lost, nothing doubled
+    for (const x of list) {
+      assert.ok(x.all.every((r) => r.s === x.fit[0].s && r.v0 === x.fit[0].v0 && r.v1 === x.fit[0].v1 && r.line === x.fit[0].line && r.ang === x.fit[0].ang));
+      const told = new Set(x.fit.map((r) => r.n)); // what the row names, and how many more it says there are
+      assert.equal(x.more, new Set(x.all.map((r) => r.n).filter((n) => !told.has(n))).size);
+    }
+  }
+  sameRows(C.CATS.flatMap((x) => C.rowsOfNeed(c, x.id)), c.rows);
+  // Another part of the same shabad is another passage, never joined.
+  for (const r of c.rows) for (const x of C.waysOf(c, r.id)) assert.deepEqual([x.s, x.v0, x.v1], [r.s, r.v0, r.v1]);
+});
+test('the number on a tile is the number of rows its page shows', () => {
+  const home = readFileSync(new URL('../../app/rakhya/index.tsx', import.meta.url), 'utf8'), list = readFileSync(new URL('../../app/rakhya/list.tsx', import.meta.url), 'utf8');
+  assert.ok(home.includes('once(C, rowsOfNeed(C, c.id)).length') && list.includes('once(C, rowsOfNeed(C, cat.id))') && list.includes('{ n: rows.length + passages.length }'));
+  assert.ok(home.includes('once(C, search(C, q, ct))') && home.includes('once(C, useSavedShabads())') && home.includes('once(C, begun(p)'));
+  const n = Object.fromEntries(C.CATS.map((x) => [x.id, C.once(c, C.rowsOfNeed(c, x.id)).length]));
+  assert.deepEqual(n, { work: 31, money: 30, health: 68, home: 31, children: 30, protection: 42, mind: 22, court: 14, wishes: 26, meeting: 29, spirit: 34, travel: 3, farm: 8 });
+});
+test('the page of a shabad has every way of every book, each need once, whichever old number opens it', () => {
+  for (const r of c.rows) {
+    const ways = C.waysOf(c, r.id);
+    assert.ok(ways.includes(r), r.id);
+    sameRows(ways, c.rows.filter((x) => x.s === r.s && x.v0 === r.v0 && x.v1 === r.v1));
+    assert.deepEqual(ways, C.waysOf(c, ways[0].id));
+    const needs = C.byNeed(ways);
+    assert.equal(new Set(needs.map((x) => c.needs[x.n].en)).size, needs.length, r.id);
+    sameRows(needs.flatMap((x) => x.ways), ways);
+  }
+  assert.deepEqual(C.waysOf(c, 'g87').map((r) => r.id), ['g87', 'm49', 'd20', 'r4'].sort((a, b) => c.rows.findIndex((r) => r.id === a) - c.rows.findIndex((r) => r.id === b)));
+  const two = C.byNeed(C.waysOf(c, 'g186'));
+  assert.deepEqual(two.map((x) => x.ways.map((r) => r.id).sort()).sort((a, b) => b.length - a.length), [['g102', 'g186'], ['m47']], 'one need, two ways');
+  assert.deepEqual(['g102', 'g186'].map((id) => C.dayGoal(c.byId.get(id).v)), [524, 500]);
+  assert.deepEqual(C.waysOf(c, 'x9'), []);
+});
+test('inside one book only two passages stand twice, and its own page keeps both numbers', () => {
+  const twice = [...c.byPassage.values()].flatMap((x) => Object.values(Object.groupBy(x, (r) => C.setOf(r.id)))).filter((x) => x.length > 1).map((x) => x.map((r) => r.id));
+  assert.deepEqual(twice.sort(), [['g102', 'g186'], ['g83', 'g190']]);
+  assert.match(readFileSync(new URL('../../app/rakhya/list.tsx', import.meta.url), 'utf8'), /C\.rows\.filter\(\(r\) => setOf\(r\.id\) === of\.id\)/);
+});
+test('counts, goals and reminders of every old number stay, each with its own way, and a list opens the way the person does', () => {
+  const before = { counts: { g87: { '2026-12-30': 11 }, m49: { '2026-12-31': 101 }, r4: { '2026-12-01': 3 } }, goals: { m49: 51 }, remind: { g87: { enabled: true, hour: 4, minute: 0, days: [1] }, m49: { enabled: true, hour: 6, minute: 0, days: C.ALL_DAYS } } };
+  const p = C.cleanPractice(JSON.stringify(before));
+  assert.deepEqual([p.counts, p.goals, p.remind, p.ways], [before.counts, before.goals, before.remind, []]);
+  const mine = C.once(c, C.begun(p).map((id) => c.byId.get(id)));
+  assert.equal(mine.length, 1); assert.deepEqual(mine[0].fit.map((r) => r.id), ['m49', 'g87', 'r4']);
+  const [inNeed] = C.once(c, C.rowsOfNeed(c, 'health')).filter((x) => x.key === C.passageOf(c.byId.get('g87')));
+  assert.equal(C.wayToOpen(C.EMPTY, inNeed), 'd20'); assert.equal(C.wayToOpen(p, inNeed), 'm49');
+  const q = C.pickWay(c, C.pickWay(c, p, 'g87'), 'r4');
+  assert.deepEqual(q.ways, ['r4'], 'one choice for each shabad'); assert.equal(C.wayToOpen(q, inNeed), 'r4');
+  assert.deepEqual([q.counts, q.goals, q.remind], [p.counts, p.goals, p.remind]);
+  assert.equal(C.pickWay(c, q, 'r4'), q); assert.equal(C.pickWay(c, q, 'p1'), q, 'one way: nothing to choose');
+  assert.deepEqual(C.cleanPractice(JSON.stringify({ ...q, ways: ['r4', 'r4', 7, '../x'] })).ways, ['r4']);
+});
+test('the page: count, goal, reminder and repeat go by the way that is chosen', () => {
+  const page = readFileSync(new URL('../../app/rakhya/shabad.tsx', import.meta.url), 'utf8');
+  for (const x of ['byNeed(ways).map(', 'onPress={() => choose(x.id)}', 'router.setParams({ id: way })', 'if (isWay(rounds?.tag)) stop();', 'newRounds(id, parts, total, v)', 'setShabadReminder(id, next']) assert.ok(page.includes(x), x);
+  assert.match(readFileSync(new URL('../notifications.ts', import.meta.url), 'utf8'), /\^\[pjgmdr\]/, 'a reminder of Prabh Kai Simran opens it too');
 });
 test('the search page: what is found beyond the first rows is reached with Show more', () => {
   const page = readFileSync(new URL('../../app/rakhya/index.tsx', import.meta.url), 'utf8');
