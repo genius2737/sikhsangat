@@ -240,6 +240,12 @@ test('the page for a theme is not followed by banis whose code only holds its le
   const story = `Two boats: the Guru told them a story. ${'He walked on and sang. '.repeat(12)}`;
   for (const q of ['थीम', 'ਥੀਮ']) assert.deepEqual(filterRows([story, 'Seva'], q, id), []);
   assert.deepEqual(filterRows([story.replace('a story', 'a sakhi'), 'Seva'], 'ਸਾਖੀ', id).length, 1);
+  // Nor, when nothing holds the word, by the words of a story that are only spelled a little like it; a short name still forgives a slip.
+  const kale = `The kale leaves and the kola nut. ${'He walked on and sang. '.repeat(12)}`;
+  for (const q of ['ਕਾਲੂ', 'कालू']) { assert.deepEqual(filterRows([kale], q, id), []); assert.deepEqual(filterRows([kale, 'Mehta Kalu Ji'], q, id), ['Mehta Kalu Ji']); }
+  // A long line of a bani with its meanings still answers to ਨਾਮੁ where it has ਨਾਮ.
+  const long = `ਨਾਮ ਜਪਤ ${'the meaning of the line goes on here. '.repeat(8)}`;
+  assert.deepEqual(filterRows([long], 'ਨਾਮੁ', id), [long]);
   assert.deepEqual(filterRows(banis, 'थिती', id), [banis[0]]);
   assert.deepEqual(filterRows(banis, 'thitim5', id), [banis[0]]);
 });

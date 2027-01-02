@@ -15,6 +15,7 @@ import { askedDay, LANGS, LANG_NAMES, type Lang } from '@/dailyhukamnama/logic';
 import { fullShabad } from '@/dailyquote/alone';
 import { usePangtiRule } from '@/dailyquote/useRule';
 import { loadCard, type Loaded } from '@/statuscards/source';
+import { forgetMeaning } from '@/statuscards/handoff';
 import { canShareHere, saveCard, shareCard } from '@/statuscards/output';
 import {
   CARD_W, DEFAULT_PREFS, OWN, LAYOUTS, MAX_NAME, NAME_KEY, SOURCES, THEMES, cardFile, angsOf, cardSvg, cleanName, cleanPhoto, cleanPrefs, dayOccasion, fits, heightOf, labelFor,
@@ -163,7 +164,7 @@ export default function StatusCards() {
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
-        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('meaning', lang)} value={meaning} choices={(['none', ...LANGS] as MeaningPick[]).map((m) => ({ value: m, label: m === 'none' ? tr('noMeaning', lang) : LANG_NAMES[m] }))} onChange={(m) => { setPicked(true); setPrefs({ ...prefs, meaning: m }); }} />
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('meaning', lang)} value={meaning} choices={(['none', ...LANGS] as MeaningPick[]).map((m) => ({ value: m, label: m === 'none' ? tr('noMeaning', lang) : LANG_NAMES[m] }))} onChange={(m) => { setPicked(true); forgetMeaning(); setPrefs({ ...prefs, meaning: m }); }} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('colour', lang)} value={prefs.theme} choices={THEMES.map((th) => ({ value: th.id, label: th.name[lang] }))} onChange={(theme) => setPrefs({ ...prefs, theme })} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('layout', lang)} value={prefs.layout} choices={LAYOUTS.map((l) => ({ value: l.id, label: l.name[lang] }))} onChange={(layout) => setPrefs({ ...prefs, layout })} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('language', lang)} value={lang} choices={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} onChange={(l) => setPrefs({ ...prefs, lang: l, own: true })} />

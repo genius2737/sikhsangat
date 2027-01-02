@@ -184,24 +184,27 @@ function cachedKey(text) {
   return k;
 }
 const PHRASE = 5;
+const LONG = 200; // letters: longer is a story, not a name
+// In the many words of a story two consonants are found as they sound or not at all: ਥੀਮ found 28 stories by "them", and ਕਾਲੂ 37
+// by words that are only spelled a little like it (2 and 3 Jan 2027). Two Indian spellings keep their own rule (acrossScripts).
+const tooShort = (skel, f) => skel.length < 3 && f.key.length >= LONG;
 // The same consonants, when one of the two words or both are in Gurmukhi or Devanagari. Two consonants are not enough by themselves:
 // ਜੋਗੀ is not "jag". Between two Indian spellings only an ending may differ (ਨਾਮੁ, ਨਾਮ); a roman one may be a letter apart.
 function acrossScripts(w, qs, t, typed, row) {
   if (typed && row) return qs.length >= 3 ? distance(w, t, allowed(w.length)) <= allowed(w.length) : w.startsWith(t) && w.length - t.length === 1;
   return (typed || (row && w.length >= 3)) && (qs.length >= 3 || distance(w, t, 1) <= 1);
 }
-// In the many words of a story two consonants are found as they sound or not at all: ਥੀਮ found 28 stories by "them" (2 Jan 2027).
 // Inside a word, but not over BaniDB's own ending for the Mahalla ("thitim5" is Thiti, Mahalla 5, and has no "theme" in it).
 const inside = (t, w) => t.replace(/m\d+$/, '').includes(w);
 function sure(q, f, otherScript) {
   // Words run together ("sodar" for "so dar"): only in a short name, never across the sentences of a story.
-  if (q.key.length >= 4 && f.key.length < 200 && f.key.replace(/ /g, '').includes(q.key.replace(/ /g, ''))) return true;
+  if (q.key.length >= 4 && f.key.length < LONG && f.key.replace(/ /g, '').includes(q.key.replace(/ /g, ''))) return true;
   // The whole phrase by its sound, whichever script: the vowels people leave out or write differently do not matter once
   // enough consonants agree (ਜਿਉ ਜਾਨਹੁ ਤਿਉ ਰਾਖੁ, "jio jaano teo raakh").
-  if (q.skel.length >= PHRASE && q.tokens.length > 1 && f.key.length < 200 && f.skel.includes(q.skel)) return true;
+  if (q.skel.length >= PHRASE && q.tokens.length > 1 && f.key.length < LONG && f.skel.includes(q.skel)) return true;
   return q.tokens.every((w, i) => {
     const last = i === q.tokens.length - 1, qs = q.skels[i], number = /^\d+$/.test(w);
-    return f.tokens.some((t, j) => t === w || (!number && ((t.startsWith(w) && (w.length >= 2 || last)) || (w.length >= 3 && inside(t, w)) || (qs.length >= 2 && qs === f.skels[j] && (qs.length >= 3 || f.key.length < 200) && acrossScripts(w, qs, t, otherScript, f.other[j]))
+    return f.tokens.some((t, j) => t === w || (!number && ((t.startsWith(w) && (w.length >= 2 || last)) || (w.length >= 3 && inside(t, w)) || (qs.length >= 2 && qs === f.skels[j] && (!tooShort(qs, f) || (otherScript && f.other[j])) && acrossScripts(w, qs, t, otherScript, f.other[j]))
       // Two roman spellings of one word: the same consonants and at most a letter or two apart ("mitar", "mitter").
       || (qs.length >= 3 && qs === f.skels[j] && distance(w, t, allowed(w.length)) <= allowed(w.length)))));
   });
@@ -232,7 +235,7 @@ function findRows(rows, query, textOf, writtenOf) {
   const found = rows.filter((r, i) => plain(texts[i].toLowerCase()) || (!stub && sure(q, cachedKey(texts[i]), otherScript)) || (!!writtenOf && asWritten(raw, writtenOf(r))));
   // Typo forgiveness starts at four letters, as it does for one word (see allowed()).
   if (found.length || digits || q.key.replace(/ /g, '').length < 4) return { rows: found, near: false };
-  const near = rows.filter((r, i) => matchScore(q, cachedKey(texts[i])) >= MIN_ROW_SCORE);
+  const near = rows.filter((r, i) => { const f = cachedKey(texts[i]); return !(otherScript && q.skels.some((x) => tooShort(x, f))) && matchScore(q, f) >= MIN_ROW_SCORE; });
   return { rows: near, near: near.length > 0 };
 }
 const filterRows = (rows, query, textOf, writtenOf) => findRows(rows, query, textOf, writtenOf).rows;

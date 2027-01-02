@@ -1486,6 +1486,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'SGPC kirtan recordings by ragi': { pa: 'SGPC ਦਾ ਕੀਰਤਨ, ਰਾਗੀ ਅਨੁਸਾਰ', hi: 'SGPC का कीर्तन, रागी अनुसार' },
       'SGPC kirtan recordings by date': { pa: 'SGPC ਦਾ ਕੀਰਤਨ, ਤਾਰੀਖ਼ ਅਨੁਸਾਰ', hi: 'SGPC का कीर्तन, तारीख़ अनुसार' },
       'SGPC Puratan Kirtan': { pa: 'SGPC ਦਾ ਪੁਰਾਤਨ ਕੀਰਤਨ', hi: 'SGPC का पुरातन कीर्तन' },
+      'Sampuran Rehiraas Sahib': { pa: 'ਸੰਪੂਰਨ ਰਹਰਾਸਿ ਸਾਹਿਬ', hi: 'संपूर्ण रहरासि साहिब' },
       'Artist Nitnem': { pa: 'ਕਲਾਕਾਰਾਂ ਦਾ ਨਿਤਨੇਮ', hi: 'कलाकारों का नितनेम' },
       'Gurbani Paath': { pa: 'ਗੁਰਬਾਣੀ ਪਾਠ', hi: 'गुरबाणी पाठ' },
       'SikhLive Paath': { pa: 'SikhLive ਪਾਠ', hi: 'SikhLive पाठ' },
