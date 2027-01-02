@@ -5,7 +5,22 @@
 const { spawnSync } = require('child_process');
 
 const COMMANDS = [
+  "node ../scripts/ci/listed.test.mjs",
+  "node ../scripts/ci/checks.test.mjs",
   "node adminprobe.test.js",
+  "node adminlists.test.js",
+  "node previewstamp.test.js",
+  "node ../scripts/audio-clean/audio-clean.test.cjs",
+  "node ../scripts/daily-hukamnama/hukamnama-sync.test.cjs",
+  "node ../scripts/kirtan-sync/grade-report.test.cjs",
+  "node ../scripts/kirtan-sync/kirtan-sync.test.cjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/links/deep-link-back.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/links/share-words.test.mjs",
+  "node ../scripts/timing-audit/audit.test.cjs",
+  "node ../scripts/timing-audit/fix-unsung-overlaps.test.cjs",
+  "node ../scripts/timing/corrections-intake.test.cjs",
+  "node ../scripts/timing/files.test.cjs",
+  "node ../scripts/workflow/workflow.test.cjs",
   "node guard.test.js",
   "node loadtest.test.js",
   "node webstatic.test.js",
