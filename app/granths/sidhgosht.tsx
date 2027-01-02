@@ -53,7 +53,7 @@ export default function SidhGosht() {
         <ListGroup>
           {recs.map((r) => (
             <WithSave key={r.id} item={saveLink(r.url, r.title, r.group)} name={w('title')}>
-            <ListItem label={w('title')} detail={r.group} a11y={`${w('title')}. ${r.group}`} icon="musical-notes" onPress={() => openLink(r.url, { title: w('title'), source: r.credit })} />
+            <ListItem label={w('title')} detail={r.group} a11y={`${w('title')}. ${r.group}`} icon="musical-notes" onPress={() => openLink(r.url, { title: w('title'), kept: r.title, source: r.credit })} />
             </WithSave>
           ))}
         </ListGroup>

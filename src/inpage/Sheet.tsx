@@ -51,7 +51,7 @@ export default function InPageSheet() {
           <Text accessibilityRole="header" numberOfLines={2} style={[typo('label', title, 16), { color: t.ink }]}>{title}</Text>
           {under ? <Text testID="inpage-credit" numberOfLines={2} style={[typo('small', under), { color: t.sub }]}>{under}</Text> : null}
         </View>
-        <SaveButton item={now.save ?? saveLink(now.url, title, now.source || (video ? '' : e.provider))} />
+        <SaveButton name={title} item={now.save ?? saveLink(now.url, now.kept || title, now.source || (video ? '' : e.provider))} />
         <Pressable onPress={closeInPage} accessibilityRole="button" accessibilityLabel={closeLabel(lang)}
           style={({ pressed }) => ({ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 8, flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
           <Icon name="close" size={22} color={t.ink} />
