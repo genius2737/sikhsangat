@@ -1,0 +1,32 @@
+name: Owner block, tried
+# A block for the owner's PC, tried on a real Windows with its own PowerShell 5.1 before it is given to him: a drive L: made of an empty
+# folder, and the files of the trial (a packed folder with main.ps1, which makes stand-ins of his folders and runs the block). Started by
+# hand or by a session. No secrets, nothing is released; the live app is never touched. The push run only makes it known to GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      title: { description: 'Name of this run', default: 'owner block' }
+      files: { description: 'base64 of a zip with main.ps1', required: true }
+  push:
+    branches: ['duet/easier-learning']
+    paths: ['.github/workflows/owner-block.yml']
+run-name: "${{ inputs.title || 'Owner block, known to GitHub' }}"
+permissions:
+  contents: read
+jobs:
+  try:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Drive L and the trial
+        shell: powershell
+        env: { FILES: '${{ inputs.files }}' }
+        run: |
+          $l = Join-Path $env:RUNNER_TEMP 'drive-l'; $t = Join-Path $env:RUNNER_TEMP 'trial'; New-Item -ItemType Directory -Force $l, $t | Out-Null
+          [IO.File]::WriteAllBytes("$t.zip", [Convert]::FromBase64String($env:FILES)); Expand-Archive "$t.zip" $t -Force
+          subst L: $l; $PSVersionTable.PSVersion.ToString()
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$t\main.ps1" -Code $env:GITHUB_WORKSPACE
+          exit $LASTEXITCODE

@@ -19,7 +19,6 @@ $one = 'Sangat Saathi kirtan timing'; $two = 'Sangat Saathi kirtan timing 2'
 $h = "$Root\timing-kirtan-remaining"; $live = "$Root\overnight\live-data"; $app = "$h\app\scripts\timing"; $own = "$Root\Gurmat recordings"
 python -m venv --without-pip "$Root\timing\venv"; python -m venv --without-pip "$Root\timing\sep-venv"
 Copy-Item -Recurse $PSScriptRoot $app -Force
-Remove-Item "$app\stems.py"
 Copy-Item "$PSScriptRoot\testdata\keep_going-1jan.py" "$h\keep_going.py"
 Put "$h\keep_going.json" (@{ path = @((Split-Path (Get-Command node.exe).Source)) } | ConvertTo-Json)
 Put "$Root\timing\kirtanwork\kirtan\sggs-lines.json" '{}'
@@ -61,6 +60,7 @@ try {
   $how = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero)
   Register-ScheduledTask -TaskName $one -Action $do -Trigger $when -Settings $how | Out-Null
   Start-ScheduledTask -TaskName $one; Wait-For { @(Calls).Count -ge 1 } 'the program of 1 January is at work'
+  Remove-Item "$app\stems.py" # read by the program at work already; round2.ps1 puts it back for the next one
   $old = (Run-Lock).pid
 
   $reader = [IO.File]::Open("$h\keep_going.py", 'Open', 'Read', 'ReadWrite, Delete')  # as Windows reads a program while it is replaced
