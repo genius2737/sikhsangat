@@ -46,6 +46,10 @@ when the track has just moved on by itself. No timer is used, because Android st
   expo-audio also gives every other player of the app (a lesson's voice, a bell) an empty media session. While a track was just
   starting, the phone could send a headset's Pause to one of those, and the recording went on (seen on Android 14, 29 December
   2026). The helper closes the empty ones while a recording has the lock screen (`IdleSessions.kt`).
+  Pause and then Play of a headset within a moment: on a busy phone the recording could stay paused, because the app took its late word of
+  the Pause for a new one (emulators, 31 December 2026 to 3 January 2027; the calls that "stopped" it after that found it quiet already).
+  From 1.0.20 on the helper tells of the press before the player tells that it plays, and `soundHold` decides by that order
+  (`src/listen/trackButtons.ts`; its test goes through 1,364 orders in which the app can hear of up to five presses).
   Positive affirmations run beside kirtan. The phone gives a headset's key to one session of the app: while the app sounds, to the one
   that said "playing" last. The words alone said so too, so a Pause meant for the kirtan could go to them and be lost (from 1.0.20 on
   mended, `BgVoiceService.kt`, `tellPhone`). Who gets the key now:
