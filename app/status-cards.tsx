@@ -44,6 +44,7 @@ export default function StatusCards() {
   const [pick, setPick] = useState('');
   const [variant, setVariant] = useState(0);
   const [loaded, setLoaded] = useState<Loaded>(null);
+  const [picked, setPicked] = useState(false);
   const [chosen, setChosen] = useState<{ id: string; at: number[] } | null>(null); // the person's own lines, of the text they are from
   const [choosing, setChoosing] = useState(false);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -78,7 +79,9 @@ export default function StatusCards() {
   // The card as the person sees it and as it will be shared: the same picture.
   const at = loaded ? (chosen?.id === loaded.id ? chosen.at : loaded.start) : [];
   const lines = loaded ? at.map((i) => loaded.lines[i]) : [];
-  const said = meaningsOf(lines, prefs.meaning);
+  // A line brought from a page of Gurbani comes with the meaning chosen there, until another is chosen here.
+  const meaning = (!picked && loaded?.meaning) || prefs.meaning;
+  const said = meaningsOf(lines, meaning);
   const content = loaded ? { ...loaded.words, lines: lines.map((l) => l.gurmukhi), meaning: said.text, ang: angsOf(lines) } : null;
   const atStart = !!loaded && at.join() === loaded.start.join();
   // Always a way to the whole shabad or bani the line is from (src/dailyquote/alone.ts), also when no line was offered.
@@ -154,13 +157,13 @@ export default function StatusCards() {
           </View>
           {note ? <Text style={[typo('small', note), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{note}</Text> : null}
           {stop || meaningFits(content, prefs.layout, !!photo) ? null : <Text style={[typo('small', tr('meaningLong', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{tr('meaningLong', lang)}</Text>}
-          {prefs.meaning !== 'none' && said.text.length && said.lang !== prefs.meaning ? <Text style={[typo('small', quoteTr('meaningMissing', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{quoteTr('meaningMissing', lang)}</Text> : null}
+          {meaning !== 'none' && said.text.length && said.lang !== meaning ? <Text style={[typo('small', quoteTr('meaningMissing', lang)), { color: t.ink, marginTop: 10 }]} accessibilityLiveRegion="polite">{quoteTr('meaningMissing', lang)}</Text> : null}
           {choosing ? <ChooseLines lines={loaded.lines} chosen={at} lang={lang} note={stop} onChange={(x) => setChosen({ id: loaded.id, at: x })} onBack={loaded.closing && !atStart ? () => setChosen(null) : undefined} onClose={() => setChoosing(false)} /> : null}
         </>
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
-        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('meaning', lang)} value={prefs.meaning} choices={(['none', ...LANGS] as MeaningPick[]).map((m) => ({ value: m, label: m === 'none' ? tr('noMeaning', lang) : LANG_NAMES[m] }))} onChange={(meaning) => setPrefs({ ...prefs, meaning })} />
+        <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('meaning', lang)} value={meaning} choices={(['none', ...LANGS] as MeaningPick[]).map((m) => ({ value: m, label: m === 'none' ? tr('noMeaning', lang) : LANG_NAMES[m] }))} onChange={(m) => { setPicked(true); setPrefs({ ...prefs, meaning: m }); }} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('colour', lang)} value={prefs.theme} choices={THEMES.map((th) => ({ value: th.id, label: th.name[lang] }))} onChange={(theme) => setPrefs({ ...prefs, theme })} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('layout', lang)} value={prefs.layout} choices={LAYOUTS.map((l) => ({ value: l.id, label: l.name[lang] }))} onChange={(layout) => setPrefs({ ...prefs, layout })} />
         <Dropdown style={{ flex: 1, minWidth: 150 }} label={tr('language', lang)} value={lang} choices={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))} onChange={(l) => setPrefs({ ...prefs, lang: l, own: true })} />
