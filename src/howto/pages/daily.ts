@@ -230,9 +230,9 @@ export default [
   ], ['Choose by need', 'Collections', 'My paath']),
 
   guide('rakhya/list', w('A list of shabads', 'ਸ਼ਬਦਾਂ ਦੀ ਲਿਸਟ', 'शबदों की लिस्ट'), 'list', w(
-    'All the shabads of the need or the collection you chose.',
-    'ਤੁਹਾਡੀ ਚੁਣੀ ਲੋੜ ਜਾਂ ਕਲੈਕਸ਼ਨ ਦੇ ਸਾਰੇ ਸ਼ਬਦ।',
-    'आपकी चुनी ज़रूरत या कलेक्शन के सारे शबद।'), [
+    'All the shabads of the need or the collection you chose. Under a need, each shabad is there once.',
+    'ਤੁਹਾਡੀ ਚੁਣੀ ਲੋੜ ਜਾਂ ਕਲੈਕਸ਼ਨ ਦੇ ਸਾਰੇ ਸ਼ਬਦ। ਲੋੜ ਵਾਲੀ ਲਿਸਟ ਵਿੱਚ ਹਰ ਸ਼ਬਦ ਇੱਕੋ ਵਾਰ ਹੈ।',
+    'आपकी चुनी ज़रूरत या कलेक्शन के सारे शबद। ज़रूरत वाली लिस्ट में हर शबद एक ही बार है।'), [
     s(w('Open a shabad', 'ਸ਼ਬਦ ਖੋਲ੍ਹੋ', 'शबद खोलें'), { k: 'rows', items: [SHABAD, SHABAD2], pick: 0 }, w(
       'Each row says what the shabad is read for, its first line and its Ang. Press it to read, listen and do its paath.',
       'ਹਰ ਕਤਾਰ ਦੱਸਦੀ ਹੈ ਕਿ ਸ਼ਬਦ ਕਿਸ ਲਈ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ, ਉਸਦੀ ਪਹਿਲੀ ਤੁਕ ਅਤੇ ਅੰਗ। ਪੜ੍ਹਨ, ਸੁਣਨ ਅਤੇ ਪਾਠ ਕਰਨ ਲਈ ਦਬਾਓ।',
@@ -255,6 +255,10 @@ export default [
       'This card says how many times and for how many days people read it, or gives the vidhi of an old gutka. It is a tradition, not a rule.',
       'ਇਹ ਕਾਰਡ ਦੱਸਦਾ ਹੈ ਕਿ ਲੋਕ ਇਸਨੂੰ ਕਿੰਨੀ ਵਾਰ ਤੇ ਕਿੰਨੇ ਦਿਨ ਪੜ੍ਹਦੇ ਹਨ, ਜਾਂ ਪੁਰਾਣੇ ਗੁਟਕੇ ਦਾ ਤਰੀਕਾ। ਇਹ ਰਿਵਾਜ ਹੈ, ਨਿਯਮ ਨਹੀਂ।',
       'यह कार्ड बताता है कि लोग इसे कितनी बार और कितने दिन पढ़ते हैं, या पुराने गुटके का तरीका। यह रिवाज है, नियम नहीं।'), { at: 'top', on: ['rakhya'] }),
+    s('Ways of reading this shabad', { k: 'rows', items: [w('11 times, 21 days', '11 ਵਾਰ, 21 ਦਿਨ', '11 बार, 21 दिन'), w('101 times, 40 days', '101 ਵਾਰ, 40 ਦਿਨ', '101 बार, 40 दिन')], pick: 1 }, w(
+      'Some shabads are in two or more old gutkas, each with its own need and count. Press “Other ways of reading”, then the one you do. The repeat, the count and the reminder follow it.',
+      'ਕੁਝ ਸ਼ਬਦ ਦੋ ਜਾਂ ਵੱਧ ਪੁਰਾਣੇ ਗੁਟਕਿਆਂ ਵਿੱਚ ਹਨ, ਹਰ ਇੱਕ ਦੀ ਆਪਣੀ ਲੋੜ ਤੇ ਗਿਣਤੀ। “ਪੜ੍ਹਨ ਦੇ ਹੋਰ ਤਰੀਕੇ” ਦਬਾਓ, ਫਿਰ ਜੋ ਤੁਸੀਂ ਕਰਦੇ ਹੋ, ਉਸਨੂੰ ਦਬਾਓ। ਪਾਠ, ਗਿਣਤੀ ਤੇ ਯਾਦ ਉਸੇ ਮੁਤਾਬਕ ਚੱਲਦੇ ਹਨ।',
+      'कुछ शबद दो या ज़्यादा पुराने गुटकों में हैं, हर एक की अपनी ज़रूरत और गिनती। “पढ़ने के और तरीक़े” दबाएँ, फिर जो आप करते हैं, उसे दबाएँ। पाठ, गिनती और याद उसी के हिसाब से चलते हैं।'), { at: 'top', on: ['rakhya'] }),
     s('Done today', { k: 'count', from: 10, to: 11, of: 108 }, w(
       'On the left is how many are done today, on the right how many are left and how long they take. It goes up as the audio plays.',
       'ਖੱਬੇ ਪਾਸੇ ਅੱਜ ਜਿੰਨੇ ਹੋ ਗਏ, ਸੱਜੇ ਪਾਸੇ ਜਿੰਨੇ ਬਾਕੀ ਹਨ ਅਤੇ ਕਿੰਨਾ ਸਮਾਂ ਲੱਗੇਗਾ। ਆਡੀਓ ਚੱਲਣ ਨਾਲ ਗਿਣਤੀ ਵਧਦੀ ਹੈ।',

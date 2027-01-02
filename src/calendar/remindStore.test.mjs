@@ -132,7 +132,9 @@ await test('a calendar day with "Repeat every year": scheduled for each coming d
   const r = await S.saveDraft({ eventId: 'd1', title: 'A day', date: `${Y}-05-10`, yearly: true, hour: 8, minute: 0, leadDays: 1 });
   assert.equal(r.ok, true); assert.equal(r.reminder.year, null);
   const mine = () => n.scheduled.filter((x) => x.identifier.startsWith(`rem:${r.reminder.id}:`)).map((x) => x.trigger.date);
-  const want = [[Y, 4, 9], [Y + 1, 4, 10], [Y + 2, 4, 9]];
+  // The next three that are still ahead: from January to early May this year's own May comes first, later in the year next year's.
+  const want = [[Y - 1, 4, 9], [Y, 4, 9], [Y + 1, 4, 10], [Y + 2, 4, 9]].filter((d) => new Date(...d, 8, 0) > new Date()).slice(0, 3);
+  assert.equal(want.length, 3);
   assert.deepEqual(mine().map((d) => [d.getFullYear(), d.getMonth(), d.getDate()]), want);
   assert.ok(mine().every((d) => d.getTime() > Date.now()));
   fake.reset();

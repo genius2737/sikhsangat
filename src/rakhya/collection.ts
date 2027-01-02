@@ -56,11 +56,52 @@ export const CATS: { id: string; name: string; icon: string }[] = [
   { id: 'farm', name: 'Farming and rain', icon: 'leaf' },
 ];
 
-export type Collection = { needs: Need[]; rows: Entry[]; byId: Map<string, Entry> };
+export type Collection = { needs: Need[]; rows: Entry[]; byId: Map<string, Entry>; byPassage: Map<string, Entry[]> };
 export function collection(raw: { needs: unknown; rows: unknown }): Collection {
   const needs = (raw.needs as string[][]).map(([cat, en, pa, hi]) => ({ cat, en, pa, hi }));
   const rows = raw.rows as Entry[];
-  return { needs, rows, byId: new Map(rows.map((r) => [r.id, r])) };
+  const byPassage = new Map<string, Entry[]>();
+  for (const r of rows) byPassage.set(passageOf(r), [...(byPassage.get(passageOf(r)) || []), r]);
+  return { needs, rows, byId: new Map(rows.map((r) => [r.id, r])), byPassage };
+}
+
+// ---------- one passage, once (owner, 2 Jan 2027: "a lot of redundancy") ----------
+// The books share shabads: one passage (the same words, so the same shabad and the same part of it) can be in the list up to four
+// times, each time with the need and the way of reading of its own book. Such a row is one WAY of reading the passage. A list that
+// mixes the books shows the passage once; its page shows every way. Counts, goals, reminders and hearts stay with the way's own id.
+export const passageOf = (r: Pick<Entry, 's' | 'v0' | 'v1'>) => `${r.s}:${r.v0 || ''}:${r.v1 || ''}`;
+// Every way of the passage that this id is one of, the ways of one need side by side.
+export function waysOf(c: Collection, id: string): Entry[] {
+  const r = c.byId.get(id);
+  return r ? byNeed(c.byPassage.get(passageOf(r)) || [r]).flatMap((x) => x.ways) : [];
+}
+// The needs of some rows, each need once, with the rows that are read for it.
+export function byNeed(rows: Entry[]): { n: number; ways: Entry[] }[] {
+  const out = new Map<number, Entry[]>();
+  for (const r of rows) out.set(r.n, [...(out.get(r.n) || []), r]);
+  return [...out].map(([n, ways]) => ({ n, ways }));
+}
+// fit: the ways that belong in this list (of its need, or found by the search); all: every way; more: how many needs beside those of fit.
+export type Passage = { key: string; fit: Entry[]; all: Entry[]; more: number };
+export function once(c: Collection, rows: Entry[]): Passage[] {
+  const fits = new Map<string, Entry[]>();
+  for (const r of rows) fits.set(passageOf(r), [...(fits.get(passageOf(r)) || []), r]);
+  return [...fits].map(([key, fit]) => {
+    const all = c.byPassage.get(key) || fit;
+    return { key, fit, all, more: byNeed(all).length - byNeed(fit).length };
+  });
+}
+export const rowsOfNeed = (c: Collection, cat: string) => c.rows.filter((r) => c.needs[r.n].cat === cat);
+// The way a list opens, always one of those the list shows it for, so that what was pressed is what opens: the one the person chose, else
+// the one they counted last, else the first. The page's line "Other ways of reading" tells what is done in the others.
+export function wayToOpen(p: Practice, x: Pick<Passage, 'fit'>): string {
+  const ids = x.fit.map((r) => r.id);
+  return p.ways.find((id) => ids.includes(id)) || begun(p).find((id) => ids.includes(id)) || x.fit[0].id;
+}
+export function pickWay(c: Collection, p: Practice, id: string): Practice {
+  const ids = waysOf(c, id).map((r) => r.id);
+  if (ids.length < 2 || p.ways.includes(id)) return p;
+  return { ...p, ways: [...p.ways.filter((x) => !ids.includes(x)), id] };
 }
 export const setOf = (id: string) => id[0] as SetId;
 export const numberOf = (id: string) => Number(id.slice(1));
@@ -131,8 +172,9 @@ export type Practice = {
   remind: Record<string, Remind>;
   paathSpeed: number; // of the paath (src/listen/rounds.ts SPEEDS); 0: not chosen yet (paathSpeed below)
   songSpeed: number; // of the kirtan: as it was sung
+  ways: string[]; // of a passage with more than one way of reading: the one the person chose (one id for each passage)
 };
-export const EMPTY: Practice = { counts: {}, goals: {}, saved: [], remind: {}, paathSpeed: 0, songSpeed: 1 };
+export const EMPTY: Practice = { counts: {}, goals: {}, saved: [], remind: {}, paathSpeed: 0, songSpeed: 1, ways: [] };
 // To begin with a little faster than it was read, not very fast (the owner, 29 Dec 2026); a brisk reading as it is.
 export const paathSpeed = (p: Practice, r: Pick<Entry, 'b'>) => p.paathSpeed || (r.b ? 1 : 1.5);
 const ID = /^[pjgmdr]\d{1,3}$/;
@@ -144,7 +186,7 @@ export const MAX_GOAL = 999999999; // no limit anyone would meet (owner, 29 Dec 
 export function cleanPractice(raw: string | null | undefined): Practice {
   let p: Record<string, unknown>;
   try { p = obj(JSON.parse(raw || 'null')); } catch { return EMPTY; }
-  const out: Practice = { counts: {}, goals: {}, saved: [], remind: {}, paathSpeed: p.paathSpeed ? cleanSpeed(p.paathSpeed) : 0, songSpeed: cleanSpeed(p.songSpeed) };
+  const out: Practice = { counts: {}, goals: {}, saved: [], remind: {}, paathSpeed: p.paathSpeed ? cleanSpeed(p.paathSpeed) : 0, songSpeed: cleanSpeed(p.songSpeed), ways: [] };
   for (const [id, days] of Object.entries(obj(p.counts))) {
     if (!ID.test(id)) continue;
     const d = Object.entries(obj(days)).filter(([k, n]) => DAY.test(k) && int(n, 1, MAX_GOAL) !== null);
@@ -152,6 +194,7 @@ export function cleanPractice(raw: string | null | undefined): Practice {
   }
   for (const [id, n] of Object.entries(obj(p.goals))) if (ID.test(id) && int(n, 1, MAX_GOAL) !== null) out.goals[id] = n as number;
   if (Array.isArray(p.saved)) out.saved = [...new Set(p.saved.filter((x): x is string => typeof x === 'string' && ID.test(x)))];
+  if (Array.isArray(p.ways)) out.ways = [...new Set(p.ways.filter((x): x is string => typeof x === 'string' && ID.test(x)))];
   for (const [id, r] of Object.entries(obj(p.remind))) {
     const x = obj(r), hour = int(x.hour, 0, 23), minute = int(x.minute, 0, 59);
     const days = Array.isArray(x.days) ? x.days.filter((d): d is number => int(d, 1, 7) !== null) : [];

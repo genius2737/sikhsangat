@@ -3098,6 +3098,13 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Kirtan of this shabad | ਇਸ ਸ਼ਬਦ ਦਾ ਕੀਰਤਨ | इस शबद का कीर्तन |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | No recording can play here just now. You can still read and count. | ਇਸ ਵੇਲੇ ਇੱਥੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। ਤੁਸੀਂ ਪੜ੍ਹ ਅਤੇ ਗਿਣ ਸਕਦੇ ਹੋ। | इस समय यहाँ कोई रिकॉर्डिंग नहीं चल सकती। आप पढ़ और गिन सकते हैं। |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Vidhi, as the old gutka gives it | ਵਿਧੀ, ਜਿਵੇਂ ਪੁਰਾਣੇ ਗੁਟਕੇ ਵਿੱਚ ਹੈ | विधि, जैसी पुराने गुटके में है |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Ways of reading this shabad | ਇਹ ਸ਼ਬਦ ਪੜ੍ਹਨ ਦੇ ਤਰੀਕੇ | यह शबद पढ़ने के तरीक़े |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | The old gutkas give this shabad more than once. Choose the way you read it. Each keeps its own count and reminder. | ਪੁਰਾਣੇ ਗੁਟਕਿਆਂ ਵਿੱਚ ਇਹ ਸ਼ਬਦ ਇੱਕ ਤੋਂ ਵੱਧ ਵਾਰ ਹੈ। ਜਿਵੇਂ ਤੁਸੀਂ ਪੜ੍ਹਦੇ ਹੋ, ਉਹ ਤਰੀਕਾ ਚੁਣੋ। ਹਰ ਇੱਕ ਦੀ ਗਿਣਤੀ ਤੇ ਯਾਦ ਵੱਖਰੀ ਰਹਿੰਦੀ ਹੈ। | पुराने गुटकों में यह शबद एक से ज़्यादा बार है। जैसे आप पढ़ते हैं, वह तरीक़ा चुनें। हर एक की गिनती और याद अलग रहती है। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Other ways of reading: {n} | ਪੜ੍ਹਨ ਦੇ ਹੋਰ ਤਰੀਕੇ: {n} | पढ़ने के और तरीक़े: {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Ways of reading: {n} | ਪੜ੍ਹਨ ਦੇ ਤਰੀਕੇ: {n} | पढ़ने के तरीक़े: {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Also for other needs: {n} | ਹੋਰ ਲੋੜਾਂ ਲਈ ਵੀ: {n} | और ज़रूरतों के लिए भी: {n} |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | No number of times or days is written for it. | ਇਸ ਲਈ ਗਿਣਤੀ ਜਾਂ ਦਿਨ ਨਹੀਂ ਲਿਖੇ। | इसके लिए गिनती या दिन नहीं लिखे हैं। |
+| src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Begin on: {day} | ਸ਼ੁਰੂ: {day} | शुरू: {day} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Do the paath | ਪਾਠ ਕਰੋ | पाठ करें |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Every day at {time} | ਹਰ ਰੋਜ਼ {time} | हर रोज़ {time} |
 | src/rakhya/logic.ts, src/rakhya/collection.ts (Sankat Mochan Shabad, Rakhiya de Shabad) (NEW DRAFT) | Every {day} at {time} | ਹਰ {day}, {time} | हर {day}, {time} |
@@ -6167,7 +6174,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/pictures.tsx:27 | title | Gurdwaras |
 | app/professionals/index.tsx:41 | accessibilityLabel | ${p.name}. ${prof ? nameIn(prof, lang) : ''}. ${p.city} |
 | app/professionals/register.tsx:58 | body | ${w(editId ? 'changed' : 'thanks', lang)}${keyLost ? ' ' + w(on('feedback') ? 'keyLost' : 'keyLostOnly', lang) : ''} |
-| app/rakhya/shabad.tsx:236 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
+| app/rakhya/shabad.tsx:302 | accessibilityLabel | ${ct(TEXT.done)}: ${tally(today, was)}. ${ct(TEXT.left)}: ${toDo} |
 | app/sakhi/[id].tsx:74 | title | Sakhi |
 | app/sakhis.tsx:30 | title | Sakhis |
 | app/sakhis.tsx:107 | label | ${x.title}${s.guru ? ', ' + ct(s.guru) : ''}, ${readingTime(x.body, ct)} |

@@ -12,12 +12,12 @@ import { StateNote } from '@/page/parts';
 import { AppLanguage } from '@/page/AppLanguage';
 import { TextBox } from '@/keyboard/Keyboard';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { begun, CATS, search, SETS } from '@/rakhya/collection';
+import { begun, CATS, once, rowsOfNeed, search, SETS } from '@/rakhya/collection';
 import { C, usePractice } from '@/rakhya/storage';
 import { useSavedShabads } from '@/rakhya/saved';
 import { useSilent } from '@/rakhya/Silent';
 import { SoundBars } from '@/silent/Bars';
-import { EntryLine } from '@/rakhya/Row';
+import { EntryLine, PassageLine } from '@/rakhya/Row';
 import { HOME_TITLE, TEXT, TITLE, WORDS } from '@/rakhya/logic';
 
 const STEP = 80;
@@ -31,10 +31,10 @@ export default function SankatMochan() {
   const [q, setQ] = useState('');
   const [upTo, setUpTo] = useState(STEP); // of what was found; the rest after Show more
   const [open, setOpen] = useState<'how' | 'words' | null>(null);
-  const found = useMemo(() => search(C, q, ct), [q, ct]);
-  const count = useMemo(() => Object.fromEntries(CATS.map((c) => [c.id, C.rows.filter((r) => C.needs[r.n].cat === c.id).length])), []);
-  const mine = begun(p).map((id) => C.byId.get(id)).filter((r) => !!r).slice(0, 5);
-  const saved = useSavedShabads(); // the app's one Saved list
+  const found = useMemo(() => once(C, search(C, q, ct)), [q, ct]); // each passage once, whichever books it is in
+  const count = useMemo(() => Object.fromEntries(CATS.map((c) => [c.id, once(C, rowsOfNeed(C, c.id)).length])), []);
+  const mine = once(C, begun(p).map((id) => C.byId.get(id)).filter((r) => !!r)).slice(0, 5);
+  const saved = once(C, useSavedShabads()); // the app's one Saved list
   const go = (params: Record<string, string>) => router.push({ pathname: '/rakhya/list', params } as never);
   const title = ct(HOME_TITLE);
   if (!on('rakhya')) return <Screen><Stack.Screen options={{ title }} /><StateNote body={ct(TEXT.off)}><HomeButton /></StateNote></Screen>;
@@ -65,13 +65,13 @@ export default function SankatMochan() {
       {q.trim() ? (
         <>
           <SectionTitle title={ct(TEXT.found, { n: found.length })} />
-          {found.length ? <ListGroup>{found.slice(0, upTo).map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup> : <P muted>{ct(TEXT.nothing)}</P>}
+          {found.length ? <ListGroup>{found.slice(0, upTo).map((x) => <PassageLine key={x.key} x={x} />)}</ListGroup> : <P muted>{ct(TEXT.nothing)}</P>}
           {found.length > upTo ? <Button title={ct('Show more')} icon="chevron-down" tone="ghost" style={{ marginTop: 12 }} onPress={() => setUpTo(upTo + STEP)} /> : null}
         </>
       ) : (
         <>
-          {mine.length ? <><SectionTitle title={ct(TEXT.mine)} /><ListGroup>{mine.map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup></> : null}
-          {saved.length ? <><SectionTitle title={ct(TEXT.saved)} /><ListGroup>{saved.map((r) => <EntryLine key={r.id} r={r} from />)}</ListGroup></> : null}
+          {mine.length ? <><SectionTitle title={ct(TEXT.mine)} /><ListGroup>{mine.map((x) => <PassageLine key={x.key} x={x} />)}</ListGroup></> : null}
+          {saved.length ? <><SectionTitle title={ct(TEXT.saved)} /><ListGroup>{saved.map((x) => <PassageLine key={x.key} x={x} />)}</ListGroup></> : null}
           <SectionTitle title={ct(TEXT.needs)} />
           <ArchGrid>
             {CATS.map((c) => <ArchTile key={c.id} icon={c.icon as IconName} label={ct(c.name)} detail={ct(TEXT.count, { n: count[c.id] })} mark={String(count[c.id])} onPress={() => go({ need: c.id })} />)}

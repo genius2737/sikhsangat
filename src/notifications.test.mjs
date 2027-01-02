@@ -194,6 +194,11 @@ test('a tap on a reminder opens its route; a route outside the list opens Hukamn
   await tick();
   assert.deepEqual(globalThis.__pushed, ['/nitnem', '/hukamnama', '/hukamnama']);
 });
+test('the reminder of one shabad opens that shabad, of every book; a number that is none opens the page of them all', async () => {
+  for (const shabad of ['p1', 'j0', 'g186', 'm49', 'd20', 'r4', 'x1', 'p1/../..', 5]) N.handleNotificationResponse(tap({ kind: 'sangat-saathi-reminder', url: '/rakhya', shabad }));
+  await tick();
+  assert.deepEqual(globalThis.__pushed, [...['p1', 'j0', 'g186', 'm49', 'd20', 'r4'].map((id) => ({ pathname: '/rakhya/shabad', params: { id } })), '/rakhya', '/rakhya', '/rakhya']);
+});
 test('taps that are not ours, not the default action, or empty do nothing', async () => {
   N.handleNotificationResponse(tap({ kind: 'other', url: '/nitnem' }));
   N.handleNotificationResponse(tap(undefined));
