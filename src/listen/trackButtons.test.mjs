@@ -336,7 +336,7 @@ test('what a busy phone still tells of the track before does not pause the next 
     assert.ok(p.on, `the next one plays, after ${late.length} late reports`); assert.equal(p.plays, 1, 'and the phone is asked for the sound, once');
     p.pause(); hear(); assert.ok(!p.on, 'Pause pauses it'); hold.ask(); assert.ok(!p.on); p.on = true; line.push(sound(true)); hear(); assert.ok(p.on, 'and Play plays it');
   }
-  assert.match(read('src/listen/PlayerProvider.tsx'), /hold\.change\(\);[\s\S]{0,420}player\.pause\(\);[\s\S]{0,20}\n\s*player\.replace\(/);
+  assert.match(read('src/listen/PlayerProvider.tsx'), /hold\.change\(\);[\s\S]{0,420}player\.pause\(\);[\s\S]{0,20}\n\s*if \(!alive\) setLive\(false\);\n\s*player\.replace\(/);
 });
 // Android 14, 29 December 2026: Pause pressed just after Next went to an empty session of another player of the app.
 test('the empty media sessions of the other players are closed while a recording has the lock screen', () => {
