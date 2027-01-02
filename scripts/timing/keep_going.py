@@ -31,8 +31,27 @@ sys.path.insert(0, str(HERE / 'app' / 'scripts' / 'timing'))
 import kirtan_remaining as kr
 STATE, FIRST_DONE = kr.STATE, kr.DONE
 VOICE, VOICE_DONE, FIRST = HERE / '_voice', STATE / 'done-voice', HERE / '_first'
-TROUBLE, AGAIN = STATE / 'voice-trouble.json', STATE / 'voice-again.json'
+TROUBLE, AGAIN, FIRST_AGAIN = STATE / 'voice-trouble.json', STATE / 'voice-again.json', STATE / 'first-again.json'
 SEP_PYTHON = ROOT / 'timing' / 'sep-venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+
+# ---------- files ----------
+def steady(do):  # a file another program holds for a moment (Excel, a virus check, the app's server, "status" of this program)
+    for n in range(5):
+        try: return do()
+        except PermissionError:
+            if n == 4: raise
+            time.sleep(2)
+plain_read, plain_write = kr.read_json, kr.write_json
+kr.read_json = lambda path, default=None: steady(lambda: plain_read(path, default))
+kr.write_json = lambda path, obj: steady(lambda: plain_write(path, obj))
+
+class NotRead(Exception): pass
+def lists_there():
+    """The app's two lists can be read whole. An unreadable list must never look like "nothing left to do"."""
+    for f, key, needed in ((kr.LIBRARY, 'tracks', True), (LIVE / 'kirtan-local.json', 'items', False)):
+        if not needed and not f.exists(): continue
+        d = kr.read_json(f)
+        if not isinstance(d, dict) or not isinstance(d.get(key), list): raise NotRead(f'{f.name} could not be read')
 
 # ---------- one at a time ----------
 def only_one():
@@ -83,6 +102,7 @@ def own_rows(counts=None, timed=()):
 
 lib_target = kr.load_target
 def load_target():
+    lists_there()
     counts, rows = lib_target()
     counts.update(own=0, own_too_long=0)
     mine = own_rows(counts, kr.timed_ids())
@@ -91,6 +111,7 @@ def load_target():
 kr.load_target = load_target
 
 def everything():  # every kirtan this method can time, timed or not
+    lists_there()
     lib = kr.read_json(kr.LIBRARY, {}) or {}
     rows = kr.classify_tracks(lib.get('tracks') or [], kr.removed_ids(), set())[1] + own_rows()
     ragi.update({r['id']: r['ragi'] for r in rows})
@@ -160,13 +181,6 @@ def pause_reason():
     return ''
 kr.pause_reason = pause_reason
 
-def steady(do):  # a file another program holds for a moment (Excel, a virus check)
-    for n in range(5):
-        try: return do()
-        except PermissionError:
-            if n == 4: raise
-            time.sleep(2)
-
 def mend():
     """After a power cut a file can be there but empty. A result that cannot be read is made again; a finished result
     whose note is missing gets its note back, so it is counted and round 2 sees it."""
@@ -228,7 +242,14 @@ def keep_better(tid, res):
     return True
 
 last_fault = ['']
-lib_worker = kr.real_worker
+real_worker = kr.real_worker
+def lib_worker(voice_only=False, threads=2):
+    inner = real_worker(voice_only, threads)
+    def work(row):
+        try: return inner(row)
+        except Exception: asked[0] = 0; raise  # the internet is looked at again before the next one: an hour without it fails one recording, not many
+    return work
+kr.real_worker = lib_worker
 def voice_worker(voice_only=True, threads=2):
     inner = lib_worker(True, threads)
     def work(row):
@@ -246,6 +267,17 @@ def voice_worker(voice_only=True, threads=2):
 
 def voice_missing():  # what round 2 needs and is not there
     return next((str(p) for p in (SEP_PYTHON, HERE / 'app' / 'scripts' / 'timing' / 'stems.py', HERE / 'app' / 'scripts' / 'timing' / 'separate.py') if not p.exists()), '')
+
+def not_tried_again(folder, note):
+    had = set(kr.read_json(note, []) or [])
+    return had, [tid for tid, d in results(folder).items() if d.get('status') != 'done' and tid not in had]
+
+def one_more_chance(folder, note):
+    """Recordings that failed are taken off the done list, each of them once. True when there are any."""
+    had, once = not_tried_again(folder, note)
+    if once: kr.write_json(note, sorted(had | set(once)))
+    for tid in once: (folder / f'{tid}.json').unlink(missing_ok=True)
+    return bool(once)
 
 def second_round():
     """Returns True when nothing is left to do in round 2."""
@@ -272,28 +304,28 @@ def second_round():
         return False
     TROUBLE.unlink(missing_ok=True)
     if voice_target()[1]: return False
-    again = set(kr.read_json(AGAIN, []) or [])
-    once = [tid for tid, d in done if d.get('status') != 'done' and tid not in again]
-    if once:  # one more chance for each that failed
-        kr.write_json(AGAIN, sorted(again | set(once)))
-        for tid in once: (VOICE_DONE / f'{tid}.json').unlink(missing_ok=True)
-        kr.main(['run', '--voice-only'])
+    if one_more_chance(VOICE_DONE, AGAIN): kr.main(['run', '--voice-only'])
     return not kr.STOP.exists() and not voice_target()[1]
 
 # ---------- what the owner reads ----------
+ALL_DONE = 'ALL KIRTANS ARE DONE, both rounds.'  # round2.ps1 looks for it
 def status_text():
     todo = load_target()[1]
     first, second = results(FIRST_DONE), results(VOICE_DONE)
     ok = [d for d in first.values() if d.get('status') == 'done']
     left2 = len(voice_target()[1])
     n = {g: sum(d.get('grade') == g for d in ok) for g in 'ABC'}
-    out = ['The kirtan timing is at work now.' if kr.lock_owner(kr.LOCK) else 'The kirtan timing rests now. It starts by itself within 30 minutes while the PC is on.']
+    busy = kr.lock_owner(kr.LOCK)
+    out = ['The kirtan timing is at work now.' if busy else 'The kirtan timing rests now. It starts by itself within 30 minutes while the PC is on.']
+    again = [x for a in ((FIRST_DONE, FIRST_AGAIN), (VOICE_DONE, AGAIN)) for x in not_tried_again(*a)[1]]
+    if not busy and first and not todo and not left2 and not again: out = [ALL_DONE + ' Nothing is left to do on this PC.']
     now = kr.read_json(kr.CURRENT) or {}
-    if now.get('waiting'): out.append(f"It waits: {now['waiting']}")
+    if busy and now.get('waiting'): out.append(f"It waits: {now['waiting']}")
     if kr.STOP.exists(): out.append('There is a STOP file in _state: it does not start again until that file is taken away.')
     out.append(f'Round 1: {len(first):,} of {len(first) + len(todo):,} done.')
     if second: out.append(f"Round 2, the voice alone: {len(second):,} of {len(second) + left2:,} done, {sum(bool(d.get('voice')) for d in ok):,} became better.")
     else: out.append(f'Round 2, the voice alone: starts by itself after round 1. So far {left2:,} recordings are for it.')
+    if len(first) > len(ok): out.append(f'Could not be timed: {len(first) - len(ok):,}.' + (' They are tried once more when round 1 ends.' if again else ''))
     t = kr.read_json(TROUBLE)
     if isinstance(t, dict): out.append('Round 2 has a fault, send me this: ' + str(t.get('why')))
     out.append(f"Grades: A {n['A']:,}, B {n['B']:,}, C {n['C']:,}. Only A can go into the app, and only after you have listened.")
@@ -304,6 +336,9 @@ def rounds():
     mend()
     if load_target()[1]: kr.main(['run'])
     if kr.STOP.exists() or load_target()[1]: return
+    if one_more_chance(FIRST_DONE, FIRST_AGAIN):
+        kr.main(['run'])
+        if kr.STOP.exists() or load_target()[1]: return
     if not second_round(): return
     kr.log('ALL KIRTANS DONE, both rounds: the background tasks take themselves away')
     for name in TASKS: subprocess.run(['schtasks', '/Delete', '/TN', name, '/F'], capture_output=True)
@@ -311,7 +346,9 @@ def rounds():
 def main():
     if status:
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-        print(status_text()); return
+        try: print(status_text())
+        except NotRead as e: print(f'{e} just now. Nothing is wrong with the timing. Run this again in a minute.'); sys.exit(1)
+        return
     lock = only_one()
     if not lock or kr.lock_owner(kr.LOCK): return  # at work already: this start leaves without touching anything
     sys.stdout = sys.stderr = open(STATE / 'console.log', 'w', encoding='utf-8', errors='replace')

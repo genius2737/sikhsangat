@@ -328,6 +328,8 @@ async function karaokeTests() {
     assert.equal((await j('GET', '/api/admin/kirtan-library?from=web', null, t)).s, 400);
     r = await j('GET', `/api/admin/library/track/${id(3)}/lines`, null, t); assert.equal(r.j.served, true); assert.equal(r.j.lines[0].gur, 'mine line');
     assert.equal((await j('GET', `/api/admin/library/track/${id(7)}/lines`, null, t)).s, 404);
+    r = await j('GET', '/api/admin/library/track/a00000000001/lines', null, t); assert.deepEqual([r.s, r.j.id, r.j.served, r.j.lines && r.j.lines[0].gur], [200, 'a00000000001', true, 'copy line'], 'a track that plays our exact copy shows the copy\'s lines under the dashboard\'s player too');
+    assert.equal((await j('GET', '/api/admin/library/track/a00000000003/lines', null, t)).s, 404);
     let W = (await j('GET', '/api/admin/library', null, t)).j.words; const row = W.find((w) => w.id === id(3));
     assert.deepEqual([row.title, row.artist, row.own, row.served, row.hidden], ['Mine A', 'Ravinder Singh', true, true, false]);
     r = await j('PUT', '/api/admin/library', { kind: 'words', name: id(3), value: false }, t); assert.equal(r.s, 200, JSON.stringify(r.j));

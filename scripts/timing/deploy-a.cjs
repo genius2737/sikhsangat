@@ -106,6 +106,7 @@ function run() {
 function undo(out, notes, notesFile) {
   const r = notes.runs[notes.runs.length - 1];
   if (!r) throw new Stop('there is nothing to take back.');
+  if (!fs.existsSync(r.keep)) throw new Stop('the backup is not there any more: ' + r.keep + '. Nothing was changed.');
   for (const id of [...r.added, ...r.out]) {
     const to = path.join(out, id + '.json'), was = path.join(r.keep, id + '.json');
     if (fs.existsSync(was)) write(to, fs.readFileSync(was, 'utf8')); else if (fs.existsSync(to)) fs.unlinkSync(to);
@@ -116,4 +117,4 @@ function undo(out, notes, notesFile) {
   return r;
 }
 module.exports = { parseAnswers, judge };
-if (require.main === module) { try { run(); } catch (e) { if (!(e instanceof Stop)) throw e; console.log('STOPPED: ' + e.message); process.exitCode = 2; } }
+if (require.main === module) { try { run(); } catch (e) { console.log('STOPPED: ' + (e instanceof Stop ? e.message : 'something went wrong, ' + (e && e.message))); process.exitCode = 2; } }

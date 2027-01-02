@@ -11,7 +11,7 @@ Nothing goes into the app. Windows PowerShell 5.1, only L: is written. -NoOpen: 
 param([string]$Root = 'L:\Gurbani App Data', [switch]$NoOpen, [switch]$NewPage)
 $ErrorActionPreference = 'Stop'
 $h = Join-Path $Root 'timing-kirtan-remaining'; $py = Join-Path $Root 'timing\venv\Scripts'
-$first = 'Sangat Saathi kirtan timing'; $second = 'Sangat Saathi kirtan timing 2'
+$second = 'Sangat Saathi kirtan timing 2'
 function Say-Stop($why) { Write-Host ('STOPPED: ' + $why + ' Send me this screen.') -ForegroundColor Red; exit 1 }
 try {
   foreach ($p in "$PSScriptRoot\keep_going.py", "$PSScriptRoot\listening_test.py", "$PSScriptRoot\listen.html", "$h\keep_going.py", "$h\keep_going.json", "$h\app\scripts\timing\kirtan_remaining.py", "$py\python.exe", "$py\pythonw.exe") {
@@ -39,8 +39,13 @@ try {
     Write-Host 'The second round is in place. The timing that runs now was not touched.' -ForegroundColor Green
   } else { Write-Host 'The second round is in place already.' -ForegroundColor Green }
 
-  # 3. The second Windows task. It only looks every 30 minutes; while a timing is at work it leaves at once.
-  if (-not (Get-ScheduledTask -TaskName $second -ErrorAction SilentlyContinue)) {
+  # 3. How far it is.
+  $said = @(& "$py\python.exe" $now status)
+  $bad = $LASTEXITCODE; $said | ForEach-Object { Write-Host $_ }
+
+  # 4. The second Windows task. It only looks every 30 minutes; while a timing is at work it leaves at once.
+  # It takes itself away when both rounds are done; then no new one is made.
+  if ("$said" -notlike 'ALL KIRTANS ARE DONE*' -and -not (Get-ScheduledTask -TaskName $second -ErrorAction SilentlyContinue)) {
     $do = New-ScheduledTaskAction -Execute "$py\pythonw.exe" -Argument "`"$now`"" -WorkingDirectory $h
     $when = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(10) -RepetitionInterval (New-TimeSpan -Minutes 30)
     $how = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero)
@@ -48,18 +53,14 @@ try {
     if (-not (Get-ScheduledTask -TaskName $second -ErrorAction SilentlyContinue)) { Say-Stop 'Windows did not accept the second task. The first round goes on as before.' }
     Write-Host 'Round 2 will start by itself when round 1 ends, also after the PC was off.' -ForegroundColor Green
   }
-  if (Get-ScheduledTask -TaskName $first -ErrorAction SilentlyContinue) { Write-Host ('First task: ' + (Get-ScheduledTask -TaskName $first).State) }
-
-  # 4. How far it is.
-  & "$py\python.exe" $now status
-  if ($LASTEXITCODE -ne 0) { Say-Stop 'the progress could not be read.' }
+  if ($bad -ne 0) { Say-Stop 'the progress could not be read.' }
 
   # 5. The listening page.
   $more = @(); if ($NewPage) { $more = @('--new') }
   & "$py\python.exe" "$PSScriptRoot\listening_test.py" --home $h @more
   $page = Join-Path $h 'listening-test\listen.html'
   if ($LASTEXITCODE -eq 0) {
-    Write-Host ''; Write-Host 'NOW PLEASE LISTEN: 10 kirtans on this page. At the end press Copy my answers and send them to me.' -ForegroundColor Cyan
+    Write-Host ''; Write-Host 'NOW PLEASE LISTEN to the kirtans on this page. At the end press Copy my answers and send them to me.' -ForegroundColor Cyan
     Write-Host ('The page: ' + $page) -ForegroundColor Cyan
     if (-not $NoOpen) {
       $chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe" | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
