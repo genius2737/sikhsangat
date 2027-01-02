@@ -3,7 +3,8 @@
 // phone's browser gets it from a page with one button, with its right kind and name, and the phone offers to install it.
 //   GET /api/app                      the page: the button and the steps, in English, Punjabi and Hindi
 //   GET /api/app/Sangat-Saathi.apk    the file: DATA_DIR/phone-app/Sangat-Saathi.apk, put there by the owner's own update
-// DATA_DIR/phone-app/version.txt holds its version. Without the file both answer 404. Nothing else is served from that folder.
+//   GET /api/app/version              { version, bytes }: the app asks it, and tells the person when theirs is older (src/updates/appFile.ts)
+// DATA_DIR/phone-app/version.txt holds its version. Without the file all three answer 404, and version also while version.txt says none. Nothing else is served from that folder.
 const fs = require('fs');
 const path = require('path');
 const { rangeOf } = require('./sehaj');
@@ -24,13 +25,15 @@ ${STEPS.map(([lang, name, a, b, c, d]) => `<section lang="${lang}"><h2>${name}</
 </main></body></html>`;
 }
 
+function versionIn(dir) { try { return (fs.readFileSync(path.join(dir, 'version.txt'), 'utf8').match(/^\uFEFF?(\d+\.\d+\.\d+)\s*$/) || [])[1] || ''; } catch { return ''; } }
+
 module.exports = ({ dir, send }) => (req, res, what) => {
-  if (what !== undefined && what !== NAME) return send(res, 404, { error: 'not found' });
+  if (what !== undefined && what !== NAME && what !== 'version') return send(res, 404, { error: 'not found' });
   fs.stat(path.join(dir, NAME), (err, st) => {
     if (err || !st.isFile() || !st.size) return send(res, 404, { error: 'The Android app is not on this server' });
+    const version = versionIn(dir);
+    if (what === 'version') return version ? send(res, 200, { version, bytes: st.size }, { 'Cache-Control': 'no-store' }) : send(res, 404, { error: 'The version is not known' });
     if (what === undefined) {
-      let version = '';
-      try { version = (fs.readFileSync(path.join(dir, 'version.txt'), 'utf8').match(/^\uFEFF?(\d+\.\d+\.\d+)\s*$/) || [])[1] || ''; } catch {}
       const body = Buffer.from(page(version, st.size));
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': body.length, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" });
       return res.end(req.method === 'HEAD' ? undefined : body);
@@ -49,5 +52,7 @@ module.exports = ({ dir, send }) => (req, res, what) => {
     file.pipe(res);
   });
 };
+// For the dashboard: which app file is given out; null without one.
+module.exports.given = (dir) => { try { const st = fs.statSync(path.join(dir, NAME)); return st.size ? { version: versionIn(dir), bytes: st.size, at: st.mtime.toISOString() } : null; } catch { return null; } };
 module.exports.NAME = NAME;
 module.exports.TYPE = TYPE;

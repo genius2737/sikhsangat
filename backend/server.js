@@ -6,7 +6,7 @@
 //              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 200 { id, none: true } otherwise),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
 //              GET /api/updates, GET /api/updates/<runtime>/<id>/<file> (the phone app keeps itself new, appupdates.js)
-//              GET /api/app, GET /api/app/Sangat-Saathi.apk (the Android app from our own address, phoneapp.js)
+//              GET /api/app, GET /api/app/version, GET /api/app/Sangat-Saathi.apk (the Android app from our own address, phoneapp.js)
 //              GET /api/affirmations/windows, GET /api/affirmations/windows.zip (Positive affirmations: the program for Windows)
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones), GET /api/pothi/shabads?source= (Shabads with kirtan)
 //              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
@@ -2147,6 +2147,8 @@ async function adminRoute(req, res, parts, url, by) {
       if (parts[2] === 'harmonium-shabads') return await shabadNotesApi.adminRoute(req, res, parts);
       if (parts[2] === 'gurdwara-search') return gurdwaraFindApi.adminRoute(req, res, parts);
       if (parts[2] === 'radio-check') return await radioCheckApi.adminRoute(req, res, parts);
+      // Which app file and which updates the phones are given (Overview, backend/adminhealth.js). Read only.
+      if (req.method === 'GET' && parts[2] === 'phone-app' && parts.length === 3) return send(res, 200, { file: phoneApp.given(path.join(DATA_DIR, 'phone-app')), updates: appUpdates.given(path.join(DATA_DIR, 'app-updates')) }, { 'Cache-Control': 'no-store' });
       if (parts[2] === 'library-health') return await libraryHealthApi.adminRoute(req, res, parts, url, by);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
