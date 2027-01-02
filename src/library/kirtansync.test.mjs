@@ -134,4 +134,10 @@ test('word times inside a line are used only when the file passed the word check
   assert.equal(K.kirtanWord(tm, 1, 100), -1);
 });
 
+test('whose lines: a Library track by its id, one of our own recordings by the id of its file, nothing else', () => {
+  assert.equal(K.linesIdOf({ kind: 'library', id: '00000000000a' }), '00000000000a');
+  assert.equal(K.linesIdOf({ kind: 'kirtan', id: 'local:a000000000000001' }), 'a000000000000001');
+  for (const x of [null, undefined, { kind: 'kirtan', id: 'list:k1' }, { kind: 'kirtan', id: 'local:a00' }, { kind: 'kirtan', id: 'local:../../x' }, { kind: 'radio', id: 'local:a000000000000001' }, { kind: 'sehaj', id: 'mehnga-001' }]) assert.equal(K.linesIdOf(x), null);
+});
+
 console.log(`\n${n} kirtan-sync app tests passed`);

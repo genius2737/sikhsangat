@@ -14,7 +14,7 @@ import { karaokeGrade } from '@/devnotes/logic';
 import { useListen } from '@/listen/PlayerProvider';
 import NowPlaying from '@/listen/NowPlaying';
 import { useKirtanLang, useKirtanLibrary } from '@/kirtanlibrary/hooks';
-import { t as words, tapAction, toPlayerItem } from '@/kirtanlibrary/logic';
+import { hasKaraoke, singId, t as words, tapAction, toPlayerItem } from '@/kirtanlibrary/logic';
 import { SearchBox } from '@/library/components';
 import { LIST_SEARCH_FLAG } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
@@ -56,9 +56,9 @@ export default function KirtanKaraoke() {
   const tunes = lib.page ? lib.page.tune : 0;
   const can = whatYouCanDo(S, on, guide ? tunes : 0, lib.page ? lib.page.backing : 0);
   const count = lib.page ? (guide || (search && !!q.trim()) ? (lib.fresh ? lib.page.total : null) : lib.page.karaoke) : null;
-  const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke && !!e.trackId);
+  const tracks = lib.items.filter((e) => tapAction(e) === 'play' && hasKaraoke(e));
   // A row opens its Sing screen (app/sing/[id].tsx): the song page, then singing over the music with the words filling.
-  const sing = (e: (typeof tracks)[number]) => router.push({ pathname: '/sing/[id]', params: { id: e.trackId } });
+  const sing = (e: (typeof tracks)[number]) => router.push({ pathname: '/sing/[id]', params: { id: singId(e) } });
   if (!on('kirtan_library')) return <Screen grid><Stack.Screen options={{ title: S.title }} /><StateNote art={EmptyListen} body={L.off}><HomeButton /></StateNote></Screen>;
   return (
     <Screen grid>

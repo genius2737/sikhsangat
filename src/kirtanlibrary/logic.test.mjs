@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { albumToSay, twinTitles, ORDERS, orderLabel, recordingCount, KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, creditNames, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
+import { albumToSay, twinTitles, ORDERS, orderLabel, recordingCount, KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, creditNames, entryDetail, filterKey, hasKaraoke, singId, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
+import { linesIdOf } from '../library/kirtansync.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -143,6 +144,20 @@ test('rows are shown only for the filters they answered, never under another rag
   const a = { raga: '', ragi: 'Bhai A', source: '', q: '' };
   assert.equal(filterKey(a), filterKey({ ...a, karaoke: false, q: ' ' }));
   for (const other of [{ ragi: 'Bhai B' }, { source: 'S' }, { raga: 'asa' }, { q: 'x' }, { karaoke: true }]) assert.notEqual(filterKey({ ...a, ...other }), filterKey(a));
+});
+
+test('sing along with our own recordings: the same mark, the same screen, each with the id of its own lines', () => {
+  const S = 'http://192.168.1.5:4000', HEX = 'a000000000000001', url = `/api/kirtan-local/${HEX}`;
+  const own = { id: `local:${HEX}`, from: 'local', title: 'Our copy', ragi: 'Ragi A', url, audio: url, play: 'bar', opens: 'in-app player', karaoke: 'A', tune: true };
+  const p = cleanPage({ karaoke: 1, items: [own, { ...own, karaoke: 'C' }, { ...own, id: 'local:zz' }, { ...own, from: 'list', id: 'list:k1' }, { ...own, from: 'library', id: 'library:00000000000a', trackId: '00000000000a' }] }, S);
+  assert.deepEqual(p.items.map((e) => e.karaoke ?? ''), ['A', '', '', '', 'A']);
+  assert.deepEqual(p.items.map(hasKaraoke), [true, false, false, false, true]);
+  assert.equal(singId(p.items[0]), HEX); assert.equal(singId(p.items[4]), '00000000000a', 'a Library track that plays our copy keeps its own lines'); assert.equal(singId(p.items[3]), '');
+  const it = toPlayerItem(p.items[0]);
+  assert.deepEqual([it.key, it.kind, linesIdOf(it)], [`kirtan:local:${HEX}`, 'kirtan', HEX]);
+  const sing = readFileSync(new URL('../../app/sing/[id].tsx', import.meta.url), 'utf8');
+  assert.ok(sing.includes('`kirtan:local:${trackId}`'), 'the Sing screen knows the player item by the same key');
+  assert.match(readFileSync(new URL('../listen/NowPlaying.tsx', import.meta.url), 'utf8'), /linesIdOf\(item\) \? <KirtanLines \/>/);
 });
 
 test('our own kirtan copies play from our own server; any other path is left out', () => {

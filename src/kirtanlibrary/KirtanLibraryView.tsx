@@ -16,6 +16,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { pagesAfter } from '@/listen/queue';
 import { pageAddress } from '@/listen/home';
 import { useKirtanLang, useKirtanLibrary } from './hooks';
+import { OWN_RECORDING } from '@/library/kirtansync';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, albumToSay, angRange, buttonLabel, entryDetail, findChoice, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragaNames, ragiName, t as words, tapAction, toPlayerItem, twinTitles, type KirtanEntry, type Lang } from './logic';
@@ -90,7 +91,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   // On the website, an entry that would open a page it cannot show is left out (owner, 20 Dec 2026; deadOnWeb).
   const shownItems = useMemo(() => items.filter((e) => tapAction(e) === 'play' || !isDeadHere(e.url)), [items]);
   const twins = useMemo(() => twinTitles(items), [items]);
-  const first = useMemo(() => (fresh && page ? page.items.filter((e) => e.from === 'library').slice(0, 10) : []), [fresh, page]);
+  const first = useMemo(() => (fresh && page ? page.items.filter((e) => e.from === 'library' || OWN_RECORDING.test(e.id)).slice(0, 10) : []), [fresh, page]);
 
   // The queue for a tap: every playable recording of the list loaded on this screen (the list the row is in), so the
   // player plays on to another Shabad when one ends (the next in this list; src/listen/queue.ts).

@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4530), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4535), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -690,7 +690,12 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Recorded tracks only ({n1}) | ਸਿਰਫ਼ ਰਿਕਾਰਡਿੰਗਾਂ ({n1}) |
 | Portals only ({n1}) | ਸਿਰਫ਼ ਪੋਰਟਲ ({n1}) |
 | Karaoke ({n1}) | ਕਰਾਓਕੇ ({n1}) |
-| Library tracks whose kirtan line timings are graded A or B: they play with the lines lit | ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਉਹ ਰਿਕਾਰਡਿੰਗਾਂ ਜਿਨ੍ਹਾਂ ਦੀਆਂ ਪੰਗਤੀਆਂ ਦੇ ਸਮੇਂ ਦਰਜਾ A ਜਾਂ B ਹਨ: ਚੱਲਦੇ ਸਮੇਂ ਪੰਗਤੀਆਂ ਚਮਕਦੀਆਂ ਹਨ |
+| Our own recordings only ({n1}) | ਸਿਰਫ਼ ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ({n1}) |
+| Our own recordings here: {n1} | ਇੱਥੇ ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ: {n1} |
+| Our own recordings with timings: {n1} | ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਜਿਨ੍ਹਾਂ ਦੇ ਸਮੇਂ ਹਨ: {n1} |
+| Our own | ਸਾਡੀ ਆਪਣੀ |
+| from must be list, library or local (our own copies) | from ਵਿੱਚ list, library ਜਾਂ local (ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਕਾਪੀਆਂ) ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ |
+| Recordings whose kirtan line timings are graded A or B, our own ones too: they play with the lines lit | ਉਹ ਰਿਕਾਰਡਿੰਗਾਂ (ਸਾਡੀਆਂ ਆਪਣੀਆਂ ਵੀ) ਜਿਨ੍ਹਾਂ ਦੀਆਂ ਪੰਗਤੀਆਂ ਦੇ ਸਮੇਂ ਦਰਜਾ A ਜਾਂ B ਹਨ: ਚੱਲਦੇ ਸਮੇਂ ਪੰਗਤੀਆਂ ਚਮਕਦੀਆਂ ਹਨ |
 | Per raga, in SGGS order | ਰਾਗ ਅਨੁਸਾਰ, ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੀ ਤਰਤੀਬ ਵਿੱਚ |
 | Angs | ਅੰਗ |
 | Ang ranges from BaniDB, checked with Shabad OS. A Library track gets its raga from the Shabad it is attached to in <1>Kirtan Pothi tracks</1> (its Ang), else from a raga its own title names (only one of the 31, never guessed). Attach more tracks there to fill the ragas. | ਅੰਗ BaniDB ਤੋਂ, Shabad OS ਨਾਲ ਮਿਲਾਏ ਹੋਏ। ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਰਿਕਾਰਡਿੰਗ ਨੂੰ ਰਾਗ ਉਸ ਸ਼ਬਦ (ਦੇ ਅੰਗ) ਤੋਂ ਮਿਲਦਾ ਹੈ ਜਿਸ ਨਾਲ ਉਹ <1>ਕੀਰਤਨ ਪੋਥੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ</1> ਵਿੱਚ ਜੁੜੀ ਹੈ, ਨਹੀਂ ਤਾਂ ਉਸ ਦੇ ਆਪਣੇ ਸਿਰਲੇਖ ਵਿੱਚ ਲਿਖੇ ਰਾਗ ਤੋਂ (ਸਿਰਫ਼ 31 ਵਿੱਚੋਂ, ਕਦੇ ਅੰਦਾਜ਼ਾ ਨਹੀਂ)। ਰਾਗ ਭਰਨ ਲਈ ਉੱਥੇ ਹੋਰ ਰਿਕਾਰਡਿੰਗਾਂ ਜੋੜੋ। |

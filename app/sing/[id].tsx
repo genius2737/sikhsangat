@@ -38,7 +38,7 @@ import { midiOfHz, type Pitch } from '@/harmonium/coach';
 import { askMic } from '@/harmonium/mic';
 import { addPractice } from '@/library/practiceLogStore';
 import { useKirtanLibrary } from '@/kirtanlibrary/hooks';
-import { toPlayerItem } from '@/kirtanlibrary/logic';
+import { singId, toPlayerItem } from '@/kirtanlibrary/logic';
 import { isClosingMark, joinClosingMarks, keepMark } from '@/reader/closing';
 import SingMic, { primeMic } from '@/sing/SingMic';
 import { saveTake } from '@/sing/saveTake';
@@ -70,7 +70,7 @@ const others = () => router.replace('/kirtan-karaoke');
 export default function Sing() {
   useAwakeWhileFocused('sing');
   const { id } = useLocalSearchParams<{ id: string }>();
-  const trackId = /^[0-9a-f]{12}$/.test(String(id || '')) ? String(id) : '';
+  const trackId = /^([0-9a-f]{12}|[0-9a-f]{16})$/.test(String(id || '')) ? String(id) : ''; // a Library track, or one of our own recordings
   const t = useTheme();
   const ct = useChrome(), lang = useAppLang();
   const { on } = useContent();
@@ -87,13 +87,16 @@ export default function Sing() {
   const tm = useMemo(() => (lineTm && sp ? sungTimings(lineTm, sp) : lineTm), [lineTm, sp]);
   const matched = useMemo(() => (!lineTm ? [] : sp ? (tune ? phraseTune(sp, tune.segments) : sp.phrases.map(() => null)) : matchTune(lineTm, tune)), [lineTm, sp, tune]);
   // The recording's entry, for its title, ragi and address: from the same list as Sing Kirtan.
-  // While the tune guide is on, Sing Kirtan lists only the recordings with a tune: the same small list here. A page
-  // without this recording is followed by the next one, so a link to any karaoke recording opens.
-  const lib = useKirtanLibrary({ raga: '', ragi: '', source: '', q: '', karaoke: true, tune: on('sing_guide') });
-  const entry = lib.items.find((e) => e.trackId === trackId) ?? null;
+  // While the tune guide is on, Sing Kirtan lists only the recordings with a tune: the same small list here, unless this one
+  // has no tune (our own recordings have none yet). A page without this recording is followed by the next one, so a link
+  // to any karaoke recording opens.
+  const tuned = on('sing_guide') && tuneState !== 'none';
+  const lib = useKirtanLibrary({ raga: '', ragi: '', source: '', q: '', karaoke: true, tune: tuned });
+  const entry = lib.items.find((e) => singId(e) === trackId) ?? null;
   // Each next page is asked for once; a page that fails or brings nothing new ends the looking ("could not be loaded").
   const pagedAt = useRef(-1);
   const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => { pagedAt.current = -1; setGaveUp(false); }, [tuned]); // another list: the looking begins again
   useEffect(() => {
     if (entry || gaveUp || lib.state !== 'ready' || !lib.hasMore || lib.loadingMore) return;
     if (pagedAt.current === lib.items.length) { setGaveUp(true); return; }
@@ -137,7 +140,7 @@ export default function Sing() {
   const session = useRef(0); // bumped by every start, so a take or a wait from an earlier session is dropped
   const asked = useRef(0); // when the music was last asked to go to the session's start
 
-  const key = trackId ? `library:${trackId}` : '';
+  const key = trackId.length === 16 ? `kirtan:local:${trackId}` : trackId ? `library:${trackId}` : '';
   const mine = !!item && item.key === key;
   const playing = mine && phase === 'playing';
   const now = usePlaybackTime(mine ? currentTime : 0, playing, speed);
@@ -328,7 +331,7 @@ export default function Sing() {
   if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: ct('Sing') }} />{linesState === 'failed'
     ? <StateNote kind="error" art={EmptyListen} body={ct('The words could not be loaded. Check the connection, then tap Try again.')} action={ct('Try again')} onAction={retryLines} />
     : <StateNote art={EmptyListen} body={ct('The words of this recording are not ready to sing with yet.')} action={ct('Choose another one')} onAction={others} />}</Screen>;
-  const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
+  const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || (lib.state === 'ready' && !lib.fresh) || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
   if (loading) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><ActivityIndicator accessibilityLabel={ct('Loading')} style={{ marginTop: 40 }} /></Screen>;
   if (!entry) return <Screen><Stack.Screen options={{ title: ct('Sing') }} />{gaveUp || lib.state === 'offline' || lib.state === 'error'
     // Try again starts the looking over: the first page again, then each next page until this recording is found.
