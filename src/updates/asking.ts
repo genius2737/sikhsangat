@@ -38,7 +38,7 @@ export const LOST_MS = 90_000; // a try that is no longer going on and never ans
 const idOf = (m: unknown) => String((m as { id?: unknown } | null | undefined)?.id ?? '').toLowerCase();
 
 export function makeAsker(p: Parts) {
-  let asked: Asked = 'no', at = 0, fails = 0, due = 0, last = -Infinity;
+  let asked: Asked = 'no', at = 0, failed = false, step = 0, due = 0, last = -Infinity;
   let running: Promise<void> | null = null, getting = false, began = false, proving = false;
   let fileKnown = !p.file, fileFails = 0;
   const born = p.now();
@@ -59,8 +59,8 @@ export function makeAsker(p: Parts) {
   const ended = (how: Asked) => {
     const good = how === 'newest' || how === 'unfit';
     asked = how; at = p.now(); last = at;
-    fails = good ? 0 : fails + 1;
-    due = at + (good ? HOUR_MS : AGAIN_MS[Math.min(fails, AGAIN_MS.length) - 1]);
+    failed = !good; step = good ? 0 : step + 1;
+    due = at + (good ? HOUR_MS : AGAIN_MS[Math.min(step, AGAIN_MS.length) - 1]);
   };
   const why = async (): Promise<Asked> => ((await p.online().catch(() => true)) ? 'server' : 'offline');
   const askFile = async () => {
@@ -99,7 +99,7 @@ export function makeAsker(p: Parts) {
       began = true;
       const now = p.now();
       if (n.pendingId) { proving = true; due = now; } // on the phone already; asked once whether it is one that can start here
-      else if (n.checkFailed || n.downloadFailed) { ended(n.downloadFailed ? 'broke' : 'server'); if (!n.downloadFailed) why().then((w) => { if (asked === 'server' && fails === 1) { asked = w; p.changed(); } }); }
+      else if (n.checkFailed || n.downloadFailed) { ended(n.downloadFailed ? 'broke' : 'server'); if (!n.downloadFailed) why().then((w) => { if (asked === 'server' && step === 1) { asked = w; p.changed(); } }); }
       else if (n.checkedAt) { ended('newest'); at = n.checkedAt; }
       else due = now + AGAIN_MS[0]; // started anew by "Use it now": no try was made
       if (p.open() && !proving) askFile().then(() => { plan(); p.changed(); });
@@ -108,7 +108,11 @@ export function makeAsker(p: Parts) {
     if (p.open() && p.now() >= due) void run(); else plan();
   }
 
-  const sooner = (gap: number) => { if (began && !running && (fails || !fileKnown)) due = Math.min(due, Math.max(p.now() + gap, last + GAP_MS)); wake(); };
+  // Back in the app, or back online, after a try that failed: the steps begin again from the first.
+  const sooner = (gap: number) => {
+    if (began && !running && (failed || !fileKnown)) { step = 0; due = Math.min(due, Math.max(p.now() + gap, last + GAP_MS)); }
+    wake();
+  };
   return {
     wake,
     front: () => sooner(0),

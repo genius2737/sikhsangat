@@ -15,7 +15,7 @@ const ask = makeAsker({
   now: Date.now,
   after: (ms, run) => { const id = setTimeout(run, ms); return () => clearTimeout(id); },
   open: () => AppState.currentState !== 'background',
-  online: () => Network.getNetworkStateAsync().then((n) => n.isConnected !== false && n.isInternetReachable !== false),
+  online: () => Network.getNetworkStateAsync().then((n) => n.type === Network.NetworkStateType.UNKNOWN || (n.isConnected !== false && n.isInternetReachable !== false)),
   native: () => {
     const c = latestContext;
     return { starting: c.isStartupProcedureRunning, busy: c.isChecking || c.isDownloading, pendingId: c.isUpdatePending ? String(c.downloadedManifest?.id ?? 'back').toLowerCase() : '',
@@ -38,6 +38,6 @@ export function startAsking() {
   going = true;
   addUpdatesStateChangeListener(() => { ask.wake(); seen = ask.look(); subs.forEach((f) => f()); });
   AppState.addEventListener('change', (s) => { if (s === 'active') ask.front(); });
-  try { Network.addNetworkStateListener((n) => { if (n.isConnected && n.isInternetReachable !== false) ask.back(); }); } catch {}
+  try { Network.addNetworkStateListener((n) => { if (n.isConnected) ask.back(); }); } catch {}
   ask.wake();
 }

@@ -72,6 +72,7 @@ test('no internet is said as that, and when it is back it is asked within second
   const p = phone({ answers: ['b'], native: { checkFailed: true } }); p.net = false;
   p.ask.wake(); await p.run(15 * MIN); assert.equal(p.ask.look().asked, 'offline'); const n = p.asks.length;
   await p.run(5 * MIN); p.net = true; p.ask.back(); await p.run(5000); assert.equal(p.asks.length, n + 1); assert.equal(p.ask.look().readyId, 'b');
+  const q = phone({ answers: ['down'], native: { checkFailed: true } }); q.ask.wake(); await q.run(50 * MIN); const k = q.asks.length; q.ask.back(); await q.run(4000); assert.equal(q.asks.length, k + 1); await q.run(MIN); assert.equal(q.asks.length, k + 2, 'the steps begin again');
   p.ask.back(); p.ask.back(); await p.run(5 * MIN); assert.equal(p.asks.length, n + 1, 'an internet that comes and goes asks nothing when all is well');
 });
 test('never two at once: by hand during a try, and expo-updates\' own try at the start', async () => {
