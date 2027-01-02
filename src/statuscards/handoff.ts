@@ -20,6 +20,13 @@ export function giveLines(verses: readonly Verse[], at: number, title: string, h
   AsyncStorage.setItem(KEY, JSON.stringify(last)).catch(() => {});
   return true;
 }
+/** The person chose a meaning on the card: that one stays after a reload too, not the one they came with. */
+export function forgetMeaning(): void {
+  if (!last?.meaning) return;
+  const { meaning: _, ...rest } = last;
+  last = rest;
+  AsyncStorage.setItem(KEY, JSON.stringify(last)).catch(() => {});
+}
 export async function takeLines(): Promise<Hand | null> {
   if (last) return last;
   try {

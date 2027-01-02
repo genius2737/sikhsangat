@@ -109,5 +109,6 @@ test('wiring: never the normal sound when Silent was asked for; the alarm and si
   assert.match(p, /isSilentError\(error\) \|\| silentSound\) return;/, 'not told to the dashboard as a dead recording');
   assert.ok(!/listen\.play\(/.test(here('../../app/alarm.tsx')));
   for (const f of ['../listen/NowPlaying.tsx', '../library/ReaderAudio.tsx', '../pothi/PlayAlong.tsx', '../dailyhukamnama/parts.tsx', '../../app/sangrand.tsx', '../amritvela/LocalRecordings.tsx']) assert.match(here(f), /<SilentChoice/, f);
+  assert.match(here('../listen/MiniPlayer.tsx'), /silent\.step \? ct\('\{title\}, \{state\}\. Open player', \{ title: shown, state: line \}\)/, 'the small player says it in the app language in Silent too');
   for (const f of ['../listen/SilentChoice.tsx', '../../app/rakhya/shabad.tsx', '../../app/affirmations/voice.tsx', '../../app/affirmations/settings.tsx']) assert.match(here(f), /warn\.before\(/, f);
 });

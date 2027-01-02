@@ -129,7 +129,7 @@
 {"page":"affirmations/play","slide":"Text size","at":"/affirmations/play?theme=calm","see":["Text size","32"],"act":"press:Bigger text","then":"36"},
 {"page":"affirmations/play","slide":"Dark mode","at":"/affirmations/play?theme=calm","see":["Dark mode","Sound and look"],"act":"press:What's playing","then":["Showing now","Sleep timer","Close"]},
 {"page":"affirmations/play","slide":"All the words in this list","at":"/affirmations/play?theme=calm","see":["All the words in this list","Change the words: Calm"],"act":"press:Change the words","to":"/affirmations/list"},
-{"page":"affirmations/settings","slide":"Voice","at":"/affirmations/settings","see":"Voice: No voice","act":["press:Voice: No voice","press:=Phone's voice"],"then":"Voice: Phone's voice"},
+{"page":"affirmations/settings","slide":"Voice","at":"/affirmations/settings","see":"Whose voice: No voice","act":["press:Whose voice: No voice","press:=Phone's voice"],"then":"Whose voice: Phone's voice"},
 {"page":"affirmations/settings","slide":"Background sound","at":"/affirmations/settings","see":["Background sound","Choose a sound","Louder: Background volume"],"act":"press:Choose a sound","then":"Choose a background sound"},
 {"page":"affirmations/settings","slide":"Mode","at":"/affirmations/settings","see":["Mode: Normal","Mode: Whisper"],"act":"press:Mode: Whisper","then":"quietly under the background sound"},
 {"page":"affirmations/settings","slide":"Completely silent","at":"/affirmations/settings","see":"Mode: Whisper","note":"only where the phone can make a silent line; a browser cannot (app/affirmations/settings.tsx MODES filter, src/silent/make.web.ts:8)"},

@@ -56,7 +56,7 @@ export function Recordings({ place, plays, known }: { place: Place; plays: numbe
               <>
                 {small(rat(whole ? 'whole' : 'pages', lang))}
                 <ListGroup>
-                  {links.map((r) => <WithSave key={r.id} name={named(r.title)} item={saveLink(r.url, r.title, r.group || r.site)}><ListItem label={named(r.title)} detail={say(r.group)} icon="musical-notes" onPress={() => openLink(r.url, { title: named(r.title), source: r.credit })} /></WithSave>)}
+                  {links.map((r) => <WithSave key={r.id} name={named(r.title)} item={saveLink(r.url, r.title, r.group || r.site)}><ListItem label={named(r.title)} detail={say(r.group)} icon="musical-notes" onPress={() => openLink(r.url, { title: named(r.title), kept: r.title, source: r.credit })} /></WithSave>)}
                 </ListGroup>
               </>
             ) : null}

@@ -205,6 +205,7 @@ test('a row of plain words is said in the app language, a name stays as it is wr
   const bani = (id) => `bani ${id}`, date = (d) => `day ${d}`, en = (s) => s;
   for (const [title, said] of [['Kirtan artists: A', '<Kirtan artists: A>'], ['Mool Mantar, 11 hours', '<Mool Mantar>, <11 hours>'], ['Tirath naava (pauri 6)', 'Tirath naava (<pauri 6>)'], ['Naam Simran 5', '<Naam Simran> 5'],
     ['Waheguru Simran, 15 Oct 2015, Bhai Gurpreet Singh', '<Waheguru simran>, day 15 Oct 2015, Bhai Gurpreet Singh'], ['Har har mukande (Jaap Sahib)', 'Har har mukande (bani 4)'], ['Jap Ji Sahib (Giani Ram Singh Ji)', 'bani 2 (Giani Ram Singh Ji)'],
+    ['Simran (Joy), Bhai Niranjan Singh (Jawaddi Kalan)', '<Simran> (<Joy>), Bhai Niranjan Singh (Jawaddi Kalan)'], ['Anand Sahib (Bhai Jarnail Singh (Damdami Taksal), Nitnem)', 'bani 10 (Bhai Jarnail Singh (Damdami Taksal), <Nitnem>)'], ['Sampuran Rehiraas Sahib', '<Sampuran Rehiraas Sahib>'],
     ['Choupai Sahib LongVersion', 'bani 9 (<long version>)'], ['Dharam Yudh Morcha vol-3', '<Dharam Yudh Morcha>, <part 3>'], ['Bhai Balbir Singh on SikhNet Play', '<Bhai Balbir Singh on SikhNet Play>']]) {
     assert.equal(rowName(title, ct, { bani, date }), said); assert.equal(rowName(title, en, { bani, date }), title);
   }

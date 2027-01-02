@@ -6,6 +6,7 @@
 import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
 import { plainName, stationName } from '../links/videoWords.ts';
 import { rowName } from '../officiallinks/rowName.ts';
+import { writtenDate } from '../chrome/dates.ts';
 import { sameTr, type Tr } from './say.ts';
 
 // 'library' tracks, 'vyakhya' katha and the 'sehaj' paath play like kirtan recordings (seekable, resumable); only radio
@@ -221,7 +222,7 @@ export const stationTitle = (it: Pick<ListenItem, 'kind' | 'title' | 'gurmukhi'>
   const angs = it.kind === 'sehaj' ? /^Ang (\d+)(?: to (\d+))?$/.exec(it.title) : null;
   if (angs) return angs[2] ? tr('Ang {from} to {to}', { from: angs[1], to: angs[2] }) : tr('Ang {n}', { n: angs[1] });
   if (it.kind === 'library') return it.title;
-  if (it.kind !== 'radio') return rowName(it.title, tr); // "Mool Mantar, short", "Live Recordings": plain words, as their list says them
+  if (it.kind !== 'radio') return rowName(it.title, tr, { date: (d) => writtenDate(d, lang) }); // "Mool Mantar, short", "Live Recordings": plain words, as their list says them
   const title = stationName(it.title), mine = stationName(it.gurmukhi || ''), said = ` (${tr('video')})`;
   if (lang !== 'pa' || !mine) return tr(title);
   // SGPC's sound and its picture have the same words in Punjabi: the second says so, as in English and Hindi.

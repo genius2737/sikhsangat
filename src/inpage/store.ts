@@ -8,7 +8,7 @@ import { sound } from '../listen/oneSound.ts';
 
 // source: the channel or the site, as people know it (never the word YouTube). next: the video after it in its list.
 // save: what its Save button keeps, when that is not the address itself (a station that plays in a provider's player).
-export type InPage = { url: string; title: string; source: string; save?: { key: string } & Meta; next?: NextVideo };
+export type InPage = { url: string; title: string; source: string; save?: { key: string } & Meta; next?: NextVideo; kept?: string }; // kept: see ViewerOpts
 
 let enabled = false;
 let now: InPage | null = null;
@@ -22,11 +22,11 @@ const mine = sound(closeInPage); // it closes when any other sound of the app st
 export const setInPagePlay = (on: boolean) => { enabled = on; if (!on) closeInPage(); };
 
 // True when the link is played here, so the caller must not open anything else.
-export function openInPage(url: string, o: { title?: string; source?: string; save?: InPage['save']; next?: NextVideo } = {}): boolean {
+export function openInPage(url: string, o: { title?: string; source?: string; save?: InPage['save']; next?: NextVideo; kept?: string } = {}): boolean {
   const e = enabled ? rowPlay(url) : null;
   if (!e) return false;
   const video = e.kind === 'video';
-  set({ url, title: String(o.title || (video ? '' : e.provider)).slice(0, 200), source: video ? plainName(o.source) : String(o.source || ''), ...(o.save ? { save: o.save } : {}), ...(o.next ? { next: o.next } : {}) });
+  set({ url, title: String(o.title || (video ? '' : e.provider)).slice(0, 200), source: video ? plainName(o.source) : String(o.source || ''), ...(o.save ? { save: o.save } : {}), ...(o.next ? { next: o.next } : {}), ...(o.kept ? { kept: o.kept } : {}) });
   mine.starts();
   return true;
 }
