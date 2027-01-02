@@ -496,7 +496,7 @@ export default function Sing() {
             </Card>
           </>
         ) : null}
-        {scores.length ? (
+        {tune && scores.length ? (
           <>
             <SectionTitle title={ct('Line by line')} />
             <Card tone="navy" style={[cardStyle, { gap: 8, marginTop: 0 }]}>
