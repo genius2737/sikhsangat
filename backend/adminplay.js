@@ -102,6 +102,8 @@
     };
     switch (kind) {
       case 'library':
+        // A track that plays our exact copy of the recording (kirtan-local.json swap): it is on this server, with no source page.
+        if (isOwnCopy(r.url)) return out('audio', { title: s(r.title), by: s(r.artist) || 'Unknown artist', credit: s(r.credit), src: s(r.url) });
         return audio(s(r.url), { title: s(r.title), by: s(r.artist) || s(r.listedAs) || 'Unknown artist', credit: s(r.credit) || 'SikhLive.com', open: s(r.page) || s(r.url) });
       case 'kirtan': {
         const base = { title: s(r.title), by: s(r.artist) || 'Unknown artist', credit: s(r.credit) || s(r.license) };

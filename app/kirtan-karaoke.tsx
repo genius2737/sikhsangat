@@ -97,6 +97,10 @@ export default function KirtanKaraoke() {
       {lib.hasMore ? (
         <View style={{ marginTop: 12 }}><Button title={ct(lib.loadingMore ? 'Loading…' : 'Show more')} tone="ghost" onPress={lib.loadMore} disabled={lib.loadingMore} /></View>
       ) : null}
+      {/* While the tune guide is on, only the recordings with a tune are listed above: the others, our own among them, are one press away. */}
+      {guide && !q.trim() && tracks.length > 0 && lib.page && lib.page.karaoke > lib.page.tune ? (
+        <View style={{ marginTop: 12 }}><Button title={`${ct('Recordings to sing along with')} (${lib.page.karaoke.toLocaleString()})`} tone="ghost" onPress={() => router.push('/kirtan-library?list=sing')} /></View>
+      ) : null}
       <SectionTitle title={S.what} />
       <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${can.join(' ')}`}>
         {can.map((w) => <Text key={w} style={[typo('small', `•  ${w}`), { color: t.sub }]}>{`•  ${w}`}</Text>)}
