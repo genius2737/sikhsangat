@@ -1542,13 +1542,15 @@ async function playRow(kind, row) {
   loadLines(kind, row, key);
   syncPlayButtons(); fitPlayer();
 }
-// Kirtan line timings (grade A or B) under the player, the current line lit as in the app. Library tracks only have them.
+// Kirtan line timings (grade A or B) under the player, the current line lit as in the app: a Library track's, or one of
+// our own recordings' (local:<id>).
 async function loadLines(kind, row, key) {
   const box = $('#plLines');
   const isKirtan = (kind === 'library' && /kirtan|shabad/i.test(row.heading || '')) || kind === 'kirtan';
-  if (kind === 'library' && row.lines && AP.showsLines(row.lines)) {
+  const own = kind === 'kirtan' && /^local:([0-9a-f]{16})$/.exec(String(row.id));
+  if ((kind === 'library' || own) && row.lines && AP.showsLines(row.lines)) {
     box.hidden = false; box.innerHTML = '<p class="hint">Loading the line timings…</p>'; fitPlayer();
-    let k; try { k = await api('GET', `/admin/library/track/${encodeURIComponent(row.id)}/lines`); } catch (e) { if (player.key === key) { box.innerHTML = `<p class="hint">${esc(e.message)}</p>`; fitPlayer(); } return; }
+    let k; try { k = await api('GET', `/admin/library/track/${encodeURIComponent(own ? own[1] : row.id)}/lines`); } catch (e) { if (player.key === key) { box.innerHTML = `<p class="hint">${esc(e.message)}</p>`; fitPlayer(); } return; }
     if (player.key !== key) return;
     player.lines = k; player.lit = -2;
     box.innerHTML = `<p class="hint">Kirtan lines, grade ${esc(k.grade)}${k.served ? '' : ' (not yet shown in the app)'}</p>` +
@@ -2560,7 +2562,7 @@ function wordsCard(L) {
   const W = L.words || [];
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
   const rows = W.map((w) => {
-    const name = w.title ? `${esc(w.title)}<div class="hint">${esc(w.artist)}</div>` : `<span class="hint">${esc(w.id)} (not in the library)</span>`;
+    const name = w.title ? `${esc(w.title)}<div class="hint">${esc(w.artist)}${w.own ? ' <span class="badge">Our own</span>' : ''}</div>` : `<span class="hint">${esc(w.id)} (not in the library)</span>`;
     if (w.error) return `<tr><td>${name}</td><td colspan="3"><span class="hint" data-ours>File refused: ${esc(w.error)}</span></td><td></td></tr>`;
     // Kirtan line timings (the kirtan batch): one line lit at a time; only grade A or B and deployable reach the app.
     if (w.kind === 'kirtan') return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint" data-ours>Timing check: ${esc(w.tier)}. Kirtan lines, grade ${esc(w.grade)}${w.served ? '' : ' (not shown in the app: needs grade A or B and deployable yes)'}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td data-ours>${Number(w.occurrences).toLocaleString()} sung line occurrences</td>
@@ -2569,8 +2571,9 @@ function wordsCard(L) {
       <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-words="${esc(w.id)}" aria-label="Highlight words for ${esc(w.title || w.id)} in the app" ${w.hidden ? '' : 'checked'}><span></span></label></td></tr>`;
   }).join('');
   return `<div class="card section"><h2>Word timings</h2>
-    <p class="hint">While these tracks play, the app highlights each word of the Gurbani text. ${W.length ? `${W.length.toLocaleString()} of ${Number(L.count || 0).toLocaleString()} tracks have timings.` : 'No track has timings yet.'}
+    <p class="hint">While these tracks play, the app highlights each word of the Gurbani text. ${W.length ? `${W.filter((w) => !w.own).length.toLocaleString()} of ${Number(L.count || 0).toLocaleString()} tracks have timings.` : 'No track has timings yet.'}
     Kirtan tracks show one line at a time instead of single words. Switch a track off if its highlight is out of step; the track still plays. Average confidence: 0 is perfect, below about -1.5 needs checking by ear.</p>
+    ${W.some((w) => w.own) ? `<p class="hint">Our own recordings with timings: ${W.filter((w) => w.own).length.toLocaleString()}</p>` : ''}
     ${W.length ? `<div class="tablewrap"><table id="libWords"><thead><tr><th scope="col">Track</th><th scope="col">Bani or shabad</th><th scope="col">Avg confidence</th><th scope="col">Words not highlighted</th><th scope="col">Highlight</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
   </div>`;
 }
@@ -3028,13 +3031,13 @@ async function klLoad(soft) {
   klView.data = data;
   renderKirtanLib(soft);
 }
-// An entry as Play / Preview take it: a Library track, or the Kirtan library row itself. A Library track with karaoke
-// carries its grade as `lines`, so the player shows its kirtan lines lit in time, as the app's karaoke view does.
+// An entry as Play / Preview take it: a Library track, or the Kirtan library row itself. A Library track or one of our own
+// recordings with karaoke carries its grade as `lines`, so the player shows its kirtan lines lit in time, as the app's karaoke view does.
 const klKind = (e) => (e.from === 'library' ? 'library' : 'kirtan');
 // A list row plays in the bar only when the server found an official direct audio address (e.play 'bar'); any other
 // row opens its official page, as the app does (never a claim of in-app play from a page link).
 const klRow = (e) => (e.from === 'library' ? { ...e.row, id: e.trackId, ...(e.karaoke ? { lines: e.karaoke } : {}) }
-  : e.play === 'bar' ? e.row : { ...e.row, opens: 'official page', stream: '' });
+  : e.play === 'bar' ? { ...e.row, ...(e.karaoke ? { lines: e.karaoke } : {}) } : { ...e.row, opens: 'official page', stream: '' });
 function renderKirtanLib(soft) {
   const parity = parityOn();
   const D = klView.data, n = (x) => Number(x || 0).toLocaleString();
@@ -3061,7 +3064,7 @@ function renderKirtanLib(soft) {
   const max = Math.max(1, ...D.ragas.map((r) => r.count));
   const head = `<h2>${filtered ? 'Entries' : 'Recorded kirtan tracks, grouped by raga'}${portalBlock ? ` <button type="button" class="sm" id="klToPortals">Portals (${n(portals.length)}) below &darr;</button>` : ''}</h2>`;
   const html = `
-    <div class="bar"><div><h1>Kirtan library</h1><div class="sub">${n(D.from.list + D.from.library)} entries: ${n(D.from.library)} recorded kirtan tracks (from the Library) and ${n(D.from.list)} Portals (the Kirtan library list), the same as the app's Listen &gt; Kirtan and More &gt; Kirtan library. Library tracks (in the app whether or not the Library screen is on) &middot; raga known for ${n((D.via.owner || 0) + (D.via.ang || 0) + (D.via.title || 0) + (D.via.list || 0))} (${n(D.via.ang)} by Pothi Ang, ${n(D.via.title)} by title, ${n(D.via.owner)} set in the list${D.via.list ? `, ${n(D.via.list)} from the checked raag list` : ''})</div></div>
+    <div class="bar"><div><h1>Kirtan library</h1><div class="sub">${n(D.from.list + D.from.library + (D.from.local || 0))} entries: ${n(D.from.library)} recorded kirtan tracks (from the Library) and ${n(D.from.list)} Portals (the Kirtan library list), the same as the app's Listen &gt; Kirtan and More &gt; Kirtan library. Library tracks (in the app whether or not the Library screen is on) &middot; raga known for ${n((D.via.owner || 0) + (D.via.ang || 0) + (D.via.title || 0) + (D.via.list || 0))} (${n(D.via.ang)} by Pothi Ang, ${n(D.via.title)} by title, ${n(D.via.owner)} set in the list${D.via.list ? `, ${n(D.via.list)} from the checked raag list` : ''})</div>${D.from.local ? `<div class="sub" id="klOwnCount">Our own recordings here: ${n(D.from.local)}</div>` : ''}</div>
       <div class="pills" role="group" aria-label="Language">${[['pa', 'ਪੰਜਾਬੀ'], ['en', 'English'], ['hi', 'हिंदी']].map(([k, l]) => `<button type="button" data-kllang="${k}" aria-pressed="${lang === k}" class="${lang === k ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
     ${D.featureOn ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The Kirtan library is hidden in the app because <b>${esc(flagLabel('feat_kirtan_library'))}</b> is off in App settings (it is on by default). You can check it here first.</div></div>`}
     ${D.live.length ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${n(D.live.length)} live feed${D.live.length === 1 ? '' : 's'} in the Kirtan library list</b> (${D.live.map((x) => esc(x.title)).join('; ')}). The app leaves ${D.live.length === 1 ? 'it' : 'them'} out: live feeds belong in Radio stations only. Delete ${D.live.length === 1 ? 'it' : 'them'} from Kirtan library (the Radio stations list has SGPC's live kirtan).</div></div>` : ''}
@@ -3075,8 +3078,8 @@ function renderKirtanLib(soft) {
         <select id="klRagi" aria-label="Ragi or jatha"><option value="">All ragis</option>${D.ragis.filter((r) => r.name).map((r) => `<option value="${esc(r.name)}" ${klView.ragi === r.name ? 'selected' : ''}>${esc(r.name)} (${n(r.count)})</option>`).join('')}</select>
         <select id="klSource" aria-label="Source"><option value="">All sources</option>${(D.sources || []).map((x) => `<option value="${esc(x.name)}" ${klView.source === x.name ? 'selected' : ''}>${esc(x.name)} (${n(x.count)})</option>`).join('')}</select>
         <select id="klPlay" aria-label="How it plays"><option value="">Every entry</option><option value="bar" ${klView.play === 'bar' ? 'selected' : ''}>Playable in the bar (${n(D.play.bar)})</option><option value="official" ${klView.play === 'official' ? 'selected' : ''}>Official player only (${n(D.play.official)})</option><option value="none" ${klView.play === 'none' ? 'selected' : ''}>No link (${n(D.play.none)})</option></select>
-        <select id="klFrom" aria-label="From"><option value="">Tracks and Portals</option><option value="library" ${klView.from === 'library' ? 'selected' : ''}>Recorded tracks only (${n(D.from.library)})</option><option value="list" ${klView.from === 'list' ? 'selected' : ''}>Portals only (${n(D.from.list)})</option></select>
-        <button type="button" id="klKaraoke" aria-pressed="${klView.karaoke}" class="${klView.karaoke ? 'primary' : ''}" title="Library tracks whose kirtan line timings are graded A or B: they play with the lines lit">Karaoke (${n(D.karaoke)})</button>
+        <select id="klFrom" aria-label="From"><option value="">Tracks and Portals</option><option value="library" ${klView.from === 'library' ? 'selected' : ''}>Recorded tracks only (${n(D.from.library)})</option>${D.from.local || klView.from === 'local' ? `<option value="local" ${klView.from === 'local' ? 'selected' : ''}>Our own recordings only (${n(D.from.local)})</option>` : ''}<option value="list" ${klView.from === 'list' ? 'selected' : ''}>Portals only (${n(D.from.list)})</option></select>
+        <button type="button" id="klKaraoke" aria-pressed="${klView.karaoke}" class="${klView.karaoke ? 'primary' : ''}" title="Recordings whose kirtan line timings are graded A or B, our own ones too: they play with the lines lit">Karaoke (${n(D.karaoke)})</button>
         ${parity ? `<select id="klGrade" aria-label="Karaoke grade"><option value="">Any grade</option>${['A', 'B'].map((g) => `<option value="${g}" ${klView.grade === g ? 'selected' : ''}>Karaoke grade ${g}</option>`).join('')}</select>
         <select id="klSort" aria-label="Sort">${[['', 'Sort: raga order'], ['title', 'Sort: title'], ['ragi', 'Sort: ragi'], ['ang', 'Sort: Ang'], ['grade', 'Sort: grade']].map(([k, l]) => `<option value="${k}" ${klView.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>` : `<div class="search" style="flex:1;min-width:200px"><input id="klQ" type="search" placeholder="Title, ragi, raga (any script) or Ang" aria-label="Search the Kirtan library" value="${esc(klView.q)}"></div>`}
         ${D.removedTracks ? `<button type="button" id="klRemovedOpen">Removed (${n(D.removedTracks)})</button>` : ''}
@@ -3095,7 +3098,7 @@ function renderKirtanLib(soft) {
             <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint" data-ours>Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
             <td style="min-width:110px">${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint" data-ours>not known yet</span>'}${e.ang ? `<div class="hint" data-ours>Ang ${e.ang}</div>` : ''}<div class="hint" data-ours>${esc(viaLabel[e.via] || '')}</div></td>
             <td>${e.ragi ? esc(e.ragi) : '<span data-ours>Not known</span>'}${e.ragiGurmukhi ? `<div lang="pa">${esc(e.ragiGurmukhi)}</div>` : ''}</td>
-            <td><span class="badge">${e.from === 'library' ? 'Library' : 'List'}</span> ${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint" data-ours>Open source <span class="i i-open-outline" aria-hidden="true"></span></a></td></tr>`; }).join('')}
+            <td><span class="badge">${e.from === 'library' ? 'Library' : e.from === 'local' ? 'Our own' : 'List'}</span> ${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint" data-ours>Open source <span class="i i-open-outline" aria-hidden="true"></span></a></td></tr>`; }).join('')}
       </tbody></table></div>
       <p class="hint">${n(D.total)} entr${D.total === 1 ? 'y' : 'ies'}${filtered ? ' match' : ''}. Play streams a Library track (or a licensed stream) in the browser from its own link; Preview shows it as the app does. Rows set to open the official page open the source's own page, with credit.</p>
       ${pages > 1 ? `<div class="pills"><button type="button" data-klpage="-1" ${klView.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.page + 1} of ${n(pages)}</span><button type="button" data-klpage="1" ${klView.page < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`

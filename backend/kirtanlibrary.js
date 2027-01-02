@@ -253,10 +253,10 @@ const hay = (e) => {
   return `${e.title} ${e.gurmukhi} ${e.ragi} ${e.ragiGurmukhi} ${e.album || ''} ${e.source} ${e.shabadFirst || ''} ${e.ang ? `ang ${e.ang}` : ''} ${r ? `${r.en} ${r.pa} ${r.hi} ${r.aliases.join(' ')}` : ''}`.toLowerCase();
 };
 
-// Karaoke: a Library track whose kirtan line timings are graded A or B (and deployable) shows its lines lit in time in
-// the app's existing player (src/library/KirtanLines.tsx). grades: Map of track id -> 'A' | 'B', built from the same
-// timing files deploy-kirtan.cjs copies to DATA_DIR/wordsync (only servable ones). Anything else is ignored: list rows
-// never get the badge, and grade C is never shown. Returns new entries; the cached ones are not changed.
+// Karaoke: a Library track, or one of our own copies, whose kirtan line timings are graded A or B (and deployable) shows
+// its lines lit in time in the app's existing player (src/library/KirtanLines.tsx). grades: Map of id -> 'A' | 'B' (the
+// track's id, or the copy's own), built from the timing files in DATA_DIR/wordsync (only servable ones). Anything else is
+// ignored: list rows never get the badge, and grade C is never shown. Returns new entries; the cached ones are not changed.
 // tunes (Sing Kirtan, feat_sing_guide): a Set of track ids whose tune guide the app may load (the same rules as GET
 // /api/library/track/:id/pitch). A karaoke entry in it gets tune: true, so the list can say which ones have a guide.
 const KARAOKE_GRADES = ['A', 'B'];
@@ -266,9 +266,9 @@ function markKaraoke(entries, grades, tunes, backings) {
   const t = tunes instanceof Set ? tunes : new Set();
   const b = backings instanceof Set ? backings : new Set();
   return (entries || []).map((e) => {
-    const k = e.from === 'library' && e.trackId ? g.get(e.trackId) : '';
+    const k = e.from === 'library' && e.trackId ? g.get(e.trackId) : e.from === 'local' && e.local ? g.get(e.local) : '';
     if (!KARAOKE_GRADES.includes(k)) return e.karaoke || e.tune || e.backing ? { ...e, karaoke: '', tune: false, backing: false } : e;
-    return { ...e, karaoke: k, tune: t.has(e.trackId), backing: b.has(e.trackId) };
+    return { ...e, karaoke: k, tune: !!e.trackId && t.has(e.trackId), backing: !!e.trackId && b.has(e.trackId) };
   });
 }
 
@@ -361,7 +361,7 @@ function parseQuery(params, { max = MAX_PAGE } = {}) {
   const raga = get('raga');
   if (raga && raga !== UNKNOWN && !RAGA_BY_ID.has(raga)) return { error: `Unknown raga "${raga}". Use one of: ${RAGAS.map((r) => r.id).join(', ')}, or ${UNKNOWN}`, field: 'raga' };
   const from = get('from');
-  if (from && !['list', 'library'].includes(from)) return { error: 'from must be list or library', field: 'from' };
+  if (from && !['list', 'library', 'local'].includes(from)) return { error: 'from must be list, library or local (our own copies)', field: 'from' };
   const karaoke = get('karaoke');
   if (karaoke && !['0', '1'].includes(karaoke)) return { error: 'karaoke must be 1 (only tracks with karaoke) or 0', field: 'karaoke' };
   const tune = get('tune');

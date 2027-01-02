@@ -1040,7 +1040,8 @@ function saveLibrarySetting(...edits) {
 const wordsDir = path.join(DATA_DIR, 'wordsync');
 const wordsCache = new Map();
 function timingsFile(id) {
-  if (!/^([0-9a-f]{12}|mehnga-\d{3})$/.test(id)) return null; // mehnga-NNN: Sehaj Paath (backend/sehaj.js)
+  // 12: a Library track. 16: one of our own kirtan copies (backend/kirtanlocal.js). mehnga-NNN: Sehaj Paath (backend/sehaj.js).
+  if (!/^([0-9a-f]{12}|[0-9a-f]{16}|mehnga-\d{3})$/.test(id)) return null;
   const f = path.join(wordsDir, id + '.json'), m = mtimeOf(f);
   if (!m) { wordsCache.delete(id); return null; }
   const c = wordsCache.get(id);
@@ -1057,6 +1058,22 @@ function timingsFile(id) {
 const trackWords = (id) => { const c = timingsFile(id); return c ? c.data : null; };
 // Kirtan line timings the app may show: graded A or B and deployable (the deploy script copies nothing else).
 const trackLines = (id) => { const c = timingsFile(id); return c && servable(c.kirtan) ? c.kirtan : null; };
+// Our own kirtan copy with this id, while the switch is on and the owner has not deleted it; never a paath, katha or simran.
+const ownKirtan = (id) => kirtanLocal.kirtanOf(localIndex().index, id, removedStore.blocked());
+// The lines of what really sounds under this id, or null. A Library track's own file first. A track that plays our exact
+// copy of the same recording (swap) may also take the timing made from that copy. A copy that took a track's place
+// (replaces) has an id of its own, so the old sound's timing is never shown with the new sound.
+// now: what is the same for a whole list, read once by the caller (linesNow).
+const linesNow = () => ({ hidden: librarySettings().words, copies: localIndex().index, gone: removedStore.blocked() });
+function linesOf(id, now = linesNow()) {
+  const { hidden, copies, gone } = now;
+  if (hidden[id] === false) return null;
+  const mine = trackLines(id);
+  if (mine) return mine;
+  const copy = kirtanLocal.swapOf(copies, id, gone);
+  const same = copy && hidden[copy.id] !== false ? trackLines(copy.id) : null;
+  return same ? { ...same, id } : null;
+}
 // Tune guide files (feat_sing_guide, backend/singpitch.js): DATA_DIR/singpitch/<id>.json, checked when they change.
 const pitchDir = path.join(DATA_DIR, 'singpitch');
 const backingDir = path.join(DATA_DIR, 'singbacking'); // Sing Kirtan music-only tracks (feat_sing_backing)
@@ -1091,8 +1108,7 @@ function trackSingWords(id) {
 function karaokeOf(id) {
   if (librarySettings().words[id] === false) return '';
   const c = timingsFile(id);
-  if (!c) return '';
-  return c.kirtan ? (servable(c.kirtan) ? 'lines' : '') : c.data ? 'words' : '';
+  return c && c.data ? 'words' : linesOf(id) ? 'lines' : '';
 }
 const withKaraoke = (t) => { const k = karaokeOf(t.id); return k ? { ...t, karaoke: k } : t; };
 // The timings folder is looked through at most once a second, and at once when a file is added or taken away (the
@@ -1103,7 +1119,7 @@ let timingsLook = { at: 0, dir: -1, ids: [], byBani: new Map() };
 function lookAtTimings() {
   const dir = mtimeOf(wordsDir), now = Date.now();
   if (timingsLook.dir === dir && now - timingsLook.at < TIMINGS_LOOK_MS) return timingsLook;
-  let ids = []; try { ids = fs.readdirSync(wordsDir).filter((n) => /^[0-9a-f]{12}\.json$/.test(n)).map((n) => n.slice(0, 12)); } catch { /* no folder */ }
+  let ids = []; try { ids = fs.readdirSync(wordsDir).filter((n) => /^([0-9a-f]{12}|[0-9a-f]{16})\.json$/.test(n)).map((n) => n.slice(0, -5)); } catch { /* no folder */ }
   const byBani = new Map();
   for (const id of ids) { const w = trackWords(id), b = w && baniIdOf(w.bani_or_shabad); if (b) byBani.set(b, [...(byBani.get(b) || []), id]); }
   timingsLook = { at: now, dir, ids, byBani };
@@ -1145,8 +1161,8 @@ function wordsAdmin() {
   const tracks = new Map(((lib.listed && lib.listed.tracks) || []).map((t) => [t.id, t]));
   const hidden = librarySettings().words;
   return files.map((id) => {
-    const c = timingsFile(id) || {}, t = tracks.get(id);
-    const base = { id, title: t ? t.title : '', artist: t ? t.artist : '', inLibrary: !!t, hidden: hidden[id] === false };
+    const c = timingsFile(id) || {}, t = tracks.get(id), own = t ? null : ownKirtan(id);
+    const base = { id, title: t ? t.title : own ? own.title : '', artist: t ? t.artist : own ? rename.nameOf(`local:${id}`, own.ragi) : '', inLibrary: !!t, ...(own ? { own: true } : {}), hidden: hidden[id] === false };
     if (c.kirtan) return { ...base, ...kirtanSummary(c.kirtan) };
     return c.data ? { ...base, ...wordsSummary(c.data) } : { ...base, error: c.error || 'not readable' };
   }).sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
@@ -1239,8 +1255,9 @@ function libraryRoute(req, res, parts, url) {
     return w ? sendCached(req, res, w) : send(res, index && index.track(parts[3]) ? 200 : 404, index && index.track(parts[3]) ? { id: parts[3], none: true } : { error: 'No such track' });
   }
   if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'lines') {
-    const k = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackLines(parts[3]) : null;
-    return k ? sendCached(req, res, k) : send(res, index && index.track(parts[3]) ? 200 : 404, index && index.track(parts[3]) ? { id: parts[3], none: true } : { error: 'No such track' });
+    const known = !!(index && index.track(parts[3])) || !!ownKirtan(parts[3]);
+    const k = known ? linesOf(parts[3]) : null;
+    return k ? sendCached(req, res, k) : send(res, known ? 200 : 404, known ? { id: parts[3], none: true } : { error: 'No such track' });
   }
   if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'pitch') {
     const known = !!(index && index.track(parts[3]));
@@ -1551,13 +1568,14 @@ const timedEntries = new WeakMap();
 function kirtanEntries(opts) {
   const entries = kirtanBase(opts);
   if (!opts.withLibrary) return entries;
-  const hidden = librarySettings().words;
-  const ids = wordsFiles().filter((id) => hidden[id] !== false);
+  const now = linesNow();
+  const ids = wordsFiles().filter((id) => now.hidden[id] !== false);
   const sig = ids.map((id) => `${id}:${mtimeOf(path.join(wordsDir, id + '.json'))}`).join('|');
   const hit = timedEntries.get(entries);
   if (hit && hit.sig === sig) return hit.out;
   const has = new Set(ids);
-  const out = ids.length ? kirtanRaags.applyTimings(entries, (id) => (has.has(id) ? trackLines(id) : null)) : entries;
+  for (const it of now.copies.items) if (it.swap && has.has(it.id)) has.add(it.swap.slice(8)); // the same recording, timed from our copy
+  const out = ids.length ? kirtanRaags.applyTimings(entries, (id) => (has.has(id) ? linesOf(id, now) : null)) : entries;
   timedEntries.set(entries, { sig, out });
   return out;
 }
@@ -1804,8 +1822,11 @@ function tuneIds() {
   return out;
 }
 function karaokeGrades() {
-  const hidden = librarySettings().words, out = new Map();
-  for (const id of wordsFiles()) { const k = hidden[id] === false ? null : trackLines(id); if (k) out.set(id, k.grade); }
+  const out = new Map(), now = linesNow();
+  const add = (id) => { const k = linesOf(id, now); if (k) out.set(id, k.grade); };
+  wordsFiles().forEach(add);
+  // A Library track that plays our exact copy, when only the copy has been timed.
+  for (const it of now.copies.items) if (it.swap && out.has(it.id) && !out.has(it.swap.slice(8))) add(it.swap.slice(8));
   return out;
 }
 
@@ -2180,7 +2201,7 @@ async function adminRoute(req, res, parts, url, by) {
         return send(res, 200, {
           ...kirtanLib.counts(entries), total: page.total, offset: page.offset, limit: page.limit,
           items: page.items.map((e) => ({ ...kirtanLib.publicEntry(e), row: e.row })),
-          from: { list: entries.filter((e) => e.from === 'list').length, library: entries.filter((e) => e.from === 'library').length },
+          from: { list: entries.filter((e) => e.from === 'list').length, library: entries.filter((e) => e.from === 'library').length, local: entries.filter((e) => e.from === 'local').length },
           via: entries.reduce((m, e) => { m[e.via || 'none'] = (m[e.via || 'none'] || 0) + 1; return m; }, {}),
           live: rows.filter(kirtanLib.isLiveFeed).map((r) => ({ id: r.id, title: r.title, url: r.url })),
           notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length, removedTracks: removedStore.list().length, ownOthers: ownRows().length, canUndo: ragiStore.data().history.some((h) => !h.undone),
@@ -2291,7 +2312,7 @@ async function adminRoute(req, res, parts, url, by) {
         return send(res, 200, { results: results.map((r) => ({ ...r, text: linkcheck.describe(r) })) });
       }
       if (parts[2] === 'library' && parts[3] === 'track' && parts[5] === 'lines' && !parts[6] && req.method === 'GET') {
-        const c = lib.data && lib.data.tracks.some((x) => x.id === parts[4]) ? timingsFile(parts[4]) : null;
+        const c = (lib.data && lib.data.tracks.some((x) => x.id === parts[4])) || ownKirtan(parts[4]) ? timingsFile(parts[4]) : null;
         if (!c || !c.kirtan) return send(res, 404, { error: 'This track has no kirtan line timings' });
         if (!adminplay.showsLines(c.kirtan.grade)) return send(res, 404, { error: `Its line timings are grade ${c.kirtan.grade}, so they are not shown (A or B only)`, grade: c.kirtan.grade });
         return send(res, 200, { ...c.kirtan, served: servable(c.kirtan) && librarySettings().words[parts[4]] !== false });
