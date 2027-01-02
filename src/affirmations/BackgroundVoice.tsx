@@ -51,7 +51,9 @@ export default function BackgroundVoice() {
   const vp = { ...kept, loud: loudHere(kept.loud, CAN_SILENT_LINE) };
   const session = useSession();
   const { prefs: aff, recordings } = useAffirmations();
-  const phase = useListen().phase;
+  const listen = useListen();
+  const phase = listen.phase;
+  const kirtan = !!listen.item; // playing or paused: a recording of the app's own player is there
   const inPage = !!useInPage(); // a video or sound opened inside a page
   const path = usePathname();
   const otherAudio = phase === 'playing' || phase === 'buffering' || phase === 'loading' || inPage;
@@ -64,12 +66,12 @@ export default function BackgroundVoice() {
   const plan = planFor(ev.speed, ev.intervalSec);
 
   // The latest values, read by timers without restarting them.
-  const now = useRef({ vp, session, pool, recordings, quiet: false });
+  const now = useRef({ vp, session, pool, recordings, quiet: false, kirtan });
   // Nothing sounds before the Android helper has said that nothing else is playing (its "focus-held").
   const [clear, setClear] = useState(!native);
   const behind = isBehind(vp);
   const quiet = session.paused || session.waiting || (!behind && (otherAudio || !clear || ownSound(path)));
-  now.current = { vp, session, pool, recordings, quiet };
+  now.current = { vp, session, pool, recordings, quiet, kirtan };
   const speaking = useRef(0); // the line the computer voice is in the middle of, or 0
   const lineNo = useRef(0);
   const turn = useRef(0); // a silent line takes a moment to make: one that is no longer wanted is not played
@@ -89,11 +91,23 @@ export default function BackgroundVoice() {
     try { bg.pause(); } catch {}
   };
 
-  // The service, the audio mode and the web Media Session follow the session.
+  // The mixing mode is for every player of the app, and a player asks the phone for the sound only in the players' own mode. Left on
+  // under the words alone, or beside kirtan, a call did not stop the kirtan any more (read in expo-audio, 2 January 2027). So it is on
+  // only while the voice is the one sound; beside a recording just around the start of a sound of our own (mixed, below).
+  const sounds = vp.voiceOn || !!bgUrl;
+  useEffect(() => {
+    if (!live || !sounds || kirtan) return;
+    setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {});
+    return () => { setAudioModeAsync(PLAYBACK).catch(() => {}); };
+  }, [live, sounds, kirtan]);
+  const mixed = (play: () => void) => setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}).then(() => {
+    play();
+    if (now.current.kirtan) setAudioModeAsync(PLAYBACK).catch(() => {});
+  });
+
+  // The service follows the session.
   useEffect(() => {
     if (!live) return;
-    setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {});
-    const text = t3(VOICE_NOTICE, lang);
     // The notification: "Positive affirmations are on", with Pause / Resume and Turn off (allDayText.ts).
     const w = notificationWords(lang, false);
     if (native) { try { native.setSound(heard); native.start(w.title, w.text, w.pause, w.play, w.stop); } catch {} }
@@ -103,20 +117,8 @@ export default function BackgroundVoice() {
       // 'on' and 'battery' are OverlayDriver's.
       else if (e.action !== 'tick' && e.action !== 'on' && e.action !== 'battery') { voiceEvent(e.action); if (getSession().paused) silence(); }
     });
-    let cleanupWeb = () => {};
-    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
-      const ms = (navigator as any).mediaSession;
-      try {
-        if (typeof MediaMetadata !== 'undefined') ms.metadata = new MediaMetadata({ title: text, artist: 'Sangat Saathi' });
-        ms.setActionHandler('play', () => voiceEvent('play'));
-        ms.setActionHandler('pause', () => { voiceEvent('pause'); silence(); });
-        ms.setActionHandler('stop', () => stopSession('user'));
-        cleanupWeb = () => { try { ['play', 'pause', 'stop'].forEach((a) => ms.setActionHandler(a, null)); ms.metadata = null; } catch {} };
-      } catch {}
-    }
     return () => {
-      off?.remove(); cleanupWeb(); silence();
-      setAudioModeAsync(PLAYBACK).catch(() => {});
+      off?.remove(); silence();
       if (native) setClear(false); // the next Start asks the helper again before anything sounds
       // Closing the app unmounts this while the session is still running: the service must carry on then (the words over other
       // apps and the voice go on, with the notification and its Stop button). Only a session that ended, or a feature switched
@@ -124,6 +126,20 @@ export default function BackgroundVoice() {
       if (!getSession().running || !featureNow.current) { try { native?.stop(); } catch {} }
     };
   }, [live]);
+
+  // The website: a browser has one place for a headset's keys. They are the voice's only while it is what is heard, and the kirtan's as
+  // soon as there is a recording (src/listen/mediaSession.ts), as in BgVoiceService.kt (tellPhone).
+  useEffect(() => {
+    if (!live || !heard || kirtan || Platform.OS !== 'web' || typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const ms = (navigator as any).mediaSession;
+    try {
+      if (typeof MediaMetadata !== 'undefined') ms.metadata = new MediaMetadata({ title: t3(VOICE_NOTICE, lang), artist: 'Sangat Saathi' });
+      ms.setActionHandler('play', () => voiceEvent('play'));
+      ms.setActionHandler('pause', () => { voiceEvent('pause'); silence(); });
+      ms.setActionHandler('stop', () => stopSession('user'));
+    } catch {}
+    return () => { try { ['play', 'pause', 'stop'].forEach((a) => ms.setActionHandler(a, null)); ms.metadata = null; } catch {} };
+  }, [live, heard, kirtan, lang]);
 
   // Keep the notification's button in step with Pause/Play (the service holds the wake lock only while playing).
   useEffect(() => { if (live) { try { native?.setSound(heard); native?.setPlaying(!session.paused && !session.waiting, ''); } catch {} } }, [live, session.paused, session.waiting, heard]);
@@ -163,7 +179,7 @@ export default function BackgroundVoice() {
     } catch { return; }
     // The mixing mode first: in the players' own mode this sound would ask the phone for silence and so stop our own voice.
     let still = true;
-    setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}).then(() => {
+    mixed(() => {
       if (!still) return;
       try {
         bg.replace({ uri: bgUrl, name: aff.bg?.title ?? 'Background' });
@@ -205,17 +221,17 @@ export default function BackgroundVoice() {
         // Never the ordinary voice in its place: a line that cannot be made is left out.
         const my = ++turn.current;
         try { voice.pause(); } catch {}
-        Promise.all([mine ? silentOf(mine) : silentLine(line.text, by!.voice, RATE[c.vp.speed]), setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {})]).then(([s]) => {
+        (mine ? silentOf(mine) : silentLine(line.text, by!.voice, RATE[c.vp.speed])).then((s) => mixed(() => {
           if (my !== turn.current || now.current.quiet || now.current.vp.loud !== 'silent' || !getSession().running) return;
           voice.replace({ uri: s.uri }); voice.volume = vol; voice.play();
           setSilentNow({ levels: s.levels, startedAt: Date.now(), seconds: s.seconds });
-        }).catch(() => {});
+        })).catch(() => {});
         return;
       }
       turn.current++;
       setSilentNow(null);
       if (mine) {
-        setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}).then(() => {
+        mixed(() => {
           if (now.current.quiet || !getSession().running) return; // other sound started, or Stop was pressed, in between
           try { voice.replace({ uri: mine }); voice.volume = vol; voice.play(); } catch {}
         });

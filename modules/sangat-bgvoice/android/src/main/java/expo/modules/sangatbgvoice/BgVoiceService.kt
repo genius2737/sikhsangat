@@ -33,6 +33,8 @@ import org.json.JSONObject
 // Audio focus: asked for only while something is heard and nothing else is playing, so it never stops or lowers another app's sound.
 // When other sound is playing or starts, the voice stops (giveWay) and stays stopped until the person presses Play; for a call or a
 // spoken direction it stops until that is over. Words alone need no quiet: they carry on under other sound.
+// Headset and car keys (tellPhone): only while the voice or a background sound is the thing that is heard. The words alone, and a voice
+// that goes on behind other sound (Very soft, Whisper, Completely silent), have no media session, so Pause and Play stay with the kirtan.
 // Start again after a restart (opt-in, BootReceiver): the last settings and lines are kept on this phone in private
 // SharedPreferences, never sent anywhere.
 // Foreground service types (Android 14+): "specialUse" for the words over other apps (the only type Android 15 allows to be
@@ -75,6 +77,13 @@ class BgVoiceService : Service() {
     @Volatile var sound = true
     // Whether the voice is on (from the app's settings): only then, or while a background sound is heard, is the wake lock held.
     @Volatile var keepAwake = true
+
+    // From the app, whenever what is heard changes. Nothing heard any more: the headset's keys are not for this (tellPhone).
+    fun heard(on: Boolean) {
+      sound = on
+      val svc = instance
+      if (!on && svc != null) svc.handler.post { if (!sound) svc.tellPhone() }
+    }
 
     fun prefs(c: Context): SharedPreferences = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -190,9 +199,8 @@ class BgVoiceService : Service() {
     if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, title.ifEmpty { "Positive affirmations" }, NotificationManager.IMPORTANCE_LOW))
     nm.cancel(OFF_ID)
     // Start pressed again while it already runs (for example after the app was reopened): replace, never double up.
-    session?.release()
+    session?.release(); session = null // setPlaying, which follows, makes it anew (tellPhone)
     layer?.release()
-    session = MediaSession(this, "SangatBgVoice").apply { isActive = true }
     running = true
     instance = this
     layer = OverlayLayer(this).also { l ->
@@ -214,10 +222,26 @@ class BgVoiceService : Service() {
     playing = on
     layer?.setPlaying(on) // Pause hides the words over other apps too
     applyWake()
-    session?.setPlaybackState(PlaybackState.Builder()
-      .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP)
-      .setState(if (on) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, 0, 1f).build())
+    tellPhone()
     show(false)
+  }
+
+  // Android gives the key of a headset or a car to one media session of this app: while the app sounds, to the one that said PLAYING
+  // last. The words alone said so too, over kirtan that was playing, and the Pause meant for the kirtan came here and was lost (read in
+  // Android's MediaSessionStack, 2 January 2027). Sessions that are not active are asked as well, so without sound there is none at all.
+  private fun tellPhone() {
+    if (!running || !sound) { session?.release(); session = null; return }
+    val s = session ?: MediaSession(this, "SangatBgVoice").also { it.setCallback(keys, handler); it.isActive = true; session = it }
+    s.setPlaybackState(PlaybackState.Builder()
+      .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP)
+      .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, 0, 1f).build())
+  }
+
+  // The same as Pause and Play in the notification. Turning it off stays with the person's own hand: a headset's Stop only pauses.
+  private val keys = object : MediaSession.Callback() {
+    override fun onPlay() { interrupted = false; onAction?.invoke("play"); setPlaying(true) }
+    override fun onPause() { interrupted = false; setPlaying(false); onAction?.invoke("pause") }
+    override fun onStop() = onPause()
   }
 
   fun applyWake() {

@@ -46,6 +46,20 @@ when the track has just moved on by itself. No timer is used, because Android st
   expo-audio also gives every other player of the app (a lesson's voice, a bell) an empty media session. While a track was just
   starting, the phone could send a headset's Pause to one of those, and the recording went on (seen on Android 14, 29 December
   2026). The helper closes the empty ones while a recording has the lock screen (`IdleSessions.kt`).
+  Positive affirmations run beside kirtan. The phone gives a headset's key to one session of the app: while the app sounds, to the one
+  that said "playing" last. The words alone said so too, so a Pause meant for the kirtan could go to them and be lost (from 1.0.20 on
+  mended, `BgVoiceService.kt`, `tellPhone`). Who gets the key now:
+
+  | What is on | Pause and Play of a headset |
+  |---|---|
+  | Kirtan, and only the words of the affirmations (or a voice behind it: Very soft, Whisper, Completely silent) | the kirtan |
+  | Kirtan, and the affirmations' voice | the kirtan; the voice has stopped for it and stays stopped |
+  | Only the words, nothing heard | the recording that played last, if there is one |
+  | Only the voice | the voice, like Pause and Resume in its notification |
+  | The voice, and a recording that rests in the small player | the recording: the phone's own voice speaks outside the app, so for the phone the app is quiet |
+
+  The lock screen's own buttons belong to the recording in every case; the affirmations have only their notification. On the website the
+  same rule holds (`BackgroundVoice.tsx`).
 - **iPhone.** iOS has one command centre for the app. expo-audio never uses its Next and Previous, so the helper does,
   and turns them on and off. The helper also clears expo-audio's old handlers before each track: expo-audio adds new
   ones every time without removing the old, so (read in its code) a headset's Play / Pause would have acted twice from

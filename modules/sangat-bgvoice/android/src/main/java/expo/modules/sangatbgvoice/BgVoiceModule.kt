@@ -54,7 +54,7 @@ class BgVoiceModule : Module() {
     Function("isRunning") { BgVoiceService.running }
     Function("isPlaying") { BgVoiceService.instance?.isPlaying == true }
     // Whether anything is heard (the voice or a background sound). Words alone need no quiet, so they carry on under other sound.
-    Function("setSound") { on: Boolean -> BgVoiceService.sound = on; true }
+    Function("setSound") { on: Boolean -> BgVoiceService.heard(on); true }
 
     Function("openOverlaySettings") {
       open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))

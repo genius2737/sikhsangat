@@ -73,7 +73,7 @@ function session() {
   const state = (s.match(/state=PlaybackState \{state=(\w+)/) || [0, ''])[1], num = (k) => Number((s.match(new RegExp(`state=PlaybackState \\{[^}]*?[ ,{]${k}=(-?[\\d.]+)`)) || [0, 0])[1]);
   const playing = state === 'PLAYING' || state === '3', speed = num('speed'), up = Number(sh('cat /proc/uptime').split(' ')[0]) * 1000;
   // Where it is now: the phone is told a place and a moment, and counts on from there. Its clock stands still in deep sleep only.
-  return { playing, speed, title: (s.match(/description=([^,\n]*)/) || [0, ''])[1], at: (num('position') + (playing ? Math.max(0, up - num('updated')) * speed : 0)) / 1000 };
+  return { playing, speed, state: { 2: 'PAUSED', 3: 'PLAYING', 6: 'BUFFERING' }[state] || state, told: num('position') / 1000, when: num('updated') / 1000, title: (s.match(/description=([^,\n]*)/) || [0, ''])[1], at: (num('position') + (playing ? Math.max(0, up - num('updated')) * speed : 0)) / 1000 };
 }
 const show = (s) => (s ? `${s.title} ${s.playing ? 'plays' : 'rests'} at ${s.at.toFixed(1)} s, speed ${s.speed}` : 'no session');
 const key = (k) => sh(`cmd media_session dispatch ${k}`);
@@ -86,11 +86,23 @@ async function silent(what, near = null, ms = 25000) {
   const l = await until(() => { const m = made().filter((x) => near === null || Math.abs(x.at - near) < 40); return m.length > 1 ? m : null; }, ms) || [];
   say(l.length > 1 && l.every((m) => m.high > -45 && m.high < -20 && m.high - m.low > 45 && m.peak <= 8900), `${what}: the sound is made above hearing (dB under 15 kHz / over 18 kHz)`, told(l.length ? l : made()));
 }
-// The place moves on as it should in some seconds.
-async function moves(what, secs = 8, speed = 1) {
-  const a = session(), began = Date.now(); await wait(secs * 1000);
-  const b = session(), took = (Date.now() - began) / 1000;
-  return say(!!a && !!b && b.playing && a.title === b.title && Math.abs(b.at - a.at - took * speed) < 3, `${what}: it plays and the place moves on`, `${show(a)}; after ${took.toFixed(1)} s ${show(b)}`);
+// The place moves on as it should in some seconds, looked at about every second. What the phone says between two words of the player is
+// only counted on by the clock, so each word is compared with the one before it: that tells a sound that began late from one that stood
+// still. Late: up to `late` seconds of it, and only for the very first sound the phone makes (an emulator just started, whose speaker is
+// not awake yet; run 52978168945: 3.1 s, and never again in that run). Standing still, or loading again, is a fault anywhere.
+async function moves(what, secs = 8, speed = 1, late = 0) {
+  const a = session(), began = Date.now(), seen = [a]; let b = a;
+  while (Date.now() - began < secs * 1000) { await wait(Math.max(0, Math.min(900, secs * 1000 - (Date.now() - began)))); const s = session(); seen.push(s); if (s) b = s; }
+  const took = (Date.now() - began) / 1000;
+  const looks = seen.filter(Boolean), words = looks.filter((s, i) => !i || s.when !== looks[i - 1].when || s.state !== looks[i - 1].state);
+  let start = 0, stood = 0;
+  words.slice(1).forEach((s, i) => { const p = words[i], lag = ((s.when - p.when) * speed) - (s.told - p.told); if (lag > 0.3) { if (late && p.told < 1 && !start) start = lag; else stood += lag; } });
+  const good = !!a && !!b && !!seen.at(-1) && looks.length > seen.length / 2 && looks.every((s) => s.playing && s.title === a.title) && start <= late && stood < 1.5 && Math.abs(b.at - a.at - took * speed + start) < 1.5;
+  if (!say(good, `${what}: it plays and the place moves on`, `${show(a)}; after ${took.toFixed(1)} s ${show(b)}${start ? `; the sound began ${start.toFixed(1)} s late` : ''}${stood ? `; stood still ${stood.toFixed(1)} s` : ''}`)) {
+    console.log(`::group::what the player said\n${seen.map((s) => (s ? `${s.state} ${s.told.toFixed(2)} s, said at ${s.when.toFixed(2)}, speed ${s.speed}` : 'no session')).join('\n')}`);
+    console.log(adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /AudioTrack|AudioFlinger|audio_hw|APM_|ExoPlayer|AudioSink|MediaCodec|MediaSession|MediaFocus|SangatSilent|ReactNativeJS|GC freed|Skipped \d+ frames/i.test(l)).slice(-120).map((l) => l.slice(6, 220)).join('\n') + '\n::endgroup::');
+  }
+  return good;
 }
 const dies = () => adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(PKG) || /FATAL|Exception/.test(l));
 
@@ -106,7 +118,7 @@ try {
   await until(() => find(/^See all recordings|^Play: Test/), 60000);
   await tap(/^See all recordings/, 20); await tap(/^Play: Test long 1$/);
   say(!!(await until(() => { const s = session(); return s?.playing && s.title === 'Test long 1'; }, 30000)), 'a recording of 25 minutes plays', show(session()));
-  fresh(); await moves('normal sound');
+  fresh(); await moves('normal sound', 8, 1, 5);
   say(!made().length, 'normal sound: the step is not in the way at all', told(made()));
 
   await tap(/Open player$/); await wait(1500); shot('player');

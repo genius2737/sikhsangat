@@ -319,8 +319,11 @@ await part('One recording on its own', async () => {
   if (!say(!!s && !s.next && !s.previous, 'it plays, with no Next and no Previous', show(kirtan()))) return;
   key('pause'); say(!!(await until(() => { const k = kirtan(); return !!k?.state && !k.playing; })), 'Pause pauses it', show(kirtan()));
   key('play'); say(!!(await until(() => kirtan()?.playing)), 'Play plays it again', show(kirtan()));
-  await wait(1000);
-  say(holds(), 'the phone was asked for the sound');
+  // The headset's Play starts the sound at once; the app hears of it after that and then asks the phone, like in the part above. On a
+  // busy Android 16 emulator that was later than the one look after a second (31 December 2026 and 2 January 2027; the call right after
+  // it did stop the recording, and only an app that was given the sound hears of a call).
+  const from = Date.now(), asked = await until(holds, 5000, 250);
+  if (!say(!!asked, 'the phone was asked for the sound', `${((Date.now() - from) / 1000).toFixed(1)} s after Play was seen`)) note('audio focus', focus());
   await ring();
   if (!say(!!(await until(quiet, 12000)), 'it stops for a call', show(kirtan()))) note('audio focus', focus());
   adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);
@@ -473,6 +476,35 @@ await part('The completely silent affirmation', async () => {
 });
 
 const SWITCH = /^Positive affirmations/;
+// Only the words, no voice: nothing of the affirmations is heard, so a headset's keys are the kirtan's. The words said PLAYING to the
+// phone like a player, and as the last to say so they got the Pause, which did nothing (BgVoiceService.kt tellPhone, 2 January 2027).
+await part('Only the words of affirmations, over kirtan', async () => {
+  await open('kirtan-library'); await tap(/^See all recordings/, 20); await tap(/^(Play|Pause): Test tone 1$/);
+  if (!(await until(() => kirtan()?.playing, 8000))) await tap(/^(Play|Pause): Test tone 1$/);
+  if (!say(!!(await until(plays, 8000)), 'kirtan plays', show(kirtan()))) return;
+  // The switch itself: the page's title has the same words.
+  const theSwitch = async () => await until(() => nodes().find((n) => hits(n, SWITCH) && n.clickable && n.h > 0), 10000) || await look(SWITCH);
+  await open('affirmations/voice');
+  const on = await theSwitch(); if (on) { press(on); await wait(1500); }
+  const accept = await seen(/^(I understand|OK|Accept|Continue|I agree|Turn on)/i, 4000);
+  if (accept) press(accept);
+  if (!say(!!(await until(() => inFront('BgVoiceService'), 12000)), 'the words are on', nodes().map((n) => n.text || n.desc).join(' | ').slice(0, 250))) return;
+  await wait(3000);
+  const both = () => `${show(kirtan())}; the words: ${show(voice())}`;
+  say(!!(await until(plays, 8000)), 'kirtan plays on beside them', both());
+  const good = [];
+  for (let i = 0; i < 2; i++) { key('pause'); const off = !!(await until(quiet, 8000)); await wait(1500); good.push(off && quiet()); key('play'); good.push(!!(await until(plays, 8000))); await wait(1500); }
+  if (!say(good.every(Boolean), 'a headset: Pause stops the kirtan and Play starts it again, twice', `${good.join()} ${both()}`)) note('who got the keys', adb('logcat', '-d').split('\n').filter((l) => /MediaSessionService: (Media button session|Sending KeyEvent \{ action=ACTION_DOWN)/.test(l)).slice(-12).map((l) => l.slice(6, 170)).join(' / '));
+  say(!voice() && inFront('BgVoiceService'), 'the words stay on, and ask for no key', both());
+  if (!say(!!(await until(holds, 5000, 250)), 'the phone was asked for the sound, so a call stops the kirtan', show(kirtan()))) note('audio focus', focus());
+  // Nothing heard at all: Play is still the kirtan's.
+  key('pause'); await until(quiet, 8000); await home(); await wait(4000);
+  key('play'); say(!!(await until(plays, 8000)), 'with nothing heard, Play goes to the kirtan too', both());
+  key('pause'); await until(quiet, 8000);
+  await open('affirmations/voice'); const off = await theSwitch(); if (off) press(off);
+  say(!!(await until(() => !service('BgVoiceService'), 8000)), 'and Off ends them');
+});
+
 await part('The background voice', async () => {
   await open('affirmations/voice');
   await tap('Voice'); await tap(/^Enable voice/);
@@ -480,7 +512,7 @@ await part('The background voice', async () => {
   await tap(/^Back to sections/);
   const row = nodes().find((n) => hits(n, SWITCH) && n.clickable) || await look(SWITCH);
   if (row) { press(row); await wait(1500); }
-  const accept = await seen(/^(I understand|OK|Accept|Continue|I agree|Turn on)/i, 4000);
+  const accept = inFront('BgVoiceService') ? null : await seen(/^(I understand|OK|Accept|Continue|I agree|Turn on)/i, 4000); // asked once, in the part above
   if (accept) { shot('voice-notice'); press(accept); }
   const on = await until(() => inFront('BgVoiceService'), 12000);
   save('voice-service.txt', service('BgVoiceService'));
@@ -505,6 +537,8 @@ await part('The background voice', async () => {
   say(!!(await until(() => { const v = voice(); return plays() && !!v && !v.playing; }, 12000)), 'it stops when kirtan starts', `${show(kirtan())}; voice ${show(voice())}`);
   key('pause'); say(!!(await until(quiet, 8000)), 'Pause of a headset reaches the kirtan, not the voice', show(kirtan())); await wait(5000);
   say(((v) => !!v && !v.playing)(voice()), 'and does not start again by itself', show(voice()));
+  key('play'); say(!!(await until(plays, 8000)) && !voice()?.playing, 'Play of a headset goes on with the kirtan, not the voice', `${show(kirtan())}; voice ${show(voice())}`);
+  key('pause'); await until(quiet, 8000);
   await open('affirmations/voice'); shot('voice-paused');
   await tap(/^Play$/);
   say(!!(await until(() => voice()?.playing, 8000)), 'Play in the app starts it again', show(voice()));

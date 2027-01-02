@@ -79,6 +79,29 @@ test('kirtan takes the sound "for a moment", as a call does: the helper tells th
   assert.match(svc, /fun given\(key: String\) = intent\.getStringExtra\(key\)\?\.takeIf \{ it\.isNotEmpty\(\) \}/);
   assert.match(svc, /given\("stop"\)\?\.let \{ stopLabel = it \}/);
 });
+test('the keys of a headset: the kirtan keeps them under the words alone; only a voice that is heard takes them (2 Jan 2027)', () => {
+  const kt = (f) => fs.readFileSync('modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/' + f, 'utf8').replace(/\r\n/g, '\n');
+  const svc = kt('BgVoiceService.kt'), tell = svc.slice(svc.indexOf('private fun tellPhone()'), svc.indexOf('private val keys'));
+  // No session at all without sound: one that only says "paused" or "not active" can still be given the key.
+  assert.match(tell, /^private fun tellPhone\(\) \{\n    if \(!running \|\| !sound\) \{ session\?\.release\(\); session = null; return \}/);
+  assert.equal(svc.match(/MediaSession\(this/g).length, 1, 'made in one place only');
+  assert.equal(svc.match(/setPlaybackState/g).length, 1, 'and the phone is told in that place only');
+  assert.match(svc, /applyWake\(\)\n    tellPhone\(\)\n    show\(false\)/);
+  assert.match(svc, /if \(!on && svc != null\) svc\.handler\.post \{ if \(!sound\) svc\.tellPhone\(\) \}/, 'the voice turned off while it runs');
+  assert.match(kt('BgVoiceModule.kt'), /Function\("setSound"\) \{ on: Boolean -> BgVoiceService\.heard\(on\); true \}/);
+  // A session with nothing behind it swallows the key: Pause and Play do what the notification's buttons do.
+  assert.match(tell, /setCallback\(keys, handler\)/);
+  const keys = svc.slice(svc.indexOf('private val keys'), svc.indexOf('fun applyWake'));
+  assert.match(keys, /override fun onPlay\(\) \{ interrupted = false; onAction\?\.invoke\("play"\); setPlaying\(true\) \}/);
+  assert.match(keys, /override fun onPause\(\) \{ interrupted = false; setPlaying\(false\); onAction\?\.invoke\("pause"\) \}/);
+  assert.doesNotMatch(keys, /end\(/, 'no key turns it off');
+  // The website has one place for these keys, and the players' sound mode is not changed under a recording: a call must stop it.
+  const tsx = fs.readFileSync('src/affirmations/BackgroundVoice.tsx', 'utf8').replace(/\r\n/g, '\n');
+  assert.match(tsx, /if \(!live \|\| !heard \|\| kirtan \|\| Platform\.OS !== 'web'/);
+  assert.match(tsx, /if \(!live \|\| !sounds \|\| kirtan\) return;\n    setAudioModeAsync\(VOICE_AUDIO_MODE\)/);
+  assert.equal(tsx.match(/setAudioModeAsync\(VOICE_AUDIO_MODE\)/g).length, 2, 'there, and around the start of a sound of its own');
+  assert.match(tsx, /play\(\);\n    if \(now\.current\.kirtan\) setAudioModeAsync\(PLAYBACK\)/);
+});
 test('H16: nothing speaks quieter under other sound any more, in the app or in the Android helper', () => {
   const kt = (f) => fs.readFileSync('modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/' + f, 'utf8');
   const tsx = fs.readFileSync('src/affirmations/BackgroundVoice.tsx', 'utf8');
