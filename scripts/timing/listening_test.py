@@ -7,6 +7,7 @@ Results heard from the voice alone (round 2) are another way of listening to the
 after the first one had a yes. The Gurbani lines on the page are those of lines.json, letter for letter.
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -111,6 +112,8 @@ def main(argv=None):
     data = dict(test=test['test'], picks=[dict(id=i, title=known[i]['title'], ragi=known[i]['ragi'], own=known[i]['own'], audio=Path(os.path.abspath(known[i]['file'])).as_uri(), **timed(home / i)) for i in picks])
     text = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     page = (Path(__file__).resolve().parent / 'listen.html').read_text(encoding='utf-8').replace('/*DATA*/', text)
+    font = Path(__file__).resolve().parents[2] / 'assets' / 'fonts' / 'TiroGurmukhi_400Regular.ttf'  # the app's own letters; Windows' where it is missing
+    page = page.replace('/*FONT*/', f"@font-face{{font-family:Tiro;src:url(data:font/ttf;base64,{base64.b64encode(font.read_bytes()).decode()})}}" if font.is_file() else '')
     place.mkdir(exist_ok=True)
     write(place / 'listen.html', page)
     write(place / 'tests.json', json.dumps(tests, indent=1))

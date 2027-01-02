@@ -166,7 +166,7 @@ export default function Sing() {
     heard.current = []; jumps.current = []; lastLine.current = -1; endedAt.current = null; skipping.current = null;
     setScores([]); setFlash(null); setTake(null); setSinger(null); setMicLive(false); setTesting(false); setSaved(''); setOffset(0);
     let m: typeof mic = 'off';
-    if (record || on('sing_guide')) { const a = await askMic(); m = a === 'granted' ? 'on' : a; }
+    if (record || tune) { const a = await askMic(); m = a === 'granted' ? 'on' : a; }
     if (tok !== session.current) return;
     setMic(m);
     from.current = at;
@@ -405,7 +405,7 @@ export default function Sing() {
               </View>
             </View>
           ) : null}
-          <Tx v="small" style={{ color: t.onNavySub }} text={`${sp ? ct("Each word goes bold at the moment the ragi sings it (measured from the ragi's own voice).") : ct("The words fill along the ragi's tune: this recording has line timings only, so the fill follows the singing closely, not word by word.")} ${ct('The microphone is used to show your note and score you; your recording stays on this device.')}`} />
+          <Tx v="small" style={{ color: t.onNavySub }} text={!tune ? ct('The words fill from the start to the end of each line. This recording has no tune guide yet, so there is no score. If you record yourself, your recording stays on this device.') : `${sp ? ct("Each word goes bold at the moment the ragi sings it (measured from the ragi's own voice).") : ct("The words fill along the ragi's tune: this recording has line timings only, so the fill follows the singing closely, not word by word.")} ${ct('The microphone is used to show your note and score you; your recording stays on this device.')}`} />
         </Card>
         <SectionTitle title={ct('The words (tap a line to start there)')} />
         <Card tone="navy" style={[cardStyle, { gap: 2, marginTop: 0 }]}>
@@ -451,6 +451,7 @@ export default function Sing() {
           <Tx v="title" style={{ color: t.onNavy }} text={score != null ? ct('Score {score}  ·  Grade {grade}', { score, grade: grade(score) ?? '' }) : ct('Well done')} />
           <Text style={[typo('body', title), { color: t.onNavySub }]}>{title}</Text>
           <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={score != null ? (scoredLines === 1 ? ct("On the ragi's tune {score}% of the time your voice was heard, over one line.", { score }) : ct("On the ragi's tune {score}% of the time your voice was heard, over {n} lines.", { score, n: scoredLines }))
+            : !tune ? ct('This recording has no tune guide yet, so there is no score.')
             : mic === 'denied' ? ct('The microphone was not allowed, so no score: allow it in the phone or browser settings to be scored.')
               : mic === 'unavailable' ? ct('The microphone could not be used here, so no score.')
                 : ct('Too little singing was heard to give a score. Sing a little louder, with headphones on.')} />
@@ -520,8 +521,8 @@ export default function Sing() {
           <Text style={[typo('label', title), { color: t.onNavySub, flex: 1 }]} numberOfLines={1}>{title}</Text>
           <Text style={[typo('label', ct('Score {score}', { score: 0 })), { color: t.accent }]} accessibilityLabel={score != null ? ct('Score {score}', { score }) : ct('No score yet')}>{score != null ? ct('Score {score}', { score }) : ' '}</Text>
         </View>
-        {/* The pitch lane: the ragi's notes scroll in from the right; the line marks now; your note is the dot. */}
-        <View onLayout={(e) => setLaneW(Math.round(e.nativeEvent.layout.width))} accessible
+        {/* The pitch lane: the ragi's notes scroll in from the right; the line marks now; your note is the dot. Not there without a tune. */}
+        {tune ? <View onLayout={(e) => setLaneW(Math.round(e.nativeEvent.layout.width))} accessible
           accessibilityLabel={singer != null && k >= 0 ? (onLaneNow(singer, matched[k] ?? null, now) ? ct('Your note is on the tune') : ct('Your note is off the tune')) : ct("The ragi's tune")}
           style={{ height: LANE_H, marginTop: 10, borderRadius: radius.chip, overflow: 'hidden' }}>
           {laneW ? (
@@ -532,7 +533,7 @@ export default function Sing() {
               {mic === 'on' ? trail.map((h, i) => <Circle key={i} cx={xOf(h.t)} cy={yOf(foldInto(h.midi as number, range.low, range.high))} r={i === trail.length - 1 ? 6 : 2.5} fill={t.onNavy} opacity={i === trail.length - 1 ? 1 : 0.5} />) : null}
             </Svg>
           ) : null}
-        </View>
+        </View> : null}
         {/* The words. */}
         <View style={{ minHeight: 150, justifyContent: 'center', marginTop: 16 }}>
           {cd != null ? <Text style={[type.display, { color: t.accent, textAlign: 'center' }]} accessibilityLiveRegion="polite">{cd}</Text> : null}
