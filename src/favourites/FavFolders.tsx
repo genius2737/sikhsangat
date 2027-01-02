@@ -113,7 +113,7 @@ export default function FavFolders({ items, more, moreCount = 0, children }: { i
   const parts = isNitnem ? [] : partsOf(list);
   const rowIn = (within: Shown[], headed: boolean) => (i: Shown) => {
     const m = i.gone ? null : media.look(i.key, i.title);
-    const about = headed && m ? m.note || i.note || i.sub || '' : headed ? i.note || i.sub || '' : '';
+    const about = headed && m ? (m.lists ? i.note || i.sub || m.note : m.note || i.note || i.sub) || '' : headed ? i.note || i.sub || '' : '';
     return (
     <View key={i.key} style={{ borderBottomWidth: 1, borderBottomColor: t.line }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8 }}>

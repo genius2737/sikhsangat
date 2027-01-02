@@ -219,8 +219,7 @@ export default function BackgroundVoiceSettings() {
             <Label>{L(V.size)}</Label>
             <Stepper label={L(V.size)} text={`${sz}`} minusLabel={L(V.smaller)} plusLabel={L(V.bigger)} atMin={sz <= SIZE_RANGE.min} atMax={sz >= SIZE_RANGE.max}
               onMinus={() => setEverywhere({ size: sz - 2 })} onPlus={() => setEverywhere({ size: sz + 2 })} />
-            <Label>{L(V.colour)}</Label>
-            <Choice label={L(V.colour)} value={ev.colour} options={COLOURS.map((c) => [c, L(V.colours[c])])} onChange={(c) => setEverywhere({ colour: c })} />
+            <Choice titled label={L(V.colour)} value={ev.colour} options={COLOURS.map((c) => [c, L(V.colours[c])])} onChange={(c) => setEverywhere({ colour: c })} />
             <Label>{L(V.transparency)}</Label>
             <Stepper label={L(V.transparency)} text={`${Math.round(op * 100)}%`} minusLabel={L(V.fainter)} plusLabel={L(V.clearer)} atMin={op <= 0.04} atMax={op >= CAPS.maxOpacity}
               onMinus={() => setEverywhere({ opacity: Math.max(0.04, op - 0.02) })} onPlus={() => setEverywhere({ opacity: Math.min(CAPS.maxOpacity, op + 0.02) })} />
@@ -243,25 +242,21 @@ export default function BackgroundVoiceSettings() {
         return (
           <>
             <Toggle label={L(V.enableVoice)} value={vp.voiceOn} onChange={(v) => setBgVoice({ voiceOn: v })} />
-            <Label>{L(V.loud)}</Label>
-            <Choice label={L(V.loud)} value={vp.loud} options={LOUDS.filter((x) => x !== 'silent' || CAN_SILENT_LINE).map((x) => [x, L(V.louds[x])])} onChange={(x) => { const go = () => setBgVoice(x === 'heard' ? { loud: x } : { loud: x, voiceOn: true }); if (x === 'silent') warn.before(go); else go(); }} />
+            <Choice titled label={L(V.loud)} value={vp.loud} options={LOUDS.filter((x) => x !== 'silent' || CAN_SILENT_LINE).map((x) => [x, L(V.louds[x])])} onChange={(x) => { const go = () => setBgVoice(x === 'heard' ? { loud: x } : { loud: x, voiceOn: true }); if (x === 'silent') warn.before(go); else go(); }} />
             {isBehind(vp) ? <Help>{L(V.behindNote)}</Help> : null}
             {vp.loud === 'silent' ? <><Help>{L(V.silentWhat)}</Help><AboutSilent onPress={warn.read} /></> : null}
             {warn.sheet}
-            <Label>{L(V.voiceSource)}</Label>
-            <Choice label={L(V.voiceSource)} value={vp.source} options={[['device', L(wide ? V.sources.device : V.sources.phone)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
+            <Choice titled label={L(V.voiceSource)} value={vp.source} options={[['device', L(wide ? V.sources.device : V.sources.phone)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
             <Help>{vp.source === 'device' ? L(V.computerVoiceNote) : `${L(V.mineNote)} ${ownCount}/${pool.length}`}</Help>
             {vp.source === 'device' ? (
               voices && !voices.length ? <Help>{L(V.noSpeech)}</Help> : !voiceList.length ? null : (
                 <>
-                  <Label>{L(V.chooseVoice)}</Label>
-                  <Choice label={L(V.chooseVoice)} value={voiceList.some((v) => v.identifier === vp.voiceId) ? vp.voiceId : ''} options={[['', L(V.defaultVoice)], ...voiceList.map((v) => [v.identifier, `${v.name} (${v.language})`] as [string, string])]} onChange={(id) => setBgVoice({ voiceId: id })} />
+                  <Choice titled label={L(V.chooseVoice)} value={voiceList.some((v) => v.identifier === vp.voiceId) ? vp.voiceId : ''} options={[['', L(V.defaultVoice)], ...voiceList.map((v) => [v.identifier, `${v.name} (${v.language})`] as [string, string])]} onChange={(id) => setBgVoice({ voiceId: id })} />
                 </>
               )
             ) : null}
             {vp.voiceOn && toRead.length && voices?.length ? <VoiceNote texts={toRead} /> : null}
-            <Label>{L(V.voiceSpeed)}</Label>
-            <Choice label={L(V.voiceSpeed)} value={vp.speed} options={VOICE_SPEEDS.map((s) => [s, L(V.speeds[s])])} onChange={(s) => setBgVoice({ speed: s })} />
+            <Choice titled label={L(V.voiceSpeed)} value={vp.speed} options={VOICE_SPEEDS.map((s) => [s, L(V.speeds[s])])} onChange={(s) => setBgVoice({ speed: s })} />
             {testing && vp.loud === 'silent' ? <SoundBars levels={test.levels} at={test.at} label={L(V.bars)} /> : null}
             <Button title={testing ? L(V.testing) : L(V.testVoice)} tone="ghost" onPress={testVoice} disabled={testing || !by || (voices !== null && !voices.length)} />
           </>
@@ -330,8 +325,7 @@ export default function BackgroundVoiceSettings() {
                   onMinus={() => setAll({ schedule: { ...a.schedule, end: step(a.schedule.end, -30) } })} onPlus={() => setAll({ schedule: { ...a.schedule, end: step(a.schedule.end, 30) } })} />
               </>
             ) : null}
-            <Label>{L(V.stopBelow)}</Label>
-            <Choice label={L(V.stopBelow)} value={a.stopBelow} options={BATTERY_STOPS.map((n) => [n, n === 0 ? L(V.noBatteryStop) : `${n}%`] as [number, string])} onChange={(n) => setAll({ stopBelow: n })} />
+            <Choice titled label={L(V.stopBelow)} value={a.stopBelow} options={BATTERY_STOPS.map((n) => [n, n === 0 ? L(V.noBatteryStop) : `${n}%`] as [number, string])} onChange={(n) => setAll({ stopBelow: n })} />
           </>
         );
       }

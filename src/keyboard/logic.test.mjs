@@ -365,7 +365,11 @@ test('the Ang box takes Hindi digits too', () => assert.deepEqual(parseAng('७�
 test('a Hindi hint in an empty box is drawn in the Hindi face (30 Dec 2026)', () => {
   // "इस फ़ोल्डर में खोजें" in Saved was asked of a face with no Hindi letters, and showed as empty squares where the device has none.
   const box = readFileSync(new URL('./Keyboard.tsx', import.meta.url), 'utf8');
-  assert.match(box, /const script = typed \|\| \(!value && \/\[\\u0900-\\u097F\]\/\.test\(props\.placeholder \?\? ''\) \? 'hi' : ''\);/);
+  const rule = /const script = typed \|\| \(!value && \/(\[[^\]]+\])\/\.test\(props\.placeholder \?\? ''\) \? 'hi' : ''\);/.exec(box);
+  assert.ok(rule); const hindi = new RegExp(rule[1]);
+  assert.ok(hindi.test('इस फ़ोल्डर में खोजें')); assert.ok(hindi.test('अ'));
+  // The danda ends a Punjabi sentence too: such a hint (the description of a Kirat post) keeps the app's face, which has Gurmukhi.
+  assert.ok(!hindi.test('ਕੰਮ ਬਾਰੇ ਦੱਸੋ। ਥਾਂ ਅਤੇ ਸਮਾਂ॥')); assert.ok(!hindi.test('Search'));
   assert.match(box, /if \(!script\) return <TextInput ref=\{setRef\} \{\.\.\.props\} style=\{style\} \/>;/);
 });
 

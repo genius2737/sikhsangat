@@ -2884,7 +2884,6 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhNet playlist | SikhNet ਦੀ ਸੂਚੀ | SikhNet की सूची |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | full film, in English | ਪੂਰੀ ਫ਼ਿਲਮ, ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ | पूरी फ़िल्म, अंग्रेज़ी में |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | short film, in English | ਛੋਟੀ ਫ਼ਿਲਮ, ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ | छोटी फ़िल्म, अंग्रेज़ी में |
-| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | slow | ਹੌਲੀ | धीमा |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | longer | ਹੋਰ ਲੰਮਾ | और लंबा |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | a favourite | ਮਨਪਸੰਦ | मनपसंद |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Blessings | ਬਖ਼ਸ਼ਿਸ਼ | बख़्शिश |
@@ -6214,7 +6213,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
 | app/affirmations/play.tsx:158 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:246 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
-| app/affirmations/settings.tsx:158 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/settings.tsx:156 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:97 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:126 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
@@ -6271,9 +6270,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:43 | label | ${words[0]}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
-| src/affirmations/components.tsx:97 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
-| src/affirmations/components.tsx:98 | label | ${S.volumeDown}: ${label} |
-| src/affirmations/components.tsx:100 | label | ${S.volumeUp}: ${label} |
+| src/affirmations/components.tsx:101 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
+| src/affirmations/components.tsx:102 | label | ${S.volumeDown}: ${label} |
+| src/affirmations/components.tsx:104 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:55 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |

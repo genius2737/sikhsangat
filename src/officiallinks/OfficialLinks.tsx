@@ -140,7 +140,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     );
     if (reading) return <View key={r.id}>{pressable}</View>; // a page to read, not a recording
     const save = plays ? saveListen(toPlayerItem(r, list), API_URL) : saveLink(r.url, r.title, (tapAction(r) === 'embed' && plainName(r.credit)) || r.group || plainName(r.site), { video: list === 'videos_links', server: API_URL });
-    return <WithSave key={r.id} item={save}>{pressable}</WithSave>;
+    return <WithSave key={r.id} item={save} name={name}>{pressable}</WithSave>;
   };
 
   return (

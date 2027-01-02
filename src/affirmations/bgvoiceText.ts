@@ -88,7 +88,7 @@ export const V = {
   perHour: { en: 'per hour', pa: 'ਪ੍ਰਤੀ ਘੰਟਾ', hi: 'प्रति घंटा' },
   // Voice
   enableVoice: { en: 'Enable voice when affirmations are running', pa: 'ਸ਼ਬਦ ਚੱਲਣ ਵੇਲੇ ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ', hi: 'शब्द चलने पर आवाज़ चालू करें' },
-  voiceSource: { en: 'Voice', pa: 'ਆਵਾਜ਼', hi: 'आवाज़' },
+  voiceSource: { en: 'Whose voice', pa: 'ਕਿਸ ਦੀ ਆਵਾਜ਼', hi: 'किसकी आवाज़' },
   sources: {
     device: { en: 'Computer voice', pa: 'ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼', hi: 'कंप्यूटर की आवाज़' },
     phone: { en: "Phone's voice", pa: 'ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼', hi: 'फ़ोन की आवाज़' }, // the same voice on a phone, which is no computer to its owner
