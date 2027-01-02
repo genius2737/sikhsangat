@@ -88,7 +88,8 @@ await test('(f) an address ending in /index goes to its screen, not the not-foun
 await test('(a) word and line timing for a known track without any is a 200 "none", never a 404', () => {
   const s = read('backend/server.js');
   assert.match(s, /parts\[4\] === 'words'\) \{[\s\S]{0,400}\? 200 : 404, index && index\.track\(parts\[3\]\) \? \{ id: parts\[3\], none: true \}/);
-  assert.match(s, /parts\[4\] === 'lines'\) \{[\s\S]{0,400}\? 200 : 404, index && index\.track\(parts\[3\]\) \? \{ id: parts\[3\], none: true \}/);
+  // Known: a track of the Library, or one of the owner's own recordings.
+  assert.match(s, /parts\[4\] === 'lines'\) \{\s*const known = !!\(index && index\.track\(parts\[3\]\)\) \|\| !!ownKirtan\(parts\[3\]\);[\s\S]{0,200}known \? 200 : 404, known \? \{ id: parts\[3\], none: true \}/);
 });
 await test('(c) a station that failed or stalled shows the plain message and a Try again button', () => {
   const np = read('src/listen/NowPlaying.tsx');
