@@ -1,20 +1,19 @@
 """python3 test_keep_going.py : keep_going.py against a temporary folder that looks like the PC's, with the real loop of
 kirtan_remaining.py (handed over from the PC) and stand-ins for Windows, the internet and the sound model. Linux only.
-KIRTAN_REMAINING=<path of kirtan_remaining.py> and, for the process that runs on the PC now, KEEP_GOING_1JAN=<its keep_going.py>."""
+"""
 import json
 import os
 import signal
 import subprocess
 import sys
 import tempfile
-import textwrap
 import time
 import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LOOP = Path(os.environ.get('KIRTAN_REMAINING', str(HERE / 'kirtan_remaining.py')))
-OLD = Path(os.environ.get('KEEP_GOING_1JAN', ''))
+LOOP = HERE / 'kirtan_remaining.py'
+OLD = HERE / 'testdata' / 'keep_going-1jan.py'  # what runs on the PC since 1 January 2027
 
 # Starts a keep_going.py as Windows would, with the stand-ins put in first. plan.json says what each recording gives:
 # {"first": {id: [grade, lit]}, "voice": {...}, "secs": s per recording}. Every recording worked on is a line of calls.txt.
@@ -68,7 +67,7 @@ exec(compile(script.read_text(), str(script), "exec"), {"__file__": str(script),
 T1, T2 = 'Sangat Saathi kirtan timing', 'Sangat Saathi kirtan timing 2'
 
 
-@unittest.skipUnless(LOOP.is_file() and sys.platform == 'linux', 'needs kirtan_remaining.py (KIRTAN_REMAINING=...) and Linux')
+@unittest.skipUnless(sys.platform == 'linux', 'needs Linux')
 class Rounds(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
@@ -129,7 +128,6 @@ class Rounds(unittest.TestCase):
         said = self.end(self.go(None, 'status')); self.assertIn('Grades: A 3, B 3, C 1', said); self.assertIn('3 became better', said)
         before = self.calls(); self.end(self.go()); self.assertEqual(self.calls(), before, 'started again: nothing is made twice')
 
-    @unittest.skipUnless(OLD.is_file(), 'needs KEEP_GOING_1JAN')
     def test_the_process_of_1_january_goes_on_undisturbed_and_round_2_follows(self):
         ids = [f'{n:012x}' for n in range(1, 7)]; self.library([(i, f'R{i}') for i in ids]); self.plan(first={i: ['B', .6] for i in ids}, voice={ids[0]: ['A', .9]}, secs=.5)
         script = self.h / 'keep_going.py'; script.write_bytes(OLD.read_bytes())
