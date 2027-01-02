@@ -60,6 +60,7 @@ test('Save on the docked player keeps the title of the source, and says the one 
   openInPage(YT, { title: 'A' }); assert.equal('kept' in inPageNow(), false); setInPagePlay(false);
   const src = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
   assert.match(src('./Sheet.tsx'), /<SaveButton name=\{title\} item=\{now\.save \?\? saveLink\(now\.url, now\.kept \|\| title,/);
+  assert.match(src('./Sheet.tsx'), /e\.key === 'Escape' && !document\.querySelector\('\[aria-modal="true"\]'\)\) closeInPage\(\)/, 'Escape in the box of folders does not close the video');
   assert.match(src('../listen/EmbedCard.tsx'), /saveLink\(station\.embed \|\| station\.url, station\.kept \|\| station\.title\)/);
   assert.match(src('../officiallinks/OfficialLinks.tsx'), /openLink\(r\.url, \{ title: nameOf\(r\), kept: r\.title,/);
   assert.match(src('../officiallinks/OfficialLinks.tsx'), /\{ title: nameOf\(n\), go:/, 'the next video by the name its row has');

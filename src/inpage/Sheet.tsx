@@ -30,7 +30,8 @@ export default function InPageSheet() {
   useEffect(() => {
     if (!open) return;
     if (Platform.OS === 'web') {
-      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closeInPage(); };
+      // With a box over the page (the folders of Save), Escape closes that box, and the video plays on.
+      const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) closeInPage(); };
       window.addEventListener('keydown', key);
       return () => window.removeEventListener('keydown', key);
     }

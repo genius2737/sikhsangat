@@ -631,7 +631,7 @@ export default [
     'Choose how the lines sound and look, and when they stop.',
     'ਚੁਣੋ ਕਿ ਲਾਈਨਾਂ ਕਿਵੇਂ ਸੁਣਨ ਅਤੇ ਦਿਸਣ, ਅਤੇ ਕਦੋਂ ਰੁਕਣ।',
     'चुनें कि लाइनें कैसे सुनाई और दिखाई दें, और कब रुकें।'), [
-    s('Voice', { k: 'dropdown', label: 'Voice', items: ['No voice', "Phone's voice", 'My own voice'], pick: 1 }, w(
+    s('Voice', { k: 'dropdown', label: w('Whose voice', 'ਕਿਸ ਦੀ ਆਵਾਜ਼', 'किसकी आवाज़'), items: ['No voice', "Phone's voice", 'My own voice'], pick: 1 }, w(
       'Choose words only, your phone’s voice, or the lines you recorded yourself. The volume buttons are just below.',
       'ਸਿਰਫ਼ ਸ਼ਬਦ, ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼, ਜਾਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡ ਕੀਤੀਆਂ ਲਾਈਨਾਂ ਚੁਣੋ। ਆਵਾਜ਼ ਵੱਧ-ਘੱਟ ਕਰਨ ਦੇ ਬਟਨ ਹੇਠਾਂ ਹੀ ਹਨ।',
       'सिर्फ़ शब्द, फ़ोन की आवाज़, या अपनी रिकॉर्ड की हुई लाइनें चुनें। आवाज़ कम-ज़्यादा करने के बटन नीचे ही हैं।'), { at: 'top', on: ['affirmations'] }),

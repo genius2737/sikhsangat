@@ -2451,6 +2451,9 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Nothing found. Try other words. | ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ। ਹੋਰ ਸ਼ਬਦ ਅਜ਼ਮਾਓ। | कुछ नहीं मिला। दूसरे शब्द आज़माएँ। |
 | app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Could not reach the Library. Check your internet. | ਲਾਇਬ੍ਰੇਰੀ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕੇ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ। | लाइब्रेरी तक नहीं पहुँच सके। अपना इंटरनेट देखें। |
 | app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Mode | ਢੰਗ | ढंग |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Whose voice | ਕਿਸ ਦੀ ਆਵਾਜ਼ | किसकी आवाज़ |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | How it sounds | ਕਿਵੇਂ ਸੁਣੇ | कैसे सुनाई दे |
+| app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | While playing | ਚੱਲਣ ਵੇਲੇ | चलते समय |
 | app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Show the Experimental Silent mode | ਪਰਖ ਅਧੀਨ "ਚੁੱਪ" ਢੰਗ ਦਿਖਾਓ | परीक्षण वाला "मौन" ढंग दिखाएँ |
 | app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Experimental: the voice is very quiet, so you may barely hear it, and its effects are not scientifically proven. | ਪਰਖ ਅਧੀਨ: ਆਵਾਜ਼ ਬਹੁਤ ਹੌਲੀ ਹੈ, ਇਸ ਲਈ ਮੁਸ਼ਕਲ ਨਾਲ ਸੁਣਾਈ ਦੇ ਸਕਦੀ ਹੈ, ਅਤੇ ਇਸ ਦਾ ਅਸਰ ਵਿਗਿਆਨਕ ਤੌਰ ਤੇ ਸਾਬਤ ਨਹੀਂ ਹੈ। | परीक्षण के तौर पर: आवाज़ बहुत धीमी है, इसलिए मुश्किल से सुनाई दे सकती है, और इसका असर वैज्ञानिक रूप से सिद्ध नहीं है। |
 | app/affirmations/settings.tsx (Positive affirmations: Sound and look) (NEW DRAFT) | Soft noise (made by the app) | ਮੱਧਮ ਆਵਾਜ਼ (ਐਪ ਦੀ ਬਣਾਈ) | मद्धम आवाज़ (ऐप की बनाई) |
@@ -2854,6 +2857,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC kirtan recordings by ragi | SGPC ਦਾ ਕੀਰਤਨ, ਰਾਗੀ ਅਨੁਸਾਰ | SGPC का कीर्तन, रागी अनुसार |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC kirtan recordings by date | SGPC ਦਾ ਕੀਰਤਨ, ਤਾਰੀਖ਼ ਅਨੁਸਾਰ | SGPC का कीर्तन, तारीख़ अनुसार |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC Puratan Kirtan | SGPC ਦਾ ਪੁਰਾਤਨ ਕੀਰਤਨ | SGPC का पुरातन कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Sampuran Rehiraas Sahib | ਸੰਪੂਰਨ ਰਹਰਾਸਿ ਸਾਹਿਬ | संपूर्ण रहरासि साहिब |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Artist Nitnem | ਕਲਾਕਾਰਾਂ ਦਾ ਨਿਤਨੇਮ | कलाकारों का नितनेम |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Gurbani Paath | ਗੁਰਬਾਣੀ ਪਾਠ | गुरबाणी पाठ |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Paath | SikhLive ਪਾਠ | SikhLive पाठ |
