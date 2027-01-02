@@ -1,9 +1,8 @@
 """python3 test_keep_going.py : keep_going.py against a temporary folder that looks like the PC's, with the real loop of
-kirtan_remaining.py (handed over from the PC) and stand-ins for Windows, the internet and the sound model. Linux only.
+kirtan_remaining.py (handed over from the PC) and stand-ins for the internet and the sound model, and for Windows when it runs on Linux.
 """
 import json
 import os
-import signal
 import subprocess
 import sys
 import tempfile
@@ -21,16 +20,18 @@ DRIVER = '''
 import ctypes, json, os, subprocess, sys, time, types
 from pathlib import Path
 script = Path(sys.argv[1]); H = script.parent; R = H.parent; plan = json.loads((H / "plan.json").read_text())
-class W:
-    def __getattr__(s, n): return lambda *a: 0
-ctypes.windll = types.SimpleNamespace(kernel32=W())
+if os.name != "nt":
+    class W:
+        def __getattr__(s, n): return lambda *a: 0
+    ctypes.windll = types.SimpleNamespace(kernel32=W())
 os.environ.update(TIMING_APPROOT=str(R), TIMING_HOME=str(R / "timing"), KR_HOME=str(H), KR_LIBRARY=str(R / "overnight/live-data/library.json"), KR_DATA_DIRS=str(R / "overnight/live-data"))
 sys.path.insert(0, str(H / "app/scripts/timing")); sys.dont_write_bytecode = True
 import kirtan_remaining as kr
 def ticks(pid):
     try: return int(open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[19]) * 100000
     except OSError: return None
-kr._start_ticks = ticks; kr.POLL_SECONDS = .05; kr.free_memory = lambda: plan.get("free", 9) << 30
+if os.name != "nt": kr._start_ticks = ticks
+kr.POLL_SECONDS = .05; kr.free_memory = lambda: plan.get("free", 9) << 30
 def real_worker(voice_only=False, threads=2):
     def work(row):
         tid, kind = row["id"], "voice" if voice_only else "first"
@@ -67,16 +68,18 @@ exec(compile(script.read_text(), str(script), "exec"), {"__file__": str(script),
 T1, T2 = 'Sangat Saathi kirtan timing', 'Sangat Saathi kirtan timing 2'
 
 
-@unittest.skipUnless(sys.platform == 'linux', 'needs Linux')
+SEP = 'Scripts/python.exe' if os.name == 'nt' else 'bin/python'
+
+
 class Rounds(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
         self.root = Path(t.name); self.h = self.root / 'timing-kirtan-remaining'; self.kids = []
         live = self.root / 'overnight/live-data'; app = self.h / 'app/scripts/timing'; files = self.root / 'audio-library/files'
-        for d in (live, app, files, self.root / 'own', self.root / 'timing/state', self.root / 'timing/sep-venv/bin'): d.mkdir(parents=True)
+        for d in (live, app, files, self.root / 'own', self.root / 'timing/state', (self.root / 'timing/sep-venv' / SEP).parent): d.mkdir(parents=True)
         (app / 'kirtan_remaining.py').write_bytes(LOOP.read_bytes())
         for f in ('stems.py', 'separate.py'): (app / f).write_text('')
-        (self.root / 'timing/sep-venv/bin/python').write_text('')
+        (self.root / 'timing/sep-venv' / SEP).write_text('')
         (self.h / 'keep_going.json').write_text('\ufeff{"path": ["/nowhere"]}', encoding='utf-8')
         (self.root / 'driver.py').write_text(DRIVER)
         self.live, self.files = live, files
@@ -150,7 +153,7 @@ class Rounds(unittest.TestCase):
     def test_killed_in_the_middle_and_started_again(self):
         ids = [f'{n:012x}' for n in range(1, 6)]; self.library([(i, 'R') for i in ids]); self.plan(first={i: ['B', .6] for i in ids}, voice={i: ['A', .9] for i in ids}, secs=.25)
         for kill_at in (3, 7, 9):  # in round 1, then twice in round 2
-            p = self.go(); self.wait(lambda: len(self.calls()) >= kill_at); p.send_signal(signal.SIGKILL); p.wait(); (self.h / 'busy').unlink(missing_ok=True)
+            p = self.go(); self.wait(lambda: len(self.calls()) >= kill_at); p.kill(); p.wait(); (self.h / 'busy').unlink(missing_ok=True)
         (self.h / '_stems' / 'x').mkdir(parents=True); (self.h / '_stems/x/vocals.wav').write_bytes(b'x')
         (self.h / '_state/done' / f'{ids[1]}.json').write_text('')  # cut off while it was written
         self.end(self.go())
@@ -184,12 +187,13 @@ class Rounds(unittest.TestCase):
 
     def test_the_voice_tool_missing_or_broken_loses_nothing(self):
         ids = [f'{n:012x}' for n in range(1, 21)]; self.library([(i, f'R{i}') for i in ids]); self.plan(first={i: ['B', .6] for i in ids}, voice={i: 'fail' for i in ids})
-        sep = self.root / 'timing/sep-venv/bin/python'; sep.unlink(); self.end(self.go()); self.assertIn('not found', self.end(self.go(None, 'status'))); self.assertFalse(self.text('tasks-removed.txt'))
+        sep = self.root / 'timing/sep-venv' / SEP; sep.unlink(); self.end(self.go()); self.assertIn('not found', self.end(self.go(None, 'status'))); self.assertFalse(self.text('tasks-removed.txt'))
         sep.write_text(''); (self.h / '_state/voice-trouble.json').unlink()
         for _ in range(4): self.end(self.go())
         self.assertIn('rests for a day', self.log()); self.assertEqual(list((self.h / '_state/done-voice').glob('*.json')), []); n = len(self.calls()); self.end(self.go()); self.assertEqual(len(self.calls()), n, 'not tried again the same day')
         self.assertIn('vocal separation failed', self.end(self.go(None, 'status'))); (self.h / '_state/voice-trouble.json').unlink(); self.plan(first={}, voice={i: ['A', .9] for i in ids}); self.end(self.go()); self.assertEqual([self.grade(i) for i in ids], ['A'] * 20)
 
+    @unittest.skipIf(os.name == 'nt', 'the stand-in separator is a shell script')
     def test_the_real_worker_hears_the_voice_alone_and_writes_beside_the_first_result(self):
         # The PC's own real_worker and stems.py; only the sound model, the separator and the search for the shabad are stand-ins.
         i = 'a' * 12; self.library([(i, 'R')]); self.plan(real=True); app = self.h / 'app/scripts'; (app / 'kirtan-sync').mkdir()

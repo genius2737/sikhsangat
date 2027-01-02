@@ -26,8 +26,8 @@ try {
   assert.match(deploy('--answers', 'all good').out, /STOPPED: the answers could not be read/);
 
   // ---- the page
-  const py = (...x) => spawnSync('python3', ['-B', path.join(__dirname, 'listening_test.py'), '--home', home, ...x], { encoding: 'utf8' });
-  const hasPy = spawnSync('python3', ['--version']).status === 0;
+  const PY = process.platform === 'win32' ? 'python' : 'python3', py = (...x) => spawnSync(PY, ['-B', path.join(__dirname, 'listening_test.py'), '--home', home, ...x], { encoding: 'utf8' });
+  const hasPy = spawnSync(PY, ['--version']).status === 0;
   const testsFile = path.join(home, 'listening-test', 'tests.json'), T = () => JSON.parse(fs.readFileSync(testsFile, 'utf8'));
   if (hasPy) {
     let r = py(); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /ready with 10 kirtans/);
