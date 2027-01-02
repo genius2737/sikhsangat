@@ -9,6 +9,7 @@ import { plainName } from '../links/videoWords.ts';
 import { shownName } from '../../backend/ragidisplay.js';
 import { opensAsRecordings } from '../pageaudio/logic.ts';
 import { writtenDate } from '../chrome/dates.ts';
+export { rowName } from './rowName.ts';
 
 export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links' | 'rakhya_links' | 'meditative_links';
 export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string; event?: string; duration?: string; shabad?: string };
@@ -90,12 +91,6 @@ const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
 
 // The artists and orators in one spelling style ("Hazuri Ragi" and "Hazoori Raagi" are both "Hazoori Ragi"). Only in the
 // lists of people, and only a name with Singh or Kaur in it (or a Hazoori jatha): any other title stays exactly as its source gives it.
-// Rows that are no one's name but plain words are said in the app language; a name stays as its source writes it.
-const PLAIN = ['Katha', 'English Katha', 'Podcasts', 'Audio Books', 'Single Tracks', 'Remix Albums'];
-export function rowName(title: string, ct: (en: string, vars?: Record<string, string>) => string): string {
-  const by = /^Katha artists: (\S)$/.exec(title);
-  return by ? ct('Katha artists: {l}', { l: by[1] }) : PLAIN.includes(title) ? ct(title) : title;
-}
 const PEOPLE = ['Browse by artist', 'Browse by orator'];
 export const personTitle = (section: string, title: string) => (PEOPLE.includes(section) && /\b(singh|kaur|hazuri)\b/i.test(title) ? shownName(title) || title : title);
 

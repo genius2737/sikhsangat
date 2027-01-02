@@ -124,7 +124,7 @@ export const V = {
     hi: 'जो पंक्तियाँ आपने रिकॉर्ड की हैं वे आपकी अपनी आवाज़ में चलती हैं। बिना रिकॉर्डिंग वाली पंक्ति फ़ोन या कंप्यूटर पढ़ता है।',
   },
   chooseVoice: { en: 'Choose a voice', pa: 'ਆਵਾਜ਼ ਚੁਣੋ', hi: 'आवाज़ चुनें' },
-  defaultVoice: { en: 'Phone default', pa: 'ਫ਼ੋਨ ਦੀ ਮੂਲ ਆਵਾਜ਼', hi: 'फ़ोन की डिफ़ॉल्ट आवाज़' },
+  defaultVoice: { en: 'The usual voice', pa: 'ਆਮ ਆਵਾਜ਼', hi: 'सामान्य आवाज़' },
   voiceSpeed: { en: 'Speed', pa: 'ਰਫ਼ਤਾਰ', hi: 'गति' },
   speeds: {
     slow: { en: 'Slow', pa: 'ਹੌਲੀ', hi: 'धीमी' },

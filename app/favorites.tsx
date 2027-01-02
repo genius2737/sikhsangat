@@ -38,6 +38,7 @@ import { C as RAKHYA } from '@/rakhya/storage';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { baniIn } from '@/nitnem/baniIn';
+import { useRowName } from '@/officiallinks/useRowName';
 
 type Saved = { key: string; kind: string; title: string; note?: string; line?: string; gone?: boolean; legacy?: boolean; icon: IconName; open?: () => void; removable?: boolean };
 
@@ -91,6 +92,7 @@ export default function Favorites() {
   const t = useTheme();
   const ct = useChrome();
   const lang = useChromeLang();
+  const named = useRowName(); // "Live Recordings" saved from a list is said as the list says it
   const { state, ready, whole, updateFav } = useApp();
   // The note about an old Hukamnama is said only for that row. Titles and notes are already in the app language.
   // The shared confirm box (works on the web too), with its heading and buttons in the app language.
@@ -157,7 +159,7 @@ export default function Favorites() {
         // A Shabad saved by an older version kept BaniDB's spelling ("har gun baa(n)Te ||"): shown as plain words.
         const kept = state.favMeta[key]?.title || '';
         const title = kind === 'shabad' && /\(n\)|[a-z][A-Z]|\|/.test(kept) ? plainRoman(kept) || kept : kept;
-        return { key, kind, title: title || (kind === 'rec' ? ct('Recording') : key), note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
+        return { key, kind, title: (title && (kind === 'rec' || kind === 'video') ? named(title) : title) || (kind === 'rec' ? ct('Recording') : key), note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       case 'rakhya': {
         const r = RAKHYA.byId.get(v), to = routeFor(key), about = r ? aboutShabad(r) : state.favMeta[key];

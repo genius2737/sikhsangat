@@ -225,7 +225,12 @@ test('Dhadi: the name itself comes before the names that only sound like it, eac
   const id = (x) => x, rows = ['Kavishr Joga Singh Bhagowal', 'Kavishr Joga Singh Jogi', 'Viyah Joge Da', 'Jogi Andar'];
   for (const q of ['ਜੋਗੀ', 'jogi']) assert.deepEqual(closestFirst(rows, q, id), [rows[1], rows[3], rows[0], rows[2]]);
   assert.equal(closestFirst(rows, 'wahe', id), rows);
-  assert.match(read('../officiallinks/OfficialLinks.tsx'), /closestFirst\(filterRows\(rows, q, TEXT_OF\.link\), q, TEXT_OF\.link\)/);
+  // By the source's name and by the name shown in Punjabi or Hindi, the same text for finding and for the order.
+  const page = read('../officiallinks/OfficialLinks.tsx');
+  assert.match(page, /closestFirst\(filterRows\(rows, q, textOf\), q, textOf\)/);
+  assert.match(page, /const textOf = [^\n]*shown === r\.title \? TEXT_OF\.link\(r\) : `\$\{shown\} \$\{TEXT_OF\.link\(r\)\}`/);
+  const podcast = { title: 'Podcasts', group: '', section: 'Katha', site: 'SikhNet' }, textOf = (r) => `ਪੋਡਕਾਸਟ ${TEXT_OF.link(r)}`;
+  for (const q of ['ਪੋਡਕਾਸਟ', 'podcasts']) assert.deepEqual(filterRows([podcast], q, textOf), [podcast]);
 });
 
 test('the page for a theme is not followed by banis whose code only holds its letters (थीम, 31 Dec 2026)', () => {

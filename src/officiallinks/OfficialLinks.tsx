@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { hasSavedCopy, isDeadHere } from '@/links/useWebDead';
 import { Pressable, Text, View } from 'react-native';
 import { Button, ListGroup, P, radius, SectionTitle, type, typo, useTheme } from '@/ui';
@@ -11,7 +11,8 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
 import { API_URL, useContent } from '@/content';
 import { useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
-import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionName, sectionsOf, plan, rowName, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { FIRST_ROWS, PAGE_NAMES, REVIEW_SECTIONS, TEXT, buttonText, detailOf, eventIn, groupsOf, sectionCounts, sectionLabel, sectionName, sectionsOf, plan, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { useRowName } from './useRowName';
 import { openLink } from '@/links/open';
 import { plainName } from '@/links/videoWords';
 import { opensAsRecordings } from '@/pageaudio/logic';
@@ -43,6 +44,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const ct = useChrome();
   const say = useSaid(); // the names of the groups, which are our own words (src/chrome/pageStrings.ts)
   const chromeLang = useChromeLang();
+  const named = useRowName(); // a row of plain words, and a bani, in the app language
   const { rows: all, state } = useOfficialLinks(list);
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
@@ -76,7 +78,9 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const [failed, setFailed] = useState('');
   // One section left with its own top (History's Gurus timeline on the website) is still shown as that section.
   const active = sections.includes(section) ? section : sections.length > 1 || (sections.length === 1 && !!sectionTop?.[sections[0]]) ? sections[0] : '';
-  const found = useMemo(() => (scopes && q ? closestFirst(filterRows(rows, q, TEXT_OF.link), q, TEXT_OF.link) : null), [scopes, rows, q]);
+  // A row is found by the name it shows too (ਪੋਡਕਾਸਟ), not only by its source's.
+  const textOf = useCallback((r: LinkRow) => { const shown = named(r.title); return shown === r.title ? TEXT_OF.link(r) : `${shown} ${TEXT_OF.link(r)}`; }, [named]);
+  const found = useMemo(() => (scopes && q ? closestFirst(filterRows(rows, q, textOf), q, textOf) : null), [scopes, rows, q, textOf]);
   const recordings = useKathaFound(list === 'katha_links' && scopes ? q : ''); // the katha recordings themselves
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
   const folded = (groups.length > FOLD_FROM || list === 'meditative_links') && !q.trim() && list !== 'history_links'; // Meditative Gurbani is folders, however few
@@ -110,7 +114,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   };
 
   // The names of the History pages are written in the three languages (src/chrome/pageStrings.ts); a row the owner adds keeps his own words.
-  const nameOf = (r: LinkRow) => (reading ? ct(r.title) : rowName(r.title, ct));
+  const nameOf = (r: LinkRow) => (reading ? ct(r.title) : named(r.title));
   const linkRow = (r: LinkRow) => {
     const name = nameOf(r);
     const plays = tapAction(r) === 'play';
@@ -135,7 +139,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       </Pressable>
     );
     if (reading) return <View key={r.id}>{pressable}</View>; // a page to read, not a recording
-    const save = plays ? saveListen(toPlayerItem(r, list), API_URL) : saveLink(r.url, name, (tapAction(r) === 'embed' && plainName(r.credit)) || r.group || plainName(r.site), { video: list === 'videos_links', server: API_URL });
+    const save = plays ? saveListen(toPlayerItem(r, list), API_URL) : saveLink(r.url, r.title, (tapAction(r) === 'embed' && plainName(r.credit)) || r.group || plainName(r.site), { video: list === 'videos_links', server: API_URL });
     return <WithSave key={r.id} item={save}>{pressable}</WithSave>;
   };
 
