@@ -543,7 +543,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       setWant(false);
       setError(`silent:${why}`);
     });
-  }, [player, lock, playNow, hold]); // lockButtons reads refs only
+  }, [player, lock, playNow]); // lockButtons reads refs only
 
   const start = useCallback((given: ListenItem, auto = false, aloud = false) => {
     aloudKey.current = aloud ? given.key : '';
