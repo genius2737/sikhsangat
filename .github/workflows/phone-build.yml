@@ -73,6 +73,9 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_17_X64"; cd android
           EXPO_PUBLIC_API_URL="$PUBLIC_API" ./gradlew :app:assembleRelease --build-cache --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
           cp app/build/outputs/apk/release/app-release.apk ../apk/sangat-saathi-test.apk
+          # The room for what people save is in it (plugins/withStorageRoom.js): what the package itself was compiled with.
+          mb=$(node -p "require('../plugins/withStorageRoom').MB")
+          grep -rhq "AsyncStorage_db_size = ${mb}L;" ../node_modules/@react-native-async-storage/async-storage/android/build/generated --include=BuildConfig.java || { echo "::error::the store for what people save does not have its ${mb} MB"; exit 1; }
       # The emulator's copy: the same app, its server on the emulator's own machine, and that server's certificate trusted.
       - name: The APK for the emulator
         if: steps.apk.outputs.cache-hit != 'true'

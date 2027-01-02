@@ -163,6 +163,8 @@ async function ring() {
 const focus = () => { const t = sh('dumpsys audio'); const at = t.indexOf('Audio Focus stack'); return t.slice(at, at + 2500).split(/\n\s*(?:Multi Audio Focus|Stream volumes)/)[0]; };
 const holds = () => new RegExp(`source:.*pack: ${PKG}`).test(focus()); // the app was given the phone's sound, so it hears of a call
 
+const KIRTAN_ASKED = new RegExp(`source:.*pack: ${PKG.replaceAll('.', '\\.')}.*gain: GAIN_TRANSIENT`);
+
 async function part(name, f) {
   console.log(`\n== ${name}`);
   try { await f(); } catch (e) { say(false, name, String(e && e.stack || e)); }
@@ -535,6 +537,9 @@ await part('The background voice', async () => {
   await open('kirtan-library'); await tap(/^See all recordings/, 20); await tap(/^(Play|Pause): Test tone 1$/);
   if (!(await until(() => kirtan()?.playing, 8000))) await tap(/^(Play|Pause): Test tone 1$/);
   say(!!(await until(() => { const v = voice(); return plays() && !!v && !v.playing; }, 12000)), 'it stops when kirtan starts', `${show(kirtan())}; voice ${show(voice())}`);
+  // The first kirtan after the voice began: started in the voice's own sound mode it did not ask the phone, and a call did not stop it
+  // (BackgroundVoice.tsx, 3 January 2027). The voice asks for the sound for good (GAIN), the kirtan for a while.
+  if (!say(!!(await until(() => KIRTAN_ASKED.test(focus()), 6000)), 'and the phone was asked for the sound for the kirtan', show(kirtan()))) note('audio focus', focus());
   key('pause'); say(!!(await until(quiet, 8000)), 'Pause of a headset reaches the kirtan, not the voice', show(kirtan())); await wait(5000);
   say(((v) => !!v && !v.playing)(voice()), 'and does not start again by itself', show(voice()));
   key('play'); say(!!(await until(plays, 8000)) && !voice()?.playing, 'Play of a headset goes on with the kirtan, not the voice', `${show(kirtan())}; voice ${show(voice())}`);

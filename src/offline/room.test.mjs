@@ -1,6 +1,7 @@
 // node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/offline/room.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { keepRoom } from './room.ts';
 
 // A store that refuses a write past its size, as Android's and the browser's do.
@@ -40,11 +41,23 @@ await test('a copy never pushes another copy out', async () => {
   await assert.rejects(s.setItem('banidb:kang:3', big), /full/);
   assert.deepEqual([...s.m.keys()], ['banidb:kang:1', 'banidb:kang:2']);
 });
+const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 await test('the app puts it on its one store before anything is saved, and the Nitnem list agrees', () => {
-  const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
   assert.match(read('../../app/_layout.tsx'), /^keepRoom\(AsyncStorage\);/m);
   const ids = [...read('../data/nitnem.ts').matchAll(/\{ id: (\d+), token/g)].map((x) => x[1]);
   assert.equal(ids.length, 8);
   assert.ok(read('./room.ts').includes(`banidb:bani:(${ids.join('|')}):`), 'NITNEM_KEPT');
+});
+await test('Android: the store has 50 MB from 1.0.20 on, by the line its package reads, and nothing else of the project changes', () => {
+  const plugin = createRequire(import.meta.url)('../../plugins/withStorageRoom.js');
+  const was = [{ type: 'comment', value: 'x' }, { type: 'property', key: 'newArchEnabled', value: 'true' }], now = plugin.apply(was);
+  assert.deepEqual(now, [...was, { type: 'property', key: 'AsyncStorage_db_size_in_MB', value: '50' }]);
+  assert.deepEqual(plugin.apply(now), now, 'made twice: one line');
+  assert.ok(JSON.parse(read('../../app.json')).expo.plugins.includes('./plugins/withStorageRoom'));
+  // An update of the package that reads another name, or has another kind of store, must not go unseen.
+  const pkg = '../../node_modules/@react-native-async-storage/async-storage/android';
+  assert.ok(read(`${pkg}/config.gradle`).includes(`getPropertyOfDefault('${plugin.NAME}', null)`));
+  assert.match(read(`${pkg}/build.gradle`), /buildConfigField "Long", "AsyncStorage_db_size", "\$\{project\.ext\.AsyncStorageConfig\.databaseSizeMB\}L"/);
+  assert.match(read(`${pkg}/src/main/java/com/reactnativecommunity/asyncstorage/ReactDatabaseSupplier.java`), /DATABASE_NAME = "RKStorage"[\s\S]*mMaximumDatabaseSize = {1,2}BuildConfig\.AsyncStorage_db_size \* 1024L \* 1024L/, 'the same file as before, so what is saved stays');
 });
 console.log(`${passed} room tests passed`);

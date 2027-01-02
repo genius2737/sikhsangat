@@ -98,9 +98,12 @@ test('the keys of a headset: the kirtan keeps them under the words alone; only a
   // The website has one place for these keys, and the players' sound mode is not changed under a recording: a call must stop it.
   const tsx = fs.readFileSync('src/affirmations/BackgroundVoice.tsx', 'utf8').replace(/\r\n/g, '\n');
   assert.match(tsx, /if \(!live \|\| !heard \|\| kirtan \|\| Platform\.OS !== 'web'/);
-  assert.match(tsx, /if \(!live \|\| !sounds \|\| kirtan\) return;\n    setAudioModeAsync\(VOICE_AUDIO_MODE\)/);
+  // On Android the mixing mode never stays: the first kirtan under a voice is started in the same moment, and would not ask for the sound.
+  assert.match(tsx, /const stays = Platform\.OS !== 'android' && live && \(vp\.voiceOn \|\| !!bgUrl\) && !kirtan;/);
+  assert.match(tsx, /if \(!stays\) return;\n    setAudioModeAsync\(VOICE_AUDIO_MODE\)\.catch\(\(\) => \{\}\);\n    return \(\) => \{ setAudioModeAsync\(PLAYBACK\)/);
   assert.equal(tsx.match(/setAudioModeAsync\(VOICE_AUDIO_MODE\)/g).length, 2, 'there, and around the start of a sound of its own');
-  assert.match(tsx, /play\(\);\n    if \(now\.current\.kirtan\) setAudioModeAsync\(PLAYBACK\)/);
+  // Put back also when the line is not played after all, and only after the last of two that start together.
+  assert.match(tsx, /try \{ play\(\); \} finally \{\n\s+if \(!--mode\.current\.mixing && !mode\.current\.stays\) setAudioModeAsync\(PLAYBACK\)/);
 });
 test('H16: nothing speaks quieter under other sound any more, in the app or in the Android helper', () => {
   const kt = (f) => fs.readFileSync('modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/' + f, 'utf8');

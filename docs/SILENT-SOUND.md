@@ -57,6 +57,6 @@ moves its sound up on the way to the speaker. No wait, no download, no limit; pl
   `scripts/phone/silent-long.mjs` plays a 25-minute recording on an emulator (phone build, branch `duet/vaar-audio`). An emulator has no sound, so
   the step itself says how strong its sound is under 15 and over 18 kHz; only after `adb shell setprop log.tag.SangatSilent DEBUG`.
   It also asks of every stretch that the place moves on with the clock. In run 52978168945 the very first sound of a just started emulator
-  (normal sound, the step not in use, nothing set up anew) was 3.1 s behind after 8 s; in the two runs before it and in every later stretch of
-  that run it was not. The check now compares what the player itself says: the first sound may begin up to 5 s late, and no sound may stand
-  still for 1.5 s (it was 3) or load again, anywhere. If it is red again, the run's log holds the player's own words and the phone's.
+  (normal sound, the step not in use, nothing set up anew) was 3.1 s behind after 8 s, and never again in that run. So the short recording plays
+  first for five seconds, to wake the emulator's speaker, and then the limits are those of a phone in use: the first sound of the long one may
+  begin up to 3 s late, no sound may stand still for 1.5 s (it was 3) or load again, and nothing is ever 3 s behind the clock. If it is red again, the run's log holds the player's own words and the phone's.

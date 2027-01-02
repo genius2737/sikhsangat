@@ -1,4 +1,4 @@
-// Room for what a person keeps. The phone gives the app a small store (6 MB on Android, about 5 MB on the website) for
+// Room for what a person keeps. The phone gives the app a small store (50 MB on Android from 1.0.20 on, plugins/withStorageRoom.js, and 6 MB before; about 5 MB on the website) for
 // everything together: Saved, Simran counts and settings, and also copies of texts that can be fetched again. When it is
 // full every write is refused, and a heart, a count or a setting would be gone at the next opening with nothing said. So a
 // refused write lets go of copies first and is tried again. No app imports: node can test it (src/offline/room.test.mjs).

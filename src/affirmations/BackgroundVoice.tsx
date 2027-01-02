@@ -66,12 +66,12 @@ export default function BackgroundVoice() {
   const plan = planFor(ev.speed, ev.intervalSec);
 
   // The latest values, read by timers without restarting them.
-  const now = useRef({ vp, session, pool, recordings, quiet: false, kirtan });
+  const now = useRef({ vp, session, pool, recordings, quiet: false });
   // Nothing sounds before the Android helper has said that nothing else is playing (its "focus-held").
   const [clear, setClear] = useState(!native);
   const behind = isBehind(vp);
   const quiet = session.paused || session.waiting || (!behind && (otherAudio || !clear || ownSound(path)));
-  now.current = { vp, session, pool, recordings, quiet, kirtan };
+  now.current = { vp, session, pool, recordings, quiet };
   const speaking = useRef(0); // the line the computer voice is in the middle of, or 0
   const lineNo = useRef(0);
   const turn = useRef(0); // a silent line takes a moment to make: one that is no longer wanted is not played
@@ -93,17 +93,25 @@ export default function BackgroundVoice() {
 
   // The mixing mode is for every player of the app, and a player asks the phone for the sound only in the players' own mode. Left on
   // under the words alone, or beside kirtan, a call did not stop the kirtan any more (read in expo-audio, 2 January 2027). So it is on
-  // only while the voice is the one sound; beside a recording just around the start of a sound of our own (mixed, below).
-  const sounds = vp.voiceOn || !!bgUrl;
+  // just around the start of a sound of our own (mixed). On Android never longer: kirtan begun while the voice speaks is started in the
+  // same moment, before anything here can change the mode. Elsewhere it stays while the voice is the one sound.
+  const stays = Platform.OS !== 'android' && live && (vp.voiceOn || !!bgUrl) && !kirtan;
   useEffect(() => {
-    if (!live || !sounds || kirtan) return;
+    if (!stays) return;
     setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {});
     return () => { setAudioModeAsync(PLAYBACK).catch(() => {}); };
-  }, [live, sounds, kirtan]);
-  const mixed = (play: () => void) => setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}).then(() => {
-    play();
-    if (now.current.kirtan) setAudioModeAsync(PLAYBACK).catch(() => {});
-  });
+  }, [stays]);
+  const mode = useRef({ stays, mixing: 0 });
+  mode.current.stays = stays;
+  // Also when nothing is played in the end (Stop while a line was being made), and with two at once only after the second.
+  const mixed = (play: () => void) => {
+    mode.current.mixing++;
+    return setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}).then(() => {
+      try { play(); } finally {
+        if (!--mode.current.mixing && !mode.current.stays) setAudioModeAsync(PLAYBACK).catch(() => {});
+      }
+    });
+  };
 
   // The service follows the session.
   useEffect(() => {

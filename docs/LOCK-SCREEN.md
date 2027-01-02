@@ -58,6 +58,10 @@ when the track has just moved on by itself. No timer is used, because Android st
   | Only the voice | the voice, like Pause and Resume in its notification |
   | The voice, and a recording that rests in the small player | the recording: the phone's own voice speaks outside the app, so for the phone the app is quiet |
 
+  A call stops the kirtan in every one of these cases. The sound mode of expo-audio is one for all its players, and in the mixing mode that the
+  affirmations use, a recording does not ask the phone for the sound, and so hears of no call. On Android that mode is therefore on only for
+  the moment in which a sound of the affirmations starts (`BackgroundVoice.tsx`, `mixed`).
+
   The lock screen's own buttons belong to the recording in every case; the affirmations have only their notification. On the website the
   same rule holds (`BackgroundVoice.tsx`).
 - **iPhone.** iOS has one command centre for the app. expo-audio never uses its Next and Previous, so the helper does,

@@ -92,6 +92,7 @@
       "./plugins/withBgVoice",
       "./plugins/withOverlay",
       "./plugins/withSilentProcessor",
+      "./plugins/withStorageRoom",
       "expo-web-browser"
     ],
     "experiments": {

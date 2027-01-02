@@ -88,8 +88,8 @@ async function silent(what, near = null, ms = 25000) {
 }
 // The place moves on as it should in some seconds, looked at about every second. What the phone says between two words of the player is
 // only counted on by the clock, so each word is compared with the one before it: that tells a sound that began late from one that stood
-// still. Late: up to `late` seconds of it, and only for the very first sound the phone makes (an emulator just started, whose speaker is
-// not awake yet; run 52978168945: 3.1 s, and never again in that run). Standing still, or loading again, is a fault anywhere.
+// still. Late: up to `late` seconds of it, only where that is said (the first sound of the recording that is measured first). Standing
+// still, or loading again, is a fault anywhere, and the whole is never more than 3 s behind the clock.
 async function moves(what, secs = 8, speed = 1, late = 0) {
   const a = session(), began = Date.now(), seen = [a]; let b = a;
   while (Date.now() - began < secs * 1000) { await wait(Math.max(0, Math.min(900, secs * 1000 - (Date.now() - began)))); const s = session(); seen.push(s); if (s) b = s; }
@@ -97,7 +97,7 @@ async function moves(what, secs = 8, speed = 1, late = 0) {
   const looks = seen.filter(Boolean), words = looks.filter((s, i) => !i || s.when !== looks[i - 1].when || s.state !== looks[i - 1].state);
   let start = 0, stood = 0;
   words.slice(1).forEach((s, i) => { const p = words[i], lag = ((s.when - p.when) * speed) - (s.told - p.told); if (lag > 0.3) { if (late && p.told < 1 && !start) start = lag; else stood += lag; } });
-  const good = !!a && !!b && !!seen.at(-1) && looks.length > seen.length / 2 && looks.every((s) => s.playing && s.title === a.title) && start <= late && stood < 1.5 && Math.abs(b.at - a.at - took * speed + start) < 1.5;
+  const good = !!a && !!b && !!seen.at(-1) && looks.length > seen.length / 2 && looks.every((s) => s.playing && s.title === a.title) && start <= late && stood < 1.5 && Math.abs(b.at - a.at - took * speed + start) < 1.5 && Math.abs(b.at - a.at - took * speed) < 3;
   if (!say(good, `${what}: it plays and the place moves on`, `${show(a)}; after ${took.toFixed(1)} s ${show(b)}${start ? `; the sound began ${start.toFixed(1)} s late` : ''}${stood ? `; stood still ${stood.toFixed(1)} s` : ''}`)) {
     console.log(`::group::what the player said\n${seen.map((s) => (s ? `${s.state} ${s.told.toFixed(2)} s, said at ${s.when.toFixed(2)}, speed ${s.speed}` : 'no session')).join('\n')}`);
     console.log(adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /AudioTrack|AudioFlinger|audio_hw|APM_|ExoPlayer|AudioSink|MediaCodec|MediaSession|MediaFocus|SangatSilent|ReactNativeJS|GC freed|Skipped \d+ frames/i.test(l)).slice(-120).map((l) => l.slice(6, 220)).join('\n') + '\n::endgroup::');
@@ -116,9 +116,17 @@ try {
   await until(() => nodes().filter((x) => x.text || x.desc).length > 8, 60000);
   sh(`am start -W -a android.intent.action.VIEW -d 'sangatsaathi://kirtan-library' ${PKG}`);
   await until(() => find(/^See all recordings|^Play: Test/), 60000);
-  await tap(/^See all recordings/, 20); await tap(/^Play: Test long 1$/);
+  await tap(/^See all recordings/, 20);
+  // An emulator that was just started has never made a sound: its speaker and its reader of sound files are set up with the first one, and
+  // that once took 3.1 s (run 52978168945, never again in that run). That is the emulator's own and not the app's, so the short recording
+  // plays first, for five seconds, and only then is anything measured, with the limits of a phone in use. It has to play as well, and how
+  // long it took is printed.
+  let from = Date.now(); await tap(/^Play: Test short$/);
+  const awake = await until(() => { const s = session(); return s?.playing && s.title === 'Test short' && s.told >= 5 ? s : null; }, 30000);
+  say(!!awake, 'the emulator makes its first sound, with the short recording', awake ? `${awake.told.toFixed(1)} s of it, ${((Date.now() - from) / 1000).toFixed(1)} s after the press` : show(session()));
+  await tap(/^Play: Test long 1$/);
   say(!!(await until(() => { const s = session(); return s?.playing && s.title === 'Test long 1'; }, 30000)), 'a recording of 25 minutes plays', show(session()));
-  fresh(); await moves('normal sound', 8, 1, 5);
+  fresh(); await moves('normal sound', 8, 1, 3);
   say(!made().length, 'normal sound: the step is not in the way at all', told(made()));
 
   await tap(/Open player$/); await wait(1500); shot('player');

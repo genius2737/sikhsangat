@@ -20,7 +20,7 @@ pages, words, buttons and fixes come to it by themselves.
 - **When a new APK is still needed.** Only when the phone's own part changes: a new native package, `modules/`, `plugins/`, a permission or
   the native settings in `app.json`, or which packages are compiled from source (`expo.autolinking` in `package.json`). `scripts/updates/updates.test.mjs` fails then. Raise `runtimeVersion` in `app.json` (n1, n2, ...), run
   `node scripts/updates/native.mjs --write`, and give out a new APK. An older APK is never given an update made for another one.
-  n1: 1.0.19. n2: 1.0.20 (Silent for recordings over 20 minutes); a phone with 1.0.19 gets no more updates until 1.0.20 is installed.
+  n1: 1.0.19. n2: 1.0.20 (Silent for recordings over 20 minutes; a headset's Pause; 50 MB instead of 6 for what people save, `plugins/withStorageRoom.js`); a phone with 1.0.19 gets no more updates until 1.0.20 is installed.
 - **Two phone parts at the same time.** Each runtime has its own folder in `DATA_DIR/app-updates`, and a phone is only ever answered from the
   folder of its own. The code that is live makes updates for one runtime alone, that of its `app.json`; the folders of older ones are never
   touched again, so their last update stays there for every phone that still has the old app file, also one that is opened weeks later.

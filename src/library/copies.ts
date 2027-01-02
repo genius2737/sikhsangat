@@ -1,5 +1,5 @@
 // The meanings and letters under a recording's words, kept on the phone so that they show without internet. BaniDB's whole answer
-// for one Ang is about 300 KB and the phone's store holds 6 MB for everything together, so only the fields these pages read are
+// for one Ang is about 300 KB and the phone's store holds 6 MB for everything together (50 MB on Android from 1.0.20 on), so only the fields these pages read are
 // kept (the texts themselves are untouched), and only for the last KEEP. No app imports: node can test it (copies.test.mjs).
 type Box = {
   setItem(k: string, v: string): Promise<void>;
