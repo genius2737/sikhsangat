@@ -1,5 +1,5 @@
 // The completely silent voice (owner, 30 Dec 2026: "completely silent, and still the same vibrations of a voice"). The same recording,
-// word for word, moved up as a whole above what grown-up ears hear: a sound of f Hz becomes one of 18,500 + f Hz. The speaker
+// word for word, moved up as a whole above what most adults hear: a sound of f Hz becomes one of 18,500 + f Hz. The speaker
 // really plays it, all the time, at an even strength; nothing of it is left where people hear. Single sideband without a carrier,
 // not the FM or AM of US patent 5,159,703 at 14.5 kHz: that one is heard as a whistle, and a carrier beside the voice can make a
 // speaker give the voice back. Why, and what is not proven: docs/RAKHYA.md, "Completely silent".

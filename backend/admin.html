@@ -500,8 +500,9 @@
   .fc-sum { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
   /* Audio clean (feat_audio_clean): A and B players and Approve / Reject per file */
   nav .item[hidden], nav .item.mhide { display:none; }
-  .ac-pick { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
-  .ac-pick label { margin:0; }
+  .ac-pick { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:12px; align-items:center; }
+  .ac-pick .hint { overflow-wrap:anywhere; }
+  @media (max-width:820px) { .ac-pick { grid-template-columns:minmax(0,1fr); gap:6px; } }
   .ac-ab { display:grid; grid-template-columns:auto minmax(200px, 1fr); gap:6px 10px; align-items:center; }
   .ac-ab audio { width:100%; min-width:200px; height:44px; }
   .ac-ab b { font-size:13px; }
@@ -870,8 +871,8 @@ const FEATURE_INFO = {
   feat_radio_regions: "Radio regions and favourites: the Radio screen groups stations by the Region set on each station (India, Canada, UK, USA, Australia; blank is Worldwide) and filters by kind (kirtan, katha, simran). A star keeps a station first and in Saved, and a Recently played row shows the last 10. Off by default.",
   feat_radio_volume: "Radio volume: the app's Volume (slider, Quieter / Louder, Mute) on every Radio station player: a stream in the shared player, and a YouTube station player on the web. Another provider's embedded player keeps its own volume control, and the screen says so. It changes only the app's sound, never the phone's volume. Off by default.",
   feat_admin_volume: "Dashboard player volume: a Mute button and a volume slider in the player bar at the bottom of this dashboard (every list that plays, including the Kirtan library). Only this browser tab's player, remembered in this browser. Off by default.",
-  feat_audio_clean: 'Audio clean (this dashboard only, not the app): review the cleaned copies made by the PC tool scripts/audio-clean, which is never part of this server. The tool reads owner-held files (owner-permitted recordings and the app\'s own sounds) in D:\\Claude\\own-audio and writes cleaned copies to D:\\Claude\\clean with one gentle chain (highpass 80 Hz, lowpass 12 kHz, light afftdn noise reduction, loudnorm), never pitch, speed, tempo, formant or voice effects; originals never change. A copy whose length moved more than 0.5 percent or whose voice band lost its share is rejected and the original kept. The Audio clean page in the menu opens both folders from this PC in the browser: A (before) and B (after) players, the report\'s loudness and noise floor, and Approve or Reject for each file, kept in this browser until you download the decisions file for the tool. Link-only audio (kirtan, katha, radio) is never opened, fetched or processed, and no audio is uploaded, served or stored here.',
-  feat_daily_hukamnama: "Today's Hukamnama: the daily Hukamnama of Sachkhand Sri Harmandir Sahib with its audio. At 06:00 IST (retries at 06:30, 07:00 and 08:00 while the day is not complete) this server makes one request to the SGPC page (hs.sgpc.net) and reads only the date, the Ang and the links labelled Hukamnama Audio and Katha Audio; the text (Gurmukhi, transliteration, English, Punjabi, Hindi) comes from BaniDB, never from the SGPC page. One record per date is kept as the archive. The app plays the SGPC link itself with SGPC named, and shows the text alone if it fails; the server never downloads, stores or proxies audio. Lines light in time only where the owner's PC (scripts/daily-hukamnama.ps1) made graded A or B line timings for that day; otherwise Follow along. Permission from SGPC to link their audio is the owner's job. The Daily Hukamnama page in the menu shows every day and refetches one.",
+  feat_audio_clean: 'Audio clean (this dashboard only, not the app): review the cleaned copies made by the PC tool scripts/audio-clean, which is never part of this server. The tool reads owner-held files (owner-permitted recordings and the app\'s own sounds) in L:\\Gurbani App Data\\audio-clean\\own-audio and writes cleaned copies to L:\\Gurbani App Data\\audio-clean\\clean with one gentle chain (highpass 80 Hz, lowpass 12 kHz, light afftdn noise reduction, loudnorm), never pitch, speed, tempo, formant or voice effects; originals never change. A copy whose length moved more than 0.5 percent or whose voice band lost its share is rejected and the original kept. The Audio clean page in the menu opens both folders from this PC in the browser: A (before) and B (after) players, the report\'s loudness and noise floor, and Approve or Reject for each file, kept in this browser until you download the decisions file for the tool. Link-only audio (kirtan, katha, radio) is never opened, fetched or processed, and no audio is uploaded, served or stored here.',
+  feat_daily_hukamnama: "Today's Hukamnama: the daily Hukamnama of Sachkhand Sri Harmandir Sahib with its audio. At 05:30 IST (retries at 06:00, 06:30, 07:00 and 08:00 while the day is not complete) this server makes one request to the SGPC page (hs.sgpc.net) and reads only the date, the Ang and the links labelled Hukamnama Audio and Katha Audio; the text (Gurmukhi, transliteration, English, Punjabi, Hindi) comes from BaniDB, never from the SGPC page. One record per date is kept as the archive. The app plays the SGPC link itself with SGPC named, and shows the text alone if it fails; the server never downloads, stores or proxies audio. Lines light in time only where the owner's PC (a task of its own, every 15 minutes) made graded A or B line timings for that day; otherwise Follow along. Permission from SGPC to link their audio is the owner's job. The Daily Hukamnama page in the menu shows every day and refetches one.",
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
@@ -3762,8 +3763,8 @@ async function showHukam() {
       <p class="hint">Asks BaniDB for that day's text again. SGPC is asked too only for today (${esc(d.today)}, IST), because its page shows only the current Hukamnama, and at most once a minute. Good values already saved are kept if an attempt fails.</p>
       <label for="hkDate">Date</label><div class="accentrow"><input id="hkDate" type="date" value="${esc(d.today)}" max="${esc(d.today)}"><button type="button" class="primary" id="hkGo">Refetch</button></div></div>
     <div class="card section"><h2>Saved days (${d.days.length})</h2>
-      ${rows ? `<div class="tablewrap"><table id="hkDays"><thead><tr><th scope="col">Date</th><th scope="col">Ang</th><th scope="col">Text (BaniDB)</th><th scope="col">Hukamnama Audio (SGPC)</th><th scope="col">Katha Audio</th><th scope="col">Karaoke</th><th scope="col">Fetched</th><th scope="col"><span class="sr">Refetch</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card">${emptyState('EmptySaved', 'No day saved yet', 'Switch the feature on and wait for 06:00 IST, or Refetch today.')}</div>`}
-      <p class="hint">Karaoke: line timings made on the owner's PC (scripts/daily-hukamnama.ps1, 06:15 IST) in DATA_DIR/hukamnama/timings. Only grade A or B and deployable timings reach the app; other days use Follow along.</p></div>
+      ${rows ? `<div class="tablewrap"><table id="hkDays"><thead><tr><th scope="col">Date</th><th scope="col">Ang</th><th scope="col">Text (BaniDB)</th><th scope="col">Hukamnama Audio (SGPC)</th><th scope="col">Katha Audio</th><th scope="col">Karaoke</th><th scope="col">Fetched</th><th scope="col"><span class="sr">Refetch</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card">${emptyState('EmptySaved', 'No day saved yet', 'Switch the feature on and wait for 05:30 IST, or Refetch today.')}</div>`}
+      <p class="hint">Karaoke: line timings made on the owner's PC (by itself, every 15 minutes) in DATA_DIR/hukamnama/timings. Only grade A or B and deployable timings reach the app; other days use Follow along.</p></div>
     ${logRows ? `<div class="card section"><h2>Last attempts</h2><div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Day</th><th scope="col">Why</th><th scope="col">BaniDB</th><th scope="col">SGPC</th><th scope="col">Result</th></tr></thead><tbody>${logRows}</tbody></table></div></div>` : ''}`;
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   tableSearch($('#hkDays'), 'hkDays', 'Search saved days by date or Ang');
@@ -4853,7 +4854,7 @@ function showAudioClean() {
       <div class="tools"><button type="button" id="acClear">Clear decisions</button><button type="button" class="primary" id="acDownload">Download decisions</button></div></div>
     <div class="notice" role="note"><span class="i i-alert-circle" aria-hidden="true"></span><div>Only audio the owner holds: owner-permitted recordings and the app's own sounds. Link-only audio (kirtan, katha, radio) is never opened, fetched or cleaned. The folders open from this PC in your browser; nothing is uploaded to or stored on the server.</div></div>
     <div class="card section"><h2>1. Open the two folders</h2>
-      <p class="hint">First run the PC tool: <code>node scripts/audio-clean/audio-clean.cjs</code> (reads D:\\Claude\\own-audio, writes D:\\Claude\\clean and ${esc(AC.REPORT_NAME)}). Then open both folders here.</p>
+      <p class="hint">First run the PC tool: <code>node scripts/audio-clean/audio-clean.cjs</code> (reads L:\\Gurbani App Data\\audio-clean\\own-audio, writes L:\\Gurbani App Data\\audio-clean\\clean and ${esc(AC.REPORT_NAME)}). Then open both folders here.</p>
       <div class="ac-pick">
         <button type="button" id="acPickA">Originals folder&hellip;</button><span class="hint" id="acA"></span>
         <button type="button" id="acPickB">Cleaned folder&hellip;</button><span class="hint" id="acB"></span>
@@ -4862,14 +4863,14 @@ function showAudioClean() {
       <div class="ferr" id="acErr" role="alert"></div></div>
     <div class="fc-sum" id="acSum" aria-live="polite"></div>
     <div class="card"><div class="tablewrap" id="acTbl"></div></div>
-    <p class="hint foot">2. Download decisions saves audio-clean-decisions.csv. 3. On the PC: <code>node scripts/audio-clean/audio-clean.cjs apply audio-clean-decisions.csv</code> moves each rejected copy to D:\\Claude\\clean\\rejected; approved copies stay. Originals are never changed.</p>`;
+    <p class="hint foot">2. Download decisions saves audio-clean-decisions.csv. 3. On the PC: <code>node scripts/audio-clean/audio-clean.cjs apply audio-clean-decisions.csv</code> moves each rejected copy to L:\\Gurbani App Data\\audio-clean\\clean\\rejected; approved copies stay. Originals are never changed.</p>`;
   $('#acPickA').onclick = () => { $('#acFilesA').value = ''; $('#acFilesA').click(); };
   $('#acPickB').onclick = () => { $('#acFilesB').value = ''; $('#acFilesB').click(); };
   $('#acFilesA').onchange = (e) => { acView.originals = [...e.target.files]; acView.aName = folderName(acView.originals); renderAudioClean(); };
   $('#acFilesB').onchange = async (e) => {
     const files = [...e.target.files], rep = AC.findReport(files);
     $('#acErr').textContent = '';
-    if (!rep) { $('#acErr').textContent = `No ${AC.REPORT_NAME} in that folder. Open the tool's output folder (D:\\Claude\\clean).`; return; }
+    if (!rep) { $('#acErr').textContent = `No ${AC.REPORT_NAME} in that folder. Open the tool's output folder (L:\\Gurbani App Data\\audio-clean\\clean).`; return; }
     try { acView.rows = AC.readReport(await rep.text()); acView.cleaned = files; acView.bName = folderName(files); } catch (err) { $('#acErr').textContent = err.message; }
     renderAudioClean();
   };
@@ -4898,8 +4899,8 @@ function acDecisionCell(i, row, map) {
 function renderAudioClean() {
   if (current !== '_audioclean' || !$('#acTbl')) return;
   acView.urls.forEach((u) => URL.revokeObjectURL(u)); acView.urls = [];
-  $('#acA').textContent = acView.originals.length ? `${acView.aName || 'Folder'}: ${acView.originals.length} files` : 'D:\\Claude\\own-audio: not opened';
-  $('#acB').textContent = acView.cleaned.length ? `${acView.bName || 'Folder'}: ${acView.cleaned.length} files, ${acView.rows.length} in the report` : 'D:\\Claude\\clean: not opened';
+  $('#acA').textContent = acView.originals.length ? `${acView.aName || 'Folder'}: ${acView.originals.length} files` : 'L:\\Gurbani App Data\\audio-clean\\own-audio: not opened';
+  $('#acB').textContent = acView.cleaned.length ? `${acView.bName || 'Folder'}: ${acView.cleaned.length} files, ${acView.rows.length} in the report` : 'L:\\Gurbani App Data\\audio-clean\\clean: not opened';
   const map = acDecisions(), rows = acView.rows;
   const sum = () => { const s = AC.summary(rows, acDecisions()); return rows.length ? [['fc-ok', `${s.cleaned} cleaned`], ['fc-error', `${s.rejected + s.failed} rejected or failed`], ['fc-off', `${s.skipped} skipped`], ['fc-ok', `${s.approved} approved`], ['fc-error', `${s.refused} rejected by you`], ['fc-empty', `${s.waiting} to decide`]].map(([c, t]) => `<span class="fc-state ${c}">${esc(t)}</span>`).join('') : ''; };
   $('#acSum').innerHTML = sum();

@@ -7,7 +7,7 @@ Clearer copies of audio files the owner holds: the voice clearer, background noi
 
 ## What may be cleaned
 
-- **Only** files the owner holds: recordings the owner has permission to use, and the app's own sounds. Put them in `D:\Claude\own-audio` (subfolders are fine).
+- **Only** files the owner holds: recordings the owner has permission to use, and the app's own sounds. Put them in `L:\Gurbani App Data\audio-clean\own-audio` (subfolders are fine).
 - **Never** link-only audio (kirtan, katha, radio, Library tracks, Vyakhya links, Paath audio). The tool does not download anything and has no network code. A link file or playlist in the input folder (`.url`, `.webloc`, `.m3u`, `.m3u8`, `.pls`, `.xspf`, `.asx`, `.strm`, `.txt`, `.json`, `.html`, `.csv`) is never opened, and the report lists it as `skipped`. A web address as the input folder is refused.
 - Nothing is sent to, served by or stored on the server: no audio, no file names, no decisions.
 
@@ -17,11 +17,11 @@ Needs Node 18+ and [ffmpeg](https://ffmpeg.org/) with `ffprobe` on the PATH (or 
 
 ```
 node scripts/audio-clean/audio-clean.cjs
-node scripts/audio-clean/audio-clean.cjs --in D:\Claude\own-audio --out D:\Claude\clean
+node scripts/audio-clean/audio-clean.cjs --in "L:\Gurbani App Data\audio-clean\own-audio" --out "L:\Gurbani App Data\audio-clean\clean"
 node scripts/audio-clean/audio-clean.cjs --force      # make the copies again
 ```
 
-`npm run audio-clean` runs the same. Defaults: in `D:\Claude\own-audio`, out `D:\Claude\clean`. The output folder may not be the input folder or inside it.
+`npm run audio-clean` runs the same. Defaults: in `L:\Gurbani App Data\audio-clean\own-audio`, out `L:\Gurbani App Data\audio-clean\clean`. The output folder may not be the input folder or inside it. The first run makes the usual input folder and asks you to fill it.
 
 - **Originals are only read.** They are never changed, moved or overwritten. The tool checks each original's size and time before and after reading it, and stops if one changed.
 - Each copy keeps the original's path, name, format, sample rate and channels (`.wav`, `.mp3`, `.m4a`, `.aac`, `.flac`, `.ogg`, `.opus`).
@@ -50,7 +50,7 @@ Otherwise the copy is deleted, the report says `rejected` with the reason, and t
 
 ### The report
 
-`D:\Claude\clean\audio-clean-report.csv`, one row a file:
+`L:\Gurbani App Data\audio-clean\clean\audio-clean-report.csv`, one row a file:
 
 | Column | Meaning |
 | --- | --- |
@@ -68,7 +68,7 @@ Otherwise the copy is deleted, the report says `rejected` with the reason, and t
 ## 2. Review in the dashboard (A and B)
 
 1. Switch on **Audio clean** in App settings. **Audio clean (A/B)** appears in the menu.
-2. **Originals folder…**: pick `D:\Claude\own-audio`. **Cleaned folder…**: pick `D:\Claude\clean` (it holds the report).
+2. **Originals folder…**: pick `L:\Gurbani App Data\audio-clean\own-audio`. **Cleaned folder…**: pick `L:\Gurbani App Data\audio-clean\clean` (it holds the report).
 3. Each row shows the report's numbers, an **A** player (the original) and a **B** player (the cleaned copy). **Switch A / B here** carries on in the other one from the same moment. Starting one player pauses every other (and the dashboard's player bar).
 4. **Approve** (keep the cleaned copy) or **Reject** (keep the original) each cleaned file. A second press clears it. Rejected, failed and skipped files have nothing to decide.
 5. **Download decisions** saves `audio-clean-decisions.csv` (`file,decision,decided_at`).
@@ -78,10 +78,10 @@ The folders are opened from the PC in the browser and played from local `blob:` 
 ## 3. Apply the decisions on the PC
 
 ```
-node scripts/audio-clean/audio-clean.cjs apply audio-clean-decisions.csv [--out D:\Claude\clean]
+node scripts/audio-clean/audio-clean.cjs apply audio-clean-decisions.csv [--out "L:\Gurbani App Data\audio-clean\clean"]
 ```
 
-Each **rejected** copy moves to `D:\Claude\clean\rejected\` (same subfolders); **approved** copies stay where they are. Only audio files inside the output folder are ever moved: a path outside it (`..`), a link file or a file in `rejected\` is refused. Originals are never touched.
+Each **rejected** copy moves to `L:\Gurbani App Data\audio-clean\clean\rejected\` (same subfolders); **approved** copies stay where they are. Only audio files inside the output folder are ever moved: a path outside it (`..`), a link file or a file in `rejected\` is refused. Originals are never touched.
 
 ## Feature check
 

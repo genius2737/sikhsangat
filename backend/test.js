@@ -15,14 +15,9 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
 // They import .ts files directly, so they need Node 22.18+. Returns true if any failed.
 function runOtherTests() {
   const root = path.join(__dirname, '..');
-  const files = fs.readdirSync(path.join(root, 'scripts')).filter((f) => /^test-.*\.mjs$/.test(f)).map((f) => path.join('scripts', f));
-  const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).forEach((e) => {
-    const rel = path.join(d, e.name);
-    if (e.isDirectory()) walk(rel); else if (/\.test\.mjs$/.test(e.name)) files.push(rel);
-  });
-  walk('src');
+  const files = require('../scripts/ci/apptests.cjs').appTests(root);
   const failed = files.filter((f) => {
-    console.log('\n--- ' + f.split(path.sep).join('/'));
+    console.log('\n--- ' + f);
     return spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', f], { cwd: root, stdio: 'inherit' }).status !== 0;
   });
   console.log(failed.length ? `\nFAIL: ${failed.join(', ')}` : `\nok  : all ${files.length} app test files passed`);
