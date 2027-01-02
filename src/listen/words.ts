@@ -35,7 +35,7 @@ export const LISTEN_TEXT: Record<string, { pa: string; hi: string }> = {
   'Not silent · tap to choose': { pa: 'ਚੁੱਪ ਨਹੀਂ ਹੋ ਸਕੀ · ਚੁਣਨ ਲਈ ਛੋਹੋ', hi: 'मौन नहीं हो सकी · चुनने के लिए छुएँ' },
   'Silent · playing': { pa: 'ਚੁੱਪ · ਚੱਲ ਰਹੀ ਹੈ', hi: 'मौन · चल रही है' },
   'Skipped a recording that cannot be silent.': { pa: 'ਇੱਕ ਰਿਕਾਰਡਿੰਗ ਛੱਡ ਦਿੱਤੀ, ਜੋ ਚੁੱਪ ਨਹੀਂ ਹੋ ਸਕਦੀ।', hi: 'एक रिकॉर्डिंग छोड़ दी, जो मौन नहीं हो सकती।' },
-  'This recording is too long to be silent. The longest is {n} minutes.': { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ ਚੁੱਪ ਕਰਨ ਲਈ ਬਹੁਤ ਲੰਮੀ ਹੈ। ਵੱਧ ਤੋਂ ਵੱਧ {n} ਮਿੰਟ ਦੀ ਹੋ ਸਕਦੀ ਹੈ।', hi: 'यह रिकॉर्डिंग मौन करने के लिए बहुत लंबी है। ज़्यादा से ज़्यादा {n} मिनट की हो सकती है।' },
+  'This recording is too long to be silent here. The longest is {n} minutes. The Android app has no limit.': { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ ਇੱਥੇ ਚੁੱਪ ਕਰਨ ਲਈ ਬਹੁਤ ਲੰਮੀ ਹੈ। ਵੱਧ ਤੋਂ ਵੱਧ {n} ਮਿੰਟ ਦੀ ਹੋ ਸਕਦੀ ਹੈ। Android ਐਪ ਵਿੱਚ ਕੋਈ ਹੱਦ ਨਹੀਂ।', hi: 'यह रिकॉर्डिंग यहाँ मौन करने के लिए बहुत लंबी है। ज़्यादा से ज़्यादा {n} मिनट की हो सकती है। Android ऐप में कोई सीमा नहीं।' },
   'This recording cannot be made silent on the website.': { pa: 'ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਇਹ ਰਿਕਾਰਡਿੰਗ ਚੁੱਪ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ।', hi: 'वेबसाइट पर यह रिकॉर्डिंग मौन नहीं की जा सकती।' },
   'The recording could not be fetched. Check your internet and try again.': { pa: 'ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਆ ਸਕੀ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'रिकॉर्डिंग नहीं आ सकी। अपना इंटरनेट देखें और फिर से कोशिश करें।' },
   'This recording could not be made silent.': { pa: 'ਇਹ ਰਿਕਾਰਡਿੰਗ ਚੁੱਪ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ।', hi: 'यह रिकॉर्डिंग मौन नहीं की जा सकी।' },

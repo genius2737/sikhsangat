@@ -51,7 +51,7 @@ export const SILENT_TEXT = {
   skipped: 'Skipped a recording that cannot be silent.',
 } as const;
 export const FAIL_TEXT: Record<Why, string> = {
-  long: 'This recording is too long to be silent. The longest is {n} minutes.',
+  long: 'This recording is too long to be silent here. The longest is {n} minutes. The Android app has no limit.',
   host: 'This recording cannot be made silent on the website.',
   net: 'The recording could not be fetched. Check your internet and try again.',
   read: 'This recording could not be made silent.',
