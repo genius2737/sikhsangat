@@ -51,9 +51,12 @@ export function makeAsker(p: Parts) {
     arm();
     job.then((v) => { stop(); yes(v); }, (e) => { stop(); no(e); });
   });
+  // A phone's clock that was ahead and is put right: what was due is never further off than an hour.
+  const clock = () => { const now = p.now(); if (due > now + HOUR_MS) due = now + HOUR_MS; if (last > now) last = now; };
   const plan = () => {
     untimer?.(); untimer = null;
     if (running || !p.open()) return;
+    clock();
     untimer = p.after(began ? Math.max(0, due - p.now()) : LOST_MS, () => { untimer = null; wake(); });
   };
   const ended = (how: Asked) => {
@@ -110,6 +113,7 @@ export function makeAsker(p: Parts) {
 
   // Back in the app, or back online, after a try that failed: the steps begin again from the first.
   const sooner = (gap: number) => {
+    clock();
     if (began && !running && (failed || !fileKnown)) { step = 0; due = Math.min(due, Math.max(p.now() + gap, last + GAP_MS)); }
     wake();
   };

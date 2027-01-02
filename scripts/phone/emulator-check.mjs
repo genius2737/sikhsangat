@@ -319,8 +319,11 @@ await part('One recording on its own', async () => {
   if (!say(!!s && !s.next && !s.previous, 'it plays, with no Next and no Previous', show(kirtan()))) return;
   key('pause'); say(!!(await until(() => { const k = kirtan(); return !!k?.state && !k.playing; })), 'Pause pauses it', show(kirtan()));
   key('play'); say(!!(await until(() => kirtan()?.playing)), 'Play plays it again', show(kirtan()));
-  await wait(1000);
-  say(holds(), 'the phone was asked for the sound');
+  // The headset's Play starts the sound at once; the app hears of it after that and then asks the phone, like in the part above. On a
+  // busy Android 16 emulator that was later than the one look after a second (31 December 2026 and 2 January 2027; the call right after
+  // it did stop the recording, and only an app that was given the sound hears of a call).
+  const from = Date.now(), asked = await until(holds, 5000, 250);
+  if (!say(!!asked, 'the phone was asked for the sound', `${((Date.now() - from) / 1000).toFixed(1)} s after Play was seen`)) note('audio focus', focus());
   await ring();
   if (!say(!!(await until(quiet, 12000)), 'it stops for a call', show(kirtan()))) note('audio focus', focus());
   adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);

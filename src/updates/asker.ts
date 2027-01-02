@@ -24,10 +24,12 @@ const ask = makeAsker({
   check: () => Updates.checkForUpdateAsync(),
   fetch: () => Updates.fetchUpdateAsync(),
   file: askAppFile,
-  changed: () => { seen = ask.look(); subs.forEach((f) => f()); },
+  changed: () => tell(),
 });
 let seen: Look = ask.look();
 const subs = new Set<() => void>();
+// A download says how far it is a hundred times: only what is shown is told on.
+function tell() { const next = ask.look(); if ((Object.keys(next) as (keyof Look)[]).every((k) => next[k] === seen[k])) return; seen = next; subs.forEach((f) => f()); }
 const listen = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useAsker = (): Look => useSyncExternalStore(listen, () => seen);
 export const askByHand = () => { void ask.byHand(); };
@@ -36,7 +38,7 @@ let going = false;
 export function startAsking() {
   if (going || !canUpdate) return;
   going = true;
-  addUpdatesStateChangeListener(() => { ask.wake(); seen = ask.look(); subs.forEach((f) => f()); });
+  addUpdatesStateChangeListener(() => { ask.wake(); tell(); });
   AppState.addEventListener('change', (s) => { if (s === 'active') ask.front(); });
   try { Network.addNetworkStateListener((n) => { if (n.isConnected) ask.back(); }); } catch {}
   ask.wake();

@@ -106,6 +106,13 @@ test('by hand it asks at once, whatever was before', async () => {
   p.ask.wake(); await p.run(0); p.ask.byHand(); await p.run(0); assert.equal(p.ask.look().asked, 'server'); p.ask.byHand(); await p.run(0); assert.equal(p.ask.look().asked, 'newest');
   await p.run(HOUR_MS - 1); assert.equal(p.asks.length, 2);
 });
+test('a phone whose clock was years ahead and is put right asks again within the hour, and not all the time', async () => {
+  const p = phone({ answers: ['same'], native: { checkedAt: 5 } });
+  p.ask.wake(); await p.run(0); p.sleep(-3 * 365 * 24 * HOUR_MS); p.ask.front(); await p.run(0); assert.equal(p.asks.length, 0);
+  await p.run(HOUR_MS); assert.equal(p.asks.length, 1); await p.run(3 * HOUR_MS); assert.equal(p.asks.length, 4);
+  const q = phone({ answers: ['down', 'b'], native: { checkFailed: true } }); q.ask.wake(); await q.run(MIN); assert.equal(q.asks.length, 1);
+  q.sleep(-24 * HOUR_MS); q.ask.front(); await q.run(GAP_MS); assert.equal(q.ask.look().readyId, 'b', 'after a failed try it is asked as soon as ever');
+});
 test('the newest app file: asked with each try, and again when the server did not say', async () => {
   let says = false; const p = phone({ answers: ['same'], native: { checkedAt: 5 }, file: () => says });
   p.ask.wake(); await p.run(0); assert.equal(p.files, 1); await p.run(2 * MIN); assert.equal(p.files, 1); await p.run(MIN); assert.equal(p.files, 2);
