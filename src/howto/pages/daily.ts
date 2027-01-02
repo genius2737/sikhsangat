@@ -713,7 +713,7 @@ export default [
       'Set after how many seconds the next line comes. The page tells you how many that makes in an hour.',
       'ਚੁਣੋ ਕਿ ਕਿੰਨੇ ਸਕਿੰਟਾਂ ਬਾਅਦ ਅਗਲੀ ਲਾਈਨ ਆਵੇ। ਪੇਜ ਦੱਸਦਾ ਹੈ ਕਿ ਇੱਕ ਘੰਟੇ ਵਿੱਚ ਕਿੰਨੀਆਂ ਹੋਣਗੀਆਂ।',
       'चुनें कि कितने सेकंड बाद अगली लाइन आए। पेज बताता है कि एक घंटे में कितनी होंगी।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'] }),
-    s('Voice', { k: 'dropdown', label: 'Voice', items: ["Phone's voice", w('My own recordings', 'ਮੇਰੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', 'मेरी अपनी रिकॉर्डिंग')], pick: 0 }, w(
+    s('Voice', { k: 'dropdown', label: w('Whose voice', 'ਕਿਸ ਦੀ ਆਵਾਜ਼', 'किसकी आवाज़'), items: ["Phone's voice", w('My own recordings', 'ਮੇਰੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', 'मेरी अपनी रिकॉर्डिंग')], pick: 0 }, w(
       'Turn the voice on and choose the voice of your phone or computer, or your own recordings. Set its speed, and press “Test voice” to hear it.',
       'ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ ਅਤੇ ਫ਼ੋਨ ਜਾਂ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼, ਜਾਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਚੁਣੋ। ਸਪੀਡ ਚੁਣੋ, ਅਤੇ ਸੁਣਨ ਲਈ “ਆਵਾਜ਼ ਪਰਖੋ” ਦਬਾਓ।',
       'आवाज़ चालू करें और फ़ोन या कंप्यूटर की आवाज़, या अपनी रिकॉर्डिंग चुनें। स्पीड चुनें, और सुनने के लिए “आवाज़ जाँचें” दबाएँ।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'] }),

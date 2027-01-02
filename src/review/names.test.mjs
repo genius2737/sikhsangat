@@ -72,7 +72,7 @@ assert.equal(sourceIn('Told in the Janamsakhis. Read on SikhiWiki, page First Ud
 const en = ct('en');
 assert.equal(placeIn(en, 'Amritsar, Punjab'), 'Amritsar, Punjab');
 assert.match(readFileSync(new URL('../search/ResultRow.tsx', import.meta.url), 'utf8'), /yearsIn\(\(en, v\) => chromeText\(lang, en, v\), x\)/, 'Search says a person\'s years in the app language, as the page does');
-assert.match(readFileSync(new URL('../../app/sikhnet-play.tsx', import.meta.url), 'utf8'), /label=\{name\.replace\(\/\(\\S\)\\\/\(\\S\)\/g/, 'a kind of music with a slash breaks at the slash');
+assert.match(readFileSync(new URL('../../app/sikhnet-play.tsx', import.meta.url), 'utf8'), /label=\{named\(name\)\.replace\(\/\(\\S\)\\\/\(\\S\)\/g/, 'a kind of music with a slash breaks at the slash');
 assert.equal(yearsIn(en, 'died 1704 or 1705 (sources differ)'), 'died 1704 or 1705 (sources differ)');
 assert.equal(placeIn(ct('pa'), 'Somewhere New'), 'Somewhere New');
 assert.equal(peopleIn(ct('pa'), 'A Person Nobody Listed'), 'A Person Nobody Listed');

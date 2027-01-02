@@ -148,7 +148,7 @@
 {"page":"affirmations/voice","slide":"Position","at":"/affirmations/voice","see":"Position","act":"press:=Position","then":"Where on the screen the faint line appears"},
 {"page":"affirmations/voice","slide":"Font and colour","at":"/affirmations/voice","see":"Font and colour","act":"press:=Font and colour","then":["Preview","Text size","Colour","How faint the words are"]},
 {"page":"affirmations/voice","slide":"How often","at":"/affirmations/voice","see":"How often","act":["press:=How often","press:Longer"],"then":["per hour","seconds"]},
-{"page":"affirmations/voice","slide":"Voice","at":"/affirmations/voice","see":"Voice","act":"press:=Voice","then":["Enable voice","Voice: ","Test voice"]},
+{"page":"affirmations/voice","slide":"Voice","at":"/affirmations/voice","see":"Voice","act":"press:=Voice","then":["Enable voice","Whose voice: ","Test voice"]},
 {"page":"affirmations/voice","slide":"How loud","at":"/affirmations/voice","do":["press:=Voice"],"see":"How loud: Heard, as set","act":"press:How loud: Heard","then":["Softly","Very soft (30 dB lower)","Whisper (40 dB lower)"]},
 {"page":"affirmations/voice","slide":"Completely silent","at":"/affirmations/voice","do":["press:=Voice"],"see":"How loud","note":"only where the phone can make a silent line; a browser cannot (app/affirmations/voice.tsx LOUDS filter, src/silent/make.web.ts:8)"},
 {"page":"affirmations/voice","slide":"Voice volume","at":"/affirmations/voice","see":"Volume of each sound","act":["press:=Volume of each sound","press:Louder: Voice volume"],"then":["Voice volume","My recordings volume","Background sound volume"]},

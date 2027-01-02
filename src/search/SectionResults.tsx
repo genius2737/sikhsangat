@@ -71,15 +71,6 @@ export function ScopeChips({ scope, lang, onPick }: { scope: ScopeId | 'all'; la
   );
 }
 
-// What the words of Learn mean in Punjabi and Hindi comes with the Learn pages (src/learn/lessonText.ts): read in here too, or
-// "ਸਮਾਂ" stood in the results with "time" under it until Learn had been opened.
-function useLessonWords() {
-  const lang = useChromeLang();
-  const [here, setHere] = useState(false);
-  useEffect(() => { if (lang !== 'en') import('@/learn/lesson').then(() => setHere(true), () => {}); }, [lang]);
-  return here;
-}
-
 type Remote = { query: string; total: number; items: Item[]; failed: boolean; near?: boolean } | null;
 
 // The two big lists live on our server: only a count and the first rows come to the phone.
@@ -118,7 +109,8 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const gurus = useGurus();
   const events = useEvents();
   const { words } = useLearnData();
-  const named = useRowName(), lesson = useLessonWords();
+  const named = useRowName(), chromeLang = useChromeLang();
+  const [lesson, setLesson] = useState(false); // the words of Learn are in the app language
   const say = useSaid('learn'), { meaning } = useLesson(); // as Learn's own search reads them (src/learn/LearnSearch.tsx)
   const radioRows = useAnswering(useRadioRows());
   const kathaAll = useOfficialLinks('katha_links').rows;
@@ -207,6 +199,11 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
     // Everywhere: pages, people and days that the words name come before verses (H35), as in the plain list (groupRank).
     return scope === 'all' ? leadSections(found, query) : found;
   }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani, offline]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // What the words of Learn mean in Punjabi and Hindi comes with the Learn pages (src/learn/lessonText.ts): read in when such a word
+  // is found, or "ਸਮਾਂ" stood in the results with "time" under it until Learn had been opened.
+  const learns = chromeLang !== 'en' && sections.some((s) => s.scope.id === 'learn');
+  useEffect(() => { if (learns && !lesson) import('@/learn/allPages').then(() => setLesson(true), () => {}); }, [learns, lesson]);
 
   const seeAllOf = (s: Section) => {
     const { id, href } = s.scope;

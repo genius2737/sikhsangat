@@ -6218,17 +6218,17 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/amritvela.tsx:126 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:110 | title | Calendar |
-| app/favorites.tsx:54 | label | Recordings |
-| app/favorites.tsx:55 | label | Videos |
-| app/favorites.tsx:56 | label | Radio stations |
-| app/favorites.tsx:57 | label | Nitnem |
-| app/favorites.tsx:58 | label | Hukamnama |
-| app/favorites.tsx:59 | label | Guru Granth Sahib |
-| app/favorites.tsx:60 | label | Shabads |
-| app/favorites.tsx:61 | label | Stories |
-| app/favorites.tsx:62 | label | Baby names |
-| app/favorites.tsx:63 | label | Granths and Banis |
-| app/favorites.tsx:65 | label | Other |
+| app/favorites.tsx:55 | label | Recordings |
+| app/favorites.tsx:56 | label | Videos |
+| app/favorites.tsx:57 | label | Radio stations |
+| app/favorites.tsx:58 | label | Nitnem |
+| app/favorites.tsx:59 | label | Hukamnama |
+| app/favorites.tsx:60 | label | Guru Granth Sahib |
+| app/favorites.tsx:61 | label | Shabads |
+| app/favorites.tsx:62 | label | Stories |
+| app/favorites.tsx:63 | label | Baby names |
+| app/favorites.tsx:64 | label | Granths and Banis |
+| app/favorites.tsx:66 | label | Other |
 | app/gurdwara-map.tsx:24 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:307 | text | SEARCH_FROM \|\| find.query) ? |
@@ -6302,7 +6302,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:173 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/rakhya/Silent.tsx:17 | text | Promise |
 | src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
-| src/search/SectionResults.tsx:86 | text | Promise |
+| src/search/SectionResults.tsx:77 | text | Promise |
 | src/store.tsx:33 | text | Partial |
 | src/ui.tsx:202 | label | Loading |
 
