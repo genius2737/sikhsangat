@@ -499,8 +499,9 @@
   .fc-sum { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
   /* Audio clean (feat_audio_clean): A and B players and Approve / Reject per file */
   nav .item[hidden], nav .item.mhide { display:none; }
-  .ac-pick { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
-  .ac-pick label { margin:0; }
+  .ac-pick { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:12px; align-items:center; }
+  .ac-pick .hint { overflow-wrap:anywhere; }
+  @media (max-width:820px) { .ac-pick { grid-template-columns:minmax(0,1fr); gap:6px; } }
   .ac-ab { display:grid; grid-template-columns:auto minmax(200px, 1fr); gap:6px 10px; align-items:center; }
   .ac-ab audio { width:100%; min-width:200px; height:44px; }
   .ac-ab b { font-size:13px; }
