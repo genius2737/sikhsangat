@@ -3,7 +3,7 @@
 ## Sankat Mochan Shabad: each shabad once (2 January 2027, `job-sm`)
 
 - **The same shabad no longer stands two, three or four times in a list.** Under a need, in search, in My paath and in Saved it is there once, with what it is read for; the numbers count it once.
-- **Its page has every need and every way of reading**, each with its book and number. The person presses the one they do; the repeat, the count and the reminder follow. Nothing was taken out: old links,
+- **Its page has every need and every way of reading**, each with its book and number. The others stand behind one line, "Other ways of reading", so that Play stays near. The person presses the one they do; the repeat, the count and the reminder follow. Nothing was taken out: old links,
   counts, goals, reminders and hearts stay. The collections keep their book's own numbers and order.
 - A reminder of Prabh Kai Simran opens its shabad when it is pressed; it opened the first page before.
 

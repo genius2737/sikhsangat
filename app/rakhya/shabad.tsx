@@ -1,4 +1,4 @@
-// Sankat Mochan Shabad: one shabad. What it is read for, every way of reading it that the books give (?id= is the one chosen), its vidhi, the paath with the audio repeated as many times as wanted, today's
+// Sankat Mochan Shabad: one shabad. What it is read for, its vidhi, the other ways of reading it that the books give (?id= is the one chosen), the paath with the audio repeated as many times as wanted, today's
 // count, a reminder, the kirtan of it, and its words and meanings from BaniDB.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
@@ -69,6 +69,7 @@ export default function RakhyaShabad() {
   const carry = useRef<{ play: boolean; loud: Loud; nonStop: boolean; kirtan: boolean } | null>(null), goOn = useRef<(c: NonNullable<typeof carry.current>) => void>(() => {});
   const doneAt = useRef({ id: '', n: 0, sec: 0 }); // the time that was spent on what is done today
   const [typed, setTyped] = useState<string | null>(null); // the person's own number, as it is being typed; null: the box is closed
+  const [waysOpen, setWaysOpen] = useState(false), waysLine = useRef<View>(null); // the other ways stand behind one line, so that Play is near
   const open = on('rakhya') && !!r, shabadId = r?.s; // another way of reading has the same words: they are not fetched again
   const load = useCallback(() => {
     if (!shabadId) return;
@@ -82,7 +83,7 @@ export default function RakhyaShabad() {
   useEffect(() => {
     const c = carry.current;
     carry.current = null;
-    setTyped(null);
+    setTyped(null); setWaysOpen(false);
     if (c) { setVoice(c.kirtan ? 'kirtan' : 'paath'); setChoseOn(c.nonStop); setChoseLoud(c.loud); if (c.play) goOn.current(c); return; }
     setVoice(rounds?.tag === id ? voiceOf(rounds) : 'paath'); setChoseOn((rounds?.tag === id ? rounds.total : silent.quiet?.tag === id ? silent.quiet.total : 0) === NON_STOP); setChoseLoud('aloud');
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -153,7 +154,8 @@ export default function RakhyaShabad() {
   };
   goOn.current = (c) => { run(c.loud, c.nonStop ? NON_STOP : todo, c.kirtan ? sung : whole, c.kirtan ? p.songSpeed : paathSpeed(p, r)); };
   const choose = (way: string) => {
-    if (way === id) return;
+    if (Platform.OS === 'web') waysLine.current?.focus(); // the pressed row goes away with the list
+    if (way === id) { setWaysOpen(false); return; }
     carry.current = { play: hush ? !silent.paused : !!mine && phase !== 'paused', loud, nonStop, kirtan: withKirtan };
     change((q) => pickWay(C, q, way));
     router.setParams({ id: way });
@@ -218,7 +220,7 @@ export default function RakhyaShabad() {
       <Text style={[typo('body', howOf(l)), { color: t.ink, flex: 1 }]}>{howOf(l)}</Text>
     </View>
   ));
-  // One way of reading in one line, for those that are not chosen.
+  // One way of reading in one line, as the list of the ways has it.
   const short = (v?: Way) => (v ? wayLines(v).map((l) => (l.what === 'Begin on' ? ct(TEXT.begin, { day: howOf(l) }) : howOf(l))).join(' · ') : ct(TEXT.noVidhi));
   const keeps = (x: Entry) => {
     const n = p.counts[x.id]?.[localDay()], m = p.remind[x.id];
@@ -235,12 +237,16 @@ export default function RakhyaShabad() {
         <View style={{ flex: 1, gap: 2 }}>
           {head ? <Text style={[typo('label', label, 16), { color: t.ink }]}>{label}</Text> : null}
           <Text style={[typo('small', book), { color: t.sub }]}>{x.v?.u ? `${book} · ${ct(TEXT.usual)}` : book}</Text>
-          {here && x.v ? <View style={{ gap: 6, marginTop: 4 }}>{vidhi(x.v)}</View> : <Text style={[typo('small', short(x.v)), { color: t.ink }]}>{short(x.v)}</Text>}
+          <Text style={[typo('small', short(x.v)), { color: t.ink }]}>{short(x.v)}</Text>
           {kept ? <Text style={[typo('small', kept), { color: t.sub }]}>{kept}</Text> : null}
         </View>
       </Pressable>
     );
   };
+  // The closed line tells what the others are: their needs, those for the same need by how they are read, and what is done or playing in them.
+  const others = ways.filter((x) => x.id !== id), otherNeeds = byNeed(others).filter(({ n }) => n !== r.n).map(({ n }) => needText(C.needs[n], lang));
+  const waysTitle = ct(TEXT.otherWays, { n: others.length }), waysTell = [otherNeeds.join(' · '), ...others.filter((x) => x.n === r.n).map((x) => short(x.v))].filter(Boolean);
+  const waysKept = others.filter((x) => keeps(x)).map((x) => `${entryName(x, ct)} · ${keeps(x)}`);
   const small = (s: string) => <Text style={[typo('small', s), { color: t.sub }]}>{s}</Text>;
 
   // Four choices stand two and two; three leave How loud a row of its own.
@@ -260,20 +266,30 @@ export default function RakhyaShabad() {
         <Pill label={ct(isSaved ? TEXT.isSaved : TEXT.save)} active={isSaved} icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => save({ key: rakhyaKey(heart.id), ...about(heart) })} />
       </View>
 
-      {ways.length > 1 ? (
+      {r.v || others.length ? (
         <View style={card}>
-          <Text accessibilityRole="header" style={[typo('heading', ct(TEXT.ways)), { color: t.ink }]}>{ct(TEXT.ways)}</Text>
-          {small(ct(TEXT.waysHow))}
-          <View accessibilityRole="radiogroup" accessibilityLabel={ct(TEXT.ways)}>
-            {byNeed(ways).map(({ n, ways: same }, i) => (
-              <View key={n} style={i ? { borderTopWidth: 1, borderColor: t.line } : undefined}>{same.map((x, k) => wayRow(x, needText(C.needs[n], lang), !k))}</View>
-            ))}
-          </View>
-        </View>
-      ) : r.v ? (
-        <View style={card}>
-          <Text accessibilityRole="header" style={[typo('heading', ct(r.v.u ? TEXT.usual : TEXT.vidhi)), { color: t.ink }]}>{ct(r.v.u ? TEXT.usual : TEXT.vidhi)}</Text>
-          {vidhi(r.v)}
+          <Text accessibilityRole="header" style={[typo('heading', ct(r.v?.u ? TEXT.usual : TEXT.vidhi)), { color: t.ink }]}>{ct(r.v?.u ? TEXT.usual : TEXT.vidhi)}</Text>
+          {r.v ? vidhi(r.v) : small(ct(TEXT.noVidhi))}
+          {others.length ? (
+            <Pressable ref={waysLine} onPress={() => setWaysOpen(!waysOpen)} accessibilityRole="button" accessibilityState={{ expanded: waysOpen }} aria-expanded={waysOpen} accessibilityLabel={[waysTitle, ...waysTell, ...waysKept].join('. ')}
+              style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 10, borderTopWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[typo('label', waysTitle, 16), { color: t.ink }]}>{waysTitle}</Text>
+                {waysOpen ? null : <>{[...waysTell, ...waysKept].map((s) => <React.Fragment key={s}>{small(s)}</React.Fragment>)}</>}
+              </View>
+              <Icon name={waysOpen ? 'chevron-up' : 'chevron-down'} size={22} color={t.icon} />
+            </Pressable>
+          ) : null}
+          {others.length && waysOpen ? (
+            <>
+              {small(ct(TEXT.waysHow))}
+              <View accessibilityRole="radiogroup" accessibilityLabel={ct(TEXT.ways)}>
+                {byNeed(ways).map(({ n, ways: same }, i) => (
+                  <View key={n} style={i ? { borderTopWidth: 1, borderColor: t.line } : undefined}>{same.map((x, k) => wayRow(x, needText(C.needs[n], lang), !k))}</View>
+                ))}
+              </View>
+            </>
+          ) : null}
         </View>
       ) : null}
 

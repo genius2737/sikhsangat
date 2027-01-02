@@ -92,9 +92,10 @@ export function once(c: Collection, rows: Entry[]): Passage[] {
   });
 }
 export const rowsOfNeed = (c: Collection, cat: string) => c.rows.filter((r) => c.needs[r.n].cat === cat);
-// The way a list opens: the one the person chose, else the one they counted last, else the first that belongs in the list.
-export function wayToOpen(p: Practice, x: Pick<Passage, 'fit' | 'all'>): string {
-  const ids = x.all.map((r) => r.id);
+// The way a list opens, always one of those the list shows it for, so that what was pressed is what opens: the one the person chose, else
+// the one they counted last, else the first. The page's line "Other ways of reading" tells what is done in the others.
+export function wayToOpen(p: Practice, x: Pick<Passage, 'fit'>): string {
+  const ids = x.fit.map((r) => r.id);
   return p.ways.find((id) => ids.includes(id)) || begun(p).find((id) => ids.includes(id)) || x.fit[0].id;
 }
 export function pickWay(c: Collection, p: Practice, id: string): Practice {

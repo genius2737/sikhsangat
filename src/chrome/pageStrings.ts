@@ -1759,6 +1759,7 @@ export const PAGE_GROUPS: (DraftGroup & { only?: 'learn' | 'harm' })[] = [
       'Vidhi, as the old gutka gives it': { pa: 'ਵਿਧੀ, ਜਿਵੇਂ ਪੁਰਾਣੇ ਗੁਟਕੇ ਵਿੱਚ ਹੈ', hi: 'विधि, जैसी पुराने गुटके में है' },
       'Ways of reading this shabad': { pa: 'ਇਹ ਸ਼ਬਦ ਪੜ੍ਹਨ ਦੇ ਤਰੀਕੇ', hi: 'यह शबद पढ़ने के तरीक़े' },
       'The old gutkas give this shabad more than once. Choose the way you read it. Each keeps its own count and reminder.': { pa: 'ਪੁਰਾਣੇ ਗੁਟਕਿਆਂ ਵਿੱਚ ਇਹ ਸ਼ਬਦ ਇੱਕ ਤੋਂ ਵੱਧ ਵਾਰ ਹੈ। ਜਿਵੇਂ ਤੁਸੀਂ ਪੜ੍ਹਦੇ ਹੋ, ਉਹ ਤਰੀਕਾ ਚੁਣੋ। ਹਰ ਇੱਕ ਦੀ ਗਿਣਤੀ ਤੇ ਯਾਦ ਵੱਖਰੀ ਰਹਿੰਦੀ ਹੈ।', hi: 'पुराने गुटकों में यह शबद एक से ज़्यादा बार है। जैसे आप पढ़ते हैं, वह तरीक़ा चुनें। हर एक की गिनती और याद अलग रहती है।' },
+      'Other ways of reading: {n}': { pa: 'ਪੜ੍ਹਨ ਦੇ ਹੋਰ ਤਰੀਕੇ: {n}', hi: 'पढ़ने के और तरीक़े: {n}' },
       'Ways of reading: {n}': { pa: 'ਪੜ੍ਹਨ ਦੇ ਤਰੀਕੇ: {n}', hi: 'पढ़ने के तरीक़े: {n}' },
       'Also for other needs: {n}': { pa: 'ਹੋਰ ਲੋੜਾਂ ਲਈ ਵੀ: {n}', hi: 'और ज़रूरतों के लिए भी: {n}' },
       'No number of times or days is written for it.': { pa: 'ਇਸ ਲਈ ਗਿਣਤੀ ਜਾਂ ਦਿਨ ਨਹੀਂ ਲਿਖੇ।', hi: 'इसके लिए गिनती या दिन नहीं लिखे हैं।' },

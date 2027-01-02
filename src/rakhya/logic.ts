@@ -99,6 +99,7 @@ export const TEXT = {
   vidhi: 'Vidhi, as the old gutka gives it',
   ways: 'Ways of reading this shabad',
   waysHow: 'The old gutkas give this shabad more than once. Choose the way you read it. Each keeps its own count and reminder.',
+  otherWays: 'Other ways of reading: {n}',
   waysN: 'Ways of reading: {n}',
   alsoFor: 'Also for other needs: {n}',
   noVidhi: 'No number of times or days is written for it.',

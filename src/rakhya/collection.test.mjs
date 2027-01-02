@@ -166,9 +166,12 @@ test('counts, goals and reminders of every old number stay, each with its own wa
   const mine = C.once(c, C.begun(p).map((id) => c.byId.get(id)));
   assert.equal(mine.length, 1); assert.deepEqual(mine[0].fit.map((r) => r.id), ['m49', 'g87', 'r4']);
   const [inNeed] = C.once(c, C.rowsOfNeed(c, 'health')).filter((x) => x.key === C.passageOf(c.byId.get('g87')));
-  assert.equal(C.wayToOpen(C.EMPTY, inNeed), 'd20'); assert.equal(C.wayToOpen(p, inNeed), 'm49');
+  const open = (q, need) => C.wayToOpen(q, C.once(c, C.rowsOfNeed(c, need)).find((x) => x.key === inNeed.key));
+  assert.equal(open(C.EMPTY, 'health'), 'd20'); assert.equal(open(C.EMPTY, 'protection'), 'g87'); assert.equal(open(p, 'protection'), 'm49', 'the one counted last');
+  assert.equal(open(p, 'health'), 'd20', 'what was pressed under Illness opens as Illness, whatever is counted for another need'); assert.equal(C.wayToOpen(p, mine[0]), 'm49');
   const q = C.pickWay(c, C.pickWay(c, p, 'g87'), 'r4');
-  assert.deepEqual(q.ways, ['r4'], 'one choice for each shabad'); assert.equal(C.wayToOpen(q, inNeed), 'r4');
+  assert.deepEqual(q.ways, ['r4'], 'one choice for each shabad'); assert.deepEqual([open(q, 'protection'), open(q, 'health'), C.wayToOpen(q, mine[0])], ['r4', 'd20', 'r4']);
+  for (const x of C.CATS) for (const y of C.once(c, C.rowsOfNeed(c, x.id))) assert.ok(y.fit.some((r) => r.id === C.wayToOpen(q, y)));
   assert.deepEqual([q.counts, q.goals, q.remind], [p.counts, p.goals, p.remind]);
   assert.equal(C.pickWay(c, q, 'r4'), q); assert.equal(C.pickWay(c, q, 'p1'), q, 'one way: nothing to choose');
   assert.deepEqual(C.cleanPractice(JSON.stringify({ ...q, ways: ['r4', 'r4', 7, '../x'] })).ways, ['r4']);
@@ -177,6 +180,10 @@ test('the page: count, goal, reminder and repeat go by the way that is chosen', 
   const page = readFileSync(new URL('../../app/rakhya/shabad.tsx', import.meta.url), 'utf8');
   for (const x of ['byNeed(ways).map(', 'onPress={() => choose(x.id)}', 'router.setParams({ id: way })', 'if (isWay(rounds?.tag)) stop();', 'newRounds(id, parts, total, v)', 'setShabadReminder(id, next']) assert.ok(page.includes(x), x);
   assert.match(readFileSync(new URL('../notifications.ts', import.meta.url), 'utf8'), /\^\[pjgmdr\]/, 'a reminder of Prabh Kai Simran opens it too');
+});
+test('Play is near: the other ways stand behind one line that says how many there are and what for', () => {
+  const page = readFileSync(new URL('../../app/rakhya/shabad.tsx', import.meta.url), 'utf8');
+  for (const x of ['aria-expanded={waysOpen}', 'ct(TEXT.otherWays, { n: others.length })', '[...waysTell, ...waysKept].map(', 'others.length && waysOpen ? (', 'setTyped(null); setWaysOpen(false);']) assert.ok(page.includes(x), x);
 });
 test('the search page: what is found beyond the first rows is reached with Show more', () => {
   const page = readFileSync(new URL('../../app/rakhya/index.tsx', import.meta.url), 'utf8');
