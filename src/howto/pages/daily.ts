@@ -280,9 +280,9 @@ export default [
       'ਪੰਜ ਲੈਵਲ: ਉੱਚੀ, ਹੌਲੀ, ਬਹੁਤ ਹੌਲੀ, ਫੁਸਫੁਸਾਹਟ ਅਤੇ ਬਿਲਕੁਲ ਚੁੱਪ। ਹੌਲੀ ਆਵਾਜ਼ ਹੋਰ ਪੇਜ ਵਰਤਦੇ ਹੋਏ ਵੀ ਚੱਲਦੀ ਹੈ, ਅਤੇ ਗਿਣਤੀ ਹੁੰਦੀ ਰਹਿੰਦੀ ਹੈ।',
       'पाँच लेवल: सुनाई देती, धीमी, बहुत धीमी, फुसफुसाहट और बिल्कुल मौन। धीमी आवाज़ दूसरे पेज खोलने पर भी चलती है, और गिनती होती रहती है।'), { at: 'middle', on: ['rakhya'] }),
     s('Completely silent', { k: 'bars', label: 'Completely silent' }, w(
-      'The voice plays where ears cannot hear it. Moving bars show that it runs. Children and pets may hear a faint high sound, so keep it away from them.',
-      'ਆਵਾਜ਼ ਉੱਥੇ ਚੱਲਦੀ ਹੈ ਜਿੱਥੇ ਕੰਨ ਨਹੀਂ ਸੁਣ ਸਕਦੇ। ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਬੱਚੇ ਅਤੇ ਪਾਲਤੂ ਜਾਨਵਰ ਹਲਕੀ ਤਿੱਖੀ ਆਵਾਜ਼ ਸੁਣ ਸਕਦੇ ਹਨ, ਉਨ੍ਹਾਂ ਤੋਂ ਦੂਰ ਰੱਖੋ।',
-      'आवाज़ वहाँ चलती है जहाँ कान नहीं सुन सकते। हिलती पट्टियाँ बताती हैं कि यह चल रही है। बच्चे और पालतू जानवर हल्की तीखी आवाज़ सुन सकते हैं, उनसे दूर रखें।'), { at: 'middle', on: ['rakhya'] }),
+      'The paath plays at a very high pitch that most adults do not hear. Moving bars show it runs. Children and pets may hear it: keep the phone 1 metre from everyone, 2 at night.',
+      'ਪਾਠ ਬਹੁਤ ਬਰੀਕ ਆਵਾਜ਼ ਵਿੱਚ ਚੱਲਦਾ ਹੈ, ਜੋ ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਹੀਂ ਸੁਣਦੀ। ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਿਹਾ ਹੈ। ਬੱਚੇ ਅਤੇ ਪਾਲਤੂ ਜਾਨਵਰ ਇਸ ਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ: ਫ਼ੋਨ ਸਭ ਤੋਂ 1 ਮੀਟਰ ਦੂਰ ਰੱਖੋ, ਰਾਤ ਨੂੰ 2 ਮੀਟਰ।',
+      'पाठ बहुत बारीक आवाज़ में चलता है, जो ज़्यादातर बड़ों को सुनाई नहीं देती। हिलती पट्टियाँ बताती हैं कि यह चल रहा है। बच्चे और पालतू जानवर इसे सुन सकते हैं: फ़ोन सबसे 1 मीटर दूर रखें, रात को 2 मीटर।'), { at: 'middle', on: ['rakhya'] }),
     s(w('Repeat 108 times', '108 ਵਾਰ ਦੁਹਰਾਓ', '108 बार दोहराएँ'), { k: 'button', icon: 'repeat' }, w(
       'The big button starts the paath with what you chose. Press Stop to end it. What is done stays counted.',
       'ਵੱਡਾ ਬਟਨ ਤੁਹਾਡੀ ਪਸੰਦ ਦੇ ਹਿਸਾਬ ਨਾਲ ਪਾਠ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ। ਬੰਦ ਕਰਨ ਲਈ “ਰੋਕੋ” ਦਬਾਓ। ਜੋ ਹੋ ਗਿਆ, ਉਹ ਗਿਣਿਆ ਰਹਿੰਦਾ ਹੈ।',
@@ -644,9 +644,9 @@ export default [
       '“ਸਧਾਰਨ” ਵਿੱਚ ਆਵਾਜ਼ ਤੁਹਾਡੀ ਪਸੰਦ ਜਿੰਨੀ ਹੁੰਦੀ ਹੈ। “ਫੁਸਫੁਸਾਹਟ” ਵਿੱਚ ਇਹ ਪਿੱਛੇ ਦੀ ਧੁਨ ਹੇਠਾਂ ਹੌਲੀ ਰਹਿੰਦੀ ਹੈ।',
       '“सामान्य” में आवाज़ आपकी पसंद जितनी होती है। “फुसफुसाहट” में यह पीछे के साउंड के नीचे धीमी रहती है।'), { at: 'middle', on: ['affirmations'] }),
     s('Completely silent', { k: 'bars', label: 'Completely silent' }, w(
-      'The last mode in the phone app. The voice plays where ears cannot hear it, and moving bars show that it runs. Keep it away from children and pets.',
-      'ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਦਾ ਆਖ਼ਰੀ ਮੋਡ। ਆਵਾਜ਼ ਉੱਥੇ ਚੱਲਦੀ ਹੈ ਜਿੱਥੇ ਕੰਨ ਨਹੀਂ ਸੁਣ ਸਕਦੇ, ਅਤੇ ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਬੱਚਿਆਂ ਅਤੇ ਪਾਲਤੂ ਜਾਨਵਰਾਂ ਤੋਂ ਦੂਰ ਰੱਖੋ।',
-      'फ़ोन वाले ऐप का आख़िरी मोड। आवाज़ वहाँ चलती है जहाँ कान नहीं सुन सकते, और हिलती पट्टियाँ बताती हैं कि यह चल रही है। बच्चों और पालतू जानवरों से दूर रखें।'), { at: 'middle', on: ['affirmations'], only: 'phone' }),
+      'The last mode in the phone app. The line plays at a very high pitch most adults do not hear; bars show it runs. Children and pets may hear it: keep it 1 metre from everyone.',
+      'ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਦਾ ਆਖ਼ਰੀ ਮੋਡ। ਲਾਈਨ ਬਹੁਤ ਬਰੀਕ ਆਵਾਜ਼ ਵਿੱਚ ਚੱਲਦੀ ਹੈ, ਜੋ ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਹੀਂ ਸੁਣਦੀ; ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਬੱਚੇ ਅਤੇ ਪਾਲਤੂ ਜਾਨਵਰ ਇਸ ਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ: ਫ਼ੋਨ ਸਭ ਤੋਂ 1 ਮੀਟਰ ਦੂਰ ਰੱਖੋ।',
+      'फ़ोन वाले ऐप का आख़िरी मोड। लाइन बहुत बारीक आवाज़ में चलती है, जो ज़्यादातर बड़ों को सुनाई नहीं देती; पट्टियाँ बताती हैं कि यह चल रही है। बच्चे और पालतू जानवर इसे सुन सकते हैं: फ़ोन सबसे 1 मीटर दूर रखें।'), { at: 'middle', on: ['affirmations'], only: 'phone' }),
     s('Show the Experimental Silent mode', { k: 'switch', label: 'Show the Experimental Silent mode' }, w(
       'Adds one more mode: a very quiet voice and words that flash softly. Read the warning first. It is not for anyone with epilepsy or sensitive eyes.',
       'ਇੱਕ ਹੋਰ ਮੋਡ ਜੋੜਦਾ ਹੈ: ਬਹੁਤ ਹੌਲੀ ਆਵਾਜ਼ ਅਤੇ ਹਲਕੇ ਝਪਕਦੇ ਸ਼ਬਦ। ਪਹਿਲਾਂ ਚੇਤਾਵਨੀ ਪੜ੍ਹੋ। ਮਿਰਗੀ ਜਾਂ ਰੌਸ਼ਨੀ ਤੋਂ ਤਕਲੀਫ਼ ਵਾਲੇ ਇਸਨੂੰ ਨਾ ਵਰਤਣ।',
@@ -722,9 +722,9 @@ export default [
       '“ਆਵਾਜ਼” ਹੇਠਾਂ। ਸੁਣਾਈ ਦਿੰਦੀ, ਹੌਲੀ, ਬਹੁਤ ਹੌਲੀ ਜਾਂ ਫੁਸਫੁਸਾਹਟ ਵਿੱਚੋਂ ਚੁਣੋ। ਆਖ਼ਰੀ ਦੋ ਕੀਰਤਨ ਅਤੇ ਹੋਰ ਪੇਜਾਂ ਪਿੱਛੇ ਵੀ ਚੱਲਦੀਆਂ ਹਨ।',
       '“आवाज़” के नीचे। सुनाई देती, धीमी, बहुत धीमी या फुसफुसाहट में से चुनें। आख़िरी दो कीर्तन और दूसरे पेजों के पीछे भी चलती हैं।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'] }),
     s('Completely silent', { k: 'bars', label: 'Completely silent' }, w(
-      'The fifth step, in the phone app. The voice plays where ears cannot hear it, and moving bars show that it runs. Keep it away from children and pets.',
-      'ਪੰਜਵਾਂ ਲੈਵਲ, ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ। ਆਵਾਜ਼ ਉੱਥੇ ਚੱਲਦੀ ਹੈ ਜਿੱਥੇ ਕੰਨ ਨਹੀਂ ਸੁਣ ਸਕਦੇ, ਅਤੇ ਹਿੱਲਦੀਆਂ ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਬੱਚਿਆਂ ਅਤੇ ਪਾਲਤੂ ਜਾਨਵਰਾਂ ਤੋਂ ਦੂਰ ਰੱਖੋ।',
-      'पाँचवाँ लेवल, फ़ोन वाले ऐप में। आवाज़ वहाँ चलती है जहाँ कान नहीं सुन सकते, और हिलती पट्टियाँ बताती हैं कि यह चल रही है। बच्चों और पालतू जानवरों से दूर रखें।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'], only: 'phone' }),
+      'The fifth step, in the phone app. The line plays at a very high pitch most adults do not hear; bars show it runs. Children and pets may hear it: keep it 1 metre from everyone.',
+      'ਪੰਜਵਾਂ ਲੈਵਲ, ਫ਼ੋਨ ਵਾਲੀ ਐਪ ਵਿੱਚ। ਲਾਈਨ ਬਹੁਤ ਬਰੀਕ ਆਵਾਜ਼ ਵਿੱਚ ਚੱਲਦੀ ਹੈ, ਜੋ ਜ਼ਿਆਦਾਤਰ ਵੱਡਿਆਂ ਨੂੰ ਨਹੀਂ ਸੁਣਦੀ; ਪੱਟੀਆਂ ਦੱਸਦੀਆਂ ਹਨ ਕਿ ਇਹ ਚੱਲ ਰਹੀ ਹੈ। ਬੱਚੇ ਅਤੇ ਪਾਲਤੂ ਜਾਨਵਰ ਇਸ ਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ: ਫ਼ੋਨ ਸਭ ਤੋਂ 1 ਮੀਟਰ ਦੂਰ ਰੱਖੋ।',
+      'पाँचवाँ लेवल, फ़ोन वाले ऐप में। लाइन बहुत बारीक आवाज़ में चलती है, जो ज़्यादातर बड़ों को सुनाई नहीं देती; पट्टियाँ बताती हैं कि यह चल रही है। बच्चे और पालतू जानवर इसे सुन सकते हैं: फ़ोन सबसे 1 मीटर दूर रखें।'), { at: 'middle', on: ['bg_voice', 'affirm_everywhere'], only: 'phone' }),
     s('Voice volume', { k: 'stepper', label: 'Voice volume', from: '20%', to: '25%' }, w(
       'In the part named “Volume of each sound”. Minus and plus set the voice, your own recordings and the background sound, each by itself.',
       '“ਹਰ ਆਵਾਜ਼ ਦੀ ਉੱਚਾਈ” ਵਾਲੇ ਭਾਗ ਵਿੱਚ। ਮਾਈਨਸ ਅਤੇ ਪਲੱਸ ਦੇ ਬਟਨ ਆਵਾਜ਼, ਤੁਹਾਡੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਅਤੇ ਪਿੱਛੇ ਦੀ ਧੁਨ ਵੱਖ-ਵੱਖ ਬਦਲਦੇ ਹਨ।',

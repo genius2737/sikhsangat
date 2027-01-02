@@ -4,7 +4,7 @@
 # One big Start. Soft, faint words that fade in and out slowly over your other windows (you can click straight through them).
 # Safe limits that cannot be changed here: a line stays at least 3 seconds, fades take at least 1 second, a new line comes at
 # least 4 seconds after the last, and the words are never brighter than 40 percent. No flashing. The voice, if you turn it on, is the
-# computer's own, as loud as you choose; "Completely silent" plays the same line moved up above what grown-up ears hear (Silent.cs),
+# computer's own, as loud as you choose; "Completely silent" plays the same line moved up above what most adults hear (Silent.cs),
 # and the window says so. No sped-up sound.
 # Gurbani is never used as looping text: lines with Gurbani marks are refused (Simran is the place for Naam).
 param([switch]$Autostart, [switch]$SelfTest, [string]$Shots = '') # -SelfTest and -Shots <folder>: for .github/workflows/affirm-windows.yml
@@ -302,7 +302,7 @@ $loudNote = New-Object Windows.Forms.Label; $loudNote.ForeColor = $soft; $loudNo
 $loudWords = @{
   soft = 'Barely heard, behind everything else. Whether a voice that is hardly heard helps is not proven.'
   whisper = 'Hardly heard at all, behind everything else. Whether a voice that is not heard helps is not proven.'
-  silent = 'The line is played moved up to a pitch that grown-up ears do not hear; the bars show it. Children, dogs and cats may hear a faint high sound: stop if anyone feels uneasy. Bluetooth speakers may leave it out. Whether a voice that is not heard helps is not proven.'
+  silent = 'The line plays at a very high pitch that most adults do not hear; the bars show it. Children, young people, dogs and cats may hear it, pets often clearly. Keep the speaker at least 1 metre from everyone, 2 metres at night. Stop if anyone hears it or feels unwell. Bluetooth speakers may leave it out. No study has shown that it helps.'
 }
 $rest = New-Object Windows.Forms.Panel; $rest.SetBounds(0, $script:y, 560, 10); $form.Controls.Add($rest); $script:into = $rest; $script:y = 0
 $cGap = Numbers ([ordered]@{ '6' = 'Often: every 6 seconds'; '12' = 'Every 12 seconds'; '30' = 'Every half minute'; '60' = 'Every minute'; '300' = 'Every 5 minutes' }) $S.Gap 'Every {0} seconds'; Row 'How often' $cGap

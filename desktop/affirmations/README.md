@@ -13,7 +13,7 @@ a soft panel, how long a line stays and how slowly it fades, and music of your o
 icon on the desktop and to **start with the computer**. The settings are kept in `%APPDATA%\SangatSaathiAffirmations\settings.json`.
 
 The voice reads the line in the language chosen (English, Punjabi or Hindi; with English and Punjabi together, the English one). A Punjabi or Hindi line is read only by a Windows voice of that language; when the computer has none, the window says so and the line is only shown. The voice can be: heard (5 to 60 percent), Very soft, Whisper, or **Completely silent**, which moves the line up above what
-grown-up ears hear (`Silent.cs`; why and how: `docs/RAKHYA.md`, Completely silent). The window says what it is and that a benefit is not proven.
+most adults hear (`Silent.cs`; why and how: `docs/RAKHYA.md`, Completely silent). The window says what it is and that a benefit is not proven.
 
 Safe limits that cannot be changed: a line stays at least 3 seconds, fades take at least 1 second, a new line comes at
 least 4 seconds after the last, and the words are never brighter than 40 percent. Nothing flashes. No sped-up sound. Gurbani is never used
