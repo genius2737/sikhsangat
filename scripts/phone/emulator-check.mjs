@@ -146,7 +146,13 @@ const show = (s) => (s ? `${s.title || '-'} ${s.state} next=${s.next} previous=$
 const KEYS = { play: 126, pause: 127, next: 87, previous: 88 };
 const key = (k) => sh(SDK >= 33 ? `cmd media_session dispatch ${k}` : `input keyevent ${KEYS[k]}`);
 // Previous goes to the start of a track that has played more than 3 seconds, and to the one before it when pressed again.
-const back = async () => { await wait(4000); key('previous'); await wait(1000); key('previous'); };
+// By the track's own place, not by a fixed wait: on a busy Android 16 emulator a track that had just come was not yet 3 seconds in after four
+// seconds, so the first press went back one track already and the second one too far (run 53342721220).
+function place() {
+  const m = kirtan()?.raw.match(/state=PlaybackState \{[^}]*?[ ,{]position=(-?\d+)[^}]*?[ ,{]speed=([\d.]+)[^}]*?[ ,{]updated=(\d+)/);
+  return m ? (Number(m[1]) + Math.max(0, Number(sh('cat /proc/uptime').split(' ')[0]) * 1000 - Number(m[3])) * Number(m[2])) / 1000 : 0;
+}
+const back = async () => { await wait(4000); await until(() => place() > 4, 12000); key('previous'); await wait(1000); key('previous'); };
 const service = (name) => { const t = sh(`dumpsys activity services ${PKG}`); const at = t.indexOf(name); return at < 0 ? '' : t.slice(at, at + 2500); };
 const inFront = (name) => /isForeground=true/.test(service(name));
 const notes = () => sh('dumpsys notification --noredact').split(/\n(?=    NotificationRecord\()/).filter((n) => n.includes(`pkg=${PKG}`) && n.includes('NotificationRecord('));
@@ -214,7 +220,7 @@ await part('Headset keys', async () => {
   }
   key('next');
   s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone 3' && !k.next ? k : null; });
-  say(!!s && !s.next && s.previous, 'the last one has Previous and no Next', show(kirtan()));
+  if (!say(!!s && !s.next && s.previous, 'the last one has Previous and no Next', show(kirtan()))) note('the phone about it', `${focus()} ${adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /MediaFocusControl|AudioTrack|ExoPlayer|ReactNativeJS|SangatTrackButtons/.test(l)).slice(-25).map((l) => l.slice(6, 190)).join(' / ')}`);
   await back();
   s = await until(() => { const k = kirtan(); return k && k.playing && k.title === 'Test tone 2' ? k : null; });
   say(!!s, 'Previous goes back to the second', show(kirtan()));
@@ -319,11 +325,10 @@ await part('One recording on its own', async () => {
   if (!say(!!s && !s.next && !s.previous, 'it plays, with no Next and no Previous', show(kirtan()))) return;
   key('pause'); say(!!(await until(() => { const k = kirtan(); return !!k?.state && !k.playing; })), 'Pause pauses it', show(kirtan()));
   key('play'); say(!!(await until(() => kirtan()?.playing)), 'Play plays it again', show(kirtan()));
-  // The headset's Play starts the sound at once; the app hears of it after that and then asks the phone, like in the part above. On a
-  // busy Android 16 emulator that was later than the one look after a second (31 December 2026 and 2 January 2027; the call right after
-  // it did stop the recording, and only an app that was given the sound hears of a call).
-  const from = Date.now(), asked = await until(holds, 5000, 250);
-  if (!say(!!asked, 'the phone was asked for the sound', `${((Date.now() - from) / 1000).toFixed(1)} s after Play was seen`)) note('audio focus', focus());
+  // Pause and Play a tenth of a second apart, on a busy phone: the app once took its late word of the Pause for a new one and paused again. Then
+  // there is nothing to be asked for, and a call finds it quiet already (31 December 2026 to 3 January 2027; soundHold in trackButtons.ts).
+  await wait(2500); if (!say(plays(), 'and it goes on playing', show(kirtan()))) return;
+  if (!say(!!(await until(holds, 3000, 250)), 'the phone was asked for the sound')) note('audio focus', focus());
   await ring();
   if (!say(!!(await until(quiet, 12000)), 'it stops for a call', show(kirtan()))) note('audio focus', focus());
   adb('emu', 'gsm', 'cancel', '5550100'); await wait(2500);

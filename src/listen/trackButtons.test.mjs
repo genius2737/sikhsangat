@@ -256,12 +256,12 @@ test('a Pause that falls inside the asking stays a Pause', () => {
   // At the start of a track: the phone's reports arrive in the order they happened.
   let { p, hold } = make();
   p.slip = true; hold.heard(now(true)); assert.ok(p.on, 'the asking undid the Pause');
-  hold.heard(now(false)); assert.ok(!p.on, 'and the report of the Pause puts it right');
-  hold.heard(now(true)); hold.heard(now(false)); assert.ok(!p.on); assert.equal(p.plays, 1); assert.equal(p.pauses, 1);
+  hold.heard(now(false)); hold.heard(now(true)); assert.ok(!p.on, 'and the reports of the Pause and of the asking put it right');
+  hold.heard(now(false)); assert.ok(!p.on); assert.equal(p.plays, 1); assert.equal(p.pauses, 1);
   // Play and then Pause at once on the lock screen: the app hears of the Play after the Pause.
   ({ p, hold } = make());
   p.on = false; hold.ask(); assert.ok(!p.on, 'already paused: the asking starts nothing'); assert.equal(p.plays, 0);
-  p.on = true; p.slip = true; hold.ask(); hold.heard(now(false)); assert.ok(!p.on);
+  p.on = true; p.slip = true; hold.ask(); hold.heard(now(false)); hold.heard(now(true)); assert.ok(!p.on);
   // Pause and then Play at once on the lock screen: it goes on.
   ({ p, hold } = make());
   hold.heard(now(true)); hold.heard(now(false)); hold.heard(now(true)); hold.ask(); assert.ok(p.on);
@@ -284,6 +284,59 @@ test('a Pause that falls inside the asking stays a Pause', () => {
   assert.equal((src.match(/playSafely\(player\)/g) || []).length, 1, 'only inside playNow');
   assert.match(src, /hold\.chosen\(\);\s*playSafely\(player\)/);
   assert.match(src, /a === 'play'\) \{ if \(itemRef\.current\) hold\.ask\(\); \}/);
+});
+// A headset's Pause and then Play, a tenth of a second later, on a phone that is busy: the recording stayed paused (Android 14 and 16, 31 December
+// 2026 to 3 January 2027; taken for a phone that was not asked for the sound). The phone tells of every change in the order it happened, those
+// that the asking itself made too; the app hears of each of them some moments late.
+test('Pause and then Play of a headset, however late the app hears of them, goes on; Play and then Pause stays paused', () => {
+  const run = (presses, heardBefore, slipAt = 0) => {
+    let looks = 0;
+    const line = []; // what the app has not heard yet
+    const p = { on: false, set(v) { if (v !== this.on) { this.on = v; line.push({ playing: v, isBuffering: false, isLoaded: true }); } }, get playing() { const was = this.on; if (was && ++looks === slipAt) { this.set(false); slipped = true; } return was; }, play() { this.set(true); }, pause() { this.set(false); } };
+    let slipped = false;
+    const hold = T.soundHold(p, true), hear = () => { const e = line.shift(); if (e === 'play') hold.ask(); else hold.heard(e); };
+    hold.chosen(); p.play();
+    for (let i = 0; line.length && i < 50; i++) hear();
+    presses.forEach((a, i) => { if (a === 'play') line.push('play'); p.set(a === 'play'); for (let n = heardBefore[i] ?? 0; n > 0 && line.length; n--) hear(); });
+    let i = 0; for (; line.length && i < 50; i++) hear();
+    assert.ok(i < 50, 'it comes to rest');
+    return slipAt && !slipped ? null : p.on;
+  };
+  assert.equal(run([], [], 1), false, 'a Pause inside the very first asking'); assert.equal(run([], [], 2), null, 'and it asks once');
+  for (const presses of [['pause', 'play'], ['pause', 'play', 'pause'], ['pause', 'play', 'pause', 'play'], ['pause', 'play', 'pause', 'play', 'pause'], ['pause']]) {
+    for (let k = 0; k < 4 ** presses.length; k++) {
+      const before = presses.map((_, i) => Math.floor(k / 4 ** i) % 4);
+      assert.equal(run(presses, before), presses.at(-1) === 'play', `${presses}, heard of after each: ${before}`);
+    }
+  }
+});
+// The app files of 1.0.19 tell of the press after the player plays, and take their pages from here.
+test('the same on an app file of 1.0.19', () => {
+  const run = (presses, before) => {
+    const line = [], p = { on: false, set(v) { if (v !== this.on) { this.on = v; line.push({ playing: v, isBuffering: false, isLoaded: true }); } }, get playing() { return this.on; }, play() { this.set(true); }, pause() { this.set(false); } };
+    const hold = T.soundHold(p, true), hear = () => { const e = line.shift(); if (e === 'play') hold.ask(); else hold.heard(e); };
+    hold.chosen(); p.play(); for (let i = 0; line.length && i < 50; i++) hear();
+    presses.forEach((a, i) => { p.set(a === 'play'); if (a === 'play') line.push('play'); for (let n = before[i]; n > 0 && line.length; n--) hear(); });
+    let i = 0; for (; line.length && i < 50; i++) hear(); assert.ok(i < 50, 'it comes to rest'); return p.on;
+  };
+  for (const presses of [['pause'], ['pause', 'play'], ['pause', 'play', 'pause', 'play']]) for (let k = 0; k < 4 ** presses.length; k++) { const before = presses.map((_, i) => Math.floor(k / 4 ** i) % 4); assert.equal(run(presses, before), presses.at(-1) === 'play', `${presses}, heard of after each: ${before}`); }
+});
+// Android 16, 2 January 2027: Next, and the track stayed paused. A phone that is busy tells of the track before for some seconds after Next: that one
+// went back to its start for its loudness and played on, and was then paused by the app itself, for the next one.
+test('what a busy phone still tells of the track before does not pause the next one, and a Pause of the listener still does', () => {
+  const sound = (playing, isBuffering = false) => ({ playing, isBuffering, isLoaded: !isBuffering });
+  for (const late of [[], [sound(true)], [sound(true, true), sound(true)], [sound(true), sound(true, true), sound(true), sound(true)], [sound(true, true), sound(true), sound(true, true), sound(true)]]) for (const quick of [true, false]) {
+    const line = [], p = { on: false, plays: 0, get playing() { return this.on; }, play() { this.plays++; if (!this.on) { this.on = true; line.push(sound(true)); } }, pause() { if (this.on) { this.on = false; line.push(sound(false)); } } };
+    const hold = T.soundHold(p, true), hear = () => { while (line.length) hold.heard(line.shift()); };
+    hold.chosen(); p.play(); hear();
+    line.push(...late); // not heard of yet when Next is pressed: as begin() in PlayerProvider does it
+    hold.change(); p.pause(); line.push(sound(false, true)); hold.chosen();
+    if (quick) p.play(); else { hear(); p.play(); }
+    p.plays = 0; hear();
+    assert.ok(p.on, `the next one plays, after ${late.length} late reports`); assert.equal(p.plays, 1, 'and the phone is asked for the sound, once');
+    p.pause(); hear(); assert.ok(!p.on, 'Pause pauses it'); hold.ask(); assert.ok(!p.on); p.on = true; line.push(sound(true)); hear(); assert.ok(p.on, 'and Play plays it');
+  }
+  assert.match(read('src/listen/PlayerProvider.tsx'), /hold\.change\(\);[\s\S]{0,420}player\.pause\(\);[\s\S]{0,20}\n\s*player\.replace\(/);
 });
 // Android 14, 29 December 2026: Pause pressed just after Next went to an empty session of another player of the app.
 test('the empty media sessions of the other players are closed while a recording has the lock screen', () => {

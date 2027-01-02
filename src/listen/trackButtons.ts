@@ -58,35 +58,51 @@ export function pressGate(now: () => number = Date.now) {
 // "Is it still playing?" and that play are two calls to the phone, and the listener's Pause (or a call) can fall between them:
 // the play then undid it, and the recording went on (Android 16, 29 December 2026: Pause pressed just as a track started). The
 // phone's report of that Pause arrives after the asking, so a report of a Pause while the player plays only because of the
-// asking stops it again.
+// asking stops it again. But Pause and then Play on a headset, on a busy phone, looks the same when the report of that Pause arrives: the player
+// plays already. The phone tells of a Play that was pressed before it tells that the player plays (TrackButtonsPlayer.kt), so the next word
+// decides: a press of Play, and it goes on; "it plays", and nobody pressed (Android 14 and 16, 3 January 2027: it stayed paused).
 //   heard    every report of the player
 //   ask      Play was pressed on the lock screen, in the notification or on a headset: the sound has started already
 //   chosen   the app itself is about to play: a late report of an older Pause no longer counts
+//   change   the app is about to pause this track and put in another: what the phone told of the old one until then is still on its way on a busy
+//            phone. It is not the new one playing, and that Pause is the app's own (Android 16, 2 January 2027: after Next the track stayed paused)
 export function soundHold(player: { readonly playing: boolean; play: () => void; pause: () => void }, android: boolean) {
   let on = false;
   let asked = false; // the last play from here was only the asking
+  let doubt = false; // a Pause was told of, and the player plays: by the asking, or because Play was pressed?
   let stopped = false; // paused here, for a Pause that the asking had undone
+  let older = false; // reports of the track before, up to the app's own Pause of it
   const ask = () => { if (player.playing) { asked = true; player.play(); } };
   return {
     heard(s: { playing: boolean; isBuffering: boolean; isLoaded: boolean }) {
       if (!android) return;
       const now = s.playing && !s.isBuffering;
-      if (asked && s.isLoaded && !s.playing && !s.isBuffering) {
-        asked = false;
+      if (older) {
+        older = s.playing;
+        on = now;
+        return;
+      }
+      if (doubt && now) {
+        doubt = false;
         if (player.playing) { stopped = true; player.pause(); }
+      } else if (asked && s.isLoaded && !s.playing && !s.isBuffering) {
+        asked = false;
+        doubt = player.playing;
       } else if (now && !on) ask();
       on = now;
     },
     ask() {
-      if (!android) return;
-      // Pause and then Play, faster than their reports: the pause from here came after that Play, which counts.
-      if (stopped) { stopped = false; asked = true; player.play(); return; }
+      if (!android || older) return;
+      // Told of only after it plays (not the order above): paused from here already, for a Pause that is older than this Play.
+      if (stopped) { stopped = false; asked = false; player.play(); return; }
+      doubt = false;
       // Pressed while the last report still says playing: the report of an older Pause is on its way, and must not stop this Play.
       const late = on;
       ask();
       if (late) asked = false;
     },
-    chosen() { asked = false; stopped = false; },
+    chosen() { asked = false; doubt = false; stopped = false; },
+    change() { older = android && player.playing; },
   };
 }
 

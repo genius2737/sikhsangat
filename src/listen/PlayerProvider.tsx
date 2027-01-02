@@ -510,6 +510,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       const still = held.current === 'making';
       held.current = '';
       wasPlaying.current = false;
+      hold.change();
       // Paused first: on the web expo-audio's replace() would otherwise start the new element itself, at volume 1 and
       // unmuted, before the next line sets its level (tester finding, 29 Nov). playNow() below starts it at the right level.
       try { player.pause(); } catch {}
@@ -542,7 +543,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       setWant(false);
       setError(`silent:${why}`);
     });
-  }, [player, lock, playNow]); // lockButtons reads refs only
+  }, [player, lock, playNow, hold]); // lockButtons reads refs only
 
   const start = useCallback((given: ListenItem, auto = false, aloud = false) => {
     aloudKey.current = aloud ? given.key : '';
