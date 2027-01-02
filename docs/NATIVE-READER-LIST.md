@@ -3008,7 +3008,20 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A new version is coming. You can go on using the app. | ਨਵਾਂ ਵਰਜਨ ਆ ਰਿਹਾ ਹੈ। ਤੁਸੀਂ ਐਪ ਵਰਤਦੇ ਰਹਿ ਸਕਦੇ ਹੋ। | नया वर्शन आ रहा है। आप ऐप इस्तेमाल करते रह सकते हैं। |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Looking for a new version… | ਨਵਾਂ ਵਰਜਨ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ… | नया वर्शन खोजा जा रहा है… |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | You have the newest version. | ਤੁਹਾਡੇ ਕੋਲ ਸਭ ਤੋਂ ਨਵਾਂ ਵਰਜਨ ਹੈ। | आपके पास सबसे नया वर्शन है। |
-| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | It could not be fetched. Check your internet and press again. | ਇਹ ਨਹੀਂ ਆ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਫਿਰ ਦਬਾਓ। | यह नहीं आ सका। अपना इंटरनेट देखें और फिर दबाएँ। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Your phone has no internet just now. When it is back, the app looks again by itself. | ਇਸ ਵੇਲੇ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਜਦੋਂ ਆ ਜਾਵੇਗਾ, ਐਪ ਆਪੇ ਫਿਰ ਦੇਖੇਗੀ। | अभी आपके फ़ोन में इंटरनेट नहीं है। जब आ जाएगा, ऐप अपने-आप फिर देखेगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Our server does not answer just now. The app asks again by itself. Everything in the app works as before. | ਇਸ ਵੇਲੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ। ਐਪ ਆਪੇ ਫਿਰ ਪੁੱਛੇਗੀ। ਤੁਸੀਂ ਐਪ ਪਹਿਲਾਂ ਵਾਂਗ ਵਰਤੋ। | अभी हमारा सर्वर जवाब नहीं दे रहा। ऐप अपने-आप फिर पूछेगा। आप ऐप पहले की तरह इस्तेमाल करें। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A new version is there, but it broke off on the way. The app fetches it again by itself. | ਨਵਾਂ ਵਰਜਨ ਆ ਰਿਹਾ ਸੀ, ਪਰ ਰਸਤੇ ਵਿੱਚ ਰੁਕ ਗਿਆ। ਐਪ ਇਸਨੂੰ ਆਪੇ ਫਿਰ ਲਿਆਵੇਗੀ। | नया वर्शन आ रहा था, पर बीच में रुक गया। ऐप इसे अपने-आप फिर ले आएगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A newer version is there, but it did not start on this phone. You keep the one you have, and the next one comes by itself. | ਨਵਾਂ ਵਰਜਨ ਆਇਆ ਸੀ, ਪਰ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਨਹੀਂ ਚੱਲਿਆ। ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਵਾਲਾ ਹੀ ਰਹੇਗਾ, ਅਤੇ ਅਗਲਾ ਆਪੇ ਆ ਜਾਵੇਗਾ। | नया वर्शन आया था, पर इस फ़ोन पर नहीं चला। आपके पास पहले वाला ही रहेगा, और अगला अपने-आप आ जाएगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | It could not start just now. Close the app and open it again: then the new version is used. | ਹੁਣੇ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਐਪ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ: ਫਿਰ ਨਵਾਂ ਵਰਜਨ ਚੱਲੇਗਾ। | अभी शुरू नहीं हो सका। ऐप बंद करके फिर खोलें: तब नया वर्शन चलेगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | There is a new app file, version {v}. Press the button above to get it. | ਐਪ ਦੀ ਨਵੀਂ ਫ਼ਾਈਲ ਆਈ ਹੈ, ਵਰਜਨ {v}। ਲੈਣ ਲਈ ਉੱਪਰਲਾ ਬਟਨ ਦਬਾਓ। | ऐप की नई फ़ाइल आई है, वर्शन {v}। लेने के लिए ऊपर वाला बटन दबाएँ। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | There is a new app file: version {v} | ਐਪ ਦੀ ਨਵੀਂ ਫ਼ਾਈਲ ਆਈ ਹੈ: ਵਰਜਨ {v} | ऐप की नई फ़ाइल आई है: वर्शन {v} |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | There is a new app file | ਐਪ ਦੀ ਨਵੀਂ ਫ਼ਾਈਲ ਆਈ ਹੈ | ऐप की नई फ़ाइल आई है |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A new version is ready | ਨਵਾਂ ਵਰਜਨ ਤਿਆਰ ਹੈ | नया वर्शन तैयार है |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Checked at {time}. | ਦੇਖਿਆ ਗਿਆ: {time} | देखा गया: {time} |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | The newest things come only with it. Install it over this app: what you have saved stays. | ਸਭ ਤੋਂ ਨਵੀਆਂ ਚੀਜ਼ਾਂ ਇਸੇ ਨਾਲ ਆਉਂਦੀਆਂ ਹਨ। ਇਸਨੂੰ ਇਸੇ ਐਪ ਦੇ ਉੱਪਰ ਲਗਾਓ: ਤੁਹਾਡਾ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ ਰਹੇਗਾ। | सबसे नई चीज़ें इसी के साथ आती हैं। इसे इसी ऐप के ऊपर लगाएँ: आपका सहेजा सब कुछ रहेगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A page opens. Press “Download the app” there. When it has come, press Open, then Update. Do not remove the old app first. | ਇੱਕ ਪੰਨਾ ਖੁੱਲ੍ਹੇਗਾ। ਉੱਥੇ “Download the app” ਦਬਾਓ। ਜਦੋਂ ਆ ਜਾਵੇ, Open ਦਬਾਓ, ਫਿਰ Update। ਪਹਿਲਾਂ ਪੁਰਾਣੀ ਐਪ ਨਾ ਹਟਾਓ। | एक पन्ना खुलेगा। वहाँ “Download the app” दबाएँ। जब आ जाए, Open दबाएँ, फिर Update। पहले पुराना ऐप न हटाएँ। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Get the new app | ਨਵੀਂ ਐਪ ਲਓ | नया ऐप लें |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | The page did not open. Open Chrome on this phone and type this address: | ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਇਸ ਫ਼ੋਨ ਉੱਤੇ Chrome ਖੋਲ੍ਹੋ ਅਤੇ ਇਹ ਪਤਾ ਲਿਖੋ: | पन्ना नहीं खुला। इस फ़ोन पर Chrome खोलें और यह पता लिखें: |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Use it now | ਹੁਣੇ ਵਰਤੋ | अभी इस्तेमाल करें |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v} | ਵਰਜਨ {v} | वर्शन {v} |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v}, updated {d} | ਵਰਜਨ {v}, ਨਵਾਂ ਕੀਤਾ {d} | वर्शन {v}, अपडेट {d} |
@@ -6182,7 +6195,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/search.tsx:197 | accessibilityLabel | ${tr(S.continue, lang)}: ${nameOf(cont)} |
 | app/search.tsx:249 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:266 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:341 | text | Promise |
+| app/settings.tsx:343 | text | Promise |
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:43 | label | ${words[0]}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |

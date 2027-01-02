@@ -6,7 +6,7 @@ Every line is a DRAFT: no Punjabi reader has checked it. Only the owner and his 
 
 In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>words</1> are bold or a link, <1/> stays as it is. They may move in the line, and must all stay. Names of files, codes and addresses stay as they are. Correct a line in the file named above its part.
 
-## Long lines: explanations, switches, questions, answers of the server (4530), backend/adminwordslong.js
+## Long lines: explanations, switches, questions, answers of the server (4540), backend/adminwordslong.js
 
 | English | Punjabi draft |
 |---|---|
@@ -2243,6 +2243,16 @@ In a line {n1} is a number, {x1} a name or other words, {s} the s of many, <1>wo
 | Switch this helper off? | ਇਹ ਸਹਾਇਕ ਬੰਦ ਕਰਨਾ ਹੈ? |
 | <1>{x1}</1> is signed out and cannot sign in until you switch them on again. | <1>{x1}</1> ਸਾਈਨ ਆਊਟ ਹੋ ਜਾਵੇਗਾ ਅਤੇ ਤੁਹਾਡੇ ਮੁੜ ਚਾਲੂ ਕਰਨ ਤੱਕ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕਰ ਸਕੇਗਾ। |
 | Switched on | ਚਾਲੂ ਕੀਤਾ |
+| Phone app | ਫ਼ੋਨ ਐਪ |
+| The update is not ready. Please ask again in a while. | ਨਵਾਂ ਵਰਜਨ ਅਜੇ ਤਿਆਰ ਨਹੀਂ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਫਿਰ ਪੁੱਛੋ। |
+| The version is not known | ਵਰਜਨ ਦਾ ਪਤਾ ਨਹੀਂ |
+| <1>App file:</1> none on this server, so nobody can download the app from here. | <1>ਐਪ ਦੀ ਫ਼ਾਈਲ:</1> ਇਸ ਸਰਵਰ ਉੱਤੇ ਕੋਈ ਨਹੀਂ, ਇਸ ਲਈ ਇੱਥੋਂ ਕੋਈ ਐਪ ਨਹੀਂ ਲੈ ਸਕਦਾ। |
+| <1>App file:</1> version {x1}, {x2} MB, put here {x3}. A phone with an older one is told that a new file is there. | <1>ਐਪ ਦੀ ਫ਼ਾਈਲ:</1> ਵਰਜਨ {x1}, {x2} MB, ਇੱਥੇ ਰੱਖੀ {x3}। ਜਿਸ ਫ਼ੋਨ ਵਿੱਚ ਪੁਰਾਣੀ ਹੈ, ਉਸਨੂੰ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ ਕਿ ਨਵੀਂ ਫ਼ਾਈਲ ਆਈ ਹੈ। |
+| <1>App file:</1> {x1} MB, put here {x2}. <2>Its version is not written down (version.txt), so phones with an older one cannot be told.</2> | <1>ਐਪ ਦੀ ਫ਼ਾਈਲ:</1> {x1} MB, ਇੱਥੇ ਰੱਖੀ {x2}। <2>ਇਸਦਾ ਵਰਜਨ ਨਹੀਂ ਲਿਖਿਆ (version.txt), ਇਸ ਲਈ ਪੁਰਾਣੀ ਐਪ ਵਾਲੇ ਫ਼ੋਨਾਂ ਨੂੰ ਦੱਸਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।</2> |
+| For app files of version {x1} ({x2}): made {x3}, number {x4}. | ਵਰਜਨ {x1} ({x2}) ਵਾਲੀਆਂ ਐਪਾਂ ਲਈ: ਬਣਿਆ {x3}, ਨੰਬਰ {x4}। |
+| <1>For {x1}: a file of it is broken, so phones get no update now.</1> Start the live app again and it is made anew. | <1>{x1} ਲਈ: ਇਸਦੀ ਇੱਕ ਫ਼ਾਈਲ ਖ਼ਰਾਬ ਹੈ, ਇਸ ਲਈ ਫ਼ੋਨਾਂ ਨੂੰ ਹੁਣ ਨਵਾਂ ਵਰਜਨ ਨਹੀਂ ਮਿਲਦਾ।</1> ਲਾਈਵ ਐਪ ਦੁਬਾਰਾ ਚਲਾਓ, ਇਹ ਨਵਾਂ ਬਣ ਜਾਵੇਗਾ। |
+| <1>Update inside the app:</1> phones fetch it by themselves. | <1>ਐਪ ਦੇ ਅੰਦਰਲਾ ਨਵਾਂ ਵਰਜਨ:</1> ਫ਼ੋਨ ਇਸਨੂੰ ਆਪੇ ਲੈ ਲੈਂਦੇ ਹਨ। |
+| <1>Update inside the app:</1> none is made yet. | <1>ਐਪ ਦੇ ਅੰਦਰਲਾ ਨਵਾਂ ਵਰਜਨ:</1> ਅਜੇ ਕੋਈ ਨਹੀਂ ਬਣਿਆ। |
 | {x1} time{s} | {x1} ਵਾਰ |
 | , checked {x1} | , {x1} ਜਾਂਚਿਆ |
 | Not checked: it is not shown in the app | ਨਹੀਂ ਜਾਂਚਿਆ: ਐਪ ਵਿੱਚ ਨਹੀਂ ਦਿਸਦਾ |

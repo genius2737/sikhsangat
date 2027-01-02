@@ -44,6 +44,7 @@ const ALLOWED = [
   ['src/sing/saveTake.web.ts', /createElement\('a'\)/, 'saves the singer\'s own take from the Sing screen (a download made on the device)'],
   ['src/sharecard/share.ts', /createElement\('a'\)/, 'saves the share picture made on the device (a download, web only)'],
   ['src/affirmations/ComputerCard.tsx', /createElement\('a'\)/, 'downloads the Windows affirmations program our own server makes (a file, no page is opened)'],
+  ['src/updates/appFile.ts', /WebBrowser\.openBrowserAsync\(appFileAddress\)/, 'the phone app\'s own new app file from our own server: only a browser may hand an app to the phone to install; it opens on top of the app and closes back to it'],
   ['public/news-sw.js', /clients\.openWindow\(/, 'a news alert tap opens the app\'s own viewer (a path inside the app)'],
   ['tv/app/index.html', /location\.replace\(p \+ '\/' \+ location\.search/, 'the TV page moves /tv to /tv/ on our own server (the same page, never another site)'],
 ];
@@ -115,6 +116,10 @@ ok(bad.length === 0, `no screen opens an outside link directly (${bad.length} fo
 const stale = ALLOWED.filter((_, i) => !used.has(i));
 for (const [f, re] of stale) console.error('  stale exception:', f, re);
 ok(stale.length === 0, 'every allowed exception is still in use');
+
+// The one page opened in a browser on top of the app is our own server's page of the app file, and no other address can get there.
+const appFile = fs.readFileSync(path.join(ROOT, 'src/updates/appFile.ts'), 'utf8');
+ok((appFile.match(/openBrowserAsync/g) || []).length === 1 && /export const appFileAddress = `\$\{API_URL\}\/api\/app`;/.test(appFile) && (appFile.match(/appFileAddress\s*=[^=]/g) || []).length === 1, 'the browser on top of the app opens only our own page of the app file');
 
 // WEBVIEW_RULE: every WebView decides every address itself. With a narrower originWhitelist, react-native-webview
 // hands other addresses (tel:, intent:, another app) straight to the phone without asking.
