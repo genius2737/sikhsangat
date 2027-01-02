@@ -5,6 +5,7 @@ import { useFocusEffect, useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useListen } from './PlayerProvider';
 import { useDisplay } from '@/display/context';
+import { linesIdOf } from '@/library/kirtansync';
 import { miniPlayerBottom } from '@/layout';
 
 export const MINI_PLAYER_HEIGHT = 64;
@@ -35,7 +36,7 @@ export function useMiniPlayerPlacement() {
   // Also on the harmonium's playing screens, where the keyboard sits along the bottom edge (they pause Listen anyway).
   const harmoniumKeys = segments[0] === 'harmonium' && (segments[1] === 'play' || segments[1] === 'instrument');
   // The Vyakhya screens show the full player for a katha recording, so the small player stays away there.
-  const visible = !!item && !(inTabs && segments[1] === 'listen') && segments[0] !== 'player' && segments[0] !== 'kirtan-karaoke' && !(segments[0] === 'library' && segments[1] === 'karaoke' && item.kind === 'library') && !(segments[0] === 'vyakhya' && item.kind === 'vyakhya') && !(segments[0] === 'sehaj-paath' && item.kind === 'sehaj') && !(segments[0] === 'amritvela' && item.kind === 'amritvela') && item.key !== inline && !harmoniumKeys
+  const visible = !!item && !(inTabs && segments[1] === 'listen') && segments[0] !== 'player' && segments[0] !== 'kirtan-karaoke' && !(segments[0] === 'library' && segments[1] === 'karaoke' && !!linesIdOf(item)) && !(segments[0] === 'vyakhya' && item.kind === 'vyakhya') && !(segments[0] === 'sehaj-paath' && item.kind === 'sehaj') && !(segments[0] === 'amritvela' && item.kind === 'amritvela') && item.key !== inline && !harmoniumKeys
     // The Radio screen shows the full player for a station it started.
     && !(segments[0] === 'radio' && !!item.report);
   return { visible, bottom: miniPlayerBottom({ inTabs, side, bottomInset: insets.bottom, gap: MINI_PLAYER_GAP }) };

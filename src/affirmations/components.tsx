@@ -63,12 +63,16 @@ export function Help({ children }: { children: React.ReactNode }) {
   return <Text style={[typo('small', React.Children.toArray(children).join('')), { color: t.sub, marginTop: 6 }]}>{children}</Text>;
 }
 
-export function Choice<K extends string | number>({ value, options, onChange, label }: { value: K; options: [K, string][]; onChange: (k: K) => void; label: string }) {
-  if (options.length > 2) return <Dropdown label={label} value={value} choices={options.map(([k, l]) => ({ value: k, label: l }))} onChange={onChange} />;
+// `titled`: its name stands above it, and only once: a drop-down has the name in its own box.
+export function Choice<K extends string | number>({ value, options, onChange, label, titled }: { value: K; options: [K, string][]; onChange: (k: K) => void; label: string; titled?: boolean }) {
+  if (options.length > 2) return <Dropdown style={titled ? { marginTop: 12 } : undefined} label={label} value={value} choices={options.map(([k, l]) => ({ value: k, label: l }))} onChange={onChange} />;
   return (
+    <>
+    {titled ? <Label>{label}</Label> : null}
     <View accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {options.map(([k, l]) => <Pill key={String(k)} label={l} active={k === value} onPress={() => onChange(k)} accessibilityLabel={`${label}: ${l}`} />)}
     </View>
+    </>
   );
 }
 

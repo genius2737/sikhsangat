@@ -773,6 +773,8 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Normal speed | ਸਧਾਰਨ ਰਫ਼ਤਾਰ | सामान्य रफ़्तार |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | {n}% speed, pitch kept | {n}% ਰਫ਼ਤਾਰ, ਸੁਰ ਉਹੀ ਰਹਿੰਦਾ ਹੈ | {n}% रफ़्तार, सुर वही रहता है |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | Each word goes bold at the moment the ragi sings it (measured from the ragi's own voice). | ਹਰ ਸ਼ਬਦ ਉਸੇ ਪਲ ਗੂੜ੍ਹਾ ਹੁੰਦਾ ਹੈ ਜਦੋਂ ਰਾਗੀ ਉਸ ਨੂੰ ਗਾਉਂਦਾ ਹੈ (ਰਾਗੀ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਤੋਂ ਮਾਪਿਆ ਗਿਆ)। | हर शब्द उसी क्षण गहरा होता है जब रागी उसे गाता है (रागी की अपनी आवाज़ से मापा गया)। |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The words fill from the start to the end of each line. This recording has no tune guide yet, so there is no score. If you record yourself, your recording stays on this device. | ਹਰ ਪੰਕਤੀ ਦੇ ਬੋਲ ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਭਰਦੇ ਜਾਂਦੇ ਹਨ। ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੀ ਸੁਰ ਗਾਈਡ ਅਜੇ ਨਹੀਂ ਬਣੀ, ਇਸ ਲਈ ਅੰਕ ਨਹੀਂ ਮਿਲਦੇ। ਜੇ ਤੁਸੀਂ ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰਦੇ ਹੋ, ਉਹ ਇਸੇ ਫ਼ੋਨ ਜਾਂ ਕੰਪਿਊਟਰ ਉੱਤੇ ਰਹਿੰਦੀ ਹੈ। | हर पंक्ति के बोल शुरू से अंत तक भरते जाते हैं। इस रिकॉर्डिंग की सुर गाइड अभी नहीं बनी है, इसलिए अंक नहीं मिलते। अगर आप अपनी आवाज़ रिकॉर्ड करते हैं, वह इसी फ़ोन या कंप्यूटर पर रहती है। |
+| app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | This recording has no tune guide yet, so there is no score. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੀ ਸੁਰ ਗਾਈਡ ਅਜੇ ਨਹੀਂ ਬਣੀ, ਇਸ ਲਈ ਅੰਕ ਨਹੀਂ ਹਨ। | इस रिकॉर्डिंग की सुर गाइड अभी नहीं बनी है, इसलिए अंक नहीं हैं। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The words fill along the ragi's tune: this recording has line timings only, so the fill follows the singing closely, not word by word. | ਬੋਲ ਰਾਗੀ ਦੀ ਧੁਨ ਦੇ ਨਾਲ ਭਰਦੇ ਹਨ: ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਸਿਰਫ਼ ਪੰਕਤੀਆਂ ਦੇ ਸਮੇਂ ਹਨ, ਇਸ ਲਈ ਭਰਨਾ ਗਾਉਣ ਦੇ ਨੇੜੇ ਰਹਿੰਦਾ ਹੈ, ਸ਼ਬਦ-ਸ਼ਬਦ ਨਹੀਂ। | बोल रागी की धुन के साथ भरते हैं: इस रिकॉर्डिंग में केवल पंक्तियों के समय हैं, इसलिए भरना गायन के करीब रहता है, शब्द-शब्द नहीं। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The microphone is used to show your note and score you; your recording stays on this device. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤੁਹਾਡਾ ਸੁਰ ਦਿਖਾਉਣ ਅਤੇ ਅੰਕ ਦੇਣ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ; ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਇਸੇ ਡਿਵਾਈਸ ਉੱਤੇ ਰਹਿੰਦੀ ਹੈ। | माइक्रोफ़ोन आपका सुर दिखाने और अंक देने के लिए इस्तेमाल होता है; आपकी रिकॉर्डिंग इसी डिवाइस पर रहती है। |
 | app/sing/[id].tsx (Sing: one kirtan recording) (NEW DRAFT) | The words (tap a line to start there) | ਬੋਲ (ਉੱਥੋਂ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਪੰਕਤੀ ਉੱਤੇ ਦਬਾਓ) | बोल (वहाँ से शुरू करने के लिए पंक्ति पर दबाएँ) |
@@ -2086,7 +2088,7 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Words: {score} / 100 | ਸ਼ਬਦ: {score} / 100 | शब्द: {score} / 100 |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Words: not scored | ਸ਼ਬਦ: ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ | शब्द: अंक नहीं दिए गए |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Overall: {score} / 100 | ਕੁੱਲ ਮਿਲਾ ਕੇ: {score} / 100 | कुल मिलाकर: {score} / 100 |
-| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | No sung line was inside this take, so the words were not checked. | ਇਸ ਟੇਕ ਵਿੱਚ ਕੋਈ ਗਾਈ ਲਾਈਨ ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ਸ਼ਬਦ ਜਾਂਚੇ ਨਹੀਂ ਗਏ। | इस टेक में कोई गाई गई पंक्ति नहीं थी, इसलिए शब्द जाँचे नहीं गए। |
+| src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | No sung line was inside this take, so the words were not checked. | ਤੁਹਾਡੀ ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕੋਈ ਗਾਈ ਲਾਈਨ ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ਸ਼ਬਦ ਜਾਂਚੇ ਨਹੀਂ ਗਏ। | आपकी इस रिकॉर्डिंग में कोई गाई गई पंक्ति नहीं थी, इसलिए शब्द जाँचे नहीं गए। |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | All the words of {n} line were heard. | {n} ਲਾਈਨ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਸੁਣਾਈ ਦਿੱਤੇ। | {n} पंक्ति के सभी शब्द सुनाई दिए। |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | All the words of {n} lines were heard. | {n} ਲਾਈਨਾਂ ਦੇ ਸਾਰੇ ਸ਼ਬਦ ਸੁਣਾਈ ਦਿੱਤੇ। | {n} पंक्तियों के सभी शब्द सुनाई दिए। |
 | src/library, src/listen, src/pageaudio (Library and Kirtan library: practice feedback, the player card) (NEW DRAFT) | Words heard in full in {n} of {total} lines. | {total} ਵਿੱਚੋਂ {n} ਲਾਈਨਾਂ ਦੇ ਸ਼ਬਦ ਪੂਰੇ ਸੁਣਾਈ ਦਿੱਤੇ। | {total} में से {n} पंक्तियों के शब्द पूरे सुनाई दिए। |
@@ -2808,6 +2810,90 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Audio Books | ਸੁਣਨ ਵਾਲੀਆਂ ਕਿਤਾਬਾਂ | सुनने वाली किताबें |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Single Tracks | ਇਕੱਲੇ ਗੀਤ | अकेले गीत |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Remix Albums | ਰੀਮਿਕਸ ਐਲਬਮਾਂ | रीमिक्स एल्बम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Katha (all artists) | SikhLive ਕਥਾ (ਸਾਰੇ ਕਥਾਵਾਚਕ) | SikhLive कथा (सभी कथावाचक) |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Manji Sahib Kathavachaks | ਮੰਜੀ ਸਾਹਿਬ ਦੇ ਕਥਾਵਾਚਕ | मंजी साहिब के कथावाचक |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Dhadi Vaaran | SikhLive ਢਾਡੀ ਵਾਰਾਂ | SikhLive ढाडी वारें |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Speech at the Dharam Yudh Morcha, September 1982 | ਧਰਮ ਯੁੱਧ ਮੋਰਚੇ ਵਿੱਚ ਭਾਸ਼ਣ, ਸਤੰਬਰ 1982 | धर्म युद्ध मोर्चे में भाषण, सितंबर 1982 |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Dharam Yudh Morcha | ਧਰਮ ਯੁੱਧ ਮੋਰਚਾ | धर्म युद्ध मोर्चा |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Historic Moments: Rare Speeches | ਇਤਿਹਾਸਕ ਪਲ: ਘੱਟ ਸੁਣੇ ਗਏ ਭਾਸ਼ਣ | ऐतिहासिक पल: कम सुने गए भाषण |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | A Walk Through Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਵਿੱਚ ਪੈਦਲ ਸੈਰ | श्री हरिमंदर साहिब में पैदल सैर |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Harmandir Sahib in Timelapse | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਤੇਜ਼ ਚੱਲਦੀ ਵੀਡੀਓ ਵਿੱਚ | श्री हरिमंदर साहिब, तेज़ चलते वीडियो में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Revealed: The Golden Temple | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਬਾਰੇ | श्री हरिमंदर साहिब के बारे में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Your 2025 Replay | 2025 ਵਿੱਚ ਸੁਣਿਆ ਹੋਇਆ | 2025 में सुना हुआ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Gurbani Jukebox | ਗੁਰਬਾਣੀ ਜੂਕਬਾਕਸ | गुरबाणी ज्यूकबॉक्स |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Live Recordings | ਲਾਈਵ ਰਿਕਾਰਡਿੰਗਾਂ | लाइव रिकॉर्डिंग |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Surprise Me - Gurbani Keertan Collection | ਕੁਝ ਵੀ ਸੁਣਾਓ: ਗੁਰਬਾਣੀ ਕੀਰਤਨ | कुछ भी सुनाएँ: गुरबाणी कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ | श्री हरिमंदर साहिब |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Shabad Gurbani Keertan Studio Recordings | ਸਟੂਡੀਓ ਵਿੱਚ ਰਿਕਾਰਡ ਕੀਤਾ ਸ਼ਬਦ ਕੀਰਤਨ | स्टूडियो में रिकॉर्ड किया शबद कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Top Gurbani Charts | ਸਭ ਤੋਂ ਵੱਧ ਸੁਣੀ ਗਈ ਗੁਰਬਾਣੀ | सबसे ज़्यादा सुनी गई गुरबाणी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Khalsa Sajna Diwas (Vaisakhi) | ਖ਼ਾਲਸਾ ਸਾਜਨਾ ਦਿਵਸ (ਵੈਸਾਖੀ) | ख़ालसा साजना दिवस (बैसाखी) |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | 400 Prakash Purab - Guru Teg Bahadur Ji | 400 ਸਾਲਾ ਪ੍ਰਕਾਸ਼ ਪੁਰਬ, ਗੁਰੂ ਤੇਗ਼ ਬਹਾਦਰ ਜੀ | 400 साला प्रकाश पुरब, गुरु तेग़ बहादुर जी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | O Guru, Save us! | ਗੁਰੂ ਜੀ, ਸਾਡੀ ਰੱਖਿਆ ਕਰੋ! | गुरु जी, हमारी रक्षा करो! |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Sadhana Chants | ਸਾਧਨਾ ਦੇ ਜਾਪ | साधना के जाप |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Morning / Wakeup | ਸਵੇਰ / ਜਾਗਣ ਵੇਲੇ | सुबह / जागने के समय |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Dhur ki Bani in Raag Keertan | ਰਾਗ ਕੀਰਤਨ ਵਿੱਚ ਧੁਰ ਕੀ ਬਾਣੀ | राग कीर्तन में धुर की बाणी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Classical / Raag | ਸ਼ਾਸਤਰੀ / ਰਾਗ | शास्त्रीय / राग |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Western / Non-Traditional | ਪੱਛਮੀ / ਨਵੇਂ ਢੰਗ ਦਾ | पश्चिमी / नए ढंग का |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Yesteryear Classics | ਪੁਰਾਣਾ ਯਾਦਗਾਰ ਕੀਰਤਨ | पुराना यादगार कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Mainstream | ਆਮ ਪ੍ਰਚਲਿਤ | आम प्रचलित |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | In honor of | ਸਤਿਕਾਰ ਵਿੱਚ | सम्मान में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Energetic/Up Beat | ਜੋਸ਼ ਭਰਿਆ / ਤੇਜ਼ ਤਾਲ | जोश भरा / तेज़ ताल |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Devotional | ਭਗਤੀ ਭਾਵ | भक्ति भाव |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Relaxation | ਮਨ ਦੇ ਆਰਾਮ ਲਈ | मन के आराम के लिए |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Instrumental | ਸਿਰਫ਼ ਸਾਜ਼ | केवल वाद्य |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhNet Artists Directory | SikhNet ਦੇ ਸਾਰੇ ਕਲਾਕਾਰ | SikhNet के सभी कलाकार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Kirtan (all artists) | SikhLive ਕੀਰਤਨ (ਸਾਰੇ ਕਲਾਕਾਰ) | SikhLive कीर्तन (सभी कलाकार) |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Single Tracks & All Albums | ਇਕੱਲੇ ਗੀਤ ਅਤੇ ਸਾਰੀਆਂ ਐਲਬਮਾਂ | अकेले गीत और सभी एल्बम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Kirtan artists: {l} | ਕੀਰਤਨੀਏ: {l} | कीर्तनिये: {l} |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Harmandir Sahib Hukamnama | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਦਾ ਹੁਕਮਨਾਮਾ | श्री हरिमंदर साहिब का हुकमनामा |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Hukamnama English Translations | ਹੁਕਮਨਾਮੇ ਦੇ ਅੰਗਰੇਜ਼ੀ ਅਰਥ | हुकमनामे के अंग्रेज़ी अर्थ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Hazoori Ragis | ਹਜ਼ੂਰੀ ਰਾਗੀ | हज़ूरी रागी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | {name} on SikhNet Play | {name}, SikhNet Play ਉੱਤੇ | {name}, SikhNet Play पर |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhNet Play: ragis and jathas | SikhNet Play: ਰਾਗੀ ਅਤੇ ਜਥੇ | SikhNet Play: रागी और जत्थे |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC Kirtan portal | SGPC ਦੀ ਕੀਰਤਨ ਸਾਈਟ | SGPC की कीर्तन साइट |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC kirtan recordings by ragi | SGPC ਦਾ ਕੀਰਤਨ, ਰਾਗੀ ਅਨੁਸਾਰ | SGPC का कीर्तन, रागी अनुसार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC kirtan recordings by date | SGPC ਦਾ ਕੀਰਤਨ, ਤਾਰੀਖ਼ ਅਨੁਸਾਰ | SGPC का कीर्तन, तारीख़ अनुसार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC Puratan Kirtan | SGPC ਦਾ ਪੁਰਾਤਨ ਕੀਰਤਨ | SGPC का पुरातन कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Artist Nitnem | ਕਲਾਕਾਰਾਂ ਦਾ ਨਿਤਨੇਮ | कलाकारों का नितनेम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Gurbani Paath | ਗੁਰਬਾਣੀ ਪਾਠ | गुरबाणी पाठ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Paath | SikhLive ਪਾਠ | SikhLive पाठ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Nitnem | ਨਿਤਨੇਮ | नितनेम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Nitnem Banis | ਨਿਤਨੇਮ ਦੀਆਂ ਬਾਣੀਆਂ | नितनेम की बाणियाँ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Nitnem 7 Banis | ਨਿਤਨੇਮ, 7 ਬਾਣੀਆਂ | नितनेम, 7 बाणियाँ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Dasam Banis | ਦਸਮ ਬਾਣੀਆਂ | दसम बाणियाँ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Akhand Path | ਅਖੰਡ ਪਾਠ | अखंड पाठ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Morning Nitnem in Kirtan Style | ਸਵੇਰ ਦਾ ਨਿਤਨੇਮ, ਕੀਰਤਨ ਵਿੱਚ | सुबह का नितनेम, कीर्तन में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Fast Ucharan | ਤੇਜ਼ ਉਚਾਰਨ | तेज़ उच्चारण |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Santheya Ucharan | ਸੰਥਿਆ ਉਚਾਰਨ | संथिया उच्चारण |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Simran Abhyas | ਸਿਮਰਨ ਅਭਿਆਸ | सिमरन अभ्यास |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Simran Sadhna | ਸਿਮਰਨ ਸਾਧਨਾ | सिमरन साधना |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Waheguru simran | ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ | वाहेगुरु सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Satnam Waheguru simran | ਸਤਿਨਾਮ ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ | सतनाम वाहेगुरु सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Satnam Ji Waheguru Ji simran | ਸਤਿਨਾਮ ਜੀ ਵਾਹਿਗੁਰੂ ਜੀ ਸਿਮਰਨ | सतनाम जी वाहेगुरु जी सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Waheguru Satnam Waheguru simran | ਵਾਹਿਗੁਰੂ ਸਤਿਨਾਮ ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ | वाहेगुरु सतनाम वाहेगुरु सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Waheguru Wahe Jio simran | ਵਾਹਿਗੁਰੂ ਵਾਹਿ ਜੀਓ ਸਿਮਰਨ | वाहेगुरु वाहे जीओ सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Satnam Sri Waheguru | ਸਤਿਨਾਮ ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ | सतनाम श्री वाहेगुरु |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | part {n} | ਭਾਗ {n} | भाग {n} |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | pauri {n} | ਪਉੜੀ {n} | पउड़ी {n} |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | {n} hours | {n} ਘੰਟੇ | {n} घंटे |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | {n} times with music | ਸੰਗੀਤ ਨਾਲ {n} ਵਾਰ | संगीत के साथ {n} बार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | short version | ਛੋਟਾ ਰੂਪ | छोटा रूप |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | long version | ਲੰਮਾ ਰੂਪ | लंबा रूप |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | chanted | ਜਾਪ | जाप |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | early morning | ਅੰਮ੍ਰਿਤ ਵੇਲੇ | अमृत वेले |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | live recording | ਲਾਈਵ | लाइव |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | closing salok | ਅਖ਼ੀਰਲਾ ਸਲੋਕ | अंतिम सलोक |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhNet playlist | SikhNet ਦੀ ਸੂਚੀ | SikhNet की सूची |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | full film, in English | ਪੂਰੀ ਫ਼ਿਲਮ, ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ | पूरी फ़िल्म, अंग्रेज़ी में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | short film, in English | ਛੋਟੀ ਫ਼ਿਲਮ, ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ | छोटी फ़िल्म, अंग्रेज़ी में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | longer | ਹੋਰ ਲੰਮਾ | और लंबा |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | a favourite | ਮਨਪਸੰਦ | मनपसंद |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Blessings | ਬਖ਼ਸ਼ਿਸ਼ | बख़्शिश |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Joy | ਖ਼ੁਸ਼ੀ | ख़ुशी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Expressing love | ਪਿਆਰ | प्यार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Classical Gurbani Kirtan | ਸ਼ਾਸਤਰੀ ਗੁਰਬਾਣੀ ਕੀਰਤਨ | शास्त्रीय गुरबाणी कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | full speech | ਪੂਰਾ ਭਾਸ਼ਣ | पूरा भाषण |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | at a slow pace | ਸਹਿਜ ਨਾਲ | सहज गति से |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Katha artists: {l} | ਕਥਾਵਾਚਕ: {l} | कथावाचक: {l} |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Browse by artist | ਕਲਾਕਾਰ ਅਨੁਸਾਰ | कलाकार अनुसार |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Kirtan with katha | ਕਥਾ ਸਮੇਤ ਕੀਰਤਨ | कथा सहित कीर्तन |
@@ -3008,7 +3094,20 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A new version is coming. You can go on using the app. | ਨਵਾਂ ਵਰਜਨ ਆ ਰਿਹਾ ਹੈ। ਤੁਸੀਂ ਐਪ ਵਰਤਦੇ ਰਹਿ ਸਕਦੇ ਹੋ। | नया वर्शन आ रहा है। आप ऐप इस्तेमाल करते रह सकते हैं। |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Looking for a new version… | ਨਵਾਂ ਵਰਜਨ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ… | नया वर्शन खोजा जा रहा है… |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | You have the newest version. | ਤੁਹਾਡੇ ਕੋਲ ਸਭ ਤੋਂ ਨਵਾਂ ਵਰਜਨ ਹੈ। | आपके पास सबसे नया वर्शन है। |
-| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | It could not be fetched. Check your internet and press again. | ਇਹ ਨਹੀਂ ਆ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਦੇਖੋ ਅਤੇ ਫਿਰ ਦਬਾਓ। | यह नहीं आ सका। अपना इंटरनेट देखें और फिर दबाएँ। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Your phone has no internet just now. When it is back, the app looks again by itself. | ਇਸ ਵੇਲੇ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਜਦੋਂ ਆ ਜਾਵੇਗਾ, ਐਪ ਆਪੇ ਫਿਰ ਦੇਖੇਗੀ। | अभी आपके फ़ोन में इंटरनेट नहीं है। जब आ जाएगा, ऐप अपने-आप फिर देखेगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Our server does not answer just now. The app asks again by itself. Everything in the app works as before. | ਇਸ ਵੇਲੇ ਸਾਡਾ ਸਰਵਰ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ। ਐਪ ਆਪੇ ਫਿਰ ਪੁੱਛੇਗੀ। ਤੁਸੀਂ ਐਪ ਪਹਿਲਾਂ ਵਾਂਗ ਵਰਤੋ। | अभी हमारा सर्वर जवाब नहीं दे रहा। ऐप अपने-आप फिर पूछेगा। आप ऐप पहले की तरह इस्तेमाल करें। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A new version is there, but it broke off on the way. The app fetches it again by itself. | ਨਵਾਂ ਵਰਜਨ ਆ ਰਿਹਾ ਸੀ, ਪਰ ਰਸਤੇ ਵਿੱਚ ਰੁਕ ਗਿਆ। ਐਪ ਇਸਨੂੰ ਆਪੇ ਫਿਰ ਲਿਆਵੇਗੀ। | नया वर्शन आ रहा था, पर बीच में रुक गया। ऐप इसे अपने-आप फिर ले आएगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A newer version is there, but it did not start on this phone. You keep the one you have, and the next one comes by itself. | ਨਵਾਂ ਵਰਜਨ ਆਇਆ ਸੀ, ਪਰ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਨਹੀਂ ਚੱਲਿਆ। ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਵਾਲਾ ਹੀ ਰਹੇਗਾ, ਅਤੇ ਅਗਲਾ ਆਪੇ ਆ ਜਾਵੇਗਾ। | नया वर्शन आया था, पर इस फ़ोन पर नहीं चला। आपके पास पहले वाला ही रहेगा, और अगला अपने-आप आ जाएगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | It could not start just now. Close the app and open it again: then the new version is used. | ਹੁਣੇ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਐਪ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ: ਫਿਰ ਨਵਾਂ ਵਰਜਨ ਚੱਲੇਗਾ। | अभी शुरू नहीं हो सका। ऐप बंद करके फिर खोलें: तब नया वर्शन चलेगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | There is a new app file, version {v}. Press the button above to get it. | ਐਪ ਦੀ ਨਵੀਂ ਫ਼ਾਈਲ ਆਈ ਹੈ, ਵਰਜਨ {v}। ਲੈਣ ਲਈ ਉੱਪਰਲਾ ਬਟਨ ਦਬਾਓ। | ऐप की नई फ़ाइल आई है, वर्शन {v}। लेने के लिए ऊपर वाला बटन दबाएँ। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | There is a new app file: version {v} | ਐਪ ਦੀ ਨਵੀਂ ਫ਼ਾਈਲ ਆਈ ਹੈ: ਵਰਜਨ {v} | ऐप की नई फ़ाइल आई है: वर्शन {v} |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | There is a new app file | ਐਪ ਦੀ ਨਵੀਂ ਫ਼ਾਈਲ ਆਈ ਹੈ | ऐप की नई फ़ाइल आई है |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A new version is ready | ਨਵਾਂ ਵਰਜਨ ਤਿਆਰ ਹੈ | नया वर्शन तैयार है |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Checked at {time}. | ਦੇਖਿਆ ਗਿਆ: {time} | देखा गया: {time} |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | The newest things come only with it. Install it over this app: what you have saved stays. | ਸਭ ਤੋਂ ਨਵੀਆਂ ਚੀਜ਼ਾਂ ਇਸੇ ਨਾਲ ਆਉਂਦੀਆਂ ਹਨ। ਇਸਨੂੰ ਇਸੇ ਐਪ ਦੇ ਉੱਪਰ ਲਗਾਓ: ਤੁਹਾਡਾ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ ਰਹੇਗਾ। | सबसे नई चीज़ें इसी के साथ आती हैं। इसे इसी ऐप के ऊपर लगाएँ: आपका सहेजा सब कुछ रहेगा। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | A page opens. Press “Download the app” there. When it has come, press Open, then Update. Do not remove the old app first. | ਇੱਕ ਪੰਨਾ ਖੁੱਲ੍ਹੇਗਾ। ਉੱਥੇ “Download the app” ਦਬਾਓ। ਜਦੋਂ ਆ ਜਾਵੇ, Open ਦਬਾਓ, ਫਿਰ Update। ਪਹਿਲਾਂ ਪੁਰਾਣੀ ਐਪ ਨਾ ਹਟਾਓ। | एक पन्ना खुलेगा। वहाँ “Download the app” दबाएँ। जब आ जाए, Open दबाएँ, फिर Update। पहले पुराना ऐप न हटाएँ। |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Get the new app | ਨਵੀਂ ਐਪ ਲਓ | नया ऐप लें |
+| src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | The page did not open. Open Chrome on this phone and type this address: | ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਇਸ ਫ਼ੋਨ ਉੱਤੇ Chrome ਖੋਲ੍ਹੋ ਅਤੇ ਇਹ ਪਤਾ ਲਿਖੋ: | पन्ना नहीं खुला। इस फ़ोन पर Chrome खोलें और यह पता लिखें: |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Use it now | ਹੁਣੇ ਵਰਤੋ | अभी इस्तेमाल करें |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v} | ਵਰਜਨ {v} | वर्शन {v} |
 | src/updates/words.ts (the phone app keeps itself new; 30 Dec 2026) (NEW DRAFT) | Version {v}, updated {d} | ਵਰਜਨ {v}, ਨਵਾਂ ਕੀਤਾ {d} | वर्शन {v}, अपडेट {d} |
@@ -4956,7 +5055,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Music only | ਸਿਰਫ਼ ਸੰਗੀਤ | केवल संगीत | draft, needs a native reader |
 | Play only the music, without the ragi's voice, so you lead the singing | ਸਿਰਫ਼ ਸੰਗੀਤ ਚਲਾਓ, ਰਾਗੀ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ, ਤਾਂ ਜੋ ਗਾਇਨ ਤੁਸੀਂ ਕਰੋ | केवल संगीत चलाएँ, रागी की आवाज़ के बिना, ताकि गायन आप करें | draft, needs a native reader |
 | The recording with the ragi could not be loaded just now. Check the connection and try again. | ਰਾਗੀ ਵਾਲੀ ਰਿਕਾਰਡਿੰਗ ਹੁਣੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | रागी वाली रिकॉर्डिंग अभी लोड नहीं हो सकी। कनेक्शन जाँचें और फिर से कोशिश करें। | draft, needs a native reader |
-| The voice can be switched once the take is done. | ਟੇਕ ਪੂਰਾ ਹੋਣ ਤੇ ਆਵਾਜ਼ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ। | टेक पूरा होने पर आवाज़ बदली जा सकती है। | draft, needs a native reader |
+| The voice can be switched once the take is done. | ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਪੂਰੀ ਹੋਣ ਤੇ ਆਵਾਜ਼ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ। | आपकी रिकॉर्डिंग पूरी होने पर आवाज़ बदली जा सकती है। | draft, needs a native reader |
 | Music only keeps the harmonium, tabla and the rest. The voice was taken out by a computer, so a little of it may still be heard. | ਸਿਰਫ਼ ਸੰਗੀਤ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ, ਤਬਲਾ ਅਤੇ ਬਾਕੀ ਸਾਜ਼ ਰਹਿੰਦੇ ਹਨ। ਆਵਾਜ਼ ਕੰਪਿਊਟਰ ਨੇ ਕੱਢੀ ਹੈ, ਇਸ ਲਈ ਉਸ ਦਾ ਥੋੜ੍ਹਾ ਹਿੱਸਾ ਅਜੇ ਵੀ ਸੁਣਾਈ ਦੇ ਸਕਦਾ ਹੈ। | केवल संगीत में हारमोनियम, तबला और बाकी साज़ रहते हैं। आवाज़ कंप्यूटर ने निकाली है, इसलिए उसका थोड़ा हिस्सा अब भी सुनाई दे सकता है। | draft, needs a native reader |
 | Play harmonium along | ਨਾਲ ਹਾਰਮੋਨੀਅਮ ਵਜਾਓ | साथ में हारमोनियम बजाएँ | draft, needs a native reader |
 | The kirtan keeps playing | ਕੀਰਤਨ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ | कीर्तन चलता रहता है | draft, needs a native reader |
@@ -4974,7 +5073,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Louder | ਵਧਾਓ | बढ़ाएँ | draft, needs a native reader |
 | Harmonium quieter, now {level} | ਹਾਰਮੋਨੀਅਮ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ, ਹੁਣ {level} | हारमोनियम की आवाज़ घटाएँ, अभी {level} | draft, needs a native reader |
 | Harmonium louder, now {level} | ਹਾਰਮੋਨੀਅਮ ਦੀ ਆਵਾਜ਼ ਵਧਾਓ, ਹੁਣ {level} | हारमोनियम की आवाज़ बढ़ाएँ, अभी {level} | draft, needs a native reader |
-| The keys you play during a take are kept with it: in a browser, Export recording can mix them in cleanly. On a phone the export is your voice only, so the take holds the harmonium only if the microphone heard it. | ਟੇਕ ਦੌਰਾਨ ਤੁਸੀਂ ਜੋ ਸੁਰਾਂ ਵਜਾਉਂਦੇ ਹੋ ਉਹ ਟੇਕ ਨਾਲ ਸੰਭਾਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਉਨ੍ਹਾਂ ਨੂੰ ਸਾਫ਼ ਮਿਲਾ ਸਕਦਾ ਹੈ। ਫ਼ੋਨ ਉੱਤੇ ਐਕਸਪੋਰਟ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ ਟੇਕ ਵਿੱਚ ਹਾਰਮੋਨੀਅਮ ਤਾਂ ਹੀ ਹੁੰਦਾ ਹੈ ਜੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਉਸ ਨੂੰ ਸੁਣਿਆ ਹੋਵੇ। | टेक के दौरान आप जो सुर बजाते हैं वे टेक के साथ सहेजे जाते हैं: ब्राउज़र में रिकॉर्डिंग एक्सपोर्ट उन्हें साफ़ मिला सकता है। फ़ोन पर एक्सपोर्ट केवल आपकी आवाज़ होती है, इसलिए टेक में हारमोनियम तभी होता है जब माइक्रोफ़ोन ने उसे सुना हो। | draft, needs a native reader |
+| The keys you play during a take are kept with it: in a browser, Export recording can mix them in cleanly. On a phone the export is your voice only, so the take holds the harmonium only if the microphone heard it. | ਰਿਕਾਰਡ ਕਰਦੇ ਸਮੇਂ ਤੁਸੀਂ ਜੋ ਸੁਰਾਂ ਵਜਾਉਂਦੇ ਹੋ ਉਹ ਨਾਲ ਹੀ ਸੰਭਾਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ: ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ “ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸੰਭਾਲੋ” ਉਨ੍ਹਾਂ ਨੂੰ ਸਾਫ਼ ਮਿਲਾ ਸਕਦਾ ਹੈ। ਫ਼ੋਨ ਉੱਤੇ ਫ਼ਾਈਲ ਵਿੱਚ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ ਹਾਰਮੋਨੀਅਮ ਤਾਂ ਹੀ ਹੁੰਦਾ ਹੈ ਜੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਉਸ ਨੂੰ ਸੁਣਿਆ ਹੋਵੇ। | रिकॉर्ड करते समय आप जो सुर बजाते हैं वे साथ ही सहेजे जाते हैं: ब्राउज़र में “मेरी रिकॉर्डिंग सहेजें” उन्हें साफ़ मिला सकता है। फ़ोन पर फ़ाइल में केवल आपकी आवाज़ होती है, इसलिए हारमोनियम तभी होता है जब माइक्रोफ़ोन ने उसे सुना हो। | draft, needs a native reader |
 | Your practice | ਤੁਹਾਡਾ ਅਭਿਆਸ | आपका अभ्यास | draft, needs a native reader |
 | Last 7 days, all recordings: {sessions} on {days}. | ਪਿਛਲੇ 7 ਦਿਨ, ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ: {days} ਵਿੱਚ {sessions}। | पिछले 7 दिन, सभी रिकॉर्डिंग: {days} में {sessions}। | draft, needs a native reader |
 | {n} session | {n} ਅਭਿਆਸ-ਸੈਸ਼ਨ | {n} अभ्यास सत्र | draft, needs a native reader |
@@ -4996,8 +5095,8 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Keep it | ਰੱਖੋ | रखें | draft, needs a native reader |
 | Practice speed | ਅਭਿਆਸ ਦੀ ਰਫ਼ਤਾਰ | अभ्यास की गति | draft, needs a native reader |
 | Normal speed | ਆਮ ਰਫ਼ਤਾਰ | सामान्य गति | draft, needs a native reader |
-| A take is recorded and played back at normal speed. | ਟੇਕ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ ਅਤੇ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ। | टेक सामान्य गति पर रिकॉर्ड होता है और चलाया जाता है। | draft, needs a native reader |
-| Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed. | ਹੌਲੀ ਰਫ਼ਤਾਰ ਵਿੱਚ ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਧੁਨ ਸਿੱਖ ਸਕਦੇ ਹੋ। ਟੇਕ ਹਮੇਸ਼ਾ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ। | धीमी गति में सुर वही रहता है, इसलिए आप धुन सीख सकते हैं। टेक हमेशा सामान्य गति पर रिकॉर्ड होता है। | draft, needs a native reader |
+| A take is recorded and played back at normal speed. | ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਬਣਦੀ ਅਤੇ ਚੱਲਦੀ ਹੈ। | आपकी रिकॉर्डिंग सामान्य गति पर बनती और चलती है। | draft, needs a native reader |
+| Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed. | ਹੌਲੀ ਰਫ਼ਤਾਰ ਵਿੱਚ ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਧੁਨ ਸਿੱਖ ਸਕਦੇ ਹੋ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਹਮੇਸ਼ਾ ਆਮ ਰਫ਼ਤਾਰ ਤੇ ਰਿਕਾਰਡ ਹੁੰਦੀ ਹੈ। | धीमी गति में सुर वही रहता है, इसलिए आप धुन सीख सकते हैं। आपकी आवाज़ हमेशा सामान्य गति पर रिकॉर्ड होती है। | draft, needs a native reader |
 | {speed} speed, pitch kept | {speed} ਰਫ਼ਤਾਰ, ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ | {speed} गति, सुर वही रहता है | draft, needs a native reader |
 | Show lines | ਲਾਈਨਾਂ ਦਿਖਾਓ | पंक्तियाँ दिखाएँ | draft, needs a native reader |
 | The Gurbani line being sung, and the next one. | ਜੋ ਗੁਰਬਾਣੀ ਦੀ ਪੰਕਤੀ ਗਾਈ ਜਾ ਰਹੀ ਹੈ, ਅਤੇ ਅਗਲੀ। | जो गुरबाणी की पंक्ति गाई जा रही है, और अगली। | draft, needs a native reader |
@@ -5096,9 +5195,9 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | This recording is a part of the bani or a sung one, so the text does not move with it: scroll yourself, or turn Auto-scroll on. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਬਾਣੀ ਦਾ ਇੱਕ ਹਿੱਸਾ ਹੈ ਜਾਂ ਗਾਈ ਹੋਈ ਹੈ, ਇਸ ਲਈ ਲਿਖਤ ਇਸ ਦੇ ਨਾਲ ਨਹੀਂ ਚੱਲਦੀ: ਆਪ ਸਕ੍ਰੌਲ ਕਰੋ, ਜਾਂ ਆਪਣੇ-ਆਪ ਸਕ੍ਰੌਲ ਚਾਲੂ ਕਰੋ। | यह रिकॉर्डिंग बाणी का एक हिस्सा है या गाई हुई है, इसलिए पाठ इसके साथ नहीं चलता: खुद स्क्रॉल करें, या ऑटो-स्क्रॉल चालू करें। | draft, needs a native reader |
 | Gurbani text: {text} | ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ: {text} | गुरबाणी का पाठ: {text} | draft, needs a native reader |
 | Sing and record | ਗਾਓ ਅਤੇ ਰਿਕਾਰਡ ਕਰੋ | गाएँ और रिकॉर्ड करें | draft, needs a native reader |
-| Use headphones, so the microphone hears only you. Your voice stays on this device until you export it. | ਹੈੱਡਫ਼ੋਨ ਲਗਾਓ, ਤਾਂ ਜੋ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਸੁਣੇ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਸ ਡਿਵਾਈਸ ਤੇ ਹੀ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸ ਨੂੰ ਐਕਸਪੋਰਟ ਨਹੀਂ ਕਰਦੇ। | हेडफ़ोन लगाएँ, ताकि माइक्रोफ़ोन केवल आपको सुने। आपकी आवाज़ इसी डिवाइस पर रहती है जब तक आप उसे एक्सपोर्ट नहीं करते। | draft, needs a native reader |
+| Use headphones, so the microphone hears only you. Your voice stays on this device until you export it. | ਹੈੱਡਫ਼ੋਨ ਲਗਾਓ, ਤਾਂ ਜੋ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਸੁਣੇ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇੱਥੇ ਹੀ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸ ਨੂੰ ਆਪ ਫ਼ਾਈਲ ਬਣਾ ਕੇ ਨਹੀਂ ਸੰਭਾਲਦੇ। | हेडफ़ोन लगाएँ, ताकि माइक्रोफ़ोन केवल आपको सुने। आपकी आवाज़ यहीं रहती है जब तक आप खुद उसे फ़ाइल बनाकर नहीं सहेजते। | draft, needs a native reader |
 | This recording is listed as instrumental: there is no voice in it to follow, only the lines lit on screen. | ਇਹ ਰਿਕਾਰਡਿੰਗ ਸਾਜ਼ਾਂ ਵਾਲੀ ਵਜੋਂ ਦਰਜ ਹੈ: ਇਸ ਵਿੱਚ ਪਿੱਛੇ ਚੱਲਣ ਲਈ ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ, ਸਿਰਫ਼ ਸਕ੍ਰੀਨ ਤੇ ਜਗਦੀਆਂ ਲਾਈਨਾਂ ਹਨ। | यह रिकॉर्डिंग साज़ वाली के रूप में दर्ज है: इसमें पीछे चलने के लिए कोई आवाज़ नहीं, केवल स्क्रीन पर जगती पंक्तियाँ हैं। | draft, needs a native reader |
-| You sing over the ragi's own recording, their voice included: turn the Track down to hear yourself. There is no backing track without the voice, and the app does not separate voices. | ਤੁਸੀਂ ਰਾਗੀ ਦੀ ਆਪਣੀ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ ਗਾਉਂਦੇ ਹੋ, ਉਨ੍ਹਾਂ ਦੀ ਆਵਾਜ਼ ਸਮੇਤ: ਆਪਣੇ ਆਪ ਨੂੰ ਸੁਣਨ ਲਈ ਟਰੈਕ ਹੌਲੀ ਕਰੋ। ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ ਕੋਈ ਬੈਕਿੰਗ ਟਰੈਕ ਨਹੀਂ ਹੈ, ਅਤੇ ਐਪ ਆਵਾਜ਼ਾਂ ਨੂੰ ਵੱਖ ਨਹੀਂ ਕਰਦੀ। | आप रागी की अपनी रिकॉर्डिंग पर गाते हैं, उनकी आवाज़ समेत: खुद को सुनने के लिए ट्रैक धीमा करें। आवाज़ के बिना कोई बैकिंग ट्रैक नहीं है, और ऐप आवाज़ें अलग नहीं करता। | draft, needs a native reader |
+| You sing over the ragi's own recording, their voice included: turn the Track down to hear yourself. There is no backing track without the voice, and the app does not separate voices. | ਤੁਸੀਂ ਰਾਗੀ ਦੀ ਆਪਣੀ ਰਿਕਾਰਡਿੰਗ ਉੱਤੇ ਗਾਉਂਦੇ ਹੋ, ਉਨ੍ਹਾਂ ਦੀ ਆਵਾਜ਼ ਸਮੇਤ: ਆਪਣੇ ਆਪ ਨੂੰ ਸੁਣਨ ਲਈ ਰਿਕਾਰਡਿੰਗ ਦੀ ਆਵਾਜ਼ ਘਟਾਓ। ਰਾਗੀ ਦੀ ਆਵਾਜ਼ ਤੋਂ ਬਿਨਾਂ ਸਿਰਫ਼ ਸੰਗੀਤ ਨਹੀਂ ਹੈ, ਅਤੇ ਐਪ ਆਵਾਜ਼ਾਂ ਨੂੰ ਵੱਖ ਨਹੀਂ ਕਰਦੀ। | आप रागी की अपनी रिकॉर्डिंग पर गाते हैं, उनकी आवाज़ समेत: खुद को सुनने के लिए रिकॉर्डिंग की आवाज़ घटाएँ। रागी की आवाज़ के बिना केवल संगीत नहीं है, और ऐप आवाज़ें अलग नहीं करता। | draft, needs a native reader |
 | Track | ਟਰੈਕ | ट्रैक | draft, needs a native reader |
 | My voice | ਮੇਰੀ ਆਵਾਜ਼ | मेरी आवाज़ | draft, needs a native reader |
 | {what} quieter, now {level} | {what}: ਆਵਾਜ਼ ਘਟਾਓ, ਹੁਣ {level} | {what}: आवाज़ घटाएँ, अभी {level} | draft, needs a native reader |
@@ -5108,24 +5207,24 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Stop recording your voice | ਆਪਣੀ ਆਵਾਜ਼ ਦੀ ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ | अपनी आवाज़ की रिकॉर्डिंग रोकें | draft, needs a native reader |
 | Record again | ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ | फिर रिकॉर्ड करें | draft, needs a native reader |
 | Record my voice | ਮੇਰੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ | मेरी आवाज़ रिकॉर्ड करें | draft, needs a native reader |
-| Record a new take; the last one is replaced | ਨਵਾਂ ਟੇਕ ਰਿਕਾਰਡ ਕਰੋ; ਪਿਛਲਾ ਬਦਲ ਦਿੱਤਾ ਜਾਵੇਗਾ | नया टेक रिकॉर्ड करें; पिछला बदल दिया जाएगा | draft, needs a native reader |
+| Record a new take; the last one is replaced | ਨਵੀਂ ਰਿਕਾਰਡਿੰਗ ਕਰੋ; ਪਿਛਲੀ ਬਦਲ ਦਿੱਤੀ ਜਾਵੇਗੀ | नई रिकॉर्डिंग करें; पिछली बदल दी जाएगी | draft, needs a native reader |
 | Record your voice while the track plays from the line being sung | ਟਰੈਕ ਗਾਈ ਜਾ ਰਹੀ ਲਾਈਨ ਤੋਂ ਚੱਲਦੇ ਸਮੇਂ ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ | ट्रैक के गाई जा रही पंक्ति से चलते समय अपनी आवाज़ रिकॉर्ड करें | draft, needs a native reader |
-| Stop hearing the take | ਟੇਕ ਸੁਣਨਾ ਰੋਕੋ | टेक सुनना रोकें | draft, needs a native reader |
-| Hear my take | ਮੇਰਾ ਟੇਕ ਸੁਣੋ | मेरा टेक सुनें | draft, needs a native reader |
-| Hear your take over the track | ਟਰੈਕ ਦੇ ਨਾਲ ਆਪਣਾ ਟੇਕ ਸੁਣੋ | ट्रैक के साथ अपना टेक सुनें | draft, needs a native reader |
-| Export recording | ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਕਰੋ | रिकॉर्डिंग एक्सपोर्ट करें | draft, needs a native reader |
-| Export recording: your voice, as a file named {file} | ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਕਰੋ: ਤੁਹਾਡੀ ਆਵਾਜ਼, {file} ਨਾਂ ਦੀ ਫ਼ਾਈਲ ਵਜੋਂ | रिकॉर्डिंग एक्सपोर्ट करें: आपकी आवाज़, {file} नाम की फ़ाइल के रूप में | draft, needs a native reader |
-| Export recording: your voice and the harmonium you played, as a file named {file} | ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਕਰੋ: ਤੁਹਾਡੀ ਆਵਾਜ਼ ਅਤੇ ਤੁਹਾਡਾ ਵਜਾਇਆ ਹਾਰਮੋਨੀਅਮ, {file} ਨਾਂ ਦੀ ਫ਼ਾਈਲ ਵਜੋਂ | रिकॉर्डिंग एक्सपोर्ट करें: आपकी आवाज़ और आपका बजाया हारमोनियम, {file} नाम की फ़ाइल के रूप में | draft, needs a native reader |
+| Stop hearing the take | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ | मेरी रिकॉर्डिंग रोकें | draft, needs a native reader |
+| Hear my take | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣੋ | मेरी रिकॉर्डिंग सुनें | draft, needs a native reader |
+| Hear your take over the track | ਕੀਰਤਨ ਦੇ ਨਾਲ ਆਪਣੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣੋ | कीर्तन के साथ अपनी रिकॉर्डिंग सुनें | draft, needs a native reader |
+| Export recording | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸੰਭਾਲੋ | मेरी रिकॉर्डिंग सहेजें | draft, needs a native reader |
+| Export recording: your voice, as a file named {file} | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸੰਭਾਲੋ: ਤੁਹਾਡੀ ਆਵਾਜ਼, {file} ਨਾਂ ਦੀ ਫ਼ਾਈਲ ਵਜੋਂ | मेरी रिकॉर्डिंग सहेजें: आपकी आवाज़, {file} नाम की फ़ाइल के रूप में | draft, needs a native reader |
+| Export recording: your voice and the harmonium you played, as a file named {file} | ਮੇਰੀ ਰਿਕਾਰਡਿੰਗ ਸੰਭਾਲੋ: ਤੁਹਾਡੀ ਆਵਾਜ਼ ਅਤੇ ਤੁਹਾਡਾ ਵਜਾਇਆ ਹਾਰਮੋਨੀਅਮ, {file} ਨਾਂ ਦੀ ਫ਼ਾਈਲ ਵਜੋਂ | मेरी रिकॉर्डिंग सहेजें: आपकी आवाज़ और आपका बजाया हारमोनियम, {file} नाम की फ़ाइल के रूप में | draft, needs a native reader |
 | Recording from {time}. Sing along with the lit line. | {time} ਤੋਂ ਰਿਕਾਰਡਿੰਗ। ਜਗਦੀ ਲਾਈਨ ਨਾਲ ਗਾਓ। | {time} से रिकॉर्डिंग। जगती पंक्ति के साथ गाएँ। | draft, needs a native reader |
 | The microphone is not allowed. Allow it for this app (on a phone: Settings), then try again. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ। ਇਸ ਐਪ ਲਈ ਇਜਾਜ਼ਤ ਦਿਓ (ਫ਼ੋਨ ਤੇ: ਸੈਟਿੰਗਾਂ), ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | माइक्रोफ़ोन की अनुमति नहीं है। इस ऐप के लिए अनुमति दें (फ़ोन पर: सेटिंग), फिर से कोशिश करें। | draft, needs a native reader |
 | Recording could not start on this device. The karaoke still works without it. | ਇਸ ਡਿਵਾਈਸ ਤੇ ਰਿਕਾਰਡਿੰਗ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਰਾਓਕੇ ਇਸ ਤੋਂ ਬਿਨਾਂ ਵੀ ਚੱਲਦਾ ਹੈ। | इस डिवाइस पर रिकॉर्डिंग शुरू नहीं हो सकी। कराओके इसके बिना भी चलता है। | draft, needs a native reader |
 | Nothing was recorded. Try again. | ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। | कुछ भी रिकॉर्ड नहीं हुआ। फिर से कोशिश करें। | draft, needs a native reader |
-| The take could not be played. | ਟੇਕ ਚਲਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। | टेक चलाया नहीं जा सका। | draft, needs a native reader |
-| The recording could not be exported on this device. | ਇਸ ਡਿਵਾਈਸ ਤੇ ਰਿਕਾਰਡਿੰਗ ਐਕਸਪੋਰਟ ਨਹੀਂ ਹੋ ਸਕੀ। | इस डिवाइस पर रिकॉर्डिंग एक्सपोर्ट नहीं हो सकी। | draft, needs a native reader |
+| The take could not be played. | ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਚਲਾਈ ਨਹੀਂ ਜਾ ਸਕੀ। | आपकी रिकॉर्डिंग चलाई नहीं जा सकी। | draft, needs a native reader |
+| The recording could not be exported on this device. | ਇੱਥੇ ਰਿਕਾਰਡਿੰਗ ਦੀ ਫ਼ਾਈਲ ਨਹੀਂ ਬਣ ਸਕੀ। | यहाँ रिकॉर्डिंग की फ़ाइल नहीं बन सकी। | draft, needs a native reader |
 | {name} (without the Sangat Saathi tags: this phone's file type is not one the app can tag) | {name} (ਸੰਗਤ ਸਾਥੀ ਟੈਗਾਂ ਤੋਂ ਬਿਨਾਂ: ਇਸ ਫ਼ੋਨ ਦੀ ਫ਼ਾਈਲ ਕਿਸਮ ਉੱਤੇ ਐਪ ਟੈਗ ਨਹੀਂ ਲਗਾ ਸਕਦੀ) | {name} (संगत साथी टैग के बिना: इस फ़ोन की फ़ाइल किस्म पर ऐप टैग नहीं लगा सकता) | draft, needs a native reader |
-| Exported: {name} | ਐਕਸਪੋਰਟ ਹੋਈ: {name} | एक्सपोर्ट हुई: {name} | draft, needs a native reader |
-| Feedback on your take | ਤੁਹਾਡੇ ਟੇਕ ਬਾਰੇ ਫੀਡਬੈਕ | आपके टेक पर फ़ीडबैक | draft, needs a native reader |
-| Take: {from} to {to} | ਟੇਕ: {from} ਤੋਂ {to} | टेक: {from} से {to} | draft, needs a native reader |
+| Exported: {name} | ਸੰਭਾਲੀ ਗਈ: {name} | सहेजी गई: {name} | draft, needs a native reader |
+| Feedback on your take | ਤੁਹਾਡਾ ਗਾਇਆ ਕਿਹੋ ਜਿਹਾ ਰਿਹਾ | आपका गाना कैसा रहा | draft, needs a native reader |
+| Take: {from} to {to} | ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ: {from} ਤੋਂ {to} | आपकी रिकॉर्डिंग: {from} से {to} | draft, needs a native reader |
 | Timing: not scored: the microphone heard the track or the room | ਸਮਾਂ: ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ: ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਟਰੈਕ ਜਾਂ ਕਮਰੇ ਦੀ ਆਵਾਜ਼ ਸੁਣੀ | समय: अंक नहीं दिए गए: माइक्रोफ़ोन ने ट्रैक या कमरे की आवाज़ सुनी | draft, needs a native reader |
 | Timing: not scored | ਸਮਾਂ: ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ | समय: अंक नहीं दिए गए | draft, needs a native reader |
 | Timing: {score} / 100 ({sung} of {total} lines sung along) | ਸਮਾਂ: {score} / 100 ({total} ਵਿੱਚੋਂ {sung} ਲਾਈਨਾਂ ਨਾਲ ਗਾਈਆਂ) | समय: {score} / 100 ({total} में से {sung} पंक्तियाँ साथ गाईं) | draft, needs a native reader |
@@ -5133,7 +5232,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | No overall score: the words were not checked on this device, and the score is led by the words. | ਕੋਈ ਕੁੱਲ ਅੰਕ ਨਹੀਂ: ਇਸ ਡਿਵਾਈਸ ਤੇ ਸ਼ਬਦ ਜਾਂਚੇ ਨਹੀਂ ਗਏ, ਅਤੇ ਅੰਕ ਸ਼ਬਦਾਂ ਉੱਤੇ ਨਿਰਭਰ ਹੈ। | कोई कुल अंक नहीं: इस डिवाइस पर शब्द जाँचे नहीं गए, और अंक शब्दों पर निर्भर है। | draft, needs a native reader |
 | Words and timing (no pitch heard). | ਸ਼ਬਦ ਅਤੇ ਸਮਾਂ (ਕੋਈ ਸੁਰ ਨਹੀਂ ਸੁਣੀ)। | शब्द और समय (कोई सुर नहीं सुनी)। | draft, needs a native reader |
 | Words, timing and pitch. | ਸ਼ਬਦ, ਸਮਾਂ ਅਤੇ ਸੁਰ। | शब्द, समय और सुर। | draft, needs a native reader |
-| No sung line was inside this take. Record while a line is being sung. | ਇਸ ਟੇਕ ਵਿੱਚ ਕੋਈ ਗਾਈ ਲਾਈਨ ਨਹੀਂ ਸੀ। ਲਾਈਨ ਗਾਈ ਜਾਣ ਵੇਲੇ ਰਿਕਾਰਡ ਕਰੋ। | इस टेक में कोई गाई गई पंक्ति नहीं थी। पंक्ति गाई जाते समय रिकॉर्ड करें। | draft, needs a native reader |
+| No sung line was inside this take. Record while a line is being sung. | ਤੁਹਾਡੀ ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕੋਈ ਗਾਈ ਲਾਈਨ ਨਹੀਂ ਸੀ। ਲਾਈਨ ਗਾਈ ਜਾਣ ਵੇਲੇ ਰਿਕਾਰਡ ਕਰੋ। | आपकी इस रिकॉर्डिंग में कोई गाई गई पंक्ति नहीं थी। पंक्ति गाई जाते समय रिकॉर्ड करें। | draft, needs a native reader |
 | The microphone heard sound between the lines as much as during them: most likely the track through the speaker, or a noisy room. Use headphones and record again: until then the timing is not scored, because the ragi's own voice could count as yours. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਲਾਈਨਾਂ ਦੇ ਵਿਚਕਾਰ ਵੀ ਓਨੀ ਹੀ ਆਵਾਜ਼ ਸੁਣੀ ਜਿੰਨੀ ਲਾਈਨਾਂ ਦੌਰਾਨ: ਸ਼ਾਇਦ ਸਪੀਕਰ ਰਾਹੀਂ ਟਰੈਕ, ਜਾਂ ਰੌਲੇ ਵਾਲਾ ਕਮਰਾ। ਹੈੱਡਫ਼ੋਨ ਲਗਾ ਕੇ ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ: ਉਦੋਂ ਤੱਕ ਸਮੇਂ ਦੇ ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ ਜਾਂਦੇ, ਕਿਉਂਕਿ ਰਾਗੀ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਤੁਹਾਡੀ ਗਿਣੀ ਜਾ ਸਕਦੀ ਹੈ। | माइक्रोफ़ोन ने पंक्तियों के बीच भी उतनी ही आवाज़ सुनी जितनी पंक्तियों के दौरान: शायद स्पीकर से ट्रैक, या शोर वाला कमरा। हेडफ़ोन लगाकर फिर रिकॉर्ड करें: तब तक समय के अंक नहीं दिए जाते, क्योंकि रागी की अपनी आवाज़ आपकी गिनी जा सकती है। | draft, needs a native reader |
 | You sang along with all {n} lines. | ਤੁਸੀਂ ਸਾਰੀਆਂ {n} ਲਾਈਨਾਂ ਨਾਲ ਗਾਇਆ। | आपने सभी {n} पंक्तियों के साथ गाया। | draft, needs a native reader |
 | Your voice was not heard during the lines. Sing closer to the microphone, or check it is allowed. | ਲਾਈਨਾਂ ਦੌਰਾਨ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੇ ਨੇੜੇ ਗਾਓ, ਜਾਂ ਜਾਂਚੋ ਕਿ ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਹੈ। | पंक्तियों के दौरान आपकी आवाज़ नहीं सुनी गई। माइक्रोफ़ोन के पास गाएँ, या जाँचें कि उसकी अनुमति है। | draft, needs a native reader |
@@ -5147,11 +5246,11 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Voice later | ਆਵਾਜ਼ ਬਾਅਦ ਵਿੱਚ | आवाज़ बाद में | draft, needs a native reader |
 | Move my voice earlier against the track, now {n} seconds | ਮੇਰੀ ਆਵਾਜ਼ ਨੂੰ ਟਰੈਕ ਦੇ ਮੁਕਾਬਲੇ ਪਹਿਲਾਂ ਕਰੋ, ਹੁਣ {n} ਸਕਿੰਟ | मेरी आवाज़ को ट्रैक के मुकाबले पहले करें, अभी {n} सेकंड | draft, needs a native reader |
 | Move my voice later against the track, now {n} seconds | ਮੇਰੀ ਆਵਾਜ਼ ਨੂੰ ਟਰੈਕ ਦੇ ਮੁਕਾਬਲੇ ਬਾਅਦ ਵਿੱਚ ਕਰੋ, ਹੁਣ {n} ਸਕਿੰਟ | मेरी आवाज़ को ट्रैक के मुकाबले बाद में करें, अभी {n} सेकंड | draft, needs a native reader |
-| In the exported file: | ਐਕਸਪੋਰਟ ਕੀਤੀ ਫ਼ਾਈਲ ਵਿੱਚ: | एक्सपोर्ट की गई फ़ाइल में: | draft, needs a native reader |
+| In the exported file: | ਸੰਭਾਲੀ ਫ਼ਾਈਲ ਵਿੱਚ: | सहेजी गई फ़ाइल में: | draft, needs a native reader |
 | My voice and harmonium | ਮੇਰੀ ਆਵਾਜ਼ ਅਤੇ ਹਾਰਮੋਨੀਅਮ | मेरी आवाज़ और हारमोनियम | draft, needs a native reader |
-| No harmonium was played during this take. | ਇਸ ਟੇਕ ਦੌਰਾਨ ਹਾਰਮੋਨੀਅਮ ਨਹੀਂ ਵਜਾਇਆ ਗਿਆ। | इस टेक के दौरान हारमोनियम नहीं बजाया गया। | draft, needs a native reader |
+| No harmonium was played during this take. | ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੌਰਾਨ ਹਾਰਮੋਨੀਅਮ ਨਹੀਂ ਵਜਾਇਆ ਗਿਆ। | इस रिकॉर्डिंग के दौरान हारमोनियम नहीं बजाया गया। | draft, needs a native reader |
 | On a phone the harmonium cannot be mixed in (no audio encoder in the app here). | ਫ਼ੋਨ ਤੇ ਹਾਰਮੋਨੀਅਮ ਮਿਲਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ (ਇੱਥੇ ਐਪ ਵਿੱਚ ਕੋਈ ਆਡੀਓ ਏਨਕੋਡਰ ਨਹੀਂ)। | फ़ोन पर हारमोनियम मिलाया नहीं जा सकता (यहाँ ऐप में कोई ऑडियो एनकोडर नहीं)। | draft, needs a native reader |
-| The microphone heard the track, so this take may hold the ragi's recording: record again with headphones before you share it. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਟਰੈਕ ਸੁਣਿਆ, ਇਸ ਲਈ ਇਸ ਟੇਕ ਵਿੱਚ ਰਾਗੀ ਦੀ ਰਿਕਾਰਡਿੰਗ ਹੋ ਸਕਦੀ ਹੈ: ਸਾਂਝਾ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਹੈੱਡਫ਼ੋਨ ਨਾਲ ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ। | माइक्रोफ़ोन ने ट्रैक सुना, इसलिए इस टेक में रागी की रिकॉर्डिंग हो सकती है: साझा करने से पहले हेडफ़ोन के साथ फिर रिकॉर्ड करें। | draft, needs a native reader |
+| The microphone heard the track, so this take may hold the ragi's recording: record again with headphones before you share it. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨੇ ਕੀਰਤਨ ਵੀ ਸੁਣਿਆ, ਇਸ ਲਈ ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਰਾਗੀ ਦੀ ਆਵਾਜ਼ ਹੋ ਸਕਦੀ ਹੈ: ਸਾਂਝਾ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਹੈੱਡਫ਼ੋਨ ਨਾਲ ਫਿਰ ਰਿਕਾਰਡ ਕਰੋ। | माइक्रोफ़ोन ने कीर्तन भी सुना, इसलिए आपकी रिकॉर्डिंग में रागी की आवाज़ हो सकती है: साझा करने से पहले हेडफ़ोन के साथ फिर रिकॉर्ड करें। | draft, needs a native reader |
 | The kirtan recording is never mixed in: it is the artist's. The file carries the name Sangat Saathi in its details{extra}. | ਕੀਰਤਨ ਦੀ ਰਿਕਾਰਡਿੰਗ ਕਦੇ ਨਹੀਂ ਮਿਲਾਈ ਜਾਂਦੀ: ਉਹ ਕਲਾਕਾਰ ਦੀ ਹੈ। ਫ਼ਾਈਲ ਦੇ ਵੇਰਵੇ ਵਿੱਚ ਸੰਗਤ ਸਾਥੀ ਦਾ ਨਾਂ ਹੁੰਦਾ ਹੈ{extra}। | कीर्तन की रिकॉर्डिंग कभी नहीं मिलाई जाती: वह कलाकार की है। फ़ाइल के विवरण में संगत साथी का नाम होता है{extra}। | draft, needs a native reader |
 | (a {format} file: no cover picture in this format) | ({format} ਫ਼ਾਈਲ: ਇਸ ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਕਵਰ ਤਸਵੀਰ ਨਹੀਂ) | ({format} फ़ाइल: इस फ़ॉर्मैट में कवर तस्वीर नहीं) | draft, needs a native reader |
 | , with the app picture as cover | , ਐਪ ਦੀ ਤਸਵੀਰ ਕਵਰ ਵਜੋਂ | , ऐप की तस्वीर कवर के रूप में | draft, needs a native reader |
@@ -5174,7 +5273,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | Stop listening and show how close to the tune you were | ਸੁਣਨਾ ਬੰਦ ਕਰੋ ਅਤੇ ਦਿਖਾਓ ਕਿ ਤੁਸੀਂ ਸੁਰ ਦੇ ਕਿੰਨੇ ਨੇੜੇ ਸੀ | सुनना बंद करें और दिखाएँ कि आप सुर के कितने करीब थे | draft, needs a native reader |
 | Listen to me | ਮੈਨੂੰ ਸੁਣੋ | मुझे सुनें | draft, needs a native reader |
 | Listen to my singing and show my note against the ragi's tune | ਮੇਰਾ ਗਾਇਨ ਸੁਣੋ ਅਤੇ ਮੇਰੀ ਸੁਰ ਰਾਗੀ ਦੀ ਸੁਰ ਨਾਲ ਦਿਖਾਓ | मेरा गायन सुनें और मेरी सुर रागी की सुर के साथ दिखाएँ | draft, needs a native reader |
-| Listen to me is off while a take is recorded or played back. | ਟੇਕ ਰਿਕਾਰਡ ਹੋਣ ਜਾਂ ਚੱਲਣ ਦੌਰਾਨ ਮੈਨੂੰ ਸੁਣੋ ਬੰਦ ਰਹਿੰਦਾ ਹੈ। | टेक रिकॉर्ड होने या चलने के दौरान मुझे सुनें बंद रहता है। | draft, needs a native reader |
+| Listen to me is off while a take is recorded or played back. | ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਬਣਨ ਜਾਂ ਚੱਲਣ ਦੌਰਾਨ “ਮੈਨੂੰ ਸੁਣੋ” ਬੰਦ ਰਹਿੰਦਾ ਹੈ। | आपकी रिकॉर्डिंग बनने या चलने के दौरान “मुझे सुनें” बंद रहता है। | draft, needs a native reader |
 | The microphone is not on. Press Listen to me to try again, or allow the microphone in the phone's settings. The guide line still shows. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚਾਲੂ ਨਹੀਂ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਮੈਨੂੰ ਸੁਣੋ ਦਬਾਓ, ਜਾਂ ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। ਗਾਈਡ ਲਾਈਨ ਫਿਰ ਵੀ ਦਿਸਦੀ ਹੈ। | माइक्रोफ़ोन चालू नहीं है। दोबारा कोशिश के लिए मुझे सुनें दबाएँ, या फ़ोन की सेटिंग में माइक्रोफ़ोन की अनुमति दें। गाइड लाइन फिर भी दिखती है। | draft, needs a native reader |
 | The microphone could not be used here. The guide line still shows. | ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਇੱਥੇ ਵਰਤਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਗਾਈਡ ਲਾਈਨ ਫਿਰ ਵੀ ਦਿਸਦੀ ਹੈ। | माइक्रोफ़ोन यहाँ इस्तेमाल नहीं हो सका। गाइड लाइन फिर भी दिखती है। | draft, needs a native reader |
 | Play that line | ਉਹ ਲਾਈਨ ਚਲਾਓ | वह पंक्ति चलाएँ | draft, needs a native reader |
@@ -5197,7 +5296,7 @@ Radio, Kirtan library, Listen, Katha, Videos, downloads (Saved for offline), the
 | The ragi sings a line, the recording waits while you sing it back, then the next line plays. | ਰਾਗੀ ਇੱਕ ਲਾਈਨ ਗਾਉਂਦਾ ਹੈ, ਤੁਹਾਡੇ ਉਹ ਲਾਈਨ ਦੁਹਰਾਉਣ ਤੱਕ ਰਿਕਾਰਡਿੰਗ ਉਡੀਕਦੀ ਹੈ, ਫਿਰ ਅਗਲੀ ਲਾਈਨ ਚੱਲਦੀ ਹੈ। | रागी एक पंक्ति गाते हैं, आपके उसे दोहराने तक रिकॉर्डिंग रुकी रहती है, फिर अगली पंक्ति चलती है। | draft, needs a native reader |
 | Start turns | ਵਾਰੀਆਂ ਸ਼ੁਰੂ ਕਰੋ | बारियाँ शुरू करें | draft, needs a native reader |
 | Start singing each line after the ragi | ਰਾਗੀ ਦੇ ਪਿੱਛੇ ਹਰ ਲਾਈਨ ਗਾਉਣਾ ਸ਼ੁਰੂ ਕਰੋ | रागी के पीछे हर पंक्ति गाना शुरू करें | draft, needs a native reader |
-| Turns are off while a take is recorded or played back. | ਟੇਕ ਰਿਕਾਰਡ ਹੋਣ ਜਾਂ ਚੱਲਣ ਦੌਰਾਨ ਵਾਰੀਆਂ ਬੰਦ ਰਹਿੰਦੀਆਂ ਹਨ। | टेक रिकॉर्ड होने या चलने के दौरान बारियाँ बंद रहती हैं। | draft, needs a native reader |
+| Turns are off while a take is recorded or played back. | ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਬਣਨ ਜਾਂ ਚੱਲਣ ਦੌਰਾਨ ਵਾਰੀਆਂ ਬੰਦ ਰਹਿੰਦੀਆਂ ਹਨ। | आपकी रिकॉर्डिंग बनने या चलने के दौरान बारियाँ बंद रहती हैं। | draft, needs a native reader |
 | Recordings with karaoke lines | ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਵਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ | कराओके पंक्तियों वाली रिकॉर्डिंग | draft, needs a native reader |
 | The list of karaoke recordings could not be loaded. Check the connection, then tap {button}. | ਕਰਾਓਕੇ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਫਿਰ {button} ਤੇ ਛੋਹੋ। | कराओके रिकॉर्डिंग की सूची लोड नहीं हो सकी। कनेक्शन जाँचें, फिर {button} को छुएँ। | draft, needs a native reader |
 | No recording has karaoke lines yet. | ਅਜੇ ਕਿਸੇ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕਰਾਓਕੇ ਲਾਈਨਾਂ ਨਹੀਂ ਹਨ। | अभी किसी रिकॉर्डिंग में कराओके पंक्तियाँ नहीं हैं। | draft, needs a native reader |
@@ -6083,21 +6182,21 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/paath/index.tsx:91 | title | Banis by Ang |
 | app/radio.tsx:137 | accessibilityLabel | ${ct(faved ? REGION_TEXT.unstar : REGION_TEXT.star)}: ${stName} |
 | app/sehaj-paath.tsx:78 | title | Another Sehaj Paath |
-| app/sikhnet-play.tsx:79 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
-| app/sikhnet-play.tsx:135 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
+| app/sikhnet-play.tsx:81 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
+| app/sikhnet-play.tsx:137 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:61 | label | Soft |
 | app/sing/[id].tsx:61 | label | Middle |
 | app/sing/[id].tsx:61 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:202 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:228 | label | ${L.karaokeOnly}${fresh ? |
-| src/kirtanlibrary/KirtanLibraryView.tsx:229 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:267 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:296 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:304 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:206 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:232 | label | ${L.karaokeOnly}${fresh ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:233 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:272 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:301 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:309 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:56 | text | Promise |
 | src/library/components.tsx:114 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
-| src/listen/NowPlaying.tsx:143 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
-| src/listen/NowPlaying.tsx:325 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
+| src/listen/NowPlaying.tsx:144 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
+| src/listen/NowPlaying.tsx:326 | accessibilityLabel | ${ct(cur ? 'Playing now: {name}' : 'Play {name}', { name: q.title })}${q.artist ? |
 | src/listen/VolumeControl.tsx:28 | label | ${ct(VOLUME_TEXT.button)}, ${shown}. ${ct(open ? 'Hide volume controls' : 'Show volume controls')} |
 | src/listen/VolumeControl.tsx:137 | accessibilityLabel | ${ct(VOLUME_TEXT.evenOn)}. ${ct(VOLUME_TEXT.evenNote)} |
 | src/listen/VolumeControl.tsx:150 | accessibilityLabel | ${ct(VOLUME_TEXT.boostName)}. ${ct(VOLUME_TEXT.boostNote)} |
@@ -6129,22 +6228,22 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
 | app/affirmations/play.tsx:158 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:246 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
-| app/affirmations/settings.tsx:158 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/settings.tsx:156 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:97 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:126 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:110 | title | Calendar |
-| app/favorites.tsx:53 | label | Recordings |
-| app/favorites.tsx:54 | label | Videos |
-| app/favorites.tsx:55 | label | Radio stations |
-| app/favorites.tsx:56 | label | Nitnem |
-| app/favorites.tsx:57 | label | Hukamnama |
-| app/favorites.tsx:58 | label | Guru Granth Sahib |
-| app/favorites.tsx:59 | label | Shabads |
-| app/favorites.tsx:60 | label | Stories |
-| app/favorites.tsx:61 | label | Baby names |
-| app/favorites.tsx:62 | label | Granths and Banis |
-| app/favorites.tsx:64 | label | Other |
+| app/favorites.tsx:55 | label | Recordings |
+| app/favorites.tsx:56 | label | Videos |
+| app/favorites.tsx:57 | label | Radio stations |
+| app/favorites.tsx:58 | label | Nitnem |
+| app/favorites.tsx:59 | label | Hukamnama |
+| app/favorites.tsx:60 | label | Guru Granth Sahib |
+| app/favorites.tsx:61 | label | Shabads |
+| app/favorites.tsx:62 | label | Stories |
+| app/favorites.tsx:63 | label | Baby names |
+| app/favorites.tsx:64 | label | Granths and Banis |
+| app/favorites.tsx:66 | label | Other |
 | app/gurdwara-map.tsx:24 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:307 | text | SEARCH_FROM \|\| find.query) ? |
@@ -6182,13 +6281,13 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/search.tsx:197 | accessibilityLabel | ${tr(S.continue, lang)}: ${nameOf(cont)} |
 | app/search.tsx:249 | title | ${tr(GROUP[g.kind], lang)} (${g.hits.length > MAX_SHOWN ? MAX_SHOWN + '+' : g.hits.length}) |
 | app/search.tsx:266 | accessibilityLabel | ${tr(S.removeFrom, lang)} ${label} |
-| app/settings.tsx:341 | text | Promise |
+| app/settings.tsx:343 | text | Promise |
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:43 | label | ${words[0]}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
-| src/affirmations/components.tsx:97 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
-| src/affirmations/components.tsx:98 | label | ${S.volumeDown}: ${label} |
-| src/affirmations/components.tsx:100 | label | ${S.volumeUp}: ${label} |
+| src/affirmations/components.tsx:101 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
+| src/affirmations/components.tsx:102 | label | ${S.volumeDown}: ${label} |
+| src/affirmations/components.tsx:104 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:55 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
@@ -6218,7 +6317,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:173 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/rakhya/Silent.tsx:17 | text | Promise |
 | src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
-| src/search/SectionResults.tsx:76 | text | Promise |
+| src/search/SectionResults.tsx:77 | text | Promise |
 | src/store.tsx:33 | text | Partial |
 | src/ui.tsx:202 | label | Loading |
 

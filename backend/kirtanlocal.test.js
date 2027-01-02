@@ -273,9 +273,80 @@ async function serverTests() {
   } catch (e) { console.error(logs.slice(-2000)); throw e; } finally { srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
+// ---------- karaoke for our own copies ----------
+// One small line timing file as the batch on the PC writes it.
+const timing = (tid, gur, { grade = 'A', deployable = 'yes', ang = 347 } = {}) => ({
+  id: tid, kind: 'kirtan', bani_or_shabad: `Shabad 1, Ang ${ang}`, method: 'test', avg_conf: -0.5, grade, deployable, duration: 30,
+  lines: [{ id: 7, shabad: 1, ang, line: 3, gur }], sequence: [{ line_id: 7, ang, line: 3, start: 1, end: 5, conf: -0.4 }],
+});
+test('kirtanOf and swapOf: only kirtan copies that are not deleted', () => {
+  const x = KL.cleanFile({ format: KL.FORMAT, root: '/L', items: [{ id: id(1), file: 'a.mp3', ragi: 'R', title: 'A', swap: 'library:a00000000001' }, { id: id(2), file: 'b.mp3', ragi: 'R', title: 'B', replaces: ['library:a00000000002'] }],
+    paath: [{ id: id(3), file: 'c.mp3', baniId: 2, title: 'P' }], more: [{ id: id(4), file: 'd.mp3', kind: 'katha', series: 'S', title: 'K' }] });
+  assert.equal(KL.kirtanOf(x, id(1)).title, 'A');
+  for (const bad of [id(3), id(4), id(9), '', null, '../' + id(1), id(1).toUpperCase().replace(/0/, 'O')]) assert.equal(KL.kirtanOf(x, bad), null, String(bad));
+  assert.equal(KL.kirtanOf(x, id(2), new Set(['library:a00000000002'])), null, 'a copy of a deleted recording');
+  assert.equal(KL.swapOf(x, 'a00000000001').id, id(1)); assert.equal(KL.swapOf(x, 'a00000000002'), null, 'replaces is not the same recording');
+  assert.equal(KL.swapOf(x, 'a00000000001', new Set([`local:${id(1)}`])), null);
+});
+async function karaokeTests() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-kkar-')), ws = path.join(dir, 'wordsync');
+  fs.mkdirSync(ws); fs.writeFileSync(path.join(dir, 'a.mp3'), Buffer.alloc(100));
+  const T = (tid, title) => ({ id: tid, heading: 'Kirtan and Shabads', artist: 'Ravinder Singh', album: '', title, url: `https://www.sikhlive.com/k/${tid}.mp3`, page: '', credit: 'Source: SikhLive.com', license: 'Permission given to owner', approved: true });
+  fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify({ format: 'sangat-saathi-library', importedAt: '2026-12-20T00:00:00Z', source: 'test', count: 3, tracks: [T('a00000000001', 'Same recording'), T('a00000000002', 'Old sound'), T('a00000000003', 'Plain')] }));
+  const it = (n, title, x = {}) => ({ id: id(n), file: 'a.mp3', ragi: 'Ravinder Singh', title, ...x });
+  fs.writeFileSync(path.join(dir, KL.FILE), JSON.stringify({ format: KL.FORMAT, root: dir, items: [it(1, 'Same recording', { swap: 'library:a00000000001' }), it(2, 'New sound', { replaces: ['library:a00000000002'] }), it(3, 'Mine A'), it(4, 'Mine C'), it(5, 'Mine with none')] }));
+  const put = (tid, x) => fs.writeFileSync(path.join(ws, tid + '.json'), JSON.stringify(x));
+  put(id(1), timing(id(1), 'copy line')); put('a00000000002', timing('a00000000002', 'old sound line')); put(id(3), timing(id(3), 'mine line'));
+  put(id(4), timing(id(4), 'weak line', { grade: 'C', deployable: 'no' })); put(id(7), timing(id(7), 'not listed'));
+  const port = pickPort(6600, 90), base = `http://localhost:${port}`;
+  const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-kk' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
+  const j = async (m, p, b, t) => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); const txt = await r.text(); let json = {}; try { json = JSON.parse(txt); } catch {} return { s: r.status, j: json }; };
+  const lib = async (q = '') => (await j('GET', `/api/kirtan-library?limit=100${q}`)).j;
+  const lines = (tid) => j('GET', `/api/library/track/${tid}/lines`);
+  try {
+    for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+    const t = (await j('POST', '/api/admin/login', { password: 'testpw-kk' })).j.token;
+    let d = await lib(); const grade = (eid) => d.items.find((e) => e.id === eid).karaoke;
+    assert.equal(grade(`local:${id(3)}`), 'A', 'our own recording has the sing-along mark');
+    assert.equal(grade('library:a00000000001'), 'A', 'the same recording, timed from our copy');
+    assert.equal(grade(`local:${id(2)}`), undefined, 'another sound took the track\'s place: the old sound\'s timing is not its timing');
+    assert.equal(grade(`local:${id(4)}`), undefined, 'grade C never'); assert.equal(grade(`local:${id(5)}`), undefined); assert.equal(grade('library:a00000000003'), undefined);
+    assert.equal(d.items.find((e) => e.id === `local:${id(3)}`).raga, 'asa', 'its raga from the Ang of its own lines');
+    d = await lib('&karaoke=1'); assert.deepEqual(d.items.map((e) => e.id).sort(), ['library:a00000000001', `local:${id(3)}`]); assert.equal(d.karaoke, 2); assert.equal(d.sing, 2);
+    let r = await lines(id(3)); assert.equal(r.s, 200); assert.equal(r.j.id, id(3)); assert.equal(r.j.lines[0].gur, 'mine line');
+    r = await lines('a00000000001'); assert.equal(r.j.id, 'a00000000001', 'under the id it was asked by'); assert.equal(r.j.lines[0].gur, 'copy line');
+    r = await lines(id(2)); assert.deepEqual([r.s, r.j.none], [200, true]);
+    r = await lines(id(4)); assert.deepEqual([r.s, r.j.none], [200, true]);
+    for (const bad of [id(7), id(9), '..%2Flibrary', '%2e%2e%2fkirtan-local', id(3) + '.json', `local:${id(3)}`, id(3).slice(0, 15)]) assert.equal((await lines(bad)).s, 404, bad);
+    // Its own timing, once it has one, and no other.
+    put(id(2), timing(id(2), 'new sound line')); await new Promise((x) => setTimeout(x, 1100));
+    d = await lib(); assert.equal(grade(`local:${id(2)}`), 'A'); assert.equal((await lines(id(2))).j.lines[0].gur, 'new sound line');
+    // The dashboard: the same recordings, their lines, and the switch of each.
+    const A = (await j('GET', '/api/admin/kirtan-library?from=local&limit=100', null, t)).j;
+    assert.equal(A.total, 4); assert.equal(A.from.local, 4); assert.equal(A.items.find((e) => e.id === `local:${id(3)}`).karaoke, 'A');
+    assert.equal((await j('GET', '/api/admin/kirtan-library?from=web', null, t)).s, 400);
+    r = await j('GET', `/api/admin/library/track/${id(3)}/lines`, null, t); assert.equal(r.j.served, true); assert.equal(r.j.lines[0].gur, 'mine line');
+    assert.equal((await j('GET', `/api/admin/library/track/${id(7)}/lines`, null, t)).s, 404);
+    let W = (await j('GET', '/api/admin/library', null, t)).j.words; const row = W.find((w) => w.id === id(3));
+    assert.deepEqual([row.title, row.artist, row.own, row.served, row.hidden], ['Mine A', 'Ravinder Singh', true, true, false]);
+    r = await j('PUT', '/api/admin/library', { kind: 'words', name: id(3), value: false }, t); assert.equal(r.s, 200, JSON.stringify(r.j));
+    assert.equal(r.j.words.find((w) => w.id === id(3)).hidden, true); assert.equal((await lines(id(3))).j.none, true, 'switched off: no lines'); d = await lib(); assert.equal(grade(`local:${id(3)}`), undefined);
+    await j('PUT', '/api/admin/library', { kind: 'words', name: id(3), value: null }, t); assert.equal((await lines(id(3))).j.lines.length, 1);
+    await j('PUT', '/api/admin/library', { kind: 'words', name: 'a00000000001', value: false }, t); assert.equal((await lines('a00000000001')).j.none, true, 'switched off for the track: the copy\'s timing does not come in its place');
+    assert.equal((await j('PUT', '/api/admin/library', { kind: 'words', name: '../x', value: false }, t)).s, 400);
+    assert.notEqual((await j('PUT', '/api/admin/library', { kind: 'track', name: id(3), value: false }, t)).s, 200, 'a whole recording is hidden by its Library id only');
+    // Deleted by the owner: gone with its lines.
+    r = await j('POST', '/api/admin/kirtan-removed', { action: 'delete', ids: [`local:${id(3)}`], count: 1 }, t);
+    if (r.s !== 200) { fs.writeFileSync(path.join(dir, 'kirtan-removed.json'), JSON.stringify({ removed: [{ id: `local:${id(3)}`, title: 'Mine A', ragi: '', at: '2027-01-01T00:00:00Z' }], gone: [] })); await new Promise((x) => setTimeout(x, 50)); }
+    assert.equal((await lines(id(3))).s, 404);
+  } catch (e) { console.error(logs.slice(-2000)); throw e; } finally { srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 (async () => {
   let n = 0;
   for (const [name, fn] of tests) { try { fn(); n++; console.log(`ok  : ${name}`); } catch (e) { console.error(`FAIL: ${name}\n${e.stack}`); process.exitCode = 1; } }
   try { await serverTests(); n++; console.log('ok  : the server: the switch, our copies in the list, and the audio route'); } catch (e) { console.error(`FAIL: server\n${e.stack}`); process.exitCode = 1; }
-  console.log(`${n} of ${tests.length + 1} passed`);
+  try { await karaokeTests(); n++; console.log('ok  : the server: sing along with our own copies, each with its own timing'); } catch (e) { console.error(`FAIL: karaoke\n${e.stack}`); process.exitCode = 1; }
+  console.log(`${n} of ${tests.length + 2} passed`);
 })();

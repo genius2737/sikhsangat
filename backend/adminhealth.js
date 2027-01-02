@@ -1,4 +1,4 @@
-// Two parts of the dashboard: the hourly station check on the Radio stations page (backend/radiocheck.js), and the
+// Three parts of the dashboard: which app file and which updates the phones are given (Overview), the hourly station check on the Radio stations page (backend/radiocheck.js), and the
 // counts of broken and missing Library recordings on the first page and the Library page (backend/libraryhealth.js).
 // Inlined into the dashboard by server.js; uses its $, $$, api, toast, toastErr, esc, go, mark, view and libView.
 const hcWhen = (t) => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -112,4 +112,18 @@ async function showHealthList(of, offset = 0) {
   $$('[data-openlib]').forEach((b) => { b.onclick = () => go(async () => {
     Object.assign(libView.tracks, { q: b.dataset.openlib, heading: '', shown: '', noAudio: false, noLicence: false, page: 0, data: null }); await showLibrary();
   }); });
+}
+
+// ---------- The phone app: the app file (APK) people download, and the updates inside the app (backend/phoneapp.js, appupdates.js). Read only ----------
+async function paintPhoneApp() {
+  const box = $('#phoneApp'); if (!box) return;
+  let d; try { d = await api('GET', '/admin/phone-app'); } catch (e) { box.innerHTML = `<h2>Phone app</h2><p class="hint" role="alert">Could not be read: ${esc(e.message)}</p>`; return; }
+  if ($('#phoneApp') !== box) return;
+  const f = d.file, mb = f ? (f.bytes / 1048576).toFixed(1) : '';
+  const file = !f ? '<p><b>App file:</b> none on this server, so nobody can download the app from here.</p>'
+    : f.version ? `<p><b>App file:</b> version ${esc(f.version)}, ${mb} MB, put here ${esc(hcWhen(f.at))}. A phone with an older one is told that a new file is there.</p>`
+      : `<p><b>App file:</b> ${mb} MB, put here ${esc(hcWhen(f.at))}. <span class="bad">Its version is not written down (version.txt), so phones with an older one cannot be told.</span></p>`;
+  const one = (u) => (u.ok ? `<li>For app files of version ${esc(u.version)} (${esc(u.runtime)}): made ${esc(hcWhen(u.made))}, number ${esc(u.id)}.</li>` : `<li><span class="bad">For ${esc(u.runtime)}: a file of it is broken, so phones get no update now.</span> Start the live app again and it is made anew.</li>`);
+  box.innerHTML = `<h2>Phone app</h2>${file}
+    ${d.updates.length ? `<p><b>Update inside the app:</b> phones fetch it by themselves.</p><ul style="margin:6px 0 0 18px">${d.updates.map(one).join('')}</ul>` : '<p><b>Update inside the app:</b> none is made yet.</p>'}`;
 }

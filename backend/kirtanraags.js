@@ -291,12 +291,13 @@ function angOfLines(kirtan) {
   const shabads = new Set((kirtan.lines || []).map((l) => l && l.shabad).filter((x) => Number.isInteger(x)));
   return { raga: [...ragas][0], ang: Math.min(...sung), shabadId: shabads.size === 1 ? [...shabads][0] : null };
 }
-// linesOf(trackId): its served timings or null. Only entries with no raga yet are filled; an owner's choice, the Kirtan
+// linesOf(id): the served timings of a Library track or of one of our own copies, or null. Only entries with no raga yet are filled; an owner's choice, the Kirtan
 // Pothi and the title stay first. Marked via "ang", like the Pothi's.
 function applyTimings(entries, linesOf) {
   return (entries || []).map((e) => {
-    if (e.from !== 'library' || e.raga || !e.trackId) return e;
-    const a = angOfLines(linesOf(e.trackId));
+    const id = e.from === 'library' ? e.trackId : e.from === 'local' ? e.local : '';
+    if (e.raga || !id) return e;
+    const a = angOfLines(linesOf(id));
     return a ? { ...e, raga: a.raga, via: 'ang', ang: e.ang || a.ang, shabadId: e.shabadId || a.shabadId } : e;
   });
 }

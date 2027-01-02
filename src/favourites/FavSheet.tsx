@@ -50,7 +50,8 @@ export function FavButton({ item, size = 48 }: { item: SheetItem; size?: number 
 
 // Save on every recording, video and station: the same heart, there whether folders are on or not (off: one press saves, the
 // next takes off, and the title and what it plays are kept all the same). It sits beside the row, never inside its button.
-export function SaveButton({ item, onNavy }: { item: SheetItem | null; onNavy?: boolean }) {
+// `name`: the row's name as the page shows it, where that is not the title that is kept (src/officiallinks/rowName.ts).
+export function SaveButton({ item, onNavy, name = item?.title }: { item: SheetItem | null; onNavy?: boolean; name?: string }) {
   const t = useTheme();
   const S = useFavWords();
   const { isFav, addToFavourites, updateFav } = useApp();
@@ -60,7 +61,7 @@ export function SaveButton({ item, onNavy }: { item: SheetItem | null; onNavy?: 
   const saved = isFav(item.key);
   const press = () => (folders ? heart(item) : saved ? updateFav((s) => removeFromFavourites(s, item.key)) : addToFavourites(item));
   return (
-    <Pressable testID="save-recording" onPress={press} accessibilityRole="button" accessibilityLabel={saved ? `${S.saved}: ${item.title}` : `${S.save}: ${item.title}`} accessibilityState={{ selected: saved }} aria-selected={saved}
+    <Pressable testID="save-recording" onPress={press} accessibilityRole="button" accessibilityLabel={`${saved ? S.saved : S.save}: ${name}`} accessibilityState={{ selected: saved }} aria-selected={saved}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
       <Icon name={saved ? 'heart' : 'heart-outline'} size={24} color={onNavy ? t.onNavy : t.icon} />
     </Pressable>
@@ -68,8 +69,8 @@ export function SaveButton({ item, onNavy }: { item: SheetItem | null; onNavy?: 
 }
 
 // A row with Save at its end.
-export function WithSave({ item, onNavy, children }: { item: SheetItem | null; onNavy?: boolean; children: React.ReactNode }) {
-  return <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ flex: 1 }}>{children}</View><SaveButton item={item} onNavy={onNavy} /></View>;
+export function WithSave({ item, onNavy, name, children }: { item: SheetItem | null; onNavy?: boolean; name?: string; children: React.ReactNode }) {
+  return <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ flex: 1 }}>{children}</View><SaveButton item={item} onNavy={onNavy} name={name} /></View>;
 }
 
 // Mounted once in the layout: choose folders for the item, make a new folder on the spot.

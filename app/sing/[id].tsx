@@ -38,7 +38,7 @@ import { midiOfHz, type Pitch } from '@/harmonium/coach';
 import { askMic } from '@/harmonium/mic';
 import { addPractice } from '@/library/practiceLogStore';
 import { useKirtanLibrary } from '@/kirtanlibrary/hooks';
-import { toPlayerItem } from '@/kirtanlibrary/logic';
+import { singId, toPlayerItem } from '@/kirtanlibrary/logic';
 import { isClosingMark, joinClosingMarks, keepMark } from '@/reader/closing';
 import SingMic, { primeMic } from '@/sing/SingMic';
 import { saveTake } from '@/sing/saveTake';
@@ -70,7 +70,7 @@ const others = () => router.replace('/kirtan-karaoke');
 export default function Sing() {
   useAwakeWhileFocused('sing');
   const { id } = useLocalSearchParams<{ id: string }>();
-  const trackId = /^[0-9a-f]{12}$/.test(String(id || '')) ? String(id) : '';
+  const trackId = /^([0-9a-f]{12}|[0-9a-f]{16})$/.test(String(id || '')) ? String(id) : ''; // a Library track, or one of our own recordings
   const t = useTheme();
   const ct = useChrome(), lang = useAppLang();
   const { on } = useContent();
@@ -87,13 +87,16 @@ export default function Sing() {
   const tm = useMemo(() => (lineTm && sp ? sungTimings(lineTm, sp) : lineTm), [lineTm, sp]);
   const matched = useMemo(() => (!lineTm ? [] : sp ? (tune ? phraseTune(sp, tune.segments) : sp.phrases.map(() => null)) : matchTune(lineTm, tune)), [lineTm, sp, tune]);
   // The recording's entry, for its title, ragi and address: from the same list as Sing Kirtan.
-  // While the tune guide is on, Sing Kirtan lists only the recordings with a tune: the same small list here. A page
-  // without this recording is followed by the next one, so a link to any karaoke recording opens.
-  const lib = useKirtanLibrary({ raga: '', ragi: '', source: '', q: '', karaoke: true, tune: on('sing_guide') });
-  const entry = lib.items.find((e) => e.trackId === trackId) ?? null;
+  // While the tune guide is on, Sing Kirtan lists only the recordings with a tune: the same small list here, unless this one
+  // has no tune (our own recordings have none yet). A page without this recording is followed by the next one, so a link
+  // to any karaoke recording opens.
+  const tuned = on('sing_guide') && tuneState !== 'none';
+  const lib = useKirtanLibrary({ raga: '', ragi: '', source: '', q: '', karaoke: true, tune: tuned });
+  const entry = lib.items.find((e) => singId(e) === trackId) ?? null;
   // Each next page is asked for once; a page that fails or brings nothing new ends the looking ("could not be loaded").
   const pagedAt = useRef(-1);
   const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => { pagedAt.current = -1; setGaveUp(false); }, [tuned]); // another list: the looking begins again
   useEffect(() => {
     if (entry || gaveUp || lib.state !== 'ready' || !lib.hasMore || lib.loadingMore) return;
     if (pagedAt.current === lib.items.length) { setGaveUp(true); return; }
@@ -137,7 +140,7 @@ export default function Sing() {
   const session = useRef(0); // bumped by every start, so a take or a wait from an earlier session is dropped
   const asked = useRef(0); // when the music was last asked to go to the session's start
 
-  const key = trackId ? `library:${trackId}` : '';
+  const key = trackId.length === 16 ? `kirtan:local:${trackId}` : trackId ? `library:${trackId}` : '';
   const mine = !!item && item.key === key;
   const playing = mine && phase === 'playing';
   const now = usePlaybackTime(mine ? currentTime : 0, playing, speed);
@@ -163,7 +166,7 @@ export default function Sing() {
     heard.current = []; jumps.current = []; lastLine.current = -1; endedAt.current = null; skipping.current = null;
     setScores([]); setFlash(null); setTake(null); setSinger(null); setMicLive(false); setTesting(false); setSaved(''); setOffset(0);
     let m: typeof mic = 'off';
-    if (record || on('sing_guide')) { const a = await askMic(); m = a === 'granted' ? 'on' : a; }
+    if (record || tune) { const a = await askMic(); m = a === 'granted' ? 'on' : a; }
     if (tok !== session.current) return;
     setMic(m);
     from.current = at;
@@ -328,7 +331,7 @@ export default function Sing() {
   if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: ct('Sing') }} />{linesState === 'failed'
     ? <StateNote kind="error" art={EmptyListen} body={ct('The words could not be loaded. Check the connection, then tap Try again.')} action={ct('Try again')} onAction={retryLines} />
     : <StateNote art={EmptyListen} body={ct('The words of this recording are not ready to sing with yet.')} action={ct('Choose another one')} onAction={others} />}</Screen>;
-  const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
+  const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || (lib.state === 'ready' && !lib.fresh) || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
   if (loading) return <Screen><Stack.Screen options={{ title: ct('Sing') }} /><ActivityIndicator accessibilityLabel={ct('Loading')} style={{ marginTop: 40 }} /></Screen>;
   if (!entry) return <Screen><Stack.Screen options={{ title: ct('Sing') }} />{gaveUp || lib.state === 'offline' || lib.state === 'error'
     // Try again starts the looking over: the first page again, then each next page until this recording is found.
@@ -402,7 +405,7 @@ export default function Sing() {
               </View>
             </View>
           ) : null}
-          <Tx v="small" style={{ color: t.onNavySub }} text={`${sp ? ct("Each word goes bold at the moment the ragi sings it (measured from the ragi's own voice).") : ct("The words fill along the ragi's tune: this recording has line timings only, so the fill follows the singing closely, not word by word.")} ${ct('The microphone is used to show your note and score you; your recording stays on this device.')}`} />
+          <Tx v="small" style={{ color: t.onNavySub }} text={!tune ? ct('The words fill from the start to the end of each line. This recording has no tune guide yet, so there is no score. If you record yourself, your recording stays on this device.') : `${sp ? ct("Each word goes bold at the moment the ragi sings it (measured from the ragi's own voice).") : ct("The words fill along the ragi's tune: this recording has line timings only, so the fill follows the singing closely, not word by word.")} ${ct('The microphone is used to show your note and score you; your recording stays on this device.')}`} />
         </Card>
         <SectionTitle title={ct('The words (tap a line to start there)')} />
         <Card tone="navy" style={[cardStyle, { gap: 2, marginTop: 0 }]}>
@@ -448,6 +451,7 @@ export default function Sing() {
           <Tx v="title" style={{ color: t.onNavy }} text={score != null ? ct('Score {score}  ·  Grade {grade}', { score, grade: grade(score) ?? '' }) : ct('Well done')} />
           <Text style={[typo('body', title), { color: t.onNavySub }]}>{title}</Text>
           <Tx v="small" style={{ color: t.onNavySub, marginTop: 8 }} text={score != null ? (scoredLines === 1 ? ct("On the ragi's tune {score}% of the time your voice was heard, over one line.", { score }) : ct("On the ragi's tune {score}% of the time your voice was heard, over {n} lines.", { score, n: scoredLines }))
+            : !tune ? ct('This recording has no tune guide yet, so there is no score.')
             : mic === 'denied' ? ct('The microphone was not allowed, so no score: allow it in the phone or browser settings to be scored.')
               : mic === 'unavailable' ? ct('The microphone could not be used here, so no score.')
                 : ct('Too little singing was heard to give a score. Sing a little louder, with headphones on.')} />
@@ -492,7 +496,7 @@ export default function Sing() {
             </Card>
           </>
         ) : null}
-        {scores.length ? (
+        {tune && scores.length ? (
           <>
             <SectionTitle title={ct('Line by line')} />
             <Card tone="navy" style={[cardStyle, { gap: 8, marginTop: 0 }]}>
@@ -517,8 +521,8 @@ export default function Sing() {
           <Text style={[typo('label', title), { color: t.onNavySub, flex: 1 }]} numberOfLines={1}>{title}</Text>
           <Text style={[typo('label', ct('Score {score}', { score: 0 })), { color: t.accent }]} accessibilityLabel={score != null ? ct('Score {score}', { score }) : ct('No score yet')}>{score != null ? ct('Score {score}', { score }) : ' '}</Text>
         </View>
-        {/* The pitch lane: the ragi's notes scroll in from the right; the line marks now; your note is the dot. */}
-        <View onLayout={(e) => setLaneW(Math.round(e.nativeEvent.layout.width))} accessible
+        {/* The pitch lane: the ragi's notes scroll in from the right; the line marks now; your note is the dot. Not there without a tune. */}
+        {tune ? <View onLayout={(e) => setLaneW(Math.round(e.nativeEvent.layout.width))} accessible
           accessibilityLabel={singer != null && k >= 0 ? (onLaneNow(singer, matched[k] ?? null, now) ? ct('Your note is on the tune') : ct('Your note is off the tune')) : ct("The ragi's tune")}
           style={{ height: LANE_H, marginTop: 10, borderRadius: radius.chip, overflow: 'hidden' }}>
           {laneW ? (
@@ -529,7 +533,7 @@ export default function Sing() {
               {mic === 'on' ? trail.map((h, i) => <Circle key={i} cx={xOf(h.t)} cy={yOf(foldInto(h.midi as number, range.low, range.high))} r={i === trail.length - 1 ? 6 : 2.5} fill={t.onNavy} opacity={i === trail.length - 1 ? 1 : 0.5} />) : null}
             </Svg>
           ) : null}
-        </View>
+        </View> : null}
         {/* The words. */}
         <View style={{ minHeight: 150, justifyContent: 'center', marginTop: 16 }}>
           {cd != null ? <Text style={[type.display, { color: t.accent, textAlign: 'center' }]} accessibilityLiveRegion="polite">{cd}</Text> : null}

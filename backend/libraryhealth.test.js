@@ -57,7 +57,7 @@ const rep = (n, at, reason = 'notfound') => ({ count: n, last: new Date(at).toIS
   list = null; assert.equal(await h.tick(), null); assert.equal((await h.view(true)).library, null);
   ok('a silent site is left alone for an hour; the state survives a restart, an edited link and a damaged file'); fs.rmSync(dir, { recursive: true });
 
-  await serverTests(); console.log('\nlibraryhealth: all tests passed'); process.exit(0);
+  await serverTests(); await phoneAppCard(); console.log('\nlibraryhealth: all tests passed'); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
 
 async function serverTests() {
@@ -96,6 +96,15 @@ async function serverTests() {
     const L = dashboard((await get('/list?of=broken&offset=50')).j); await L.run("showHealthList('broken', 50)"); t = L.text('#main'); assert.match(t, /Broken Library recordings/); assert.match(t, /51 to 54 of 54/); assert.match(t, /Failed 3 times for listeners/); assert.match(L.html('#main'), /data-again="[0-9a-f]{12}"/); assert.match(L.html('#main'), /id="healthNext" disabled/);
     ok('the server counts broken and missing, lists them 50 at a time, keeps the private library to the owner, and the dashboard says where each number comes from');
   } finally { srv.kill(); await new Promise((r) => setTimeout(r, 200)); fs.rmSync(dir, { recursive: true, force: true }); }
+}
+// The phone app on the first page (paintPhoneApp): which app file and which updates are given out.
+async function phoneAppCard() {
+  const say = async (d) => { const x = dashboard(d); await x.run('paintPhoneApp()'); return x.text('#phoneApp'); };
+  let t = await say({ file: null, updates: [] }); assert.match(t, /none on this server/); assert.match(t, /none is made yet/);
+  t = await say({ file: { version: '1.0.20', bytes: 52428800, at: '2027-01-03T10:00:00Z' }, updates: [{ runtime: 'n2', ok: true, id: 'abcdef01', made: '2027-01-03T10:00:00Z', version: '1.0.20' }, { runtime: 'n1', ok: false, id: '', made: '', version: '' }] });
+  assert.match(t, /version 1\.0\.20, 50\.0 MB/); assert.match(t, /version 1\.0\.20 \(n2\): made .*abcdef01/); assert.match(t, /For n1: a file of it is broken/);
+  t = await say({ file: { version: '', bytes: 1048576, at: '2027-01-03T10:00:00Z' }, updates: [] }); assert.match(t, /cannot be told/);
+  ok('the first page says which app file and which updates the phones are given, and what is wrong with them');
 }
 // backend/adminhealth.js with a small stand-in for the page around it.
 function dashboard(answer) {

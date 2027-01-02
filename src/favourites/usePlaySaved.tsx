@@ -126,7 +126,7 @@ export function usePlaySaved() {
     const note = failed === key || (isCurrent(key) && phase === 'error') ? ct("Couldn't play. Tap to try again.") : opens && p?.how === 'page' ? words('opens', lang) : '';
     const sign: IconName | undefined = opens ? 'list' : film === key ? 'close' : undefined;
     return {
-      note,
+      note, lists: opens && failed !== key && !isCurrent(key), // the note only says that a page of recordings opens: who it is from tells more
       label: opens ? title : film === key ? `${words('close', lang)}: ${title}` : ct(playing ? 'Pause {title}' : 'Play {title}', { title }),
       mark: busy === key ? <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={th.icon} /></View>
         : <PlayMark icon={sign} playing={playing} current={current} />,

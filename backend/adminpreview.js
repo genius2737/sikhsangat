@@ -488,6 +488,7 @@
         return `<div class="pv-body"><div class="pv-over ink">${esc(over)}</div><h2 class="pv-title">${esc(radio ? r.name : r.title)}</h2>
           ${gm ? `<p class="pv-meta" lang="pa">${esc(gm)}</p>` : ''}<p class="pv-meta">${esc(meta)}</p>
           ${onYoutube(r) ? videoNote : s(r.opens) === 'official page' ? note(`Opens the source's own page: ${r.url}`) : ''}${r.credit ? `<p class="pv-mute">Credit: ${esc(r.credit)}</p>` : ''}
+          ${!radio && (r.lines === 'A' || r.lines === 'B') ? `<p>${badge('Karaoke')} <span class="pv-mute pv-say">The app lights each line as it is sung (line timings grade ${esc(r.lines)}).</span></p>` : ''}
           ${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}${r.checked ? note(`Link check: ${r.checked}${r.checkedOn ? ` on ${r.checkedOn}` : ''}`) : ''}
           ${s(r.status) === 'hidden' ? hidden('Hidden: the app does not show it.') : s(r.status) === 'needs review' ? hidden('Needs review: the app leaves it out until it is set to shown.') : ''}</div>`;
       }

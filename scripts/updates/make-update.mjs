@@ -1,16 +1,19 @@
 // Makes the update the phone app takes in by itself (backend/appupdates.js, docs/APP-UPDATES.md), from the code of this folder.
 // Run in the project folder, with EXPO_PUBLIC_API_URL set as for the APK:
 //   node scripts/updates/make-update.mjs <DATA_DIR> [address of the server] [a folder already made by expo export]
-// The very first update of a runtime version has the date of the code, not of this moment: the APK given out with it was built later from
-// the same code, and need not fetch it again. Every one after it has the date of now, which is what makes a phone take it.
-// The same code gives the same id, and then nothing is changed. current.json is written last, so a phone never gets half an update.
+// The very first update of a runtime version has the date of the newest commit, not of this moment: the APK given out with it was built later
+// from the same code, and need not fetch it again. Every one after it has the date of now, which is what makes a phone take it.
+// The same code gives the same id, and then nothing is changed, unless a file of it is missing or broken (this computer went off while it was
+// written): then it is written again. Code that was given out before and comes back after another gets a new id, or a phone that still has the
+// old one would say it has it and go on with the other. current.json is written last, and only when all files are on the disk for sure, so a
+// phone never gets half an update. given.json: what was given out (the id the code makes, and the id it got).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPES = { ttf: 'font/ttf', otf: 'font/otf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', wav: 'audio/wav', mp3: 'audio/mpeg', json: 'application/json', html: 'text/html' };
@@ -33,16 +36,38 @@ export function manifestOf(exported, { runtime, base, config, date }) {
   return { files, manifest: { id, createdAt: (date || new Date()).toISOString(), runtimeVersion: runtime, launchAsset: at(launchAsset), assets: assets.map(at), metadata: {}, extra: { expoClient: config } } };
 }
 
+// Written and on the disk, not only in Windows' memory.
+function write(file, data) { const f = openSync(file, 'w'); try { writeFileSync(f, data); fsyncSync(f); } finally { closeSync(f); } }
+const json = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return null; } };
+const whole = (dir, files) => [...files].every(([name, data]) => {
+  try { return readFileSync(join(dir, name)).equals(data) && (!name.endsWith('.bundle') || gunzipSync(readFileSync(join(dir, `${name}.gz`))).equals(data)); } catch { return false; }
+});
+const renamed = (manifest, id) => { const a = (x) => ({ ...x, url: x.url.replace(`/${manifest.id}/`, `/${id}/`) }); return { ...manifest, id, launchAsset: a(manifest.launchAsset), assets: manifest.assets.map(a) }; };
+
+// The answer: is there something new for the phones?
 export function keep(dir, { files, manifest }) {
-  const now = join(dir, 'current.json');
-  try { if (JSON.parse(readFileSync(now, 'utf8')).id === manifest.id) return false; } catch {}
-  const to = join(dir, manifest.id);
+  const now = join(dir, 'current.json'), book = join(dir, 'given.json'), before = json(now), was = before?.id;
+  mkdirSync(dir, { recursive: true });
+  const given = (Array.isArray(json(book)) ? json(book) : []).filter((x) => x && x.code && x.id);
+  // A phone takes only an update made later than its own, so a clock that went back (a computer that lost its power) must not hide one.
+  if (Date.parse(before?.createdAt) >= Date.parse(manifest.createdAt)) manifest = { ...manifest, createdAt: new Date(Date.parse(before.createdAt) + 1000).toISOString() };
+  const last = given.find((x) => x.id === was)?.code ?? was;
+  if (last && last === manifest.id) {
+    if (whole(join(dir, was), files)) return false;
+    console.log('A file of this update was broken: it is written again.'); // the same id: a phone that fetched half of it goes on where it was
+  } else if (given.some((x) => x.code === manifest.id) || existsSync(join(dir, manifest.id))) {
+    const h = digest(manifest.id + manifest.createdAt, 'sha256', 'hex');
+    given.push({ code: manifest.id, id: `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}` });
+  } else given.push({ code: manifest.id, id: manifest.id });
+  const same = last === manifest.id, id = same ? was : given[given.length - 1].id, to = join(dir, id);
   mkdirSync(to, { recursive: true });
-  for (const [name, data] of files) { writeFileSync(join(to, name), data); if (name.endsWith('.bundle')) writeFileSync(join(to, `${name}.gz`), gzipSync(data, { level: 9 })); }
-  writeFileSync(`${now}.new`, JSON.stringify(manifest)); renameSync(`${now}.new`, now);
+  for (const [name, data] of files) { write(join(to, name), data); if (name.endsWith('.bundle')) write(join(to, `${name}.gz`), gzipSync(data, { level: 9 })); }
+  if (same) return false;
+  write(`${book}.new`, JSON.stringify(given.slice(-200))); renameSync(`${book}.new`, book);
+  write(`${now}.new`, JSON.stringify(id === manifest.id ? manifest : renamed(manifest, id))); renameSync(`${now}.new`, now);
   // The one before stays, for phones in the middle of fetching it; older ones go.
   const old = readdirSync(dir).filter((f) => /^[0-9a-f-]{36}$/.test(f)).map((f) => ({ f, t: statSync(join(dir, f)).mtimeMs })).sort((a, b) => b.t - a.t).slice(3);
-  for (const { f } of old) if (f !== manifest.id) rmSync(join(dir, f), { recursive: true, force: true });
+  for (const { f } of old) if (f !== id) try { rmSync(join(dir, f), { recursive: true, force: true }); } catch {} // a file of it is being read: the next time
   return true;
 }
 
@@ -59,12 +84,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     tmp = mkdtempSync(join(process.env.TEMP || tmpdir(), 'ss-update-')); out = join(tmp, 'out');
     console.log('Making the update for the phone app...');
     const r = run(['expo', 'export', '--platform', 'android', '--output-dir', `"${out}"`.slice(process.platform === 'win32' ? 0 : 1, process.platform === 'win32' ? undefined : -1), '--clear']);
-    if (r.status) { console.error((r.stdout + r.stderr).slice(-2500)); process.exit(1); }
+    if (r.status !== 0) { rmSync(tmp, { recursive: true, force: true }); console.error(`${r.stdout || ''}${r.stderr || ''}${r.error || ''}`.slice(-2500)); process.exit(1); }
   }
   delete config._internal; delete config.hooks;
   const dir = join(data, 'app-updates', runtime), first = !existsSync(join(dir, 'current.json')) && process.env.UPDATE_FIRST !== 'now';
-  const code = first ? new Date(spawnSync('git', ['log', '-1', '--no-merges', '--format=%cI', '--', 'app', 'routes', 'src', 'assets', 'app.json'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim()) : null;
+  const code = first ? new Date(spawnSync('git', ['log', '-1', '--format=%cI'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim()) : null;
   const update = manifestOf(out, { runtime, base, config, date: code && !isNaN(code) ? code : undefined }), fresh = keep(dir, update);
   if (tmp) rmSync(tmp, { recursive: true, force: true });
-  console.log(`${fresh ? 'The phone app has a new update' : 'The phone app already has this update'}: ${update.manifest.id.slice(0, 8)}, ${update.files.size} files, ${(([...update.files.values()].reduce((n, b) => n + b.length, 0)) / 1048576).toFixed(1)} MB`);
+  console.log(`${fresh ? 'The phone app has a new update' : 'The phone app already has this update'}: ${String(json(join(dir, 'current.json'))?.id).slice(0, 8)}, ${update.files.size} files, ${(([...update.files.values()].reduce((n, b) => n + b.length, 0)) / 1048576).toFixed(1)} MB`);
 }

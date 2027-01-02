@@ -491,7 +491,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, place
     // Read in on the first press: the reader is in the first script, the status card is not (docs/WEB-START.md).
     const card = await import('./statuscards/handoff').catch(() => null);
     if (!card) return tell(ct('Could not make the picture.'));
-    if (verses && card.giveLines(verses, i, from, heading)) router.push({ pathname: '/status-cards', params: { own: '1' } });
+    if (verses && card.giveLines(verses, i, from, heading, (ownMeanings?.choice ?? reading.choice).chosen ? reading.order.find((k) => mp[k]) : undefined)) router.push({ pathname: '/status-cards', params: { own: '1' } });
     else tell(ct('Could not make the picture.')); // no line of Gurbani on the page to take: say so, the press never does nothing
   };
   const pick = async (v: Verse) => {

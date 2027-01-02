@@ -13,6 +13,7 @@ import { API_URL, useContent } from '@/content';
 import { WithSave } from '@/favourites/FavSheet';
 import { saveLink } from '@/favourites/recordings';
 import { openLink } from '@/links/open';
+import { useRowName } from '@/officiallinks/useRowName';
 import { useRowPlay } from '@/inpage/hooks';
 import { searchAny } from '@/keyboard/logic';
 import { useKirtanLang } from '@/kirtanlibrary/hooks';
@@ -56,6 +57,7 @@ export default function SikhnetPlay() {
   const picked = category != null || artist != null;
   useEffect(() => { if (was.current === place) return; was.current = place; setQuery(''); setShown(PAGE); }, [place]);
 
+  const named = useRowName(lang); // "Live Recordings", "Sleep": SikhNet's folders are plain words, said in the app language
   const three = on('keypads');
   const list = useMemo(
     () => (data && (picked || query.trim()) ? searchAny(three, query, (q) => filterTracks(data, { category, artist, query: q })) : []),
@@ -88,7 +90,7 @@ export default function SikhnetPlay() {
     );
   };
 
-  const heading = category != null ? data!.categories[category] : artist != null ? data!.artists[artist] : '';
+  const heading = category != null ? named(data!.categories[category]) : artist != null ? data!.artists[artist] : '';
   const searchingTracks = picked || by === 'category';
 
   return (
@@ -125,7 +127,7 @@ export default function SikhnetPlay() {
             ) : !found.length ? <StateNote art={EmptySearch} body={L.noResults} />
               : by === 'category' ? (
                 <ArchGrid scale={1.1}>
-                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name.replace(/(\S)\/(\S)/g, '$1 / $2') /* a line can break there, not inside a word */} detail={recordingCount(n, lang)} mark={n.toLocaleString()} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
+                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={named(name).replace(/(\S)\/(\S)/g, '$1 / $2') /* a line can break there, not inside a word */} detail={recordingCount(n, lang)} mark={n.toLocaleString()} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
                 </ArchGrid>
               ) : (
                 <>

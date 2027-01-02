@@ -119,6 +119,8 @@ Library tracks are in the Kirtan library whether or not the Library screen (`fea
 
 ## Karaoke
 
+Our own recordings (ids of 16 letters) have the same badge and filter when `wordsync\<id>.json` is there: see KIRTAN-TIMING-ROUNDS.md, Karaoke for our own recordings.
+
 A Library track whose kirtan line timings are graded **A or B** (and `deployable: yes`) shows a **Karaoke** badge. A **Karaoke only** filter (with its count) sits next to By raga and By ragi.
 
 - The timings are the same files `scripts/kirtan-sync/deploy-kirtan.cjs` copies to `DATA_DIR/wordsync/<id>.json`. The server lists exactly the tracks `GET /api/library/track/:id/lines` serves: graded A or B, deployable, and not hidden in the dashboard. A badge never promises lines the app cannot show. Grade C files and list rows never get the badge.

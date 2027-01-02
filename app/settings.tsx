@@ -5,6 +5,7 @@ import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import Constants from 'expo-constants';
 import { VersionRows } from '@/updates/VersionRows';
+import { useUpdateNews } from '@/updates/useNews';
 import { Button, Card, fonts, GURMUKHI_LINE, ListBlock, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker, twelveHour } from '@/TimePicker';
@@ -19,6 +20,7 @@ import { LangNote } from '@/onboarding/LangNote';
 import { reminderWords } from '@/calendar/remindStrings';
 import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
+import { CONTENT_TIMEOUT_MS } from '@/offline/load';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { TEXT as OWNER_TEXT } from '@/locallibrary/logic';
 import { useEverywhere, useBackgroundLines } from '@/affirmations/everywhereStore';
@@ -347,7 +349,10 @@ function ContentRow({ refresh, online }: { refresh: () => Promise<void>; online:
     const id = setTimeout(() => setUpdated(false), UPDATED_FOR_MS);
     return () => clearTimeout(id);
   }, [updated]);
-  const row = contentRow(!!API_URL, online, checking, updated);
+  // The first answer after the app was opened may still be on its way: that is no missing connection yet.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => { const id = setTimeout(() => setWaited(true), CONTENT_TIMEOUT_MS); return () => clearTimeout(id); }, []);
+  const row = contentRow(!!API_URL, online || !(waited || updated), checking, updated);
   if (!row) return null;
   const ask = () => { setUpdated(false); setChecking(true); refresh().finally(() => { setChecking(false); setUpdated(true); }); };
   const detail = row.detail ? ct(row.detail) : undefined;
@@ -387,10 +392,11 @@ function SettingsList({ has }: { has: { language: boolean } }) {
   const [stopped, setStopped] = useState(false);
   useFocusEffect(useCallback(() => { let alive = true; Promise.all([loadTurnedOff(), alarmOn ? loadAlarmStopped() : false]).then(([k, alarm]) => { if (alive) setStopped(k.length > 0 || alarm); }); return () => { alive = false; }; }, [alarmOn]));
   const lang = useChromeLang();
+  const news = useUpdateNews(); // a new version is ready, or a new app file is there
   return (
     <Screen grid>
       <ListGroup>
-        {shownPages(has).map((p) => <ListItem key={p.id} icon={p.icon} label={ct(p.title)} detail={p.id === 'reminders' && stopped ? ct('A reminder was turned off. Tap to see why.') : ct(p.detail)} onPress={() => router.push({ pathname: '/settings', params: { page: p.id } })} />)}
+        {shownPages(has).map((p) => <ListItem key={p.id} icon={p.icon} label={ct(p.title)} detail={p.id === 'reminders' && stopped ? ct('A reminder was turned off. Tap to see why.') : ct(p.id === 'about' && news ? news : p.detail)} onPress={() => router.push({ pathname: '/settings', params: { page: p.id } })} />)}
       </ListGroup>
       {on('affirm_everywhere') ? (
         <ListGroup>

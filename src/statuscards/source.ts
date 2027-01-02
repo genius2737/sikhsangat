@@ -16,6 +16,7 @@ import { takeLines } from './handoff';
 export type Loaded = {
   id: string; lines: CardLine[]; start: number[]; closing: boolean; // closing: `start` is the closing lines
   words: Pick<CardContent, 'label' | 'source' | 'angWord' | 'credit'>;
+  meaning?: Lang; // what the reader showed under the line, when the person had chosen it there
   older: boolean; of: number; // of: how many lines "Another line" goes through
 } | null; // null: no line could be chosen
 
@@ -27,7 +28,7 @@ export async function loadCard(o: Occasion, lang: Lang, variant: number, serverD
   const words = { label: labelFor(o, lang), angWord: HUKAM.ang[lang], credit: CREDIT[lang] };
   if (src.type === 'own') {
     const h = await takeLines();
-    return h && { id: h.id, lines: h.lines, start: h.chosen, closing: false, words: { ...words, label: tr('gurbani', lang), source: h.title }, older: false, of: 1 };
+    return h && { id: h.id, lines: h.lines, start: h.chosen, closing: false, words: { ...words, label: tr('gurbani', lang), source: h.title }, meaning: h.meaning, older: false, of: 1 };
   }
   if (src.type === 'hukamnama') {
     const card = (day: HukamDay): Loaded => {

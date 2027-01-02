@@ -32,7 +32,8 @@ has the lines near the one shown; any other line is reached from the bani itself
 ## Make a picture
 
 On the Hukamnama page (that day's closing lines), under More in every Gurbani reader, and in the note after a long press on a line. The line
-goes to the page through the phone's store, never in the address, so a link cannot put other words on a card.
+goes to the page through the phone's store, never in the address, so a link cannot put other words on a card. Where the person has chosen
+a meaning in the reader, the card opens with it (the first one, when more are on); "Meaning" on the card changes it.
 
 ## The picture
 

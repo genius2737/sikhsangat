@@ -11,13 +11,26 @@ const path = require('path');
 const RUNTIME = /^[\w-][\w.-]{0,40}$/, ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, FILE = /^[\w-][\w.-]{0,120}$/;
 const HEAD = { 'expo-protocol-version': '1', 'expo-sfv-version': '0', 'expo-manifest-filters': '', 'expo-server-defined-headers': '', 'Cache-Control': 'private, max-age=0', 'X-Content-Type-Options': 'nosniff' };
 
+// The note of the newest update of one runtime: none (never made), or its text and id; an id of '' is a broken one.
+function current(dir, runtime) {
+  let text = '', m;
+  try { text = fs.readFileSync(path.join(dir, runtime, 'current.json'), 'utf8'); } catch (e) { return { text: '', id: '', none: e.code === 'ENOENT' }; }
+  try { m = JSON.parse(text); } catch { return { text, id: '' }; }
+  const name = String(m?.launchAsset?.url || '').split('/').pop();
+  let there = false;
+  try { there = ID.test(m.id) && FILE.test(name) && fs.statSync(path.join(dir, runtime, m.id, name)).size > 0; } catch {}
+  return { text, id: there ? m.id : '', made: m?.createdAt, version: m?.extra?.expoClient?.version };
+}
+
 module.exports = ({ dir, send }) => (req, res, rest) => {
   if (rest.length === 0) {
     const runtime = String(req.headers['expo-runtime-version'] || ''), platform = String(req.headers['expo-platform'] || '');
     if (!RUNTIME.test(runtime) || platform !== 'android') return send(res, 400, { error: 'not found' });
-    let text = '', id = '';
-    try { text = fs.readFileSync(path.join(dir, runtime, 'current.json'), 'utf8'); id = JSON.parse(text).id; } catch {}
-    if (!ID.test(id) || id === String(req.headers['expo-current-update-id'] || '').toLowerCase()) { res.writeHead(204, HEAD); return res.end(); }
+    const { text, id, none } = current(dir, runtime);
+    // "Nothing new" (204) is said only when it is so. A note that is there but cannot be read (the computer went off while it was written) or
+    // names an update whose program is gone is our fault: the phone is told to ask again, not that it has the newest.
+    if (!none && !id) { console.error(`App update for ${runtime}: its note or its files are broken. Make it again: node scripts/updates/make-update.mjs`); return send(res, 503, { error: 'The update is not ready. Please ask again in a while.' }, { ...HEAD, 'Cache-Control': 'no-store', 'Retry-After': '60' }); }
+    if (none || id === String(req.headers['expo-current-update-id'] || '').toLowerCase()) { res.writeHead(204, HEAD); return res.end(); }
     const body = Buffer.from(text);
     res.writeHead(200, { ...HEAD, 'Content-Type': 'application/expo+json', 'Content-Length': body.length });
     return res.end(req.method === 'HEAD' ? undefined : body);
@@ -32,4 +45,11 @@ module.exports = ({ dir, send }) => (req, res, rest) => {
     const s = fs.createReadStream(small);
     s.on('error', () => res.destroy()); res.on('close', () => s.destroy()); s.pipe(res);
   });
+};
+// For the dashboard: the newest update of each runtime, newest first. `ok` false: broken, no phone can take it.
+module.exports.given = (dir) => {
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((n) => RUNTIME.test(n)); } catch {}
+  return names.map((runtime) => ({ runtime, ...current(dir, runtime) })).filter((x) => !x.none)
+    .map(({ runtime, id, made, version }) => ({ runtime, ok: !!id, id: id.slice(0, 8), made: Number.isFinite(Date.parse(made)) ? made : '', version: String(version || '') })).sort((a, b) => b.made.localeCompare(a.made));
 };

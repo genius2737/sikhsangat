@@ -292,9 +292,11 @@ function baniIdOf(text) {
 //   headings: { "Sikh Songs": true }      switch a whole heading on or off
 //   artists:  { "Some Artist": false }    switch one artist on or off (wins over the heading)
 //   licences: { "Source: SikhLive.com": "Written permission, 2026-10" }   licence note per source (the Credit value)
-//   words:    { "<track id>": false }     hide one track's word timings (the track itself still plays)
+//   words:    { "<track id>": false }     hide one track's word timings (the track itself still plays); also one of our own
+//                                         kirtan copies (an id of 16 letters, backend/kirtanlocal.js)
 //   tracks:   { "<track id>": false }     hide one track from the app (feat_admin_parity); true: show one that is hidden
 //                                         by itself (backend/librarymended.js)
+const TIMED_ID = /^([0-9a-f]{12}|[0-9a-f]{16})$/;
 const EMPTY_SETTINGS = { headings: {}, artists: {}, licences: {}, words: {}, tracks: {} };
 function cleanSettings(input) {
   const s = input && typeof input === 'object' ? input : {};
@@ -304,7 +306,7 @@ function cleanSettings(input) {
     headings: map(s.headings, (x) => typeof x === 'boolean'),
     artists: map(s.artists, (x) => typeof x === 'boolean'),
     licences: Object.fromEntries(Object.entries(map(s.licences, (x) => typeof x === 'string')).map(([k, v]) => [k, v.trim().slice(0, 300)]).filter(([, v]) => v)),
-    words: Object.fromEntries(Object.entries(map(s.words, (x) => x === false)).filter(([k]) => /^[0-9a-f]{12}$/.test(k))),
+    words: Object.fromEntries(Object.entries(map(s.words, (x) => x === false)).filter(([k]) => TIMED_ID.test(k))),
     tracks: Object.fromEntries(Object.entries(map(s.tracks, (x) => typeof x === 'boolean')).filter(([k, x]) => /^[0-9a-f]{12}$/.test(k) && (!x || inHidden(k)))),
   };
 }
@@ -327,7 +329,7 @@ function applySetting(settings, { kind, name, value } = {}) {
     return s;
   }
   if (kind === 'words' || kind === 'track') {
-    if (!/^[0-9a-f]{12}$/.test(n)) throw fieldError('name', 'Name must be a track id');
+    if (!(kind === 'words' ? TIMED_ID : /^[0-9a-f]{12}$/).test(n)) throw fieldError('name', 'Name must be a track id');
     if (value !== true && value !== false && value !== null) throw fieldError('value', 'Value must be true, false or null');
     const m = s[kind === 'words' ? 'words' : 'tracks'];
     if (value === false) m[n] = false; else if (kind === 'track' && inHidden(n)) m[n] = true; else delete m[n];

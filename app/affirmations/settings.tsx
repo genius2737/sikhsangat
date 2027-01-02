@@ -115,11 +115,9 @@ export default function AffirmationSettings() {
         {/* ---------- playing ---------- */}
         <AffSection title={S.speed}>
         <Choice<Speed> label={S.speed} value={prefs.speed} options={(Object.keys(SPEEDS) as Speed[]).map((s) => [s, S[s]])} onChange={(s) => setPrefs({ speed: s })} />
-        <Label>{S.order}</Label>
-        <Choice<'in' | 'shuffle'> label={S.order} value={prefs.shuffle ? 'shuffle' : 'in'} options={[['in', S.inOrder], ['shuffle', S.shuffle]]} onChange={(o) => setPrefs({ shuffle: o === 'shuffle' })} />
+        <Choice<'in' | 'shuffle'> titled label={S.order} value={prefs.shuffle ? 'shuffle' : 'in'} options={[['in', S.inOrder], ['shuffle', S.shuffle]]} onChange={(o) => setPrefs({ shuffle: o === 'shuffle' })} />
         <Toggle label={S.loop} value={prefs.loop} onChange={(v) => setPrefs({ loop: v })} />
-        <Label>{S.sleepTimer}</Label>
-        <Choice<number> label={S.sleepTimer} value={prefs.sleepMinutes} options={SLEEP_OPTIONS.map((m) => [m, m ? S.minutes(m) : S.sleepOff])} onChange={(m) => setPrefs({ sleepMinutes: m })} />
+        <Choice<number> titled label={S.sleepTimer} value={prefs.sleepMinutes} options={SLEEP_OPTIONS.map((m) => [m, m ? S.minutes(m) : S.sleepOff])} onChange={(m) => setPrefs({ sleepMinutes: m })} />
         <Toggle label={S.keepAwake} value={prefs.keepAwake} onChange={(v) => setPrefs({ keepAwake: v })} />
         <Help>{S.backgroundNote}</Help>
         </AffSection>

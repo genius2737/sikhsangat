@@ -1,21 +1,16 @@
-// The phone app's own update, asked for by hand in Settings, About the app (./AppUpdate.tsx fetches it by itself).
+// The phone app's own update, asked for by hand in Settings, About the app (asker.ts fetches it by itself).
 import { useState } from 'react';
 import * as Updates from 'expo-updates';
+import { useAppFile } from './appFile';
+import { askByHand, canUpdate, useAsker } from './asker';
 import { useUpdateReady } from './ready';
-import { versionRow, type Asked, type UpdateState } from './state';
+import { versionRow, type UpdateState } from './state';
 
-export function useVersion(): { row: UpdateState | null; press: () => void } {
-  const u = Updates.useUpdates(), ready = useUpdateReady();
-  const [asked, setAsked] = useState<Asked>('no');
-  const [busy, setBusy] = useState(false);
-  if (!Updates.isEnabled || __DEV__) return { row: null, press: () => {} };
-  const row = versionRow({ ready, checking: busy || u.isChecking, getting: u.isDownloading, asked });
-  const check = async () => {
-    setBusy(true); setAsked('no');
-    try {
-      const r = await Updates.checkForUpdateAsync();
-      if (r.isAvailable) await Updates.fetchUpdateAsync(); else setAsked('newest');
-    } catch { setAsked('failed'); } finally { setBusy(false); }
-  };
-  return { row, press: () => { if (row.press === 'use') Updates.reloadAsync().catch(() => setAsked('failed')); else if (row.press === 'check') void check(); } };
+export type Version = { row: UpdateState | null; press: () => void; checkedAt: number; file: string };
+export function useVersion(): Version {
+  const look = useAsker(), ready = useUpdateReady(), file = useAppFile();
+  const [stuck, setStuck] = useState('');
+  if (!canUpdate) return { row: null, press: () => {}, checkedAt: 0, file };
+  const row = versionRow({ ...look, ready: !!ready, file, stuck: !!ready && stuck === ready });
+  return { row, file, checkedAt: row.press === 'check' ? look.at : 0, press: () => { if (row.press === 'use') Updates.reloadAsync().catch(() => setStuck(ready)); else if (row.press === 'check') askByHand(); } };
 }

@@ -14,12 +14,13 @@ import { useEvents } from '@/calendar/hooks';
 import { useGurus } from '@/gurus/hooks';
 import { useSakhis } from '@/sakhis/hooks';
 import { useLearnData } from '@/learn/hooks';
-import { useLesson, useSaid } from '@/chrome/useChrome';
+import { useChromeLang, useLesson, useSaid } from '@/chrome/useChrome';
 import { useNameSearch } from '@/names/hooks';
 import { useRadioRows } from '@/listen/hooks';
 import { useAnswering } from '@/listen/useUnavailable';
 import { useOfficialLinks } from '@/officiallinks/hooks';
 import { useKeepOnWeb } from '@/officiallinks/webPages';
+import { useRowName } from '@/officiallinks/useRowName';
 import { NITNEM } from '@/data/nitnem';
 import { useVyakhyaItems } from '@/vyakhya/Panel';
 import { creditLine } from '@/vyakhya/logic';
@@ -108,6 +109,8 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const gurus = useGurus();
   const events = useEvents();
   const { words } = useLearnData();
+  const named = useRowName(), chromeLang = useChromeLang();
+  const [lesson, setLesson] = useState(false); // the words of Learn are in the app language
   const say = useSaid('learn'), { meaning } = useLesson(); // as Learn's own search reads them (src/learn/LearnSearch.tsx)
   const radioRows = useAnswering(useRadioRows());
   const kathaAll = useOfficialLinks('katha_links').rows;
@@ -156,11 +159,11 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       radio: row(stationGroups(radioRows, { group: RADIO_GROUP, href: SCREEN_HREF }, on('amritvela')).flatMap((g) => g.rows), TEXT_OF.radio,
         (r) => radioItems([{ title: r.detail, rows: [r] }])[0]),
       katha: [
-        ...row(katha, TEXT_OF.link, (r) => link('katha:' + r.id, r.title, r.group, '/katha')),
+        ...row(katha, (r) => `${named(r.title)} ${TEXT_OF.link(r)}`, (r) => ({ ...link('katha:' + r.id, r.title, say(r.group), '/katha'), title: named(r.title) })),
         ...(on('vyakhya') ? row(kathaRecordings(vyakhya), (it) => kathaText(it, (id) => NITNEM.find((n) => n.id === id)?.title ?? ''), (it) => link('katha:' + it.id, it.title, creditLine(it), '/katha')) : []),
       ],
     };
-  }, [content, sakhis, gurus, events, words, radioRows, katha, vyakhya, source, say, meaning]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [content, sakhis, gurus, events, words, radioRows, katha, vyakhya, source, say, meaning, named, lesson]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gurbani was what was looked for: the text names a bani, or a bani or a Gurbani line fits it well.
   const gurbani = useMemo(() => gurbaniFound([...local, ...lines], jump), [local, lines, jump]);
@@ -196,6 +199,11 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
     // Everywhere: pages, people and days that the words name come before verses (H35), as in the plain list (groupRank).
     return scope === 'all' ? leadSections(found, query) : found;
   }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani, offline]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // What the words of Learn mean in Punjabi and Hindi comes with the Learn pages (src/learn/lessonText.ts): read in when such a word
+  // is found, or "ਸਮਾਂ" stood in the results with "time" under it until Learn had been opened.
+  const learns = chromeLang !== 'en' && sections.some((s) => s.scope.id === 'learn');
+  useEffect(() => { if (learns && !lesson) import('@/learn/allPages').then(() => setLesson(true), () => {}); }, [learns, lesson]);
 
   const seeAllOf = (s: Section) => {
     const { id, href } = s.scope;

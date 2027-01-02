@@ -93,7 +93,7 @@ function Listen() {
     if (it) { setEmbedFor(null); return current?.key === it.key ? toggle() : play(it); }
     if (how === 'embed') return setEmbedFor({ list: l.kind, id: l.id, title: nameOf(l), credit: l.credit, embed: l.embed, url: l.url });
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
-    if (!openInApp(l.url, { title: l.title, source: l.credit })) setLinkFailed(ct('This link could not be opened in the app. You can visit {host} yourself.', { host: linkHost(l.url) }));
+    if (!openInApp(l.url, { title: nameOf(l), source: l.credit })) setLinkFailed(ct('This link could not be opened in the app. You can visit {host} yourself.', { host: linkHost(l.url) }));
   };
   useEffect(() => { if (saved.tab) setLocalTab(saved.tab); }, [saved.tab]);
   const choose = (k: ListenKind) => { if (k !== tab) setEmbedFor(null); setLocalTab(k); setTab(k); };
@@ -158,7 +158,7 @@ function Listen() {
   // The quality that plays: the one playing, else the one chosen before, else the best.
   const chosenOf = (s: ListenLink, playingQ?: string) => s.qualities?.find((q) => q.key === playingQ) ?? s.qualities?.find((q) => q.id === qualities[s.title]) ?? s;
   // A station's name in the app language, the same as on Radio and in the player.
-  const nameOf = (s: ListenLink) => (s.kind === 'radio' ? stationTitle(s, lang, ct) : s.title);
+  const nameOf = (s: ListenLink) => stationTitle(s, lang, ct);
   const qualityOf = (s: ListenLink, l: ListenLink, stationPlaying: boolean) => (s.qualities ? (
     <QualityChoice title={s.title} name={nameOf(s)} ids={s.qualities.map((q) => q.id)} value={l.id} onPick={(id) => {
       // Playing now: carry on in the chosen quality straight away.
@@ -191,7 +191,7 @@ function Listen() {
     // A radio row says what it is and where from; the play mark says the rest, and who provides it is at the end of the list.
     const about = station.kind === 'radio' ? [state, plainNote(l.detail) ? ct(plainNote(l.detail)) : ''] : null;
     // One heart for a station, whichever of its sound qualities is chosen (as on the Radio page).
-    const save = station.kind === 'radio' ? { key: stationSaveKey(station, favorites), title: name } : it ? saveListen(it, API_URL) : saveLink(l.embed || l.url, name, l.detail);
+    const save = station.kind === 'radio' ? { key: stationSaveKey(station, favorites), title: name } : it ? saveListen(it, API_URL) : saveLink(l.embed || l.url, l.title, l.detail);
     const row = (
       <WithSave key={station.key} item={save}>
       <ListItem
