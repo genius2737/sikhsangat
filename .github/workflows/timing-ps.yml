@@ -1,11 +1,11 @@
 name: Timing PowerShell
 # The kirtan timing's scripts on a real Windows with PowerShell 5.1 (the owner's PC): parsed, then tried in a small copy of his folders,
-# with the locks, the two Windows tasks and the replaced program. No secrets, nothing is released.
+# with the program of 1 January at work as a Windows task while round2.ps1 runs, then both rounds to their end, cut off once. No secrets, nothing is released.
 on:
   workflow_dispatch:
   push:
     branches: ['duet/easier-learning']
-    paths: ['scripts/timing/*.ps1', 'scripts/timing/keep_going.py', '.github/workflows/timing-ps.yml']
+    paths: ['scripts/timing/*.ps1', 'scripts/timing/*keep_going.py', 'scripts/timing/listen*', 'scripts/timing/deploy-a*', '.github/workflows/timing-ps.yml']
 permissions:
   contents: read
 jobs:

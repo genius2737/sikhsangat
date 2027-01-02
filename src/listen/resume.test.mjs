@@ -115,5 +115,8 @@ test('Continue leads to the section of the recording, and hides while it is off'
   // A Kirtan library list row plays as kind 'kirtan' but is not a Listen row, whatever the Listen switch says.
   assert.deepEqual(continueTarget('kirtan', all, 'kirtan:list:portal1'), { href: '/kirtan-library', name: 'Kirtan library', listenRow: false });
   assert.equal(continueTarget('kirtan', { ...all, kirtanLibrary: false }, 'kirtan:list:portal1'), null);
+  assert.deepEqual(continueTarget('kirtan', all, 'kirtan:local:b000000000000001'), { href: '/kirtan-library', name: 'Kirtan library', listenRow: false }, 'our own recording is no row of Listen');
+  const mine = { id: 'local:b000000000000001', key: 'kirtan:local:b000000000000001', kind: 'kirtan', title: 'Mine', url: 'https://x.example/api/kirtan-local/b000000000000001' };
+  assert.equal(continueItem(mine, [], makeResume(mine.key, 'kirtan', 60, 600, 1, mine), false)?.url, mine.url, 'and plays on from where it was');
   assert.equal(continueTarget('kirtan', all, 'kirtan:sgpc').listenRow, true);
 });

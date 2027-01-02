@@ -42,7 +42,7 @@ export function playerHome(item: Item, on: { listen: boolean; library: boolean }
   // Stations play from the Listen tab or the Radio screen; the bar opens whichever the app shows.
   if (item.report && item.page && !on.listen) return '/radio';
   if (item.key.startsWith('kirtan:list:')) return '/kirtan-library';
-  return cleanHome(item.home) || '/listen';
+  return cleanHome(item.home) || (item.key.startsWith('kirtan:local:') ? '/kirtan-library' : '/listen');
 }
 
 // "Open player" on the small player (critique H39, M16). A page that shows the recording with its own words and controls

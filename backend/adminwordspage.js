@@ -216,7 +216,7 @@
   // the app preview, code, anything marked with its language.
   const OWN = 'script, style, textarea, code, kbd, .pv-phone, .pv-stage, .pl-meta, .pl-lines, .fb-text, [lang="pa"], [lang="hi"], [contenteditable], [data-own]';
   const OURS = 'button, summary, label, .badge, .fc-state, .lcheck, .empty, [data-ours]';
-  const NOTES = '.pv-off, .pv-say, .pv-badge'; // the dashboard's own notes inside a preview
+  const NOTES = '.pv-off, .pv-say, .pv-badge, .pl-lines > .hint'; // the dashboard's own notes inside a preview, and above the lines in the player
   const ours = (e) => !!e && (!!e.closest(NOTES) || !e.closest(OWN)) && (!e.closest('tbody') || !!e.closest(OURS));
   // A sentence with a bold word or a link in it is one line: "Press <1>Save</1> to keep it." Its parts are the text beside
   // each other and the small elements between; anything else on the page (a box, a button, a new line) ends it.

@@ -421,6 +421,7 @@
   .pl-lines p.dim { color:var(--on-navy); }
   .pl-lines .hint { color:var(--on-navy-mute); }
   body.has-player main { padding-bottom:calc(64px + var(--player-h, 120px)); }
+  @media (min-width:821px) { body.has-player nav { padding-bottom:calc(18px + var(--player-h, 120px)); } } /* the last items (Theme, Language) can be scrolled out from under the player */
   body.has-player .toast { bottom:calc(24px + var(--player-h, 120px)); }
   body.has-player .undobar { bottom:calc(88px + var(--player-h, 120px)); }
 

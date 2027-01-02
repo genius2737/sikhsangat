@@ -2314,10 +2314,13 @@ async function adminRoute(req, res, parts, url, by) {
         return send(res, 200, { results: results.map((r) => ({ ...r, text: linkcheck.describe(r) })) });
       }
       if (parts[2] === 'library' && parts[3] === 'track' && parts[5] === 'lines' && !parts[6] && req.method === 'GET') {
-        const c = (lib.data && lib.data.tracks.some((x) => x.id === parts[4])) || ownKirtan(parts[4]) ? timingsFile(parts[4]) : null;
+        let c = (lib.data && lib.data.tracks.some((x) => x.id === parts[4])) || ownKirtan(parts[4]) ? timingsFile(parts[4]) : null;
+        // A track that plays our exact copy, when only the copy has been timed: the same lines as the app shows (linesOf).
+        const copy = c && c.kirtan ? null : kirtanLocal.swapOf(localIndex().index, parts[4], removedStore.blocked());
+        if (copy) c = timingsFile(copy.id);
         if (!c || !c.kirtan) return send(res, 404, { error: 'This track has no kirtan line timings' });
         if (!adminplay.showsLines(c.kirtan.grade)) return send(res, 404, { error: `Its line timings are grade ${c.kirtan.grade}, so they are not shown (A or B only)`, grade: c.kirtan.grade });
-        return send(res, 200, { ...c.kirtan, served: servable(c.kirtan) && librarySettings().words[parts[4]] !== false });
+        return send(res, 200, { ...c.kirtan, id: parts[4], served: !!linesOf(parts[4]) });
       }
       // Preview (backend/adminpreview.js): the phone app's built-in Subliminal Affirmation themes and lines, read-only.
       // A copy of src/affirmations made by backend/scripts/make-preview-affirmations.js (the server image has no src/).
@@ -2714,8 +2717,10 @@ const server = http.createServer(guard.listener(async (req, res) => {
       const index = library();
       const names = Object.fromEntries(index ? index.ragiNames().filter((x) => x.artist !== x.base).map((x) => [x.id, x.artist]) : []);
       // lists: the Kirtan library's own list rows the owner removed, so the Continue card never plays one again.
-      const blocked = [...removedStore.blocked()];
-      return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names };
+      // Our own copies among them go by their whole id ("local:<id>"), as the app knows them.
+      const gone = removedStore.blocked(), blocked = [...gone], copies = localIndex().index;
+      const goneCopies = copies ? copies.items.map((it) => it.id).filter((id) => !kirtanLocal.kirtanOf(copies, id, gone)).map((id) => `local:${id}`) : [];
+      return { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: [...blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), ...goneCopies], names };
       });
     }
     if (parts[1] === 'pictures' && parts[2]) return pictures.serve(req, res, { row: publicRows('pictures').find((p) => String(p.id) === parts[2]), dir: DATA_DIR, send, more: parts[3], size: url.searchParams.get('size') });

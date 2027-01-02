@@ -168,6 +168,7 @@ const COMMANDS = [
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../scripts/test-simran.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/library/rowsLogic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/library/copies.test.mjs",
+  "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning ../src/library/offline.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/library/secondLook.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/gutkas/logic.test.mjs",
   "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../src/reader/readingReview.test.mjs",

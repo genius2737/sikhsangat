@@ -3,6 +3,7 @@ kirtan_remaining.py (handed over from the PC) and stand-ins for the internet and
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -74,7 +75,7 @@ SEP = 'Scripts/python.exe' if os.name == 'nt' else 'bin/python'
 class Rounds(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
-        self.root = Path(t.name); self.h = self.root / 'timing-kirtan-remaining'; self.kids = []
+        self.root = Path(t.name).resolve() / 'Gurbani App Data'; self.root.mkdir(); self.h = self.root / 'timing-kirtan-remaining'; self.kids = []
         live = self.root / 'overnight/live-data'; app = self.h / 'app/scripts/timing'; files = self.root / 'audio-library/files'
         for d in (live, app, files, self.root / 'own', self.root / 'timing/state', (self.root / 'timing/sep-venv' / SEP).parent): d.mkdir(parents=True)
         (app / 'kirtan_remaining.py').write_bytes(LOOP.read_bytes())
@@ -128,7 +129,7 @@ class Rounds(unittest.TestCase):
         n = json.loads(self.text(f'_state/done/{b}.json')); self.assertEqual((n['grade'], n['voice'], n['first']['grade']), ('A', True, 'B'))
         self.assertEqual(self.calls().count(('voice', f)), 6, 'three tries, and three more at the end')
         self.assertEqual(self.text('tasks-removed.txt').splitlines(), [T1, T2])
-        said = self.end(self.go(None, 'status')); self.assertIn('Grades: A 3, B 3, C 1', said); self.assertIn('3 became better', said)
+        said = self.end(self.go(None, 'status')); self.assertIn('Grades: A 3, B 3, C 1', said); self.assertTrue(said.startswith('ALL KIRTANS ARE DONE, both rounds.'), said); self.assertIn('3 became better', said)
         before = self.calls(); self.end(self.go()); self.assertEqual(self.calls(), before, 'started again: nothing is made twice')
 
     def test_the_process_of_1_january_goes_on_undisturbed_and_round_2_follows(self):
@@ -138,7 +139,7 @@ class Rounds(unittest.TestCase):
         half = self.h / 'keep_going.py.new'; half.write_bytes((HERE / 'keep_going.py').read_bytes()); os.replace(half, script)  # as round2.ps1 does
         for _ in range(3): self.end(self.go(script))  # the second task and the first one, every half hour
         self.assertIsNone(old.poll(), 'the running process is still at work'); self.assertNotIn('already running', self.log()); self.assertNotIn('voice', str(self.calls()))
-        self.assertIn('at work now', self.end(self.go(script, 'status')))
+        said = self.end(self.go(script, 'status')); self.assertIn('at work now', said); self.assertNotIn('ALL KIRTANS', said)
         self.wait(lambda: old.poll() is not None); self.assertEqual(old.returncode, 0)
         self.assertEqual([c for c in self.calls()], [('first', i) for i in ids]); self.assertEqual(self.text('tasks-removed.txt').splitlines(), [T1], 'it took only its own task away')
         self.end(self.go(script)); self.assertEqual([x for k, x in self.calls() if k == 'voice'], ids); self.assertEqual(self.grade(ids[0]), 'A')
@@ -193,7 +194,6 @@ class Rounds(unittest.TestCase):
         self.assertIn('rests for a day', self.log()); self.assertEqual(list((self.h / '_state/done-voice').glob('*.json')), []); n = len(self.calls()); self.end(self.go()); self.assertEqual(len(self.calls()), n, 'not tried again the same day')
         self.assertIn('vocal separation failed', self.end(self.go(None, 'status'))); (self.h / '_state/voice-trouble.json').unlink(); self.plan(first={}, voice={i: ['A', .9] for i in ids}); self.end(self.go()); self.assertEqual([self.grade(i) for i in ids], ['A'] * 20)
 
-    @unittest.skipIf(os.name == 'nt', 'the stand-in separator is a shell script')
     def test_the_real_worker_hears_the_voice_alone_and_writes_beside_the_first_result(self):
         # The PC's own real_worker and stems.py; only the sound model, the separator and the search for the shabad are stand-ins.
         i = 'a' * 12; self.library([(i, 'R')]); self.plan(real=True); app = self.h / 'app/scripts'; (app / 'kirtan-sync').mkdir()
@@ -201,12 +201,29 @@ class Rounds(unittest.TestCase):
         (app / 'timing/numpy.py').write_text('float32 = "f"\n')
         (app / 'timing/engine.py').write_text('SR = 16000\ndef decode(p): return [1 if str(p).endswith("vocals.wav") else 0] * 32000\nclass Em:\n    shape = (100, 31)\n    def __init__(s, v): s.v = v\n    def astype(s, t): return s\n    def tobytes(s): return bytes([s.v])\nclass Model:\n    def __init__(s, kind, threads): pass\n    def emissions(s, pcm): return Em(pcm[0])\n')
         (app / 'kirtan-sync/kirtan-sync.cjs').write_text('const fs=require("fs"),p=require("path");const id=process.argv[3],d=p.join(process.env.KIRTAN_WORK,"kirtan",id);const v=fs.readFileSync(d+"/emis.f32")[0],g=v?"A":"B";fs.writeFileSync(d+"/report.txt",`x\\ngrade ${g}, deployable yes\\nsinging explained ${v?90:60}%`);fs.writeFileSync(d+"/lines.json",JSON.stringify({id,grade:g,deployable:"yes",by:v?"voice":"first"}))')
-        sep = self.root / 'timing/sep-venv/Scripts/python.exe'; sep.parent.mkdir(); sep.write_text('#!/bin/sh\nmkdir -p "$(dirname "$3")"; echo x > "$3"; echo "$1 $2 $3 $HF_HOME $HF_HUB_OFFLINE" >> "' + str(self.h / 'sep.txt') + '"\n'); sep.chmod(0o755)
+        # The separator's own Python, started through its real path; only separate.py is a stand-in.
+        (app / 'timing/separate.py').write_text('import os, sys\nsys.stdout.reconfigure(encoding="utf-8")\nopen(sys.argv[2], "wb").write(b"x")\nopen(os.path.join(os.environ["KR_HOME"], "sep.txt"), "a", encoding="utf-8").write("|".join([sys.argv[1], sys.argv[2], os.environ["HF_HOME"], os.environ["HF_HUB_OFFLINE"], os.environ["TEMP"], os.environ["TORCH_HOME"]]) + "\\n")\n')
+        if os.name == 'nt': (self.root / 'timing/sep-venv' / SEP).unlink(); subprocess.run([sys.executable, '-m', 'venv', '--without-pip', str(self.root / 'timing/sep-venv')], check=True)
+        else: sep = self.root / 'timing/sep-venv/Scripts/python.exe'; sep.parent.mkdir(); sep.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n'); sep.chmod(0o755)
         (self.root / 'timing/models/demucs-hf/hub').mkdir(parents=True); (self.root / 'timing/kirtanwork/kirtan').mkdir(parents=True); (self.root / 'timing/kirtanwork/kirtan/sggs-lines.json').write_text('{}')
-        node = subprocess.run(['which', 'node'], capture_output=True, text=True).stdout.strip(); (self.h / 'keep_going.json').write_text(json.dumps(dict(path=[os.path.dirname(node)])))
+        node = shutil.which('node'); (self.h / 'keep_going.json').write_text(json.dumps(dict(path=[os.path.dirname(node)])))
         self.end(self.go()); self.assertEqual((self.by(i), json.loads(self.text(f'_first/{i}/lines.json'))['by']), ('voice', 'first'), self.log())
-        line = self.text('sep.txt').split(); self.assertEqual(len(self.text('sep.txt').splitlines()), 1); self.assertTrue(line[2].startswith(str(self.h / '_stems')), 'the voice is made in this folder'); self.assertTrue(line[3].startswith(str(self.root))); self.assertEqual(line[4], '1', 'the model is not looked up online')
+        self.assertEqual(len(self.text('sep.txt').splitlines()), 1); src, stem, hf, offline, temp, torch = self.text('sep.txt').strip().split('|')
+        self.assertEqual(Path(src), self.files / f'{i}.mp3'); self.assertTrue(stem.startswith(str(self.h / '_stems')), 'the voice is made in this folder'); self.assertEqual(offline, '1', 'the model is not looked up online')
+        for p in (hf, temp, torch): self.assertTrue(p.startswith(str(self.root)), 'nothing outside the app folder: ' + p)
         self.assertFalse((self.h / '_stems').exists() and any((self.h / '_stems').iterdir()), 'and deleted after use')
+
+    def test_a_list_that_cannot_be_read_is_never_taken_for_all_done(self):
+        i, o = 'a' * 12, '1' * 16; self.library([(i, 'R')], [(o, 'S')]); self.plan()
+        for name in ('library.json', 'kirtan-local.json'):
+            f = self.live / name; whole = f.read_bytes(); f.write_bytes(whole[:40]); self.end(self.go(), 1); self.assertIn(f'{name} could not be read', self.log()); self.assertIn('Run this again in a minute', self.end(self.go(None, 'status'), 1)); f.write_bytes(whole)
+        (self.live / 'library.json').rename(self.live / 'x'); self.end(self.go(), 1); (self.live / 'x').rename(self.live / 'library.json')
+        self.assertEqual((self.calls(), self.text('tasks-removed.txt')), ([], '')); self.end(self.go()); self.assertEqual(self.text('tasks-removed.txt').splitlines(), [T1, T2])
+
+    def test_what_failed_in_round_1_is_tried_once_more_and_then_left(self):
+        a, b = 'a' * 12, 'b' * 12; self.library([(a, 'R'), (b, 'R')]); self.plan(first={a: 'fail', b: ['A', .9]}); self.end(self.go())
+        self.assertEqual(self.calls().count(('first', a)), 6); self.assertNotIn(('voice', a), self.calls()); self.assertEqual(json.loads(self.text(f'_state/done/{a}.json'))['status'], 'failed')
+        self.assertIn('Could not be timed: 1.\n', self.end(self.go(None, 'status'))); self.end(self.go()); self.assertEqual(len(self.calls()), 7, 'not again and again')
 
     def test_stop_file(self):
         self.library([('a' * 12, 'R')]); self.plan(); (self.h / '_state').mkdir(); (self.h / '_state/STOP').write_text('x'); self.end(self.go()); self.assertEqual(self.calls(), [])

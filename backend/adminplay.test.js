@@ -19,6 +19,8 @@ i = P.playInfo('library', { id: 'a', title: 'T', url: 'https://sikhlive.com/a.mp
 ok(i.by === 'Unknown artist' && i.open === 'https://sikhlive.com/page', 'no artist says Unknown artist; Open source prefers the track page');
 ok(P.playInfo('library', { id: 'a', url: '' }).mode === 'none' && P.playInfo('library', { id: 'a', url: '' }).note === P.NOTE.noLink, 'no link: nothing to play, with a note');
 ok(P.playInfo('kirtan', { id: 'k', url: 'ftp://x/y.mp3' }).mode === 'none', 'a link that is not http(s) is not playable');
+ok(['library', 'kirtan'].every((kind) => { const i = P.playInfo(kind, { id: 'k', title: 'T', artist: 'R', url: '/api/kirtan-local/b000000000000001' }, { secure: true }); return i.mode === 'audio' && i.src === '/api/kirtan-local/b000000000000001' && !i.open && P.hasPlay(i); }), 'our own copy plays from this server, also when it stands in for a Library track');
+ok(P.playInfo('library', { id: 'k', url: '/api/other/x' }).mode === 'none', 'no other address on this server');
 i = P.playInfo('radio', { id: 'r', name: 'Radio', url: 'http://radio.example/stream' });
 ok(i.mode === 'audio' && i.live, 'radio streams live (http allowed when the dashboard is on http, as in the app)');
 i = P.playInfo('radio', { id: 'r', name: 'Radio', url: 'http://radio.example/stream' }, { secure: true });

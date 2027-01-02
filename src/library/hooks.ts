@@ -16,7 +16,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HttpError, getJson, linesPath, pitchPath, singWordsPath, wordsPath } from './api';
 import { parseSingPhrases, type SingPhrases } from '../sing/words.ts';
 import { parseTune, type Tune } from './singGuide';
-import { dropSavedWords, keepWords, readSavedWords } from './offline';
+import { dropSavedLines, dropSavedWords, keepLines, keepWords, readSavedLines, readSavedWords } from './offline';
 
 // loading: first answer pending. offline: no connection (or no server in this build). error: the server answered badly.
 export type Load = 'loading' | 'ready' | 'offline' | 'error';
@@ -161,9 +161,10 @@ export const useBaniTracks = (baniId: number | null) =>
   useGet(baniId ? `bani/${baniId}/tracks` : null, ourBaniTracks, NO_TRACKS);
 
 // Word timings for the track that is playing (null: none). A track saved for offline has its own copy, shown at once and
-// kept whenever the server can't be reached (no internet); the server's answer, when it comes, wins. A 404 (no timings,
+// kept whenever the server can't be reached (no internet); the server's answer, when it comes, wins. "None" (no timings,
 // or hidden in the dashboard) is kept for the session and removes the saved copy; no connection is not kept, so the
 // next play asks again. Either way the player just shows no text.
+const noTimings = (raw: unknown) => (raw as { none?: unknown } | null)?.none === true; // the server's plain answer: this track has none
 const wordsCache = new Map<string, WordTimings | null>();
 export const useWords = (id: string | null): WordTimings | null => useWordsState(id).tm;
 // The same, plus whether the server said there are none (a 404): true only after it answered, never while it loads.
@@ -181,7 +182,7 @@ export function useWordsState(id: string | null): { tm: WordTimings | null; none
         const v = parseWords(raw, id);
         fresh = true; wordsCache.set(id, v);
         if (live) { setTm(v); setNone(v === null); }
-        if (v) keepWords(id, raw);
+        if (v) keepWords(id, raw); else if (noTimings(raw)) dropSavedWords(id);
       },
       (e) => {
         if (!(e instanceof HttpError && e.status === 404)) return;
@@ -195,9 +196,10 @@ export function useWordsState(id: string | null): { tm: WordTimings | null; none
   return { tm, none };
 }
 
-// Kirtan line timings for the track that is playing (null: none, which is most tracks). Kept for the session; a 404
+// Kirtan line timings for the track that is playing (null: none, which is most tracks). Kept for the session; "none"
 // (no file, not graded A or B, or hidden in the dashboard) is kept too, so the next play does not ask again. No
-// connection is not kept. Either way the player simply shows no lines.
+// connection is not kept. Either way the player simply shows no lines. A recording saved for offline has its own copy,
+// as with the words above.
 const linesCache = new Map<string, KirtanTimings | null>();
 export function useKirtanLines(id: string | null): KirtanTimings | null {
   return useKirtanLinesState(id).tm;
@@ -216,14 +218,20 @@ export function useKirtanLinesState(id: string | null): { tm: KirtanTimings | nu
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   useEffect(() => {
     if (!id || linesCache.has(id)) { setGot(first()); return; }
-    let live = true;
+    let live = true, answered = false;
     setGot({ tm: null, state: 'loading' });
+    const saved = readSavedLines(id);
+    saved.then((v) => { if (live && !answered && v) setGot({ tm: v, state: 'ready' }); });
     getJson(linesPath(id)).then(
-      (raw) => { const v = parseKirtanLines(raw, id); linesCache.set(id, v); if (live) setGot({ tm: v, state: v ? 'ready' : 'none' }); },
+      (raw) => {
+        const v = parseKirtanLines(raw, id);
+        answered = true; linesCache.set(id, v);
+        if (live) setGot({ tm: v, state: v ? 'ready' : 'none' });
+        if (v) keepLines(id, raw); else if (noTimings(raw)) dropSavedLines(id);
+      },
       (e) => {
-        const gone = e instanceof HttpError && e.status === 404;
-        if (gone) linesCache.set(id, null);
-        if (live) setGot({ tm: null, state: gone ? 'none' : 'failed' });
+        if (e instanceof HttpError && e.status === 404) { answered = true; linesCache.set(id, null); dropSavedLines(id); if (live) setGot({ tm: null, state: 'none' }); return; }
+        saved.then((v) => { if (live) setGot(v ? { tm: v, state: 'ready' } : { tm: null, state: 'failed' }); });
       },
     );
     return () => { live = false; };

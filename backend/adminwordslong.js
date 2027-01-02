@@ -259,6 +259,7 @@ module.exports = {
   'The app would not play this notation. Open it with Edit to fix it.': 'ਐਪ ਇਹ ਸਵਰ ਲਿਪੀ ਨਹੀਂ ਵਜਾਏਗੀ। ਠੀਕ ਕਰਨ ਲਈ ਬਦਲੋ ਨਾਲ ਖੋਲ੍ਹੋ।',
   'This browser cannot make sound here (no Web Audio).': 'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਇੱਥੇ ਆਵਾਜ਼ ਨਹੀਂ ਬਣਾ ਸਕਦਾ (Web Audio ਨਹੀਂ ਹੈ)।',
   'Loading the line timings…': 'ਪੰਗਤੀਆਂ ਦੇ ਸਮੇਂ ਆ ਰਹੇ ਹਨ…',
+  'Kirtan lines, grade {x1}': 'ਕੀਰਤਨ ਦੀਆਂ ਪੰਗਤੀਆਂ, ਦਰਜਾ {x1}',
   'Kirtan lines, grade {x1}{x2}': 'ਕੀਰਤਨ ਦੀਆਂ ਪੰਗਤੀਆਂ, ਦਰਜਾ {x1}{x2}',
   '(not yet shown in the app)': '(ਐਪ ਵਿੱਚ ਅਜੇ ਨਹੀਂ ਦਿਸਦਾ)',
   'This track\'s line timings are grade {x1}, so no lines are shown (A or B only).': 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਦੀਆਂ ਪੰਗਤੀਆਂ ਦੇ ਸਮੇਂ ਦਰਜਾ {x1} ਹਨ, ਇਸ ਲਈ ਪੰਗਤੀਆਂ ਨਹੀਂ ਦਿਸਦੀਆਂ (ਸਿਰਫ਼ A ਜਾਂ B)।',
