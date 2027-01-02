@@ -197,10 +197,35 @@ test('the number after a name never stands alone on the next line', () => {
 test('a row of plain words is said in the app language, a name stays as it is written', () => {
   const ct = (en, v = {}) => `<${en.replace(/\{(\w+)\}/g, (_, k) => v[k])}>`;
   assert.equal(rowName('Katha artists: B', ct), '<Katha artists: B>'); assert.equal(rowName('Podcasts', ct), '<Podcasts>');
-  for (const name of ['Bhai Pinderpal Singh (Ludhiana)', 'SikhLive Katha (all artists)', 'Kirtan Fi']) assert.equal(rowName(name, ct), name);
-  assert.match(read('./OfficialLinks.tsx'), /const nameOf = [^\n]*rowName\(r\.title, ct\)/);
+  for (const name of ['Live Recordings', 'Top Gurbani Charts', 'Gurbani Jukebox', 'Single Tracks & All Albums', 'SikhLive Katha (all artists)']) assert.equal(rowName(name, ct), `<${name}>`);
+  for (const name of ['Bhai Pinderpal Singh (Ludhiana)', 'Kirtan Fi', 'Anuradha Paudwal', 'Gaavani', 'Simran Kaur']) assert.equal(rowName(name, ct), name);
+  assert.match(read('./OfficialLinks.tsx'), /const nameOf = [^\n]*named\(r\.title\)/);
+  assert.match(read('../../app/sikhnet-play.tsx'), /label=\{named\(name\)/, 'the same names on SikhNet Play\'s own page');
+  // What stands after the name; a bani by its own name; in English a row is as its source writes it.
+  const bani = (id) => `bani ${id}`, date = (d) => `day ${d}`, en = (s) => s;
+  for (const [title, said] of [['Kirtan artists: A', '<Kirtan artists: A>'], ['Mool Mantar, 11 hours', '<Mool Mantar>, <11 hours>'], ['Tirath naava (pauri 6)', 'Tirath naava (<pauri 6>)'], ['Naam Simran 5', '<Naam Simran> 5'],
+    ['Waheguru Simran, 15 Oct 2015, Bhai Gurpreet Singh', '<Waheguru simran>, day 15 Oct 2015, Bhai Gurpreet Singh'], ['Har har mukande (Jaap Sahib)', 'Har har mukande (bani 4)'], ['Jap Ji Sahib (Giani Ram Singh Ji)', 'bani 2 (Giani Ram Singh Ji)'],
+    ['Choupai Sahib LongVersion', 'bani 9 (<long version>)'], ['Dharam Yudh Morcha vol-3', '<Dharam Yudh Morcha>, <part 3>'], ['Bhai Balbir Singh on SikhNet Play', '<Bhai Balbir Singh on SikhNet Play>']]) {
+    assert.equal(rowName(title, ct, { bani, date }), said); assert.equal(rowName(title, en, { bani, date }), title);
+  }
+  for (const t of ['Anand Sahib Viakhya Part 01', 'Sukhmani Simren', 'Shabad Hazare Kirtan']) assert.equal(rowName(t, ct, { bani, date }), t, 'not the bani itself');
+});
+
+test('every plain word of a row has its Punjabi and Hindi, and no other row of the lists is half said', async () => {
+  const { chromeText, loadWords } = await import('../words/words.ts'); await loadWords('pa');
+  const { baniOfTitle } = (await import('node:module')).createRequire(import.meta.url)('../../backend/baniaudio.js');
+  const source = read('./rowName.ts'), asked = new Set([...source.slice(source.indexOf('const PLAIN'), source.indexOf(']);')).replace(/^ *\/\/.*$/gm, '').matchAll(/'([^'\n]+)'/g)].map((m) => m[1]));
+  for (const k of asked) for (const [lang, letters] of [['pa', /[\u0A00-\u0A7F]/], ['hi', /[\u0900-\u097F]/]]) assert.match(chromeText(lang, k), letters, `${k} has no ${lang}`);
+  for (const f of ['kirtan', 'katha', 'videos', 'speeches', 'dhadi', 'paath', 'meditative']) {
+    for (const r of cleanRows(JSON.parse(read(`../data/seed/${f}_links.json`)))) for (const lang of ['pa', 'hi']) {
+      const ids = [], name = rowName(r.title, (en, v) => chromeText(lang, en, v), { bani: (id) => { ids.push(id); return 'ਬ'; }, date: () => 'ਬ' });
+      assert.doesNotMatch(name.replace(/\(.*|, .*/, ''), /^(?=.*[A-Za-z]{2})(?=.*[\u0900-\u0A7F])(?!SikhLive |SikhNet |SGPC )/, `${r.title} is half said: ${name}`);
+      // The bani is the one the reader's own rule finds in that title (backend/baniaudio.js), where that rule knows it.
+      const rule = baniOfTitle(r.title.replace(/ \(.*/, '')); if (ids.length && rule && !/\((?:Anand|Sukhmani|Jaap) Sahib\)$/.test(r.title)) assert.equal(ids[0], Number(rule.id ?? rule), r.title);
+    }
+  }
 });
 
 let n = 0;
-for (const [name, fn] of tests) { fn(); n++; console.log('ok  :', name); }
+for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} official links app tests passed`);

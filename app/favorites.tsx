@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { Button, Card, IconChip, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, space, type, typo, useTheme, type IconName } from '@/ui';
 import { ScrollRow } from '@/ScrollRow';
 import { QUOTES, SAVED_DESIGN_FLAG, SECTION_ICON, currentPick, pills, quotesShown, shownSections, type Pick } from '@/favourites/savedLayout';
-import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
+import { dateLocale, useChrome, useChromeLang, useSaid } from '@/chrome/useChrome';
 import { localDate } from '@/chrome/dates';
 import { Icon } from '@/art/Icon';
 import { confirmAction as askConfirm } from '@/ask';
@@ -38,6 +38,8 @@ import { C as RAKHYA } from '@/rakhya/storage';
 import { Dropdown } from '@/dropdown/Dropdown';
 import { needsDropdown } from '@/dropdown/logic';
 import { baniIn } from '@/nitnem/baniIn';
+import { stationTitle } from '@/listen/logic';
+import { useRowName } from '@/officiallinks/useRowName';
 
 type Saved = { key: string; kind: string; title: string; note?: string; line?: string; gone?: boolean; legacy?: boolean; icon: IconName; open?: () => void; removable?: boolean };
 
@@ -91,6 +93,9 @@ export default function Favorites() {
   const t = useTheme();
   const ct = useChrome();
   const lang = useChromeLang();
+  const say = useSaid(), subOf = (s?: string) => (!s ? s : s === 'Unknown' ? ct('Unknown artist') : say(s)); // the folder it stood in is our own words
+  const stationName = (st?: { label: string; gurmukhi?: string }, kept = '') => (st ? stationTitle({ kind: 'radio', title: st.label, gurmukhi: st.gurmukhi ?? '' }, lang, ct) : named(kept)); // as Radio names it
+  const named = useRowName(); // "Live Recordings" saved from a list is said as the list says it
   const { state, ready, whole, updateFav } = useApp();
   // The note about an old Hukamnama is said only for that row. Titles and notes are already in the app language.
   // The shared confirm box (works on the web too), with its heading and buttons in the app language.
@@ -147,7 +152,7 @@ export default function Favorites() {
       }
       case 'radio':
         // A station the owner has since hidden still opens Radio, which will not list it.
-        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => stationIds(s).includes(v))?.label || ct('Radio station (no longer listed)'), note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
+        return { key, kind, title: stationName(stations.find((s) => stationIds(s).includes(v)), state.favMeta[key]?.title) || ct('Radio station (no longer listed)'), note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
       case 'shabad': case 'track': case 'rec': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
         // A recording the owner removed stays in the list and says so (GET /api/kirtan-removed).
@@ -157,7 +162,7 @@ export default function Favorites() {
         // A Shabad saved by an older version kept BaniDB's spelling ("har gun baa(n)Te ||"): shown as plain words.
         const kept = state.favMeta[key]?.title || '';
         const title = kind === 'shabad' && /\(n\)|[a-z][A-Z]|\|/.test(kept) ? plainRoman(kept) || kept : kept;
-        return { key, kind, title: title || (kind === 'rec' ? ct('Recording') : key), note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
+        return { key, kind, title: (title && (kind === 'rec' || kind === 'video') ? named(title) : title) || (kind === 'rec' ? ct('Recording') : key), note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : subOf(state.favMeta[key]?.sub), icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       case 'rakhya': {
         const r = RAKHYA.byId.get(v), to = routeFor(key), about = r ? aboutShabad(r) : state.favMeta[key];
@@ -183,7 +188,7 @@ export default function Favorites() {
     // A recording, a video or a station plays from here; anything else opens.
     const m = saved.gone ? null : media.look(saved.key, saved.title);
     const x: Saved & { mark?: React.ReactNode; name?: string } = m
-      ? { ...saved, removable: true, note: [m.note, saved.note].filter(Boolean).join(' · '), mark: m.mark, name: m.label, open: () => { media.press(saved.key, within.map((y) => y.key)); } } : saved;
+      ? { ...saved, removable: true, note: [m.lists && saved.note ? '' : m.note, saved.note].filter(Boolean).join(' · '), mark: m.mark, name: m.label, open: () => { media.press(saved.key, within.map((y) => y.key)); } } : saved;
     return offersRemove(x) ? (
       <View key={x.key}>
         {/* Remove sits beside the row, not inside it: a button inside the row's own button cannot be reached by a

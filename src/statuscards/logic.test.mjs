@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   THEMES, LAYOUTS, KINDS, SOURCES, KIND_WORDS, TEXT, CREDIT, MAX_NAME, MAX_GURMUKHI, CARD_W, CARD_H,
   TALL_H, occasions, dayOccasion, OWN, pickLine, firstChoice, fromHukam, fromVerses, meaningsOf, angsOf, mayNotStandAlone, fits, heightOf, hasSggsAng, fitsCard, cardSvg, cleanName, cleanPhoto, photoUri, cleanPrefs, DEFAULT_PREFS,
@@ -177,5 +178,13 @@ for (const l of LAYOUTS) for (const photo of [null, PNG]) for (let n = 1; n <= 4
   assert(gur.every((r) => r.size >= (H === CARD_H ? 56 : 44) && widthOf(r.text, r.size, 'gurbani') <= a), 'large, and inside the card');
   for (let i = 1; i < gur.length; i++) assert(gur[i].y - gur[i - 1].y >= gur[i].size * 1.9);
   assert(gur[0].y - gur[0].size >= (photo ? 490 : 215) && gur[gur.length - 1].y < H - 290);
+}
+// A line held in a reader comes with the meaning the person chose there (job O, 31 Dec 2026): from the reader, through the store, to the card.
+{
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  assert.match(read('../Reader.tsx'), /card\.giveLines\(verses, i, from, heading, \(ownMeanings\?\.choice \?\? reading\.choice\)\.chosen \? reading\.order\.find\(\(k\) => mp\[k\]\) : undefined\)/);
+  assert.match(read('./handoff.ts'), /\['pa', 'hi', 'en'\]\.includes\(r\.meaning\)/);
+  assert.match(read('./source.ts'), /meaning: h\.meaning/);
+  assert.match(read('../../app/status-cards.tsx'), /const meaning = \(!picked && loaded\?\.meaning\) \|\| prefs\.meaning;\n\s*const said = meaningsOf\(lines, meaning\);/);
 }
 console.log('statuscards ok');

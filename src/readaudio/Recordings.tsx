@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { ListGroup, ListItem, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
+import { useSaid } from '@/chrome/useChrome';
 import { openLink } from '@/links/open';
 import { isDeadHere } from '@/links/useWebDead';
 import { useOfficialLinks } from '@/officiallinks/hooks';
@@ -18,12 +19,14 @@ import { useGranthAudio } from './granthHooks';
 import { GranthRow } from './GranthRow';
 import { linksFor, type Place } from './logic';
 import { WithSave } from '@/favourites/FavSheet';
+import { useRowName } from '@/officiallinks/useRowName';
 import { saveLink } from '@/favourites/recordings';
 import { rat } from './text';
 
 export function Recordings({ place, plays, known }: { place: Place; plays: number; known: boolean }) {
   const t = useTheme();
   const lang = useAppLang();
+  const named = useRowName(), say = useSaid();
   const { on } = useContent();
   // Paath audio rows the owner approved for this bani, then the rows of our Paath list that name it.
   const { items: ofBani } = usePaathItems(place.baniId || -1);
@@ -53,7 +56,7 @@ export function Recordings({ place, plays, known }: { place: Place; plays: numbe
               <>
                 {small(rat(whole ? 'whole' : 'pages', lang))}
                 <ListGroup>
-                  {links.map((r) => <WithSave key={r.id} item={saveLink(r.url, r.title, r.group || r.site)}><ListItem label={r.title} detail={r.group} icon="musical-notes" onPress={() => openLink(r.url, { title: r.title, source: r.credit })} /></WithSave>)}
+                  {links.map((r) => <WithSave key={r.id} name={named(r.title)} item={saveLink(r.url, r.title, r.group || r.site)}><ListItem label={named(r.title)} detail={say(r.group)} icon="musical-notes" onPress={() => openLink(r.url, { title: named(r.title), source: r.credit })} /></WithSave>)}
                 </ListGroup>
               </>
             ) : null}

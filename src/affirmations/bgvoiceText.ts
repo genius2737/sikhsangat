@@ -88,7 +88,7 @@ export const V = {
   perHour: { en: 'per hour', pa: 'ਪ੍ਰਤੀ ਘੰਟਾ', hi: 'प्रति घंटा' },
   // Voice
   enableVoice: { en: 'Enable voice when affirmations are running', pa: 'ਸ਼ਬਦ ਚੱਲਣ ਵੇਲੇ ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ', hi: 'शब्द चलने पर आवाज़ चालू करें' },
-  voiceSource: { en: 'Voice', pa: 'ਆਵਾਜ਼', hi: 'आवाज़' },
+  voiceSource: { en: 'Whose voice', pa: 'ਕਿਸ ਦੀ ਆਵਾਜ਼', hi: 'किसकी आवाज़' },
   sources: {
     device: { en: 'Computer voice', pa: 'ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼', hi: 'कंप्यूटर की आवाज़' },
     phone: { en: "Phone's voice", pa: 'ਫ਼ੋਨ ਦੀ ਆਵਾਜ਼', hi: 'फ़ोन की आवाज़' }, // the same voice on a phone, which is no computer to its owner
@@ -124,7 +124,7 @@ export const V = {
     hi: 'जो पंक्तियाँ आपने रिकॉर्ड की हैं वे आपकी अपनी आवाज़ में चलती हैं। बिना रिकॉर्डिंग वाली पंक्ति फ़ोन या कंप्यूटर पढ़ता है।',
   },
   chooseVoice: { en: 'Choose a voice', pa: 'ਆਵਾਜ਼ ਚੁਣੋ', hi: 'आवाज़ चुनें' },
-  defaultVoice: { en: 'Phone default', pa: 'ਫ਼ੋਨ ਦੀ ਮੂਲ ਆਵਾਜ਼', hi: 'फ़ोन की डिफ़ॉल्ट आवाज़' },
+  defaultVoice: { en: 'The usual voice', pa: 'ਆਮ ਆਵਾਜ਼', hi: 'सामान्य आवाज़' },
   voiceSpeed: { en: 'Speed', pa: 'ਰਫ਼ਤਾਰ', hi: 'गति' },
   speeds: {
     slow: { en: 'Slow', pa: 'ਹੌਲੀ', hi: 'धीमी' },

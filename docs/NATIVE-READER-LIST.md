@@ -2810,6 +2810,90 @@ Already written but still waiting for a native check (not repeated here): docs/N
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Audio Books | ਸੁਣਨ ਵਾਲੀਆਂ ਕਿਤਾਬਾਂ | सुनने वाली किताबें |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Single Tracks | ਇਕੱਲੇ ਗੀਤ | अकेले गीत |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Remix Albums | ਰੀਮਿਕਸ ਐਲਬਮਾਂ | रीमिक्स एल्बम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Katha (all artists) | SikhLive ਕਥਾ (ਸਾਰੇ ਕਥਾਵਾਚਕ) | SikhLive कथा (सभी कथावाचक) |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Manji Sahib Kathavachaks | ਮੰਜੀ ਸਾਹਿਬ ਦੇ ਕਥਾਵਾਚਕ | मंजी साहिब के कथावाचक |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Dhadi Vaaran | SikhLive ਢਾਡੀ ਵਾਰਾਂ | SikhLive ढाडी वारें |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Speech at the Dharam Yudh Morcha, September 1982 | ਧਰਮ ਯੁੱਧ ਮੋਰਚੇ ਵਿੱਚ ਭਾਸ਼ਣ, ਸਤੰਬਰ 1982 | धर्म युद्ध मोर्चे में भाषण, सितंबर 1982 |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Dharam Yudh Morcha | ਧਰਮ ਯੁੱਧ ਮੋਰਚਾ | धर्म युद्ध मोर्चा |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Historic Moments: Rare Speeches | ਇਤਿਹਾਸਕ ਪਲ: ਘੱਟ ਸੁਣੇ ਗਏ ਭਾਸ਼ਣ | ऐतिहासिक पल: कम सुने गए भाषण |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | A Walk Through Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਵਿੱਚ ਪੈਦਲ ਸੈਰ | श्री हरिमंदर साहिब में पैदल सैर |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Harmandir Sahib in Timelapse | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਤੇਜ਼ ਚੱਲਦੀ ਵੀਡੀਓ ਵਿੱਚ | श्री हरिमंदर साहिब, तेज़ चलते वीडियो में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Revealed: The Golden Temple | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਬਾਰੇ | श्री हरिमंदर साहिब के बारे में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Your 2025 Replay | 2025 ਵਿੱਚ ਸੁਣਿਆ ਹੋਇਆ | 2025 में सुना हुआ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Gurbani Jukebox | ਗੁਰਬਾਣੀ ਜੂਕਬਾਕਸ | गुरबाणी ज्यूकबॉक्स |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Live Recordings | ਲਾਈਵ ਰਿਕਾਰਡਿੰਗਾਂ | लाइव रिकॉर्डिंग |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Surprise Me - Gurbani Keertan Collection | ਕੁਝ ਵੀ ਸੁਣਾਓ: ਗੁਰਬਾਣੀ ਕੀਰਤਨ | कुछ भी सुनाएँ: गुरबाणी कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Harmandir Sahib | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ | श्री हरिमंदर साहिब |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Shabad Gurbani Keertan Studio Recordings | ਸਟੂਡੀਓ ਵਿੱਚ ਰਿਕਾਰਡ ਕੀਤਾ ਸ਼ਬਦ ਕੀਰਤਨ | स्टूडियो में रिकॉर्ड किया शबद कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Top Gurbani Charts | ਸਭ ਤੋਂ ਵੱਧ ਸੁਣੀ ਗਈ ਗੁਰਬਾਣੀ | सबसे ज़्यादा सुनी गई गुरबाणी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Khalsa Sajna Diwas (Vaisakhi) | ਖ਼ਾਲਸਾ ਸਾਜਨਾ ਦਿਵਸ (ਵੈਸਾਖੀ) | ख़ालसा साजना दिवस (बैसाखी) |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | 400 Prakash Purab - Guru Teg Bahadur Ji | 400 ਸਾਲਾ ਪ੍ਰਕਾਸ਼ ਪੁਰਬ, ਗੁਰੂ ਤੇਗ਼ ਬਹਾਦਰ ਜੀ | 400 साला प्रकाश पुरब, गुरु तेग़ बहादुर जी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | O Guru, Save us! | ਗੁਰੂ ਜੀ, ਸਾਡੀ ਰੱਖਿਆ ਕਰੋ! | गुरु जी, हमारी रक्षा करो! |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Sadhana Chants | ਸਾਧਨਾ ਦੇ ਜਾਪ | साधना के जाप |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Morning / Wakeup | ਸਵੇਰ / ਜਾਗਣ ਵੇਲੇ | सुबह / जागने के समय |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Dhur ki Bani in Raag Keertan | ਰਾਗ ਕੀਰਤਨ ਵਿੱਚ ਧੁਰ ਕੀ ਬਾਣੀ | राग कीर्तन में धुर की बाणी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Classical / Raag | ਸ਼ਾਸਤਰੀ / ਰਾਗ | शास्त्रीय / राग |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Western / Non-Traditional | ਪੱਛਮੀ / ਨਵੇਂ ਢੰਗ ਦਾ | पश्चिमी / नए ढंग का |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Yesteryear Classics | ਪੁਰਾਣਾ ਯਾਦਗਾਰ ਕੀਰਤਨ | पुराना यादगार कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Mainstream | ਆਮ ਪ੍ਰਚਲਿਤ | आम प्रचलित |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | In honor of | ਸਤਿਕਾਰ ਵਿੱਚ | सम्मान में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Energetic/Up Beat | ਜੋਸ਼ ਭਰਿਆ / ਤੇਜ਼ ਤਾਲ | जोश भरा / तेज़ ताल |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Devotional | ਭਗਤੀ ਭਾਵ | भक्ति भाव |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Relaxation | ਮਨ ਦੇ ਆਰਾਮ ਲਈ | मन के आराम के लिए |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Instrumental | ਸਿਰਫ਼ ਸਾਜ਼ | केवल वाद्य |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhNet Artists Directory | SikhNet ਦੇ ਸਾਰੇ ਕਲਾਕਾਰ | SikhNet के सभी कलाकार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Kirtan (all artists) | SikhLive ਕੀਰਤਨ (ਸਾਰੇ ਕਲਾਕਾਰ) | SikhLive कीर्तन (सभी कलाकार) |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Single Tracks & All Albums | ਇਕੱਲੇ ਗੀਤ ਅਤੇ ਸਾਰੀਆਂ ਐਲਬਮਾਂ | अकेले गीत और सभी एल्बम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Kirtan artists: {l} | ਕੀਰਤਨੀਏ: {l} | कीर्तनिये: {l} |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Harmandir Sahib Hukamnama | ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਦਾ ਹੁਕਮਨਾਮਾ | श्री हरिमंदर साहिब का हुकमनामा |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Hukamnama English Translations | ਹੁਕਮਨਾਮੇ ਦੇ ਅੰਗਰੇਜ਼ੀ ਅਰਥ | हुकमनामे के अंग्रेज़ी अर्थ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Hazoori Ragis | ਹਜ਼ੂਰੀ ਰਾਗੀ | हज़ूरी रागी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | {name} on SikhNet Play | {name}, SikhNet Play ਉੱਤੇ | {name}, SikhNet Play पर |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhNet Play: ragis and jathas | SikhNet Play: ਰਾਗੀ ਅਤੇ ਜਥੇ | SikhNet Play: रागी और जत्थे |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC Kirtan portal | SGPC ਦੀ ਕੀਰਤਨ ਸਾਈਟ | SGPC की कीर्तन साइट |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC kirtan recordings by ragi | SGPC ਦਾ ਕੀਰਤਨ, ਰਾਗੀ ਅਨੁਸਾਰ | SGPC का कीर्तन, रागी अनुसार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC kirtan recordings by date | SGPC ਦਾ ਕੀਰਤਨ, ਤਾਰੀਖ਼ ਅਨੁਸਾਰ | SGPC का कीर्तन, तारीख़ अनुसार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SGPC Puratan Kirtan | SGPC ਦਾ ਪੁਰਾਤਨ ਕੀਰਤਨ | SGPC का पुरातन कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Artist Nitnem | ਕਲਾਕਾਰਾਂ ਦਾ ਨਿਤਨੇਮ | कलाकारों का नितनेम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Gurbani Paath | ਗੁਰਬਾਣੀ ਪਾਠ | गुरबाणी पाठ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhLive Paath | SikhLive ਪਾਠ | SikhLive पाठ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Nitnem | ਨਿਤਨੇਮ | नितनेम |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Nitnem Banis | ਨਿਤਨੇਮ ਦੀਆਂ ਬਾਣੀਆਂ | नितनेम की बाणियाँ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Nitnem 7 Banis | ਨਿਤਨੇਮ, 7 ਬਾਣੀਆਂ | नितनेम, 7 बाणियाँ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Dasam Banis | ਦਸਮ ਬਾਣੀਆਂ | दसम बाणियाँ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Akhand Path | ਅਖੰਡ ਪਾਠ | अखंड पाठ |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Morning Nitnem in Kirtan Style | ਸਵੇਰ ਦਾ ਨਿਤਨੇਮ, ਕੀਰਤਨ ਵਿੱਚ | सुबह का नितनेम, कीर्तन में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Fast Ucharan | ਤੇਜ਼ ਉਚਾਰਨ | तेज़ उच्चारण |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Santheya Ucharan | ਸੰਥਿਆ ਉਚਾਰਨ | संथिया उच्चारण |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Simran Abhyas | ਸਿਮਰਨ ਅਭਿਆਸ | सिमरन अभ्यास |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Simran Sadhna | ਸਿਮਰਨ ਸਾਧਨਾ | सिमरन साधना |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Waheguru simran | ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ | वाहेगुरु सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Satnam Waheguru simran | ਸਤਿਨਾਮ ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ | सतनाम वाहेगुरु सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Satnam Ji Waheguru Ji simran | ਸਤਿਨਾਮ ਜੀ ਵਾਹਿਗੁਰੂ ਜੀ ਸਿਮਰਨ | सतनाम जी वाहेगुरु जी सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Waheguru Satnam Waheguru simran | ਵਾਹਿਗੁਰੂ ਸਤਿਨਾਮ ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ | वाहेगुरु सतनाम वाहेगुरु सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Waheguru Wahe Jio simran | ਵਾਹਿਗੁਰੂ ਵਾਹਿ ਜੀਓ ਸਿਮਰਨ | वाहेगुरु वाहे जीओ सिमरन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Satnam Sri Waheguru | ਸਤਿਨਾਮ ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ | सतनाम श्री वाहेगुरु |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | part {n} | ਭਾਗ {n} | भाग {n} |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | pauri {n} | ਪਉੜੀ {n} | पउड़ी {n} |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | {n} hours | {n} ਘੰਟੇ | {n} घंटे |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | {n} times with music | ਸੰਗੀਤ ਨਾਲ {n} ਵਾਰ | संगीत के साथ {n} बार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | short version | ਛੋਟਾ ਰੂਪ | छोटा रूप |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | long version | ਲੰਮਾ ਰੂਪ | लंबा रूप |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | chanted | ਜਾਪ | जाप |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | early morning | ਅੰਮ੍ਰਿਤ ਵੇਲੇ | अमृत वेले |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | live recording | ਲਾਈਵ | लाइव |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | closing salok | ਅਖ਼ੀਰਲਾ ਸਲੋਕ | अंतिम सलोक |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | SikhNet playlist | SikhNet ਦੀ ਸੂਚੀ | SikhNet की सूची |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | full film, in English | ਪੂਰੀ ਫ਼ਿਲਮ, ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ | पूरी फ़िल्म, अंग्रेज़ी में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | short film, in English | ਛੋਟੀ ਫ਼ਿਲਮ, ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ | छोटी फ़िल्म, अंग्रेज़ी में |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | longer | ਹੋਰ ਲੰਮਾ | और लंबा |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | a favourite | ਮਨਪਸੰਦ | मनपसंद |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Blessings | ਬਖ਼ਸ਼ਿਸ਼ | बख़्शिश |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Joy | ਖ਼ੁਸ਼ੀ | ख़ुशी |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Expressing love | ਪਿਆਰ | प्यार |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Classical Gurbani Kirtan | ਸ਼ਾਸਤਰੀ ਗੁਰਬਾਣੀ ਕੀਰਤਨ | शास्त्रीय गुरबाणी कीर्तन |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | full speech | ਪੂਰਾ ਭਾਸ਼ਣ | पूरा भाषण |
+| src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | at a slow pace | ਸਹਿਜ ਨਾਲ | सहज गति से |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Katha artists: {l} | ਕਥਾਵਾਚਕ: {l} | कथावाचक: {l} |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Browse by artist | ਕਲਾਕਾਰ ਅਨੁਸਾਰ | कलाकार अनुसार |
 | src/officiallinks (Katha, Dhadi, Videos, Kirtan, Speeches, Amritvela: the names of the sections and groups of links) (NEW DRAFT) | Kirtan with katha | ਕਥਾ ਸਮੇਤ ਕੀਰਤਨ | कथा सहित कीर्तन |
@@ -6098,17 +6182,17 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/paath/index.tsx:91 | title | Banis by Ang |
 | app/radio.tsx:137 | accessibilityLabel | ${ct(faved ? REGION_TEXT.unstar : REGION_TEXT.star)}: ${stName} |
 | app/sehaj-paath.tsx:78 | title | Another Sehaj Paath |
-| app/sikhnet-play.tsx:79 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
-| app/sikhnet-play.tsx:135 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
+| app/sikhnet-play.tsx:81 | accessibilityLabel | ${readableTitle(r[0])}. ${detail}. ${here ? here.words : L.open} |
+| app/sikhnet-play.tsx:137 | accessibilityLabel | ${name}. ${recordingCount(n, lang)} |
 | app/sing/[id].tsx:61 | label | Soft |
 | app/sing/[id].tsx:61 | label | Middle |
 | app/sing/[id].tsx:61 | label | Full |
-| src/kirtanlibrary/KirtanLibraryView.tsx:203 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:229 | label | ${L.karaokeOnly}${fresh ? |
-| src/kirtanlibrary/KirtanLibraryView.tsx:230 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:268 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
-| src/kirtanlibrary/KirtanLibraryView.tsx:297 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
-| src/kirtanlibrary/KirtanLibraryView.tsx:305 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:206 | detail | ${g.detail ? g.detail + ' · ' : ''}${g.count.toLocaleString()} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:232 | label | ${L.karaokeOnly}${fresh ? |
+| src/kirtanlibrary/KirtanLibraryView.tsx:233 | accessibilityLabel | ${L.karaokeOnly}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:272 | accessibilityLabel | ${L.karaoke}: ${e.title}. ${L.karaokeNote} |
+| src/kirtanlibrary/KirtanLibraryView.tsx:301 | title | ${chromeText(lang, 'See all recordings')} (${page.total.toLocaleString()}) |
+| src/kirtanlibrary/KirtanLibraryView.tsx:309 | accessibilityLabel | ${L.order}: ${orderLabel(o, lang)} |
 | src/library/components.tsx:56 | text | Promise |
 | src/library/components.tsx:114 | accessibilityLabel | ${ct(active ? 'Pause {title}' : 'Play {title}', { title: shownTitle })}${spoken ? |
 | src/listen/NowPlaying.tsx:144 | accessibilityLabel | ${ct(phase === 'error' ? 'Try again' : on ? 'Pause' : 'Play')}: ${shown} |
@@ -6144,22 +6228,22 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/affirmations/lists.tsx:58 | label | ${S.moveDown}: ${l.name} |
 | app/affirmations/play.tsx:158 | accessibilityLabel | ${S.textSize} ${size} |
 | app/affirmations/play.tsx:246 | label | ${VOICE_TEXT[voiceIn(mode, prefs.voice)].label}${mode === 'still' ? '' : |
-| app/affirmations/settings.tsx:158 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
+| app/affirmations/settings.tsx:156 | accessibilityLabel | ${S.reminderTime} ${formatTime(prefs.reminder.hour, prefs.reminder.minute)} |
 | app/amritvela.tsx:97 | accessibilityLabel | ${TEXT.watch}. ${TEXT.watchHint} |
 | app/amritvela.tsx:126 | accessibilityLabel | ${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint} |
 | app/ask.tsx:126 | accessibilityLabel | [${s.n}] ${s.label}. ${s.title \|\| s.gurmukhi \|\| ''}. ${s.ref}. ${target ? A.opens : A.notLinked} |
 | app/calendar.tsx:110 | title | Calendar |
-| app/favorites.tsx:53 | label | Recordings |
-| app/favorites.tsx:54 | label | Videos |
-| app/favorites.tsx:55 | label | Radio stations |
-| app/favorites.tsx:56 | label | Nitnem |
-| app/favorites.tsx:57 | label | Hukamnama |
-| app/favorites.tsx:58 | label | Guru Granth Sahib |
-| app/favorites.tsx:59 | label | Shabads |
-| app/favorites.tsx:60 | label | Stories |
-| app/favorites.tsx:61 | label | Baby names |
-| app/favorites.tsx:62 | label | Granths and Banis |
-| app/favorites.tsx:64 | label | Other |
+| app/favorites.tsx:55 | label | Recordings |
+| app/favorites.tsx:56 | label | Videos |
+| app/favorites.tsx:57 | label | Radio stations |
+| app/favorites.tsx:58 | label | Nitnem |
+| app/favorites.tsx:59 | label | Hukamnama |
+| app/favorites.tsx:60 | label | Guru Granth Sahib |
+| app/favorites.tsx:61 | label | Shabads |
+| app/favorites.tsx:62 | label | Stories |
+| app/favorites.tsx:63 | label | Baby names |
+| app/favorites.tsx:64 | label | Granths and Banis |
+| app/favorites.tsx:66 | label | Other |
 | app/gurdwara-map.tsx:24 | title | Gurdwara map |
 | app/gurdwaras.tsx:38 | title | Gurdwaras |
 | app/gurdwaras.tsx:307 | text | SEARCH_FROM \|\| find.query) ? |
@@ -6201,9 +6285,9 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | app/seva/board.tsx:71 | label | ${e.rank}. ${e.nickname}${e.nickname === mine ? |
 | app/terms.tsx:43 | label | ${words[0]}: ${termMeaning(x, langs[0])} |
 | src/accounts/SocialButtons.tsx:11 | text | Promise |
-| src/affirmations/components.tsx:97 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
-| src/affirmations/components.tsx:98 | label | ${S.volumeDown}: ${label} |
-| src/affirmations/components.tsx:100 | label | ${S.volumeUp}: ${label} |
+| src/affirmations/components.tsx:101 | accessibilityLabel | ${label} ${percent(value)}${disabled && reason ? |
+| src/affirmations/components.tsx:102 | label | ${S.volumeDown}: ${label} |
+| src/affirmations/components.tsx:104 | label | ${S.volumeUp}: ${label} |
 | src/art/Symbols.tsx:19 | label | Khanda |
 | src/art/Symbols.tsx:35 | accessibilityLabel | Ik Onkar |
 | src/calendar/RemindersPanel.tsx:55 | accessibilityLabel | ${w.edit}: ${title}. ${rule}. ${nextText} |
@@ -6233,7 +6317,7 @@ Each needs a Punjabi and a Hindi line, then the screen must read it through a ta
 | src/pageaudio/Recordings.tsx:173 | accessibilityLabel | ${f.title}. ${words('opens', lang)} |
 | src/rakhya/Silent.tsx:17 | text | Promise |
 | src/readaudio/GranthList.tsx:20 | label | ${g.group === 'bani' ? rat('otherBanis', lang) : SOURCES[g.group][lang]} (${g.items.length}) |
-| src/search/SectionResults.tsx:76 | text | Promise |
+| src/search/SectionResults.tsx:77 | text | Promise |
 | src/store.tsx:33 | text | Partial |
 | src/ui.tsx:202 | label | Loading |
 

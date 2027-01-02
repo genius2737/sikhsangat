@@ -33,7 +33,7 @@ export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
       />
       <View style={[styles.body, across && { flex: 1, justifyContent: 'center', padding: 24 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Khanda size={44} color={t.accent} />
+          <Khanda size={44} color={t.accent} label={ct('Khanda')} />
           <View style={{ flex: 1 }}>
             <Text accessibilityRole="header" style={[typo('title', greeting), { color: t.onNavy }, latinText(greeting) && { fontFamily: fonts.serifItalic }]}>{greeting}</Text>
             <Text style={[typo('small', date), { color: t.onNavySub }]}>{date}</Text>

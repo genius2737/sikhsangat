@@ -299,8 +299,9 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
   // the box says which language it holds (spelling, screen readers).
   const three = on('keypads');
   const typed = three || enabled ? scriptOf(value) : '';
-  // Empty, a box shows its hint: the app's own face has no Devanagari, so a Hindi hint gets the Hindi face too.
-  const script = typed || (!value && /[\u0900-\u097F]/.test(props.placeholder ?? '') ? 'hi' : '');
+  // Empty, a box shows its hint: the app's own face has no Devanagari, so a Hindi hint gets the Hindi face too. Letters decide, not the
+  // danda: Punjabi ends its sentences with the same sign, and in the Hindi face its letters were empty boxes (Kirat, 2 Jan 2027).
+  const script = typed || (!value && /[\u0904-\u0939]/.test(props.placeholder ?? '') ? 'hi' : '');
   const langAttr = three && Platform.OS === 'web' && typed ? ({ lang: typed } as object) : null;
 
   const flat = (StyleSheet.flatten(props.style) || {}) as TextStyle & Record<string, unknown>;

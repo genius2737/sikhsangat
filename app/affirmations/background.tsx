@@ -102,8 +102,7 @@ export default function BackgroundAffirmations() {
 
             {!own && categoriesOf(lines).length > 1 ? (
               <>
-                <Label>{L(TEXT.list)}</Label>
-                <Choice label={L(TEXT.list)} value={p.category}
+                <Choice titled label={L(TEXT.list)} value={p.category}
                   options={[['all', L(TEXT.all)], ...categoriesOf(lines).map((c) => [c, c in THEME_TEXT ? ct(THEME_TEXT[c as ThemeId].label) : c] as [string, string])]}
                   onChange={(c) => setEverywhere({ category: c })} />
               </>

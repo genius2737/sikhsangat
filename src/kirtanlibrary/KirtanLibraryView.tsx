@@ -18,6 +18,7 @@ import { pageAddress } from '@/listen/home';
 import { useKirtanLang, useKirtanLibrary } from './hooks';
 import { OWN_RECORDING } from '@/library/kirtansync';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
+import { useRowName } from '@/officiallinks/useRowName';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { KARAOKE_ROUTE, ORDERS, RAGA_BY_ID, UNKNOWN, albumToSay, angRange, buttonLabel, entryDetail, findChoice, orderLabel, recordingCount, type Order, hasKaraoke, ragaGroups, ragaName, ragaNames, ragiName, t as words, tapAction, toPlayerItem, twinTitles, type KirtanEntry, type Lang } from './logic';
 import { groupPeople, personName } from '@/raginame/logic';
@@ -81,6 +82,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     setRagi((cur) => (cur ? (p ? p.names.join('|') : playerRagi.name) : cur));
     if (p) setRagiShown(personName(p, lang));
   }, [playerRagi]); // eslint-disable-line react-hooks/exhaustive-deps
+  const named = useRowName(lang);
   const groups = useMemo(() => ragaGroups(page, lang), [page, lang]);
   // The Portals arrive with the unfiltered first page; keep the last ones seen while a filter is on.
   const [portals, setPortals] = useState<KirtanEntry[]>([]);
@@ -110,6 +112,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       ? pagesAfter(async (offset) => { const p = await rowsAt(offset); return { ...p, items: p.items.filter((x) => tapAction(x) === 'play').map(item) }; }, items.length) : undefined;
     playList(playable.map(item), at, { collection, more });
   };
+  const nameOf = (e: KirtanEntry) => (e.from === 'library' ? e.title : named(e.title)); // a link's plain words in the page's language
   const tap = async (e: KirtanEntry) => {
     setFailed('');
     if (tapAction(e) === 'play') {
@@ -117,7 +120,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       if (current && current.key === it.key) toggle(); else startIn(e);
       return;
     }
-    if (!openLink(e.url, { title: e.title })) setFailed(`${L.linkError} ${e.url}`);
+    if (!openLink(e.url, { title: nameOf(e) })) setFailed(`${L.linkError} ${e.url}`);
   };
   // Karaoke: start the track (unless it is already the one playing) and open the karaoke screen (the player card with
   // the lines lit in time).
@@ -243,13 +246,14 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   // One recording: its title, who sings it and its raga. The whole row is the button; the round play mark says it plays here,
   // an arrow that it opens (its recordings, another page of the app). Sing along stands under it when its lines are timed.
   const entry = (e: KirtanEntry) => {
+    const title = nameOf(e);
     const plays = tapAction(e) === 'play';
     const mine = plays && !!current && current.key === toPlayerItem(e).key, playing = mine && phase !== 'paused' && phase !== 'error';
-    const here = rowPlayOf && !plays ? rowPlayOf(e.url, e.title) : null;
+    const here = rowPlayOf && !plays ? rowPlayOf(e.url, title) : null;
     const inApp = !plays && (opensAsRecordings(e.url) || !!appScreen(e.url)); // no need to say more than the arrow does
     const label = inApp ? '' : here ? here.words : buttonLabel(e, lang);
     const notNow = plays && !!e.trackId && !!unavailable('library', e.trackId);
-    const open = here?.play ? here.name : `${plays ? (playing ? chromeText(lang, 'Pause') : L.play) : chromeText(lang, 'Open')}: ${e.title}${notNow ? `. ${L.notNow}` : ''}${label && !plays ? `. ${label}` : ''}`;
+    const open = here?.play ? here.name : `${plays ? (playing ? chromeText(lang, 'Pause') : L.play) : chromeText(lang, 'Open')}: ${title}${notNow ? `. ${L.notNow}` : ''}${label && !plays ? `. ${label}` : ''}`;
     const detail = [notNow ? L.notNow : '', entryDetail(e, lang, clean), albumToSay(e, twins), plays || here?.play ? '' : label].filter(Boolean).join(' · ');
     return (
       <View key={e.id}>
@@ -257,7 +261,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         <Pressable onPress={() => tap(e)} accessibilityRole="button" accessibilityLabel={open}
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 64, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? th.sand : 'transparent' })}>
           <View style={{ flex: 1 }}>
-            <Text style={[typo('bodyStrong', e.title), { color: th.ink }]}>{e.title}</Text>
+            <Text style={[typo('bodyStrong', title), { color: th.ink }]}>{title}</Text>
             {e.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: th.ink }}>{e.gurmukhi}</Text> : null}
             {detail ? <Text style={[typo('small', detail), { color: th.sub }]}>{detail}</Text> : null}
           </View>
